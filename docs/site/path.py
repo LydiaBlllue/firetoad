@@ -29,7 +29,7 @@ CHECKED = {"en": "Checked against these sources in November 2026.", "zh": "本�
 
 # ---------------------------------------------------------------- what the site says around a stop
 WORDS = {
-    "en": dict(road="FIRE questions", prev="Before this", next="Next stop", why="Why it matters",
+    "en": dict(name="FIRE Toad", road="FIRE questions", prev="Before this", next="Next stop", why="Why it matters",
                src="Sources", limits="Before you rely on it",
                demo="See it on sample data", other="中文", how="About the app",
                cta=("FIRE Toad works these out with your own numbers: your target, the age your pensions "
@@ -43,7 +43,7 @@ WORDS = {
                anchors=["get-started", "set-a-goal", "stay-on-track", "after-fire"],
                stage_q=["Where does my money go, and will I be all right?", "How much do I need, and how long will it take?",
                         "How do I keep going each month?", "How do I live on it?"]),
-    "zh": dict(road="FIRE 问答", prev="上一页", next="下一页", why="这为什么重要", src="出处",
+    "zh": dict(name="FIRE蛙 FIRE Toad", road="FIRE 问答", prev="上一页", next="下一页", why="这为什么重要", src="出处",
                limits="使用之前你要知道的事", demo="先看演示数据", other="English", how="关于这个 app",
                cta="FIRE蛙用你自己的数字算出这些：你的目标、你的养老金从几岁开始替投资组合支付一部分支出、你的储蓄率。它在你的 Mac 上运行，对账单不会离开你的电脑。",
                index_lede="这里列出你走向财务自由需要弄懂的问题。每一页回答一个问题，并列出出处。目前先上线了几页。其余各页核对完出处以后，会逐页加上。",
@@ -389,7 +389,7 @@ def head(lang, title, desc, url, alt_en, alt_zh, up, css, ld=None, counter=""):
 
 def top(lang, up, other_href, w):
     return f"""<header class="top"><div class="wrap">
-  <a class="brand" href="{up}{'zh/' if lang == 'zh' else ''}"><img src="{up}logo.svg" alt="">FIRE Toad</a>
+  <a class="brand" href="{up}{'zh/' if lang == 'zh' else ''}"><img src="{up}logo.svg" alt="">{e(w['name'])}</a>
   <nav><a class="road" href="{up}{'zh/' if lang == 'zh' else ''}path/">{e(w['road'])}</a><a class="sec" href="{up}{'zh/' if lang == 'zh' else ''}">{e(w['how'])}</a><a href="{other_href}" hreflang="{'en' if lang == 'zh' else 'zh'}" lang="{'en' if lang == 'zh' else 'zh'}">{w['other']}</a></nav>
 </div></header>"""
 
