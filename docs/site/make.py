@@ -7,8 +7,8 @@ writes OUT/index.html, OUT/zh/index.html, the pages of "FIRE questions" (docs/si
 OUT/path/ and OUT/zh/path/, OUT/sitemap.xml and copies the demo
 (dashboards/finance_dashboard.html → OUT/dashboard.html), the logo and docs/screens/ beside them.
 When the site is the whole domain (a custom domain, no /<repo>/ path) it also writes
-OUT/robots.txt naming the sitemap; under a path it does not, because a search engine reads
-robots.txt only at the domain's root.
+OUT/robots.txt naming the sitemap and OUT/llms.txt (the site described for an AI that answers
+questions); under a path it writes neither, because both are read only at the domain's root.
 The Pages workflow runs it; run it locally to look at the site before a release.
 
 The front page is the page a search finds, so everything on it is plain HTML, never written by a
@@ -626,12 +626,57 @@ def build(dst, base):
     if not urlparse(base).path.strip("/"):
         with open(os.path.join(dst, "robots.txt"), "w", encoding="utf-8") as f:
             f.write(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n")
+        with open(os.path.join(dst, "llms.txt"), "w", encoding="utf-8") as f:
+            f.write(llms(base))
     shutil.copy(os.path.join(REPO, "docs", "logo.svg"), dst)
     shutil.copy(os.path.join(REPO, "dashboards", "finance_dashboard.html"), os.path.join(dst, "dashboard.html"))
     shutil.copytree(os.path.join(REPO, "docs", "screens"), os.path.join(dst, "screens"), dirs_exist_ok=True)
     broken = dead_links(dst)
     if broken:
         raise SystemExit("links that point nowhere:\n  " + "\n  ".join(broken))
+
+
+# llms.txt (2026-11-28, user 001: "llms.txt 做"): the site described for an AI that answers
+# questions, in the usual shape — a name, a summary, facts, lists of links. English, with the two
+# Chinese entrances at the end. Written only at a domain's root, like robots.txt. No service has
+# said it reads the file, so this is cheap, not proven. Every fact is one the front page states;
+# the privacy line is the owner's own sentence and must stay word for word the one in the FAQ,
+# so the build stops if the two part. The question pages are listed from the published stops.
+PROMISE = ("FIRE Toad never sends your financial data to anyone. The only exception is if you turn on "
+           "AI assist and choose an online AI. Then your shop names are sent to it. If the AI runs on "
+           "your own computer, nothing is sent.")
+
+
+def llms(base):
+    if not any(PROMISE in a for _, a in EN["faq"]):
+        raise SystemExit("llms.txt: the privacy sentence is no longer the one in the English FAQ")
+    stops = sorted(road.stops(REPO), key=lambda s: [int(x) for x in s["id"].split(".")])
+    questions = "".join(f"- [{s['en']['title']}]({base}/path/{s['slug']}/): {s['en']['line']}\n" for s in stops)
+    return f"""# FIRE Toad
+
+> FIRE Toad is a free, open-source Mac app for people in Canada. It reads your bank statements and tells you how many years until financial independence, and how long your money lasts after you stop working. It runs on your computer, with no bank login and no account.
+
+- Price: free. The code is open source under the MIT licence.
+- Computers: Mac. Apple silicon needs macOS 11 or later. Intel needs macOS 10.15 or later. There is no phone or Windows version.
+- Safety: the download is signed and notarised by Apple, which means Apple has checked it for known malware.
+- Banks: it reads RBC and BMO PDF statements and Wealthsimple exports directly. Most other Canadian banks work through an OFX or QFX download.
+- Canadian accounts and pensions: TFSA, RRSP and FHSA count toward one net worth. CPP and OAS are part of the plan.
+- Privacy: {PROMISE}
+
+## The app
+
+- [Front page]({base}/): what it does, how setup and the monthly import work, common questions, download
+- [Live demo]({base}/dashboard.html): the dashboard on sample data, in a browser
+- [Source code]({GH}): the repository, releases and install notes
+
+## FIRE questions
+
+{questions}
+## 中文
+
+- [中文首页]({base}/zh/)
+- [FIRE 问答]({base}/zh/path/)
+"""
 
 
 def dead_links(dst):
