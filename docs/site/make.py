@@ -7,8 +7,8 @@ writes OUT/index.html, OUT/zh/index.html, the pages of "FIRE questions" (docs/si
 OUT/path/ and OUT/zh/path/, OUT/sitemap.xml and copies the demo
 (dashboards/finance_dashboard.html → OUT/dashboard.html), the logo and docs/screens/ beside them.
 When the site is the whole domain (a custom domain, no /<repo>/ path) it also writes
-OUT/robots.txt naming the sitemap; under a path it does not, because a search engine reads
-robots.txt only at the domain's root.
+OUT/robots.txt naming the sitemap and OUT/llms.txt (the site described for an AI that answers
+questions); under a path it writes neither, because both are read only at the domain's root.
 The Pages workflow runs it; run it locally to look at the site before a release.
 
 The front page is the page a search finds, so everything on it is plain HTML, never written by a
@@ -56,7 +56,7 @@ EN = dict(
     desc=("Free, open-source Mac app for Canadians: how many years until financial independence, worked "
           "out from your own RBC, BMO or other bank statements. No bank login, no account."),
     name="FIRE Toad",
-    nav=[("path/", "FIRE questions"), ("#setup", "Setting up"), ("#how", "A month with the app"), ("#banks", "Banks"), ("#ai", "AI assist"), ("#faq", "FAQ")],
+    nav=[("#setup", "Setting up"), ("#banks", "Banks"), ("path/", "FIRE questions"), ("#faq", "FAQ")],
     h1="How many years until work is optional?",
     lede=("FIRE Toad is a Mac app that tells you how many years until financial independence, and how long "
           "your money lasts after you stop working. Drop in your bank statements once a month. It reads them "
@@ -178,7 +178,7 @@ ZH = dict(
     desc=("免费开源的 Mac app，为在加拿大想财务自由的人做：用你自己的 RBC、BMO 或其他银行对账单，"
           "算出还要几年财务自由。不用连银行，也不用注册。"),
     name="FIRE蛙 FIRE Toad",
-    nav=[("path/", "FIRE 问答"), ("#setup", "建账"), ("#how", "每月怎么用"), ("#banks", "支持的银行"), ("#ai", "AI 辅助"), ("#faq", "常见问题")],
+    nav=[("#setup", "建账"), ("#banks", "支持的银行"), ("path/", "FIRE 问答"), ("#faq", "常见问题")],
     h1="离财务自由，还有几年？",
     lede=("FIRE蛙是一个 Mac app。它读你的银行对账单，算出你离财务自由还有几年，以及你不工作以后钱能用多久。"
           "你每月把对账单拖进去一次，它在你的电脑上读取，不用连接银行。"),
@@ -526,8 +526,10 @@ def page(t, base):
   <ul class="points">{''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in t['points'])}</ul>
 
   <!-- In the order a visitor decides (2026-11-25, the owner): what it tells you, then the work it
-       asks (setting up, a month), the banks it reads, the optional AI, the FIRE questions, the rest. -->
-  <section>
+       asks (setting up, a month), the banks it reads, the optional AI, the FIRE questions, the rest.
+       The bar follows the same order but keeps only four: what a visitor checks before installing —
+       how much work, their bank, the FIRE questions, the FAQ (2026-11-28, the owner). -->
+  <section id="tells">
     <p class="lab">{e(t['q_lab'])}</p>
     <div class="qs">{''.join(f'<div class="q"><div class="qt"><h3>{e(h)}</h3><p>{e(p)}</p></div><figure class="shot">{img(f, alt)}</figure></div>' for h, p, f, alt in t['qs'])}</div>
   </section>
@@ -624,12 +626,57 @@ def build(dst, base):
     if not urlparse(base).path.strip("/"):
         with open(os.path.join(dst, "robots.txt"), "w", encoding="utf-8") as f:
             f.write(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n")
+        with open(os.path.join(dst, "llms.txt"), "w", encoding="utf-8") as f:
+            f.write(llms(base))
     shutil.copy(os.path.join(REPO, "docs", "logo.svg"), dst)
     shutil.copy(os.path.join(REPO, "dashboards", "finance_dashboard.html"), os.path.join(dst, "dashboard.html"))
     shutil.copytree(os.path.join(REPO, "docs", "screens"), os.path.join(dst, "screens"), dirs_exist_ok=True)
     broken = dead_links(dst)
     if broken:
         raise SystemExit("links that point nowhere:\n  " + "\n  ".join(broken))
+
+
+# llms.txt (2026-11-28, user 001: "llms.txt 做"): the site described for an AI that answers
+# questions, in the usual shape — a name, a summary, facts, lists of links. English, with the two
+# Chinese entrances at the end. Written only at a domain's root, like robots.txt. No service has
+# said it reads the file, so this is cheap, not proven. Every fact is one the front page states;
+# the privacy line is the owner's own sentence and must stay word for word the one in the FAQ,
+# so the build stops if the two part. The question pages are listed from the published stops.
+PROMISE = ("FIRE Toad never sends your financial data to anyone. The only exception is if you turn on "
+           "AI assist and choose an online AI. Then your shop names are sent to it. If the AI runs on "
+           "your own computer, nothing is sent.")
+
+
+def llms(base):
+    if not any(PROMISE in a for _, a in EN["faq"]):
+        raise SystemExit("llms.txt: the privacy sentence is no longer the one in the English FAQ")
+    stops = sorted(road.stops(REPO), key=lambda s: [int(x) for x in s["id"].split(".")])
+    questions = "".join(f"- [{s['en']['title']}]({base}/path/{s['slug']}/): {s['en']['line']}\n" for s in stops)
+    return f"""# FIRE Toad
+
+> FIRE Toad is a free, open-source Mac app for people in Canada. It reads your bank statements and tells you how many years until financial independence, and how long your money lasts after you stop working. It runs on your computer, with no bank login and no account.
+
+- Price: free. The code is open source under the MIT licence.
+- Computers: Mac. Apple silicon needs macOS 11 or later. Intel needs macOS 10.15 or later. There is no phone or Windows version.
+- Safety: the download is signed and notarised by Apple, which means Apple has checked it for known malware.
+- Banks: it reads RBC and BMO PDF statements and Wealthsimple exports directly. Most other Canadian banks work through an OFX or QFX download.
+- Canadian accounts and pensions: TFSA, RRSP and FHSA count toward one net worth. CPP and OAS are part of the plan.
+- Privacy: {PROMISE}
+
+## The app
+
+- [Front page]({base}/): what it does, how setup and the monthly import work, common questions, download
+- [Live demo]({base}/dashboard.html): the dashboard on sample data, in a browser
+- [Source code]({GH}): the repository, releases and install notes
+
+## FIRE questions
+
+{questions}
+## 中文
+
+- [中文首页]({base}/zh/)
+- [FIRE 问答]({base}/zh/path/)
+"""
 
 
 def dead_links(dst):
