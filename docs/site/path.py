@@ -25,12 +25,12 @@ import os
 e = html.escape
 YEARS = 25                       # the 4% rule: a year of spending, twenty-five times
 REAL = 0.05                      # the return the worked examples use, after inflation
-CHECKED = {"en": "Checked against these sources in November 2026.", "zh": "2026 年 11 月按以上出处核对过。"}
+CHECKED = {"en": "Checked against these sources in November 2026.", "zh": "本页已在 2026 年 11 月按以上出处核对。"}
 
 # ---------------------------------------------------------------- what the site says around a stop
 WORDS = {
     "en": dict(road="FIRE questions", prev="Before this", next="Next stop", why="Why it matters",
-               src="Sources", limits="Before you rely on it", download="Download for Mac — free",
+               src="Sources", limits="Before you rely on it",
                demo="See it on sample data", other="中文", how="About the app",
                cta=("FIRE Toad works these out with your own numbers: your target, the age your pensions "
                     "start paying part of the bill, your savings rate. It runs on your Mac; your statements "
@@ -43,14 +43,14 @@ WORDS = {
                anchors=["get-started", "set-a-goal", "stay-on-track", "after-fire"],
                stage_q=["Where does my money go, and will I be all right?", "How much do I need, and how long will it take?",
                         "How do I keep going each month?", "How do I live on it?"]),
-    "zh": dict(road="FIRE 问答", prev="上一站", next="下一站", why="为什么要紧", src="出处",
-               limits="用之前要知道", download="下载 Mac 版，免费", demo="先看演示数据", other="English", how="关于这个 app",
-               cta="FIRE Toad 用你自己的数算这些：你的目标、你的养老金几岁开始替组合付一部分开销、你的储蓄率。它在你的 Mac 上运行，对账单不会离开你的电脑。",
-               index_lede="走向财务自由要懂的事，一页一个问题，每页带出处。先上线了几页，其余的核对完出处一页一页加。",
-               index_cta="FIRE Toad 用你的对账单算出你自己的目标、离财务自由几年和储蓄率。它在你的 Mac 上运行，对账单不会离开你的电脑。",
+    "zh": dict(road="FIRE 问答", prev="上一页", next="下一页", why="这为什么重要", src="出处",
+               limits="使用之前你要知道的事", demo="先看演示数据", other="English", how="关于这个 app",
+               cta="FIRE蛙用你自己的数字算出这些：你的目标、你的养老金从几岁开始替投资组合支付一部分支出、你的储蓄率。它在你的 Mac 上运行，对账单不会离开你的电脑。",
+               index_lede="这里列出你走向财务自由需要弄懂的问题。每一页回答一个问题，并列出出处。目前先上线了几页。其余各页核对完出处以后，会逐页加上。",
+               index_cta="FIRE蛙用你的对账单算出你自己的目标、你离财务自由还有几年，以及你的储蓄率。它在你的 Mac 上运行，对账单不会离开你的电脑。",
                stages=["开始理财", "定目标", "执行", "自由以后"],
                anchors=["get-started", "set-a-goal", "stay-on-track", "after-fire"],
-               stage_q=["钱花到哪去了？会不会翻车？", "我要多少？还差几年？", "每个月怎么走？", "不上班了，钱怎么取？"]),
+               stage_q=["我的钱花到哪里了？我的财务会不会出问题？", "我需要多少钱？我还要工作几年？", "我每个月该怎么做？", "我不工作以后，钱怎么取？"]),
 }
 
 
@@ -187,20 +187,20 @@ def stops(repo):
                     limits=[("This is not saying you can’t live better.", "It only turns the raise into years; what you do with it is yours."),
                             ("A one-off big purchase is not a change of lifestyle.", "The month you move or buy a car says little; a year’s average does.")],
                     sources=[("Maths.", "The table and the slider use the formula FIRE Toad uses for years to financial independence: 5% a year after inflation, a target of 25 times a year’s spending. The idea itself is a common one in personal finance; no study is cited.")]),
-         "zh": dict(name="生活方式通胀", line="收入涨了，开销跟着涨，储蓄率就原地不动。",
+         "zh": dict(name="生活方式通胀", line="收入增加以后，如果支出也跟着增加，储蓄率就不会提高。",
                     title="加薪了，为什么还是存不下钱？",
-                    desc="为什么加薪常常不等于多存钱，以及加薪的钱怎么用，离财务自由会早几年或晚几年。",
-                    lede="收入涨了，开销跟着涨，储蓄率就原地不动，甚至往下掉。加薪是提高储蓄率最不痛的机会，因为不用削减任何已经有的开销。",
-                    why="开销一旦跟着涨上去，要攒的目标也跟着变大（目标是一年开销的 25 倍），等于两头吃亏。",
+                    desc="本页说明为什么加薪常常不等于多存钱，以及加薪的钱怎么用会让你早几年或晚几年财务自由。",
+                    lede="收入增加以后，如果支出也跟着增加，储蓄率就不会提高，甚至会下降。加薪是提高储蓄率最容易的机会，因为你不用削减任何已有的支出。",
+                    why="支出一旦增加，你要存的目标也跟着变大，因为目标是一年支出的 25 倍。你在两方面都吃亏。",
                     body=f"""<h2>算一个例子</h2>
-<p>到手 100，花 80，储蓄率 20%，按每年 5% 的实际回报，从零开始要 {base:.0f} 年。加薪 10 之后：</p>
+<p>假设你的到手收入是 100，支出是 80，储蓄率就是 20%。按每年 5% 的实际回报计算，你从零开始要工作 {base:.0f} 年。你加薪 10 之后：</p>
 <div class="tblw"><table class="tbl"><tr><th>加薪的钱怎么用</th><th>储蓄率</th><th>要工作几年</th></tr>{rows(["全花掉", "花一半", "全存下"], " 年")}</table></div>
-<p>全花掉反而比加薪前多 {years_to(110, 90) - base:.0f} 年：收入涨了，要养的开销也涨了。</p>
-<div class="chart"><div class="slide">加薪的钱存下 <input type="range" id="keep" min="0" max="100" step="10" value="50"> <output id="keepo" data-words='{e(json.dumps({"yrs": " 年", "sooner": "比加薪前早 N 年", "later": "比加薪前晚 N 年", "same": "跟加薪前一样"}, ensure_ascii=False))}'></output></div>
+<p>你把加薪的钱全花掉的话，要工作的年数反而比加薪前多 {years_to(110, 90) - base:.0f} 年，因为收入增加了，要负担的支出也增加了。</p>
+<div class="chart"><div class="slide">加薪的钱存下 <input type="range" id="keep" min="0" max="100" step="10" value="50"> <output id="keepo" data-words='{e(json.dumps({"yrs": " 年", "sooner": "比加薪前早 N 年", "later": "比加薪前晚 N 年", "same": "和加薪前一样"}, ensure_ascii=False))}'></output></div>
 <div class="read"><span>储蓄率 <b id="lr"></b></span><span>要工作 <b id="ly"></b></span><span><b id="ld"></b></span></div></div>""",
-                    limits=[("这不是说不能提高生活水平。", "这里只把加薪换算成年数，怎么用是你的事。"),
-                            ("一次性的大额开销不算。", "搬家、买车的那个月不代表生活方式变了，要看一年的平均。")],
-                    sources=[("数学。", "表和滑杆用 FIRE Toad 算「离财务自由几年」的同一个公式：每年回报 5%，扣掉通胀，目标是一年开销的 25 倍。这个说法本身是理财里的通用说法，不引用研究。")])},
+                    limits=[("这一页不是说你不能提高生活水平。", "这一页只把加薪换算成年数，加薪的钱怎么用由你决定。"),
+                            ("一次性的大额支出不算生活方式通胀。", "搬家或买车那个月的支出不代表你的生活方式变了，你要看一整年的平均支出。")],
+                    sources=[("数学。", "表格和滑杆用的是 FIRE蛙计算「离财务自由几年」的同一个公式：每年回报 5%（已扣除通胀），目标是一年支出的 25 倍。生活方式通胀是理财中的通用说法，这一页没有引用研究。")])},
         {"id": "2.2", "slug": "how-much-to-retire-early", "stage": 1, "js": rule_js,
          "en": dict(name="The 4% rule", line="About 25 times a year’s spending.",
                     title="How much do you need to retire early?",
@@ -214,18 +214,18 @@ def stops(repo):
                     limits=[("The 25 is measured on US history and 30 years.", f"Retiring at 40 can mean 50 years, and most countries did worse. In the same history, 4% lasted 50 years from {t50:.0f}% of the starting years. The next stop has more.")],
                     sources=[("Bengen, Journal of Financial Planning, October 1994.", "US data from 1926, half stocks and half intermediate Treasuries, withdrawals raised with inflation. At 4% the money never ran out in less than 33 years."),
                              ("Cooley, Hubbard and Walz (the Trinity study), AAII Journal, February 1998.", "US data from 1926 to 1995, the same kind of test over more mixes of stocks and bonds.")]),
-         "zh": dict(name="4% 法则 / 25 倍", line="大约一年开销的 25 倍。",
+         "zh": dict(name="4% 法则 / 25 倍", line="你大约要存够一年支出的 25 倍。",
                     title="提前退休要存多少钱？",
-                    desc="一页讲清 4% 法则：为什么目标大约是一年开销的 25 倍，它从哪来，再自己算一算。",
-                    lede="大约一年开销的 25 倍。这就是 4% 法则：第一年取出 4%，以后每年取同样多、跟着物价涨，在美国的历史上，这笔钱至少撑了 30 年。",
-                    why="它把一个没人答得上来的问题「多少才够」，换成一个答得上来的问题「我一年花多少」。FIRE Toad 里的每个目标数都从这里来。",
+                    desc="本页讲清 4% 法则：为什么你的目标大约是一年支出的 25 倍，这个数字从哪里来。页面上还有一个计算器，你可以自己算。",
+                    lede="你大约需要一年支出的 25 倍。这就是 4% 法则：你第一年取出 4%，以后每年取同样的金额，并随物价上调。按美国的历史，这笔钱至少够用 30 年。",
+                    why="它把一个没有人能回答的问题「多少才够」，换成一个你能回答的问题「我一年花多少」。FIRE蛙里的每个目标都从这里算起。",
                     body=f"""<h2>算一算</h2>
-<div class="calc"><label>每月开销 <input id="m" inputmode="decimal" value="$2,950"></label>
+<div class="calc"><label>每月支出 <input id="m" inputmode="decimal" value="$2,950"></label>
 <div class="rows"><div><span>一年</span><span id="y"></span></div><div><span>乘以 25：你的目标</span><b id="t"></b></div></div>
-<p class="formula">目标 = 每月开销 × 12 × 25。填着的是 FIRE Toad 演示用户的数，改成你自己的就行。你输入的数不会离开这个页面。</p></div>""",
-                    limits=[("25 倍是按美国的历史、撑 30 年算的。", f"40 岁退休可能要撑 50 年，而大多数国家的历史没这么好。按同样的历史，4% 撑 50 年时只有 {t50:.0f}% 的开始年份撑住了。下一站细说。")],
-                    sources=[("Bengen，《Journal of Financial Planning》，1994 年 10 月。", "用 1926 年以来的美国数据，一半股票一半中期国债，每年取的钱跟着物价涨。按 4% 取，钱没有一次在 33 年内用完。"),
-                             ("Cooley、Hubbard、Walz（三一研究），《AAII Journal》，1998 年 2 月。", "用 1926 到 1995 年的美国数据，对更多种股债比例做了同样的检验。")])},
+<p class="formula">目标 = 每月支出 × 12 × 25。框里填的是 FIRE蛙演示用户的数字，你可以改成自己的数字。你输入的数字不会离开这个页面。</p></div>""",
+                    limits=[("25 倍是按美国的历史、够用 30 年算出来的。", f"你 40 岁退休的话，钱可能要用 50 年，而大多数国家的历史回报不如美国。按同样的历史，每年取 4%、要用 50 年时，只有 {t50:.0f}% 的开始年份钱没有用完。下一页详细说明。")],
+                    sources=[("Bengen，《Journal of Financial Planning》，1994 年 10 月。", "这项研究用 1926 年以来的美国数据，组合是一半股票、一半中期国债，每年取的金额随物价上调。每年取 4% 时，钱从来没有在 33 年内用完。"),
+                             ("Cooley、Hubbard、Walz（三一研究），《AAII Journal》，1998 年 2 月。", "这项研究用 1926 到 1995 年的美国数据，对更多种股债比例做了同样的检验。")])},
         {"id": "2.3", "slug": "does-the-4-percent-rule-last", "stage": 1, "js": hist_js,
          "en": dict(name="The limits of 4%", line="Lasting 40 or 50 years asks for less than 4%.",
                     title="Does the 4% rule last 40 or 50 years?",
@@ -243,21 +243,21 @@ def stops(repo):
 <li><b>Early Retirement Now, “The Ultimate Guide to Safe Withdrawal Rates”, part 1, 2016 (a blog).</b><br>US data from 1871, half stocks and half bonds: 4% lasted 30 years 95% of the time, and 60 years 65%.</li></ul>""",
                     limits=[("The withdrawal rate and the number are one choice.", "Taking out less is steadier, but means working longer. Once CPP and OAS begin, the portfolio pays less, so for an early retiree the hard years are the ones before them.")],
                     sources=[]),
-         "zh": dict(name="4% 的局限", line="要撑 40、50 年，4% 就偏高了。",
-                    title="4% 法则撑得了 40 年、50 年吗？",
-                    desc=f"提前退休，钱要撑得更久。按 {h['first']} 年以来的美国历史，每年取 3% 到 5%，撑 30、40、50 年的各有几成。",
-                    lede=f"4% 是按美国历史、撑 30 年算出来的，提前退休要撑得更久。按同样的历史，每年取 4%，撑 30 年时 {t30:.0f}% 的开始年份撑住了，撑 50 年时只有 {t50:.0f}%。取得少一点，目标就要大一点：3.5% 是 28.6 倍，3% 是 33.3 倍。",
-                    why="25 倍是整个目标的基础。40 岁退休可能要撑 50 年，而大多数国家的历史没有美国这么好。知道这一点，才会决定要不要给自己留余量。",
-                    body=f"""<h2>算一算：取多少，撑多久</h2>
+         "zh": dict(name="4% 的局限", line="如果钱要用 40 到 50 年，每年取 4% 就偏高了。",
+                    title="4% 法则够用 40 年、50 年吗？",
+                    desc=f"提前退休的人，钱要用得更久。本页按 {h['first']} 年以来的美国历史，算出每年取 3% 到 5% 时，钱够用 30、40、50 年的开始年份各占多少。",
+                    lede=f"4% 法则是按美国历史、够用 30 年算出来的，而提前退休的人要用得更久。按同样的历史，每年取 4%，要用 30 年时，{t30:.0f}% 的开始年份钱没有用完；要用 50 年时，只有 {t50:.0f}%。你取得少一些，目标就要大一些：取 3.5% 对应 28.6 倍，取 3% 对应 33.3 倍。",
+                    why="25 倍是整个目标的基础。你 40 岁退休的话，钱可能要用 50 年，而大多数国家的历史回报不如美国。你知道了这一点，才能决定要不要给自己留余量。",
+                    body=f"""<h2>算一算：每年取多少，钱够用多久</h2>
 <div class="chart" id="chart"><div class="slide">每年取 <input type="range" id="wr" min="0" max="{len(h['rates']) - 1}" value="2"> <output id="wro"></output></div>
-{hist_chart(["撑 30 年", "撑 40 年", "撑 50 年"])}
-<div class="read"><span>目标是一年开销的 <b id="mult" data-unit=" 倍"></b></span><span>撑 30 年 <b id="h30"></b></span><span>撑 40 年 <b id="h40"></b></span><span>撑 50 年 <b id="h50"></b></span></div>
-<p class="note">FIRE Toad 用 {h['first']} 到 {h['last']} 年的美国数据自己算的：六成股票、四成十年期国债，第一年取出这个比例，以后每年取同样多、跟着物价涨。百分比是钱撑住了的开始年份占几成，撑 30 年一共试了 {h['n30']} 个开始年份。这是历史，不是预测。</p></div>
+{hist_chart(["够用 30 年", "够用 40 年", "够用 50 年"])}
+<div class="read"><span>目标是一年支出的 <b id="mult" data-unit=" 倍"></b></span><span>够用 30 年 <b id="h30"></b></span><span>够用 40 年 <b id="h40"></b></span><span>够用 50 年 <b id="h50"></b></span></div>
+<p class="note">这些数字是 FIRE蛙用 {h['first']} 到 {h['last']} 年的美国数据算出来的。组合是六成股票、四成十年期国债。第一年取出这个比例，以后每年取同样的金额，并随物价上调。百分比表示钱没有用完的开始年份占多少，够用 30 年这一项一共试了 {h['n30']} 个开始年份。这是历史，不是预测。</p></div>
 <h2>研究怎么说</h2>
-<ul class="src"><li><b>Pfau，《Journal of Financial Planning》，2010 年 12 月。</b><br>17 个国家看 30 年，4% 只在 4 个国家撑住了；加拿大最高，是 4.42%。</li>
-<li><b>Anarkulova、Cederburg、O’Doherty、Sias，《Journal of Pension Economics and Finance》，2025 年。</b><br>38 个发达国家；65 岁的夫妇如果能接受 5% 的可能把钱用完，取款率是 2.31%。</li>
-<li><b>Early Retirement Now，「The Ultimate Guide to Safe Withdrawal Rates」第 1 部分，2016 年（博客）。</b><br>美国 1871 年以来的数据，一半股票一半债券，4% 撑 30 年的成功率是 95%，撑 60 年是 65%。</li></ul>""",
-                    limits=[("取款率和目标是同一个选择。", "取得少更稳，但要多工作几年。养老金（CPP、OAS）开始以后，组合要付的就少了，所以早退休的人真正难的是领养老金之前的那些年。")],
+<ul class="src"><li><b>Pfau，《Journal of Financial Planning》，2010 年 12 月。</b><br>这项研究看 17 个国家的 30 年：每年取 4%，只有 4 个国家的钱没有用完。加拿大的取款率最高，是 4.42%。</li>
+<li><b>Anarkulova、Cederburg、O’Doherty、Sias，《Journal of Pension Economics and Finance》，2025 年。</b><br>这项研究看 38 个发达国家：65 岁的夫妇如果能接受 5% 的可能把钱用完，取款率是 2.31%。</li>
+<li><b>Early Retirement Now，「The Ultimate Guide to Safe Withdrawal Rates」第 1 部分，2016 年（博客）。</b><br>这篇文章用美国 1871 年以来的数据，组合是一半股票、一半债券：每年取 4%，够用 30 年的成功率是 95%，够用 60 年的成功率是 65%。</li></ul>""",
+                    limits=[("取款率和目标是同一个选择。", "你取得少，钱就更稳，但你要多工作几年。养老金（CPP、OAS）开始发放以后，投资组合要支付的部分就减少了，所以提前退休的人最难的是领养老金之前的那些年。")],
                     sources=[])},
         {"id": "2.11", "slug": "when-to-take-cpp", "stage": 1, "js": cpp_js,
          "en": dict(name="Take CPP early or late", line="Every month later, CPP pays more for life.",
@@ -280,26 +280,26 @@ def stops(repo):
                             ("A newcomer’s OAS is often not full.", "The 40-year rule matters to many people.")],
                     sources=[("Government of Canada, CPP, “When to start your retirement pension”, page dated 2 October 2026.", "0.6% less a month before 65, up to 36%; 0.7% more a month after, up to 42%."),
                              ("Government of Canada, OAS, “When to start”, page dated 2 October 2026.", "0.6% more a month after 65, up to 36%; the 40-year residence rule.")]),
-         "zh": dict(name="早领还是晚领", line="每晚一个月，CPP 一辈子都多领一点。",
+         "zh": dict(name="早领还是晚领", line="你每晚领一个月，CPP 每月的金额就终身多一点。",
                     title="CPP 几岁开始领？60、65 还是 70 岁",
-                    desc="CPP 和 OAS 早领、晚领的规则，以及按今天的钱算，晚领在几岁追上早领。",
-                    lede=f"CPP 可以在 60 到 70 岁之间开始领，OAS 在 65 到 70 岁之间。比 65 岁每早一个月，CPP 少 0.6%；每晚一个月，多 0.7%，一辈子都是。按今天的钱算，60 岁开始领的人，累计领到的钱在 {c['c6065']:.0f} 岁左右被 65 岁开始领的人追上。",
-                    why="提前退休的人，在养老金开始之前全靠自己的投资。晚领让后半辈子每月的保底更高，而且跟着物价涨，等于给「活得很久」上了一份保险。",
+                    desc="本页说明 CPP 和 OAS 早领、晚领的规则，并按今天的币值算出晚领的人在几岁追上早领的人。",
+                    lede=f"CPP 可以在 60 到 70 岁之间开始领，OAS 可以在 65 到 70 岁之间开始领。你比 65 岁每早领一个月，CPP 就少 0.6%；每晚领一个月，CPP 就多 0.7%，而且终身如此。按今天的币值算，60 岁开始领的人累计领到的钱，在 {c['c6065']:.0f} 岁左右被 65 岁开始领的人追上。",
+                    why="提前退休的人在养老金开始之前，全靠自己的投资生活。晚领能提高你晚年每月的保底收入，而且这笔收入随物价上调，相当于为「活得很久」买了一份保险。",
                     body=f"""<h2>规则</h2>
 <div class="tblw"><table class="tbl"><tr><th></th><th>最早</th><th>标准</th><th>最晚</th><th>早领</th><th>晚领</th></tr>
 <tr><td><b>CPP</b></td><td>60 岁</td><td>65 岁</td><td>70 岁</td><td>每早一个月少 0.6%，60 岁领少 36%</td><td>每晚一个月多 0.7%，70 岁领多 42%</td></tr>
 <tr><td><b>OAS</b></td><td>65 岁</td><td>65 岁</td><td>70 岁</td><td>不能早领</td><td>每晚一个月多 0.6%，70 岁领多 36%</td></tr></table></div>
-<p class="note">OAS 全额要 18 岁以后在加拿大住满 40 年；不满的按住的年数 ÷ 40 领一部分。魁北克用的是 QPP，规则相近但不相同。</p>
-<h2>算一算：活到几岁，哪种领得多</h2>
+<p class="note">要领全额 OAS，你需要在 18 岁以后在加拿大住满 40 年；不满 40 年的人按居住年数 ÷ 40 领一部分。魁北克用的是 QPP，规则相近但不相同。</p>
+<h2>算一算：你活到几岁时，哪种领法领得多</h2>
 <div class="chart" id="chart"><div class="slide">活到 <input type="range" id="age" min="60" max="95" value="85"> <output id="ageo" data-unit=" 岁"></output></div>
 {cpp_chart("zh", ["60 岁开始", "65 岁开始", "70 岁开始"])}
 <div class="read"><span>60 岁开始 <b id="r0"></b></span><span>65 岁开始 <b id="r1"></b></span><span>70 岁开始 <b id="r2"></b></span></div>
-<p class="note">按 65 岁开始领每月 $1,000 举例，60 岁是 ${c['f60'] * 1000:,.0f}，70 岁是 ${c['f70'] * 1000:,.0f}。按今天的钱算，没算早领的钱拿去投资的回报，也没算税。60 岁对 70 岁，在 {c['c6070']:.0f} 岁左右追上。</p></div>""",
-                    limits=[("追上的年龄是简化算的。", "没算早领的钱拿去投资能赚多少，也没算税；CPP 的金额还取决于你缴了多少年。"),
-                            ("这里只讲规则，不说你该几岁领。", "这取决于身体、其他收入、有没有配偶，是个人的决定。"),
-                            ("新移民的 OAS 往往不是全额。", "住满 40 年的规则对很多人很要紧。")],
+<p class="note">这里以 65 岁开始领、每月 $1,000 为例：60 岁开始领是每月 ${c['f60'] * 1000:,.0f}，70 岁开始领是每月 ${c['f70'] * 1000:,.0f}。金额按今天的币值计算，没有计入早领的钱用于投资的回报，也没有计入税。60 岁开始领的人，在 {c['c6070']:.0f} 岁左右被 70 岁开始领的人追上。</p></div>""",
+                    limits=[("追上的年龄是简化计算的结果。", "计算没有计入早领的钱用于投资的回报，也没有计入税。CPP 的金额还取决于你缴费的年数。"),
+                            ("这一页只讲规则，不建议你几岁领。", "几岁领取决于你的健康、其他收入和有没有配偶，由你自己决定。"),
+                            ("新移民的 OAS 往往不是全额。", "住满 40 年这条规则对很多人很重要。")],
                     sources=[("加拿大政府，CPP「When to start your retirement pension」，页面日期 2026 年 10 月 2 日。", "早领每月少 0.6%，最多少 36%；晚领每月多 0.7%，最多多 42%。"),
-                             ("加拿大政府，OAS「When to start」，页面日期 2026 年 10 月 2 日。", "晚领每月多 0.6%，最多多 36%；40 年居住的规则。")])},
+                             ("加拿大政府，OAS「When to start」，页面日期 2026 年 10 月 2 日。", "晚领每月多 0.6%，最多多 36%。页面还说明了住满 40 年的规则。")])},
     ]
 
 
@@ -347,6 +347,7 @@ CSS = """
 .src li b { color:var(--ink); font-weight:600; }
 .cta { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; margin:34px 0 0; }
 .cta p { margin:0 0 14px; }
+.cta .dl p { margin:0 0 -2px; }
 .pn { display:flex; justify-content:space-between; gap:16px; margin:34px 0 0; padding:18px 0 0; border-top:1px solid var(--grid); font-size:15.5px; }
 .pn a { text-decoration:none; color:var(--ink-2); } .pn a b { color:var(--ink); }
 .checked { font-size:14px; color:var(--muted); margin:18px 0 56px; }
@@ -418,7 +419,7 @@ def stop_page(st, lang, base, css, published, download, counter=""):
   {t['body']}
   {f'<h2>{e(w["src"])}</h2><ul class="src">{src}</ul>' if src else ''}
   <h2>{e(w['limits'])}</h2><ul class="src">{lim}</ul>
-  <div class="cta"><p>{e(w['cta'])}</p><div class="actions"><a class="btn primary" href="{download}" data-goatcounter-click="download-mac">{e(w['download'])}</a><a class="btn secondary" href="{up}dashboard.html?lang={lang}" data-goatcounter-click="open-demo">{e(w['demo'])}</a></div></div>
+  <div class="cta"><p>{e(w['cta'])}</p><div class="actions"><a class="btn line" href="{up}dashboard.html?lang={lang}" data-goatcounter-click="open-demo">{e(w['demo'])}</a>{download[lang]}</div></div>
   <nav class="side-n"><h3>{e(w['stages'][st['stage']])}</h3>{side}</nav>
   <div class="pn">{pn}</div>
   <p class="checked">{e(CHECKED[lang])}</p>
@@ -447,7 +448,7 @@ def index_page(lang, base, css, published, download, counter=""):
   <h1>{e(w['road'])}</h1>
   <p class="lede">{e(w['index_lede'])}</p>
   {''.join(parts)}
-  <div class="cta" style="margin-bottom:56px"><p>{e(w['index_cta'])}</p><div class="actions"><a class="btn primary" href="{download}" data-goatcounter-click="download-mac">{e(w['download'])}</a><a class="btn secondary" href="{up}dashboard.html?lang={lang}" data-goatcounter-click="open-demo">{e(w['demo'])}</a></div></div>
+  <div class="cta" style="margin-bottom:56px"><p>{e(w['index_cta'])}</p><div class="actions"><a class="btn line" href="{up}dashboard.html?lang={lang}" data-goatcounter-click="open-demo">{e(w['demo'])}</a>{download[lang]}</div></div>
 </div></main>
 </body>
 </html>
