@@ -608,6 +608,23 @@ CROP_BOX = """([k, n]) => { const s = document.querySelector('section[data-pg="'
   return [a.x, top, a.width, b.bottom - top]; }"""
 
 
+# The crops are taken once per language (2026-11-28, user 001: the Chinese front page showed the
+# English dashboard). The page reads `?lang=`; the Chinese files carry `-zh` before the extension.
+CROP_LANGS = (("en", ""), ("zh", "-zh"))
+
+
+def crops(browser, url, dst):
+    for lang, suffix in CROP_LANGS:
+        for fn, key, n in CROPS:
+            pg = browser.new_page(viewport={"width": 1180, "height": 1400}, device_scale_factor=2)
+            pg.goto(f"{url}?lang={lang}"); pg.wait_for_timeout(500)
+            pg.eval_on_selector(f'[data-k="{key}"]', "el => el.click()"); pg.wait_for_timeout(400)
+            x, y, w, h = pg.evaluate(CROP_BOX, [key, n]); m = 16
+            pg.screenshot(path=os.path.join(dst, fn.replace(".png", suffix + ".png")),
+                          clip={"x": x - m, "y": y, "width": w + 2 * m, "height": h + 6})
+            pg.close()
+
+
 def screenshots(out):
     try:
         from playwright.sync_api import sync_playwright
@@ -630,17 +647,11 @@ def screenshots(out):
             pg.goto(paths[which]); pg.wait_for_timeout(500)
             pg.eval_on_selector(f'[data-k="{key}"]', "el => el.click()"); pg.wait_for_timeout(400)
             pg.screenshot(path=os.path.join(dst, fn)); pg.close()
-        for fn, key, n in CROPS:
-            pg = b.new_page(viewport={"width": 1180, "height": 1400}, device_scale_factor=2)
-            pg.goto(paths["main"]); pg.wait_for_timeout(500)
-            pg.eval_on_selector(f'[data-k="{key}"]', "el => el.click()"); pg.wait_for_timeout(400)
-            x, y, w, h = pg.evaluate(CROP_BOX, [key, n]); m = 16
-            pg.screenshot(path=os.path.join(dst, fn), clip={"x": x - m, "y": y, "width": w + 2 * m, "height": h + 6})
-            pg.close()
+        crops(b, url, dst)
         srv.shutdown()
         n = panel_shots(out, dst, b)
         b.close()
-    print(f"  screenshots: {len(SHOTS)} pages, {len(CROPS)} crops and {n} panel views written to docs/screens/")
+    print(f"  screenshots: {len(SHOTS)} pages, {len(CROPS) * len(CROP_LANGS)} crops and {n} panel views written to docs/screens/")
 
 
 # The monthly panel's four views, in English and Chinese, for the front page's "Once a month,

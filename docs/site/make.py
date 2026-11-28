@@ -58,28 +58,27 @@ EN = dict(
     name="FIRE Toad",
     nav=[("path/", "FIRE questions"), ("#setup", "Setting up"), ("#how", "A month with the app"), ("#banks", "Banks"), ("#ai", "AI assist"), ("#faq", "FAQ")],
     h1="How many years until work is optional?",
-    lede=("Once a month, drop your bank statements into a folder. FIRE Toad reads them on your Mac, "
-          "checks that each one adds up, and works out what you spend, what you keep, and how many years "
-          "until financial independence — then how long the money lasts once you stop, with CPP and OAS counted."),
-    demo="Try the live demo", download="Download for Mac — free",
-    mac=("For Macs with Apple silicon, macOS 11 or later. Intel Mac (macOS 10.15 or later)? ",
-         "Download the Intel version", "."),
-    fine=(f"The demo shows {DEMO['first']}'s money — a made-up {DEMO['age']}-year-old in {DEMO['city']}. "
-          "Nothing to install. The app is signed and notarised by Apple, works in English and Chinese, "
-          "and is free and open source (MIT)."),
+    lede=("FIRE Toad is a Mac app that tells you how many years until financial independence, and how long "
+          "your money lasts after you stop working. Drop in your bank statements once a month. It reads them "
+          "on your computer, with no bank login."),
+    demo="Try the live demo", get="Free download for Mac",
+    download=("Apple silicon", "macOS 11 or later"), download_intel=("Intel", "macOS 10.15 or later"),
+    mac=("Which Mac do I have?", "Open the Apple menu, then About This Mac. A line that says Chip means "
+         "Apple silicon. A line that says Processor means Intel."),
     phone=("For now, FIRE Toad is a download for Mac only.", "There is no phone or Windows version. "
            "The live demo opens in any computer's browser; on a phone it is too narrow and scrolls sideways.",
            "Send yourself the link", "Link copied", "Open the demo anyway",
            "Paste it into a message or an email to yourself, then open it on your Mac."),
-    hero_alt="The FIRE page: how many years to financial independence, and what investing more each month changes",
+    hero_img="crop-fire.png", hero_alt="The FIRE page: how many years to financial independence, and what investing more each month changes",
     points=[("Years, not just a budget.", "How many years until financial independence at what you really "
-             "invest, and what $400 more a month would change. Your TFSA, RRSP and FHSA in one net worth."),
+             "invest, and how much sooner if you invest more. Your TFSA, RRSP and FHSA in one net worth, with "
+             "CPP and OAS counted."),
             ("No bank login.", "You download your statements; the app reads them on your computer. "
-                               "Nothing is uploaded, and there's no account to create. Each statement is "
+                               "There's no account to create. Each statement is "
                                "checked against the totals your bank printed on it, so nothing is missed "
                                "or counted twice."),
-            ("AI assist, if you want it.", "A shop the app doesn't know gets a suggested category from "
-             "Claude, ChatGPT or DeepSeek, with your own key. Only the shop's name is sent, and you still choose.")],
+            ("AI assist, if you want it.", "For a shop the app doesn't know, Claude, ChatGPT or DeepSeek can "
+             "suggest a category. It's off until you turn it on. Only the shop's name is sent, and you still choose.")],
     setup_lab="The first time", setup_h="Set up in 20–30 minutes", setup_img="setup",
     setup=[("Bring 1–3 months", "Download your last one to three months of statements, plus your broker's export "
             "if you have one, and drop them in.",
@@ -164,6 +163,8 @@ EN = dict(
           "one for Intel (macOS 10.15 or later). To check which you have: Apple menu → About This Mac, "
           "the Chip or Processor line. There is no Windows download yet; there it runs from Python "
           "(python3 app.py)."),
+         ("Is the download safe?", "It is signed and notarised by Apple, which means Apple has checked it "
+          "for known malware. macOS asks only once whether to open it."),
          ("My bank isn't on the list.", "Download your transactions as OFX or QFX (the Quicken or "
           "Money option) — most Canadian banks offer it. If yours doesn't, use a CSV, or type in the "
           "balance once a month.")],
@@ -179,93 +180,99 @@ ZH = dict(
     name="FIRE蛙 FIRE Toad",
     nav=[("path/", "FIRE 问答"), ("#setup", "建账"), ("#how", "每月怎么用"), ("#banks", "支持的银行"), ("#ai", "AI 辅助"), ("#faq", "常见问题")],
     h1="离财务自由，还有几年？",
-    lede=("每个月把银行对账单放进一个文件夹。FIRE蛙在你的 Mac 上逐份读取、核对金额，算出你花多少、存下多少、"
-          "还要几年财务自由，再算停工以后钱能撑多久，CPP 和 OAS 也算进去。"),
-    demo="看在线演示", download="免费下载 Mac 版",
-    mac=("适用于 Apple 芯片的 Mac，macOS 11 及以上。Intel 芯片的 Mac（macOS 10.15 及以上）请",
-         "下载 Intel 版", "。"),
-    fine=(f"演示里是 {DEMO['first']} 的钱：一位住在{CITY_ZH.get(DEMO['city'], DEMO['city'])}的 {DEMO['age']} 岁上班族，"
-          "人物是虚构的。不用安装，打开就能看。app 已通过 Apple 签名和公证，支持中英文，免费开源（MIT）。"),
+    lede=("FIRE蛙是一个 Mac app。它读你的银行对账单，算出你离财务自由还有几年，以及你不工作以后钱能用多久。"
+          "你每月把对账单拖进去一次，它在你的电脑上读取，不用连接银行。"),
+    demo="看在线演示", get="免费下载 Mac 版",
+    download=("Apple 芯片", "macOS 11 及以上"), download_intel=("Intel 芯片", "macOS 10.15 及以上"),
+    mac=("我的 Mac 是哪种？", "点左上角苹果菜单，再点「关于本机」。有「芯片」那一行的是 Apple 芯片，"
+         "有「处理器」那一行的是 Intel。"),
     phone=("目前只支持 Mac 下载。", "目前没有手机版和 Windows 版。在线演示用任何电脑的浏览器都能看；手机屏幕太窄，要左右滑动。",
            "把链接发给自己", "链接已复制", "仍在手机上看演示",
            "粘贴到微信或邮件里发给自己，再在 Mac 上打开。"),
-    hero_alt="FIRE 页：还要几年财务自由，每月多投一点会怎样",
-    points=[("不只是记账，是还要几年。", "按你实际投进去的钱，算还要几年财务自由，每月多投 400 元能早多少。"
-             "TFSA、RRSP、FHSA 都算进同一个净值。"),
-            ("不用连银行。", "对账单你自己下载，app 在你的电脑上读取，不上传任何东西，也不用注册。"
-             "每份对账单都与银行印出的合计核对，不漏记、不重记。"),
-            ("想用的话，有 AI 辅助。", "app 不认识的商户，由 Claude、ChatGPT 或 DeepSeek 建议一个分类，用你自己的 key。"
-             "只发商户名，最后还是你定。")],
-    setup_lab="第一次", setup_h="建账，20–30 分钟", setup_img="setup-zh",
-    setup=[("带上 1–3 个月的文件", "从网银下载最近一到三个月的对账单；有券商账户的话，再导出一份券商记录，一起拖进来。",
-            "认出每份文件，用它们替你起好账户。",
+    hero_img="crop-fire-zh.png", hero_alt="FIRE 页：还要几年财务自由，每月多投一点会怎样",
+    points=[("不只记账，还算出你还要工作几年。", "FIRE蛙按你每月实际投资的金额，算出你还要工作几年才能财务自由，"
+             "也算出你每月多投资一些能提前多久。它把 TFSA、RRSP、FHSA 计入同一个净值，也把 CPP 和 OAS 算进去。"),
+            ("不用连接银行。", "你自己从网银下载对账单，FIRE蛙在你的电脑上读取，你不用注册账号。"
+             "它把每份对账单与银行印出的合计核对，所以不会漏记，也不会重记。"),
+            ("你想用的话，可以开启 AI 辅助。", "遇到 FIRE蛙不认识的商户，你可以让 Claude、ChatGPT 或 DeepSeek 建议一个分类。"
+             "AI 辅助默认关闭。开启以后，FIRE蛙只把商户名字发给 AI，分类最后由你决定。")],
+    setup_lab="第一次使用", setup_h="建账需要 20–30 分钟", setup_img="setup-zh",
+    setup=[("准备最近 1–3 个月的文件","你从网银下载最近一到三个月的对账单。有券商账户的话，再导出一份券商记录。"
+            "然后把这些文件一起拖进 app。",
+            "它认出每份文件，并根据这些文件为你建好账户。",
             "app 里：拖进来的文件，和据此起好的三个账户"),
-           ("核对它填好的", "只改不对的：你的账户、每月收入和日常开销、要不要跟踪 FIRE、每月哪天导入。",
-            "每一屏都从你的文件里填好：每个账户和余额、你的工资、卡上每月花多少。",
+           ("核对它填好的内容", "你只需要改不对的地方：你的账户、每月收入和日常支出、是否跟踪 FIRE 目标、每月哪天导入。",
+            "它根据你的文件把每一屏填好：每个账户和余额、你的工资、每张卡每月的支出。",
             "app 里：每个账户都已填好，带余额和用途"),
-           ("生成你的页面", "点「开始生成」，再给它认不出的商户归类。",
-            "读每份文件、核对合计，做出你的页面。常见的加拿大连锁店已经归好类。",
+           ("生成你的页面", "你点「开始生成」，再给它认不出的商户归类。",
+            "它读取每份文件、核对合计，然后生成你的页面。常见的加拿大连锁店它已经归好类。",
             "app 里：生成之前，把你定的都核对一遍")],
     how_lab="每月怎么用", how_h="每个月，你只做三件事", you="你", app="app",
-    steps=[("下载文件", "从网银下载上个月的对账单；有券商账户的话，再导出一份券商记录。",
-            "提醒你还差哪几份、每份去哪下载。",
+    steps=[("下载对账单", "你从网银下载上个月的对账单。有券商账户的话，再导出一份券商记录。",
+            "它提醒你还缺哪几份文件，以及每份文件去哪里下载。",
             "app 里：每个账户还差什么，文件夹里已经有哪些文件"),
-           ("导入", "把文件拖进来，点「导入」。",
-            "在你的 Mac 上逐份读取，不上传；和对账单自己印的合计一致才收进来。导入后也可以撤销。",
+           ("导入文件", "你把文件拖进 app，点「导入」。",
+            "它在你的 Mac 上逐份读取文件，不上传。文件里的交易与对账单上印的合计一致，它才收进来。导入以后你也可以撤销。",
             "app 里：写进去之前，先告诉你会加进来什么"),
-           ("归类", "回答只有你知道的事，比如第一次出现的商户、没写付款人的 e-Transfer。有的月份一个问题都没有。",
+           ("给交易归类", "你回答只有你知道的事，比如第一次出现的商户属于哪一类、没写付款人的 e-Transfer 是谁付的。"
+            "有的月份它一个问题都不问。",
             "你说过的商户和付款人，它都会记住。",
             "app 里：一次只问一件事，这里是一笔没写付款人的 e-Transfer")],
-    then_h="然后", then_p="你的总览页加上新的一个月：花了多少，净值怎么变。",
+    then_h="然后", then_p="你的总览页多出新的一个月，你能看到这个月花了多少、净值变了多少。",
     then_alt="app 里：这次改了什么，净值前后各是多少",
     panel="panel-zh",
-    ai_lab="AI 辅助——可选", ai_h="不认得的商户？AI 给建议，你来选。",
-    ai=[("只建议，不替你定", "第一次出现的商户会带一个建议的类别：卡片上第一个按钮，标明是 AI 辅助的建议。"
-         "还是你自己点，也没有「全部接受」。",
+    ai_lab="AI 辅助（可选）", ai_h="遇到不认识的商户，AI 给出建议，由你来选。",
+    ai=[("AI 只提建议，不替你决定", "第一次出现的商户会带一个建议的类别。这个建议是卡片上的第一个按钮，"
+         "上面标明它来自 AI 辅助。选哪一类仍由你自己点，页面上没有「全部接受」的按钮。",
          "ai-card-zh.png", "面板里的一张卡片：AI 辅助的建议是第一个按钮"),
-        ("用你自己的 AI，发了什么都看得到", "Claude、ChatGPT 或 DeepSeek，用你自己的 API key；或者 Mac 上已经装好的 Ollama。"
-         "每月一次，只发商户名，从不发金额、日期和账户。设置里列着发过的每一个、它的建议你收下了几个。"
-         "默认关闭；关掉时 key 一起删掉。",
-         "ai-settings.png", "设置里的 AI 辅助：服务、key、问过几次、发了什么")],
-    q_lab="它能回答",
-    qs=[("我现在的净值是多少？", "所有账户、所有币种合在一起的净值：每一行是这笔钱的用途，色条的颜色表示取用有多方便。",
-         "crop-home.png", "首页：净值、还要几年财务自由、这个月的投资和花销"),
-        ("钱都花到哪了？", "按分类、按月份看一整年，并标出值得注意的：最大的分类、订阅、花得最多的月份。",
-         "crop-year.png", "这一年：按分类的花销和值得注意的地方"),
-        ("我的投资怎么分布？", "投资组合按币种、资产类别和账户拆开看。",
-         "crop-port.png", "投资组合：按币种、资产类别和账户"),
-        ("对账单都齐了吗？", "每份对账单哪个月到了、还差哪些，一目了然。",
-         "crop-src.png", "对账单：每份每个月到了就是一个点")],
-    road_lab="FIRE 问答", road_h="走向财务自由，要先弄懂的几个问题",
-    road_lede="一页一个问题，一句话答案，带出处，还有可以自己试的计算器。",
-    road_more="看全部 FIRE 问答 →",
-    banks_lab="支持哪些银行", banks_h="直接用银行提供的文件",
-    banks=[("直接读取", ["RBC · PDF", "BMO · PDF", "Wealthsimple · 导出"]),
-           ("下载成 OFX 或 QFX 格式", ["TD", "Scotiabank", "CIBC", "Tangerine", "大多数其他银行"]),
-           ("其他", "每月看一眼银行 app 里的余额，手动填一次。")],
+        ("你用自己的 AI，也能看到发出去的每一项", "你可以用 Claude、ChatGPT 或 DeepSeek，这需要你自己的 API 密钥；"
+         "也可以用 Mac 上已经装好的 Ollama。FIRE蛙每月只发一次，只发商户名字，从不发金额、日期和账户。"
+         "设置页列出发过的每一个商户名字，以及你采纳了多少个建议。AI 辅助默认关闭。你关掉它的时候，FIRE蛙会把密钥一起删除。",
+         "ai-settings.png", "设置里的 AI 辅助：服务、密钥、问过几次、发了什么")],
+    q_lab="它能回答这些问题",
+    qs=[("我现在的净值是多少？", "这一页把你所有账户、所有币种的钱合成一个净值。每一行写明这笔钱的用途，"
+         "色条的颜色表示这笔钱取用起来有多方便。",
+         "crop-home-zh.png", "首页：净值、还要几年财务自由、这个月的投资和支出"),
+        ("我的钱都花到哪里了？", "这一页按分类和月份列出你一整年的支出，并标出值得注意的几项：最大的分类、订阅、支出最多的月份。",
+         "crop-year-zh.png", "这一年：按分类的支出和值得注意的地方"),
+        ("我的投资怎么分布？", "这一页把你的投资组合按币种、资产类别和账户分别列出。",
+         "crop-port-zh.png", "投资组合：按币种、资产类别和账户"),
+        ("我的对账单都齐了吗？", "这一页列出每份对账单哪些月份已经收到、哪些月份还缺。",
+         "crop-src-zh.png", "对账单：每份每个月到了就是一个点")],
+    road_lab="FIRE 问答", road_h="走向财务自由之前，你要先弄懂几个问题",
+    road_lede="每一页回答一个问题：先用一句话给出答案，再列出出处，并附一个你可以自己试的计算器。",
+    road_more="查看全部 FIRE 问答 →",
+    banks_lab="支持哪些银行", banks_h="FIRE蛙直接读银行给你的文件",
+    banks=[("直接读取", ["RBC 的 PDF 对账单", "BMO 的 PDF 对账单", "Wealthsimple 的导出文件"]),
+           ("需要先下载成 OFX 或 QFX 格式", ["TD", "Scotiabank", "CIBC", "Tangerine", "其他大多数银行"]),
+           ("其他", "你每月在银行 app 里看一次余额，手动填进 FIRE蛙。")],
     banks_more="查看所有银行和券商 →", banks_doc="docs/zh/banks.md",
-    install_more="安装说明 →", install_doc="docs/zh/install.md",
+    install_more="查看安装说明 →", install_doc="docs/zh/install.md",
     code_links=["开源", "谁都可以检查"],
-    faq_lab="常见问题", faq_h="试用之前，你可能想知道",
-    faq=[("免费吗？", "免费、开源（MIT），没有订阅。背后没有公司服务器：app 在你的 Mac 上运行，不用注册，"
-          "也就没有你的数据可以拿去卖。代码公开，谁都可以检查。"),
-         ("我已经在用表格记账了，为什么要换？", "用得顺手就继续用。表格里要你亲手做的事——一行行录入、"
-          "一笔笔分类、和银行对账——FIRE蛙替你做，图表也画好了。数据都存成普通的 CSV 文件，你的表格照样能打开。"),
-         ("需要连接我的银行吗？", "不需要。每月一次，你像平时一样登录网银、下载对账单。FIRE蛙从不登录银行，"
-          "所以不会让你反复验证，也永远拿不到你的银行密码。"),
-         ("分类要我一条条自己弄吗？", "基本不用。归过一次类的商户，之后都会自动归到同一类。只有第一次出现的商户才会"
-          "问你，点一下就行；常见的加拿大连锁店已经预先填好，你确认一下即可。选「不确定」也可以。打开 AI 辅助的话，其余的也会带一个建议。"),
-         ("数据存在哪里？", "存在你 Mac 上的一个文件夹里：普通的 CSV、JSON 文件和一个网页。FIRE蛙不会把你的财务数据"
+    faq_lab="常见问题", faq_h="试用之前，你可能想知道这些",
+    faq=[("FIRE蛙免费吗？", "FIRE蛙免费、开源（MIT 许可），不用订阅。它背后没有公司的服务器：app 在你的 Mac 上运行，"
+          "你不用注册，所以没有人能拿你的数据去卖。代码是公开的，谁都可以检查。"),
+         ("我已经在用表格记账了，为什么要换？", "表格用得顺手，你就继续用。表格里要你亲手做的事，FIRE蛙替你做："
+          "逐行录入、逐笔分类、与银行对账。图表它也替你画好。它把数据存成普通的 CSV 文件，你的表格照样能打开。"),
+         ("FIRE蛙需要连接我的银行吗？", "不需要。你每月像平时一样登录网银、下载对账单。FIRE蛙从不登录你的银行，"
+          "所以它不会让你反复验证身份，也永远拿不到你的银行密码。"),
+         ("每笔交易都要我自己分类吗？", "基本不用。你给一个商户归过一次类，以后它的交易都自动归到同一类。"
+          "FIRE蛙只在商户第一次出现时问你，你点一下就行。常见的加拿大连锁店已经预先填好，你确认即可。"
+          "你也可以选「不确定」。你开启 AI 辅助的话，其余的商户也会带一个建议。"),
+         ("我的数据存在哪里？", "你的数据存在你 Mac 上的一个文件夹里，是普通的 CSV、JSON 文件和一个网页。FIRE蛙不会把你的财务数据"
           "发给任何人。只有一种情况例外：你自己开了 AI 辅助，而且用的是网上的 AI。这时商户名字会发给它。"
-          "如果 AI 装在你自己的电脑上，就什么都不会发出去。文件夹需要你自己备份。"),
-         ("我没打算提前退休，也能用吗？", "能。不设目标，它就是你花了多少、每月存下多少、没了工资存款能撑多久。"
-          "想看还要几年财务自由的时候，它一直在。"),
-         ("哪些电脑能用？", "Mac 都能用：Apple 芯片的 Mac 一个安装包（macOS 11 及以上），Intel 芯片的 Mac 一个"
-          "（macOS 10.15 及以上）。查法：左上角苹果菜单 →「关于本机」，看「芯片」或「处理器」那一行。Windows 还没有"
-          "安装包，可以用 Python 运行（python3 app.py）。"),
-         ("我的银行不在列表里怎么办？", "把交易记录下载成 OFX 或 QFX 格式（选 Quicken 或 Money 那一项），"
-          "加拿大大多数银行都支持。实在不行，也可以用 CSV，或者每月手动填一次余额。")],
-    end_h="先用示例数据试试看。",
+          "如果 AI 装在你自己的电脑上，就什么都不会发出去。这个文件夹需要你自己备份。"),
+         ("我没打算提前退休，也能用吗？", "能。你不设目标的时候，FIRE蛙告诉你每月花了多少、存下多少，以及没有工资时存款能用多久。"
+          "你想知道还要工作几年才能财务自由的时候，可以随时开启 FIRE 跟踪。"),
+         ("FIRE蛙能在哪些电脑上用？", "FIRE蛙能在 Mac 上用。Apple 芯片的 Mac 用一个安装包，需要 macOS 11 及以上；"
+          "Intel 芯片的 Mac 用另一个安装包，需要 macOS 10.15 及以上。要查你的 Mac 是哪种，请点左上角的苹果菜单，"
+          "再点「关于本机」，看里面是「芯片」还是「处理器」那一行。Windows 目前没有安装包，"
+          "会用 Python 的人可以用 python3 app.py 运行。"),
+         ("下载的安装包安全吗？", "安装包经过 Apple 签名和公证，也就是 Apple 检查过里面没有已知的恶意软件。"
+          "你第一次打开时，macOS 只会问一次是否打开。"),
+         ("我的银行不在列表里怎么办？", "你可以把交易记录下载成 OFX 或 QFX 格式，在网银里选 Quicken 或 Money 那一项，"
+          "加拿大大多数银行都支持。如果你的银行不支持，你也可以用 CSV 文件，或者每月手动填一次余额。")],
+    end_h="你可以先用示例数据试一试。",
     foot=[(GH, "FIRE蛙的 GitHub"), (GH + "/blob/main/docs/zh/install.md", "安装说明")],
 )
 
@@ -278,7 +285,10 @@ CSS = """
         --btn:#4d4842; --btn-hover:#3d3934; --band:#3a3733; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
-body { margin:0; background:var(--page); color:var(--ink);
+/* A little depth (2026-11-27): paper grain over the page, and a soft light behind the top. */
+body { margin:0; color:var(--ink); background:var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .17 0 0 0 0 .16 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .17 0 0 0 0 .16 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(900px 520px at 72% 60px, #f8f6f2 0, rgba(248,246,242,0) 70%);
+       background-repeat:repeat, no-repeat;
        font:16px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif; }
 a { color:inherit; }
 .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
@@ -299,16 +309,34 @@ a { color:inherit; }
 .lab { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
 .hero { display:grid; grid-template-columns:1fr 1.15fr; gap:48px; align-items:center; padding:64px 0 56px; }
 @media (max-width:980px) { .hero { grid-template-columns:1fr; gap:36px; padding:40px 0; } }
-h1 { font-size:clamp(30px,3.3vw,44px); line-height:1.1; letter-spacing:-.025em; margin:0 0 18px; }
+h1 { font-size:clamp(32px,3.8vw,50px); line-height:1.08; letter-spacing:-.03em; margin:0 0 20px; text-wrap:balance; }
 :lang(zh) h1, :lang(zh-CN) h1 { letter-spacing:0; line-height:1.25; }
 .lede { color:var(--ink-2); font-size:18px; margin:0 0 26px; max-width:34em; }
 .actions { display:flex; flex-wrap:wrap; gap:10px; }
-.btn { display:inline-block; border-radius:9px; padding:12px 18px; font-size:16px; font-weight:600; text-decoration:none; }
-.primary { background:var(--btn); color:#fff; }
+.btn { display:inline-block; border-radius:10px; padding:12px 18px; font-size:16px; font-weight:600; text-decoration:none;
+       transition:background .15s, box-shadow .15s, transform .1s; }
+.btn:active { transform:translateY(1px); }
+.primary { background:linear-gradient(#5a544d, #443f3a); color:#fff;
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 1px 2px rgba(46,44,41,.3), 0 6px 14px -4px rgba(46,44,41,.28); }
 .primary:hover { background:var(--btn-hover); }
-.secondary { background:var(--pill); color:var(--ink); }
+.secondary { background:var(--pill); color:var(--ink); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 1px 2px rgba(46,44,41,.1); }
 .secondary:hover { background:var(--grid); }
+.line { color:var(--ink); background:var(--surface); box-shadow:inset 0 0 0 1px var(--grid), 0 1px 2px rgba(46,44,41,.08); }
+.line:hover { background:var(--pill); }
 .fine { color:var(--muted); font-size:14px; margin:14px 0 0; max-width:36em; }
+/* The two downloads: one row, equal widths, the kind of Mac on the first line and the system it
+   needs on the second, under one line that says what they are. */
+.dl { flex:0 0 100%; display:grid; grid-template-columns:repeat(2, minmax(0, 210px)); gap:10px; }
+.dl p { grid-column:1 / -1; margin:0 0 -2px; font-size:14px; font-weight:600; color:var(--ink-2); }
+.dl .btn { display:flex; align-items:center; gap:11px; padding:11px 16px; }
+.dl svg { flex:none; opacity:.85; }
+.dl b, .dl small { display:block; }
+.dl b { font-weight:600; line-height:1.25; }
+.dl small { font-size:12.5px; font-weight:400; opacity:.78; line-height:1.3; }
+.end .dl p { color:rgba(255,255,255,.8); }
+details.mac summary { cursor:pointer; width:fit-content; color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; list-style:none; }
+details.mac summary::-webkit-details-marker { display:none; }
+details.mac p { margin:8px 0 0; }
 /* On a phone (2026-11-21): nothing here can be installed and the demo wants a wide screen, so the
    buttons give way to one line saying to open the site on a computer, a button that sends the link
    on (the phone's share sheet, else the clipboard), and the picture moves up under the question. */
@@ -331,6 +359,11 @@ h1 { font-size:clamp(30px,3.3vw,44px); line-height:1.1; letter-spacing:-.025em; 
 }
 .shot { margin:0; background:var(--page); border:1px solid var(--border); border-radius:14px; overflow:hidden;
         box-shadow:0 1px 2px rgba(46,44,41,.05), 0 12px 32px rgba(46,44,41,.09); }
+/* The top picture sits in a window: a title bar with its three dots, and a longer shadow. */
+.shot.win { border-radius:12px; box-shadow:0 0 0 1px rgba(46,44,41,.04), 0 2px 4px rgba(46,44,41,.06), 0 14px 28px -6px rgba(46,44,41,.12), 0 40px 70px -20px rgba(46,44,41,.28); }
+.shot.win::before { content:""; display:block; height:30px; border-bottom:1px solid var(--border);
+  background:radial-gradient(circle 5px at 18px 50%, #d9d4cc 98%, transparent) , radial-gradient(circle 5px at 36px 50%, #d9d4cc 98%, transparent),
+             radial-gradient(circle 5px at 54px 50%, #d9d4cc 98%, transparent), linear-gradient(#f9f8f5, #f1efeb); }
 .shot img { display:block; width:100%; height:auto; }
 .points { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:0; padding:0; list-style:none; }
 @media (max-width:980px) { .points { grid-template-columns:1fr; } }
@@ -396,8 +429,10 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 .end h2 { margin:0; color:#fff; font-size:clamp(22px,2.6vw,28px); }
 .end .primary { background:#fff; color:var(--ink); }
 .end .primary:hover { background:var(--pill); }
-.end .secondary { background:rgba(255,255,255,.12); color:#fff; }
+.end .secondary { background:rgba(255,255,255,.12); color:#fff; box-shadow:none; }
 .end .secondary:hover { background:rgba(255,255,255,.2); }
+.end .line { color:#fff; background:transparent; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4); }
+.end .line:hover { background:rgba(255,255,255,.12); }
 @media (max-width:600px) { .end { padding:28px 20px; } }
 .end .phone { margin:0; }
 .end .phone p { color:#fff; }
@@ -423,8 +458,9 @@ def page(t, base):
     panel = lambda i: f"{t['panel']}-{i}.png"   # the app's monthly panel at step i, taken by tools/demo.py
     img = lambda f, alt, lazy=True: (f'<img src="{up}screens/{f}" alt="{e(alt)}"'
                                      + (' loading="lazy"' if lazy else "") + ">")
-    btns = (f'<a class="btn primary" href="{DOWNLOAD}" data-goatcounter-click="download-mac">{e(t["download"])}</a>'
-            f'<a class="btn secondary" href="{demo}" data-goatcounter-click="open-demo">{e(t["demo"])}</a>')
+    # The demo comes first (user 001, 2026-11-27): it needs no install, and most visitors look before
+    # they download. It is outlined, so it does not read as a third download.
+    btns = (f'<a class="btn line" href="{demo}" data-goatcounter-click="open-demo">{e(t["demo"])}</a>' + downloads(t))
     onphone = (f'<div class="phone"><p><b>{e(t["phone"][0])}</b>{"" if t["lang"].startswith("zh") else " "}'
                f'{e(t["phone"][1])}</p>'
                f'<button class="btn primary" type="button" data-url="{url}" data-done="{e(t["phone"][3])}">'
@@ -483,10 +519,9 @@ def page(t, base):
       <p class="lede">{e(t['lede'])}</p>
       <div class="actions">{btns}</div>
       {onphone}
-      <p class="fine mac">{e(t['mac'][0])}<a href="{DOWNLOAD_INTEL}" data-goatcounter-click="download-intel">{e(t['mac'][1])}</a>{e(t['mac'][2])}</p>
-      <p class="fine">{code(e(t['fine']), 0)}</p>
+      <details class="fine mac"><summary>{e(t['mac'][0])}</summary><p>{e(t['mac'][1])}</p></details>
     </div>
-    <figure class="shot">{img('crop-fire.png', t['hero_alt'], lazy=False)}</figure>
+    <figure class="shot win">{img(t['hero_img'], t['hero_alt'], lazy=False)}</figure>
   </div>
   <ul class="points">{''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in t['points'])}</ul>
 
@@ -558,13 +593,30 @@ def road_stops():
     return sorted(road.stops(REPO), key=lambda s: [int(x) for x in s["id"].split(".")])
 
 
+def downloads(t):
+    """The two download buttons under their one label, for the front page and the question pages.
+
+    One button for each kind of Mac (2026-11-27, user 001): a browser cannot tell the page which chip
+    a Mac has, so the page cannot pick and the owner does. Apple silicon is the dark one, because most
+    Macs sold since 2020 have it; Intel is a full button beside it, lighter, and not small print."""
+    e = html.escape
+    arrow = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v8.5M4.2 7.2 8 11l3.8-3.8'
+             'M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    dl = lambda href, click, kind, words: (
+        f'<a class="btn {kind}" href="{href}" data-goatcounter-click="{click}" aria-label="{e(t["get"])}: {e(words[0])}">'
+        f'{arrow}<span><b>{e(words[0])}</b><small>{e(words[1])}</small></span></a>')
+    return (f'<div class="dl"><p>{e(t["get"])}</p>'
+            + dl(DOWNLOAD, "download-mac", "primary", t["download"])
+            + dl(DOWNLOAD_INTEL, "download-intel", "secondary", t["download_intel"]) + '</div>')
+
+
 def build(dst, base):
     base = base.rstrip("/")
     os.makedirs(os.path.join(dst, "zh"), exist_ok=True)
     for t in (EN, ZH):
         with open(os.path.join(dst, t["path"], "index.html"), "w", encoding="utf-8") as f:
             f.write(page(t, base))
-    stops = road.build(dst, base, CSS, REPO, DOWNLOAD, counter_tag())
+    stops = road.build(dst, base, CSS, REPO, {"en": downloads(EN), "zh": downloads(ZH)}, counter_tag())
     with open(os.path.join(dst, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + "".join(f"  <url><loc>{base}/{p}</loc></url>\n" for p in ["", "zh/", "dashboard.html"] + stops)
