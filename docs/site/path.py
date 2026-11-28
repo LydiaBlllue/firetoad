@@ -368,7 +368,7 @@ def head(lang, title, desc, url, alt_en, alt_zh, up, css, ld=None, counter=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)} — FIRE Toad</title>
+<title>{e(title)} — {e(WORDS[lang]['name'])}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="en" href="{alt_en}">
