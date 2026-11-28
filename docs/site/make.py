@@ -56,7 +56,7 @@ EN = dict(
     desc=("Free, open-source Mac app for Canadians: how many years until financial independence, worked "
           "out from your own RBC, BMO or other bank statements. No bank login, no account."),
     name="FIRE Toad",
-    nav=[("#tells", "What it tells you"), ("#setup", "Setting up"), ("#how", "A month with the app"), ("#banks", "Banks"), ("#ai", "AI assist"), ("path/", "FIRE questions"), ("#faq", "FAQ")],
+    nav=[("#setup", "Setting up"), ("#banks", "Banks"), ("path/", "FIRE questions"), ("#faq", "FAQ")],
     h1="How many years until work is optional?",
     lede=("FIRE Toad is a Mac app that tells you how many years until financial independence, and how long "
           "your money lasts after you stop working. Drop in your bank statements once a month. It reads them "
@@ -178,7 +178,7 @@ ZH = dict(
     desc=("免费开源的 Mac app，为在加拿大想财务自由的人做：用你自己的 RBC、BMO 或其他银行对账单，"
           "算出还要几年财务自由。不用连银行，也不用注册。"),
     name="FIRE蛙 FIRE Toad",
-    nav=[("#tells", "能回答什么"), ("#setup", "建账"), ("#how", "每月怎么用"), ("#banks", "支持的银行"), ("#ai", "AI 辅助"), ("path/", "FIRE 问答"), ("#faq", "常见问题")],
+    nav=[("#setup", "建账"), ("#banks", "支持的银行"), ("path/", "FIRE 问答"), ("#faq", "常见问题")],
     h1="离财务自由，还有几年？",
     lede=("FIRE蛙是一个 Mac app。它读你的银行对账单，算出你离财务自由还有几年，以及你不工作以后钱能用多久。"
           "你每月把对账单拖进去一次，它在你的电脑上读取，不用连接银行。"),
@@ -302,9 +302,6 @@ a { color:inherit; }
 .top nav a { text-decoration:none; }
 .top nav a:hover { color:var(--ink); }
 @media (max-width:760px) { .top nav .sec { display:none; } }
-/* The front page's seven section links need about 960px (2026-11-28, when "What it tells you"
-   joined them); below that its bar keeps FIRE questions and the language, as on a phone. */
-@media (max-width:960px) { .top nav.full .sec { display:none; } }
 /* "FIRE questions" stays in the bar on a phone (2026-11-17): nothing in the bar wraps, and below
    400px the wordmark gives way to the logo alone, which still goes home */
 .top a { white-space:nowrap; }
@@ -513,7 +510,7 @@ def page(t, base):
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="{up or './'}"><img src="{up}logo.svg" alt="">{e(t['name'])}</a>
-  <nav class="full">{''.join(f'<a class="{"road" if h == "path/" else "sec"}" href="{h}">{e(n)}</a>' for h, n in t['nav'])}<a href="{t['other']}" hreflang="{t['other_lang']}" lang="{t['other_lang']}">{t['other_name']}</a></nav>
+  <nav>{''.join(f'<a class="{"road" if h == "path/" else "sec"}" href="{h}">{e(n)}</a>' for h, n in t['nav'])}<a href="{t['other']}" hreflang="{t['other_lang']}" lang="{t['other_lang']}">{t['other_name']}</a></nav>
 </div></header>
 <main class="wrap">
   <div class="hero">
@@ -530,7 +527,8 @@ def page(t, base):
 
   <!-- In the order a visitor decides (2026-11-25, the owner): what it tells you, then the work it
        asks (setting up, a month), the banks it reads, the optional AI, the FIRE questions, the rest.
-       The bar follows the same order (2026-11-28, the owner). -->
+       The bar follows the same order but keeps only four: what a visitor checks before installing —
+       how much work, their bank, the FIRE questions, the FAQ (2026-11-28, the owner). -->
   <section id="tells">
     <p class="lab">{e(t['q_lab'])}</p>
     <div class="qs">{''.join(f'<div class="q"><div class="qt"><h3>{e(h)}</h3><p>{e(p)}</p></div><figure class="shot">{img(f, alt)}</figure></div>' for h, p, f, alt in t['qs'])}</div>
