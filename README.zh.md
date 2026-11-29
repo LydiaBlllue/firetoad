@@ -43,7 +43,7 @@
 
 <p>
   <img src="docs/screens/ai-card-zh.png" alt="面板里的一张卡片：AI 辅助的建议是第一个按钮" width="48%">
-  <img src="docs/screens/ai-settings.png" alt="设置里的 AI 辅助：服务、key、问过几次、发了什么" width="48%">
+  <img src="docs/screens/ai-settings-zh.png" alt="设置里的 AI 辅助：服务、密钥、问过几次、发了什么" width="48%">
 </p>
 
 ## 你需要什么
