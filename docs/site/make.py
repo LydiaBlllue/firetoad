@@ -157,7 +157,8 @@ EN = dict(
           "AI assist and choose an online AI. Then your shop names are sent to it. If the AI runs "
           "on your own computer, nothing is sent. The app can also check for new versions, if you turn it "
           "on: once a day it asks GitHub for the newest version number and counts this copy on GoatCounter, "
-          "with only the version number. It stays off until you say yes. Backing up the folder is up to you."),
+          "with only the version number, and once more the first time each week, each month and when you "
+          "turn it on. It stays off until you say yes. Backing up the folder is up to you."),
          ("I'm not planning to retire early. Is it for me?", "Yes. Without a goal, it's your spending, what "
           "you keep each month, and how long your savings would last without a paycheque. The years to "
           "financial independence are there when you want them."),
@@ -264,7 +265,7 @@ ZH = dict(
          ("我的数据存在哪里？", "你的数据存在你 Mac 上的一个文件夹里，是普通的 CSV、JSON 文件和一个网页。FIRE蛙不会把你的财务数据"
           "发给任何人。只有一种情况例外：你自己开了 AI 辅助，而且用的是网上的 AI。这时商户名字会发给它。"
           "如果 AI 装在你自己的电脑上，就什么都不会发出去。你也可以打开「检查新版本」：app 每天一次向 GitHub 查询最新版本号，"
-          "并在 GoatCounter 上把这一份 app 记一次，只带版本号。你不打开，它就一直关着。这个文件夹需要你自己备份。"),
+          "并在 GoatCounter 上为这一份 app 计数，只带版本号；每周、每月首次打开和首次开启时各多记一次。你不打开，它就一直关着。这个文件夹需要你自己备份。"),
          ("我没打算提前退休，也能用吗？", "能。你不设目标的时候，FIRE蛙告诉你每月花了多少、存下多少，以及没有工资时存款能用多久。"
           "你想知道还要工作几年才能财务自由的时候，可以随时开启 FIRE 跟踪。"),
          ("FIRE蛙能在哪些电脑上用？", "FIRE蛙能在 Mac 上用。Apple 芯片的 Mac 用一个安装包，需要 macOS 11 及以上；"

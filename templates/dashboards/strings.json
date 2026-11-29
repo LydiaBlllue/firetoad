@@ -3556,8 +3556,8 @@
   "zh": "检查新版本"
  },
  "set.about.check_why": {
-  "en": "Once a day the app asks GitHub for the newest version number, and tells you when there is one. It also counts this copy once, so we know how many copies are in use.",
-  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本时告诉你。同时把这一份 app 记一次，让我们知道有多少份在用。"
+  "en": "Once a day the app asks GitHub for the newest version number, and tells you when there is one. It also counts this copy, so we know how many copies are in use: once a day, and once more the first time each week, each month and when you turn this on.",
+  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本时告诉你。同时为这一份 app 计数，让我们知道有多少份在用：每天一次，每周、每月首次打开和首次开启时各多记一次。"
  },
  "set.about.get": {
   "en": "Download ↗",
@@ -3580,8 +3580,8 @@
   "zh": "{what}（未送达）"
  },
  "set.about.sent_count": {
-  "en": "To GoatCounter: “app open, version {version}”. It keeps a count per day, not who sent it.",
-  "zh": "发给 GoatCounter：“app 打开，版本 {version}”。它只按天记次数，不记是谁发的。"
+  "en": "To GoatCounter: “app open, version {version}”, and one more count the first time each week, each month and when you turn this on. It keeps a count per day, not who sent it.",
+  "zh": "发给 GoatCounter：“app 打开，版本 {version}”；每周、每月首次打开和首次开启时各多记一次。它只按天记次数，不记是谁发的。"
  },
  "set.about.sent_github": {
   "en": "To GitHub: a request for the newest version number.",
@@ -3619,13 +3619,25 @@
   "en": "Version",
   "zh": "版本"
  },
+ "set.about.what_first": {
+  "en": "Check for new versions turned on",
+  "zh": "首次开启检查新版本"
+ },
  "set.about.what_latest": {
   "en": "Asked for the newest version",
   "zh": "查询最新版本"
  },
+ "set.about.what_month": {
+  "en": "First open this month",
+  "zh": "本月首次打开"
+ },
  "set.about.what_open": {
   "en": "App open, version {version}",
   "zh": "app 打开，版本 {version}"
+ },
+ "set.about.what_week": {
+  "en": "First open this week",
+  "zh": "本周首次打开"
  },
  "set.ai.api_key": {
   "en": "API key",
