@@ -3605,14 +3605,14 @@
  },
  "set.about.tell": {
   "en": "Tell us",
-  "zh": "跟我们说说"
+  "zh": "联系我们"
  },
  "set.about.tell_btn": {
   "en": "Write an email",
   "zh": "写邮件"
  },
  "set.about.tell_why": {
-  "en": "A bank it can’t read, a number that doesn’t add up, or an idea. Your email app opens with the version filled in, and you see everything before it is sent.",
+  "en": "A bank FIRE Toad can’t read, a number that doesn’t add up, or an idea. Your email app opens with the version filled in, and you see everything before it is sent.",
   "zh": "读不了的银行、对不上的数字，或者一个想法。会打开你的邮件 app，版本号已经填好，发送前你能看到全部内容。"
  },
  "set.about.version": {
