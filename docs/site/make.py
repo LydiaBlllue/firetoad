@@ -137,7 +137,7 @@ EN = dict(
     banks_more="See every bank and broker →", banks_doc="docs/banks.md",
     # "Tell us" (2026-11-28, the owner): an email to hello@firetoad.app, which forwards to her; the
     # line under the banks, and the first link in the footer. Nothing is collected.
-    banks_tell=("Your bank isn't here, or it can't read your file? ", "Tell us", ", and say which bank."),
+    banks_tell=("Your bank isn't listed, or FIRE Toad can't read your file? ", "Tell us", ", and say which bank."),
     foot_tell="Tell us: " + TELL,
     install_more="Install guide →", install_doc="docs/install.md",
     # the words that open the code, where the page says it is open: "anyone can check" is a promise
@@ -252,8 +252,8 @@ ZH = dict(
            ("需要先下载成 OFX 或 QFX 格式", ["TD", "Scotiabank", "CIBC", "Tangerine", "其他大多数银行"]),
            ("其他", "你每月在银行 app 里看一次余额，手动填进 FIRE蛙。")],
     banks_more="查看所有银行和券商 →", banks_doc="docs/zh/banks.md",
-    banks_tell=("你的银行不在这里，或者它读不了你的文件？", "跟我们说说", "，告诉我们是哪家银行。"),
-    foot_tell="跟我们说说：" + TELL,
+    banks_tell=("你的银行不在列表里，或者 FIRE蛙读不了你的文件？请", "联系我们", "，并注明是哪家银行。"),
+    foot_tell="联系我们：" + TELL,
     install_more="查看安装说明 →", install_doc="docs/zh/install.md",
     code_links=["开源", "谁都可以检查"],
     faq_lab="常见问题", faq_h="试用之前，你可能想知道这些",
