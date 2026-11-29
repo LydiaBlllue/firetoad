@@ -3568,8 +3568,8 @@
   "zh": "计入使用人数"
  },
  "set.about.count_why": {
-  "en": "Once a day, count this copy once on GoatCounter, with only the version number, so we know how many people use FIRE Toad. Off unless you turn it on.",
-  "zh": "每天一次，在 GoatCounter 上把这一份 app 记一次，只带版本号，让我们知道有多少人在用。你不打开，它就一直关着。"
+  "en": "Count this copy on GoatCounter, with only the version number, so we know how many people use FIRE Toad: once a day, and once more the first time each week, each month and when you turn this on.",
+  "zh": "在 GoatCounter 上为这一份 app 计数，只带版本号，让我们知道有多少人在用：每天一次，每周、每月首次打开和首次开启时各多记一次。"
  },
  "set.about.get": {
   "en": "Download ↗",
@@ -3592,8 +3592,8 @@
   "zh": "{what}（未送达）"
  },
  "set.about.sent_count": {
-  "en": "To GoatCounter, only when Count this copy is on: “app open, version {version}”. It keeps a count per day, not who sent it.",
-  "zh": "发给 GoatCounter，只在打开「计入使用人数」时：“app 打开，版本 {version}”。它只按天记次数，不记是谁发的。"
+  "en": "To GoatCounter, while Count this copy is on: “app open, version {version}”, and one more count the first time each week, each month and when it is first on. It keeps a count per day, not who sent it.",
+  "zh": "发给 GoatCounter，在「计入使用人数」打开时：“app 打开，版本 {version}”；每周、每月首次打开和首次开启时各多记一次。它只按天记次数，不记是谁发的。"
  },
  "set.about.sent_github": {
   "en": "To GitHub: a request for the newest version number, and the download of a new version.",
@@ -3620,7 +3620,7 @@
   "zh": "FIRE蛙 {version}"
  },
  "set.about.tell": {
-  "en": "Tell us",
+  "en": "Contact us",
   "zh": "联系我们"
  },
  "set.about.tell_btn": {
@@ -3639,13 +3639,25 @@
   "en": "Downloaded version {version}",
   "zh": "下载 {version} 版"
  },
+ "set.about.what_first": {
+  "en": "First count from this copy",
+  "zh": "这一份首次计数"
+ },
  "set.about.what_latest": {
   "en": "Asked for the newest version",
   "zh": "查询最新版本"
  },
+ "set.about.what_month": {
+  "en": "First open this month",
+  "zh": "本月首次打开"
+ },
  "set.about.what_open": {
   "en": "App open, version {version}",
   "zh": "app 打开，版本 {version}"
+ },
+ "set.about.what_week": {
+  "en": "First open this week",
+  "zh": "本周首次打开"
  },
  "set.ai.api_key": {
   "en": "API key",

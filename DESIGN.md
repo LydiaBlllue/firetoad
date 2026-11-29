@@ -358,13 +358,14 @@
   opened; opened as a file or as the demo, it says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*; *Update automatically*, a switch, on unless
   the owner turns it off (a copy run from Python is told a new version is downloaded by hand);
-  *Count this copy*, a switch, off unless the owner turns it on; *What is sent*, four lines — to
-  GitHub (the check and the download), to GoatCounter (only when counting is on), the internet address both see, never an amount, a merchant, an account or a
-  file; *What was sent*, each request with the day, who received it and what; and *Tell us*,
+  *Count this copy*, a switch, on unless the owner turns it off; *What is sent*, four lines — to
+  GitHub (the check and the download), to GoatCounter (only when counting is on: the day's count, and one more the first time
+  each week, each month and ever), the internet address both see, never an amount, a merchant, an account or a
+  file; *What was sent*, each request with the day, who received it and what; and *Contact us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,
-  and *Tell us* still works.
+  and *Contact us* still works.
 - **A change is saved as it is made.** No save button and no draft: the number shows at once,
   the local app writes it, and the page loads again when every change has been answered and
   nothing is being typed. A row that differs from its default says the day it was changed and
@@ -651,12 +652,11 @@ card its answer is a suggestion: its button comes first, edged in the purple the
 a suggestion, and one line under the buttons says `AI assist's suggestion: Grocery`. It is never
 chosen for the owner, and there is no *Accept all*.
 
-**Automatic updates on the panel** (2026-11-28). On by default; said once, on Done after an
-import, in a card under the result: `Automatic updates are on`, one sentence of what they do, *Turn
-off*, and one grey line that says where to change it later — the card counts as seen when the
-Done view shows. On a later Done, counting is asked once: `Let us know how many people use FIRE
-Toad?`, one sentence of what it would send, *Turn on* and *Not now* the same size (off is the
-default, so neither stands out). Either answer ends the asking. When a newer
+**Automatic updates on the panel** (2026-11-28). Automatic updates and counting this copy are
+both on by default; said once, on Done after an import, in a card under the result: `Automatic
+updates and counting are on`, one sentence on each, *Turn off automatic updates* and *Turn off
+counting* (each greys out when pressed; the other stays), and one grey line that says where to
+change them later. The card counts as seen when the Done view shows. When a newer
 version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
 steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
 next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once. A copy that cannot update

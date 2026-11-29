@@ -141,8 +141,9 @@ the screens do not cover (anything held abroad, a loan to a friend, how you grou
   version number; a new version is downloaded from GitHub, installed only if Apple's notarisation
   and our signature check out, and switched to the next time you open the app. Nothing about you
   goes with it. If your data's format changed, the app converts it after backing it up.
-- **Counting this copy is off unless you turn it on.** The app asks once. On, it counts this copy
-  once a day on GoatCounter, with the version number and nothing else: never an amount, a
+- **The app counts this copy, and you can turn that off.** It counts it
+  on GoatCounter once a day, and once more the first time each week, each month and when you turn
+  it on, with the version number and nothing else: never an amount, a
   merchant, an account or a file. GoatCounter does not store your internet address. Settings →
   About FIRE Toad has both switches and lists every request.
 

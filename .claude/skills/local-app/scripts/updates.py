@@ -1,21 +1,37 @@
 #!/usr/bin/env python3
-"""updates.py — automatic updates (on unless the owner turns them off) and counting this copy
-(off unless the owner turns it on): two switches, in Settings → About FIRE Toad.
+"""updates.py — automatic updates and counting this copy: two switches, both on unless the owner
+turns them off, in Settings → About FIRE Toad.
 
 The owner, 2026-11-28: first "都做" (an update check that also counts, asked once, off by
-default), then 「我想要自动更新」「全自动」, then 「默认打开自动更新，可以关掉」 — and, asked whether the
-count goes on by default too, "只默认打开更新". So the two are apart:
+default), then 「我想要自动更新」「全自动」, then 「默认打开自动更新，可以关掉」, and last
+「计入使用人数 默认打开，可以关掉」. So:
 
-  automatic updates  ON by default. Once a day, at start: GET the newest release's version from
-                     api.github.com (this repository); when it is newer, the packaged app
-                     downloads it (selfupdate.py) and switches at the next launch. Nothing about
-                     the owner goes with it, and nothing comes to us. The panel says once, after
-                     the first import, that it is on, with a button to turn it off.
-  counting           OFF by default (Quebec's Law 25, s. 9.1: the most private setting first; this
-                     is the one piece of data that comes to us). Asked once on the panel, after
-                     the notice above has been seen. On: one GET a day on the site's own counter
-                     (firetoad.goatcounter.com): an event app-open-<version>, nothing else — no
-                     amount, merchant, account or file, and no id of this copy.
+  automatic updates  Once a day, at start: GET the newest release's version from api.github.com
+                     (this repository); when it is newer, the packaged app downloads it
+                     (selfupdate.py) and switches at the next launch. Nothing about the owner
+                     goes with it, and nothing comes to us.
+  counting           One GET a day on the site's own counter (firetoad.goatcounter.com): an event
+                     app-open-<version>, and the first-of-a-week, -month and -ever counts below —
+                     no amount, merchant, account or file, and no id of this copy.
+
+The panel says once, after an import, that both are on, with a button to turn off each. (Quebec's
+Law 25, s. 9.1, asks for the most private setting by default; counting on by default was the
+owner's call after that was put to her, 2026-11-28 — PRIVACY-usage-data.md in the product notes.)
+
+A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
+opened on five days is five. The owner asked for all four figures (2026-11-28: copies in use by
+day, by week and by month, and copies newly counted), so the day's count goes with up to three
+more, each the first time only, the same kind of message with no version in its name:
+
+     app-week    the first count of an ISO week       (copies in use that week)
+     app-month   the first count of a calendar month  (copies in use that month — the figure that
+                 matters for a tool opened once a month)
+     app-first   the first count ever in this folder  (copies newly counted)
+
+What was already counted is remembered beside the choice ("week", "month", "first") and is written
+only once the count went through: one that fails goes again with the next day's requests, since a
+lost one would leave this copy out of the whole week or month. Turning counting off keeps the
+three, so off and on again is not a second new copy.
 
 Both see the computer's internet address with the request, as any request does; GoatCounter
 says it does not store it (goatcounter.com/privacy, read 2026-11-28). The User-Agent is
@@ -48,7 +64,7 @@ REPO = "lydiablllue/firetoad"
 LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 COUNT = "https://firetoad.goatcounter.com/count"
 SITE = {"en": "https://firetoad.app/", "zh": "https://firetoad.app/zh/"}   # both downloads are there
-TELL = "hello@firetoad.app"     # "Tell us" (2026-11-28): forwarded to the owner
+TELL = "hello@firetoad.app"     # "Contact us" (2026-11-28): forwarded to the owner
 TIMEOUT = 6
 
 
@@ -89,8 +105,8 @@ def auto(root):
 
 
 def counting(root):
-    """Counting this copy: off unless the owner turned it on."""
-    return settings(root).get("count") is True
+    """Counting this copy: on unless the owner turned it off."""
+    return settings(root).get("count") is not False
 
 
 def set_auto(root, on):
@@ -108,7 +124,8 @@ def set_auto(root, on):
 def set_count(root, on):
     s = settings(root)
     s["count"] = bool(on)
-    s["countAsked"] = s.get("countAsked") or _today()
+    s["countChanged"] = _today()
+    s["noticed"] = s.get("noticed") or _today()     # a choice made is a notice seen
     if on:
         s.pop("checked", None)
     _save(root, s)
@@ -118,13 +135,6 @@ def notice_seen(root):
     """The panel's one-time "automatic updates are on" card has been shown."""
     s = settings(root)
     s["noticed"] = s.get("noticed") or _today()
-    _save(root, s)
-
-
-def decline_count(root):
-    """The panel's "Not now" on counting: off, and not asked again."""
-    s = settings(root)
-    s.update(count=False, countAsked=s.get("countAsked") or _today())
     _save(root, s)
 
 
@@ -142,6 +152,12 @@ def vtuple(v):
 def is_newer(latest, version):
     a, b = vtuple(latest), vtuple(version)
     return bool(a and b and a > b)
+
+
+def week_of(today):
+    """'2026-11-28' → '2026-W48', the ISO week."""
+    y, w, _ = datetime.date.fromisoformat(today).isocalendar()
+    return f"{y}-W{w:02d}"
 
 
 def agent(version):
@@ -180,14 +196,29 @@ def check(root, version, opener=None, today=None):
     if auto(root):
         _latest(root, s, version, opener)
     if counting(root) and vtuple(version):
-        q = urllib.parse.urlencode({"p": f"app-open-{version}", "t": f"App open, version {version}",
-                                    "e": "true", "rnd": os.urandom(4).hex()})
-        try:
-            _get(COUNT + "?" + q, version, opener)
-            _log(root, {"to": "GoatCounter", "what": "open", "ok": True, "version": version})
-        except Exception as e:  # noqa: BLE001
-            _log(root, {"to": "GoatCounter", "what": "open", "ok": False, "version": version, "why": type(e).__name__})
+        s = settings(root)
+        _count(root, version, f"app-open-{version}", f"App open, version {version}", "open", opener)
+        for what, value, title in (("week", week_of(today), "App open, first this week"),
+                                   ("month", today[:7], "App open, first this month"),
+                                   ("first", today, "App open, first count from this copy")):
+            if s.get(what) == value or (what == "first" and s.get("first")):
+                continue
+            if _count(root, version, f"app-{what}", title, what, opener):
+                s[what] = value         # only once it went through: a lost one goes again tomorrow
+        _save(root, s)
     return status(root, version)
+
+
+def _count(root, version, path, title, what, opener):
+    """One count on GoatCounter, logged either way. True when it went through."""
+    q = urllib.parse.urlencode({"p": path, "t": title, "e": "true", "rnd": os.urandom(4).hex()})
+    try:
+        _get(COUNT + "?" + q, version, opener)
+        _log(root, {"to": "GoatCounter", "what": what, "ok": True, "version": version})
+        return True
+    except Exception as e:  # noqa: BLE001
+        _log(root, {"to": "GoatCounter", "what": what, "ok": False, "version": version, "why": type(e).__name__})
+        return False
 
 
 def _latest(root, s, version, opener):
@@ -239,7 +270,7 @@ def status(root, version=None):
     latest, a = s.get("latest"), auto(root)
     newer = a and is_newer(latest, version)
     return {"auto": a, "count": counting(root), "noticed": bool(s.get("noticed")),
-            "countAsked": bool(s.get("countAsked")), "version": version, "latest": latest,
+            "version": version, "latest": latest,
             "newer": newer, "staged": newer and s.get("staged") == latest,
             "site": SITE, "tell": TELL, "history": history(root)[:24]}
 
