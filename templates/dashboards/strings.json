@@ -3551,6 +3551,82 @@
   "en": "Investment and cash accounts with no age restriction and no penalty on withdrawals",
   "zh": "取款不受年龄限制、也没有罚款的投资账户和现金账户"
  },
+ "set.about.check": {
+  "en": "Check for new versions",
+  "zh": "检查新版本"
+ },
+ "set.about.check_why": {
+  "en": "Once a day the app asks GitHub for the newest version number, and tells you when there is one. It also counts this copy once, so we know how many copies are in use.",
+  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本时告诉你。同时把这一份 app 记一次，让我们知道有多少份在用。"
+ },
+ "set.about.get": {
+  "en": "Download ↗",
+  "zh": "下载 ↗"
+ },
+ "set.about.latest": {
+  "en": "The newest version is {latest}.",
+  "zh": "最新版本是 {latest}。"
+ },
+ "set.about.needs_app": {
+  "en": "Checking for new versions works when this page is opened with the FIRE Toad app on your computer.",
+  "zh": "检查新版本仅在通过本机的 FIRE蛙 应用打开本页时可用。"
+ },
+ "set.about.newer": {
+  "en": "Version {latest} is out.",
+  "zh": "{latest} 版已发布。"
+ },
+ "set.about.no_answer": {
+  "en": "{what} (did not go through)",
+  "zh": "{what}（未送达）"
+ },
+ "set.about.sent_count": {
+  "en": "To GoatCounter: “app open, version {version}”. It keeps a count per day, not who sent it.",
+  "zh": "发给 GoatCounter：“app 打开，版本 {version}”。它只按天记次数，不记是谁发的。"
+ },
+ "set.about.sent_github": {
+  "en": "To GitHub: a request for the newest version number.",
+  "zh": "发给 GitHub：一次查询最新版本号的请求。"
+ },
+ "set.about.sent_h": {
+  "en": "What is sent",
+  "zh": "发送什么"
+ },
+ "set.about.sent_ip": {
+  "en": "Both see your computer’s internet address with the request. GoatCounter does not store it.",
+  "zh": "两边都会随请求看到你电脑的网络地址（IP）。GoatCounter 不存这个地址。"
+ },
+ "set.about.sent_never": {
+  "en": "Never an amount, a merchant, an account or a file.",
+  "zh": "从不发送金额、商户、账户或文件。"
+ },
+ "set.about.subject": {
+  "en": "FIRE Toad {version}",
+  "zh": "FIRE蛙 {version}"
+ },
+ "set.about.tell": {
+  "en": "Tell us",
+  "zh": "跟我们说说"
+ },
+ "set.about.tell_btn": {
+  "en": "Write an email",
+  "zh": "写邮件"
+ },
+ "set.about.tell_why": {
+  "en": "A bank it can’t read, a number that doesn’t add up, or an idea. Your email app opens with the version filled in, and you see everything before it is sent.",
+  "zh": "读不了的银行、对不上的数字，或者一个想法。会打开你的邮件 app，版本号已经填好，发送前你能看到全部内容。"
+ },
+ "set.about.version": {
+  "en": "Version",
+  "zh": "版本"
+ },
+ "set.about.what_latest": {
+  "en": "Asked for the newest version",
+  "zh": "查询最新版本"
+ },
+ "set.about.what_open": {
+  "en": "App open, version {version}",
+  "zh": "app 打开，版本 {version}"
+ },
  "set.ai.api_key": {
   "en": "API key",
   "zh": "API 密钥"
@@ -3806,6 +3882,10 @@
  "set.note_read": {
   "en": "These numbers can be read here, not changed. Open this page with the FIRE Toad app to change them.",
   "zh": "此处仅供查看，不可修改。如需修改，请在 FIRE蛙 应用中打开本页。"
+ },
+ "set.sec_about": {
+  "en": "About FIRE Toad",
+  "zh": "关于 FIRE蛙"
  },
  "set.sec_ai": {
   "en": "AI assist",

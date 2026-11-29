@@ -145,6 +145,9 @@ ul.files li.bad{color:var(--bad)}
 .cq .pl.big.ai{border-color:#6250d6;box-shadow:inset 0 0 0 1px #6250d6}
 details.settings{margin-top:18px}
 details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-align:center}
+/* Check for new versions: the line when a newer version is out (updates.py) */
+.newv{font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;margin-bottom:10px}
+.newv a{margin-left:6px;color:var(--ink)}
 .ver{font-size:10.5px;color:var(--muted);letter-spacing:.04em;margin-top:14px;text-align:center}
 /* step 4: money questions, suggestions in one go, the unknown merchants as a deck of cards */
 .qh{font-size:12.5px;font-weight:700;margin:12px 0 4px}
@@ -259,6 +262,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   <div class="card view" data-view="4" id="step5">
     <h2>{{V4_H}}</h2>{{STEP5}}
   </div>
+  {{UPD_ASK}}
 
   <!-- AI assist is set in the dashboard's Settings, not here: the panel only asks once, above
        the cards, and shows a suggestion on a card (DESIGN.md 6a). -->
@@ -288,6 +292,16 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     if (v === 2) autoDry();
   }
   document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); show(parseInt(a.getAttribute('data-go'), 10)); }; });
+
+  // Check for new versions, asked once on Done: either answer closes the question for good
+  document.querySelectorAll('[data-upd]').forEach(function(b){ b.onclick = function(){
+    var on = b.getAttribute('data-upd') === 'on', card = $('updask');
+    document.querySelectorAll('[data-upd]').forEach(function(x){ x.disabled = true; });
+    api('POST', on ? '/api/updates' : '/api/updates/decline', {}).then(function(r){
+      if (on && r.ok && r.data && r.data.newer) { location.reload(); return; }
+      if (card) card.remove();
+    }).catch(function(){ if (card) card.remove(); });
+  }; });
 
   function api(method, path, body){
     return fetch(base + path, {method: method, headers: body instanceof FormData ? {} : {'Content-Type': 'application/json'},

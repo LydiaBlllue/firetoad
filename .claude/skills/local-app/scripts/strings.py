@@ -210,6 +210,16 @@ S = {
     "ai_nothing_sent": {"en": "Turned on, only these merchant names go to the service you choose. No amounts, dates or accounts.",
                         "zh": "打开后，只把这几个商户名发给你选的服务，不发金额、日期和账户。"},
     "ai_asking": {"en": "Asking AI assist…", "zh": "正在问 AI 辅助…"},
+    # — Check for new versions (2026-11-28, the owner approved the mock): asked once on Done, off
+    # by default; the line above the steps when a newer version is out (updates.py)
+    "upd_new": {"en": "FIRE Toad {latest} is out.", "zh": "FIRE蛙 {latest} 已发布。"},
+    "upd_get": {"en": "Download ↗", "zh": "下载 ↗"},
+    "upd_ask_h": {"en": "Tell you when there is a new version?", "zh": "有新版本时告诉你吗？"},
+    "upd_ask_p": {"en": "Once a day the app would ask GitHub for the newest version number, and count this copy once on GoatCounter, with only the version number. Never an amount, a merchant, an account or a file.",
+                  "zh": "打开后，app 每天一次向 GitHub 查询最新版本号，并在 GoatCounter 上把这一份 app 记一次，只带版本号。从不发送金额、商户、账户或文件。"},
+    "upd_on": {"en": "Turn on", "zh": "打开"},
+    "upd_off": {"en": "Not now", "zh": "先不"},
+    "upd_later": {"en": "You can change this in Settings, under About FIRE Toad.", "zh": "以后可以在「设置」的「关于 FIRE蛙」里改。"},
     "ai_sug": {"en": "AI assist's suggestion: {cat}", "zh": "AI 辅助的建议：{cat}"},
     # why AI assist gave no suggestion, and the one thing to do about it (ai.py WHY says the same in the import's lines)
     "ai_fail_key": {"en": "{svc} did not accept the key. Put in a new one in Settings, under AI assist.",

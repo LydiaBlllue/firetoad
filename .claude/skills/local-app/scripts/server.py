@@ -55,6 +55,10 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/ai/off         ai.turn_off()                off, and the key deleted
   POST /api/ai/decline     ai.decline()                 the panel's "Not now": the first-time question is not asked again
   POST /api/ai/suggest     ai.suggest_open()            a job: the open merchants with no suggestion, asked once
+  GET  /api/updates        updates.status()             Check for new versions: on or not, the newest version, what was sent
+  POST /api/updates        updates.turn_on() + check()  on, and the day's check now (GitHub, then one GoatCounter count)
+  POST /api/updates/off    updates.turn_off()           off
+  POST /api/updates/decline updates.decline()           the panel's "Not now": off, and not asked again
   GET  /api/tool           —                            how the folder's copy of the tool compares with the
                                                         app's (app.py tool_state: same / differs / newer)
   POST /api/sync           tools/sync.py                refreshes the folder's copy from the app's (a job)
@@ -101,6 +105,7 @@ import setting  # noqa: E402  one of the owner's numbers, changed
 import status  # noqa: E402
 from clock import clock  # noqa: E402  the date a page is built for
 import update  # noqa: E402
+import updates  # noqa: E402  Check for new versions: off unless the owner turns it on
 import verbs  # noqa: E402
 import wizard  # noqa: E402  the setup as screens
 
@@ -443,6 +448,41 @@ class App:
         """The open merchants with no suggestion, asked once (AI assist turned on mid-categorizing)."""
         return self.start_job("suggest", True, lambda say: ai.suggest_open(self.root, say=say))
 
+    # -- Check for new versions (2026-11-28): off unless turned on; once a day, at start --------
+    def version(self):
+        """This app's version: app.py's view of it, else the version the workspace's page carries."""
+        v = (self.tool or {}).get("version")
+        if v:
+            return v
+        try:
+            t = open(os.path.join(self.root, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
+            m = re.search(r'const VERSION = "([^"]+)"', t)
+            return m.group(1) if m else None
+        except OSError:
+            return None
+
+    def check_updates(self):
+        """The day's check when it is on and has not run today; a failure is logged, never raised."""
+        try:
+            if updates.due(self.root):
+                updates.check(self.root, self.version())
+                log.info("updates: checked (newest %s)", updates.settings(self.root).get("latest"))
+        except Exception:  # noqa: BLE001  the app works the same without it
+            log.exception("updates: check failed")
+
+    def do_updates(self, verb):
+        if verb == "on":
+            updates.turn_on(self.root)
+            log.info("updates: on")
+            self.check_updates()
+        elif verb == "off":
+            updates.turn_off(self.root)
+            log.info("updates: off")
+        elif verb == "decline":
+            updates.decline(self.root)
+            log.info("updates: not now")
+        return updates.status(self.root, self.version())
+
     def lang(self, q=None):
         """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json),
         else the remembered one, else profile.json `lang`, else the system's (strings.py)."""
@@ -623,7 +663,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, panel.render(app.base, app.root, app.do_status(), app.do_questions(),
                                                     app.last_import(), app.job.public() if app.job else None,
                                                     app.lock.holder(), app.tool, app.lang(q),
-                                                    first=(q.get("first", [""])[0] == "1")),
+                                                    first=(q.get("first", [""])[0] == "1"),
+                                                    upd=updates.status(app.root, app.version())),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
                                           "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")])
@@ -641,6 +682,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.tool, t0)
             if path == "/api/ai":
                 return self._json(200, True, ai.status(app.root), t0)
+            if path == "/api/updates":
+                return self._json(200, True, updates.status(app.root, app.version()), t0)
             if path == "/api/setup":
                 return self._json(200, True, app.do_setup_state(), t0)
             if path == "/api/events":
@@ -731,6 +774,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_ai_decline(), t0)
             elif path == "/api/ai/suggest":
                 job, busy = app.do_ai_suggest()
+            elif path in ("/api/updates", "/api/updates/off", "/api/updates/decline"):
+                return self._json(200, True, app.do_updates(path.rsplit("/", 1)[1].replace("updates", "on")), t0)
             else:
                 return self._not_found()
             if busy:
@@ -755,6 +800,9 @@ def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None):
     url = f"http://127.0.0.1:{app.port}{app.base}/panel"
     log.info("serving %s on %s", app.root, url)
     threading.Thread(target=app.idle_watch, name="firetoad-idle", daemon=True).start()
+    # the day's update check, when the owner turned it on: in the background, so a slow network
+    # never holds the panel (updates.py)
+    threading.Thread(target=app.check_updates, name="firetoad-updates", daemon=True).start()
     if ready:
         ready(url, app)
     try:

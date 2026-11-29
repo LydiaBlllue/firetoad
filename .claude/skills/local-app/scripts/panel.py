@@ -459,7 +459,28 @@ def waiting_words(lang, items):
     return t_w(lang, "w_and").join(parts)
 
 
-def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False):
+def update_line(lang, upd):
+    """"FIRE Toad 1.3.0 is out. Download ↗" above the steps, when the check is on and found one."""
+    if not upd or not upd.get("newer"):
+        return ""
+    site = (upd.get("site") or {}).get(lang) or (upd.get("site") or {}).get("en") or ""
+    return (f'<p class="newv">{e(t(lang, "upd_new", latest=upd.get("latest")))}'
+            f'<a href="{e(site)}" target="_blank" rel="noopener">{e(t(lang, "upd_get"))}</a></p>')
+
+
+def update_ask(lang, upd, rec):
+    """The one question, on the Done view after an import, until the owner answers it either way.
+    The two buttons are the same size: off is the default, so on is not the one that stands out."""
+    if not upd or upd.get("asked") or not rec:
+        return ""
+    return (f'<div class="card view" data-view="4" id="updask"><h2>{e(t(lang, "upd_ask_h"))}</h2>'
+            f'<p class="q">{e(t(lang, "upd_ask_p"))}</p><div class="act">'
+            f'<button type="button" class="btn" data-upd="on">{e(t(lang, "upd_on"))}</button>'
+            f'<button type="button" class="btn" data-upd="decline">{e(t(lang, "upd_off"))}</button></div>'
+            f'<p class="hint" style="margin-top:8px">{e(t(lang, "upd_later"))}</p></div>')
+
+
+def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, upd=None):
     """The monthly panel, one step at a time (2026-11-12, user 001: four cards in two columns
     showed every step at once, each with a paragraph). Four views — get the files, import,
     categorize, done — each with a heading that says the one thing to do, one sentence at most,
@@ -472,7 +493,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False)
     items = (q or {}).get("items") or []
     cur, _lead, _kw = current_step(st, q)
     view = VIEW_OF[cur]
-    busy = tool_notice(lang, tool)
+    busy = update_line(lang, upd) + tool_notice(lang, tool)
     if job and not job.get("done"):
         busy += f'<p class="busy">{e(t(lang, "running_busy", verb=job["verb"]))}</p>'
     elif held:
@@ -507,7 +528,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False)
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>',
             "{{STEP4}}": step4(lang, q), "{{FILED}}": merchants_list(lang, root),
-            "{{STEP5}}": step5(lang, rec, base),
+            "{{STEP5}}": step5(lang, rec, base), "{{UPD_ASK}}": "" if first else update_ask(lang, upd, rec),
             "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint") if ready else t(lang, "dry_none")),
             "{{BUSY}}": busy,
             "{{SETTINGS}}": e(t(lang, "settings")), "{{MORE}}": e(t(lang, "more_h")),
