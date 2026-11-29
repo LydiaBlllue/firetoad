@@ -351,21 +351,28 @@
   key* (pasted, then shown as *Saved* with *Replace*; for Ollama a *Model* menu instead),
   *Usage* (asked this month, on since, merchants it suggested, suggestions you kept) and *What
   was sent* (each request: the day, the service, the merchants). The owner chooses a name and
-  pastes a key, never an address or a model name. Before a key is saved, three grey lines say
-  what is sent, that the service's own terms decide what it keeps, and that a key is paid for
-  in advance. Turning it off deletes the key. What it is set to lives with the app
+  pastes a key, never an address or a model name. Before a key is saved, two grey lines say
+  that unknown merchants go to that company by name and that a key is paid for in advance.
+  Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; opened as a file or as the demo, it says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*; *Install new versions automatically*, a switch, on unless
   the owner turns it off (a copy run from Python is told a new version is downloaded by hand);
-  *Anonymous usage count*, a switch, on unless the owner turns it off; *What is sent*, four lines — to
-  GitHub (the check and the download), to GoatCounter (only when counting is on: once a day, plus one more the first time FIRE
-  Toad is opened each week and each month, and when the switch is first turned on), the internet address both see, never an amount, a merchant, an account or a
-  file; *What was sent*, each request with the day, who received it and what; and *Contact us*,
+  *Anonymous usage count*, a switch, on unless the owner turns it off; the *Privacy & Terms* line;
+  *What was sent*, each day's requests in plain words (*Checked for a new version*, *Downloaded
+  version 1.3.0*, *Anonymous usage count*), the day's counts as one line; and *Contact us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,
   and *Contact us* still works.
+- **Nothing technical, and every agreement in one place** (2026-11-29, the owner: 「把所有的 user
+  agreement 都放在一个文件里。不要说任何 technical 的东西在页面里」). A switch says what it does in
+  one plain sentence. What is sent, to whom, how often and on what terms is written only in
+  `PRIVACY.md` / `PRIVACY.zh.md` (隐私与条款 / Privacy & Terms, on the site at /privacy/), and
+  About FIRE Toad and AI assist each end with one line linking there. No service that receives
+  the request (GitHub, GoatCounter), no internet address and no counting schedule appears in a
+  Settings string; S12 in check_design fails one that does. AI assist names the companies, because
+  choosing one is the setting.
 - **A change is saved as it is made.** No save button and no draft: the number shows at once,
   the local app writes it, and the page loads again when every change has been answered and
   nothing is being typed. A row that differs from its default says the day it was changed and

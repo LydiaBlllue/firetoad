@@ -1,0 +1,126 @@
+# Privacy & Terms
+
+*Last changed: 29 November 2026.* [中文](PRIVACY.zh.md)
+
+FIRE Toad is a free, open-source app that keeps your finances in a folder on your Mac. This page
+is everything it promises about your data and the terms you use it under. It is the only place
+these are written in full: the app and the website say each in one sentence and link here.
+
+## In short
+
+FIRE Toad never sends your financial data to anyone. The only exception is if you turn on AI
+assist and choose an online AI. Then your shop names are sent to it. If the AI runs on your own
+computer, nothing is sent.
+
+- Your statements, balances and files stay on your Mac. There is no account, no sign-in and no
+  FIRE Toad server.
+- Three features can reach the internet, and each has its own switch in Settings: automatic
+  updates, the anonymous usage count, and AI assist.
+- We never see your financial data, and we do not sell anything.
+
+## What stays on your Mac
+
+Everything you bring and everything FIRE Toad makes from it: statements, transactions, balances,
+plans, settings and the dashboard. It is a folder of plain CSV and JSON files and one web page,
+in a place you choose. The app's own page is served on your computer only, and no other computer
+can open it.
+
+Outside that folder the app keeps three things on your Mac: which folder you chose, a new version
+waiting to be installed, and a log of the app's own steps, for when something goes wrong.
+
+## What can leave your Mac, and when
+
+### Automatic updates: on unless you turn it off
+
+Once a day, when the app opens, it asks GitHub, where FIRE Toad is published, whether there is a
+newer version. If there is, the app downloads it from GitHub and installs it the next time you
+open FIRE Toad. It installs a new version only after checking that we signed it and Apple
+notarised it. If the new version stores data in a new format, the app first backs up your data,
+then converts it on your Mac.
+
+What GitHub receives is the request and the app's version number. Like every request on the
+internet, it also carries your computer's internet address.
+
+Turn it off in **Settings → About FIRE Toad → Install new versions automatically**. While it is
+off, the app does not contact GitHub, and you can download new versions from firetoad.app
+yourself.
+
+### Anonymous usage count: on unless you turn it off
+
+To know how many people use FIRE Toad, the app sends an anonymous count to GoatCounter, the
+privacy-friendly counter our website also uses. It sends one count a day, plus one more the first
+time the app is opened in a week, in a month and ever. That way we can tell daily, weekly and
+monthly use apart.
+
+A count carries the app's version number and nothing else: no amount, merchant, account, file or
+name, and nothing that tells your copy from anyone else's. GoatCounter sees your internet address
+with the request and says it does not store it.
+
+Turn it off in **Settings → About FIRE Toad → Anonymous usage count**.
+
+### AI assist: off unless you turn it on
+
+AI assist suggests a category for a shop FIRE Toad does not recognise. You still choose each one.
+
+- **Online AI** (Claude from Anthropic, ChatGPT from OpenAI, or DeepSeek). During an import, the
+  shop names it does not recognise go to the service you chose, with the names of FIRE Toad's 15
+  categories. At most 50 go in one import. A shop answered once is never sent again. It never
+  sends an amount, a date or an account. The request uses your own API key and is paid from your
+  credit with that company. How the company keeps what it receives is set by its own terms, which
+  FIRE Toad cannot control. DeepSeek's servers are in China.
+- **Ollama.** The AI runs on your own Mac and nothing is sent.
+
+Your API key is kept in your Mac's Keychain, and turning AI assist off deletes it. Turn it on or
+off in **Settings → AI assist**.
+
+### Contact us
+
+If you write to hello@firetoad.app, we receive your email and whatever you put in it, and use it
+only to answer you. The app's Contact us button opens your own email app with the version number
+in the subject. You see the whole email before you send it.
+
+## What never leaves your Mac
+
+Amounts, balances, transactions, account numbers, statements and every other file in your folder.
+None of the features above carries them.
+
+## What you can check
+
+Settings lists every request the app has made, with the day and whether it went through. The
+updates and the count are listed under About FIRE Toad, AI assist under AI assist. FIRE Toad's
+code is open on GitHub, so anyone can check what it sends.
+
+## If you use FIRE Toad with Claude Code
+
+FIRE Toad can also be run by Claude Code instead of the app. A statement FIRE Toad's own programs
+read never goes to Anthropic. Claude does read the import's summary, any shop it has not seen
+before, and your answers, as it reads anything you say in Claude Code. That is covered by your
+own agreement with Anthropic.
+
+## The website
+
+firetoad.app counts visits with GoatCounter. It uses no cookies and nothing that tells one visitor
+from another, and it counts a click on Download or on the demo the same way. The demo shows a
+made-up person's data and runs in your browser.
+
+## Your data, your backups
+
+Your data is yours. FIRE Toad keeps it out of git commits, but backing up the folder is up to
+you: there is no other copy. Deleting the folder deletes your data.
+
+## Not financial advice
+
+FIRE Toad shows your own numbers and the arithmetic of the plans you set. It is not financial,
+tax, investment or legal advice, and it does not know your whole situation. Check important
+decisions with a qualified professional.
+
+## No warranty
+
+FIRE Toad is free and open source under the [MIT License](LICENSE). It is provided "as is",
+without warranty of any kind. The authors are not liable for any loss that comes from using it.
+
+## Changes and questions
+
+When this page changes, the date at the top changes and the release notes say what changed.
+Questions go to hello@firetoad.app. Report a security or privacy problem privately, as
+[SECURITY.md](SECURITY.md) describes.

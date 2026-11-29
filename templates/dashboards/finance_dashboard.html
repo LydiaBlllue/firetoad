@@ -157,7 +157,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .set-pane h3{font-size:13.5px;font-weight:700;margin:26px 0 2px}
 .set-pane .set-grp{margin-top:0}
 .set-pane .set-grp h3 + .set-row,.set-pane h2 + .set-row{border-top:0}
-.set-pane .why a{color:var(--bar);text-decoration:none;white-space:nowrap}
+.set-pane .why a,.set-pane .fine a{color:var(--bar);text-decoration:none;white-space:nowrap}
 .set-pane .fine{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
 .set-pane .fine + .fine{margin-top:4px}
 .set-pane .meta{margin-top:4px;max-width:none}
@@ -2667,11 +2667,15 @@ function renderSettings(){
 }
 
 // ===== About FIRE Toad (2026-11-28) =====
-// The version, "Check for new versions" and "Contact us". The check is off unless the owner turns it
-// on (the panel asks once); its state lives with the app on this computer, like AI assist's, so
-// the page asks the app (api/updates) when the section is opened. "Contact us" is an email the
+// The version, the two switches (automatic updates and the anonymous usage count, both on unless
+// turned off) and "Contact us". Their state lives with the app on this computer, like AI assist's,
+// so the page asks the app (api/updates) when the section is opened. "Contact us" is an email the
 // owner writes and sends from their own mail app; it works from a page opened as a file too.
 const TELL = "hello@firetoad.app";
+// 隐私与条款 / Privacy & Terms (2026-11-29, the owner: every user agreement in one document, nothing
+// technical on the page): Settings says each switch in one plain sentence and links here.
+const PRIVACY = {en: "https://firetoad.app/privacy/", zh: "https://firetoad.app/zh/privacy/"};
+const privacyH = () => '<p class="fine">' + T("set.privacy.line", {link: '<a href="' + (PRIVACY[LANG] || PRIVACY.en) + '" target="_blank" rel="noopener noreferrer">' + T("set.privacy.name") + ' ↗</a>'}) + '</p>';
 let UPD_ST = null, updBusy = false;
 function updPost(body){
   updBusy = true; renderAbout();
@@ -2701,16 +2705,17 @@ function renderAbout(){
     + setRowH(T("set.about.count"), T("set.about.count_why"), tg("count", countOn, T("set.about.count")), "");
   if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
   else if(autoOn && st.canSelf === false) h += '<p class="fine">' + T("set.about.by_hand") + '</p>';
-  h += '<h3>' + T("set.about.sent_h") + '</h3><ul class="sent">'
-    + [T("set.about.sent_github"), T("set.about.sent_count", {version: VERSION}), T("set.about.sent_ip"), T("set.about.sent_never")].map(x => '<li>' + x + '</li>').join("") + '</ul>';
-  const hist = st.history || [];
-  if(hist.length){
-    const KIND = {open: "set.about.what_open", week: "set.about.what_week", month: "set.about.what_month", first: "set.about.what_first", download: "set.about.what_download"};
-    const what = x => { const w = KIND[x.what] ? T(KIND[x.what], {version: esc(x.version || "")}) : T("set.about.what_latest");
-      return x.ok ? w : T("set.about.no_answer", {what: w}); };
-    h += '<h3>' + T("set.ai.history") + '</h3><table class="dt"><tr><th>' + T("set.ai.th_day") + '</th><th class="l">' + T("set.ai.th_to") + '</th><th class="l">' + T("set.ai.th_what") + '</th></tr>'
-      + hist.map(x => '<tr><td class="nw">' + dLong(x.at) + '</td><td class="l">' + esc(x.to) + '</td><td class="what">' + what(x) + '</td></tr>').join("") + '</table>';
-  }
+  h += privacyH();
+  // what was sent, in plain words: a day's counts are one line, and no service is named
+  const KIND = {open: "set.about.what_count", week: "set.about.what_count", month: "set.about.what_count", first: "set.about.what_count", download: "set.about.what_download"};
+  const what = x => { const w = KIND[x.what] ? T(KIND[x.what], {version: esc(x.version || "")}) : T("set.about.what_latest");
+    return x.ok ? w : T("set.about.no_answer", {what: w}); };
+  const hist = [];
+  (st.history || []).forEach(x => { const row = {at: x.at, what: what(x)};
+    if(!hist.some(y => y.at === row.at && y.what === row.what)) hist.push(row); });
+  if(hist.length)
+    h += '<h3>' + T("set.ai.history") + '</h3><table class="dt"><tr><th>' + T("set.ai.th_day") + '</th><th class="l">' + T("set.ai.th_what") + '</th></tr>'
+      + hist.map(x => '<tr><td class="nw">' + dLong(x.at) + '</td><td class="what">' + x.what + '</td></tr>').join("") + '</table>';
   const mail = 'mailto:' + TELL + '?subject=' + encodeURIComponent(T("set.about.subject", {version: VERSION}));
   h += '<div style="margin-top:22px">' + setRowH(T("set.about.tell"), T("set.about.tell_why") + '<div class="tell-to">' + TELL + '</div>',
     '<a class="pill" href="' + mail + '" style="text-decoration:none">' + T("set.about.tell_btn") + '</a>', "") + '</div>';
@@ -2729,7 +2734,6 @@ function renderAbout(){
 // pastes a key; the address and the model are the tool's.
 let AI_ST = null, aiDraft = null, aiBusy = false;
 const AI_WHAT = T("set.ai.what");
-const AI_SENT = T("set.ai.sent");
 const aiSvc = id => ((AI_ST && AI_ST.services) || []).find(x => x.id === id) || {};
 const setRowH = (n, why, ctl, meta) => '<div class="set-row"><div><div class="n">' + n + '</div><div class="why">' + why + '</div></div>'
   + '<div class="set-ctl">' + ctl + (meta ? '<div class="set-meta">' + meta + '</div>' : "") + '</div></div>';
@@ -2752,7 +2756,7 @@ function renderAI(){
   const el = $("aiPane");
   let h = '<h2>' + T("set.sec_ai") + '</h2>';
   if(SET_MODE !== "save"){
-    el.innerHTML = h + setRowH(T("set.ai.use"), AI_WHAT, toggleH(false, true), "") + '<p class="fine">' + T("set.ai.needs_app") + '</p>';
+    el.innerHTML = h + setRowH(T("set.ai.use"), AI_WHAT, toggleH(false, true), "") + '<p class="fine">' + T("set.ai.needs_app") + '</p>' + privacyH();
     return;
   }
   if(!AI_ST){
@@ -2789,10 +2793,10 @@ function renderAI(){
     }
     if(svc && svc !== "ollama" && !(st.enabled && cur === svc && !aiDraft))
       h += '<p class="fine">' + T("set.ai.once_on", {company: s.company}) + '</p>'
-        + '<p class="fine">' + T("set.ai.terms", {company: s.company}) + '</p>'
         + '<p class="fine">' + T("set.ai.prepaid", {company: s.company}) + '</p>';
     if(svc === "ollama") h += '<p class="fine">' + T("set.ai.ollama_open") + '</p>';
-  } else h += '<p class="fine">' + AI_SENT + '</p>';
+  }
+  h += privacyH();
   if(st.enabled && !aiDraft)
     h += '<h3>' + T("set.ai.usage") + '</h3>' + metaList([[T("set.ai.asked_month"), timesH(st.askedThisMonth || 0)], st.since ? [T("set.ai.on_since"), dLong(st.since)] : null,
       [T("set.ai.suggested"), String(st.suggested || 0)], [T("set.ai.kept"), String(st.kept || 0)]]);
@@ -2802,7 +2806,7 @@ function renderAI(){
       + hist.map(x => '<tr><td class="nw">' + dLong(x.at) + '</td><td class="l">' + esc(x.to || x.service) + '</td><td class="what">'
         + aiSent(x)
         + '<small>' + (x.merchants.length > 3 ? T("set.ai.more", {list: listJoin(x.merchants.slice(0, 3).map(esc)), n: x.merchants.length - 3}) : listJoin(x.merchants.map(esc))) + '</small></td></tr>').join("")
-      + '</table><p class="fine">' + T("set.ai.history_note") + '</p>';
+      + '</table>';
   }
   el.innerHTML = h;
   const q = k => el.querySelector('[data-ai="' + k + '"]');

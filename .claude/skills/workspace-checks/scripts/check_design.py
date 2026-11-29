@@ -604,6 +604,22 @@ def check(path):
             note("S11", f"{len(unused)} key(s) in strings.json are not read by name in the page "
                         f"(some are reached by a computed name): {', '.join(unused[:8])}" + (" …" if len(unused) > 8 else ""))
 
+        # -- S12 nothing technical in Settings; every agreement in PRIVACY.md (2026-11-29) ----
+        # The owner: 「把所有的 user agreement 都放在一个文件里。不要说任何 technical 的东西在页面里。」
+        # A switch says what it does in one plain sentence; who receives a request, the internet
+        # address and the counting schedule are written only in PRIVACY.md / PRIVACY.zh.md, which
+        # About FIRE Toad and AI assist link to. AI assist may name the companies: choosing one is
+        # the setting.
+        for k, row in strs.items():
+            if not k.startswith(("set.about.", "set.ai.", "set.privacy.")):
+                continue
+            for lang in ("en", "zh"):
+                m = re.search(TECH, (row or {}).get(lang) or "", re.I)
+                if m:
+                    err("S12", f'strings.json "{k}" ({lang}): {m.group(0)!r} — Settings says what a switch does in '
+                               "plain words; who receives what, and when, is written only in PRIVACY.md (DESIGN.md Settings).")
+                    break
+
     # -- §5b one fact per line, no "·" chains -------------------------------
     for line, s in js_strings(src):
         if re.search(r'<[a-z/]', s) or "class=" in s:
@@ -615,6 +631,10 @@ def check(path):
         warn("W2", f"line {src[:m.start()].count(chr(10))+1}: a tooltip built with "
                    f"{m.group(1)}() contains '·'. §5 puts one fact per line with <br>.")
     return F
+
+# S12: what Settings must not say, because PRIVACY.md says it (2026-11-29)
+TECH = (r"GitHub|GoatCounter|internet address|\bIP\b|网络地址|once a day|each week|each month|"
+        r"每天一次|每天记一次|每周|每月第一次|category names|类别的名称|类别名")
 
 # ---------------------------------------------------------------- output
 def main(argv):

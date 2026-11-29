@@ -48,6 +48,7 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 from demo import P as DEMO  # noqa: E402
 sys.path.insert(0, HERE)
 import path as road  # noqa: E402  "FIRE questions": one page a question, and an index
+import privacy  # noqa: E402  隐私与条款 / Privacy & Terms, drawn from PRIVACY.md and PRIVACY.zh.md
 CITY_ZH = {"Ottawa": "渥太华", "Toronto": "多伦多", "Vancouver": "温哥华", "Montreal": "蒙特利尔", "Calgary": "卡尔加里"}
 
 EN = dict(
@@ -155,11 +156,9 @@ EN = dict(
          ("Where does my data live?", "In a folder on your Mac: plain CSV and JSON files, plus one web page. "
           "FIRE Toad never sends your financial data to anyone. The only exception is if you turn on "
           "AI assist and choose an online AI. Then your shop names are sent to it. If the AI runs "
-          "on your own computer, nothing is sent. The app updates itself: once a day it checks "
-          "for a new version, downloads it ahead of time, and switches to it the next time you open the app. "
-          "You can turn automatic updates off. It also counts this copy anonymously on GoatCounter, with only "
-          "the version number, so we know how many people use FIRE Toad; you can turn the count off too. "
-          "Backing up the folder is up to you."),
+          "on your own computer, nothing is sent. The app also updates itself and counts, "
+          "anonymously, how many people use it; you can turn both off in Settings. Everything it sends is "
+          "on the Privacy & Terms page, linked at the bottom of this page. Backing up the folder is up to you."),
          ("I'm not planning to retire early. Is it for me?", "Yes. Without a goal, it's your spending, what "
           "you keep each month, and how long your savings would last without a paycheque. The years to "
           "financial independence are there when you want them."),
@@ -173,7 +172,7 @@ EN = dict(
           "Money option) — most Canadian banks offer it. If yours doesn't, use a CSV, or type in the "
           "balance once a month.")],
     end_h="Try it on sample data first.",
-    foot=[(GH, "FIRE Toad on GitHub"), (GH + "/blob/main/docs/install.md", "Install guide")],
+    foot=[("privacy/", "Privacy & Terms"), (GH, "FIRE Toad on GitHub"), (GH + "/blob/main/docs/install.md", "Install guide")],
 )
 
 ZH = dict(
@@ -265,9 +264,8 @@ ZH = dict(
           "你也可以选「不确定」。你开启 AI 辅助的话，其余的商户也会带一个建议。"),
          ("我的数据存在哪里？", "你的数据存在你 Mac 上的一个文件夹里，是普通的 CSV、JSON 文件和一个网页。FIRE蛙不会把你的财务数据"
           "发给任何人。只有一种情况例外：你自己开了 AI 辅助，而且用的是网上的 AI。这时商户名字会发给它。"
-          "如果 AI 装在你自己的电脑上，就什么都不会发出去。app 会自动更新：每天查一次有没有新版本，有就先下载好，下次打开时换成新版。"
-          "自动更新可以关掉。"
-          "app 还会在 GoatCounter 上做匿名使用统计，只带版本号，让我们知道有多少人在用。匿名使用统计也可以关掉。这个文件夹需要你自己备份。"),
+          "如果 AI 装在你自己的电脑上，就什么都不会发出去。app 还会自动安装新版本，并匿名统计有多少人在用，这两项都可以在设置里关闭。"
+          "app 发送的全部内容，写在本页底部的「隐私与条款」里。这个文件夹需要你自己备份。"),
          ("我没打算提前退休，也能用吗？", "能。你不设目标的时候，FIRE蛙告诉你每月花了多少、存下多少，以及没有工资时存款能用多久。"
           "你想知道还要工作几年才能财务自由的时候，可以随时开启 FIRE 跟踪。"),
          ("FIRE蛙能在哪些电脑上用？", "FIRE蛙能在 Mac 上用。Apple 芯片的 Mac 用一个安装包，需要 macOS 11 及以上；"
@@ -279,7 +277,7 @@ ZH = dict(
          ("我的银行不在列表里怎么办？", "你可以把交易记录下载成 OFX 或 QFX 格式，在网银里选 Quicken 或 Money 那一项，"
           "加拿大大多数银行都支持。如果你的银行不支持，你也可以用 CSV 文件，或者每月手动填一次余额。")],
     end_h="你可以先用示例数据试一试。",
-    foot=[(GH, "FIRE蛙的 GitHub"), (GH + "/blob/main/docs/zh/install.md", "安装说明")],
+    foot=[("privacy/", "隐私与条款"), (GH, "FIRE蛙的 GitHub"), (GH + "/blob/main/docs/zh/install.md", "安装说明")],
 )
 
 CSS = """
@@ -625,6 +623,7 @@ def build(dst, base):
         with open(os.path.join(dst, t["path"], "index.html"), "w", encoding="utf-8") as f:
             f.write(page(t, base))
     stops = road.build(dst, base, CSS, REPO, {"en": downloads(EN), "zh": downloads(ZH)}, counter_tag())
+    stops += privacy.build(dst, base, CSS, REPO, GH, counter_tag())
     with open(os.path.join(dst, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + "".join(f"  <url><loc>{base}/{p}</loc></url>\n" for p in ["", "zh/", "dashboard.html"] + stops)

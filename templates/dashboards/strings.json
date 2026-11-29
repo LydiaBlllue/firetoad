@@ -3560,16 +3560,16 @@
   "zh": "自动安装新版本"
  },
  "set.about.check_why": {
-  "en": "Once a day the app asks GitHub for the newest version number. When there is one, it downloads it and switches to it the next time you open FIRE Toad.",
-  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本就先下载好，下次打开 FIRE蛙 时换成新版。"
+  "en": "When a new version is out, it is downloaded and installed the next time you open FIRE Toad.",
+  "zh": "有新版本时自动下载，下次打开 FIRE蛙 时换成新版。"
  },
  "set.about.count": {
   "en": "Anonymous usage count",
   "zh": "匿名使用统计"
  },
  "set.about.count_why": {
-  "en": "Count this copy on GoatCounter, anonymously and with only the version number, so we know how many people use FIRE Toad: once a day, plus one more the first time you open FIRE Toad each week and each month, and when you first turn this on.",
-  "zh": "在 GoatCounter 上为这一份 app 计数，只带版本号，让我们知道有多少人在用。每天记一次；每周、每月第一次打开 FIRE蛙 时，以及第一次打开这个开关时，各多记一次。"
+  "en": "Anonymously counts how many people use FIRE Toad, never who.",
+  "zh": "匿名统计有多少人在用 FIRE蛙，不记是谁。"
  },
  "set.about.get": {
   "en": "Download ↗",
@@ -3590,26 +3590,6 @@
  "set.about.no_answer": {
   "en": "{what} (did not go through)",
   "zh": "{what}（未送达）"
- },
- "set.about.sent_count": {
-  "en": "To GoatCounter, while Anonymous usage count is on: “app open, version {version}”, once a day, plus one more the first time you open FIRE Toad each week and each month, and when you first turn this on. It keeps counts, not who sent them.",
-  "zh": "发给 GoatCounter，在「匿名使用统计」打开时：“app 打开，版本 {version}”。每天记一次；每周、每月第一次打开 FIRE蛙 时，以及第一次打开这个开关时，各多记一次。它只记次数，不记是谁发的。"
- },
- "set.about.sent_github": {
-  "en": "To GitHub: a request for the newest version number, and the download of a new version.",
-  "zh": "发给 GitHub：查询最新版本号的请求，以及下载新版本。"
- },
- "set.about.sent_h": {
-  "en": "What is sent",
-  "zh": "发送什么"
- },
- "set.about.sent_ip": {
-  "en": "Both see your computer’s internet address with the request. GoatCounter does not store it.",
-  "zh": "两边都会随请求看到你电脑的网络地址（IP）。GoatCounter 不存这个地址。"
- },
- "set.about.sent_never": {
-  "en": "Never an amount, a merchant, an account or a file.",
-  "zh": "从不发送金额、商户、账户或文件。"
  },
  "set.about.staged": {
   "en": "Version {latest} is downloaded. It is installed the next time you open FIRE Toad.",
@@ -3635,29 +3615,17 @@
   "en": "Version",
   "zh": "版本"
  },
+ "set.about.what_count": {
+  "en": "Anonymous usage count",
+  "zh": "匿名使用统计"
+ },
  "set.about.what_download": {
   "en": "Downloaded version {version}",
   "zh": "下载 {version} 版"
  },
- "set.about.what_first": {
-  "en": "First count from this copy",
-  "zh": "这一份首次计数"
- },
  "set.about.what_latest": {
-  "en": "Asked for the newest version",
-  "zh": "查询最新版本"
- },
- "set.about.what_month": {
-  "en": "First open this month",
-  "zh": "本月首次打开"
- },
- "set.about.what_open": {
-  "en": "App open, version {version}",
-  "zh": "app 打开，版本 {version}"
- },
- "set.about.what_week": {
-  "en": "First open this week",
-  "zh": "本周首次打开"
+  "en": "Checked for a new version",
+  "zh": "查询新版本"
  },
  "set.ai.api_key": {
   "en": "API key",
@@ -3674,10 +3642,6 @@
  "set.ai.history": {
   "en": "What was sent",
   "zh": "发送记录"
- },
- "set.ai.history_note": {
-  "en": "The names of the 15 categories went with each one.",
-  "zh": "每次发送均附带 15 个类别的名称。"
  },
  "set.ai.kept": {
   "en": "Suggestions you kept",
@@ -3771,10 +3735,6 @@
   "en": "Saved",
   "zh": "已保存"
  },
- "set.ai.sent": {
-  "en": "What is sent: the merchant as the statement prints it, and the names of the 15 categories. Never an amount, a date or an account.",
-  "zh": "发送内容：对账单上显示的商户名称，以及 15 个类别的名称。不会发送金额、日期或账户。"
- },
  "set.ai.service": {
   "en": "Service",
   "zh": "服务"
@@ -3794,10 +3754,6 @@
  "set.ai.suggested": {
   "en": "Merchants it suggested",
   "zh": "已建议的商户"
- },
- "set.ai.terms": {
-  "en": "How {company} keeps what it receives is up to its own terms. FIRE Toad cannot control that.",
-  "zh": "{company} 如何保存所收到的内容，取决于其自身条款，FIRE蛙 无法控制。"
  },
  "set.ai.th_day": {
   "en": "Day",
@@ -3914,6 +3870,14 @@
  "set.note_read": {
   "en": "These numbers can be read here, not changed. Open this page with the FIRE Toad app to change them.",
   "zh": "此处仅供查看，不可修改。如需修改，请在 FIRE蛙 应用中打开本页。"
+ },
+ "set.privacy.line": {
+  "en": "What can leave your computer, and how to turn each off, is all in {link}.",
+  "zh": "哪些内容会离开你的电脑、如何关闭，都写在{link}里。"
+ },
+ "set.privacy.name": {
+  "en": "Privacy & Terms",
+  "zh": "隐私与条款"
  },
  "set.sec_about": {
   "en": "About FIRE Toad",
