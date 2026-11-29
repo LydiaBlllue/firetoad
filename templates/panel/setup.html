@@ -67,10 +67,21 @@ input.amt{width:160px;font-variant-numeric:tabular-nums}
   margin:12px -15px -14px;padding:10px 15px;border-radius:0 0 10px 10px}
 .act.nav .btn.primary,.act.nav .push{margin-left:auto}
 .act.nav .push ~ .btn.primary{margin-left:0}
-.btn{border:1px solid var(--border);background:var(--pill);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:13px;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn{border:1px solid var(--border);background:var(--pill);color:var(--ink);border-radius:8px;padding:8px 15px;font-size:13.5px;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
 .btn.sm{padding:4px 10px;font-size:12px;border-radius:7px}
 .btn[disabled]{opacity:.4;cursor:default}
+/* the button states (DESIGN.md 6a rule 9): hover and pressed a step lighter or darker, a ring
+   for the keyboard only, nothing on a disabled button */
+.btn{transition:background-color .12s,border-color .12s}
+.btn:not([disabled]):hover{background:#e4e3de}
+.btn:not([disabled]):active{background:#d8d7d1}
+.btn.primary:not([disabled]):hover{background:#2c2c2a;border-color:#2c2c2a}
+.btn.primary:not([disabled]):active{background:#000;border-color:#000}
+.btn:focus{outline:none}
+.btn:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}
+.act.nav .why{margin-left:auto;font-size:12px;color:var(--muted)}
+.act.nav .why ~ .btn.primary{margin-left:0}
 .hint{font-size:11.5px;color:var(--muted)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .busy{font-size:12.5px;background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:8px;padding:7px 10px;margin-bottom:10px}
@@ -154,10 +165,15 @@ table.cm input{width:100%}
     NAMES.forEach(function(n, i){ var d = el('span', i < step ? 'done' : (i === step ? 'on' : '')); d.title = n; s.appendChild(d); });
     $('lead').textContent = fmt(W.w_step, {i: step + 1, n: NAMES.length, name: NAMES[step]});
   }
-  function nav(card, back, next, nextLabel){
+  // the button row (DESIGN.md 6a rule 9). With no way on, the primary button is still there,
+  // disabled, with why beside it — never left out
+  function nav(card, back, next, nextLabel, why){
     var a = el('div', 'act nav');
     if (back) { var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step--; draw(); }; a.appendChild(b); }
-    if (next) { var n = el('button', 'btn primary', esc(nextLabel || W.w_next)); n.type = 'button'; n.onclick = next; a.appendChild(n); }
+    if (!next && why) a.appendChild(el('span', 'why', esc(why)));
+    var n = el('button', 'btn primary', esc(nextLabel || W.w_next)); n.type = 'button';
+    if (next) n.onclick = next; else n.disabled = true;
+    a.appendChild(n);
     card.appendChild(a);
   }
   // what is waiting, by what it is: "3 merchants and 2 transfers", never a bare number
@@ -270,7 +286,7 @@ table.cm input{width:100%}
       drop.querySelector('#pick').onchange = function(ev){ upload(ev.target.files); ev.target.value = ''; };
       if (scr && (S.files || []).length) card.appendChild(el('p', 'ok', esc(fmt(W.w_drafted, {n: scr.accounts.rows.length}))));
       card.appendChild(qa);
-      nav(card, false, scr && ok ? function(){ step = 1; draw(); } : null);
+      nav(card, false, scr && ok ? function(){ step = 1; draw(); } : null, null, ok ? '' : W.w_need_h);
     } else if (step === 1) {
       card.appendChild(el('h2', null, esc(scr.accounts.rows.length ? W.w_acc_h : W.w_acc_typed_h)));
       var own = field(card, esc(W.w_name_l) + (scr.owner.suggest ? esc(fmt(W.w_name_says, {who: scr.owner.suggest})) : ''), text(A.owner || scr.owner.suggest || '', W.w_name_ph));
@@ -550,7 +566,9 @@ table.cm input{width:100%}
       }
       var DL = {h: W.w_not_finished, stopped_h: W.w_err_stopped_h, safe: W.w_err_safe, try_: W.w_err_try, copy: W.w_err_copy, copied: W.w_err_copied, close: W.w_err_close, code: W.w_err_code, run: W.w_err_run, log: W.w_err_log, show: W.w_err_show, details: W.w_err_details};
       go.onclick = function(){
-        go.disabled = true; b.disabled = true; hint.textContent = W.w_building; log.textContent = '';
+        // busy on the button itself: its label says what is running, and comes back if it stops
+        go.disabled = true; b.disabled = true; go.textContent = W.w_building; hint.textContent = ''; log.textContent = '';
+        var idle = function(){ go.textContent = W.w_build_it; go.disabled = false; b.disabled = false; };
         var answers = {owner: A.owner, born: A.born, importDay: A.importDay || scr.day.suggest,
                        accounts: Object.keys(A.accounts).map(function(k){ return A.accounts[k]; }).filter(Boolean),
                        added: A.added.filter(function(x){ return x.inst && x.name; }),
@@ -559,14 +577,14 @@ table.cm input{width:100%}
                                pensions: A.money.pensions.filter(function(p){ return p.monthly && p.from; })},
                        goal: A.goal, ofx: A.ofx || {}};
         api('POST', '/api/setup', {answers: answers}).then(function(r){
-          if (!r.ok) { hint.textContent = r.error && r.error.text || ('HTTP ' + r.status); go.disabled = false; b.disabled = false; return; }
+          if (!r.ok) { hint.textContent = r.error && r.error.text || ('HTTP ' + r.status); idle(); return; }
           var es = new EventSource(base + '/api/events');
           es.addEventListener('line', function(ev){ log.textContent += JSON.parse(ev.data) + '\n'; log.scrollTop = log.scrollHeight; });
           es.addEventListener('done', function(ev){
             es.close(); var j = {}; try { j = JSON.parse(ev.data); } catch (e) {}
             var res = j.result || {};
             if (j.error || !res.written) {
-              hint.textContent = W.w_not_finished; go.disabled = false; b.disabled = false;
+              hint.textContent = W.w_not_finished; idle();
               // a refusal the wizard names is said in the owner's language, not the run's English line
               if (j.report && res.refused && W['w_refused_' + res.refused]) j.report.message = W['w_refused_' + res.refused];
               if (j.report) errDialog(j.report, DL, j.lines, function(){ go.click(); });
@@ -597,7 +615,7 @@ table.cm input{width:100%}
               else { pan.classList.add('push'); a.appendChild(pan); a.appendChild(open); }
             });
           });
-        }).catch(function(e){ hint.textContent = String(e); go.disabled = false; b.disabled = false; });
+        }).catch(function(e){ hint.textContent = String(e); idle(); });
       };
     }
   }
