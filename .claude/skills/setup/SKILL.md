@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Turn a fresh clone into this person's own workspace. Reads the first statements the owner dropped into inbox/, drafts their accounts, monthly files and plan from them, asks only what the files cannot say, then generates the whole of findata/ and rebuilds the dashboard. Use when someone says "set this up", "make it mine", "I just cloned this", or when findata/ still holds the demo data.
+description: Turn a fresh clone into this person's own workspace. Reads the first statements the owner dropped into inbox/ (if any — with none, the owner types the accounts and today's balances), drafts their accounts, monthly files and plan from them, asks only what the files cannot say, then generates the whole of findata/ and rebuilds the dashboard. Use when someone says "set this up", "make it mine", "I just cloned this", or when findata/ still holds the demo data.
 ---
 
 # setup — make this workspace yours
@@ -340,8 +340,9 @@ little to show yet. Anything else, fix before handing it over.
 Three things, in this order:
 
 1. **Next month, say "update dashboards".** The first import is done. (Set up without files?
-   Then drop last month's statements into `inbox/` with the bank's own filenames and say it
-   now.) Name anything still *Not set*, and that saying the number sets it.
+   The page runs on the balances they typed; each month the import asks for them again, and an
+   account's first statement, whenever it comes, is attached to the typed account on their word —
+   never added beside it.) Name anything still *Not set*, and that saying the number sets it.
 2. **Open the dashboard.** `dashboards/finance_dashboard.html`, in a browser, at least 800px
    wide. Say what their last full month looks like, in the one sentence
    `python3 .claude/skills/setup/scripts/month_sentence.py .` prints, and teach no definition.
