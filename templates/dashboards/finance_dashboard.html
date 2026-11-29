@@ -167,6 +167,8 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .set-pane .dt td.what small{display:block;color:var(--muted);font-size:11.5px}
 .set-pane select.set-in{text-align:left;min-width:200px}
 .set-pane .set-in.w-k{width:250px;text-align:left}
+.set-pane ul.sent{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.set-pane .tell-to{font-size:12px;color:var(--muted);margin-top:4px}
 .set-ctl .row2{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .set-pane .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
 .tg{display:inline-block;width:38px;height:22px;border-radius:11px;background:#d9d7d0;position:relative;vertical-align:middle;cursor:pointer;border:0;padding:0}
@@ -673,7 +675,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   <div id="setNote"></div>
   <div class="set-wrap">
     <nav class="set-nav" id="setNav"></nav>
-    <div class="set-pane"><div id="setList"></div><div id="aiPane" hidden></div></div>
+    <div class="set-pane"><div id="setList"></div><div id="aiPane" hidden></div><div id="aboutPane" hidden></div></div>
   </div>
 </section>
 
@@ -2640,8 +2642,8 @@ function wireSettings(root){
 }
 // Settings in sections (1.1.0): Your numbers — the rows above, under the four stage names — and
 // AI assist. The section shown is kept with the page's state (ss), so the panel can link to AI assist.
-let setSec = ST.ss === "ai" ? "ai" : "num";
-const SET_SECS = [["num", T("set.sec_numbers")], ["ai", T("set.sec_ai")]];
+let setSec = ["ai", "about"].includes(ST.ss) ? ST.ss : "num";
+const SET_SECS = [["num", T("set.sec_numbers")], ["ai", T("set.sec_ai")], ["about", T("set.sec_about")]];
 function renderSettings(){
   $("setNote").innerHTML = SET_MODE === "read" ? noteBox(T("set.note_read"))
     : SET_MODE === "demo" ? noteBox(T("set.note_demo")) : "";
@@ -2650,6 +2652,7 @@ function renderSettings(){
   $("setNav").querySelectorAll("[data-ss]").forEach(b => b.onclick = () => { setSec = b.dataset.ss; saveState(); renderSettings(); });
   $("setList").hidden = setSec !== "num";
   $("aiPane").hidden = setSec !== "ai";
+  $("aboutPane").hidden = setSec !== "about";
   $("setList").innerHTML = '<h2>' + T("set.sec_numbers") + '</h2>' + Object.keys(SET_STAGE).map(st => {
     const rows = SETTINGS.filter(r => r.stage === st);
     return rows.length ? '<div class="set-grp"><h3>' + SET_STAGE[st] + '</h3>' + rows.map(r => {
@@ -2660,6 +2663,55 @@ function renderSettings(){
   }).join("");
   wireSettings($("setList"));
   if(setSec === "ai") renderAI();
+  if(setSec === "about") renderAbout();
+}
+
+// ===== About FIRE Toad (2026-11-28) =====
+// The version, "Check for new versions" and "Contact us". The check is off unless the owner turns it
+// on (the panel asks once); its state lives with the app on this computer, like AI assist's, so
+// the page asks the app (api/updates) when the section is opened. "Contact us" is an email the
+// owner writes and sends from their own mail app; it works from a page opened as a file too.
+const TELL = "hello@firetoad.app";
+let UPD_ST = null, updBusy = false;
+function updPost(path){
+  updBusy = true; renderAbout();
+  return fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"})
+    .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; UPD_ST = j.data; }))
+    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
+    .then(() => { updBusy = false; renderAbout(); });
+}
+function renderAbout(){
+  const el = $("aboutPane"), st = UPD_ST || {}, app = SET_MODE === "save";
+  if(app && !UPD_ST){
+    el.innerHTML = '<h2>' + T("set.sec_about") + '</h2>';
+    fetch("api/updates").then(res => res.json()).then(j => { UPD_ST = j.data || {}; renderAbout(); })
+      .catch(() => { UPD_ST = {}; renderAbout(); });
+    return;
+  }
+  const site = (st.site || {})[LANG] || (st.site || {}).en;
+  const verWhy = st.on && st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>'
+    : st.on && st.latest ? T("set.about.latest", {latest: esc(st.latest)}) : "";
+  const tg = '<button class="tg' + (st.on ? " on" : "") + '" role="switch" aria-checked="' + !!st.on + '" aria-label="' + T("set.about.check") + '" data-upd="tg"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
+  let h = '<h2>' + T("set.sec_about") + '</h2>'
+    + setRowH(T("set.about.version"), verWhy, '<span class="num">' + VERSION + '</span>', "")
+    + setRowH(T("set.about.check"), T("set.about.check_why"), tg, "");
+  if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
+  h += '<h3>' + T("set.about.sent_h") + '</h3><ul class="sent">'
+    + [T("set.about.sent_github"), T("set.about.sent_count", {version: VERSION}), T("set.about.sent_ip"), T("set.about.sent_never")].map(x => '<li>' + x + '</li>').join("") + '</ul>';
+  const hist = st.history || [];
+  if(hist.length){
+    const KIND = {open: "set.about.what_open", week: "set.about.what_week", month: "set.about.what_month", first: "set.about.what_first"};
+    const what = x => { const w = KIND[x.what] ? T(KIND[x.what], {version: esc(x.version || "")}) : T("set.about.what_latest");
+      return x.ok ? w : T("set.about.no_answer", {what: w}); };
+    h += '<h3>' + T("set.ai.history") + '</h3><table class="dt"><tr><th>' + T("set.ai.th_day") + '</th><th class="l">' + T("set.ai.th_to") + '</th><th class="l">' + T("set.ai.th_what") + '</th></tr>'
+      + hist.map(x => '<tr><td class="nw">' + dLong(x.at) + '</td><td class="l">' + esc(x.to) + '</td><td class="what">' + what(x) + '</td></tr>').join("") + '</table>';
+  }
+  const mail = 'mailto:' + TELL + '?subject=' + encodeURIComponent(T("set.about.subject", {version: VERSION}));
+  h += '<div style="margin-top:22px">' + setRowH(T("set.about.tell"), T("set.about.tell_why") + '<div class="tell-to">' + TELL + '</div>',
+    '<a class="pill" href="' + mail + '" style="text-decoration:none">' + T("set.about.tell_btn") + '</a>', "") + '</div>';
+  el.innerHTML = h;
+  const b = el.querySelector('[data-upd="tg"]');
+  if(b) b.onclick = () => { if(!updBusy) updPost(st.on ? "api/updates/off" : "api/updates"); };
 }
 
 // ===== AI assist (1.1.0) =====
