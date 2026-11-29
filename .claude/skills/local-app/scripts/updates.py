@@ -59,7 +59,7 @@ REPO = "lydiablllue/firetoad"
 LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 COUNT = "https://firetoad.goatcounter.com/count"
 SITE = {"en": "https://firetoad.app/", "zh": "https://firetoad.app/zh/"}   # both downloads are there
-TELL = "hello@firetoad.app"     # "Tell us" (2026-11-28): forwarded to the owner
+TELL = "hello@firetoad.app"     # "Contact us" (2026-11-28): forwarded to the owner
 TIMEOUT = 6
 
 

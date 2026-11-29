@@ -360,11 +360,11 @@
   the owner turns it on (the panel asks once); *What is sent*, four lines — to GitHub, to
   GoatCounter (the day's count, and one more the first time each week, each month and when the
   switch is first turned on), the internet address both see, never an amount, a merchant, an
-  account or a file; *What was sent*, each request with the day, who received it and what; and *Tell us*,
+  account or a file; *What was sent*, each request with the day, who received it and what; and *Contact us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,
-  and *Tell us* still works.
+  and *Contact us* still works.
 - **A change is saved as it is made.** No save button and no draft: the number shows at once,
   the local app writes it, and the page loads again when every change has been answered and
   nothing is being typed. A row that differs from its default says the day it was changed and
