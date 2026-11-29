@@ -3560,8 +3560,8 @@
   "zh": "自动安装新版本"
  },
  "set.about.check_why": {
-  "en": "Once a day the app asks GitHub for the newest version number. When there is one, it downloads it and switches to it the next time you open FIRE Toad. GitHub sees only your internet address and the app's version number, not your data.",
-  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本就先下载好，下次打开 FIRE蛙 时换成新版。GitHub 只会看到你的网络地址和 app 的版本号，看不到你的数据。"
+  "en": "Once a day the app asks GitHub for the newest version number. When there is one, it downloads it and switches to it the next time you open FIRE Toad.",
+  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本就先下载好，下次打开 FIRE蛙 时换成新版。"
  },
  "set.about.count": {
   "en": "Anonymous usage count",

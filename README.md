@@ -139,9 +139,8 @@ the screens do not cover (anything held abroad, a loan to a friend, how you grou
   nothing leaves.
 - **The app updates itself, and you can turn that off.** Once a day it asks GitHub for the newest
   version number; a new version is downloaded from GitHub, installed only if Apple's notarisation
-  and our signature check out, and switched to the next time you open the app. GitHub sees only
-  your internet address and the app's version number, not your data. If your data's format changed, the app converts it after backing it up.
-- **The app counts this copy, and you can turn that off.** It counts this copy anonymously on
+  and our signature check out, and switched to the next time you open the app. If your data's format changed, the app converts it after backing it up.
+- **The app counts this copy, and you can turn that off.** The count is anonymous, on
   GoatCounter, with only the version number, so we know how many people use FIRE Toad: never an
   amount, a merchant, an account or a file. GoatCounter does not store your internet address. Settings →
   About FIRE Toad has both switches and lists every request.
