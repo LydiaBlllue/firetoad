@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.3.0 — unreleased
+
+- **The app updates itself** (自动安装新版本, on unless you turn it off). Once a day it checks for
+  a new version; the packaged app downloads it, installs it only if our signature and Apple's
+  notarisation check out and it is the version asked for, and switches to it the next time you
+  open FIRE Toad. The panel says once which version it was updated to. A copy run from Python
+  is told a new version is out, with a link to the download.
+- **An older folder is converted for you**: when a new version stores data in a new shape, the
+  app backs up `findata/` and `dashboards/` first, converts, rebuilds and checks the money; if
+  any step fails, the backup is put back and the panel says what to do.
+- **Anonymous usage count** (匿名使用统计, on unless you turn it off), its own switch beside
+  automatic updates: a count and the version number, never who. Both switches are shown, and
+  turned off, only in Settings, About FIRE Toad. The panel no longer asks about the check.
+- **Privacy & Terms** (隐私与条款): everything FIRE Toad promises about your data, and the terms
+  you use it under, in one document (`PRIVACY.md`, `PRIVACY.zh.md`, and on the site at
+  /privacy/). Settings, the FAQ and both READMEs say each point in one line and link there;
+  Settings no longer names the services a request goes to (check_design S12 holds that).
+
+Your data's shape is unchanged.
+
+## 1.2.1 — 2026-11-29
+
+- **Check for new versions** (检查新版本), off until you turn it on. The panel asks once, on Done
+  after an import: "Tell you when there is a new version?", with Turn on and Not now the same
+  size; either answer ends the asking. On, the app asks GitHub for the newest version number at
+  most once a day, when it starts, and a newer one shows as one line above the panel's steps with
+  a link to the download.
+- **What it sends, and nothing else**: with the check on, the app also counts this copy on
+  GoatCounter, the counter the website uses: once a day with the version number, and once more
+  the first time each week, each month and when the check is first turned on. No amount,
+  merchant, account or file, no cookie and no id of the copy; the four counts exist because a
+  copy that carries no id cannot be told apart from one day to the next. A request that fails
+  waits for the next day and never stops the app.
+- **Settings has a third section, About FIRE Toad** (关于 FIRE蛙): the version, the switch, What
+  is sent, What was sent (every request the check made, one line each), and Contact us (联系我们),
+  which opens your own mail app with hello@firetoad.app.
+- **The promises say so**: the website's FAQ in both languages, `README.md`, `README.zh.md` and
+  `DESIGN.md` describe the check and what it sends.
+- **The website** (already live): two download buttons, one for each kind of Mac, with "Which
+  Mac do I have?"; an answer to "Is the download safe?"; a four-link top bar; `llms.txt` at the
+  domain's root; Contact us under the banks and in the footer; the Chinese pages in full
+  sentences, with the Chinese dashboard in their pictures.
+
+Your data's shape is unchanged.
+
 ## 1.2.0 — 2026-11-27
 
 - **The dashboard in Chinese** (看板中文). Every page, chart, hover, empty state, Glossary entry and

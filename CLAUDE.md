@@ -248,7 +248,22 @@ a key in the environment is set — the Keychain is the whole computer's), the c
 how many suggestions were kept (from `decisions.json`); turning it off deletes the key. The
 selftest's *model side-car* check runs an import against a loopback mock that thinks before it
 answers: off means no call, on means one request, suggestions and still Other, only merchant
-strings and category names on the wire, and off deletes the key. The second door is complete; what follows is a Windows
+strings and category names on the wire, and off deletes the key. **Automatic updates and the anonymous usage count** (自动安装新版本 / 匿名使用统计, 1.3.0): `updates.py` in the
+local-app scripts, two switches, both on unless the owner turns them off, shown and changed only in
+Settings › About FIRE Toad (or `updates.py <workspace> auto|count on|off`). At most once a day at
+start: with updates on, it asks GitHub for the newest release's version, and the packaged app
+downloads a newer one, keeps it only if its signature, Team ID, notarisation and version check out
+(`selfupdate.py`) and swaps it in at the next launch; with counting on, it sends counts to the
+site's own GoatCounter: `app-open-<version>` each day, and the first time only `app-week` (ISO week),
+`app-month` and `app-first` — the event name and the version, no id of the copy. A folder whose data
+is an older shape is backed up and converted at launch (`convert.py`), and put back if any step
+fails. The choices and what was already counted in `.firetoad/settings.json` under `updates`, every
+request in `.firetoad/log/updates.jsonl`, which Settings shows in plain words; a failure waits for
+the next day and never stops the app. **What is sent, to whom and on what terms is written only in
+`PRIVACY.md` / `PRIVACY.zh.md`** (隐私与条款 / Privacy & Terms, on the site at /privacy/): Settings, the
+FAQ and both READMEs say it in a line and link there, and check_design S12 fails a Settings string
+that names a service, the internet address or the counting schedule. A change to what is sent
+changes PRIVACY.md in the same commit. The second door is complete; what follows is a Windows
 build and signing.
 
 ## Nothing in a dashboard is typed by hand
