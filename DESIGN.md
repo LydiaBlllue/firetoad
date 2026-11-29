@@ -340,7 +340,7 @@
 
 ### Settings
 
-- The last row of the sidebar, with a gear (1.1.0). **Two sections, listed on the left the way
+- The last row of the sidebar, with a gear (1.1.0). **Three sections, listed on the left the way
   the Claude app lists its settings** — below 1120px, a row of tabs on top —
   each a title and rows: a name, one line of what it is, the control on the right.
 - **Your numbers** (1.0.5, FINANCE.md §8e): the numbers that are the owner's to choose, one row
@@ -356,6 +356,15 @@
   in advance. Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; opened as a file or as the demo, it says it works with the app.
+- **About FIRE Toad** (2026-11-28): *Version*; *Check for new versions*, a switch, off unless
+  the owner turns it on (the panel asks once); *What is sent*, four lines — to GitHub, to
+  GoatCounter (the day's count, and one more the first time each week, each month and when the
+  switch is first turned on), the internet address both see, never an amount, a merchant, an
+  account or a file; *What was sent*, each request with the day, who received it and what; and *Contact us*,
+  a button that opens the owner's own mail app on hello@firetoad.app with the version in the
+  subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
+  opened as a file or as the demo, the switch is greyed and one line says it works with the app,
+  and *Contact us* still works.
 - **A change is saved as it is made.** No save button and no draft: the number shows at once,
   the local app writes it, and the page loads again when every change has been answered and
   nothing is being typed. A row that differs from its default says the day it was changed and
@@ -641,6 +650,13 @@ categorizing, the service is asked once for the open merchants when the panel lo
 card its answer is a suggestion: its button comes first, edged in the purple the panel uses for
 a suggestion, and one line under the buttons says `AI assist's suggestion: Grocery`. It is never
 chosen for the owner, and there is no *Accept all*.
+
+**Check for new versions on the panel** (2026-11-28). Asked once, on Done after an import, in a
+card under the result: `Tell you when there is a new version?`, one sentence of what it would
+send, *Turn on* and *Not now* the same size (off is the default, so neither stands out), and one
+grey line that says where to change it later. Either answer ends the asking. On, when a newer
+version is out, one line above the steps says `FIRE Toad 1.3.0 is out.` with *Download ↗* to the
+website.
 
 ## 7. Principles for presenting data
 
