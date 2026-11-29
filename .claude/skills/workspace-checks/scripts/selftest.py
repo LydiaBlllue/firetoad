@@ -516,6 +516,9 @@ def m_render_empty_card(r):
     # Home fills a card even when it has no number for it
     edit(r, main_dash(r), lambda s: s.replace("    const html = C[k]();\n    if(html) shown.push({k, html});",
                                               '    const html = C[k]() || StatCard("Empty", null);\n    shown.push({k, html});', 1))
+def m_render_spending_shown(r):
+    # the Categories page no longer waits for a statement: an owner with balances only opens an empty frame
+    edit(r, main_dash(r), lambda s: s.replace('  cat:    () => SPENDING.length ? "" : "shell.wait_statement",\n', "", 1))
 def m_render_one_plural(r):
     # the Accounts card counts without looking: one account is "1 accounts"
     # (the sentence is a key since 2026-11-25: the page always picks the plural one)
@@ -611,6 +614,7 @@ CASES = [
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),
+    ("R7", "a spending page shown with no statement",       m_render_spending_shown, "render"),
     ("R7", "one of a thing, said with a plural",            m_render_one_plural,  "render"),
     ("R7", "an earlier year called this year",              m_render_this_year,   "render"),
     ("R8", "the page's FIRE sum drifts from the build's",   m_render_fire_drift,  "render"),
@@ -2716,6 +2720,115 @@ def local_app_setup_check(root, base):
             f"the questions answered in the browser, saved and closed, and a filed merchant refiled"]
 
 
+NOFILES_ADDED = [{"inst": "Typed bank", "name": "Everyday chequing", "kind": "Chequing", "balance": "1,200.50"},
+                 {"inst": "Typed bank", "name": "Visa", "kind": "Credit card", "balance": "340"},
+                 {"inst": "Typed broker", "name": "TFSA", "kind": "TFSA", "balance": "8000"},
+                 {"inst": "Home", "name": "House", "kind": "Property", "balance": "450000"}]
+
+
+def nofiles_answers():
+    return {"owner": "Sam Lee", "born": "", "importDay": 1, "accounts": [], "added": [dict(x) for x in NOFILES_ADDED],
+            "money": {"takeHome": "4000", "invest": "", "everyday": "1500", "planBase": "", "committed": [], "pensions": []},
+            "goal": ""}
+
+
+def nofiles_shape(ws):
+    """What a setup with no file has to leave: the four typed accounts, each valued `stated`, the
+    bank ones in banks.json, the TFSA and the house with no source file, and no import made."""
+    bad = []
+    reg = json.load(open(layout.path(ws, "accounts.json"), encoding="utf-8"))
+    acc = {a["name"]: a for a in reg["accounts"]}
+    if sorted(acc) != sorted(x["name"] for x in NOFILES_ADDED):
+        return ["the register holds " + ", ".join(sorted(acc))]
+    want = {"Everyday chequing": ("banks.json", 1200.5), "Visa": ("banks.json", -340.0),
+            "TFSA": ("none", 8000.0), "House": ("none", 450000.0)}
+    for n, (src, bal) in want.items():
+        a = acc[n]
+        if (a.get("src"), a.get("value"), a.get("balance")) != (src, "stated", bal):
+            bad.append(f"{n}: src {a.get('src')}, value {a.get('value')}, balance {a.get('balance')}")
+    if reg.get("documents"):
+        bad.append(f"{len(reg['documents'])} document(s) in a register no file made")
+    if json.load(open(layout.path(ws, "imports.json"), encoding="utf-8")).get("imports"):
+        bad.append("an import was recorded with nothing to import")
+    return bad
+
+
+def local_app_nofiles_check(root, base):
+    """Setup with no statement (2026-11-29): a folder Create my folder made, nothing in inbox/, a
+    chequing account, a card, a TFSA and a house typed on the wizard's screens and posted to
+    /api/setup — and the same answers through wizard.py --apply on a staged demo copy with an
+    empty inbox. Both doors build the workspace with no import, every typed balance `stated`,
+    findata/ identical, and check_data finds nothing wrong."""
+    import contextlib, importlib.util, io, urllib.request, urllib.error
+    if not demo_like(root):
+        return []
+    srv = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))
+    wiz = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "wizard.py"))
+    if not (os.path.exists(srv) and os.path.exists(wiz)):
+        return []
+    bad = []
+    cli = os.path.join(base, "nof_cli"); os.makedirs(cli); stage(root, cli)
+    ws = os.path.join(base, "nof_made")
+    spec = importlib.util.spec_from_file_location("app_mod_nof", os.path.join(cli, "app.py"))
+    app_mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(app_mod)
+    with contextlib.redirect_stdout(io.StringIO()):
+        app_mod.make_workspace(ws)
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+)(/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ setup with no file: the server did not say where it is (" + line.strip()[:120] + ")"]
+        origin, tok = m.group(1), m.group(2)
+
+        def req(method, path, body=None):
+            rq = urllib.request.Request(origin + path, data=json.dumps(body).encode() if body is not None else None,
+                                        method=method, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(rq, timeout=300) as resp:
+                    return resp.status, json.loads(resp.read())
+            except urllib.error.HTTPError as e:
+                return e.code, json.loads(e.read())
+        st, body = req("GET", tok + "/api/setup")
+        d = body.get("data") or {}
+        if st != 200 or not d.get("screens") or d.get("blocking"):
+            bad.append(f"GET /api/setup with nothing in inbox/ drew no screens ({st}, blocking {d.get('blocking')})")
+        st, body = req("POST", tok + "/api/setup", {"answers": nofiles_answers()})
+        job = {}
+        if st == 202:
+            for _ in range(600):
+                _, jj = req("GET", tok + "/api/job")
+                job = jj.get("data") or {}
+                if job.get("done"):
+                    break
+                time.sleep(0.5)
+        res = job.get("result") or {}
+        if st != 202 or job.get("error") or not res.get("written") or res.get("imported") is not None:
+            bad.append(f"POST /api/setup with no file: {st}, " + " | ".join(job.get("lines", [])[-2:])[:200])
+    finally:
+        proc.kill(); proc.wait()
+    bad += nofiles_shape(ws)
+    out = run("check_data.py", ["."], ws)
+    bad += [l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
+    ap = os.path.join(base, "nof_answers.json"); json.dump(nofiles_answers(), open(ap, "w"))
+    r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=cli, capture_output=True, text=True, timeout=600)
+    if r.returncode != 0:
+        bad.append(f"wizard.py --apply with no file exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
+    a, b = findata_digest(ws), findata_digest(cli)
+    diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+    if diff:
+        bad.append("the two doors left different files: " + ", ".join(diff[:6]))
+    if bad:
+        return ["  ✗ setup with no file: " + x for x in bad[:6]]
+    return [f"  ✓ setup with no file: a chequing account, a card, a TFSA and a house typed on the wizard's screens, nothing in inbox/; "
+            f"built through POST /api/setup and through wizard.py --apply with no import, every balance stated, "
+            f"findata/ identical ({len(a)} files), check_data clean"]
+
+
 def ai_sidecar_check(root, base):
     """AI assist (ai.py; 1.1.0). On a fresh workspace built from two card statements (every
     merchant new), a mock OpenAI-shaped server on loopback answers every merchant "Travel" — and,
@@ -2949,7 +3062,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, undo_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, browser_copy_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above

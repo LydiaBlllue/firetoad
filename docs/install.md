@@ -32,7 +32,8 @@ The first time, the app asks about your folder. Click **Create my folder**: it i
 you in Documents, as *FIRE Toad* (*FIRE Toad 2* if that name is taken by something else), and
 a notification says where. If you already have one, click **Open my folder** instead. Your
 browser opens on the setup: six screens,
-starting with where to drop last month's statements — **[how long the first time takes](../README.md#get-started)**.
+starting with where to drop last month's statements (or none: you can type your accounts and
+today's balances instead) — **[how long the first time takes](../README.md#get-started)**.
 Every later launch opens the same folder straight away.
 
 ## Do I need Claude?

@@ -499,8 +499,21 @@ W = {
     "w_build_it": {"en": "Build it", "zh": "开始生成"},
     # a refusal wizard.apply names (`refused`), said in the owner's language: shown on the Build
     # screen before the button, and in the dialog if a run gets that far (2026-11-29)
-    "w_refused_no_accounts": {"en": "No account was found in the files you added. Go back to Files and add a bank or card statement (PDF or OFX) or a broker export (CSV), or add an account by hand under Accounts.",
-                              "zh": "所添加的文件中未识别出任何账户。请返回「文件」，添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV），或在「账户」中手动添加账户。"},
+    "w_refused_no_accounts": {"en": "No account yet. Go back to Accounts and add one by hand with today's balance, or add a bank or card statement (PDF or OFX) or a broker export (CSV) under Files.",
+                              "zh": "尚未添加任何账户。请返回「账户」手动添加账户及当前余额，或在「文件」中添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV）。"},
+    # — setup with no statement (2026-11-29): the accounts and today's balances are typed, and a
+    # statement can be added whenever there is one
+    "w_files_none_ok": {"en": "No statement yet? You can continue: type your accounts and today's balances, and add statements whenever you have them.",
+                        "zh": "暂无对账单也可继续：手动填写账户及当前余额，对账单可随时补交。"},
+    "w_acc_typed_h": {"en": "Add your accounts", "zh": "添加账户"},
+    "w_acc_typed_q": {"en": "One row per account: the bank or broker, what you call it, today's balance and its kind.",
+                      "zh": "每个账户一行：机构名称、账户名称、当前余额及账户类型。"},
+    "w_bal_typed": {"en": "Today's balance. Leave it blank to fill in later.", "zh": "填写当前余额；暂不填写的，可于月度导入时补填。"},
+    "w_typed_note": {"en": "A balance typed here is asked for again each month in the monthly import, until a statement for the account arrives. The statement's balance then replaces it.",
+                     "zh": "手动填写的余额将在每月导入时再次询问，直至收到该账户的对账单；届时以对账单余额为准。"},
+    "w_take_typed": {"en": "Type your take-home pay a month", "zh": "请填写每月税后收入"},
+    "w_spend_typed": {"en": "Type what a usual month costs you", "zh": "请填写通常每月的日常支出"},
+    "w_invest_typed": {"en": "What you move to your broker a month, if any", "zh": "每月转入券商的金额（如有）"},
     "w_not_finished": {"en": "That did not finish.", "zh": "没有完成。"},
     "w_built": {"en": "Your page is ready.", "zh": "你的页面好了。"},
     "w_open_dash": {"en": "Open the dashboard", "zh": "打开看板"}, "w_panel": {"en": "Monthly import", "zh": "月度导入"},

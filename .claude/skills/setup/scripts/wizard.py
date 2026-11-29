@@ -13,7 +13,9 @@ out, the page says *Not set*), the skill's rule.
     python3 .claude/skills/setup/scripts/wizard.py . --apply answers.json --write
 
 state(root) reads; apply(root, answers, write) writes the answers file, runs the scaffold, the
-rebuild and the first import — the skill's step 4 — and returns what each said. Both go through
+rebuild and the first import — the skill's step 4 — and returns what each said. No file is
+needed: with an empty inbox/ the owner types the accounts and today's balances, and there is no
+first import. Both go through
 verbs.py like every other verb, so the app and this chat get the same result.
 """
 import argparse
@@ -77,6 +79,30 @@ def is_demo(root):
     return scaffold.is_demo(root)
 
 
+def blocking(root, rc_ready=None):
+    """What stops the setup before the first screen (2026-11-29: statements are optional, so only
+    what a statement needs can stop it when there is one): Python too old, always; the PDF reader
+    missing, only when a PDF is waiting in inbox/. Each a key the screen says in words."""
+    r = ready.check(root)
+    out = []
+    if not r["python"]["ok"]:
+        out.append("python")
+    if not r["pdf"]["ok"] and any(f.lower().endswith(".pdf") for f in inbox_files(root)):
+        out.append("pdf")
+    return out
+
+
+def draft_of(root):
+    """propose.py's draft of inbox/. With nothing there it is still a draft — no account, every
+    question open — and the screens ask what the files would have said (2026-11-29)."""
+    inbox = os.path.join(root, "inbox")
+    if os.path.isdir(inbox):
+        return propose.run(root, say=None).get("draft")
+    import tempfile
+    with tempfile.TemporaryDirectory() as empty:
+        return propose.run(root, inbox=empty, say=None).get("draft")
+
+
 def screens(draft, today):
     """The screens, from the draft: what each shows and what it asks. Values are the draft's
     suggestions; `ask` is the question propose.py wrote, when it wrote one."""
@@ -127,24 +153,25 @@ def screens(draft, today):
 
 def state(root, say=None):
     """What the wizard draws (verbs.py): `demo` (whether this folder still holds the demo and so
-    the wizard shows at all), `ready` (rc, lines), `files` in inbox/, the `draft` and the
-    `screens` built from it (None without files)."""
+    the wizard shows at all), `ready` (rc, lines), `blocking` (what stops the first screen),
+    `files` in inbox/, the `draft` and the `screens` built from it — with no file too: then the
+    owner types the accounts and today's balances (2026-11-29)."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
     today = datetime.date.today().isoformat()
     rc, rl = ready_lines(root)
-    res = {"demo": is_demo(root), "ready": {"rc": rc, "lines": rl, **ready.check(root)}, "files": inbox_files(root),
-           "draft": None, "screens": None, "today": today}
+    res = {"demo": is_demo(root), "ready": {"rc": rc, "lines": rl, **ready.check(root)}, "blocking": blocking(root),
+           "files": inbox_files(root), "draft": None, "screens": None, "today": today}
     who = "the demo is still here" if res["demo"] else "this folder is already somebody's"
     emit(f"=== setup — {who} · {len(res['files'])} file(s) in inbox/ ===")
     for l in rl:
         emit("  " + l)
-    if res["files"]:
-        r = propose.run(root, say=None)
-        if r.get("draft"):
-            res["draft"] = r["draft"]
-            res["screens"] = screens(r["draft"], today)
-            emit(f"  draft: {len(r['draft'].get('accounts') or [])} account(s), {len(r['draft'].get('_open') or [])} question(s)")
+    d = draft_of(root)
+    if d:
+        res["draft"] = d
+        res["screens"] = screens(d, today)
+        emit(f"  draft: {len(d.get('accounts') or [])} account(s), {len(d.get('_open') or [])} question(s)"
+             + ("" if res["files"] else " — no file: the accounts and their balances are typed"))
     return verbs.result(res, 0, lines)
 
 
@@ -285,23 +312,23 @@ def apply(root, answers, write=False, say=None):
     if not is_demo(root):
         emit("  ✗ this folder is already somebody's (findata/ is not the demo); the setup does not run over it", loud_line=True)
         return verbs.result(res, 1, lines)
-    if not inbox_files(root):
-        emit("  ✗ nothing in inbox/: drop last month's files first", loud_line=True)
-        return verbs.result(res, 1, lines)
-    draft = propose.run(root, say=None).get("draft")
+    # No file is needed (2026-11-29): an empty inbox/ drafts no account, and the accounts the
+    # owner types are the workspace until a statement is attached to them (add_account.py).
+    files = inbox_files(root)
+    draft = draft_of(root)
     if not draft:
         emit("  ✗ no draft could be made from the files in inbox/", loud_line=True)
         return verbs.result(res, 1, lines)
     a = merge(draft, answers or {}, today)
     res["answers"] = a
-    # No account, from the files or added by hand: the scaffold would refuse with a sentence the
-    # owner never sees (a screenshot alone in inbox/ ended on "the scaffold refused: 1",
-    # 2026-11-29). Said here, in the owner's words; `refused` lets the panel say it in their
-    # language (strings.py w_refused_<key>).
+    # No account, typed or from the files: the scaffold would refuse with a sentence the owner
+    # never sees (a screenshot alone in inbox/ ended on "the scaffold refused: 1", 2026-11-29).
+    # Said here, in the owner's words; `refused` lets the panel say it in their language
+    # (strings.py w_refused_<key>).
     if not a.get("accounts"):
         res["refused"] = "no_accounts"
-        emit("  ✗ no account was found in the files in inbox/: drop a bank or card statement (PDF or OFX) "
-             "or a broker export (CSV), the kind FIRE Toad reads, or add an account by hand", loud_line=True)
+        emit("  ✗ no account yet: add one by hand with today's balance, or drop a bank or card statement "
+             "(PDF or OFX) or a broker export (CSV), the kind FIRE Toad reads", loud_line=True)
         return verbs.result(res, 1, lines)
     if not a.get("owner"):
         emit("  ✗ a name is needed: it is shown under the FIRE Toad wordmark", loud_line=True)
@@ -328,6 +355,13 @@ def apply(root, answers, write=False, say=None):
     import update  # noqa: E402
     res["rebuild"] = verbs.public(rebuild.run(root, write=True, say=emit))
     emit("")
+    if not files:
+        # nothing to import: the page runs on the typed balances, and the monthly import asks for
+        # them each month until a statement arrives (status.py `balances`)
+        emit("  no file in inbox/: no first import. The page shows the balances typed here.")
+        res["written"] = True
+        res["imported"] = None
+        return verbs.result(res, 0, lines)
     # the first import leaves a file it cannot name in the folder and imports the rest (the
     # app's way, update.run); `imported` says whether it wrote, so the screen never calls a
     # page ready that holds none of the files
