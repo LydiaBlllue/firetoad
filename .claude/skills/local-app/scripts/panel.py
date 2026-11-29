@@ -483,20 +483,6 @@ def update_line(lang, upd):
             f'<a href="{e(site)}" target="_blank" rel="noopener">{e(t(lang, "upd_get"))}</a></p>')
 
 
-def update_ask(lang, upd, rec):
-    """On the Done view after an import, once (2026-11-28, the owner: automatic updates and
-    counting this copy both on by default, each can be turned off): a card that says both are on,
-    with a button to turn off each. Shown is seen: the page says so when the Done view is on
-    screen. A button turns off its own one and greys out; the other stays."""
-    if not upd or not rec or upd.get("noticed") or not (upd.get("auto") or upd.get("count")):
-        return ""
-    btn = lambda k, label, on: (f'<button type="button" class="btn" data-upd="{k}"{"" if on else " disabled"}>{e(t(lang, label))}</button>')
-    return (f'<div class="card view" data-view="4" id="updnote"><h2>{e(t(lang, "upd_note_h"))}</h2>'
-            f'<p class="q">{e(t(lang, "upd_note_p"))}</p><p class="q">{e(t(lang, "cnt_note_p"))}</p><div class="act">'
-            + btn("auto-off", "upd_auto_off", upd.get("auto")) + btn("count-off", "upd_count_off", upd.get("count")) +
-            f'</div><p class="hint" style="margin-top:8px">{e(t(lang, "upd_later"))}</p></div>')
-
-
 def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, upd=None):
     """The monthly panel, one step at a time (2026-11-12, user 001: four cards in two columns
     showed every step at once, each with a paragraph). Four views — get the files, import,
@@ -545,7 +531,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>',
             "{{STEP4}}": step4(lang, q), "{{FILED}}": merchants_list(lang, root),
-            "{{STEP5}}": step5(lang, rec, base), "{{UPD_ASK}}": "" if first else update_ask(lang, upd, rec),
+            "{{STEP5}}": step5(lang, rec, base),
             "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint") if ready else t(lang, "dry_none")),
             "{{BUSY}}": busy,
             "{{SETTINGS}}": e(t(lang, "settings")), "{{MORE}}": e(t(lang, "more_h")),

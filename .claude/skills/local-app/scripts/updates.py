@@ -14,9 +14,10 @@ default), then 「我想要自动更新」「全自动」, then 「默认打开�
                      app-open-<version>, and the first-of-a-week, -month and -ever counts below —
                      no amount, merchant, account or file, and no id of this copy.
 
-The panel says once, after an import, that both are on, with a button to turn off each. (Quebec's
-Law 25, s. 9.1, asks for the most private setting by default; counting on by default was the
-owner's call after that was put to her, 2026-11-28 — PRIVACY-usage-data.md in the product notes.)
+Neither is announced: both are shown, and turned off, only in Settings → About FIRE Toad (the
+owner, 2026-11-28: 「只放在设置里」). (Quebec's Law 25, s. 9.1, asks for the most private setting by
+default; counting on by default was the owner's call after that was put to her, 2026-11-28 —
+PRIVACY-usage-data.md in the product notes.)
 
 A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
 opened on five days is five. The owner asked for all four figures (2026-11-28: copies in use by
@@ -113,7 +114,6 @@ def set_auto(root, on):
     s = settings(root)
     s["auto"] = bool(on)
     s["autoChanged"] = _today()
-    s["noticed"] = s.get("noticed") or _today()     # a choice made is a notice seen
     if on:
         s.pop("checked", None)      # the day's check runs now, not tomorrow
     else:
@@ -125,16 +125,8 @@ def set_count(root, on):
     s = settings(root)
     s["count"] = bool(on)
     s["countChanged"] = _today()
-    s["noticed"] = s.get("noticed") or _today()     # a choice made is a notice seen
     if on:
         s.pop("checked", None)
-    _save(root, s)
-
-
-def notice_seen(root):
-    """The panel's one-time "automatic updates are on" card has been shown."""
-    s = settings(root)
-    s["noticed"] = s.get("noticed") or _today()
     _save(root, s)
 
 
@@ -269,7 +261,7 @@ def status(root, version=None):
     s = settings(root)
     latest, a = s.get("latest"), auto(root)
     newer = a and is_newer(latest, version)
-    return {"auto": a, "count": counting(root), "noticed": bool(s.get("noticed")),
+    return {"auto": a, "count": counting(root),
             "version": version, "latest": latest,
             "newer": newer, "staged": newer and s.get("staged") == latest,
             "site": SITE, "tell": TELL, "history": history(root)[:24]}

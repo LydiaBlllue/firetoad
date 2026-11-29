@@ -262,7 +262,6 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   <div class="card view" data-view="4" id="step5">
     <h2>{{V4_H}}</h2>{{STEP5}}
   </div>
-  {{UPD_ASK}}
 
   <!-- AI assist is set in the dashboard's Settings, not here: the panel only asks once, above
        the cards, and shows a suggestion on a card (DESIGN.md 6a). -->
@@ -290,19 +289,8 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     $('stepof').textContent = stepOf.replace('{i}', v);
     if (FIRST && v !== 3) { show(3); return; }
     if (v === 2) autoDry();
-    if (v === 4 && $('updnote')) updSeen();
   }
   document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); show(parseInt(a.getAttribute('data-go'), 10)); }; });
-
-  // Automatic updates and counting (both on): said once on Done, with a button to turn off each;
-  // seen when the Done view shows. A button turns off its own one and greys out.
-  var updNoted = false;
-  function updSeen(){ if (updNoted) return; updNoted = true; api('POST', '/api/updates', {noticed: true}).catch(function(){}); }
-  var UPD_BODY = {'auto-off': {auto: false}, 'count-off': {count: false}};
-  document.querySelectorAll('[data-upd]').forEach(function(b){ b.onclick = function(){
-    b.disabled = true;
-    api('POST', '/api/updates', UPD_BODY[b.getAttribute('data-upd')]).catch(function(){ b.disabled = false; });
-  }; });
 
   function api(method, path, body){
     return fetch(base + path, {method: method, headers: body instanceof FormData ? {} : {'Content-Type': 'application/json'},

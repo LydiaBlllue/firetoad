@@ -653,10 +653,8 @@ a suggestion, and one line under the buttons says `AI assist's suggestion: Groce
 chosen for the owner, and there is no *Accept all*.
 
 **Automatic updates on the panel** (2026-11-28). Automatic updates and counting this copy are
-both on by default; said once, on Done after an import, in a card under the result: `Automatic
-updates and counting are on`, one sentence on each, *Turn off automatic updates* and *Turn off
-counting* (each greys out when pressed; the other stays), and one grey line that says where to
-change them later. The card counts as seen when the Done view shows. When a newer
+both on by default and are announced nowhere: they are shown, and turned off, only in Settings →
+About FIRE Toad (the owner: 「只放在设置里」). When a newer
 version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
 steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
 next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once. A copy that cannot update

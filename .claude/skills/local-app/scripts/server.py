@@ -57,7 +57,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/ai/suggest     ai.suggest_open()            a job: the open merchants with no suggestion, asked once
   GET  /api/updates        updates.status()             automatic updates and counting: each on or not, the newest
                                                         version, whether it is downloaded, what was sent
-  POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool} | {"noticed": true};
+  POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool};
                                                         turning one on runs the day's check now
   GET  /api/tool           —                            how the folder's copy of the tool compares with the
                                                         app's (app.py tool_state: same / differs / newer)
@@ -492,8 +492,6 @@ class App:
         elif "count" in body:
             updates.set_count(self.root, bool(body["count"]))
             log.info("updates: counting %s", "on" if body["count"] else "off")
-        elif body.get("noticed"):
-            updates.notice_seen(self.root)
         else:
             raise ValueError("nothing to change")
         if body.get("auto") or body.get("count"):

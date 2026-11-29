@@ -3,7 +3,7 @@ are on in a new folder; updates send one question a day to GitHub; counting send
 with the version and nothing else, and one more the first time each week, month and ever, under a
 User-Agent GoatCounter does not file as a bot; both off sends nothing at all; a second check the
 same day sends nothing; a failure is logged and not retried that day, but a lost week or month
-count goes again; every request lands in the log Settings shows; the panel's notice is said once.
+count goes again; every request lands in the log Settings shows.
 """
 import io
 import json
@@ -61,7 +61,6 @@ class Check(unittest.TestCase):
         self.assertTrue(st["count"])
         self.assertEqual(st["latest"], "1.3.0")
         self.assertTrue(st["newer"])
-        self.assertFalse(st["noticed"])
 
     def test_both_off_sends_nothing(self):
         updates.set_auto(self.ws, False)
@@ -155,17 +154,6 @@ class Check(unittest.TestCase):
         st = updates.status(self.ws, "1.2.0")
         self.assertFalse(st["newer"])
         self.assertFalse(st["staged"])
-
-    def test_the_notice_is_said_once(self):
-        self.assertFalse(updates.status(self.ws)["noticed"])
-        updates.notice_seen(self.ws)
-        self.assertTrue(updates.status(self.ws)["noticed"])
-
-    def test_turning_one_off_counts_as_seeing_the_notice(self):
-        updates.set_count(self.ws, False)
-        st = updates.status(self.ws)
-        self.assertTrue(st["noticed"])
-        self.assertTrue(st["auto"])
 
     def test_same_or_older_is_not_newer(self):
         self.assertFalse(updates.is_newer("1.2.0", "1.2.0"))
