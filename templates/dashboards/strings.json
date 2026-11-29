@@ -3560,16 +3560,16 @@
   "zh": "自动安装新版本"
  },
  "set.about.check_why": {
-  "en": "Once a day the app asks GitHub for the newest version number. When there is one, it downloads it and switches to it the next time you open FIRE Toad. Nothing about you or your money goes with it.",
-  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本就先下载好，下次打开 FIRE蛙 时换成新版。不会带上你本人或你的钱的任何信息。"
+  "en": "Once a day the app asks GitHub for the newest version number. When there is one, it downloads it and switches to it the next time you open FIRE Toad. GitHub sees only your internet address and the app's version number, not your data.",
+  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本就先下载好，下次打开 FIRE蛙 时换成新版。GitHub 只会看到你的网络地址和 app 的版本号，看不到你的数据。"
  },
  "set.about.count": {
   "en": "Anonymous usage count",
   "zh": "匿名使用统计"
  },
  "set.about.count_why": {
-  "en": "Count this copy on GoatCounter, anonymously and with only the version number, so we know how many people use FIRE Toad: once a day, and once more the first time each week, each month and when you turn this on.",
-  "zh": "在 GoatCounter 上为这一份 app 计数，只带版本号，让我们知道有多少人在用：每天一次，每周、每月首次打开和首次开启时各多记一次。"
+  "en": "Count this copy on GoatCounter, anonymously and with only the version number, so we know how many people use FIRE Toad: once a day, plus one more the first time you open FIRE Toad each week and each month, and when you first turn this on.",
+  "zh": "在 GoatCounter 上为这一份 app 计数，只带版本号，让我们知道有多少人在用。每天记一次；每周、每月第一次打开 FIRE蛙 时，以及第一次打开这个开关时，各多记一次。"
  },
  "set.about.get": {
   "en": "Download ↗",
@@ -3592,8 +3592,8 @@
   "zh": "{what}（未送达）"
  },
  "set.about.sent_count": {
-  "en": "To GoatCounter, while Anonymous usage count is on: “app open, version {version}”, and one more count the first time each week, each month and when it is first on. It keeps a count per day, not who sent it.",
-  "zh": "发给 GoatCounter，在「匿名使用统计」打开时：“app 打开，版本 {version}”；每周、每月首次打开和首次开启时各多记一次。它只按天记次数，不记是谁发的。"
+  "en": "To GoatCounter, while Anonymous usage count is on: “app open, version {version}”, once a day, plus one more the first time you open FIRE Toad each week and each month, and when you first turn this on. It keeps counts, not who sent them.",
+  "zh": "发给 GoatCounter，在「匿名使用统计」打开时：“app 打开，版本 {version}”。每天记一次；每周、每月第一次打开 FIRE蛙 时，以及第一次打开这个开关时，各多记一次。它只记次数，不记是谁发的。"
  },
  "set.about.sent_github": {
   "en": "To GitHub: a request for the newest version number, and the download of a new version.",
