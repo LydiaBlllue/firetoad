@@ -36,7 +36,8 @@ def inline(s, lang, gh):
     def link(m):
         text, to = m.group(1), m.group(2)
         if to in FILES.values():
-            href = ("../privacy/" if lang == "zh" else "../zh/privacy/") if to != FILES[lang] else "./"
+            # the other language's page, from this one: /zh/privacy/ is one folder deeper
+            href = ("../../privacy/" if lang == "zh" else "../zh/privacy/") if to != FILES[lang] else "./"
         elif re.match(r"^https?://", to):
             href = to
         else:

@@ -6,11 +6,13 @@ page's table lacked stopped the build after the English page (2026-11-29). This 
 temporary folder. A workspace without the site's code (an owner's folder) skips it.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 
 import _paths  # noqa: F401
 
@@ -41,8 +43,17 @@ class SiteBuilds(unittest.TestCase):
         en, zh = self.read("privacy/index.html"), self.read("zh/privacy/index.html")
         self.assertIn("<h1>Privacy &amp; Terms</h1>", en)
         self.assertIn("<h1>隐私与条款</h1>", zh)
-        self.assertIn('href="../zh/privacy/"', en)          # each names the other
-        self.assertIn('href="../../privacy/"', zh)
+
+    def test_the_language_link_under_the_date_reaches_the_other_page(self):
+        # the date line's link is written as the other file (PRIVACY.zh.md / PRIVACY.md) and
+        # becomes the other page; resolved from where each page lives, it must land there
+        # (it once pointed /zh/privacy/ back at itself, 2026-11-29)
+        for lang, here, there in (("en", "privacy/", "zh/privacy/"), ("zh", "zh/privacy/", "privacy/")):
+            page = self.read(here + "index.html")
+            m = re.search(r'<p class="when">.*?<a href="([^"]+)"', page, re.S)
+            self.assertTrue(m, f"{lang}: no link on the date line")
+            got = urllib.parse.urljoin("https://firetoad.app/" + here, m.group(1))
+            self.assertEqual(got, "https://firetoad.app/" + there, lang)
 
     def test_sitemap_and_footers(self):
         sm = self.read("sitemap.xml")
