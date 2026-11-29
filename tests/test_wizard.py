@@ -110,5 +110,33 @@ class NoAccounts(unittest.TestCase):
         self.assertEqual(cm.exception.code, 1)
 
 
+class Added(unittest.TestCase):
+    """An account added by hand (2026-11-29, setup with no statement): its role is kept, a blank
+    balance stays unknown, a home can be added, and the scaffold — not the wizard — decides where
+    its balance lives."""
+    def merge(self, row):
+        return wizard.merge({"accounts": []}, {"goal": "no", "added": [row]}, "2026-11-29")["accounts"][0]
+
+    def test_the_role_is_kept(self):
+        a = self.merge({"inst": "Bank", "name": "Fund", "kind": "Savings", "role": "set-aside", "balance": "5"})
+        self.assertEqual((a["role"], a["reach"]), ("set-aside", "spoken"))
+
+    def test_a_blank_balance_is_none_and_undated(self):
+        a = self.merge({"inst": "Bank", "name": "Savings", "kind": "Savings", "balance": ""})
+        self.assertIsNone(a["balance"])
+        self.assertNotIn("asof", a)
+
+    def test_a_home_can_be_added(self):
+        a = self.merge({"inst": "Home", "name": "House", "kind": "Property", "balance": "500,000"})
+        self.assertEqual((a["kind"], a["balance"], a["role"], a["reach"]), ("Property", 500000.0, "none", "locked"))
+        self.assertIn("Property", wizard.screens({"accounts": []}, "2026-11-29")["accounts"]["kinds"])
+
+    def test_no_src_is_set_and_a_card_has_no_role(self):
+        a = self.merge({"inst": "Bank", "name": "Card", "kind": "Credit card", "balance": "120"})
+        self.assertNotIn("src", a)
+        self.assertNotIn("role", a)
+        self.assertEqual(a["balance"], -120.0)
+
+
 if __name__ == "__main__":
     unittest.main()

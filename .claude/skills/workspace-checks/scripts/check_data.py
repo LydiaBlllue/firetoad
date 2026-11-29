@@ -856,8 +856,13 @@ def check(root):
                 note("D14", f"archive tags in use: {len(seen)} of {len(known)} declared", "hygiene")
 
         loose = sorted(akeys - {c for d in docs for c in d["covers"]})
-        if loose:
-            note("D14", "no document delivers: " + ", ".join(loose))
+        # A balance the owner typed is waiting for its first statement, not missing one: said
+        # apart, so the line reads as the state it is (2026-11-29).
+        typed_ = {a.get("key") for a in aj["accounts"] if a.get("value") == "stated"}
+        if [k for k in loose if k in typed_]:
+            note("D14", "typed by hand, no statement yet: " + ", ".join(k for k in loose if k in typed_))
+        if [k for k in loose if k not in typed_]:
+            note("D14", "no document delivers: " + ", ".join(k for k in loose if k not in typed_))
         note("D14", f"accounts.json: {len(aj['accounts'])} accounts, {len(docs)} documents, "
                     f"{checked} balances re-derived and matching, {len(aj['gaps'])} open gaps")
 
@@ -870,6 +875,7 @@ def check(root):
         REACHES, VALUES = ("today", "costs", "spoken", "lent", "locked", "abroad"), ("export", "statement", "stated")
         V_OF_SRC = {"holdings_latest.csv": "export", "banks.json": "statement", "foreign.json": "statement"}
         keys_ = {a.get("key") for a in aj["accounts"]}
+        covered_ = {c for d in aj.get("documents", []) for c in d.get("covers") or []}
         side_of = {a.get("key"): a.get("side") for a in aj["accounts"]}
         n_ax = 0
         for a in aj["accounts"]:
@@ -880,9 +886,16 @@ def check(root):
             if a.get("value") not in VALUES:
                 err("D19", f"{who}: value must be export, statement or stated, not {a.get('value')!r}")
             want_v = V_OF_SRC.get(a.get("src"), "stated")
+            # A banks.json row is a statement's only when a document covers it; one no file
+            # covers is a balance the owner typed (setup with no statement, 2026-11-29), and
+            # calling it a statement would claim a source nothing can re-derive.
+            if a.get("src") == "banks.json" and a.get("key") not in covered_:
+                want_v = "stated"
             if a.get("value") in VALUES and a.get("value") != want_v:
                 err("D19", f"{who}: value is {a['value']} but its balance comes from "
-                           f"{a.get('src') or 'nowhere'}, which makes it {want_v}")
+                           f"{a.get('src') or 'nowhere'}"
+                           + (" and no document covers it" if a.get("src") == "banks.json" and want_v == "stated" else "")
+                           + f", which makes it {want_v}")
             if a["side"] == "liability":
                 for k in ("role", "reach"):
                     if a.get(k) is not None:

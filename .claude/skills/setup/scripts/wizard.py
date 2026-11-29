@@ -43,6 +43,8 @@ IGNORE = {"README.txt", ".gitkeep", ".DS_Store"}
 
 
 NOT_MINE = "not-mine"
+# what an account added by hand can be: the kinds a file reads, and a home (2026-11-29)
+ADD_KINDS = scaffold.CASH_KINDS | scaffold.DEBT_KINDS | scaffold.INVEST_KINDS | {"Property"}
 
 
 def can_disown(acc):
@@ -107,7 +109,7 @@ def screens(draft, today):
         "born": {"ask": (q.get("born") or {}).get("q")},
         "accounts": {"rows": accounts, "roles": [{"key": k, "label": l, "why": w} for k, l, w in ROLES],
                      "ask": (q.get("accounts") or {}).get("q"), "missing": (q.get("missing") or {}).get("q"),
-                     "cash": (q.get("cash") or {}).get("q"), "kinds": sorted(scaffold.CASH_KINDS | scaffold.DEBT_KINDS | scaffold.INVEST_KINDS)},
+                     "cash": (q.get("cash") or {}).get("q"), "kinds": sorted(ADD_KINDS)},
         "money": {"takeHome": {"suggest": plan.get("takeHome"), "ask": (q.get("pay") or {}).get("q")},
                   "invest": {"suggest": plan.get("invest"), "ask": (q.get("invest") or {}).get("q")},
                   "everyday": {"suggest": plan.get("everyday"), "ask": (q.get("everyday") or {}).get("q")},
@@ -209,17 +211,23 @@ def merge(draft, answers, today):
         acc = a["accounts"][i]
         a.setdefault("notOwned", []).append({"id": acc["id"], "name": acc.get("name"), "inst": acc.get("inst"),
                                              "why": f"{today} setup: not the owner's money", "asof": today})
-    # accounts the files do not show: the owner's word, with the balance they read off the app
+    # accounts the files do not show: the owner's word, with the balance they read off the app.
+    # No `src` here: the scaffold decides it from what covers the row (a bank account no file
+    # covers is a typed banks.json row, a TFSA a typed register row, a home `src` none). A blank
+    # balance stays unknown (2026-11-29): the monthly panel asks for it.
     for row in answers.get("added") or []:
         if not (row.get("inst") or "").strip() or not (row.get("name") or "").strip():
             continue
-        kind = row.get("kind") if row.get("kind") in (scaffold.CASH_KINDS | scaffold.DEBT_KINDS | scaffold.INVEST_KINDS) else "Savings"
+        kind = row.get("kind") if row.get("kind") in ADD_KINDS else "Savings"
         bal = _num(row.get("balance"))
         acc = {"inst": row["inst"].strip(), "name": row["name"].strip(), "kind": kind, "id": "—", "cur": "CAD",
-               "balance": (-abs(bal) if kind in scaffold.DEBT_KINDS and bal is not None else bal), "asof": today, "feeds": ""}
-        acc.update({k: v for k, v in scaffold.default_axes({**acc, "src": "banks.json"}).items() if k in ("role", "reach")})
-        if row.get("role") in REACH_OF_ROLE or row.get("role") == "grow":
-            acc["role"] = row["role"]; acc["reach"] = REACH_OF_ROLE.get(row["role"], acc["reach"])
+               "balance": (-abs(bal) if kind in scaffold.DEBT_KINDS and bal is not None else bal), "feeds": ""}
+        if bal is not None:
+            acc["asof"] = today
+        if kind not in scaffold.DEBT_KINDS:
+            acc.update({k: v for k, v in scaffold.default_axes(acc).items() if k in ("role", "reach")})
+            if row.get("role") in REACH_OF_ROLE or row.get("role") == "grow":
+                acc["role"] = row["role"]; acc["reach"] = REACH_OF_ROLE.get(row["role"], acc["reach"])
         a.setdefault("accounts", []).append(acc)
     # the plan: flows
     plan = a.setdefault("plan", {})

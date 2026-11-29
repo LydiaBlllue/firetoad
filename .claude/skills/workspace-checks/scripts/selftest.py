@@ -229,6 +229,17 @@ def m_stated_no_asof(r):
                               "side": "asset", "role": "none", "reach": "locked", "value": "stated",
                               "ledger": None, "feeds": "", "key": "home"})
     edit_json(r, layout.rel("accounts.json"), f)
+def m_typed_as_statement(r):
+    # A balance typed at setup, with no statement behind it, valued as if a statement said it:
+    # the page would claim a source nothing can re-derive (2026-11-29, setup with no statement).
+    def f(d):
+        d["accounts"].append({"inst": "Typed bank", "id": "\u2014", "name": "Typed savings", "kind": "Savings",
+                              "cur": "CAD", "balance": 100.0, "asof": "2026-11-01", "src": "banks.json",
+                              "side": "asset", "role": "buffer", "reach": "today", "value": "statement",
+                              "ledger": None, "feeds": "", "key": "typed-savings"})
+    edit_json(r, layout.rel("accounts.json"), f)
+    edit_json(r, layout.rel("banks.json"), lambda d: d["assets"].append(
+        {"inst": "Typed bank", "account": "Typed savings", "balance": 100.0, "currency": "CAD", "asof": "2026-11-01"}))
 def with_loan(d):
     """The money-lent faults need a loan to break. A workspace with none (the demo owner lends
     nobody anything since 2026-11-03) gets one that checks clean first: agreed $500 on a date,
@@ -544,6 +555,7 @@ CASES = [
     ("D14", "accounts.json changed but the page did not",   m_acct_drift,      "find"),
     ("D19", "a liability given a role",                     m_axes_illegal,    "find"),
     ("D20", "a stated balance with no date",                m_stated_no_asof,  "find"),
+    ("D19", "a typed balance valued as a statement",        m_typed_as_statement, "find"),
     ("D19", "money lent placed on the reach-today row",      m_loan_axes,       "find"),
     ("D23", "a loan's balance edited by hand",              m_loan_copy,       "find"),
     ("D23", "a borrower paid back more than was owed",      m_loan_overpaid,   "find"),

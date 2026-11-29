@@ -110,7 +110,7 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # Subscription category, and chequing rent, bills, cash and fees in spending.csv (2026-10-29);
 # 12 = every merchant held against the fifteen categories, a better fit asked (2026-10-30);
 # 13 = a card's cash back is income in rewards.csv, filed again from the archive (2026-10-30).
-SCHEMA = 18
+SCHEMA = 19
 
 
 def same(a, b):
@@ -636,6 +636,10 @@ def derive(d):
     items = []
     for a in accs:
         if a.get("src") in (None, "none") and a.get("balance") is None:
+            continue
+        # A bank balance left blank at setup is unknown, not $0: it is in no total until it is
+        # typed or a statement brings it, and the Accounts page says Not set (2026-11-29).
+        if a.get("src") == "banks.json" and a.get("name") not in bank_bal and not loans.is_loan(a):
             continue
         v = cad_of(a)
         items.append((credit_as_cash(a), -v) if a.get("side") == "liability" and v < 0 else (a, v))
