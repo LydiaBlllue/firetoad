@@ -17,8 +17,6 @@ import path as road
 
 e = html.escape
 FILES = {"en": "PRIVACY.md", "zh": "PRIVACY.zh.md"}
-WORDS = {"en": dict(road="FIRE questions", how="About the app", other="中文"),
-         "zh": dict(road="FIRE 问答", how="关于这个 app", other="English")}
 DESC = {"en": "What FIRE Toad keeps on your Mac, the three things that can reach the internet and how to turn each off, and the terms you use it under.",
         "zh": "FIRE蛙在你 Mac 上保存什么、有哪三项功能会连接互联网以及如何关闭，以及你使用它的条款。"}
 CSS = """
@@ -93,7 +91,7 @@ def page(lang, base, css, repo, gh, counter=""):
     url = f"{base}/{'zh/' if lang == 'zh' else ''}privacy/"
     other = "../../privacy/" if lang == "zh" else "../zh/privacy/"
     return (road.head(lang, title, DESC[lang], url, f"{base}/privacy/", f"{base}/zh/privacy/", up, css + CSS, counter=counter)
-            + road.top(lang, up, other, WORDS[lang]) + f"""
+            + road.top(lang, up, other, road.WORDS[lang]) + f"""
 <main class="wrap"><div class="art legal">
   <h1>{e(title)}</h1>
 {body}
