@@ -510,6 +510,12 @@ table.cm input{width:100%}
       var log = el('pre', 'log'); more.appendChild(log); card.appendChild(more);
       var a = el('div', 'act'); var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step = 4; draw(); }; a.appendChild(b);
       var go = el('button', 'btn primary', esc(W.w_build_it)); go.type = 'button'; a.appendChild(go); card.appendChild(a);
+      // no account, from the files or added by hand: the build would only refuse (wizard.apply),
+      // so say why here and keep the button off (2026-11-29: a screenshot alone ended on "1")
+      if (!(scr.accounts.rows.length + added)) {
+        card.insertBefore(el('p', 'busy', esc(W.w_refused_no_accounts)), hint);
+        go.disabled = true;
+      }
       var DL = {h: W.w_not_finished, stopped_h: W.w_err_stopped_h, safe: W.w_err_safe, try_: W.w_err_try, copy: W.w_err_copy, copied: W.w_err_copied, close: W.w_err_close, code: W.w_err_code, run: W.w_err_run, log: W.w_err_log, show: W.w_err_show, details: W.w_err_details};
       go.onclick = function(){
         go.disabled = true; b.disabled = true; hint.textContent = W.w_building; log.textContent = '';
@@ -529,6 +535,8 @@ table.cm input{width:100%}
             var res = j.result || {};
             if (j.error || !res.written) {
               hint.textContent = W.w_not_finished; go.disabled = false; b.disabled = false;
+              // a refusal the wizard names is said in the owner's language, not the run's English line
+              if (j.report && res.refused && W['w_refused_' + res.refused]) j.report.message = W['w_refused_' + res.refused];
               if (j.report) errDialog(j.report, DL, j.lines, function(){ go.click(); });
               return;
             }

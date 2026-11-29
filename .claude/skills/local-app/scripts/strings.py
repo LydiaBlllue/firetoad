@@ -497,6 +497,10 @@ W = {
     "w_build_hint": {"en": "It takes about a minute.", "zh": "大约一分钟。"},
     "w_building": {"en": "Building your page…", "zh": "正在生成你的页面…"},
     "w_build_it": {"en": "Build it", "zh": "开始生成"},
+    # a refusal wizard.apply names (`refused`), said in the owner's language: shown on the Build
+    # screen before the button, and in the dialog if a run gets that far (2026-11-29)
+    "w_refused_no_accounts": {"en": "No account was found in the files you added. Go back to Files and add a bank or card statement (PDF or OFX) or a broker export (CSV), or add an account by hand under Accounts.",
+                              "zh": "所添加的文件中未识别出任何账户。请返回「文件」，添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV），或在「账户」中手动添加账户。"},
     "w_not_finished": {"en": "That did not finish.", "zh": "没有完成。"},
     "w_built": {"en": "Your page is ready.", "zh": "你的页面好了。"},
     "w_open_dash": {"en": "Open the dashboard", "zh": "打开看板"}, "w_panel": {"en": "Monthly import", "zh": "月度导入"},

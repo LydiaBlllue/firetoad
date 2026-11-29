@@ -286,6 +286,15 @@ def apply(root, answers, write=False, say=None):
         return verbs.result(res, 1, lines)
     a = merge(draft, answers or {}, today)
     res["answers"] = a
+    # No account, from the files or added by hand: the scaffold would refuse with a sentence the
+    # owner never sees (a screenshot alone in inbox/ ended on "the scaffold refused: 1",
+    # 2026-11-29). Said here, in the owner's words; `refused` lets the panel say it in their
+    # language (strings.py w_refused_<key>).
+    if not a.get("accounts"):
+        res["refused"] = "no_accounts"
+        emit("  ✗ no account was found in the files in inbox/: drop a bank or card statement (PDF or OFX) "
+             "or a broker export (CSV), the kind FIRE Toad reads, or add an account by hand", loud_line=True)
+        return verbs.result(res, 1, lines)
     if not a.get("owner"):
         emit("  ✗ a name is needed: it is shown under the FIRE Toad wordmark", loud_line=True)
         return verbs.result(res, 1, lines)
@@ -300,7 +309,9 @@ def apply(root, answers, write=False, say=None):
     try:
         r = scaffold.run(root, answers=dst, write=True, say=emit)
     except SystemExit as e:  # scaffold's refusals (die) are SystemExit, the skill relies on that
-        emit(f"  ✗ the scaffold refused: {e}", loud_line=True)
+        # die() carries its sentence (scaffold.Refused); the exit code alone said nothing
+        why = getattr(e, "why", None) or (e.code if isinstance(e.code, str) else f"exit code {e.code}")
+        emit(f"  ✗ the scaffold refused: {why}", loud_line=True)
         return verbs.result(res, 1, lines)
     res["scaffold"] = verbs.public(r)
     if r["rc"]:
