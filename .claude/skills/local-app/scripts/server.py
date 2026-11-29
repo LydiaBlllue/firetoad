@@ -55,10 +55,10 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/ai/off         ai.turn_off()                off, and the key deleted
   POST /api/ai/decline     ai.decline()                 the panel's "Not now": the first-time question is not asked again
   POST /api/ai/suggest     ai.suggest_open()            a job: the open merchants with no suggestion, asked once
-  GET  /api/updates        updates.status()             Check for new versions: on or not, the newest version, what was sent
-  POST /api/updates        updates.turn_on() + check()  on, and the day's check now (GitHub, then one GoatCounter count)
-  POST /api/updates/off    updates.turn_off()           off
-  POST /api/updates/decline updates.decline()           the panel's "Not now": off, and not asked again
+  GET  /api/updates        updates.status()             automatic updates and counting: each on or not, the newest
+                                                        version, whether it is downloaded, what was sent
+  POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool} | {"noticed": true} |
+                                                        {"countDeclined": true}; turning one on runs the day's check now
   GET  /api/tool           —                            how the folder's copy of the tool compares with the
                                                         app's (app.py tool_state: same / differs / newer)
   POST /api/sync           tools/sync.py                refreshes the folder's copy from the app's (a job)
@@ -485,22 +485,27 @@ class App:
         except Exception:  # noqa: BLE001  the app works the same without it
             log.exception("updates: check failed")
 
-    def do_updates(self, verb):
-        if verb == "on":
-            updates.turn_on(self.root)
-            log.info("updates: on")
+    def do_updates(self, body):
+        if "auto" in body:
+            updates.set_auto(self.root, bool(body["auto"]))
+            log.info("updates: automatic updates %s", "on" if body["auto"] else "off")
+        elif "count" in body:
+            updates.set_count(self.root, bool(body["count"]))
+            log.info("updates: counting %s", "on" if body["count"] else "off")
+        elif body.get("noticed"):
+            updates.notice_seen(self.root)
+        elif body.get("countDeclined"):
+            updates.decline_count(self.root)
+            log.info("updates: counting, not now")
+        else:
+            raise ValueError("nothing to change")
+        if body.get("auto") or body.get("count"):
             self.check_updates()
-        elif verb == "off":
-            updates.turn_off(self.root)
-            log.info("updates: off")
-        elif verb == "decline":
-            updates.decline(self.root)
-            log.info("updates: not now")
         return self.updates_status()
 
     def updates_status(self):
         """updates.status, and whether this copy can update itself (the packaged app)."""
-        return {**updates.status(self.root, self.version()), "auto": "stage" in self.tool_hooks}
+        return {**updates.status(self.root, self.version()), "canSelf": "stage" in self.tool_hooks}
 
     def lang(self, q=None):
         """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json),
@@ -793,8 +798,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_ai_decline(), t0)
             elif path == "/api/ai/suggest":
                 job, busy = app.do_ai_suggest()
-            elif path in ("/api/updates", "/api/updates/off", "/api/updates/decline"):
-                return self._json(200, True, app.do_updates(path.rsplit("/", 1)[1].replace("updates", "on")), t0)
+            elif path == "/api/updates":
+                return self._json(200, True, app.do_updates(body), t0)
             else:
                 return self._not_found()
             if busy:

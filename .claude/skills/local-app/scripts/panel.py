@@ -410,7 +410,7 @@ def _tool_notice(lang, tool):
     conv = (tool or {}).get("converted")
     if conv and conv.get("ok"):
         path = (conv.get("backup") or "").replace(os.path.expanduser("~"), "~", 1)
-        return f'<p class="busy">{e(t(lang, "convert_done", path=path))}</p>'
+        return f'<p class="newv">{e(t(lang, "convert_done", path=path))}</p>'
     if conv:
         return f'<p class="busy bad">{e(t(lang, "convert_failed", code=conv.get("code") or "FT-CONVERT-STOPPED"))}</p>'
     if not tool or tool.get("state") == "same":
@@ -484,15 +484,25 @@ def update_line(lang, upd):
 
 
 def update_ask(lang, upd, rec):
-    """The one question, on the Done view after an import, until the owner answers it either way.
-    The two buttons are the same size: off is the default, so on is not the one that stands out."""
-    if not upd or upd.get("asked") or not rec:
+    """On the Done view after an import, one card at most (2026-11-28, the owner: automatic
+    updates on by default, counting off and asked):
+      - first, once: automatic updates are on, with Turn off (shown is seen: the page says so
+        when the Done view is on screen);
+      - after that has been seen, once: whether to count this copy, Turn on and Not now the same
+        size (off is the default, so neither stands out). Either answer ends the asking."""
+    if not upd or not rec:
         return ""
-    return (f'<div class="card view" data-view="4" id="updask"><h2>{e(t(lang, "upd_ask_h"))}</h2>'
-            f'<p class="q">{e(t(lang, "upd_ask_p"))}</p><div class="act">'
-            f'<button type="button" class="btn" data-upd="on">{e(t(lang, "upd_on"))}</button>'
-            f'<button type="button" class="btn" data-upd="decline">{e(t(lang, "upd_off"))}</button></div>'
-            f'<p class="hint" style="margin-top:8px">{e(t(lang, "upd_later"))}</p></div>')
+    later = f'<p class="hint" style="margin-top:8px">{e(t(lang, "upd_later"))}</p></div>'
+    if upd.get("auto") and not upd.get("noticed"):
+        return (f'<div class="card view" data-view="4" id="updnote"><h2>{e(t(lang, "upd_note_h"))}</h2>'
+                f'<p class="q">{e(t(lang, "upd_note_p"))}</p><div class="act">'
+                f'<button type="button" class="btn" data-upd="auto-off">{e(t(lang, "upd_turn_off"))}</button></div>' + later)
+    if upd.get("noticed") and not upd.get("countAsked"):
+        return (f'<div class="card view" data-view="4" id="updask"><h2>{e(t(lang, "cnt_ask_h"))}</h2>'
+                f'<p class="q">{e(t(lang, "cnt_ask_p"))}</p><div class="act">'
+                f'<button type="button" class="btn" data-upd="count-on">{e(t(lang, "upd_on"))}</button>'
+                f'<button type="button" class="btn" data-upd="count-decline">{e(t(lang, "upd_off"))}</button></div>' + later)
+    return ""
 
 
 def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, upd=None):

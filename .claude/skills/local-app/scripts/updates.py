@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""updates.py — "Check for new versions": the app asks once, and is off unless the owner says yes.
+"""updates.py — automatic updates (on unless the owner turns them off) and counting this copy
+(off unless the owner turns it on): two switches, in Settings → About FIRE Toad.
 
-Decided 2026-11-28 by the owner ("都做"): with 63 downloads and no way to tell how many people
-use the app, the app may count itself, but only as an update check the owner turns on. Off is
-the default (Quebec's Law 25, s. 9.1: the most private setting first), and it is asked once, on
-the panel's Done screen after an import; Settings → About FIRE Toad changes it any time.
+The owner, 2026-11-28: first "都做" (an update check that also counts, asked once, off by
+default), then 「我想要自动更新」「全自动」, then 「默认打开自动更新，可以关掉」 — and, asked whether the
+count goes on by default too, "只默认打开更新". So the two are apart:
 
-On, the app does two things at most once a day, when it starts:
-
-  1  GitHub      GET the newest release's version number (api.github.com, this repository), so
-                 the panel can say "FIRE Toad 1.3.0 is out".
-  2  GoatCounter GET one count on the site's own counter (firetoad.goatcounter.com, the account
-                 the website uses): an event called app-open-<version>. That is the whole
-                 message — no amount, merchant, account or file, and no id of this copy.
+  automatic updates  ON by default. Once a day, at start: GET the newest release's version from
+                     api.github.com (this repository); when it is newer, the packaged app
+                     downloads it (selfupdate.py) and switches at the next launch. Nothing about
+                     the owner goes with it, and nothing comes to us. The panel says once, after
+                     the first import, that it is on, with a button to turn it off.
+  counting           OFF by default (Quebec's Law 25, s. 9.1: the most private setting first; this
+                     is the one piece of data that comes to us). Asked once on the panel, after
+                     the notice above has been seen. On: one GET a day on the site's own counter
+                     (firetoad.goatcounter.com): an event app-open-<version>, nothing else — no
+                     amount, merchant, account or file, and no id of this copy.
 
 Both see the computer's internet address with the request, as any request does; GoatCounter
 says it does not store it (goatcounter.com/privacy, read 2026-11-28). The User-Agent is
@@ -21,11 +24,12 @@ bot and leaves it out of the counts (zgo.at/isbot UserAgent, read 2026-11-28), a
 ("Python-urllib/3.x") is one.
 
 Every request is written to .firetoad/log/updates.jsonl, which Settings shows as "What was
-sent", like ai.jsonl for AI assist. The choice lives in .firetoad/settings.json under "updates".
+sent", like ai.jsonl for AI assist. The choices live in .firetoad/settings.json under "updates".
 A request that fails is not retried until the next day; it never stops the app.
 
     python3 .claude/skills/local-app/scripts/updates.py <workspace> status
-    python3 .claude/skills/local-app/scripts/updates.py <workspace> on|off
+    python3 .claude/skills/local-app/scripts/updates.py <workspace> auto on|off
+    python3 .claude/skills/local-app/scripts/updates.py <workspace> count on|off
 """
 import datetime
 import json
@@ -79,39 +83,54 @@ def _save(root, s):
     os.replace(tmp, p)
 
 
-def enabled(root):
-    return bool(settings(root).get("on"))
+def auto(root):
+    """Automatic updates: on unless the owner turned them off."""
+    return settings(root).get("auto") is not False
 
 
-def asked(root):
-    """Whether the owner has answered, either way: the panel asks only until then."""
+def counting(root):
+    """Counting this copy: off unless the owner turned it on."""
+    return settings(root).get("count") is True
+
+
+def set_auto(root, on):
     s = settings(root)
-    return bool(s.get("on") or s.get("declined") or s.get("off"))
-
-
-def turn_on(root):
-    s = settings(root)
-    s.update(on=True, since=_today())
-    s.pop("checked", None)          # so the first check runs now, not tomorrow
+    s["auto"] = bool(on)
+    s["autoChanged"] = _today()
+    s["noticed"] = s.get("noticed") or _today()     # a choice made is a notice seen
+    if on:
+        s.pop("checked", None)      # the day's check runs now, not tomorrow
+    else:
+        s.pop("staged", None)
     _save(root, s)
 
 
-def turn_off(root):
-    s = {k: v for k, v in settings(root).items() if k in ("declined",)}
-    s.update(on=False, off=_today())
+def set_count(root, on):
+    s = settings(root)
+    s["count"] = bool(on)
+    s["countAsked"] = s.get("countAsked") or _today()
+    if on:
+        s.pop("checked", None)
     _save(root, s)
 
 
-def decline(root):
-    """The panel's "Not now": off, and not asked again."""
+def notice_seen(root):
+    """The panel's one-time "automatic updates are on" card has been shown."""
     s = settings(root)
-    s.update(on=False, declined=_today())
+    s["noticed"] = s.get("noticed") or _today()
+    _save(root, s)
+
+
+def decline_count(root):
+    """The panel's "Not now" on counting: off, and not asked again."""
+    s = settings(root)
+    s.update(count=False, countAsked=s.get("countAsked") or _today())
     _save(root, s)
 
 
 def due(root, today=None):
     s = settings(root)
-    return bool(s.get("on")) and s.get("checked") != (today or _today())
+    return (auto(root) or counting(root)) and s.get("checked") != (today or _today())
 
 
 def vtuple(v):
@@ -145,8 +164,12 @@ def _log(root, rec):
 
 
 def check(root, version, opener=None, today=None):
-    """The day's check, when it is on and has not run today: the newest version from GitHub,
-    then one count on GoatCounter. Returns status(). Never raises for the network."""
+    """The day's requests, once a day: the newest version from GitHub when automatic updates
+    are on, one count on GoatCounter when counting is on. Returns status(). Never raises for
+    the network."""
+    # the tests and the selftest start the app many times: never a request from them
+    if os.environ.get("FIRETOAD_OFFLINE") and opener is None:
+        return status(root, version)
     opener = opener or urllib.request.urlopen
     today = today or _today()
     if not due(root, today):
@@ -154,6 +177,20 @@ def check(root, version, opener=None, today=None):
     s = settings(root)
     s["checked"] = today            # written first: a failure is not retried until tomorrow
     _save(root, s)
+    if auto(root):
+        _latest(root, s, version, opener)
+    if counting(root) and vtuple(version):
+        q = urllib.parse.urlencode({"p": f"app-open-{version}", "t": f"App open, version {version}",
+                                    "e": "true", "rnd": os.urandom(4).hex()})
+        try:
+            _get(COUNT + "?" + q, version, opener)
+            _log(root, {"to": "GoatCounter", "what": "open", "ok": True, "version": version})
+        except Exception as e:  # noqa: BLE001
+            _log(root, {"to": "GoatCounter", "what": "open", "ok": False, "version": version, "why": type(e).__name__})
+    return status(root, version)
+
+
+def _latest(root, s, version, opener):
     try:
         data = json.loads(_get(LATEST, version, opener).decode("utf-8"))
         latest = str(data.get("tag_name") or "").lstrip("v")
@@ -164,15 +201,6 @@ def check(root, version, opener=None, today=None):
     except Exception as e:  # noqa: BLE001  offline, rate-limited, a changed answer: tomorrow
         _log(root, {"to": "GitHub", "what": "latest", "ok": False, "why": type(e).__name__})
     _save(root, s)
-    if vtuple(version):
-        q = urllib.parse.urlencode({"p": f"app-open-{version}", "t": f"App open, version {version}",
-                                    "e": "true", "rnd": os.urandom(4).hex()})
-        try:
-            _get(COUNT + "?" + q, version, opener)
-            _log(root, {"to": "GoatCounter", "what": "open", "ok": True, "version": version})
-        except Exception as e:  # noqa: BLE001
-            _log(root, {"to": "GoatCounter", "what": "open", "ok": False, "version": version, "why": type(e).__name__})
-    return status(root, version)
 
 
 def staged_result(root, version, ok, why=""):
@@ -208,22 +236,23 @@ def history(root):
 def status(root, version=None):
     """What the Settings page and the panel need."""
     s = settings(root)
-    latest = s.get("latest")
-    return {"on": bool(s.get("on")), "asked": asked(root), "since": s.get("since"),
-            "version": version, "latest": latest, "newer": bool(s.get("on")) and is_newer(latest, version),
-            "staged": bool(s.get("on")) and is_newer(latest, version) and s.get("staged") == latest,
+    latest, a = s.get("latest"), auto(root)
+    newer = a and is_newer(latest, version)
+    return {"auto": a, "count": counting(root), "noticed": bool(s.get("noticed")),
+            "countAsked": bool(s.get("countAsked")), "version": version, "latest": latest,
+            "newer": newer, "staged": newer and s.get("staged") == latest,
             "site": SITE, "tell": TELL, "history": history(root)[:24]}
 
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("status", "on", "off"):
+    if len(argv) < 2 or argv[1] not in ("status", "auto", "count") or (argv[1] != "status" and argv[2:3] not in (["on"], ["off"])):
         print(__doc__)
         return 2
     root = os.path.abspath(argv[0])
-    if argv[1] == "on":
-        turn_on(root)
-    elif argv[1] == "off":
-        turn_off(root)
+    if argv[1] == "auto":
+        set_auto(root, argv[2] == "on")
+    elif argv[1] == "count":
+        set_count(root, argv[2] == "on")
     print(json.dumps(status(root), indent=2, ensure_ascii=False))
     return 0
 

@@ -356,10 +356,10 @@
   in advance. Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; opened as a file or as the demo, it says it works with the app.
-- **About FIRE Toad** (2026-11-28): *Version*; *Update automatically*, a switch, off unless
-  the owner turns it on (the panel asks once; a copy run from Python is told a new version is
-  downloaded by hand); *What is sent*, four lines — to GitHub (the check and the download), to
-  GoatCounter, the internet address both see, never an amount, a merchant, an account or a
+- **About FIRE Toad** (2026-11-28): *Version*; *Update automatically*, a switch, on unless
+  the owner turns it off (a copy run from Python is told a new version is downloaded by hand);
+  *Count this copy*, a switch, off unless the owner turns it on; *What is sent*, four lines — to
+  GitHub (the check and the download), to GoatCounter (only when counting is on), the internet address both see, never an amount, a merchant, an account or a
   file; *What was sent*, each request with the day, who received it and what; and *Tell us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
@@ -651,10 +651,12 @@ card its answer is a suggestion: its button comes first, edged in the purple the
 a suggestion, and one line under the buttons says `AI assist's suggestion: Grocery`. It is never
 chosen for the owner, and there is no *Accept all*.
 
-**Automatic updates on the panel** (2026-11-28). Asked once, on Done after an import, in a
-card under the result: `Update FIRE Toad automatically when there is a new version?`, one sentence of what it would
-send, *Turn on* and *Not now* the same size (off is the default, so neither stands out), and one
-grey line that says where to change it later. Either answer ends the asking. On, when a newer
+**Automatic updates on the panel** (2026-11-28). On by default; said once, on Done after an
+import, in a card under the result: `Automatic updates are on`, one sentence of what they do, *Turn
+off*, and one grey line that says where to change it later — the card counts as seen when the
+Done view shows. On a later Done, counting is asked once: `Let us know how many people use FIRE
+Toad?`, one sentence of what it would send, *Turn on* and *Not now* the same size (off is the
+default, so neither stands out). Either answer ends the asking. When a newer
 version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
 steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
 next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once. A copy that cannot update

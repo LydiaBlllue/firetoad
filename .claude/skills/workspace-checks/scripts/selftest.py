@@ -19,6 +19,7 @@ with backups, one mistake away from being the fault it was testing for.
     selftest.py [root]
 """
 import sys, os, re, csv, json, shutil, tempfile, subprocess, datetime, hashlib, time
+os.environ["FIRETOAD_OFFLINE"] = "1"   # the app is started many times here: never a request to GitHub (updates.py)
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "update-dashboard", "scripts"))
 import layout  # where each findata file lives (schema 6)

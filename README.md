@@ -137,13 +137,14 @@ the screens do not cover (anything held abroad, a loan to a friend, how you grou
   category names, nothing else. With Claude, ChatGPT or DeepSeek those leave your computer, and
   how that service keeps them is up to its terms; Settings lists every one sent. With Ollama
   nothing leaves.
-- **Automatic updates are off unless you turn them on.** The app asks once, after an import.
-  On, once a day it asks GitHub for the newest version number and counts this copy once on
-  GoatCounter, with the version number and nothing else: never an amount, a merchant, an account
-  or a file. GoatCounter does not store your internet address. A new version is downloaded from
-  GitHub, installed only if Apple's notarisation and our signature check out, and switched to the
-  next time you open the app; if your data's format changed, the app converts it after backing it
-  up. Settings → About FIRE Toad lists every request.
+- **The app updates itself, and you can turn that off.** Once a day it asks GitHub for the newest
+  version number; a new version is downloaded from GitHub, installed only if Apple's notarisation
+  and our signature check out, and switched to the next time you open the app. Nothing about you
+  goes with it. If your data's format changed, the app converts it after backing it up.
+- **Counting this copy is off unless you turn it on.** The app asks once. On, it counts this copy
+  once a day on GoatCounter, with the version number and nothing else: never an amount, a
+  merchant, an account or a file. GoatCounter does not store your internet address. Settings →
+  About FIRE Toad has both switches and lists every request.
 
 **Your numbers**
 

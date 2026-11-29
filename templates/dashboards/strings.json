@@ -3560,8 +3560,16 @@
   "zh": "自动更新"
  },
  "set.about.check_why": {
-  "en": "Once a day the app asks GitHub for the newest version number. When there is one, it downloads it and switches to it the next time you open FIRE Toad. It also counts this copy once, so we know how many copies are in use.",
-  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本就先下载好，下次打开 FIRE蛙 时换成新版。同时把这一份 app 记一次，让我们知道有多少份在用。"
+  "en": "Once a day the app asks GitHub for the newest version number. When there is one, it downloads it and switches to it the next time you open FIRE Toad. Nothing about you or your money goes with it.",
+  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本就先下载好，下次打开 FIRE蛙 时换成新版。不会带上你本人或你的钱的任何信息。"
+ },
+ "set.about.count": {
+  "en": "Count this copy",
+  "zh": "计入使用人数"
+ },
+ "set.about.count_why": {
+  "en": "Once a day, count this copy once on GoatCounter, with only the version number, so we know how many people use FIRE Toad. Off unless you turn it on.",
+  "zh": "每天一次，在 GoatCounter 上把这一份 app 记一次，只带版本号，让我们知道有多少人在用。你不打开，它就一直关着。"
  },
  "set.about.get": {
   "en": "Download ↗",
@@ -3572,8 +3580,8 @@
   "zh": "最新版本是 {latest}。"
  },
  "set.about.needs_app": {
-  "en": "Automatic updates work when this page is opened with the FIRE Toad app on your computer.",
-  "zh": "自动更新仅在通过本机的 FIRE蛙 应用打开本页时可用。"
+  "en": "These switches work when this page is opened with the FIRE Toad app on your computer.",
+  "zh": "这两个开关仅在通过本机的 FIRE蛙 应用打开本页时可用。"
  },
  "set.about.newer": {
   "en": "Version {latest} is out.",
@@ -3584,8 +3592,8 @@
   "zh": "{what}（未送达）"
  },
  "set.about.sent_count": {
-  "en": "To GoatCounter: “app open, version {version}”. It keeps a count per day, not who sent it.",
-  "zh": "发给 GoatCounter：“app 打开，版本 {version}”。它只按天记次数，不记是谁发的。"
+  "en": "To GoatCounter, only when Count this copy is on: “app open, version {version}”. It keeps a count per day, not who sent it.",
+  "zh": "发给 GoatCounter，只在打开「计入使用人数」时：“app 打开，版本 {version}”。它只按天记次数，不记是谁发的。"
  },
  "set.about.sent_github": {
   "en": "To GitHub: a request for the newest version number, and the download of a new version.",

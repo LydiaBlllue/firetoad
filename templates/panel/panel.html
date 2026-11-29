@@ -290,17 +290,20 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     $('stepof').textContent = stepOf.replace('{i}', v);
     if (FIRST && v !== 3) { show(3); return; }
     if (v === 2) autoDry();
+    if (v === 4 && $('updnote')) updSeen();
   }
   document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); show(parseInt(a.getAttribute('data-go'), 10)); }; });
 
-  // Check for new versions, asked once on Done: either answer closes the question for good
+  // Automatic updates (on): said once on Done, with Turn off; seen when the Done view shows.
+  // Counting this copy (off): asked once after that. Either answer closes the card for good.
+  var updNoted = false;
+  function updSeen(){ if (updNoted) return; updNoted = true; api('POST', '/api/updates', {noticed: true}).catch(function(){}); }
+  var UPD_BODY = {'auto-off': {auto: false}, 'count-on': {count: true}, 'count-decline': {countDeclined: true}};
   document.querySelectorAll('[data-upd]').forEach(function(b){ b.onclick = function(){
-    var on = b.getAttribute('data-upd') === 'on', card = $('updask');
+    var card = b.closest('.card');
     document.querySelectorAll('[data-upd]').forEach(function(x){ x.disabled = true; });
-    api('POST', on ? '/api/updates' : '/api/updates/decline', {}).then(function(r){
-      if (on && r.ok && r.data && r.data.newer) { location.reload(); return; }
-      if (card) card.remove();
-    }).catch(function(){ if (card) card.remove(); });
+    api('POST', '/api/updates', UPD_BODY[b.getAttribute('data-upd')]).then(function(){ if (card) card.remove(); })
+      .catch(function(){ if (card) card.remove(); });
   }; });
 
   function api(method, path, body){

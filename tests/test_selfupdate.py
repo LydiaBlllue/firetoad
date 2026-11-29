@@ -147,7 +147,6 @@ class Status(unittest.TestCase):
         import updates
         ws = tempfile.mkdtemp(prefix="ft_su_ws_")
         try:
-            updates.turn_on(ws)
             s = updates.settings(ws); s["latest"] = "1.3.0"; updates._save(ws, s)
             self.assertFalse(updates.status(ws, "1.2.0")["staged"])
             updates.staged_result(ws, "1.3.0", True)

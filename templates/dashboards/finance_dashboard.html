@@ -2673,9 +2673,9 @@ function renderSettings(){
 // owner writes and sends from their own mail app; it works from a page opened as a file too.
 const TELL = "hello@firetoad.app";
 let UPD_ST = null, updBusy = false;
-function updPost(path){
+function updPost(body){
   updBusy = true; renderAbout();
-  return fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"})
+  return fetch("api/updates", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
     .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; UPD_ST = j.data; }))
     .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
     .then(() => { updBusy = false; renderAbout(); });
@@ -2689,15 +2689,18 @@ function renderAbout(){
     return;
   }
   const site = (st.site || {})[LANG] || (st.site || {}).en;
-  const verWhy = st.on && st.staged ? T("set.about.staged", {latest: esc(st.latest)})
-    : st.on && st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>'
-    : st.on && st.latest ? T("set.about.latest", {latest: esc(st.latest)}) : "";
-  const tg = '<button class="tg' + (st.on ? " on" : "") + '" role="switch" aria-checked="' + !!st.on + '" aria-label="' + T("set.about.check") + '" data-upd="tg"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
+  const verWhy = st.staged ? T("set.about.staged", {latest: esc(st.latest)})
+    : st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>'
+    : st.auto && st.latest ? T("set.about.latest", {latest: esc(st.latest)}) : "";
+  // automatic updates are on unless turned off; counting is off unless turned on (2026-11-28)
+  const autoOn = app ? st.auto !== false : true;
+  const tg = (k, on, label) => '<button class="tg' + (on ? " on" : "") + '" role="switch" aria-checked="' + !!on + '" aria-label="' + label + '" data-upd="' + k + '"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
   let h = '<h2>' + T("set.sec_about") + '</h2>'
     + setRowH(T("set.about.version"), verWhy, '<span class="num">' + VERSION + '</span>', "")
-    + setRowH(T("set.about.check"), T("set.about.check_why"), tg, "");
+    + setRowH(T("set.about.check"), T("set.about.check_why"), tg("auto", autoOn, T("set.about.check")), "")
+    + setRowH(T("set.about.count"), T("set.about.count_why"), tg("count", !!st.count, T("set.about.count")), "");
   if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
-  else if(st.on && st.auto === false) h += '<p class="fine">' + T("set.about.by_hand") + '</p>';
+  else if(autoOn && st.canSelf === false) h += '<p class="fine">' + T("set.about.by_hand") + '</p>';
   h += '<h3>' + T("set.about.sent_h") + '</h3><ul class="sent">'
     + [T("set.about.sent_github"), T("set.about.sent_count", {version: VERSION}), T("set.about.sent_ip"), T("set.about.sent_never")].map(x => '<li>' + x + '</li>').join("") + '</ul>';
   const hist = st.history || [];
@@ -2712,8 +2715,10 @@ function renderAbout(){
   h += '<div style="margin-top:22px">' + setRowH(T("set.about.tell"), T("set.about.tell_why") + '<div class="tell-to">' + TELL + '</div>',
     '<a class="pill" href="' + mail + '" style="text-decoration:none">' + T("set.about.tell_btn") + '</a>', "") + '</div>';
   el.innerHTML = h;
-  const b = el.querySelector('[data-upd="tg"]');
-  if(b) b.onclick = () => { if(!updBusy) updPost(st.on ? "api/updates/off" : "api/updates"); };
+  el.querySelectorAll("[data-upd]").forEach(b => b.onclick = () => {
+    if(updBusy) return;
+    updPost(b.dataset.upd === "auto" ? {auto: !autoOn} : {count: !st.count});
+  });
 }
 
 // ===== AI assist (1.1.0) =====
