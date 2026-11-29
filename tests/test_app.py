@@ -180,6 +180,26 @@ class CreateMyFolder(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(self.docs)), [app.APP_NAME, "notes.txt"])
 
 
+class ShownPath(unittest.TestCase):
+    """The folder as Finder shows it: ~ for home, and in Chinese 文稿 / 桌面 / 下载 for the home
+    folders Finder renames; the folder on disk keeps its English name."""
+    H = "/home/someone"
+
+    def test_english_keeps_documents(self):
+        self.assertEqual(app.shown_path(self.H + "/Documents/FIRE Toad", "en", self.H), "~/Documents/FIRE Toad")
+
+    def test_chinese_says_what_finder_says(self):
+        self.assertEqual(app.shown_path(self.H + "/Documents/FIRE Toad", "zh", self.H), "~/文稿/FIRE Toad")
+        self.assertEqual(app.shown_path(self.H + "/Desktop/x", "zh", self.H), "~/桌面/x")
+
+    def test_only_the_folder_right_under_home_is_renamed(self):
+        self.assertEqual(app.shown_path(self.H + "/Work/Documents", "zh", self.H), "~/Work/Documents")
+
+    def test_outside_home_and_a_lookalike_prefix_are_left_alone(self):
+        self.assertEqual(app.shown_path("/Volumes/USB/Documents", "zh", self.H), "/Volumes/USB/Documents")
+        self.assertEqual(app.shown_path(self.H + "2/Documents", "zh", self.H), self.H + "2/Documents")
+
+
 class InstallFromDiskImage(unittest.TestCase):
     """Double-clicked in the disk image, the app copies itself into Applications; anywhere else it
     does nothing."""

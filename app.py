@@ -162,6 +162,24 @@ def new_folder(parent=None):
     return p
 
 
+# the home folders Finder shows under another name in Chinese; on disk they keep the English one
+FINDER_ZH = {"Documents": "文稿", "Desktop": "桌面", "Downloads": "下载"}
+
+
+def shown_path(path, lang, home=None):
+    """A folder as the owner sees it in Finder: the home folder as ~, and in Chinese the home
+    folders by the name Finder gives them (the notification said ~/Documents while Finder and the
+    Chinese README say 文稿, 2026-11-29)."""
+    home = home or os.path.expanduser("~")
+    if path != home and not path.startswith(home + os.sep):
+        return path
+    rel = path[len(home):].lstrip(os.sep)
+    parts = rel.split(os.sep) if rel else []
+    if lang == "zh" and parts and parts[0] in FINDER_ZH:
+        parts[0] = FINDER_ZH[parts[0]]
+    return os.sep.join(["~"] + parts)
+
+
 def tell(text):
     """A line the owner sees without having to click it: a notification on macOS, stdout
     elsewhere."""
@@ -230,7 +248,7 @@ def choose_workspace(args):
     while True:
         if pick == create:
             ws = make_workspace(new_folder())
-            tell(t(lang, "your_folder", path=ws.replace(os.path.expanduser("~"), "~", 1)))
+            tell(t(lang, "your_folder", path=shown_path(ws, lang)))
             return ws
         if pick != open_:
             return None
@@ -240,7 +258,7 @@ def choose_workspace(args):
         ws = find_root(d)
         if ws:
             return ws
-        pick = ask_choice(t(lang, "not_a_folder", path=d), [again, create, quit_])
+        pick = ask_choice(t(lang, "not_a_folder", path=shown_path(d.rstrip(os.sep) or d, lang)), [again, create, quit_])
         if pick == again:
             pick = open_
 
