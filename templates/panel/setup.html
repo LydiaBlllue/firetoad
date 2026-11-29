@@ -61,6 +61,12 @@ input.amt{width:160px;font-variant-numeric:tabular-nums}
 .pl.sel{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
 .pl small{display:block;font-size:10.5px;color:inherit;opacity:.75}
 .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+/* every screen's button row (DESIGN.md 6a rule 9): at the foot of the card, back left and the one
+   thing to do right, and kept in the window when the card is taller than it */
+.act.nav{justify-content:space-between;position:sticky;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--border);
+  margin:12px -15px -14px;padding:10px 15px;border-radius:0 0 10px 10px}
+.act.nav .btn.primary,.act.nav .push{margin-left:auto}
+.act.nav .push ~ .btn.primary{margin-left:0}
 .btn{border:1px solid var(--border);background:var(--pill);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:13px;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
 .btn.sm{padding:4px 10px;font-size:12px;border-radius:7px}
@@ -149,7 +155,7 @@ table.cm input{width:100%}
     $('lead').textContent = fmt(W.w_step, {i: step + 1, n: NAMES.length, name: NAMES[step]});
   }
   function nav(card, back, next, nextLabel){
-    var a = el('div', 'act');
+    var a = el('div', 'act nav');
     if (back) { var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step--; draw(); }; a.appendChild(b); }
     if (next) { var n = el('button', 'btn primary', esc(nextLabel || W.w_next)); n.type = 'button'; n.onclick = next; a.appendChild(n); }
     card.appendChild(a);
@@ -263,8 +269,8 @@ table.cm input{width:100%}
       document.addEventListener('drop', function(e){ e.preventDefault(); });
       drop.querySelector('#pick').onchange = function(ev){ upload(ev.target.files); ev.target.value = ''; };
       if (scr && (S.files || []).length) card.appendChild(el('p', 'ok', esc(fmt(W.w_drafted, {n: scr.accounts.rows.length}))));
-      nav(card, false, scr && ok ? function(){ step = 1; draw(); } : null);
       card.appendChild(qa);
+      nav(card, false, scr && ok ? function(){ step = 1; draw(); } : null);
     } else if (step === 1) {
       card.appendChild(el('h2', null, esc(scr.accounts.rows.length ? W.w_acc_h : W.w_acc_typed_h)));
       var own = field(card, esc(W.w_name_l) + (scr.owner.suggest ? esc(fmt(W.w_name_says, {who: scr.owner.suggest})) : ''), text(A.owner || scr.owner.suggest || '', W.w_name_ph));
@@ -317,7 +323,7 @@ table.cm input{width:100%}
       if (scr.accounts.rows.some(function(r){ return r.liability; })) { kv2.appendChild(el('span', null, esc(W.w_debt))); kv2.appendChild(el('span', null, esc(W.role_debt_why))); }
       qa2.appendChild(kv2);
       if (!typedOnly) card.appendChild(el('p', 'q', '<b>' + esc(W.w_missing) + '</b>'));
-      card.appendChild(el('p', 'hint', esc(typedOnly ? W.w_bal_typed : W.w_missing_tail)));
+      var bh = el('p', 'hint', esc(typedOnly ? W.w_bal_typed : W.w_missing_tail)); if (typedOnly) bh.style.marginTop = '12px'; card.appendChild(bh);
       var addBox = el('div'); card.appendChild(addBox);
       // the role an added account starts with, as scaffold.default_axes gives it; a debt has none
       var DEBT = ['Credit card', 'Line of credit', 'Loan', 'Mortgage'];
@@ -534,7 +540,7 @@ table.cm input{width:100%}
       // folded, and opened only when it did not finish (2026-11-12, user 001)
       var more = el('details', 'more', '<summary>' + esc(W.w_details) + '</summary>'); more.style.display = 'none';
       var log = el('pre', 'log'); more.appendChild(log); card.appendChild(more);
-      var a = el('div', 'act'); var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step = 4; draw(); }; a.appendChild(b);
+      var a = el('div', 'act nav'); var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step = 4; draw(); }; a.appendChild(b);
       var go = el('button', 'btn primary', esc(W.w_build_it)); go.type = 'button'; a.appendChild(go); card.appendChild(a);
       // no account, from the files or added by hand: the build would only refuse (wizard.apply),
       // so say why here and keep the button off (2026-11-29: a screenshot alone ended on "1")
@@ -572,7 +578,7 @@ table.cm input{width:100%}
               // import is where they are imported from now on.
               hint.textContent = W.w_not_finished; go.style.display = 'none'; b.style.display = 'none';
               if (j.report) errDialog(j.report, DL, j.lines, null);
-              var pan0 = el('a', 'btn primary', esc(W.w_panel)); pan0.href = base + '/panel'; a.appendChild(pan0);
+              var pan0 = el('a', 'btn primary push', esc(W.w_panel)); pan0.href = base + '/panel'; a.appendChild(pan0);
               return;
             }
             // built: say so, then the one next thing — sort what the import could not file, when
@@ -586,8 +592,9 @@ table.cm input{width:100%}
               var pan = el('a', 'btn' + (what ? ' primary' : ''), esc(what ? W.w_sort_go : W.w_panel)); pan.href = base + '/panel' + (what ? '?first=1#v3' : '');
               // this screen IS /panel: a link to /panel#v3 only moves the fragment and nothing reloads (2026-11-13)
               pan.onclick = function(ev){ ev.preventDefault(); location.href = base + '/panel' + (what ? '?first=1#v3' : ''); };
-              if (what) { done.appendChild(el('small', null, esc(fmt(W.w_sort_n, {what: what})))); a.appendChild(pan); a.appendChild(open); setTimeout(function(){ pan.click(); }, 1500); }
-              else { a.appendChild(open); a.appendChild(pan); }
+              // on the right, the one to press last (DESIGN.md 6a rule 9)
+              if (what) { done.appendChild(el('small', null, esc(fmt(W.w_sort_n, {what: what})))); open.classList.add('push'); a.appendChild(open); a.appendChild(pan); setTimeout(function(){ pan.click(); }, 1500); }
+              else { pan.classList.add('push'); a.appendChild(pan); a.appendChild(open); }
             });
           });
         }).catch(function(e){ hint.textContent = String(e); go.disabled = false; b.disabled = false; });
