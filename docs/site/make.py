@@ -29,6 +29,7 @@ from urllib.parse import urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 GH = "https://github.com/lydiablllue/firetoad"
+TELL = "hello@firetoad.app"     # "Tell us": forwarded by the registrar to the owner (2026-11-28)
 # Every Release carries the dmg twice: FIRE-Toad-X.Y.Z.dmg and FIRE-Toad.dmg, the same bytes under a
 # name that never changes (since 1.0.7), so the button downloads the newest one directly.
 DOWNLOAD = GH + "/releases/latest/download/FIRE-Toad.dmg"
@@ -134,6 +135,10 @@ EN = dict(
            ("Via an OFX or QFX download", ["TD", "Scotiabank", "CIBC", "Tangerine", "most other banks"]),
            ("Anything else", "Type in the balance once a month, from your bank's app.")],
     banks_more="See every bank and broker →", banks_doc="docs/banks.md",
+    # "Tell us" (2026-11-28, the owner): an email to hello@firetoad.app, which forwards to her; the
+    # line under the banks, and the first link in the footer. Nothing is collected.
+    banks_tell=("Your bank isn't here, or it can't read your file? ", "Tell us", ", and say which bank."),
+    foot_tell="Tell us: " + TELL,
     install_more="Install guide →", install_doc="docs/install.md",
     # the words that open the code, where the page says it is open: "anyone can check" is a promise
     code_links=["open source", "anyone can check"],
@@ -247,6 +252,8 @@ ZH = dict(
            ("需要先下载成 OFX 或 QFX 格式", ["TD", "Scotiabank", "CIBC", "Tangerine", "其他大多数银行"]),
            ("其他", "你每月在银行 app 里看一次余额，手动填进 FIRE蛙。")],
     banks_more="查看所有银行和券商 →", banks_doc="docs/zh/banks.md",
+    banks_tell=("你的银行不在这里，或者它读不了你的文件？", "跟我们说说", "，告诉我们是哪家银行。"),
+    foot_tell="跟我们说说：" + TELL,
     install_more="查看安装说明 →", install_doc="docs/zh/install.md",
     code_links=["开源", "谁都可以检查"],
     faq_lab="常见问题", faq_h="试用之前，你可能想知道这些",
@@ -420,6 +427,8 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 .chips { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
 .chips li { background:var(--pill); border-radius:999px; padding:4px 11px; font-size:14px; color:var(--ink-2); }
 .more { display:inline-block; margin-top:16px; color:var(--ink-2); font-size:15px; }
+.tell { color:var(--ink-2); font-size:17px; margin:14px 0 0; max-width:40em; }
+.tell a { color:var(--ink); }
 .faq { display:grid; grid-template-columns:1fr 1fr; gap:28px 48px; margin:0; }
 @media (max-width:760px) { .faq { grid-template-columns:1fr; } }
 .faq dt { font-weight:700; font-size:17px; margin:0 0 6px; }
@@ -559,6 +568,7 @@ def page(t, base):
     <h2>{e(t['banks_h'])}</h2>
     <div class="banks">{''.join(f'<div class="bank"><b>{e(h)}</b>' + (f'<p>{e(xs)}</p>' if isinstance(xs, str) else '<ul class="chips">' + ''.join(f'<li>{e(x)}</li>' for x in xs) + '</ul>') + '</div>' for h, xs in t['banks'])}</div>
     <a class="more" href="{GH}/blob/main/{t['banks_doc']}">{e(t['banks_more'])}</a>
+    <p class="tell">{e(t['banks_tell'][0])}<a href="mailto:{TELL}">{e(t['banks_tell'][1])}</a>{e(t['banks_tell'][2])}</p>
   </section>
 
   <section id="ai">
@@ -582,7 +592,7 @@ def page(t, base):
   </section>
 
   <div class="end"><h2>{e(t['end_h'])}</h2><div class="actions">{btns}</div>{onphone}</div>
-  <footer>{''.join(f'<a href="{h}">{e(n)}</a>' for h, n in t['foot'])}<a href="{t['other']}" hreflang="{t['other_lang']}" lang="{t['other_lang']}">{t['other_name']}</a></footer>
+  <footer><a href="mailto:{TELL}">{e(t['foot_tell'])}</a>{''.join(f'<a href="{h}">{e(n)}</a>' for h, n in t['foot'])}<a href="{t['other']}" hreflang="{t['other_lang']}" lang="{t['other_lang']}">{t['other_name']}</a></footer>
 </main>
 </body>
 </html>
