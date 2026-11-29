@@ -358,8 +358,9 @@
   opened; opened as a file or as the demo, it says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*; *Check for new versions*, a switch, off unless
   the owner turns it on (the panel asks once); *What is sent*, four lines — to GitHub, to
-  GoatCounter, the internet address both see, never an amount, a merchant, an account or a
-  file; *What was sent*, each request with the day, who received it and what; and *Tell us*,
+  GoatCounter (the day's count, and one more the first time each week, each month and when the
+  switch is first turned on), the internet address both see, never an amount, a merchant, an
+  account or a file; *What was sent*, each request with the day, who received it and what; and *Tell us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,

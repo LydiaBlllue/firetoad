@@ -14,6 +14,21 @@ On, the app does two things at most once a day, when it starts:
                  the website uses): an event called app-open-<version>. That is the whole
                  message — no amount, merchant, account or file, and no id of this copy.
 
+A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
+opened on five days is five. The owner asked for all four figures (2026-11-28: copies in use by
+day, by week and by month, and copies newly turned on), so the day's check sends up to three more
+counts, each the first time only, the same kind of message with no version in its name:
+
+     app-week    the first check of an ISO week       (copies in use that week)
+     app-month   the first check of a calendar month  (copies in use that month — the figure that
+                 matters for a tool opened once a month)
+     app-first   the first check ever in this folder  (copies newly turned on)
+
+What was already counted is remembered beside the choice ("week", "month", "first") and is written
+only once the count went through: one that fails goes again with the next day's check, since a
+lost one would leave this copy out of the whole week or month. Turning the check off keeps the
+three, so off and on again is not a second new copy.
+
 Both see the computer's internet address with the request, as any request does; GoatCounter
 says it does not store it (goatcounter.com/privacy, read 2026-11-28). The User-Agent is
 "FIRE-Toad/<version> (<system>)": GoatCounter files a hit whose User-Agent has no space as a
@@ -97,7 +112,7 @@ def turn_on(root):
 
 
 def turn_off(root):
-    s = {k: v for k, v in settings(root).items() if k in ("declined",)}
+    s = {k: v for k, v in settings(root).items() if k in ("declined", "week", "month", "first")}
     s.update(on=False, off=_today())
     _save(root, s)
 
@@ -125,6 +140,12 @@ def is_newer(latest, version):
     return bool(a and b and a > b)
 
 
+def week_of(today):
+    """'2026-11-28' → '2026-W48', the ISO week."""
+    y, w, _ = datetime.date.fromisoformat(today).isocalendar()
+    return f"{y}-W{w:02d}"
+
+
 def agent(version):
     sysname = "Macintosh" if sys.platform == "darwin" else ("Windows" if sys.platform.startswith("win") else platform.system() or "Unknown")
     return f"FIRE-Toad/{version or 'unknown'} ({sysname})"
@@ -144,9 +165,22 @@ def _log(root, rec):
         fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def _count(root, version, path, title, what, opener):
+    """One count on GoatCounter, logged either way. True when it went through."""
+    q = urllib.parse.urlencode({"p": path, "t": title, "e": "true", "rnd": os.urandom(4).hex()})
+    try:
+        _get(COUNT + "?" + q, version, opener)
+        _log(root, {"to": "GoatCounter", "what": what, "ok": True, "version": version})
+        return True
+    except Exception as e:  # noqa: BLE001
+        _log(root, {"to": "GoatCounter", "what": what, "ok": False, "version": version, "why": type(e).__name__})
+        return False
+
+
 def check(root, version, opener=None, today=None):
     """The day's check, when it is on and has not run today: the newest version from GitHub,
-    then one count on GoatCounter. Returns status(). Never raises for the network."""
+    then the day's count on GoatCounter and, the first time in a week, in a month and ever, one
+    more each. Returns status(). Never raises for the network."""
     opener = opener or urllib.request.urlopen
     today = today or _today()
     if not due(root, today):
@@ -165,13 +199,15 @@ def check(root, version, opener=None, today=None):
         _log(root, {"to": "GitHub", "what": "latest", "ok": False, "why": type(e).__name__})
     _save(root, s)
     if vtuple(version):
-        q = urllib.parse.urlencode({"p": f"app-open-{version}", "t": f"App open, version {version}",
-                                    "e": "true", "rnd": os.urandom(4).hex()})
-        try:
-            _get(COUNT + "?" + q, version, opener)
-            _log(root, {"to": "GoatCounter", "what": "open", "ok": True, "version": version})
-        except Exception as e:  # noqa: BLE001
-            _log(root, {"to": "GoatCounter", "what": "open", "ok": False, "version": version, "why": type(e).__name__})
+        _count(root, version, f"app-open-{version}", f"App open, version {version}", "open", opener)
+        for what, value, title in (("week", week_of(today), "App open, first this week"),
+                                   ("month", today[:7], "App open, first this month"),
+                                   ("first", today, "Check for new versions, turned on")):
+            if s.get(what) == value or (what == "first" and s.get("first")):
+                continue
+            if _count(root, version, f"app-{what}", title, what, opener):
+                s[what] = value         # only once it went through: a lost one goes again tomorrow
+        _save(root, s)
     return status(root, version)
 
 

@@ -2700,7 +2700,8 @@ function renderAbout(){
     + [T("set.about.sent_github"), T("set.about.sent_count", {version: VERSION}), T("set.about.sent_ip"), T("set.about.sent_never")].map(x => '<li>' + x + '</li>').join("") + '</ul>';
   const hist = st.history || [];
   if(hist.length){
-    const what = x => { const w = x.what === "open" ? T("set.about.what_open", {version: esc(x.version || "")}) : T("set.about.what_latest");
+    const KIND = {open: "set.about.what_open", week: "set.about.what_week", month: "set.about.what_month", first: "set.about.what_first"};
+    const what = x => { const w = KIND[x.what] ? T(KIND[x.what], {version: esc(x.version || "")}) : T("set.about.what_latest");
       return x.ok ? w : T("set.about.no_answer", {what: w}); };
     h += '<h3>' + T("set.ai.history") + '</h3><table class="dt"><tr><th>' + T("set.ai.th_day") + '</th><th class="l">' + T("set.ai.th_to") + '</th><th class="l">' + T("set.ai.th_what") + '</th></tr>'
       + hist.map(x => '<tr><td class="nw">' + dLong(x.at) + '</td><td class="l">' + esc(x.to) + '</td><td class="what">' + what(x) + '</td></tr>').join("") + '</table>';
