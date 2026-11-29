@@ -400,6 +400,19 @@ def rec_strings(lang, root):
 
 # ---------------------------------------------------------------- the page
 def tool_notice(lang, tool):
+    out = ""
+    if (tool or {}).get("updated"):
+        out = f'<p class="newv">{e(t(lang, "upd_done", to=tool["updated"].get("to")))}</p>'
+    return out + _tool_notice(lang, tool)
+
+
+def _tool_notice(lang, tool):
+    conv = (tool or {}).get("converted")
+    if conv and conv.get("ok"):
+        path = (conv.get("backup") or "").replace(os.path.expanduser("~"), "~", 1)
+        return f'<p class="busy">{e(t(lang, "convert_done", path=path))}</p>'
+    if conv:
+        return f'<p class="busy bad">{e(t(lang, "convert_failed", code=conv.get("code") or "FT-CONVERT-STOPPED"))}</p>'
     if not tool or tool.get("state") == "same":
         return ""
     st = tool.get("state"); sc = tool.get("schema") or {}
@@ -463,6 +476,8 @@ def update_line(lang, upd):
     """"FIRE Toad 1.3.0 is out. Download ↗" above the steps, when the check is on and found one."""
     if not upd or not upd.get("newer"):
         return ""
+    if upd.get("staged"):
+        return f'<p class="newv">{e(t(lang, "upd_staged", latest=upd.get("latest")))}</p>'
     site = (upd.get("site") or {}).get(lang) or (upd.get("site") or {}).get("en") or ""
     return (f'<p class="newv">{e(t(lang, "upd_new", latest=upd.get("latest")))}'
             f'<a href="{e(site)}" target="_blank" rel="noopener">{e(t(lang, "upd_get"))}</a></p>')

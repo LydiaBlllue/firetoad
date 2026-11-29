@@ -175,6 +175,18 @@ def check(root, version, opener=None, today=None):
     return status(root, version)
 
 
+def staged_result(root, version, ok, why=""):
+    """What selfupdate.stage did with `version`: logged, and remembered so the panel can say the
+    new version is waiting for the next launch."""
+    s = settings(root)
+    if ok:
+        s["staged"] = version
+    else:
+        s.pop("staged", None)
+    _save(root, s)
+    _log(root, {"to": "GitHub", "what": "download", "ok": bool(ok), "version": version, **({} if ok else {"why": str(why)[:120]})})
+
+
 def history(root):
     """Every request, newest first: the day, who received it, what, whether it went through."""
     out = []
@@ -199,6 +211,7 @@ def status(root, version=None):
     latest = s.get("latest")
     return {"on": bool(s.get("on")), "asked": asked(root), "since": s.get("since"),
             "version": version, "latest": latest, "newer": bool(s.get("on")) and is_newer(latest, version),
+            "staged": bool(s.get("on")) and is_newer(latest, version) and s.get("staged") == latest,
             "site": SITE, "tell": TELL, "history": history(root)[:24]}
 
 

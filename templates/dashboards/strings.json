@@ -3551,13 +3551,17 @@
   "en": "Investment and cash accounts with no age restriction and no penalty on withdrawals",
   "zh": "取款不受年龄限制、也没有罚款的投资账户和现金账户"
  },
+ "set.about.by_hand": {
+  "en": "This copy of FIRE Toad was not installed from the disk image, so a new version is downloaded by hand.",
+  "zh": "这一份 FIRE蛙 不是用安装包装的，新版本需要你自己下载。"
+ },
  "set.about.check": {
-  "en": "Check for new versions",
-  "zh": "检查新版本"
+  "en": "Update automatically",
+  "zh": "自动更新"
  },
  "set.about.check_why": {
-  "en": "Once a day the app asks GitHub for the newest version number, and tells you when there is one. It also counts this copy once, so we know how many copies are in use.",
-  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本时告诉你。同时把这一份 app 记一次，让我们知道有多少份在用。"
+  "en": "Once a day the app asks GitHub for the newest version number. When there is one, it downloads it and switches to it the next time you open FIRE Toad. It also counts this copy once, so we know how many copies are in use.",
+  "zh": "每天一次，向 GitHub 查询最新的版本号，有新版本就先下载好，下次打开 FIRE蛙 时换成新版。同时把这一份 app 记一次，让我们知道有多少份在用。"
  },
  "set.about.get": {
   "en": "Download ↗",
@@ -3568,8 +3572,8 @@
   "zh": "最新版本是 {latest}。"
  },
  "set.about.needs_app": {
-  "en": "Checking for new versions works when this page is opened with the FIRE Toad app on your computer.",
-  "zh": "检查新版本仅在通过本机的 FIRE蛙 应用打开本页时可用。"
+  "en": "Automatic updates work when this page is opened with the FIRE Toad app on your computer.",
+  "zh": "自动更新仅在通过本机的 FIRE蛙 应用打开本页时可用。"
  },
  "set.about.newer": {
   "en": "Version {latest} is out.",
@@ -3584,8 +3588,8 @@
   "zh": "发给 GoatCounter：“app 打开，版本 {version}”。它只按天记次数，不记是谁发的。"
  },
  "set.about.sent_github": {
-  "en": "To GitHub: a request for the newest version number.",
-  "zh": "发给 GitHub：一次查询最新版本号的请求。"
+  "en": "To GitHub: a request for the newest version number, and the download of a new version.",
+  "zh": "发给 GitHub：查询最新版本号的请求，以及下载新版本。"
  },
  "set.about.sent_h": {
   "en": "What is sent",
@@ -3598,6 +3602,10 @@
  "set.about.sent_never": {
   "en": "Never an amount, a merchant, an account or a file.",
   "zh": "从不发送金额、商户、账户或文件。"
+ },
+ "set.about.staged": {
+  "en": "Version {latest} is downloaded. It is installed the next time you open FIRE Toad.",
+  "zh": "{latest} 版已下载，下次打开 FIRE蛙 时自动更新。"
  },
  "set.about.subject": {
   "en": "FIRE Toad {version}",
@@ -3618,6 +3626,10 @@
  "set.about.version": {
   "en": "Version",
   "zh": "版本"
+ },
+ "set.about.what_download": {
+  "en": "Downloaded version {version}",
+  "zh": "下载 {version} 版"
  },
  "set.about.what_latest": {
   "en": "Asked for the newest version",

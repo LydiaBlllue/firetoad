@@ -467,6 +467,21 @@ class App:
             if updates.due(self.root):
                 updates.check(self.root, self.version())
                 log.info("updates: checked (newest %s)", updates.settings(self.root).get("latest"))
+            st = updates.status(self.root, self.version())
+            # the packaged app downloads a newer version for the next launch (selfupdate.py),
+            # in its own thread: a 26 MB download never holds a request
+            if st["newer"] and not st["staged"] and "stage" in self.tool_hooks and not getattr(self, "_staging", False):
+                self._staging = True
+
+                def go():
+                    try:
+                        ok = self.tool_hooks["stage"](st["latest"])
+                        log.info("updates: %s %s", "downloaded and checked" if ok else "could not download", st["latest"])
+                    except Exception:  # noqa: BLE001
+                        log.exception("updates: download failed")
+                    finally:
+                        self._staging = False
+                threading.Thread(target=go, name="firetoad-stage", daemon=True).start()
         except Exception:  # noqa: BLE001  the app works the same without it
             log.exception("updates: check failed")
 
@@ -481,7 +496,11 @@ class App:
         elif verb == "decline":
             updates.decline(self.root)
             log.info("updates: not now")
-        return updates.status(self.root, self.version())
+        return self.updates_status()
+
+    def updates_status(self):
+        """updates.status, and whether this copy can update itself (the packaged app)."""
+        return {**updates.status(self.root, self.version()), "auto": "stage" in self.tool_hooks}
 
     def lang(self, q=None):
         """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json),
@@ -664,7 +683,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                                     app.last_import(), app.job.public() if app.job else None,
                                                     app.lock.holder(), app.tool, app.lang(q),
                                                     first=(q.get("first", [""])[0] == "1"),
-                                                    upd=updates.status(app.root, app.version())),
+                                                    upd=app.updates_status()),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
                                           "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")])
@@ -683,7 +702,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if path == "/api/ai":
                 return self._json(200, True, ai.status(app.root), t0)
             if path == "/api/updates":
-                return self._json(200, True, updates.status(app.root, app.version()), t0)
+                return self._json(200, True, app.updates_status(), t0)
             if path == "/api/setup":
                 return self._json(200, True, app.do_setup_state(), t0)
             if path == "/api/events":

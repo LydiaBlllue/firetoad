@@ -2689,18 +2689,21 @@ function renderAbout(){
     return;
   }
   const site = (st.site || {})[LANG] || (st.site || {}).en;
-  const verWhy = st.on && st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>'
+  const verWhy = st.on && st.staged ? T("set.about.staged", {latest: esc(st.latest)})
+    : st.on && st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>'
     : st.on && st.latest ? T("set.about.latest", {latest: esc(st.latest)}) : "";
   const tg = '<button class="tg' + (st.on ? " on" : "") + '" role="switch" aria-checked="' + !!st.on + '" aria-label="' + T("set.about.check") + '" data-upd="tg"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
   let h = '<h2>' + T("set.sec_about") + '</h2>'
     + setRowH(T("set.about.version"), verWhy, '<span class="num">' + VERSION + '</span>', "")
     + setRowH(T("set.about.check"), T("set.about.check_why"), tg, "");
   if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
+  else if(st.on && st.auto === false) h += '<p class="fine">' + T("set.about.by_hand") + '</p>';
   h += '<h3>' + T("set.about.sent_h") + '</h3><ul class="sent">'
     + [T("set.about.sent_github"), T("set.about.sent_count", {version: VERSION}), T("set.about.sent_ip"), T("set.about.sent_never")].map(x => '<li>' + x + '</li>').join("") + '</ul>';
   const hist = st.history || [];
   if(hist.length){
-    const what = x => { const w = x.what === "open" ? T("set.about.what_open", {version: esc(x.version || "")}) : T("set.about.what_latest");
+    const what = x => { const w = x.what === "open" ? T("set.about.what_open", {version: esc(x.version || "")})
+      : x.what === "download" ? T("set.about.what_download", {version: esc(x.version || "")}) : T("set.about.what_latest");
       return x.ok ? w : T("set.about.no_answer", {what: w}); };
     h += '<h3>' + T("set.ai.history") + '</h3><table class="dt"><tr><th>' + T("set.ai.th_day") + '</th><th class="l">' + T("set.ai.th_to") + '</th><th class="l">' + T("set.ai.th_what") + '</th></tr>'
       + hist.map(x => '<tr><td class="nw">' + dLong(x.at) + '</td><td class="l">' + esc(x.to) + '</td><td class="what">' + what(x) + '</td></tr>').join("") + '</table>';
