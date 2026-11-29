@@ -356,9 +356,9 @@
   in advance. Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; opened as a file or as the demo, it says it works with the app.
-- **About FIRE Toad** (2026-11-28): *Version*; *Update automatically*, a switch, on unless
+- **About FIRE Toad** (2026-11-28): *Version*; *Install new versions automatically*, a switch, on unless
   the owner turns it off (a copy run from Python is told a new version is downloaded by hand);
-  *Count this copy*, a switch, on unless the owner turns it off; *What is sent*, four lines — to
+  *Anonymous usage count*, a switch, on unless the owner turns it off; *What is sent*, four lines — to
   GitHub (the check and the download), to GoatCounter (only when counting is on: the day's count, and one more the first time
   each week, each month and ever), the internet address both see, never an amount, a merchant, an account or a
   file; *What was sent*, each request with the day, who received it and what; and *Contact us*,

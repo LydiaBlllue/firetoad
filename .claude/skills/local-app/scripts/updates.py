@@ -4,7 +4,8 @@ turns them off, in Settings → About FIRE Toad.
 
 The owner, 2026-11-28: first "都做" (an update check that also counts, asked once, off by
 default), then 「我想要自动更新」「全自动」, then 「默认打开自动更新，可以关掉」, and last
-「计入使用人数 默认打开，可以关掉」. So:
+「计入使用人数 默认打开，可以关掉」. The switches are named 自动安装新版本 / "Install new versions
+automatically" and 匿名使用统计 / "Anonymous usage count" (her choice, the same day). So:
 
   automatic updates  Once a day, at start: GET the newest release's version from api.github.com
                      (this repository); when it is newer, the packaged app downloads it
