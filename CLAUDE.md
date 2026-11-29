@@ -248,7 +248,16 @@ a key in the environment is set — the Keychain is the whole computer's), the c
 how many suggestions were kept (from `decisions.json`); turning it off deletes the key. The
 selftest's *model side-car* check runs an import against a loopback mock that thinks before it
 answers: off means no call, on means one request, suggestions and still Other, only merchant
-strings and category names on the wire, and off deletes the key. The second door is complete; what follows is a Windows
+strings and category names on the wire, and off deletes the key. **Check for new versions** (检查新版本, 1.2.1): `updates.py` in the
+local-app scripts, off unless the owner turns it on (asked once, on the panel's Done after an
+import; Settings › About FIRE Toad changes it any time, or `updates.py <workspace> on|off`). On,
+at most once a day at start, it asks GitHub for the newest release's version and sends counts
+to the site's own GoatCounter: `app-open-<version>` each day, and the first time only `app-week`
+(ISO week), `app-month` and `app-first` — the event name and the version, no id of the copy. The
+choice and what was already counted in `.firetoad/settings.json` under `updates`, every request
+in `.firetoad/log/updates.jsonl`, which Settings shows; a failure waits for the next day and
+never stops the app. A change to what is sent changes the words in the same commit: the panel's
+question, Settings › About, both READMEs, the site's FAQ and DESIGN.md. The second door is complete; what follows is a Windows
 build and signing.
 
 ## Nothing in a dashboard is typed by hand
