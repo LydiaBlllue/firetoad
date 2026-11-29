@@ -266,7 +266,7 @@ table.cm input{width:100%}
       nav(card, false, scr && ok ? function(){ step = 1; draw(); } : null);
       card.appendChild(qa);
     } else if (step === 1) {
-      card.appendChild(el('h2', null, esc(W.w_acc_h)));
+      card.appendChild(el('h2', null, esc(scr.accounts.rows.length ? W.w_acc_h : W.w_acc_typed_h)));
       var own = field(card, esc(W.w_name_l) + (scr.owner.suggest ? esc(fmt(W.w_name_says, {who: scr.owner.suggest})) : ''), text(A.owner || scr.owner.suggest || '', W.w_name_ph));
       var born = field(card, esc(W.w_born_l), text(A.born, W.w_born_ph, 'amt'));
       born.inputMode = 'numeric';
@@ -316,7 +316,7 @@ table.cm input{width:100%}
       });
       if (scr.accounts.rows.some(function(r){ return r.liability; })) { kv2.appendChild(el('span', null, esc(W.w_debt))); kv2.appendChild(el('span', null, esc(W.role_debt_why))); }
       qa2.appendChild(kv2);
-      card.appendChild(el('p', 'q', '<b>' + esc(typedOnly ? W.w_acc_typed_h : W.w_missing) + '</b>'));
+      if (!typedOnly) card.appendChild(el('p', 'q', '<b>' + esc(W.w_missing) + '</b>'));
       card.appendChild(el('p', 'hint', esc(typedOnly ? W.w_bal_typed : W.w_missing_tail)));
       var addBox = el('div'); card.appendChild(addBox);
       // the role an added account starts with, as scaffold.default_axes gives it; a debt has none
@@ -369,7 +369,7 @@ table.cm input{width:100%}
       // want that tracked.
       var m = scr.money;
       card.appendChild(el('h2', null, esc(W.w_money_h)));
-      card.appendChild(el('p', 'q', esc(W.w_money_q)));
+      card.appendChild(el('p', 'q', esc((S.files || []).length ? W.w_money_q : W.w_money_typed_q)));
       var tb = el('table', 'acc money'); card.appendChild(tb);
       function mrow(label, hint, input){
         var tr = el('tr'), c1 = el('td'), c2 = el('td', 'num');
@@ -503,7 +503,7 @@ table.cm input{width:100%}
       nav(card, true, function(){ A.importDay = d.value; step = 5; draw(); });
     } else if (step === 5) {
       card.appendChild(el('h2', null, esc(W.w_build_h)));
-      card.appendChild(el('p', 'q', esc(W.w_build_q)));
+      card.appendChild(el('p', 'q', esc((S.files || []).length ? W.w_build_q : W.w_build_typed_q)));
       var added = A.added.filter(function(x){ return x.inst && x.name; }).length;
       var sum = el('div', 'kv big');
       function line(k, v){ sum.appendChild(el('span', null, esc(k))); sum.appendChild(el('span', null, esc(v == null || v === '' ? W.w_not_set : v))); }

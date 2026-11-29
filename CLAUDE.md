@@ -218,6 +218,8 @@ script, and the panel follows. Two verbs came with the panel and serve this chat
 ledger, by register key, the register's copy following (D14, D20), refused for an account with
 a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
 this computer and ranks its amounts by the account's `capture` line; it offers, never writes.
+**`add_account.py`** (setup scripts, 2026-11-29) attaches the first statement of an account typed
+at setup to that account, on the owner's word, or adds it as a new one (`GET`/`POST /api/account`).
 **`setting.py`** (1.0.5) changes one of the numbers that are the owner's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
 **Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the

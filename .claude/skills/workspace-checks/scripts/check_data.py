@@ -859,6 +859,22 @@ def check(root):
         # A balance the owner typed is waiting for its first statement, not missing one: said
         # apart, so the line reads as the state it is (2026-11-29).
         typed_ = {a.get("key") for a in aj["accounts"] if a.get("value") == "stated"}
+        # A statement filed as a new account beside the one the owner typed for it counts the
+        # same money twice: one bank, one kind, a typed row next to a statement's row is said
+        # (2026-11-29; the way in is add_account.py --attach, which the panel offers). Two real
+        # accounts of one kind at one bank read the same, so this is a question, not an error.
+        cov_ = {c for d in docs for c in d["covers"]}
+        nrm = lambda x: re.sub(r"[^a-z0-9]", "", (x or "").lower())
+        for a in aj["accounts"]:
+            if a.get("key") not in typed_ or a.get("key") in cov_ or a.get("src") not in ("banks.json", "none", None) \
+                    or a.get("kind") == "Property" or a.get("role") == "owed":
+                continue
+            twin = next((b for b in aj["accounts"] if b.get("key") in cov_ and b.get("kind") == a.get("kind")
+                         and nrm(b.get("inst")) and nrm(b.get("inst")) == nrm(a.get("inst"))), None)
+            if twin:
+                warn("D14", f"accounts.json {a['inst']} {a['name']} is typed by hand and {twin['inst']} {twin['name']} "
+                            f"has statements, both {a.get('kind')}: if they are one account it is counted twice — "
+                            f"remove the typed row ({a['key']}), and the statement's balance stands", "hygiene")
         if [k for k in loose if k in typed_]:
             note("D14", "typed by hand, no statement yet: " + ", ".join(k for k in loose if k in typed_))
         if [k for k in loose if k not in typed_]:

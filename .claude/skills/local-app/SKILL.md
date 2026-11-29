@@ -55,7 +55,10 @@ at once; type a balance no file carries (`balance.py` behind it — banks.json a
 rows with no ledger; the register's copy follows); read such a balance off a phone screenshot
 (`ocr.py`: Apple Vision on this computer, the amounts ranked by the account's `capture` line,
 offered as pills, never written until tapped; the image is kept under .firetoad/shots/); open the
-inbox folder; and show the last import's result. **A fresh folder gets the
+inbox folder; attach a file nobody can name to an account typed at setup, the owner choosing
+which or a new account (`add_account.py`, 2026-11-29: `GET /api/account` lists the typed
+accounts it could be, `POST /api/account` does what was chosen and imports it, saying the
+statement's balance, the typed one and the difference); and show the last import's result. **A fresh folder gets the
 setup as screens** (step 2, 2026-11-06): while `findata/` is not set up (the demo's in a clone, or the blank one *Create my folder* writes:
 no data, profile.json marked `blank`), `/panel` draws the
 wizard instead — Files · Accounts · Money in and out · Goal · Day · Build — from

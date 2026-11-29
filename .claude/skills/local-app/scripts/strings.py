@@ -30,8 +30,8 @@ S = {
     "s5": {"en": "Done", "zh": "完成"},
     "lead_todo": {"en": "{n} thing(s) still to get — the rows marked “still missing” below say what and how.",
                   "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。"},
-    "lead_unnamed": {"en": "{n} file(s) in inbox could not be recognised. Nothing imports until they are named — see step 2.",
-                     "zh": "inbox 里有 {n} 个文件认不出来。命名之前什么都不会导入——看第 2 步。"},
+    "lead_unnamed": {"en": "{n} file(s) in inbox could not be recognised. They stay in the folder, and the rest import as usual — see step 2.",
+                     "zh": "inbox 中有 {n} 个文件未能识别，将保留在文件夹中，其余文件照常导入——见第 2 步。"},
     "lead_inbox": {"en": "Files are in. Next: step 3, press “See what would happen”.",
                    "zh": "文件已经放进来了。下一步：第 3 步，点「先看看会发生什么」。"},
     "lead_questions": {"en": "The import is done. {n} question(s) wait for you in step 3.",
@@ -81,6 +81,21 @@ S = {
     "none_waiting_files": {"en": "A PDF statement, or a CSV or OFX export.", "zh": "PDF 对账单，或 CSV、OFX 导出。"},
     "unnamed": {"en": "not recognised — {why}", "zh": "认不出 — {why}"},
     "unnamed_fix": {"en": "It stays in the folder and is not imported.", "zh": "它留在文件夹里，不会被导入。"},
+    # — a statement for an account typed at setup (2026-11-29): the owner says which, never the tool
+    "attach_h": {"en": "{file} may be the statement of an account you typed", "zh": "{file} 可能是某个手动填写账户的对账单"},
+    "attach_reads": {"en": "It reads {what}: {balance} on {date}.", "zh": "该文件显示：{what}，{date} 余额 {balance}。"},
+    "attach_q": {"en": "Which account is it?", "zh": "该对账单属于哪个账户？"},
+    "attach_cands": {"en": "Accounts you typed that it could be", "zh": "可能对应的手动填写账户"},
+    "attach_other": {"en": "Your other typed accounts", "zh": "其他手动填写账户"},
+    "attach_new": {"en": "A new account", "zh": "新账户"},
+    "attach_go": {"en": "Confirm", "zh": "确认"},
+    "attach_running": {"en": "Attaching the statement and importing it…", "zh": "正在关联并导入该对账单…"},
+    "attach_done": {"en": "{name}: the statement says {after} on {date}; you had typed {before}. Difference: {diff}. The statement's balance is kept.",
+                    "zh": "{name}：对账单显示 {date} 余额为 {after}，手动填写为 {before}，差额 {diff}。以对账单余额为准。"},
+    "attach_done_none": {"en": "{name}: the statement says {after} on {date}. It replaces the balance you typed.",
+                         "zh": "{name}：对账单显示 {date} 余额为 {after}，已取代手动填写的余额。"},
+    "attach_added": {"en": "Added as a new account. Its statements import as usual from now on.", "zh": "已添加为新账户，此后其对账单照常导入。"},
+    "attach_next": {"en": "Continue", "zh": "继续"},
     "saved": {"en": "saved", "zh": "已保存"},
     "already": {"en": "already here", "zh": "已经有了"},
     "refused": {"en": "refused", "zh": "没放进去"},
@@ -386,7 +401,9 @@ def js_strings(lang):
             "ai_ask", "ai_ask1", "ai_turn_on", "ai_not_now", "ai_nothing_sent", "ai_asking", "ai_sug",
             "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
             "err_h", "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
-            "err_try", "err_close", "err_show", "err_details")
+            "err_try", "err_close", "err_show", "err_details",
+            "attach_h", "attach_reads", "attach_q", "attach_cands", "attach_other", "attach_new", "attach_go",
+            "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next")
     return {k: t(lang, k) for k in keys}
 
 
@@ -511,6 +528,8 @@ W = {
     "w_bal_typed": {"en": "Today's balance. Leave it blank to fill in later.", "zh": "填写当前余额；暂不填写的，可于月度导入时补填。"},
     "w_typed_note": {"en": "A balance typed here is asked for again each month in the monthly import, until a statement for the account arrives. The statement's balance then replaces it.",
                      "zh": "手动填写的余额将在每月导入时再次询问，直至收到该账户的对账单；届时以对账单余额为准。"},
+    "w_money_typed_q": {"en": "Type each amount a month. Leave blank what you do not know.", "zh": "请填写各项每月金额；不确定的可留空。"},
+    "w_build_typed_q": {"en": "Check these, then build. Your page is made from the balances you typed.", "zh": "请核对以上信息后生成。页面将依据手动填写的余额生成。"},
     "w_take_typed": {"en": "Type your take-home pay a month", "zh": "请填写每月税后收入"},
     "w_spend_typed": {"en": "Type what a usual month costs you", "zh": "请填写通常每月的日常支出"},
     "w_invest_typed": {"en": "What you move to your broker a month, if any", "zh": "每月转入券商的金额（如有）"},

@@ -133,6 +133,10 @@ python3 .claude/skills/setup/scripts/add_account.py . --write    # into the regi
 python3 .claude/skills/update-dashboard/scripts/update.py . --write
 ```
 
+When the statement may be an account typed at setup, the draft names it (`could be the typed …`)
+and `--write` alone refuses: ask the owner, then `--attach KEY --write` (the typed row becomes the
+statement's, and the import runs and says the difference) or `--new --write`.
+
 The row is drafted by the same code the scaffold uses; show it, fix a name, a kind or what it
 feeds with `--name`, `--kind`, `--feeds`, then write it. The import after it is the account's
 first, and creates its balance, so net worth moves with it.

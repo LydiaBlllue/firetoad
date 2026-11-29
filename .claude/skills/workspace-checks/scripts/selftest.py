@@ -240,6 +240,20 @@ def m_typed_as_statement(r):
     edit_json(r, layout.rel("accounts.json"), f)
     edit_json(r, layout.rel("banks.json"), lambda d: d["assets"].append(
         {"inst": "Typed bank", "account": "Typed savings", "balance": 100.0, "currency": "CAD", "asof": "2026-11-01"}))
+def m_typed_beside_statement(r):
+    # The first statement of a typed account filed as a new account beside it: one bank, one kind,
+    # a typed row and a statement's row — the same money counted twice (2026-11-29).
+    twin = {}
+    def f(d):
+        twin.update(next(a for a in d["accounts"] if a.get("value") == "statement" and a.get("src") == "banks.json"
+                         and a.get("side") == "asset"))
+        d["accounts"].append({"inst": twin["inst"], "id": "\u2014", "name": "Typed account", "kind": twin["kind"],
+                              "cur": "CAD", "balance": 100.0, "asof": "2026-11-01", "src": "banks.json",
+                              "side": "asset", "role": "buffer", "reach": "today", "value": "stated",
+                              "ledger": None, "feeds": "", "key": "typed-account"})
+    edit_json(r, layout.rel("accounts.json"), f)
+    edit_json(r, layout.rel("banks.json"), lambda d: d["assets"].append(
+        {"inst": twin["inst"], "account": "Typed account", "balance": 100.0, "currency": "CAD", "asof": "2026-11-01"}))
 def with_loan(d):
     """The money-lent faults need a loan to break. A workspace with none (the demo owner lends
     nobody anything since 2026-11-03) gets one that checks clean first: agreed $500 on a date,
@@ -559,6 +573,7 @@ CASES = [
     ("D19", "a liability given a role",                     m_axes_illegal,    "find"),
     ("D20", "a stated balance with no date",                m_stated_no_asof,  "find"),
     ("D19", "a typed balance valued as a statement",        m_typed_as_statement, "find"),
+    ("D14", "a typed account beside its own statement's row", m_typed_beside_statement, "find"),
     ("D19", "money lent placed on the reach-today row",      m_loan_axes,       "find"),
     ("D23", "a loan's balance edited by hand",              m_loan_copy,       "find"),
     ("D23", "a borrower paid back more than was owed",      m_loan_overpaid,   "find"),
@@ -2720,7 +2735,7 @@ def local_app_setup_check(root, base):
             f"the questions answered in the browser, saved and closed, and a filed merchant refiled"]
 
 
-NOFILES_ADDED = [{"inst": "Typed bank", "name": "Everyday chequing", "kind": "Chequing", "balance": "1,200.50"},
+NOFILES_ADDED = [{"inst": "BMO", "name": "Everyday chequing", "kind": "Chequing", "balance": "1,200.50"},
                  {"inst": "Typed bank", "name": "Visa", "kind": "Credit card", "balance": "340"},
                  {"inst": "Typed broker", "name": "TFSA", "kind": "TFSA", "balance": "8000"},
                  {"inst": "Home", "name": "House", "kind": "Property", "balance": "450000"}]
@@ -2753,27 +2768,60 @@ def nofiles_shape(ws):
     return bad
 
 
+def attached_shape(ws, key, closing):
+    """After the statement is attached to the typed chequing account: still four rows, the one it
+    became valued `statement`, its document covering it, one banks.json line carrying the
+    statement's closing balance, and the statement filed."""
+    bad = []
+    reg = json.load(open(layout.path(ws, "accounts.json"), encoding="utf-8"))
+    rows = [a for a in reg["accounts"] if a.get("kind") == "Chequing"]
+    if len(reg["accounts"]) != 4 or len(rows) != 1 or rows[0].get("key") != key:
+        return [f"the register holds {len(reg['accounts'])} rows, {len(rows)} chequing, after the attach"]
+    a = rows[0]
+    if a.get("value") != "statement" or not a.get("ledger") or not a.get("stmtTag"):
+        bad.append(f"the attached row: value {a.get('value')}, ledger {a.get('ledger')}, tag {a.get('stmtTag')}")
+    if [d.get("covers") for d in reg.get("documents", [])] != [[key]]:
+        bad.append("the documents cover " + str([d.get("covers") for d in reg.get("documents", [])]))
+    banks = json.load(open(layout.path(ws, "banks.json"), encoding="utf-8"))
+    line = [x for x in banks.get("assets", []) if x.get("account") == a.get("name")]
+    if len(line) != 1 or abs((line[0].get("balance") or 0) - closing) > 0.005:
+        bad.append(f"banks.json for the chequing account: {line}")
+    if not os.listdir(os.path.join(ws, "archive")):
+        bad.append("the statement was not filed in archive/")
+    return bad
+
+
 def local_app_nofiles_check(root, base):
     """Setup with no statement (2026-11-29): a folder Create my folder made, nothing in inbox/, a
     chequing account, a card, a TFSA and a house typed on the wizard's screens and posted to
     /api/setup — and the same answers through wizard.py --apply on a staged demo copy with an
     empty inbox. Both doors build the workspace with no import, every typed balance `stated`,
-    findata/ identical, and check_data finds nothing wrong."""
+    findata/ identical, and check_data finds nothing wrong. Then a month later the chequing
+    account's first statement arrives: GET /api/account offers the typed account for it, POST
+    /api/account attaches it, and add_account.py --attach does the same on the other door — one
+    row, valued `statement`, the statement's balance in place of the typed one (older or not),
+    the difference said, findata/ and archive/ identical again and check_data clean."""
     import contextlib, importlib.util, io, urllib.request, urllib.error
     if not demo_like(root):
         return []
     srv = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))
     wiz = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "wizard.py"))
-    if not (os.path.exists(srv) and os.path.exists(wiz)):
+    add = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "add_account.py"))
+    if not (os.path.exists(srv) and os.path.exists(wiz) and os.path.exists(add)):
         return []
     bad = []
     cli = os.path.join(base, "nof_cli"); os.makedirs(cli); stage(root, cli)
+    # the chequing account's newest statement, rendered from the demo before the setup clears it
+    man = fixtures_for(cli) or []
+    chq = sorted((m for m in man if m["parser"] == "bmo_banking" and m["doc"].startswith("Chequing")), key=lambda m: m["file"])
+    stmt = chq[-1] if chq else None
     ws = os.path.join(base, "nof_made")
     spec = importlib.util.spec_from_file_location("app_mod_nof", os.path.join(cli, "app.py"))
     app_mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(app_mod)
     with contextlib.redirect_stdout(io.StringIO()):
         app_mod.make_workspace(ws)
     proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    att = {}
     try:
         line = ""
         for _ in range(200):
@@ -2793,40 +2841,80 @@ def local_app_nofiles_check(root, base):
                     return resp.status, json.loads(resp.read())
             except urllib.error.HTTPError as e:
                 return e.code, json.loads(e.read())
+
+        def job_of(st):
+            job = {}
+            if st == 202:
+                for _ in range(600):
+                    _, jj = req("GET", tok + "/api/job")
+                    job = jj.get("data") or {}
+                    if job.get("done"):
+                        break
+                    time.sleep(0.5)
+            return job
         st, body = req("GET", tok + "/api/setup")
         d = body.get("data") or {}
         if st != 200 or not d.get("screens") or d.get("blocking"):
             bad.append(f"GET /api/setup with nothing in inbox/ drew no screens ({st}, blocking {d.get('blocking')})")
         st, body = req("POST", tok + "/api/setup", {"answers": nofiles_answers()})
-        job = {}
-        if st == 202:
-            for _ in range(600):
-                _, jj = req("GET", tok + "/api/job")
-                job = jj.get("data") or {}
-                if job.get("done"):
-                    break
-                time.sleep(0.5)
+        job = job_of(st)
         res = job.get("result") or {}
         if st != 202 or job.get("error") or not res.get("written") or res.get("imported") is not None:
             bad.append(f"POST /api/setup with no file: {st}, " + " | ".join(job.get("lines", [])[-2:])[:200])
+        bad += nofiles_shape(ws)
+        out = run("check_data.py", ["."], ws)
+        bad += [l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
+        ap = os.path.join(base, "nof_answers.json"); json.dump(nofiles_answers(), open(ap, "w"))
+        r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=cli, capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            bad.append(f"wizard.py --apply with no file exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
+        a, b = findata_digest(ws), findata_digest(cli)
+        diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+        if diff:
+            bad.append("the two doors left different files: " + ", ".join(diff[:6]))
+        n_built = len(a)
+        # -- the first statement of the typed chequing account: attached, never added beside it
+        if stmt and not bad:
+            name = os.path.basename(stmt["file"])
+            for w in (ws, cli):
+                shutil.copy(stmt["file"], os.path.join(w, "inbox", name))
+            key = next(x["key"] for x in json.load(open(layout.path(ws, "accounts.json"), encoding="utf-8"))["accounts"]
+                       if x["kind"] == "Chequing")
+            st, body = req("GET", tok + "/api/account")
+            found = (body.get("data") or {}).get("found") or []
+            if st != 200 or len(found) != 1 or found[0].get("file") != name \
+                    or [c["key"] for c in found[0].get("candidates") or []] != [key]:
+                bad.append(f"GET /api/account did not offer the typed chequing account for {name} ({st}, "
+                           f"{[(f_.get('file'), [c['key'] for c in f_.get('candidates') or []]) for f_ in found]})")
+            st, body = req("POST", tok + "/api/account", {"file": name, "choice": "attach:" + key})
+            job = job_of(st)
+            att = job.get("result") or {}
+            if st != 202 or job.get("error") or att.get("done") != "attached" or att.get("diff") is None \
+                    or not any("difference" in l for l in job.get("lines", [])):
+                bad.append(f"POST /api/account: {st}, " + " | ".join(job.get("lines", [])[-2:])[:200])
+            r = subprocess.run([sys.executable, add, ".", "--attach", key, "--write"], cwd=cli, capture_output=True, text=True, timeout=600)
+            if r.returncode != 0:
+                bad.append(f"add_account.py --attach exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
+            for w in (ws, cli):
+                bad += attached_shape(w, key, stmt["closing"])
+            out = run("check_data.py", ["."], ws)
+            bad += [l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
+            a, b = findata_digest(ws), findata_digest(cli)
+            diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+            if diff:
+                bad.append("after the attach the two doors left different files: " + ", ".join(diff[:6]))
+        elif not stmt:
+            bad.append("no chequing statement could be rendered to attach")
     finally:
         proc.kill(); proc.wait()
-    bad += nofiles_shape(ws)
-    out = run("check_data.py", ["."], ws)
-    bad += [l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
-    ap = os.path.join(base, "nof_answers.json"); json.dump(nofiles_answers(), open(ap, "w"))
-    r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=cli, capture_output=True, text=True, timeout=600)
-    if r.returncode != 0:
-        bad.append(f"wizard.py --apply with no file exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
-    a, b = findata_digest(ws), findata_digest(cli)
-    diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
-    if diff:
-        bad.append("the two doors left different files: " + ", ".join(diff[:6]))
     if bad:
         return ["  ✗ setup with no file: " + x for x in bad[:6]]
     return [f"  ✓ setup with no file: a chequing account, a card, a TFSA and a house typed on the wizard's screens, nothing in inbox/; "
             f"built through POST /api/setup and through wizard.py --apply with no import, every balance stated, "
-            f"findata/ identical ({len(a)} files), check_data clean"]
+            f"findata/ identical ({n_built} files), check_data clean; then the chequing account's first statement offered for "
+            f"the typed account and attached through POST /api/account and add_account.py --attach — one row, valued statement, "
+            f"the statement's {stmt['closing']:,.2f} in place of the typed balance (difference {att.get('diff'):+,.2f} said), "
+            f"findata/ and archive/ identical, check_data clean"]
 
 
 def ai_sidecar_check(root, base):

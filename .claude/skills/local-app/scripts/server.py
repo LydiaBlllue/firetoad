@@ -39,6 +39,10 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/inbox          (multipart)                  files dropped on the panel, saved to inbox/ under
                                                         their own names and named by preflight; nothing parsed
   POST /api/balance        balance.run(key, amount, asof, write) a balance no file carries; rebuilds
+  GET  /api/account        add_account.run()            the statements in inbox/ no account has, each with the
+                                                        accounts typed at setup it could be — nothing written
+  POST /api/account        add_account.run(file, choice, write) {"file", "choice": "attach:<key>" | "new"}: the
+                                                        owner's choice for one statement, then its import (a job)
   POST /api/setting        setting.run(key, value, reset, write) one of the owner's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh"}         the dashboard's language switch: written where the panel
@@ -87,6 +91,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 for d in ("update-dashboard", "monthly-import", "fetch-statements", "local-app", "setup"):
     sys.path.insert(0, os.path.join(SKILLS, d, "scripts"))
+import add_account  # noqa: E402  a statement for an account not in the register yet
 import ai  # noqa: E402  a model, by choice
 import balance  # noqa: E402
 import confirm  # noqa: E402
@@ -326,6 +331,18 @@ class App:
             raise ValueError("key and amount are needed")
         return self.start_job("balance", True,
                               lambda say: verbs.public(balance.run(self.root, str(key), amount, asof=asof or None, write=True, say=say)))
+
+    def do_account_state(self):
+        return verbs.public(add_account.run(self.root))
+
+    def do_account(self, file, choice):
+        """The owner's choice for a statement no account has: attach it to a typed account, or a
+        new account. Never chosen here (2026-11-29: the owner confirms every match)."""
+        if not file or not isinstance(choice, str) or not (choice == "new" or choice.startswith("attach:")):
+            raise ValueError("file and a choice (attach:<key> or new) are needed")
+        return self.start_job("account", True,
+                              lambda say: verbs.public(add_account.run(self.root, file=os.path.basename(str(file)), choice=choice,
+                                                                       write=True, say=say)))
 
     def do_setting(self, key, value, reset=False):
         """One of the owner's numbers, changed from the dashboard (FINANCE.md §8e). Unlike the
@@ -643,6 +660,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, ai.status(app.root), t0)
             if path == "/api/setup":
                 return self._json(200, True, app.do_setup_state(), t0)
+            if path == "/api/account":
+                return self._json(200, True, app.do_account_state(), t0)
             if path == "/api/events":
                 return self._events()
             return self._not_found()
@@ -696,6 +715,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 job, busy = app.do_refile(body.get("match"), body.get("category"))
             elif path == "/api/balance":
                 job, busy = app.do_balance(body.get("key"), body.get("amount"), body.get("asof"))
+            elif path == "/api/account":
+                job, busy = app.do_account(body.get("file"), body.get("choice"))
             elif path == "/api/setting":
                 res, busy = app.do_setting(body.get("key"), body.get("value"), body.get("reset", False))
                 if busy:
