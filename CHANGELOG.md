@@ -13,6 +13,11 @@
 - **Anonymous usage count** (匿名使用统计, on unless you turn it off), its own switch beside
   automatic updates: a count and the version number, never who. Both switches are shown, and
   turned off, only in Settings, About FIRE Toad. The panel no longer asks about the check.
+- **What a switch did is said.** Turning one says what came of it at once, and the line under
+  *Version* keeps the last result: up to date (with the day it was checked), a version being
+  downloaded, downloaded and waiting for the next launch, a download that did not go through
+  (with a link to the website), or a check that got no answer. The list of every request is
+  gone from Settings; the requests are still logged in `.firetoad/log/updates.jsonl`.
 - **Privacy & Terms** (隐私与条款): everything FIRE Toad promises about your data, and the terms
   you use it under, in one document (`PRIVACY.md`, `PRIVACY.zh.md`, and on the site at
   /privacy/). Settings, the FAQ and both READMEs say each point in one line and link there;

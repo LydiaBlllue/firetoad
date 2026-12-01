@@ -56,7 +56,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/ai/decline     ai.decline()                 the panel's "Not now": the first-time question is not asked again
   POST /api/ai/suggest     ai.suggest_open()            a job: the open merchants with no suggestion, asked once
   GET  /api/updates        updates.status()             automatic updates and counting: each on or not, the newest
-                                                        version, whether it is downloaded, what was sent
+                                                        version, what the last check found, the download
   POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool};
                                                         turning one on runs the day's check now
   GET  /api/tool           —                            how the folder's copy of the tool compares with the
@@ -500,7 +500,8 @@ class App:
 
     def updates_status(self):
         """updates.status, and whether this copy can update itself (the packaged app)."""
-        return {**updates.status(self.root, self.version()), "canSelf": "stage" in self.tool_hooks}
+        return {**updates.status(self.root, self.version()), "canSelf": "stage" in self.tool_hooks,
+                "downloading": bool(getattr(self, "_staging", False))}   # said while it runs (2026-12-01)
 
     def lang(self, q=None):
         """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json),

@@ -41,8 +41,8 @@ says it does not store it (goatcounter.com/privacy, read 2026-11-28). The User-A
 bot and leaves it out of the counts (zgo.at/isbot UserAgent, read 2026-11-28), and Python's own
 ("Python-urllib/3.x") is one.
 
-Every request is written to .firetoad/log/updates.jsonl, which Settings shows as "What was
-sent", like ai.jsonl for AI assist. The choices live in .firetoad/settings.json under "updates".
+Every request is written to .firetoad/log/updates.jsonl, for support; Settings shows no list of
+them (2026-12-01, the owner: 「删掉这个」), only what the last check found. The choices live in .firetoad/settings.json under "updates".
 A request that fails is not retried until the next day; it never stops the app.
 
     python3 .claude/skills/local-app/scripts/updates.py <workspace> status
@@ -117,6 +117,7 @@ def set_auto(root, on):
     s["autoChanged"] = _today()
     if on:
         s.pop("checked", None)      # the day's check runs now, not tomorrow
+        s.pop("reached", None)
     else:
         s.pop("staged", None)
     _save(root, s)
@@ -220,9 +221,10 @@ def _latest(root, s, version, opener):
         latest = str(data.get("tag_name") or "").lstrip("v")
         if not vtuple(latest):
             raise ValueError("no version in the answer")
-        s["latest"] = latest
+        s.update(latest=latest, reached=True)
         _log(root, {"to": "GitHub", "what": "latest", "ok": True, "latest": latest})
     except Exception as e:  # noqa: BLE001  offline, rate-limited, a changed answer: tomorrow
+        s["reached"] = False
         _log(root, {"to": "GitHub", "what": "latest", "ok": False, "why": type(e).__name__})
     _save(root, s)
 
@@ -233,8 +235,10 @@ def staged_result(root, version, ok, why=""):
     s = settings(root)
     if ok:
         s["staged"] = version
+        s.pop("stageFailed", None)
     else:
         s.pop("staged", None)
+        s["stageFailed"] = version  # said, with the website instead, until a download goes through
     _save(root, s)
     _log(root, {"to": "GitHub", "what": "download", "ok": bool(ok), "version": version, **({} if ok else {"why": str(why)[:120]})})
 
@@ -258,13 +262,19 @@ def history(root):
 
 
 def status(root, version=None):
-    """What the Settings page and the panel need."""
+    """What the Settings page and the panel need. Every result of the day's check is said, not
+    only a newer version (2026-12-01, the owner: 「app 做了事情，用户没看到」): `checked` is the day
+    it ran and `reached` whether GitHub answered (None before a check), so "up to date, checked
+    Dec 1" and "GitHub could not be reached" can be said too; `stageFailed`, that the download
+    of the newest version did not go through."""
     s = settings(root)
-    latest, a = s.get("latest"), auto(root)
+    latest, a, checked = s.get("latest"), auto(root), s.get("checked")
     newer = a and is_newer(latest, version)
     return {"auto": a, "count": counting(root),
-            "version": version, "latest": latest,
+            "version": version, "latest": latest, "checked": checked,
+            "reached": s.get("reached") if a and checked else None,
             "newer": newer, "staged": newer and s.get("staged") == latest,
+            "stageFailed": bool(newer and s.get("stageFailed") == latest and s.get("staged") != latest),
             "site": SITE, "tell": TELL, "history": history(root)[:24]}
 
 

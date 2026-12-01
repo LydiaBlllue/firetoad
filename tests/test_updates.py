@@ -155,6 +155,28 @@ class Check(unittest.TestCase):
         self.assertFalse(st["newer"])
         self.assertFalse(st["staged"])
 
+    def test_every_result_of_the_check_is_said(self):
+        # up to date is said, with the day (2026-12-01, the owner: 「app 做了事情，用户没看到」)
+        st = self.check(Net(latest="v1.2.0"), day="2026-12-01")
+        self.assertEqual((st["checked"], st["reached"], st["newer"]), ("2026-12-01", True, False))
+        # turned on again: no answer yet until the check runs
+        updates.set_auto(self.ws, True)
+        self.assertIsNone(updates.status(self.ws, "1.2.0")["reached"])
+        # not reached
+        st = self.check(Net(fail=("api.github.com",)), day="2026-12-01")
+        self.assertIs(st["reached"], False)
+
+    def test_a_download_that_did_not_go_through_is_said_until_one_does(self):
+        self.check(Net())
+        updates.staged_result(self.ws, "1.3.0", False, "the disk image did not open")
+        st = updates.status(self.ws, "1.2.0")
+        self.assertTrue(st["stageFailed"])
+        self.assertFalse(st["staged"])
+        updates.staged_result(self.ws, "1.3.0", True)
+        st = updates.status(self.ws, "1.2.0")
+        self.assertFalse(st["stageFailed"])
+        self.assertTrue(st["staged"])
+
     def test_same_or_older_is_not_newer(self):
         self.assertFalse(updates.is_newer("1.2.0", "1.2.0"))
         self.assertFalse(updates.is_newer("1.1.9", "1.2.0"))

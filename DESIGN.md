@@ -359,12 +359,19 @@
 - **About FIRE Toad** (2026-11-28): *Version*; *Install new versions automatically*, a switch, on unless
   the owner turns it off (a copy run from Python is told a new version is downloaded by hand);
   *Anonymous usage count*, a switch, on unless the owner turns it off; the *Privacy & Terms* line;
-  *What was sent*, each day's requests in plain words (*Checked for a new version*, *Downloaded
-  version 1.3.0*, *Anonymous usage count*), the day's counts as one line; and *Contact us*,
+  and *Contact us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,
-  and *Contact us* still works.
+  and *Contact us* still works. **What a switch did is said** (2026-12-01, the owner: 「app 做了
+  事情，用户没看到」): turning one runs the day's check at once, a toast says what came of it
+  (`Automatic updates are on. FIRE Toad 1.2.1 is the newest version.`, a version being
+  downloaded, a check that got no answer, or that a switch is off), and the line under *Version*
+  keeps the last result — `Up to date. Checked Dec 1.`, `Version 1.3.0 is being downloaded…`
+  (the section asks the app again every few seconds until the download ends, and a toast says
+  how it ended), `…is downloaded…`, `…could not be downloaded automatically.` with *Download ↗*,
+  or a check that got no answer. There is no list of the requests (the owner, 2026-12-01: 「删掉
+  这个」); they are logged in `.firetoad/log/updates.jsonl` for support.
 - **Nothing technical, and every agreement in one place** (2026-11-29, the owner: 「把所有的 user
   agreement 都放在一个文件里。不要说任何 technical 的东西在页面里」). A switch says what it does in
   one plain sentence. What is sent, to whom, how often and on what terms is written only in
@@ -665,8 +672,10 @@ About FIRE Toad (the owner: 「只放在设置里」). When a newer
 version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
 steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
 next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once. A copy that cannot update
-itself (run from Python, or a download that failed its checks) says `FIRE Toad 1.3.0 is out.` with
-*Download ↗* to the website instead. A folder whose data is an older shape than the app's is
+itself (run from Python) says `FIRE Toad 1.3.0 is out.` with *Download ↗* to the website instead;
+while the download runs the line says `FIRE Toad 1.3.0 is being downloaded…`, and a download that
+did not go through or failed its checks says `FIRE Toad 1.3.0 is out, and it could not be
+downloaded automatically.` with *Download ↗*, until a later download goes through. A folder whose data is an older shape than the app's is
 converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
 everything put back if a step fails), and the panel says which of the two happened.
 

@@ -478,8 +478,11 @@ def update_line(lang, upd):
         return ""
     if upd.get("staged"):
         return f'<p class="newv">{e(t(lang, "upd_staged", latest=upd.get("latest")))}</p>'
+    if upd.get("downloading"):
+        return f'<p class="newv">{e(t(lang, "upd_downloading", latest=upd.get("latest")))}</p>'
     site = (upd.get("site") or {}).get(lang) or (upd.get("site") or {}).get("en") or ""
-    return (f'<p class="newv">{e(t(lang, "upd_new", latest=upd.get("latest")))}'
+    key = "upd_failed" if upd.get("stageFailed") else "upd_new"
+    return (f'<p class="newv">{e(t(lang, key, latest=upd.get("latest")))}'
             f'<a href="{e(site)}" target="_blank" rel="noopener">{e(t(lang, "upd_get"))}</a></p>')
 
 

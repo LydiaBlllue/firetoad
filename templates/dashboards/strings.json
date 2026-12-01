@@ -3571,6 +3571,14 @@
   "en": "Anonymously counts how many people use FIRE Toad, never who.",
   "zh": "匿名统计有多少人在用 FIRE蛙，不记是谁。"
  },
+ "set.about.downloading": {
+  "en": "Version {latest} is being downloaded. It is installed the next time you open FIRE Toad.",
+  "zh": "正在下载 {latest} 版，下次打开 FIRE蛙 时自动更新。"
+ },
+ "set.about.failed": {
+  "en": "Version {latest} is out, and it could not be downloaded automatically.",
+  "zh": "{latest} 版已发布，自动下载未成功。"
+ },
  "set.about.get": {
   "en": "Download ↗",
   "zh": "下载 ↗"
@@ -3586,10 +3594,6 @@
  "set.about.newer": {
   "en": "Version {latest} is out.",
   "zh": "{latest} 版已发布。"
- },
- "set.about.no_answer": {
-  "en": "{what} (did not go through)",
-  "zh": "{what}（未送达）"
  },
  "set.about.staged": {
   "en": "Version {latest} is downloaded. It is installed the next time you open FIRE Toad.",
@@ -3611,21 +3615,49 @@
   "en": "A bank FIRE Toad can’t read, a number that doesn’t add up, or an idea. Your email app opens with the version filled in, and you see everything before it is sent.",
   "zh": "读不了的银行、对不上的数字，或者一个想法。会打开你的邮件 app，版本号已经填好，发送前你能看到全部内容。"
  },
+ "set.about.toast_auto_downloading": {
+  "en": "Automatic updates are on. Version {latest} is being downloaded; it is installed the next time you open FIRE Toad.",
+  "zh": "已开启自动安装新版本。正在下载 {latest} 版，下次打开 FIRE蛙 时自动更新。"
+ },
+ "set.about.toast_auto_newer": {
+  "en": "Automatic updates are on. Version {latest} is out.",
+  "zh": "已开启自动安装新版本。{latest} 版已发布。"
+ },
+ "set.about.toast_auto_off": {
+  "en": "Automatic updates are off. New versions are not checked for or downloaded.",
+  "zh": "已关闭自动安装新版本，不再检查或下载新版本。"
+ },
+ "set.about.toast_auto_on": {
+  "en": "Automatic updates are on. FIRE Toad {version} is the newest version.",
+  "zh": "已开启自动安装新版本。FIRE蛙 {version} 已是最新版本。"
+ },
+ "set.about.toast_auto_unreached": {
+  "en": "Automatic updates are on. This check did not get an answer; FIRE Toad checks again the next day it is opened.",
+  "zh": "已开启自动安装新版本。本次检查未能完成（无法连接），FIRE蛙 会在下一个打开的日子再次检查。"
+ },
+ "set.about.toast_count_off": {
+  "en": "Anonymous usage count is off. Nothing more is counted.",
+  "zh": "已关闭匿名使用统计，不再计数。"
+ },
+ "set.about.toast_count_on": {
+  "en": "Anonymous usage count is on.",
+  "zh": "已开启匿名使用统计。"
+ },
+ "set.about.toast_staged": {
+  "en": "Version {latest} is downloaded. It is installed the next time you open FIRE Toad.",
+  "zh": "{latest} 版已下载，下次打开 FIRE蛙 时自动更新。"
+ },
+ "set.about.unreached": {
+  "en": "The check on {day} did not get an answer. FIRE Toad checks again the next day it is opened.",
+  "zh": "{day}的检查未能完成（无法连接）。FIRE蛙 会在下一个打开的日子再次检查。"
+ },
+ "set.about.uptodate": {
+  "en": "Up to date. Checked {day}.",
+  "zh": "已是最新版本（{day}检查）。"
+ },
  "set.about.version": {
   "en": "Version",
   "zh": "版本"
- },
- "set.about.what_count": {
-  "en": "Anonymous usage count",
-  "zh": "匿名使用统计"
- },
- "set.about.what_download": {
-  "en": "Downloaded version {version}",
-  "zh": "下载 {version} 版"
- },
- "set.about.what_latest": {
-  "en": "Checked for a new version",
-  "zh": "查询新版本"
  },
  "set.ai.api_key": {
   "en": "API key",

@@ -222,6 +222,11 @@ S = {
                    "zh": "FIRE蛙 {latest} 已下载，下次打开 FIRE蛙 时自动更新。"},
     "upd_done": {"en": "FIRE Toad was updated to {to}.",
                  "zh": "FIRE蛙 已更新到 {to}。"},
+    # while it downloads, and when the download did not go through (2026-12-01: what the app does is said)
+    "upd_downloading": {"en": "FIRE Toad {latest} is being downloaded. It is installed the next time you open FIRE Toad.",
+                        "zh": "正在下载 FIRE蛙 {latest}，下次打开 FIRE蛙 时自动更新。"},
+    "upd_failed": {"en": "FIRE Toad {latest} is out, and it could not be downloaded automatically.",
+                   "zh": "FIRE蛙 {latest} 已发布，自动下载未成功。"},
     "ai_sug": {"en": "AI assist's suggestion: {cat}", "zh": "AI 辅助的建议：{cat}"},
     # why AI assist gave no suggestion, and the one thing to do about it (ai.py WHY says the same in the import's lines)
     "ai_fail_key": {"en": "{svc} did not accept the key. Put in a new one in Settings, under AI assist.",

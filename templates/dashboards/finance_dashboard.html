@@ -2676,11 +2676,33 @@ const TELL = "hello@firetoad.app";
 // technical on the page): Settings says each switch in one plain sentence and links here.
 const PRIVACY = {en: "https://firetoad.app/privacy/", zh: "https://firetoad.app/zh/privacy/"};
 const privacyH = () => '<p class="fine">' + T("set.privacy.line", {link: '<a href="' + (PRIVACY[LANG] || PRIVACY.en) + '" target="_blank" rel="noopener noreferrer">' + T("set.privacy.name") + ' ↗</a>'}) + '</p>';
-let UPD_ST = null, updBusy = false;
+let UPD_ST = null, updBusy = false, updPoll = null;
+// What a switch did is said at once, in a toast, and stays on the Version row: up to date, being
+// downloaded, downloaded, not downloaded, GitHub not reached (2026-12-01, the owner: 「app 做了事情，
+// 用户没看到」). While a download runs, the section asks the app again every few seconds.
+function updSaid(body, st){
+  if("count" in body) return T(body.count ? "set.about.toast_count_on" : "set.about.toast_count_off");
+  if(!body.auto) return T("set.about.toast_auto_off");
+  if(st.staged) return T("set.about.toast_staged", {latest: st.latest});
+  if(st.downloading) return T("set.about.toast_auto_downloading", {latest: st.latest});
+  if(st.newer) return T("set.about.toast_auto_newer", {latest: st.latest});
+  return st.reached === false ? T("set.about.toast_auto_unreached") : T("set.about.toast_auto_on", {version: VERSION});
+}
+function updWatch(){
+  clearTimeout(updPoll);
+  if(!(UPD_ST && UPD_ST.downloading)) return;
+  updPoll = setTimeout(() => fetch("api/updates").then(res => res.json()).then(j => {
+    const was = UPD_ST || {};
+    UPD_ST = j.data || {};
+    if(was.downloading && !UPD_ST.downloading)
+      toast(UPD_ST.staged ? T("set.about.toast_staged", {latest: UPD_ST.latest}) : T("set.about.failed", {latest: UPD_ST.latest}));
+    if(setSec === "about") renderAbout(); else updWatch();
+  }).catch(() => {}), 3000);
+}
 function updPost(body){
   updBusy = true; renderAbout();
   return fetch("api/updates", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
-    .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; UPD_ST = j.data; }))
+    .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; UPD_ST = j.data; toast(updSaid(body, j.data || {})); }))
     .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
     .then(() => { updBusy = false; renderAbout(); });
 }
@@ -2693,8 +2715,13 @@ function renderAbout(){
     return;
   }
   const site = (st.site || {})[LANG] || (st.site || {}).en;
+  const getH = site ? ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>' : "";
   const verWhy = st.staged ? T("set.about.staged", {latest: esc(st.latest)})
-    : st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>'
+    : st.newer && st.downloading ? T("set.about.downloading", {latest: esc(st.latest)})
+    : st.newer && st.stageFailed ? T("set.about.failed", {latest: esc(st.latest)}) + getH
+    : st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + getH
+    : st.auto && st.checked && st.reached === true ? T("set.about.uptodate", {day: dLong(st.checked)})
+    : st.auto && st.checked && st.reached === false ? T("set.about.unreached", {day: dLong(st.checked)})
     : st.auto && st.latest ? T("set.about.latest", {latest: esc(st.latest)}) : "";
   // automatic updates and counting are both on unless turned off (2026-11-28)
   const autoOn = app ? st.auto !== false : true, countOn = app ? st.count !== false : true;
@@ -2706,16 +2733,8 @@ function renderAbout(){
   if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
   else if(autoOn && st.canSelf === false) h += '<p class="fine">' + T("set.about.by_hand") + '</p>';
   h += privacyH();
-  // what was sent, in plain words: a day's counts are one line, and no service is named
-  const KIND = {open: "set.about.what_count", week: "set.about.what_count", month: "set.about.what_count", first: "set.about.what_count", download: "set.about.what_download"};
-  const what = x => { const w = KIND[x.what] ? T(KIND[x.what], {version: esc(x.version || "")}) : T("set.about.what_latest");
-    return x.ok ? w : T("set.about.no_answer", {what: w}); };
-  const hist = [];
-  (st.history || []).forEach(x => { const row = {at: x.at, what: what(x)};
-    if(!hist.some(y => y.at === row.at && y.what === row.what)) hist.push(row); });
-  if(hist.length)
-    h += '<h3>' + T("set.ai.history") + '</h3><table class="dt"><tr><th>' + T("set.ai.th_day") + '</th><th class="l">' + T("set.ai.th_what") + '</th></tr>'
-      + hist.map(x => '<tr><td class="nw">' + dLong(x.at) + '</td><td class="what">' + x.what + '</td></tr>').join("") + '</table>';
+  // no "What was sent" list (2026-12-01, the owner: 「删掉这个」); the requests are still logged in
+  // .firetoad/log/updates.jsonl, and the line under Version says what the last check found
   const mail = 'mailto:' + TELL + '?subject=' + encodeURIComponent(T("set.about.subject", {version: VERSION}));
   h += '<div style="margin-top:22px">' + setRowH(T("set.about.tell"), T("set.about.tell_why") + '<div class="tell-to">' + TELL + '</div>',
     '<a class="pill" href="' + mail + '" style="text-decoration:none">' + T("set.about.tell_btn") + '</a>', "") + '</div>';
@@ -2724,6 +2743,7 @@ function renderAbout(){
     if(updBusy) return;
     updPost(b.dataset.upd === "auto" ? {auto: !autoOn} : {count: !countOn});
   });
+  updWatch();
 }
 
 // ===== AI assist (1.1.0) =====

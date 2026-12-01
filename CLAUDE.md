@@ -258,7 +258,7 @@ site's own GoatCounter: `app-open-<version>` each day, and the first time only `
 `app-month` and `app-first` — the event name and the version, no id of the copy. A folder whose data
 is an older shape is backed up and converted at launch (`convert.py`), and put back if any step
 fails. The choices and what was already counted in `.firetoad/settings.json` under `updates`, every
-request in `.firetoad/log/updates.jsonl`, which Settings shows in plain words; a failure waits for
+request in `.firetoad/log/updates.jsonl` (Settings shows no list of them; the line under *Version* says what the last check found); a failure waits for
 the next day and never stops the app. **What is sent, to whom and on what terms is written only in
 `PRIVACY.md` / `PRIVACY.zh.md`** (隐私与条款 / Privacy & Terms, on the site at /privacy/): Settings, the
 FAQ and both READMEs say it in a line and link there, and check_design S12 fails a Settings string
