@@ -294,6 +294,12 @@ S = {
     "v3_none_h": {"en": "Nothing to categorize", "zh": "没有要归类的"},
     "v3_h_n": {"en": "Categorize {what}", "zh": "归类 {what}"},
     "v4_h": {"en": "Done", "zh": "完成"},
+    # Done after an import: said for the doing, and the run of months from the second on
+    # (streak.py). Never a word about the numbers here (2026-12-02, user 001).
+    "done_h": {"en": "{month}'s import is done.", "zh": "{month} 月的导入完成了。"},
+    "done_run": {"en": "You have kept it up to date {n} months in a row.", "zh": "你已经连续 {n} 个月按时更新。"},
+    "month_names": {"en": "January,February,March,April,May,June,July,August,September,October,November,December",
+                    "zh": "1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月"},
     "col_account": {"en": "Account", "zh": "账户"}, "col_need": {"en": "Still needed", "zh": "还缺"},
     "col_file": {"en": "File", "zh": "文件"}, "col_is": {"en": "Read as", "zh": "认出为"},
     "up_to_date": {"en": "Up to date", "zh": "已是最新"}, "in_folder": {"en": "In the folder", "zh": "已放进来"},

@@ -834,6 +834,19 @@ downloaded automatically.` with *Download ↗*, until a later download goes thro
 converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
 everything put back if a step fails), and the panel says which of the two happened.
 
+**Done rewards the doing, never the numbers** (2026-12-02, user 001, chosen from three drawn
+candidates). After an import the Done view's heading says which month's import is done —
+`December's import is done.` — with the toad of the logo beside it, and the toad hops once
+(620ms) when the import has just ended; opened again later, it stands still. From the second
+calendar month in a row with an import, one line under the heading says the run: `You have kept
+it up to date 3 months in a row.` (`streak.py`: any day of the month counts, so late is not
+lost.) A run of one says nothing, and a broken run is never mentioned. The reason: net worth
+falls in some months, and a reward tied to a rise would stay away in exactly the months the owner
+is least willing to open the page — so net worth stays a row below, the same size whether it
+rose or fell, and no bar of progress towards the goal is drawn here (it would run backwards in
+those months; given up for that). No paper falls here: that is the setup's, which happens once.
+A judgement, not a measurement.
+
 ## 7. Principles for presenting data
 
 - **The view starts at a year the owner chooses**; earlier history stays in `findata/` but does

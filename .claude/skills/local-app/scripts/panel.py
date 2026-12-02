@@ -45,6 +45,7 @@ import confirm  # noqa: E402  INCOMING: what money in from no named sender can b
 import identify  # noqa: E402  which document each file in inbox/ is, by what it says
 import layout  # noqa: E402  where a register file lives
 from strings import t, months, js_strings, wizard_strings  # noqa: E402
+import streak  # noqa: E402  months in a row with an import
 try:
     from parsers import support  # noqa: E402  each bank's own download path, in both languages
 except Exception:  # noqa: BLE001  a workspace without the parsers package still gets a panel
@@ -409,6 +410,34 @@ def day_s(lang, iso):
     return f"{iso[:4]} 年 {day(lang, iso)}" if lang == "zh" else f"{day(lang, iso)}, {iso[:4]}"
 
 
+def import_days(root):
+    """The day of every import on record, for the run of months the Done view says."""
+    try:
+        with open(layout.path(root, "imports.json"), encoding="utf-8") as fh:
+            recs = json.load(fh)
+    except (OSError, ValueError):
+        return []
+    recs = recs.get("imports") if isinstance(recs, dict) else recs
+    return [r.get("date") for r in recs or [] if isinstance(r, dict) and r.get("date")]
+
+
+def done_head(lang, rec, days):
+    """The Done view's heading. After an import it is said for the doing, with the toad of the
+    logo beside it (the page hops it once, panel.html): which month's import is done, and from
+    the second month in a row, how long the run is. The numbers stay rows below, the same size
+    whether they rose or fell (2026-12-02, user 001; DESIGN.md 5e). A run of one says nothing,
+    and a broken run is never mentioned."""
+    d = (rec or {}).get("date") or ""
+    if not re.match(r"\d{4}-\d{2}-\d{2}$", d):
+        return f'<h2>{e(t(lang, "v4_h"))}</h2>'
+    m = int(d[5:7])
+    name = str(m) if lang == "zh" else t(lang, "month_names").split(",")[m - 1]
+    n = streak.months(days)
+    run = f'<p class="q">{e(t(lang, "done_run", n=n))}</p>' if n >= 2 else ""
+    toad = TOAD.replace("<svg ", '<svg class="toad" ', 1)      # the logo's toad (below); the class is what the page sizes and hops
+    return f'<div class="donehd">{toad}<div><h2>{e(t(lang, "done_h", month=name))}</h2>{run}</div></div>'
+
+
 def step5(lang, rec, base):
     if not rec:
         return f'<p class="foot">{e(t(lang, "no_import"))}</p>'
@@ -615,7 +644,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{BARS}}": bars(view), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
             "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=4)),
             "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
-            "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_H}}": e(v3_h), "{{V4_H}}": e(t(lang, "v4_h")),
+            "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_H}}": e(v3_h), "{{V4_HEAD}}": done_head(lang, rec, import_days(root)),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>',
