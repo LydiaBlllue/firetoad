@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.2.2 — 2026-12-02
+
+- **Privacy & Terms** (隐私与条款): every promise FIRE Toad makes about your data, and the terms
+  you use it under, in one document — `PRIVACY.md` and `PRIVACY.zh.md`, and on the website at
+  firetoad.app/privacy and firetoad.app/zh/privacy, linked from every page's footer. It says
+  what stays on your Mac, what Check for new versions and AI assist send and to whom, how to turn
+  each off, what you can check, Claude Code, the website, backups, that it is not financial
+  advice, and the MIT license's no-warranty terms.
+- **Settings in plain words**: *Check for new versions* says in one sentence what it does,
+  including that it counts, anonymously, how many people use FIRE Toad; the *What is sent* list
+  is replaced by one line linking to Privacy & Terms, and AI assist links there too. *What was
+  sent* keeps every request, in plain words, a day's counts as one line. The panel's question
+  says the same in plain words.
+- **The rule, so it stays this way**: Settings never names who receives a request, the internet
+  address or the counting schedule; Privacy & Terms does (`check_design` S12, planted by the
+  selftest). The site FAQ, both READMEs, `SECURITY.md` and `DESIGN.md` point to the document.
+- **Setup stops plainly when it found no account**: if the files you added held no statement
+  FIRE Toad could read (a screenshot, say), step 6 now says so, tells you to add a bank or
+  card statement (PDF or OFX) or a broker's CSV, or to add an account by hand, and *Build it*
+  stays off. Before, it stopped with "the scaffold refused: 1". Any other stop now gives its
+  reason instead of a number.
+- **Your folder, named the way Finder names it**: in Chinese, the message after *Create my
+  folder* says ~/文稿 rather than ~/Documents (and 桌面, 下载 likewise). The folder on disk is
+  unchanged.
+- **The website** says "Contact us" in English, not "Tell us" (Chinese stays 联系我们).
+
+Nothing that is sent has changed. Your data's shape is unchanged.
+
 ## 1.2.1 — 2026-11-29
 
 - **Check for new versions** (检查新版本), off until you turn it on. The panel asks once, on Done

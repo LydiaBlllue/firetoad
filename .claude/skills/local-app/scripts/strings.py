@@ -215,8 +215,8 @@ S = {
     "upd_new": {"en": "FIRE Toad {latest} is out.", "zh": "FIRE蛙 {latest} 已发布。"},
     "upd_get": {"en": "Download ↗", "zh": "下载 ↗"},
     "upd_ask_h": {"en": "Tell you when there is a new version?", "zh": "有新版本时告诉你吗？"},
-    "upd_ask_p": {"en": "Once a day the app would ask GitHub for the newest version number, and count this copy on GoatCounter with only the version number: once a day, and once more the first time each week, each month and when you turn this on. Never an amount, a merchant, an account or a file.",
-                  "zh": "打开后，app 每天一次向 GitHub 查询最新版本号，并在 GoatCounter 上为这一份 app 计数，只带版本号：每天一次，每周、每月首次打开和首次开启时各多记一次。从不发送金额、商户、账户或文件。"},
+    "upd_ask_p": {"en": "While it is on, the app also counts, anonymously, how many people use FIRE Toad, never who. It never sends an amount, a merchant, an account or a file. Everything it sends is written in Privacy & Terms on firetoad.app.",
+                  "zh": "开启后还会匿名统计有多少人在用 FIRE蛙，不记是谁；从不发送金额、商户、账户或文件。发送的全部内容写在 firetoad.app 的「隐私与条款」里。"},
     "upd_on": {"en": "Turn on", "zh": "打开"},
     "upd_off": {"en": "Not now", "zh": "先不"},
     "upd_later": {"en": "You can change this in Settings, under About FIRE Toad.", "zh": "以后可以在「设置」的「关于 FIRE蛙」里改。"},
@@ -507,6 +507,10 @@ W = {
     "w_build_hint": {"en": "It takes about a minute.", "zh": "大约一分钟。"},
     "w_building": {"en": "Building your page…", "zh": "正在生成你的页面…"},
     "w_build_it": {"en": "Build it", "zh": "开始生成"},
+    # a refusal wizard.apply names (`refused`), said in the owner's language: shown on the Build
+    # screen before the button, and in the dialog if a run gets that far (2026-11-29)
+    "w_refused_no_accounts": {"en": "No account was found in the files you added. Go back to Files and add a bank or card statement (PDF or OFX) or a broker export (CSV), or add an account by hand under Accounts.",
+                              "zh": "所添加的文件中未识别出任何账户。请返回「文件」，添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV），或在「账户」中手动添加账户。"},
     "w_not_finished": {"en": "That did not finish.", "zh": "没有完成。"},
     "w_built": {"en": "Your page is ready.", "zh": "你的页面好了。"},
     "w_open_dash": {"en": "Open the dashboard", "zh": "打开看板"}, "w_panel": {"en": "Monthly import", "zh": "月度导入"},

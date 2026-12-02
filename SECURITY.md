@@ -1,7 +1,9 @@
 # Security and privacy
 
-FIRE Toad's promise is that your statements and your numbers never leave your computer. A way
-around that promise is the most serious kind of bug it can have.
+FIRE Toad's promise is that your statements and your numbers never leave your computer. What it
+does send, to whom, and how to turn each off is written in full in
+[Privacy & Terms](PRIVACY.md) ([中文](PRIVACY.zh.md)). A way around that promise is the most
+serious kind of bug it can have.
 
 ## What to report
 

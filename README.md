@@ -41,7 +41,7 @@ card and marked as AI assist's. You still choose: nothing is filed for you, and 
 |---|---|
 | **Which AI** | Claude, ChatGPT or DeepSeek, with your own API key; or Ollama, if it already runs on your Mac. You pick a name and paste the key: no address, no model name |
 | **What it costs** | FIRE Toad charges nothing. The AI company you pick does: you add credit with it first (a Claude Pro or ChatGPT Plus plan doesn't include this), and each time FIRE Toad asks, a little is taken from that credit, by how much text goes back and forth, at that company's prices. It asks once a month, during the import. Ollama is free |
-| **What is sent** | the shop names as your statement prints them, and the 15 category names. Never an amount, a date or an account. With Ollama nothing leaves your Mac |
+| **What is sent** | shop names only. Never an amount, a date or an account. With Ollama nothing leaves your Mac. The details are in [Privacy & Terms](PRIVACY.md) |
 | **How often** | once a month, during the import: one request with that month's new shops, at most 50. A shop answered once is never sent again |
 | **What you can check** | Settings → AI assist: how often it was asked, how many of its suggestions you kept, and every shop it was sent |
 | **Off** | is the default. Turning it off deletes the key |
@@ -133,16 +133,10 @@ the screens do not cover (anything held abroad, a loan to a friend, how you grou
 - **A statement a parser reads never goes to Anthropic.** What Claude does read is the import's
   summary, a merchant it has not seen, and your answers, the way anything you say in Claude Code does.
 - **It stays out of git**: setup keeps your data out of commits, and a guard refuses one that would carry it.
-- **AI assist is never on unless you turn it on.** On, it sees merchant names and the fifteen
-  category names, nothing else. With Claude, ChatGPT or DeepSeek those leave your computer, and
-  how that service keeps them is up to its terms; Settings lists every one sent. With Ollama
-  nothing leaves.
-- **Check for new versions is off unless you turn it on.** The app asks once, after an import.
-  On, once a day it asks GitHub for the newest version number and counts this copy on
-  GoatCounter (once a day, and once more the first time each week, each month and when you turn
-  it on), with the version number and nothing else: never an amount, a merchant, an account
-  or a file. GoatCounter does not store your internet address. Settings → About FIRE Toad lists
-  every request.
+- **Only two things can reach the internet, each off until you turn it on in Settings**: AI
+  assist, and Check for new versions, which also counts, anonymously, how many people use FIRE
+  Toad. What each sends, to whom, and how to turn it off is in [Privacy & Terms](PRIVACY.md),
+  the one place it is written in full.
 
 **Your numbers**
 
@@ -166,8 +160,8 @@ the screens do not cover (anything held abroad, a loan to a friend, how you grou
 
 - **[How it works](docs/how-it-works.md)**: every page, the monthly run, the folder, and the
   checkers that keep the numbers honest.
-<!-- LINT:FAULTS n=71 -->
-  Four checkers hold every figure to its source; a selftest plants 71 faults to prove they still catch them.
+<!-- LINT:FAULTS n=72 -->
+  Four checkers hold every figure to its source; a selftest plants 72 faults to prove they still catch them.
 - **[Installing the app](docs/install.md)**: the download, the first launch, and what to do if macOS still asks.
 - **[Supported banks and brokers](docs/banks.md)**: which to use, which banks' files are read, which are confirmed on a real
   one, and how to download each.
