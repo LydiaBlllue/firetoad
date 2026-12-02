@@ -1,6 +1,6 @@
 # Privacy & Terms
 
-*Last changed: 29 November 2026.* [中文](PRIVACY.zh.md)
+*Last changed: 2 December 2026.* [中文](PRIVACY.zh.md)
 
 FIRE Toad is a free, open-source app that keeps your finances in a folder on your Mac. This page
 is everything it promises about your data and the terms you use it under. It is the only place
@@ -52,8 +52,8 @@ privacy-friendly counter our website also uses. It sends one count a day, plus o
 time the app is opened in a week, in a month and ever. That way we can tell daily, weekly and
 monthly use apart.
 
-A count carries the app's version number and nothing else: no amount, merchant, account, file or
-name, and nothing that tells your copy from anyone else's. GoatCounter sees your internet address
+A count carries the app's version number and that it runs on a Mac, nothing else: no amount,
+merchant, account, file or name, and nothing that tells your copy from anyone else's. GoatCounter sees your internet address
 with the request and says it does not store it.
 
 Turn it off in **Settings → About FIRE Toad → Anonymous usage count**.

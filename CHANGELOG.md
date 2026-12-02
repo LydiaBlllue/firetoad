@@ -18,10 +18,9 @@
   downloaded, downloaded and waiting for the next launch, a download that did not go through
   (with a link to the website), or a check that got no answer. The list of every request is
   gone from Settings; the requests are still logged in `.firetoad/log/updates.jsonl`.
-- **Privacy & Terms** (隐私与条款): everything FIRE Toad promises about your data, and the terms
-  you use it under, in one document (`PRIVACY.md`, `PRIVACY.zh.md`, and on the site at
-  /privacy/). Settings, the FAQ and both READMEs say each point in one line and link there;
-  Settings no longer names the services a request goes to (check_design S12 holds that).
+- **Privacy & Terms says what 1.3.0 does**: automatic updates and the anonymous usage count,
+  each with its own switch, in `PRIVACY.md`, `PRIVACY.zh.md` and on the site at /privacy/.
+  Settings still names no service a request goes to (check_design S12).
 - **Set up with no statement at all.** The setup works with an empty `inbox/`: type each
   account's balance, and the dashboard is built from those. A typed balance is marked as typed
   (Accounts says *Not set* for one left blank, and no total counts it); the panel asks for each
@@ -33,13 +32,38 @@
 - **The setup's buttons**: back on the left, the next step on the right, the row stays at the
   foot of the window; one size on the panel and the setup, with hover, pressed and keyboard
   focus states.
-- **A setup whose files found no account** stops before writing anything and says what to add,
-  instead of ending on a bare error code; in Chinese, the app names the folder the way Finder
-  does (文稿, not Documents).
 
 Your data's shape changes (schema 19: a typed balance is told apart from a statement's). The app
 converts your folder by itself the first time it opens, after a backup; from a chat, run
 `python3 tools/migrate.py`.
+
+## 1.2.2 — 2026-12-02
+
+- **Privacy & Terms** (隐私与条款): every promise FIRE Toad makes about your data, and the terms
+  you use it under, in one document — `PRIVACY.md` and `PRIVACY.zh.md`, and on the website at
+  firetoad.app/privacy and firetoad.app/zh/privacy, linked from every page's footer. It says
+  what stays on your Mac, what Check for new versions and AI assist send and to whom, how to turn
+  each off, what you can check, Claude Code, the website, backups, that it is not financial
+  advice, and the MIT license's no-warranty terms.
+- **Settings in plain words**: *Check for new versions* says in one sentence what it does,
+  including that it counts, anonymously, how many people use FIRE Toad; the *What is sent* list
+  is replaced by one line linking to Privacy & Terms, and AI assist links there too. *What was
+  sent* keeps every request, in plain words, a day's counts as one line. The panel's question
+  says the same in plain words.
+- **The rule, so it stays this way**: Settings never names who receives a request, the internet
+  address or the counting schedule; Privacy & Terms does (`check_design` S12, planted by the
+  selftest). The site FAQ, both READMEs, `SECURITY.md` and `DESIGN.md` point to the document.
+- **Setup stops plainly when it found no account**: if the files you added held no statement
+  FIRE Toad could read (a screenshot, say), step 6 now says so, tells you to add a bank or
+  card statement (PDF or OFX) or a broker's CSV, or to add an account by hand, and *Build it*
+  stays off. Before, it stopped with "the scaffold refused: 1". Any other stop now gives its
+  reason instead of a number.
+- **Your folder, named the way Finder names it**: in Chinese, the message after *Create my
+  folder* says ~/文稿 rather than ~/Documents (and 桌面, 下载 likewise). The folder on disk is
+  unchanged.
+- **The website** says "Contact us" in English, not "Tell us" (Chinese stays 联系我们).
+
+Nothing that is sent has changed. Your data's shape is unchanged.
 
 ## 1.2.1 — 2026-11-29
 

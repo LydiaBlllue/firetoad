@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 GH = "https://github.com/lydiablllue/firetoad"
-TELL = "hello@firetoad.app"     # "Tell us": forwarded by the registrar to the owner (2026-11-28)
+TELL = "hello@firetoad.app"     # "Contact us": forwarded by the registrar to the owner (2026-11-28)
 # Every Release carries the dmg twice: FIRE-Toad-X.Y.Z.dmg and FIRE-Toad.dmg, the same bytes under a
 # name that never changes (since 1.0.7), so the button downloads the newest one directly.
 DOWNLOAD = GH + "/releases/latest/download/FIRE-Toad.dmg"
@@ -136,10 +136,10 @@ EN = dict(
            ("Via an OFX or QFX download", ["TD", "Scotiabank", "CIBC", "Tangerine", "most other banks"]),
            ("Anything else", "Type in the balance once a month, from your bank's app.")],
     banks_more="See every bank and broker →", banks_doc="docs/banks.md",
-    # "Tell us" (2026-11-28, the owner): an email to hello@firetoad.app, which forwards to her; the
+    # "Contact us" (2026-11-28, the owner; "Tell us" until the same day): an email to hello@firetoad.app, which forwards to her; the
     # line under the banks, and the first link in the footer. Nothing is collected.
-    banks_tell=("Your bank isn't listed, or FIRE Toad can't read your file? ", "Tell us", ", and say which bank."),
-    foot_tell="Tell us: " + TELL,
+    banks_tell=("Your bank isn't listed, or FIRE Toad can't read your file? ", "Contact us", " and say which bank."),
+    foot_tell="Contact us: " + TELL,
     install_more="Install guide →", install_doc="docs/install.md",
     # the words that open the code, where the page says it is open: "anyone can check" is a promise
     code_links=["open source", "anyone can check"],
