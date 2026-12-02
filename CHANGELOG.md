@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.2 — unreleased
+## 1.2.2 — 2026-12-02
 
 - **Privacy & Terms** (隐私与条款): every promise FIRE Toad makes about your data, and the terms
   you use it under, in one document — `PRIVACY.md` and `PRIVACY.zh.md`, and on the website at
@@ -16,6 +16,15 @@
 - **The rule, so it stays this way**: Settings never names who receives a request, the internet
   address or the counting schedule; Privacy & Terms does (`check_design` S12, planted by the
   selftest). The site FAQ, both READMEs, `SECURITY.md` and `DESIGN.md` point to the document.
+- **Setup stops plainly when it found no account**: if the files you added held no statement
+  FIRE Toad could read (a screenshot, say), step 6 now says so, tells you to add a bank or
+  card statement (PDF or OFX) or a broker's CSV, or to add an account by hand, and *Build it*
+  stays off. Before, it stopped with "the scaffold refused: 1". Any other stop now gives its
+  reason instead of a number.
+- **Your folder, named the way Finder names it**: in Chinese, the message after *Create my
+  folder* says ~/文稿 rather than ~/Documents (and 桌面, 下载 likewise). The folder on disk is
+  unchanged.
+- **The website** says "Contact us" in English, not "Tell us" (Chinese stays 联系我们).
 
 Nothing that is sent has changed. Your data's shape is unchanged.
 
