@@ -591,6 +591,8 @@ W = {
     "w_n_merchant": {"en": "{n} merchant(s)", "zh": "{n} 个商户"}, "w_n_transfer": {"en": "{n} transfer(s)", "zh": "{n} 笔转账"},
     "w_n_other": {"en": "{n} question(s)", "zh": "{n} 个问题"}, "w_and": {"en": " and ", "zh": "、"},
     "w_lang": {"en": "中文", "zh": "English"},
+    # the setup's Skip (1.3.0, 2026-12-02): the empty dashboard, Settings and the version, without setting up
+    "w_skip": {"en": "Skip", "zh": "跳过"},
 }
 
 

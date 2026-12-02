@@ -101,18 +101,48 @@ def _save(root, s):
     os.replace(tmp, p)
 
 
+def waiting(root):
+    """A folder whose owner said no in 1.2.1 and has not chosen since. 1.2.1 had one switch,
+    "Check for new versions", stored as `on` (False with `declined` or `off` when the owner said
+    no); 1.3.0 reads `auto` and `count`, and a missing one counts as on. So an owner who said no
+    would have had both turned on by the upgrade. The owner, 2026-12-02: 「再问一次」 — both stay
+    off, no request of either kind, until the owner chooses in Settings → About FIRE Toad (only
+    there: no card on the panel); one answer settles it. A 1.2.1 folder never asked, and a new
+    one, keep the default on."""
+    s = settings(root)
+    return s.get("on") is False and "auto" not in s and "count" not in s
+
+
 def auto(root):
-    """Automatic updates: on unless the owner turned them off."""
-    return settings(root).get("auto") is not False
+    """Automatic updates: on unless the owner turned them off (or said no in 1.2.1, waiting())."""
+    s = settings(root)
+    return s.get("auto") is not False and not waiting(root)
 
 
 def counting(root):
-    """Counting this copy: on unless the owner turned it off."""
-    return settings(root).get("count") is not False
+    """Counting this copy: on unless the owner turned it off (or said no in 1.2.1, waiting())."""
+    return settings(root).get("count") is not False and not waiting(root)
+
+
+def _settle(root, s):
+    """The first choice after a 1.2.1 no answers the question for both switches: the one not
+    touched stays off, as the owner left it."""
+    if waiting(root):
+        s.setdefault("auto", False)
+        s.setdefault("count", False)
+
+
+def keep_off(root):
+    """Settings' "Keep off", for a folder waiting(): both switches stay off, and it is not asked again."""
+    s = settings(root)
+    s["auto"] = s["count"] = False
+    s["autoChanged"] = s["countChanged"] = _today()
+    _save(root, s)
 
 
 def set_auto(root, on):
     s = settings(root)
+    _settle(root, s)
     s["auto"] = bool(on)
     s["autoChanged"] = _today()
     if on:
@@ -125,6 +155,7 @@ def set_auto(root, on):
 
 def set_count(root, on):
     s = settings(root)
+    _settle(root, s)
     s["count"] = bool(on)
     s["countChanged"] = _today()
     if on:
@@ -270,7 +301,7 @@ def status(root, version=None):
     s = settings(root)
     latest, a, checked = s.get("latest"), auto(root), s.get("checked")
     newer = a and is_newer(latest, version)
-    return {"auto": a, "count": counting(root),
+    return {"auto": a, "count": counting(root), "ask": waiting(root),
             "version": version, "latest": latest, "checked": checked,
             "reached": s.get("reached") if a and checked else None,
             "newer": newer, "staged": newer and s.get("staged") == latest,

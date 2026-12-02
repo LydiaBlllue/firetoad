@@ -30,6 +30,10 @@ waiting to be installed, and a log of the app's own steps, for when something go
 
 ## What can leave your Mac, and when
 
+If you turned down or turned off Check for new versions in version 1.2.1, both automatic updates
+and the anonymous usage count stay off after you upgrade, until you choose in **Settings → About
+FIRE Toad**.
+
 ### Automatic updates: on unless you turn it off
 
 Once a day, when the app opens, it asks GitHub, where FIRE Toad is published, whether there is a
@@ -86,9 +90,11 @@ None of the features above carries them.
 
 ## What you can check
 
-Settings lists every request the app has made, with the day and whether it went through. The
-updates and the count are listed under About FIRE Toad, AI assist under AI assist. FIRE Toad's
-code is open on GitHub, so anyone can check what it sends.
+**Settings → AI assist** lists every request AI assist has made, with the day and whether it
+went through. **Settings → About FIRE Toad** shows what the day's check for a new version found.
+Every request for automatic updates and the usage count is also written to a log in your folder
+(.firetoad/log/updates.jsonl). FIRE Toad's code is open on GitHub, so anyone can check what it
+sends.
 
 ## If you use FIRE Toad with Claude Code
 

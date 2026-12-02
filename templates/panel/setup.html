@@ -39,6 +39,8 @@ table.acc .fixed{color:var(--ink-2)}
 .brand h1{font-size:19px;font-weight:700;letter-spacing:-.3px}
 .brand small{color:var(--muted);font-size:12px}
 .brand a{margin-left:auto;font-size:12.5px;color:var(--ink-2)}
+.brand button.skip{font:inherit;font-size:12.5px;color:var(--ink-2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.brand button.skip:disabled{color:var(--muted);cursor:default}
 .steps{display:flex;gap:4px;margin-bottom:14px}
 .steps span{flex:1;height:4px;border-radius:2px;background:var(--grid)}
 .steps span.on{background:var(--ink)}
@@ -132,7 +134,7 @@ table.cm input{width:100%}
 </head>
 <body data-base="{{BASE}}">
 <div class="wrap" data-page="setup">
-  <div class="brand"><h1>FIRE Toad</h1><small>{{W_TITLE}}</small><a href="{{BASE}}/panel?lang={{OTHER_LANG}}">{{W_LANG}}</a></div>
+  <div class="brand"><h1>FIRE Toad</h1><small>{{W_TITLE}}</small><a href="{{BASE}}/panel?lang={{OTHER_LANG}}">{{W_LANG}}</a><button type="button" class="skip" id="skip">{{W_SKIP}}</button></div>
   {{BUSY}}
   <div class="steps" id="steps"></div>
   <p class="lead" id="lead"></p>
@@ -140,6 +142,19 @@ table.cm input{width:100%}
   <div class="ver">v{{VERSION}}</div>
 </div>
 <script>
+// Skip (1.3.0, 2026-12-02): the dashboard of a folder not set up yet; the app opens on it from then
+// on, and its "Set up" brings these screens back
+(function(){
+  var b = document.getElementById('skip'), base = document.body.getAttribute('data-base');
+  if(!b) return;
+  b.onclick = function(){
+    b.disabled = true;
+    fetch(base + '/api/setup/skip', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(j.ok) location.href = base + '/?lang=' + (document.documentElement.lang || 'en'); else b.disabled = false; })
+      .catch(function(){ b.disabled = false; });
+  };
+})();
 (function(){
   var base = document.body.getAttribute('data-base');
   var S = {{STATE}};

@@ -19,8 +19,14 @@
   (with a link to the website), or a check that got no answer. The list of every request is
   gone from Settings; the requests are still logged in `.firetoad/log/updates.jsonl`.
 - **Privacy & Terms says what 1.3.0 does**: automatic updates and the anonymous usage count,
-  each with its own switch, in `PRIVACY.md`, `PRIVACY.zh.md` and on the site at /privacy/.
+  each with its own switch, what happens after a 1.2.1 no, and where each request can be checked,
+  in `PRIVACY.md`, `PRIVACY.zh.md` and on the site at /privacy/.
   Settings still names no service a request goes to (check_design S12).
+- **If you said no to checking for new versions in 1.2.1**, both new switches stay off after the
+  upgrade and nothing is sent; Settings, About FIRE Toad says so once and lets you choose, or keep
+  both off. A folder that never answered, and a new one, start with both on.
+- **Skip on the setup**: the dashboard of a folder not set up yet, with Settings and the version,
+  and the app opens there until you choose *Set up →*. Nothing is written into your data.
 - **Set up with no statement at all.** The setup works with an empty `inbox/`: type each
   account's balance, and the dashboard is built from those. A typed balance is marked as typed
   (Accounts says *Not set* for one left blank, and no total counts it); the panel asks for each

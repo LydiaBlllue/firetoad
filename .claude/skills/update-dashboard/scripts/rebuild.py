@@ -16,7 +16,7 @@ test for the change was that a rebuild from the new files rendered every page by
     rebuild.py [root] --write         # apply, to both dashboards
     rebuild.py [root] --template DIR  # write the dashboards to DIR with every constant emptied
 """
-import sys, os, re, json, csv, collections
+import sys, os, re, io, json, csv, collections
 import datetime, calendar
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -132,8 +132,33 @@ def trailing_digits(s):
 
 
 # ---------------------------------------------------------------- source data
+def blank(root):
+    """A folder made by the app and not set up yet: profile.json says `blank`, and there is no
+    register. Since 1.3.0 the setup has a Skip (2026-12-02, the owner: 「不想每次测试都进建账页面加一个
+    跳过吧」), which opens the dashboard of such a folder; it is built from the register the setup
+    would write for no account at all, held in memory — nothing is written to findata/."""
+    if os.path.exists(layout.path(root, "accounts.json")):
+        return False
+    try:
+        return bool(json.load(open(layout.path(root, "profile.json"), encoding="utf-8")).get("blank"))
+    except (OSError, ValueError):
+        return False
+
+
+def empty_register(today):
+    """{findata file name: parsed content} for no account at all, from the setup's own scaffold."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "setup", "scripts"))
+    import scaffold
+    out = {}
+    for rel, text in scaffold.build({"owner": "", "accounts": []}, today).items():
+        name = os.path.basename(rel)
+        out[name] = json.loads(text) if name.endswith(".json") else list(csv.DictReader(io.StringIO(text)))
+    return out
+
+
 def load(root):
     fd = lambda n: layout.path(root, n)
+    empty = empty_register(datetime.date.today().isoformat()) if blank(root) else {}
     # A workspace someone has just set up has balances but no history yet, and it never has the
     # ledger files named after somebody else's banks. Missing CSVs read as empty rather than
     # crashing; missing JSON is a real problem, because those carry the structure — except the
@@ -145,6 +170,8 @@ def load(root):
         p = fd(n)
         if os.path.exists(p):
             return json.load(open(p, encoding="utf-8"))
+        if n in empty:
+            return empty[n]
         if default is None:
             raise SystemExit(f"{layout.rel(n)} is missing — the setup skill writes it")
         return default

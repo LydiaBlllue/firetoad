@@ -2579,6 +2579,10 @@
   "en": "{amount}, {pct}% of spending",
   "zh": "{amount}，占支出 {pct}%"
  },
+ "home.blank": {
+  "en": "This folder is not set up yet, so the dashboard has no data.",
+  "zh": "这个文件夹尚未建账，看板上还没有数据。"
+ },
  "home.committed": {
   "en": "Fixed costs",
   "zh": "固定支出"
@@ -3555,6 +3559,10 @@
   "en": "Investment and cash accounts with no age restriction and no penalty on withdrawals",
   "zh": "取款不受年龄限制、也没有罚款的投资账户和现金账户"
  },
+ "set.about.ask": {
+  "en": "You turned off checking for new versions in an earlier version, so both switches below are off. Whether to turn them on is up to you.",
+  "zh": "你在之前的版本中关闭了「检查新版本」，因此下面两项目前都处于关闭状态。是否打开，由你决定。"
+ },
  "set.about.by_hand": {
   "en": "This copy of FIRE Toad was not installed from the disk image, so a new version is downloaded by hand.",
   "zh": "这一份 FIRE蛙 不是用安装包装的，新版本需要你自己下载。"
@@ -3586,6 +3594,10 @@
  "set.about.get": {
   "en": "Download ↗",
   "zh": "下载 ↗"
+ },
+ "set.about.keep_off": {
+  "en": "Keep both off",
+  "zh": "保持关闭"
  },
  "set.about.latest": {
   "en": "The newest version is {latest}.",
@@ -3646,6 +3658,10 @@
  "set.about.toast_count_on": {
   "en": "Anonymous usage count is on.",
   "zh": "已开启匿名使用统计。"
+ },
+ "set.about.toast_kept_off": {
+  "en": "Both stay off.",
+  "zh": "两项均保持关闭。"
  },
  "set.about.toast_staged": {
   "en": "Version {latest} is downloaded. It is installed the next time you open FIRE Toad.",
@@ -4066,6 +4082,10 @@
  "shell.to_panel": {
   "en": "Monthly import →",
   "zh": "月度导入 →"
+ },
+ "shell.to_setup": {
+  "en": "Set up →",
+  "zh": "开始建账 →"
  },
  "shell.version": {
   "en": "v{version}",

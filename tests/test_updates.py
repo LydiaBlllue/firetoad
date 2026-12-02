@@ -196,3 +196,69 @@ class Check(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SaidNoIn121(unittest.TestCase):
+    """An owner who said no to 1.2.1's "Check for new versions" is asked once more in Settings
+    (2026-12-02, the owner: 「再问一次」): both switches off, and no request of either kind, until
+    they choose; one answer settles both; a 1.2.1 folder never asked, and a new one, stay on."""
+    def setUp(self):
+        self.ws = tempfile.mkdtemp(prefix="ft_upd121_")
+
+    def tearDown(self):
+        shutil.rmtree(self.ws, ignore_errors=True)
+
+    def stored(self, s):
+        updates._save(self.ws, s)
+
+    def check(self, net, day="2026-12-03"):
+        return updates.check(self.ws, "1.3.0", opener=net, today=day)
+
+    def test_a_declined_folder_waits_and_sends_nothing(self):
+        self.stored({"on": False, "declined": "2026-11-29"})
+        net = Net()
+        st = self.check(net)
+        self.assertEqual(net.calls, [])
+        self.assertFalse(st["auto"])
+        self.assertFalse(st["count"])
+        self.assertTrue(st["ask"])
+
+    def test_a_turned_off_folder_waits_and_sends_nothing(self):
+        self.stored({"on": False, "off": "2026-11-30", "since": "2026-11-29", "first": "2026-11-29"})
+        net = Net()
+        self.assertTrue(self.check(net)["ask"])
+        self.assertEqual(net.calls, [])
+
+    def test_nothing_is_sent_on_any_day_before_the_answer(self):
+        self.stored({"on": False, "declined": "2026-11-29"})
+        net = Net()
+        for day in ("2026-12-03", "2026-12-04", "2027-01-01"):
+            self.check(net, day)
+        self.assertEqual(net.calls, [])
+
+    def test_an_unanswered_121_folder_and_a_new_one_stay_on(self):
+        for s in ({"checked": "2026-11-29"}, {}, {"on": True, "since": "2026-11-29"}):
+            self.stored(s)
+            st = updates.status(self.ws, "1.3.0")
+            self.assertTrue(st["auto"], s)
+            self.assertTrue(st["count"], s)
+            self.assertFalse(st["ask"], s)
+
+    def test_turning_one_on_settles_both_and_leaves_the_other_off(self):
+        self.stored({"on": False, "declined": "2026-11-29"})
+        updates.set_count(self.ws, True)
+        st = updates.status(self.ws, "1.3.0")
+        self.assertEqual((st["auto"], st["count"], st["ask"]), (False, True, False))
+        net = Net()
+        self.check(net)
+        self.assertEqual(hosts(net), ["firetoad.goatcounter.com"] * len(net.calls))
+        self.assertTrue(net.calls)
+
+    def test_keep_off_settles_it_and_sends_nothing(self):
+        self.stored({"on": False, "declined": "2026-11-29"})
+        updates.keep_off(self.ws)
+        st = updates.status(self.ws, "1.3.0")
+        self.assertEqual((st["auto"], st["count"], st["ask"]), (False, False, False))
+        net = Net()
+        self.check(net)
+        self.assertEqual(net.calls, [])

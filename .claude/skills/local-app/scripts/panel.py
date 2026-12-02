@@ -561,7 +561,7 @@ def t_w(lang, key):
 def render_setup(base, root, st, job, tool=None, lang="en"):
     tpl = template(root, "setup.html")
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(lang), "{{OTHER_LANG}}": "zh" if lang == "en" else "en",
-            "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{W_LANG}}": e(t_w(lang, "w_lang")),
+            "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{W_LANG}}": e(t_w(lang, "w_lang")), "{{W_SKIP}}": e(t_w(lang, "w_skip")),
             "{{STATE}}": json.dumps(st, ensure_ascii=False).replace("</", "<\\/"),
             "{{WS}}": json.dumps(wizard_strings(lang), ensure_ascii=False).replace("</", "<\\/"),
             "{{BUSY}}": tool_notice(lang, tool), "{{INBOX}}": e(os.path.join(root, "inbox")),

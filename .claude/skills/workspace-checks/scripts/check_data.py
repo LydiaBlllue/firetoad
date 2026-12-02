@@ -1319,12 +1319,28 @@ def check(root):
 MONEY = ("reconcile", "rules")
 
 
+def not_set_up(root):
+    """A folder the app made and nobody has set up (profile.json `blank`, no register): since 1.3.0
+    the setup's Skip opens its dashboard (2026-12-02), built from an empty register in memory
+    (rebuild.blank). There is no money in it to check, and that is not a fault."""
+    if os.path.exists(layout.path(root, "accounts.json")):
+        return False
+    try:
+        with open(layout.path(root, "profile.json"), encoding="utf-8") as fh:
+            return bool(json.load(fh).get("blank"))
+    except (OSError, ValueError):
+        return False
+
+
 def main(argv):
     """--money: only whether the money is right (reconcile, rules) — what runs by itself after
     every edit to findata/ and at the end of an import. Whether the page is current and whether
     the data is tidy wait for "check the page" (checks.py --level page), 2026-11-05."""
     v = "-v" in argv or "--verbose" in argv
     root = next((a for a in argv if not a.startswith("-")), ".")
+    if not_set_up(root):
+        print("=== data — is the money true ===\n  not set up yet: no register and no money, so nothing to check")
+        return 0
     F = check(root)
     if "--money" in argv:
         F = [f for f in F if f[3] in MONEY]

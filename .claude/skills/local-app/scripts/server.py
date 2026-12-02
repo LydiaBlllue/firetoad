@@ -54,6 +54,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/open-log       —                            shows the app's log in the file manager
   GET  /api/setup          wizard.state()               the setup screens, drafted from inbox/ (demo folders)
   POST /api/setup          wizard.apply(answers, write) the answers file, scaffold, rebuild, first import (a job)
+  POST /api/setup/skip     —                            the setup's Skip: remembered, and the empty dashboard built;
+                                                        /panel opens the dashboard until /panel?setup=1
   GET  /api/ai             ai.status()                  AI assist: the service, on or not, the usage, what was sent (never the key)
   POST /api/ai             ai.turn_on()                 {"service", "key"?, "model"?}: a service by name; the address and model are the tool's
   POST /api/ai/off         ai.turn_off()                off, and the key deleted
@@ -61,7 +63,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/ai/suggest     ai.suggest_open()            a job: the open merchants with no suggestion, asked once
   GET  /api/updates        updates.status()             automatic updates and counting: each on or not, the newest
                                                         version, what the last check found, the download
-  POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool};
+  POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool} | {"keepOff": true};
                                                         turning one on runs the day's check now
   GET  /api/tool           —                            how the folder's copy of the tool compares with the
                                                         app's (app.py tool_state: same / differs / newer)
@@ -509,6 +511,9 @@ class App:
         elif "count" in body:
             updates.set_count(self.root, bool(body["count"]))
             log.info("updates: counting %s", "on" if body["count"] else "off")
+        elif body.get("keepOff"):
+            updates.keep_off(self.root)     # a 1.2.1 no, kept (updates.waiting)
+            log.info("updates: both kept off")
         else:
             raise ValueError("nothing to change")
         if body.get("auto") or body.get("count"):
@@ -549,6 +554,45 @@ class App:
 
     def do_setup_state(self):
         return verbs.public(wizard.state(self.root))
+
+    # The setup's Skip (1.3.0; 2026-12-02, the owner: 「不想每次测试都进建账页面加一个跳过吧」): the
+    # dashboard of a folder not set up yet — empty, with Settings and the version — and the app
+    # opens on it from then on, until "Set up" on the dashboard (/panel?setup=1) brings the setup
+    # back. Remembered in .firetoad/settings.json under "setup"; findata/ is not touched.
+    def _settings_file(self):
+        return os.path.join(layout.state_dir(self.root), "settings.json")
+
+    def setup_skipped(self):
+        try:
+            return bool((json.load(open(self._settings_file(), encoding="utf-8")).get("setup") or {}).get("skipped"))
+        except (OSError, ValueError, AttributeError):
+            return False
+
+    def do_setup_skip(self, skip=True):
+        sp = self._settings_file()
+        try:
+            allset = json.load(open(sp, encoding="utf-8"))
+        except (OSError, ValueError):
+            allset = {}
+        if skip:
+            allset["setup"] = {"skipped": clock(self.root)[0].isoformat()}
+        else:
+            allset.pop("setup", None)
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        tmp = sp + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(allset, fh, indent=2, ensure_ascii=False)
+        os.replace(tmp, sp)
+        if skip and not self.dashboard():
+            busy = self.lock.acquire("rebuild")
+            if busy:
+                raise ValueError(f"{busy} is running; wait for it")
+            try:
+                rebuild.run(self.root, write=True)     # an empty register, in memory (rebuild.blank)
+            finally:
+                self.lock.release()
+        log.info("setup %s", "skipped" if skip else "asked for again")
+        return {"skipped": skip}
 
     def do_setup(self, answers):
         if not isinstance(answers, dict):
@@ -686,11 +730,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         t0 = time.monotonic()
         try:
             if path == "/":
+                # a folder just made: the setup is the way in, unless the owner skipped it (1.3.0) —
+                # its empty dashboard is built since then (rebuild.blank), so "nothing built" alone
+                # no longer says the folder is not set up
+                if rebuild.blank(app.root) and not app.setup_skipped():
+                    return self._send(302, b"", extra=(("Location", app.base + "/panel"),))
                 p = app.dashboard()
-                if not p:   # nothing built yet (a folder just made): the setup is the way in
+                if not p:   # nothing built yet: the setup is the way in
                     return self._send(302, b"", extra=(("Location", app.base + "/panel"),))
                 return self._send(200, open(p, "rb").read())
             if path == "/panel" and app.is_demo():
+                if q.get("setup", [""])[0] == "1":
+                    app.do_setup_skip(False)
+                elif app.setup_skipped() and app.dashboard():
+                    return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
                 return self._send(200, panel.render_setup(app.base, app.root, app.do_setup_state(),
                                                           app.job.public() if app.job else None, app.tool, app.lang(q)),
                                   extra=[("Content-Security-Policy",
@@ -807,6 +860,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 job, busy = app.do_sync()
             elif path == "/api/setup":
                 job, busy = app.do_setup(body.get("answers") or {})
+            elif path == "/api/setup/skip":
+                return self._json(200, True, app.do_setup_skip(), t0)
             elif path == "/api/ai":
                 return self._json(200, True, app.do_ai(body), t0)
             elif path == "/api/ai/off":

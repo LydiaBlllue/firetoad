@@ -358,8 +358,11 @@
   opened; opened as a file or as the demo, it says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*; *Install new versions automatically*, a switch, on unless
   the owner turns it off (a copy run from Python is told a new version is downloaded by hand);
-  *Anonymous usage count*, a switch, on unless the owner turns it off; the *Privacy & Terms* line;
-  and *Contact us*,
+  *Anonymous usage count*, a switch, on unless the owner turns it off; the *Privacy & Terms* line.
+  An owner who said no to 1.2.1's *Check for new versions* finds both switches
+  off and one shaded line above them saying so, with *Keep both off* (2026-12-02, the owner:
+  「再问一次」, here only, never a card on the panel); turning either switch on, or *Keep both off*,
+  answers it, and nothing is sent until then (`updates.waiting`). Last, *Contact us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,
@@ -638,6 +641,14 @@ categorize` where there is room (the setup's last screen), `5 to categorize` in 
 header, which keeps its one short line — never `5 to confirm` — and says nothing on the web, where
 no app serves the page and nobody can answer (the live demo). **These screens never change the
 dashboard's layout**: the error box, the lists and the tables above are the panel's and the setup's.
+
+**The setup has a Skip** (1.3.0, 2026-12-02, the owner: 「不想每次测试都进建账页面加一个跳过吧」):
+beside the language switch on every setup screen. It opens the dashboard of the folder as it is —
+not set up, no data, Settings and the version there — and the app opens on that dashboard from
+then on. Home says in one line that the folder is not set up, and the sidebar's way to the panel
+reads *Set up →* (开始建账 →) and brings the setup back. Nothing is written to `findata/`: the
+dashboard is built from the register the setup would write for no account, held in memory
+(`rebuild.blank`), and check_data has nothing to check.
 
 **The Done screen is three lines** (1.0.7, the owner: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the
