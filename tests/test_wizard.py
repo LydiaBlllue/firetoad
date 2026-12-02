@@ -1,8 +1,14 @@
 """wizard.py — what the setup's answers become. One rule here: an early-retirement question the
 owner skips is "no for now" (PRODUCT.md), written down, so the page does not read "never asked"
-and show FIRE to anyone with money invested, and the first import does not ask again.
+and show FIRE to anyone with money invested, and the first import does not ask again. And a setup
+with no account stops before anything is written, saying why in words, never an exit code.
 """
+import contextlib
+import io
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 import _paths  # noqa: F401
 import wizard
@@ -47,6 +53,116 @@ class NotMine(unittest.TestCase):
     def test_a_bank_account_asked_to_be_not_mine_stays_mine(self):
         a = wizard.merge(self.draft(), {"goal": "no", "accounts": [{"i": 0, "role": "not-mine"}]}, "2026-11-12")
         self.assertNotIn("notOwned", a)
+
+
+class NoAccounts(unittest.TestCase):
+    """A screenshot alone in inbox/ drafts no account. The build used to reach the scaffold and
+    end on "the scaffold refused: 1" (2026-11-29); it stops first, names the refusal for the
+    panel, and writes nothing."""
+    def apply(self, root, draft, run=None):
+        with mock.patch.object(wizard, "is_demo", return_value=True), \
+             mock.patch.object(wizard, "inbox_files", return_value=["screenshot.png"]), \
+             mock.patch.object(wizard.propose, "run", return_value={"draft": draft}), \
+             mock.patch.object(wizard.scaffold, "run", side_effect=run or AssertionError("scaffold reached")), \
+             contextlib.redirect_stdout(io.StringIO()):
+            return wizard.apply(root, {"owner": "Test Owner", "goal": "no"}, write=True)
+
+    def test_no_account_stops_before_writing_and_says_why(self):
+        with tempfile.TemporaryDirectory() as root:
+            r = self.apply(root, {"accounts": [], "_open": []})
+            self.assertEqual(r["rc"], 1)
+            self.assertEqual(r["refused"], "no_accounts")
+            self.assertFalse(r["written"])
+            self.assertEqual(os.listdir(root), [])                 # no answers file, nothing else
+            why = [l for l in r["lines"] if "✗" in l]
+            self.assertEqual(len(why), 1)
+            self.assertIn("no account", why[0])
+
+    def test_an_account_added_by_hand_is_enough(self):
+        with tempfile.TemporaryDirectory() as root:
+            ran = []
+            def run(*a, **k):
+                ran.append(1)
+                return {"rc": 1, "lines": []}
+            with mock.patch.object(wizard, "is_demo", return_value=True), \
+                 mock.patch.object(wizard, "inbox_files", return_value=["screenshot.png"]), \
+                 mock.patch.object(wizard.propose, "run", return_value={"draft": {"accounts": []}}), \
+                 mock.patch.object(wizard.scaffold, "run", side_effect=run):
+                r = wizard.apply(root, {"owner": "Test Owner", "goal": "no",
+                                        "added": [{"inst": "Bank", "name": "Chequing", "kind": "Chequing", "balance": "10"}]},
+                                 write=True)
+            self.assertEqual(ran, [1])
+            self.assertNotIn("refused", r)
+
+    def test_a_scaffold_refusal_carries_its_sentence_not_its_exit_code(self):
+        def refuse(*a, **k):
+            wizard.scaffold.die("account #1 has no 'kind'")
+        with tempfile.TemporaryDirectory() as root:
+            r = self.apply(root, {"accounts": [{"inst": "Bank", "name": "Chequing", "kind": "Chequing"}]}, run=refuse)
+            self.assertEqual(r["rc"], 1)
+            why = [l for l in r["lines"] if "✗" in l]
+            self.assertEqual(why, ["  ✗ the scaffold refused: account #1 has no 'kind'"])
+
+    def test_die_is_still_exit_code_1(self):
+        # the setup skill runs scaffold.py as a script and reads its exit code
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            wizard.scaffold.die("anything")
+        self.assertEqual(cm.exception.code, 1)
+
+
+class Added(unittest.TestCase):
+    """An account added by hand (2026-11-29, setup with no statement): its role is kept, a blank
+    balance stays unknown, a home can be added, and the scaffold — not the wizard — decides where
+    its balance lives."""
+    def merge(self, row):
+        return wizard.merge({"accounts": []}, {"goal": "no", "added": [row]}, "2026-11-29")["accounts"][0]
+
+    def test_the_role_is_kept(self):
+        a = self.merge({"inst": "Bank", "name": "Fund", "kind": "Savings", "role": "set-aside", "balance": "5"})
+        self.assertEqual((a["role"], a["reach"]), ("set-aside", "spoken"))
+
+    def test_a_blank_balance_is_none_and_undated(self):
+        a = self.merge({"inst": "Bank", "name": "Savings", "kind": "Savings", "balance": ""})
+        self.assertIsNone(a["balance"])
+        self.assertNotIn("asof", a)
+
+    def test_a_home_can_be_added(self):
+        a = self.merge({"inst": "Home", "name": "House", "kind": "Property", "balance": "500,000"})
+        self.assertEqual((a["kind"], a["balance"], a["role"], a["reach"]), ("Property", 500000.0, "none", "locked"))
+        self.assertIn("Property", wizard.screens({"accounts": []}, "2026-11-29")["accounts"]["kinds"])
+
+    def test_no_src_is_set_and_a_card_has_no_role(self):
+        a = self.merge({"inst": "Bank", "name": "Card", "kind": "Credit card", "balance": "120"})
+        self.assertNotIn("src", a)
+        self.assertNotIn("role", a)
+        self.assertEqual(a["balance"], -120.0)
+
+
+class Blocking(unittest.TestCase):
+    """What stops the first screen (2026-11-29, setup with no statement): an old Python always;
+    the PDF reader missing only when a PDF waits to be read. An empty inbox stops nothing."""
+    def blocking(self, files, py=True, pdf=True):
+        chk = {"python": {"ok": py}, "pdf": {"ok": pdf}}
+        with mock.patch.object(wizard.ready, "check", return_value=chk), \
+             mock.patch.object(wizard, "inbox_files", return_value=files):
+            return wizard.blocking("/nowhere")
+
+    def test_no_file_stops_nothing(self):
+        self.assertEqual(self.blocking([]), [])
+
+    def test_no_pdf_reader_stops_only_a_pdf(self):
+        self.assertEqual(self.blocking([], pdf=False), [])
+        self.assertEqual(self.blocking(["download.ofx"], pdf=False), [])
+        self.assertEqual(self.blocking(["Statement.PDF"], pdf=False), ["pdf"])
+
+    def test_an_old_python_always_stops(self):
+        self.assertEqual(self.blocking([], py=False), ["python"])
+
+    def test_no_inbox_still_drafts(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = wizard.draft_of(root)
+            self.assertEqual(d["accounts"], [])
+            self.assertTrue(wizard.screens(d, "2026-11-29")["accounts"]["roles"])
 
 
 if __name__ == "__main__":

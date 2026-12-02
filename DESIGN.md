@@ -597,8 +597,8 @@ What breaks is **how much fits on one screen**.
 ## 6a. Screens the owner acts on
 
 The panel, the setup and the first-launch dialogs are instructions, and 5b and 6 hold there too.
-Eight rules (2026-11-12, user 001: the setup's first screen ran a question, its answer, a list
-and an instruction together in two paragraphs, and could not be read):
+Nine rules (2026-11-12, user 001: the setup's first screen ran a question, its answer, a list
+and an instruction together in two paragraphs, and could not be read; the ninth 2026-11-29):
 
 1. **One thing to do per screen, and the heading says it**, verb first: `Bring your last 1–3
    months`, not `Last month's files`.
@@ -616,6 +616,14 @@ and an instruction together in two paragraphs, and could not be read):
    not happen (`Your data stays as it is`), in one sentence.
 8. **Blocks of text stand apart**: at most two sentences in a block, space between blocks, small
    grey type for explanation and never under 12px.
+9. **The button row is at the foot of the card, in the same place on every screen**: back on
+   the left, the one thing to do on the right (a second button beside it, to its left). On a
+   screen taller than the window the row stays in view, held at the window's foot. One button,
+   one size, on every screen, in six states: normal; hover, a step lighter (the black one) or
+   darker (the light one); pressed, a step further; a ring for the keyboard and none for the
+   mouse; disabled, faded, with the reason in one line beside it — a button that cannot be
+   pressed yet is shown, never left out; busy, disabled and saying what is running
+   (`Building your page…`), its own label back when the run ends or fails.
 
 What a run printed is never the screen: it is folded under *Details* and opened only when the run
 did not finish. **Nothing a screen says may move what is already on it**: a run that

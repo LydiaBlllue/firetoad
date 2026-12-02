@@ -22,8 +22,24 @@
   you use it under, in one document (`PRIVACY.md`, `PRIVACY.zh.md`, and on the site at
   /privacy/). Settings, the FAQ and both READMEs say each point in one line and link there;
   Settings no longer names the services a request goes to (check_design S12 holds that).
+- **Set up with no statement at all.** The setup works with an empty `inbox/`: type each
+  account's balance, and the dashboard is built from those. A typed balance is marked as typed
+  (Accounts says *Not set* for one left blank, and no total counts it); the panel asks for each
+  one again every month (a home once a year). Pages that need a statement or a broker's export
+  say what to drop instead of drawing empty.
+- **A later statement joins the account you typed.** When a statement arrives for an account
+  you set up by hand, the panel asks which typed account it belongs to (or a new one); joined,
+  the statement's balance replaces the typed one and the panel says the difference.
+- **The setup's buttons**: back on the left, the next step on the right, the row stays at the
+  foot of the window; one size on the panel and the setup, with hover, pressed and keyboard
+  focus states.
+- **A setup whose files found no account** stops before writing anything and says what to add,
+  instead of ending on a bare error code; in Chinese, the app names the folder the way Finder
+  does (文稿, not Documents).
 
-Your data's shape is unchanged.
+Your data's shape changes (schema 19: a typed balance is told apart from a statement's). The app
+converts your folder by itself the first time it opens, after a backup; from a chat, run
+`python3 tools/migrate.py`.
 
 ## 1.2.1 — 2026-11-29
 

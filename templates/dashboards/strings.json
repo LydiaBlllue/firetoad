@@ -2715,6 +2715,10 @@
   "en": "Net worth over time",
   "zh": "净值走势"
  },
+ "home.nw_typed": {
+  "en": "From the balances you typed. A statement adds spending and income.",
+  "zh": "依据手动填写的余额。导入对账单后显示消费与收入。"
+ },
  "home.nw_up_since": {
   "en": "Up {amount} since {month}.",
   "zh": "较 {month} 增加 {amount}。"
@@ -3975,6 +3979,10 @@
   "en": "No statements have been imported yet. Import your first statements in the FIRE Toad app.",
   "zh": "尚未导入对账单。请在 FIRE蛙 应用中导入第一批对账单。"
  },
+ "shell.header_typed": {
+  "en": "From typed balances · no statement yet",
+  "zh": "手动填写的余额 · 尚无对账单"
+ },
  "shell.header_updated": {
   "en": "Updated {date}",
   "zh": "最近导入 {date}"
@@ -4083,6 +4091,10 @@
   "en": "with something invested",
   "zh": "需要已有投资"
  },
+ "shell.wait_statement": {
+  "en": "with a bank or card statement",
+  "zh": "需要银行或信用卡对账单"
+ },
  "shell.waiting_fold": {
   "en": "Waiting for data",
   "zh": "等待数据"
@@ -4134,6 +4146,10 @@
  "src.no_date": {
   "en": "—",
   "zh": "—"
+ },
+ "src.none_typed": {
+  "en": "No statement is owed yet: every account is typed by hand. A statement added in the monthly import starts this table.",
+  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，此表开始记录。"
  },
  "src.still_to_bring": {
   "en": "Still to bring for {year}: {sources}.",

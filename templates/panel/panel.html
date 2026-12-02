@@ -75,6 +75,15 @@ details.how p{font-size:12.5px;color:var(--ink-2);background:var(--pill);border-
 .btn.big{padding:10px 18px;font-size:14px}
 .btn.sm{padding:4px 10px;font-size:12px;border-radius:7px}
 .btn[disabled]{opacity:.4;cursor:default}
+/* the button states (DESIGN.md 6a rule 9): hover and pressed a step lighter or darker, a ring
+   for the keyboard only, nothing on a disabled button */
+.btn{transition:background-color .12s,border-color .12s}
+.btn:not([disabled]):hover{background:#e4e3de}
+.btn:not([disabled]):active{background:#d8d7d1}
+.btn.primary:not([disabled]):hover{background:#2c2c2a;border-color:#2c2c2a}
+.btn.primary:not([disabled]):active{background:#000;border-color:#000}
+.btn:focus{outline:none}
+.btn:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}
 .lnk{background:none;border:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
 .hint{font-size:12px;color:var(--muted)}
 pre.log{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f2ee;border-radius:8px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;display:none}
@@ -297,7 +306,13 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
                                body: body instanceof FormData ? body : (body ? JSON.stringify(body) : undefined)})
       .then(function(r){ return r.json().then(function(j){ j.status = r.status; return j; }); });
   }
-  function setBusy(on){ running = on; [go, undo, $('save')].forEach(function(b){ if (b) b.disabled = on; }); }
+  function setBusy(on){
+    running = on; [go, undo, $('save')].forEach(function(b){ if (b) b.disabled = on; });
+    if (go && go.getAttribute('data-busy')) {
+      go.textContent = on ? go.getAttribute('data-busy') : go.getAttribute('data-idle');
+      if (!on) go.removeAttribute('data-busy');
+    }
+  }
   // step 3's result as a card from the summary the import returns; its lines stay under a fold
   var rbox = document.createElement('div'); rbox.className = 'rcard'; log.parentNode.insertBefore(rbox, log);
   // A changed or noticed line by the key and values the import recorded (update.py keyed), the
@@ -420,6 +435,9 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   }
   go.onclick = function(){
     go.style.display = 'none';
+    // busy on the button itself while the import runs, its label back when it ends or fails
+    // (DESIGN.md 6a rule 9; setBusy puts it back)
+    if (!running) { go.setAttribute('data-idle', go.textContent); go.setAttribute('data-busy', T.go_busy); }
     start('/api/import', {write: true}, T.go_running, function(job){
       resultCard(job.result || {}, true, job.error);
       ihint.textContent = job.error ? T.go_failed : T.go_done;
@@ -809,6 +827,58 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   if (pick) pick.onchange = function(){ upload(pick.files); pick.value = ''; };
   var oi = $('openinbox');
   if (oi) oi.onclick = function(){ api('POST', '/api/open-inbox', {}).catch(function(){}); };
+  // A file nobody can name may be the first statement of an account typed at setup
+  // (add_account.py behind /api/account, 2026-11-29). The owner says which account it is, or that
+  // it is a new one; the tool never decides. Its balance then replaces the typed one, and the
+  // difference is said.
+  var att = $('attach');
+  function money2(v){ var n = Number(v); return (n < 0 ? '\u2212$' : '$') + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+  if (att) api('GET', '/api/account').then(function(r){
+    if (!r.ok || !r.data) return;
+    (r.data.found || []).forEach(function(f){
+      if (!f.file || !((f.candidates || []).length || (f.others || []).length)) return;
+      var a = f.account || {}, box = el('div', 'bal');
+      box.appendChild(el('b', null, esc(fmtS(T.attach_h, {file: f.file}))));
+      var what = [a.inst, a.name, a.id && a.id !== '\u2014' ? a.id : ''].filter(Boolean).join(' ');
+      if (a.balance != null) box.appendChild(el('small', null, esc(fmtS(T.attach_reads, {what: what, balance: money2(a.balance), date: a.asof || ''}))));
+      var sel = el('select'); sel.setAttribute('aria-label', T.attach_q);
+      function group(label, rows){
+        if (!rows.length) return;
+        var g = document.createElement('optgroup'); g.label = label;
+        rows.forEach(function(c){ var o = el('option', null, esc([c.inst, c.name].join(' ') + (c.balance != null ? ' \u00b7 ' + money2(c.balance) : ''))); o.value = 'attach:' + c.key; g.appendChild(o); });
+        sel.appendChild(g);
+      }
+      group(T.attach_cands, f.candidates || []); group(T.attach_other, f.others || []);
+      var nw = el('option', null, esc(T.attach_new)); nw.value = 'new'; sel.appendChild(nw);
+      var row = el('div', 'bf'); row.appendChild(sel);
+      var go = el('button', 'btn sm primary', esc(T.attach_go)); go.type = 'button'; row.appendChild(go);
+      var msg = el('div', 'note'); box.appendChild(row); box.appendChild(msg);
+      go.onclick = function(){
+        if (running) return;
+        go.disabled = true; sel.disabled = true; msg.textContent = T.attach_running; setBusy(true);
+        api('POST', '/api/account', {file: f.file, choice: sel.value}).then(function(p){
+          if (!p.ok) { setBusy(false); go.disabled = false; sel.disabled = false; msg.textContent = p.error && p.error.text || ('HTTP ' + p.status); return; }
+          follow(function(job){
+            setBusy(false);
+            var res = job.result || {};
+            if (job.error || !res.written) { msg.textContent = T.failed_lines; go.disabled = false; sel.disabled = false; return; }
+            if (res.done === 'added') msg.textContent = T.attach_added;
+            else {
+              var c = (f.candidates || []).concat(f.others || []).filter(function(x){ return x.key === res.key; })[0] || {};
+              var af = res.after || {}, bf = res.before || {};
+              msg.textContent = bf.balance != null && af.balance != null
+                ? fmtS(T.attach_done, {name: c.name || res.key, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
+                : fmtS(T.attach_done_none, {name: c.name || res.key, after: af.balance != null ? money2(af.balance) : '', date: af.asof || ''});
+            }
+            // the sentence stays until the owner has read it; the page then moves on
+            var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };
+            row.remove(); box.appendChild(on);
+          });
+        }).catch(function(e){ setBusy(false); go.disabled = false; sel.disabled = false; msg.textContent = String(e); });
+      };
+      att.appendChild(box);
+    });
+  }).catch(function(){});
   document.querySelectorAll('.bf').forEach(function(f){
     var key = f.getAttribute('data-key'), amt = f.querySelector('.amt'), asof = f.querySelector('.asof');
     var cands = f.nextElementSibling;

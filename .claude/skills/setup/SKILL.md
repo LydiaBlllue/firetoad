@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Turn a fresh clone into this person's own workspace. Reads the first statements the owner dropped into inbox/, drafts their accounts, monthly files and plan from them, asks only what the files cannot say, then generates the whole of findata/ and rebuilds the dashboard. Use when someone says "set this up", "make it mine", "I just cloned this", or when findata/ still holds the demo data.
+description: Turn a fresh clone into this person's own workspace. Reads the first statements the owner dropped into inbox/ (if any — with none, the owner types the accounts and today's balances), drafts their accounts, monthly files and plan from them, asks only what the files cannot say, then generates the whole of findata/ and rebuilds the dashboard. Use when someone says "set this up", "make it mine", "I just cloned this", or when findata/ still holds the demo data.
 ---
 
 # setup — make this workspace yours
@@ -40,20 +40,27 @@ python3 .claude/skills/setup/scripts/ready.py .
 ```
 
 It says what is installed and the one command for anything missing, and what is in `inbox/`. A
-✗ stops setup until it is fixed: without the PDF reader no statement can be read. If `python3`
+✗ stops setup until it is fixed: without the PDF reader no statement can be read — so a missing
+PDF reader stops it only when a PDF is waiting in `inbox/` (the app's wizard says the same,
+`wizard.blocking`); a setup with no statement needs none. If `python3`
 itself is not found, say so plainly — on a Mac, `xcode-select --install` installs it; elsewhere,
 python.org — and wait. Installing is the owner's to approve.
 
-## The order: files first, then the questions
+## The order: files first, then the questions — and the files are optional
 
-**Ask for last month's files before asking anything else.** The statements, the broker's holdings
+**Ask for last month's files before asking anything else**, and say they are optional. The statements, the broker's holdings
 and activities exports, a screenshot of anything held abroad — dropped into `inbox/` with the
 banks' own filenames. The files already answer most of the interview: a statement says which
 bank, which account, what kind, what it closed at and on which day; a holdings export lists every
 account at the broker. The same files are then the first import, so nothing is dropped twice.
 
-Someone who has no files at hand can still be set up: skip to **The interview** and ask
-everything, the way it was done before 2026-09-12.
+Someone who has no files at hand is set up all the same (2026-11-29, the owner: setup must not
+need a statement): skip to **The interview**, take each account with today's balance, and build.
+There is no first import. Every account is `stated` — the owner's word — until its first real
+statement arrives; the monthly import asks for each typed balance every month (a home's once a
+year), and that statement is **attached** to the typed account, never added beside it: `add_account.py`
+lists the typed accounts it could be, the owner chooses, and `--attach KEY` makes the row the
+statement's. Its balance replaces the typed one, and the difference is said.
 
 ## Step 2 · Draft from the files
 
@@ -126,6 +133,10 @@ python3 .claude/skills/setup/scripts/add_account.py . --write    # into the regi
 python3 .claude/skills/update-dashboard/scripts/update.py . --write
 ```
 
+When the statement may be an account typed at setup, the draft names it (`could be the typed …`)
+and `--write` alone refuses: ask the owner, then `--attach KEY --write` (the typed row becomes the
+statement's, and the import runs and says the difference) or `--new --write`.
+
 The row is drafted by the same code the scaffold uses; show it, fix a name, a kind or what it
 feeds with `--name`, `--kind`, `--feeds`, then write it. The import after it is the account's
 first, and creates its balance, so net worth moves with it.
@@ -164,9 +175,11 @@ the drafts. When you hand over, name what is still Not set and that saying the n
 ### 2 · The accounts
 
 For each one: **institution · what they call it · what kind · last few digits · currency ·
-today's balance · what it feeds.** An investment account's balance is kept as `statedBalance`
-only — the number the pages use comes from the first holdings export, so **the Investing pages
-read $0 until that import**, and you should say so when handing over.
+today's balance · what it feeds.** An investment account a holdings export covers takes its
+balance from that export alone — so **the Investing pages wait for that import**, and you should
+say so when handing over. One no export covers is typed: `src` none, its balance the owner's
+word, counted in net worth and asked for each month. A balance not known yet is left blank — null,
+never 0 — and the monthly import asks for it.
 
 Kinds the tool understands: `Chequing`, `Savings`, `Credit card`, `Investment` (or the
 specific `TFSA` / `RRSP` / `FHSA` / `Non-registered` / `Crypto`), `Loan`, `Line of credit`,
@@ -183,8 +196,8 @@ kind, so you only have to ask where the default would be wrong:
 - `reach` — how easily it can be touched: `today`, `costs` (RRSP: taxed on the way out),
   `spoken` (set aside), `locked` (property), `abroad` (a foreign account).
 - `value` — where the balance comes from, and the scaffold sets it: `export` (a broker file),
-  `statement` (a bank statement), `stated` (the owner's word — a home, a car). **A stated item
-  needs a date**: ask "what is it worth today, and when did you last look?"
+  `statement` (a bank statement), `stated` (the owner's word — a home, a car, or any account no
+  file covers yet). **A stated item needs a date**: ask "what is it worth today, and when did you last look?"
 - `against` — a mortgage or a car loan sits on an asset: ask which one. The reach table then
   shows the equity, not the gross.
 - `side` is asset or liability, from the kind. A liability has no role and no reach.
@@ -327,8 +340,9 @@ little to show yet. Anything else, fix before handing it over.
 Three things, in this order:
 
 1. **Next month, say "update dashboards".** The first import is done. (Set up without files?
-   Then drop last month's statements into `inbox/` with the bank's own filenames and say it
-   now.) Name anything still *Not set*, and that saying the number sets it.
+   The page runs on the balances they typed; each month the import asks for them again, and an
+   account's first statement, whenever it comes, is attached to the typed account on their word —
+   never added beside it.) Name anything still *Not set*, and that saying the number sets it.
 2. **Open the dashboard.** `dashboards/finance_dashboard.html`, in a browser, at least 800px
    wide. Say what their last full month looks like, in the one sentence
    `python3 .claude/skills/setup/scripts/month_sentence.py .` prints, and teach no definition.

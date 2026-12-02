@@ -207,6 +207,12 @@ def drop_zone(lang, st, root):
     if items:
         out += (f'<table class="tbl"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th></tr>'
                 + "".join(items) + '</table>')
+    # a file nobody can name may be the first statement of an account typed at setup: the page
+    # asks add_account.py (GET /api/account) which typed accounts it could be, and the owner
+    # chooses (2026-11-29) — nothing here decides
+    if ready < len(names):
+        out += '<div id="attach"></div>'
+
     out += f'<p class="foot"><button type="button" class="lnk" id="openinbox">{e(t(lang, "open_inbox"))}</button></p>'
     return out, len(names), ready
 

@@ -1117,9 +1117,18 @@ const GOAL = () => FIRE_GOAL === true || (FIRE_GOAL === null && INVESTED());
 const WAITS = {
   income: () => (INVEST.cashflow || []).length ? "" : "shell.wait_chequing",
   wsinc:  () => (WSINC || []).length ? "" : "shell.wait_broker_activity",
-  port:   () => INVESTED() ? "" : "shell.wait_broker_holdings",
-  perf:   () => INVESTED() ? "" : "shell.wait_broker_holdings",
-  hold:   () => INVESTED() ? "" : "shell.wait_broker_holdings",
+  // The investing pages read positions: a TFSA typed by hand is invested but holds nothing the
+  // page can show, so they wait for the broker's holdings export (2026-11-29).
+  port:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
+  perf:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
+  hold:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
+  // The spending pages and the plan against it wait for the first statement: an owner set up
+  // from balances alone has net worth and accounts, and nothing yet spent (2026-11-29).
+  cat:    () => SPENDING.length ? "" : "shell.wait_statement",
+  trends: () => SPENDING.length ? "" : "shell.wait_statement",
+  subs:   () => SPENDING.length ? "" : "shell.wait_statement",
+  base:   () => SPENDING.length ? "" : "shell.wait_statement",
+  budget: () => SPENDING.length ? "" : "shell.wait_statement",
   // The FIRE pages wait for a goal, not for money (1.0.1): someone saving toward FIRE with
   // nothing invested yet still has a target to read. Drawdown also waits for something invested,
   // so nobody with nothing invested reads that the money runs out.
@@ -1764,6 +1773,11 @@ function renderHome(){
     const html = C[k]();
     if(html) shown.push({k, html});
   }
+  // An owner set up from balances alone (2026-11-29) has no card above: net worth is the one
+  // number every workspace has, so Home always shows at least that.
+  if(!shown.length) shown.push({k: "nw", html: card(term("net_worth", T("home.net_worth_card")),
+    numx(fmt(NW_GLOBAL), [[T("home.you_own"), fmt(gross)], [T("home.you_owe"), "\u2212"+fmt(NW_DEBT)]], "", true),
+    SPENDING.length ? "" : T("home.nw_typed"))});
   $("homeStats").innerHTML = shown.map(s => s.html).join("");
 
   // Net worth, both cuts in one card: a row per purpose, its bar as long as its share and
@@ -3699,7 +3713,8 @@ function renderAccounts(){
           + (a.asof ? dShort(a.asof) : T("acct.no_date")) + '</td>'
         + '<td class="num bal"' + (a.balance === null ? ' style="color:#c98500;font-weight:700"' : '') + '>'
           + gapsOf(a).map(flag).join("")
-          + (a.balance === null ? T("acct.balance_unknown")
+          // a balance the owner left blank at setup is theirs to type, not lost (2026-11-29)
+          + (a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown")
              : a.cur === "CAD" ? (note ? numx(money2(a.balance, "CAD"), [], note) : money2(a.balance, "CAD"))
              : numx(money2(cad(a), "CAD"), [[a.cur, money2(a.balance, a.cur)], T("acct.fx_rate_row", {cur: a.cur, rate: String(RATE[a.cur])}).split(" | ")], note || "")
                + '<div class="as">' + money2(a.balance, a.cur) + '</div>') + '</td></tr>';
@@ -3753,6 +3768,7 @@ let trackYear = TODAY.slice(0,4);
 const cell = (ym,cls,nowYM) => '<td class="'+(ym===nowYM?"now":"")+'"><span class="mk '+cls+'" title="'+ym+'"></span></td>';
 function renderTracker(){
   const years = [...new Set(Object.values(SUBMITTED).flat().map(m => m.slice(0,4)))].sort();
+  if(!years.length) years.push(TODAY.slice(0,4));      // nothing filed yet: this year, empty
   if(!years.includes(trackYear)) trackYear = years[years.length-1];
   $("srcYears").innerHTML = years.map(y =>
     '<button class="pill num'+(y===trackYear?" sel":"")+'" data-y="'+y+'">'+y+'</button>').join("");
@@ -3789,7 +3805,9 @@ function renderTracker(){
   out += '</table>';
   $("tracker").innerHTML = out;
   const missing = missingSources(trackYear);
-  $("trackBring").innerHTML = missing.length ? T("src.still_to_bring", {year: trackYear, sources: listJoin(missing.map(r => r.nm))}) : T("src.all_in", {year: trackYear});
+  // set up from typed balances alone (2026-11-29): no statement is owed yet, and none is missing
+  $("trackBring").innerHTML = !SOURCES.some(r => !r.optional) ? T("src.none_typed")
+    : missing.length ? T("src.still_to_bring", {year: trackYear, sources: listJoin(missing.map(r => r.nm))}) : T("src.all_in", {year: trackYear});
   $("trackCap").innerHTML = '<div class="cap" style="margin-top:8px">'+T("src.legend")+'</div>';
 }
 function renderSources(){
@@ -3920,7 +3938,7 @@ function overdueSources(){
 function headerLine(){
   const req = SOURCES.filter(r => !r.optional).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
-  if(!req.length && !last) return T("shell.header_nothing_filed");
+  if(!req.length && !last) return T(SOURCES.length ? "shell.header_nothing_filed" : "shell.header_typed");
   // what still waits for an answer, and where to answer it: the panel when the local app serves
   // this page (its address carries /t/<token>/, and "panel" beside it is the panel), the app or
   // the chat when the file was opened from disk (2026-11-07)

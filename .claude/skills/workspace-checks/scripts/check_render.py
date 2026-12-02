@@ -154,7 +154,7 @@ REACH = r"""
 """
 
 # R7: the page is one page for every kind of owner (1.0.1): what it shows depends on two signals,
-# something invested and a FIRE goal, and on whether chequing has arrived. A workspace shows only
+# something invested and a FIRE goal, and on whether chequing — or any statement — has arrived. A workspace shows only
 # its own state, so the others are made from it by emptying what the signal reads.
 STATE = r"""
 async () => {
@@ -297,6 +297,17 @@ def states(src):
         nxt = (_d.date.fromisoformat(max(r["date"] for r in imp)) + _d.timedelta(days=1)).isoformat()
         out.append(("updated yesterday", put(src, "TODAY", nxt), None))
     out.append(("cards only", put(put(card_only(src), "SAVINGS", {}), "FIRE_GOAL", None), {"port", "perf", "hold", "fire", "coast", "income", "safe", "wsinc"}))
+    # balances only (2026-11-29): set up from typed balances with no statement — no spending, no
+    # ledgers, no positions. Accounts and Home's net worth are all there is; every other page waits.
+    def balances_only(s):
+        s = card_only(s)
+        s = put(s, "INVEST", dict(get(s, "INVEST"), holdings=0))
+        # no document owed and none filed: the Statements page and the header have nothing to count
+        s = put(put(s, "ACCT", dict(get(s, "ACCT"), documents=[])), "SUBMITTED", {})
+        s = put(s, "DOC_LATEST", {})
+        return put(put(put(s, "SPENDING", []), "SAVINGS", {}), "FIRE_GOAL", None)
+    out.append(("balances only", balances_only(src), {"port", "perf", "hold", "fire", "coast", "income", "safe", "wsinc",
+                                                      "cat", "trends", "subs", "base", "budget"}))
     return out
 
 

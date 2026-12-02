@@ -218,6 +218,8 @@ script, and the panel follows. Two verbs came with the panel and serve this chat
 ledger, by register key, the register's copy following (D14, D20), refused for an account with
 a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
 this computer and ranks its amounts by the account's `capture` line; it offers, never writes.
+**`add_account.py`** (setup scripts, 2026-11-29) attaches the first statement of an account typed
+at setup to that account, on the owner's word, or adds it as a new one (`GET`/`POST /api/account`).
 **`setting.py`** (1.0.5) changes one of the numbers that are the owner's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
 **Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the
@@ -229,8 +231,11 @@ the app the binary doubles as the interpreter for the core's own subprocess call
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens** (step 2): while a folder is not set up (the demo's, or blank), `/panel` is the
 wizard — the setup skill's interview in six screens, in English or Chinese like the panel, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
-import; the selftest's *local app setup* check builds the same workspace through the app and
-through `wizard.py --apply` and expects identical `findata/`. **AI assist** (AI 辅助, 1.1.0; steps 3–4): `ai.py` in the
+import. No file is needed (2026-11-29): with nothing in `inbox/` the owner types the accounts and
+today's balances, each one `stated` until a statement is attached to it in the monthly panel
+(`add_account.py`), and there is no first import. The selftest's *local app setup* check builds
+the same workspace through the app and through `wizard.py --apply` and expects identical
+`findata/`; its *setup with no file* check does the same with nothing in `inbox/`. **AI assist** (AI 辅助, 1.1.0; steps 3–4): `ai.py` in the
 update-dashboard scripts, off unless the owner turns it on in the dashboard's Settings (or
 `ai.py . set` in the chat): Claude, ChatGPT or DeepSeek by name with the owner's own API key —
 the address and the model are the tool's — or Ollama when it runs on this computer (its

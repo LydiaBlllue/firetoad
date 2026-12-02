@@ -16,8 +16,10 @@ written depends on where the register says the balance lives (`src`):
                  refused for an account with a ledger, whose balance is the ledger's last row (D7)
   foreign.json   the account's row (matched by institution, as D14 matches it) — value, asof;
                  then the file's total, summary and asof are re-derived from its rows (D8)
-  none           a loan: what is owed is derived from `agreed` and the ledgers (loans.py, D23),
-                 so it is refused here — settle a new `agreed` instead
+  none           a balance no file carries at all — a home, a TFSA typed at setup — lives in the
+                 register itself (`value` stated): balance and asof are written there and nowhere
+                 else. A loan is refused: what is owed is derived from `agreed` and the ledgers
+                 (loans.py, D23) — settle a new `agreed` instead
 
 The register's own copy (`balance`, `asof`) follows, because D14 re-derives it from the source
 and D20 wants a stated balance dated. The amount is in the account's own currency, as the app
@@ -33,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import layout  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
+import loans  # noqa: E402
 import verbs  # noqa: E402
 from update import jload, jsave  # noqa: E402
 
@@ -121,12 +124,17 @@ def run(root, key, amount, asof=None, write=False, say=None):
                              "cash_share_pct": round(cash / fj["total"] * 100, 1) if fj["total"] else 0}
             fj["asof"] = max([x.get("asof") or "" for x in accts] + [fj.get("asof") or ""])
             jsave(fd("foreign.json"), fj)
+    elif src in (None, "none") and not (loans.is_loan(acc) or acc.get("agreed")):
+        # the register is the source: the write below is the whole write (2026-11-29)
+        new = -abs(amt) if acc.get("side") == "liability" else amt
+        res["before"] = {"balance": acc.get("balance"), "asof": acc.get("asof")}
+        res["after"] = {"balance": new, "asof": asof}
     elif acc.get("role") == "owed" or acc.get("agreed"):
         emit(f"  ✗ {who} is money lent: what is owed is derived from its agreed figure and the repayments in the "
              f"ledgers. Settle a new agreed amount and date instead of a balance.")
         return verbs.result(res, 1, lines)
     else:
-        emit(f"  ✗ {who}: its balance comes from {src or 'no file'}; this script writes banks.json and foreign.json only")
+        emit(f"  ✗ {who}: its balance comes from {src}; this script writes banks.json, foreign.json and a balance no file carries")
         return verbs.result(res, 1, lines)
 
     b, a = res["before"], res["after"]
