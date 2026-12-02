@@ -476,8 +476,13 @@ W = {
     "w_rent": {"en": "Monthly costs that start once you stop working", "zh": "不工作之后每月新增的开销"},
     "w_planbase": {"en": "Planning spend a month, for the FIRE target (the everyday figure is the usual start)", "zh": "算 FIRE 目标用的每月规划支出（通常从日常额度起步）"},
     # 5 goal
-    "w_goal_h": {"en": "Choose whether to track this", "zh": "选择要不要跟踪这个"},
-    "w_goal_q": {"en": "Do you want to see when your investments could pay for your spending?", "zh": "想看看投资什么时候够你花吗？"},
+    # the heading names what is tracked ("track this" did not), and neither answer is chosen
+    # for the owner; under it, what reaching it means (2026-12-02, user 001)
+    "w_goal_h": {"en": "See when your investments could pay for your spending", "zh": "看看投资什么时候够你花"},
+    "w_goal_show": {"en": "Show me", "zh": "要看"},
+    # rent is asked, not looked for: the files seldom show it in a form a program can name
+    "w_fixed_q": {"en": "Do you pay rent or a mortgage each month?", "zh": "你每月付房租或房贷吗？"},
+    "w_fixed_yes": {"en": "Yes", "zh": "付"}, "w_fixed_no": {"en": "No", "zh": "不付"},
     "w_yes": {"en": "Yes", "zh": "是"}, "w_no": {"en": "No", "zh": "不是"}, "w_skip": {"en": "Not now", "zh": "先不用"},
     "w_goal_hint": {"en": "You can turn it on later.", "zh": "以后可以再打开。"},
     "w_pens_q": {"en": "Government pensions, if you know them", "zh": "政府养老金（知道的话）"},
