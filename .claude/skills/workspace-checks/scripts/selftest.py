@@ -47,11 +47,11 @@ def stage(root, dst):
     # OWNER.md is optional (a workspace may not have written one yet); README names it.
     # .gitignore too: S4 exempts the files an owner writes and the tool deliberately does not ship
     # (setup-answers.json), and it learns which those are from there (2026-09-13).
-    # LICENSE, CHANGELOG.md, RELEASE-ROADMAP.md, CONTRIBUTING.md and SECURITY.md: README links to them,
+    # LICENSE, CHANGELOG.md, RELEASE-ROADMAP.md, CONTRIBUTING.md, SECURITY.md and PRIVACY(.zh).md: README links to them,
     # and S4 resolves every link.
     # app.py too (2026-11-06): the local-app skill hands the reader `python3 app.py`, and S4 resolves it.
     for f in ("CLAUDE.md", "DESIGN.md", "FINANCE.md", "README.md", "OWNER.md", ".gitignore", "LICENSE", "CHANGELOG.md", "RELEASE-ROADMAP.md",
-              "CONTRIBUTING.md", "SECURITY.md", "app.py"):
+              "CONTRIBUTING.md", "SECURITY.md", "PRIVACY.md", "PRIVACY.zh.md", "app.py"):
         if os.path.exists(os.path.join(root, f)):
             shutil.copy2(os.path.join(root, f), dst)
     # README names these folders in prose and S4 checks that every path it hands the reader
@@ -457,6 +457,12 @@ def m_string_no_zh(r):
         d = json.loads(t); d["shell.hdr_net_worth"].pop("zh", None)
         return json.dumps(d, ensure_ascii=False, indent=1)
     edit(r, "templates/dashboards/strings.json", f)
+def m_settings_technical(r):
+    # A Settings sentence that names who receives a request: that belongs in PRIVACY.md (S12).
+    def f(t):
+        d = json.loads(t); d["set.about.check_why"]["en"] += " It goes to GoatCounter once a day."
+        return json.dumps(d, ensure_ascii=False, indent=1)
+    edit(r, "templates/dashboards/strings.json", f)
 def m_setting_out_of_range(r):
     # A return after inflation no setting allows, typed into the file past setting.py's own check.
     edit_json(r, layout.rel("plan.json"), lambda d: d.update(growth=50))
@@ -596,6 +602,7 @@ CASES = [
     ("D30", "a chequing bill that never reached spending",  m_chequing_no_spend_tag, "find"),
     ("D31", "a setting outside the range its row allows",   m_setting_out_of_range, "find"),
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
+    ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),
