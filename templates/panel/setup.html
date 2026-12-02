@@ -92,6 +92,10 @@ details.more{margin-top:10px;font-size:12px;color:var(--muted)}
 details.more summary{cursor:pointer}
 .ready{font-size:14px;font-weight:600;margin-top:12px}
 .ready small{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:2px}
+/* the setup's end: the toad hops once and paper falls once (DESIGN.md 5e) */
+.cheer{position:relative;margin-top:16px;height:60px}
+.cheer svg{width:56px;height:56px;color:var(--ink);display:block}
+.cheer i{position:absolute;left:24px;top:22px;width:7px;height:11px;border-radius:2px;opacity:0;pointer-events:none}
 /* a run that stopped is said in a dialog over the page: nothing on the page moves (DESIGN.md 6a) */
 .dlg-back{position:fixed;inset:0;background:rgba(11,11,11,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .dlg{background:var(--surface);border-radius:12px;padding:18px 20px;max-width:480px;width:100%;max-height:90vh;overflow:auto;border-top:4px solid var(--bad)}
@@ -135,6 +139,37 @@ table.cm input{width:100%}
   var $ = function(id){ return document.getElementById(id); };
   function fmt(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] == null ? '' : o[k]; }); }
   function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
+  // The setup is the longest thing the owner does here, and its end is what is remembered of it
+  // (2026-12-02, user 001: a reward when it is done). The toad of the logo hops once and paper
+  // falls once; never a loop, and nothing moves when the system asks for reduced motion. Returns
+  // how long it runs, in ms, so what follows can wait for it.
+  var TOAD = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<circle cx="50" cy="50" r="46" stroke-width="3.2"/><g transform="translate(14 14) scale(0.72)" stroke-width="4.6">'
+    + '<circle cx="50" cy="25" r="8"/><circle cx="50" cy="25" r="2" fill="currentColor" stroke="none"/><line x1="50" y1="33" x2="50" y2="76"/>'
+    + '<polyline points="50,45 38,45 30,35 20,35"/><polyline points="50,45 62,45 70,35 80,35"/>'
+    + '<polyline points="50,63 38,63 30,73 20,73"/><polyline points="50,63 62,63 70,73 80,73"/>'
+    + '<path d="M20 35 L14 30 M20 35 L13 35 M20 35 L14 40 M80 35 L86 30 M80 35 L87 35 M80 35 L86 40"/>'
+    + '<path d="M20 73 L14 68 M20 73 L13 73 M20 73 L14 78 M80 73 L86 68 M80 73 L87 73 M80 73 L86 78"/></g></svg>';
+  var PAPER = ['#1D9E75', '#EF9F27', '#D85A30', '#7F77DD', '#378ADD', '#D4537E'];
+  function cheer(before, line){
+    var box = el('div', 'cheer', TOAD); before.parentNode.insertBefore(box, before);
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !box.animate) return 0;
+    box.firstChild.animate([{transform: 'translateY(0) scale(1,1)'}, {transform: 'translateY(5px) scale(1.12,.86)', offset: .18},
+      {transform: 'translateY(-26px) scale(.94,1.08)', offset: .5}, {transform: 'translateY(0) scale(1.08,.92)', offset: .82},
+      {transform: 'translateY(0) scale(1,1)'}], {duration: 620, easing: 'ease-out'});
+    line.animate([{opacity: 0}, {opacity: 0, offset: .6}, {opacity: 1}], {duration: 800, easing: 'ease-out'});
+    for (var i = 0; i < 28; i++) {
+      var p = el('i'); p.style.background = PAPER[i % PAPER.length]; box.appendChild(p);
+      var ang = -Math.PI / 2 + (Math.random() - .5) * 2.4, far = 70 + Math.random() * 110;
+      var dx = Math.round(Math.cos(ang) * far) + 60, dy = Math.round(Math.sin(ang) * far * .8), rot = Math.round(Math.random() * 540 - 270);
+      p.animate([{opacity: 1, transform: 'translate(0,0) rotate(0deg)'},
+        {opacity: 1, transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg)', offset: .45},
+        {opacity: 0, transform: 'translate(' + Math.round(dx * 1.15) + 'px,' + (dy + 170) + 'px) rotate(' + rot * 2 + 'deg)'}],
+        {duration: 1300, delay: 300 + Math.round(Math.random() * 120), easing: 'cubic-bezier(.2,.7,.4,1)'});
+    }
+    return 1750;
+  }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   // money is written one way (DESIGN.md 5b′): a real minus before the dollar sign, −$991.30, never $-991.30
   function money(v){ return v == null ? '' : (Number(v) < 0 ? '\u2212$' : '$') + Math.abs(Number(v)).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
@@ -546,13 +581,14 @@ table.cm input{width:100%}
             // the dashboard with 27 answers waiting and nothing saying what they were)
             hint.textContent = ''; go.style.display = 'none'; b.style.display = 'none';
             var done = el('div', 'ready ok', '\u2713 ' + esc(W.w_built)); card.insertBefore(done, a);
+            var ran = cheer(done, done), t0 = Date.now();   // the move to sorting waits for the hop and the paper
             api('GET', '/api/questions').then(function(q){
               var items = (q.ok && q.data && q.data.items) || [], what = waiting(items);
               var open = el('a', 'btn' + (what ? '' : ' primary'), esc(W.w_open_dash)); open.href = base + '/'; open.target = '_blank';
               var pan = el('a', 'btn' + (what ? ' primary' : ''), esc(what ? W.w_sort_go : W.w_panel)); pan.href = base + '/panel' + (what ? '?first=1#v3' : '');
               // this screen IS /panel: a link to /panel#v3 only moves the fragment and nothing reloads (2026-11-13)
               pan.onclick = function(ev){ ev.preventDefault(); location.href = base + '/panel' + (what ? '?first=1#v3' : ''); };
-              if (what) { done.appendChild(el('small', null, esc(fmt(W.w_sort_n, {what: what})))); a.appendChild(pan); a.appendChild(open); setTimeout(function(){ pan.click(); }, 1500); }
+              if (what) { done.appendChild(el('small', null, esc(fmt(W.w_sort_n, {what: what})))); a.appendChild(pan); a.appendChild(open); setTimeout(function(){ pan.click(); }, Math.max(1500, ran + 650 - (Date.now() - t0))); }
               else { a.appendChild(open); a.appendChild(pan); }
             });
           });
