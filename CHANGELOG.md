@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 — unreleased
+## 1.3.0 — 2026-12-02
 
 - **The app updates itself** (自动安装新版本, on unless you turn it off). Once a day it checks for
   a new version; the packaged app downloads it, installs it only if our signature and Apple's
