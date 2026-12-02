@@ -158,6 +158,20 @@
   marked by month, every few, up to two years, and by year after that, every 1, 2, 5 or 10 —
   as many as the chart's width holds, about one per 70px. Past three dozen months the dots go and
   the line stays; the month nearest the pointer answers (1.0.6).
+- **The goal first, and largest** (2026-12-02, user 001, from three drawn candidates). With a
+  FIRE goal, a planning figure and a number of years, the first card on Home is *Years to
+  financial independence*: the years at the size of the net-worth figure, a bar of how far the
+  portfolio is to the target, `10.2% of the way, target $885,000.`, what the years assume, and
+  the way to the FIRE page. It is what the tool is for, and it had been one of four cards the
+  same size. When it is drawn, the Years card leaves the row of four and the row fills from its
+  list. Without a goal the card is not drawn, and Home starts as it did. What it costs: the
+  net-worth card moves down, below the first screen on a short window — net worth stays in the
+  header of every page.
+- **Then what the newest update changed**: *Since the last update (Sep 6)* — up to three changed
+  rows and two noticed lines from the newest record, in the words Updates uses, and the way to
+  Updates. A change from $0 shows only where it got to. Nothing new is worked out: Home shows
+  what Updates already held, so the owner back from an import sees what moved without looking
+  for it. Not a list of things to do (below): it says what happened, and asks for nothing.
 - **Four stat cards**, chosen by two signals, something invested and a FIRE goal (1.0.1). Invested
   with a goal: **Portfolio** (with its dry-powder share), **Years to financial independence** (at
   what reaches the broker, linking to the FIRE page; 1.0.5, in place of FIRE progress), **Invested
