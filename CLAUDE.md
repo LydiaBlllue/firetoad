@@ -256,8 +256,11 @@ to the site's own GoatCounter: `app-open-<version>` each day, and the first time
 (ISO week), `app-month` and `app-first` — the event name and the version, no id of the copy. The
 choice and what was already counted in `.firetoad/settings.json` under `updates`, every request
 in `.firetoad/log/updates.jsonl`, which Settings shows; a failure waits for the next day and
-never stops the app. A change to what is sent changes the words in the same commit: the panel's
-question, Settings › About, both READMEs, the site's FAQ and DESIGN.md. The second door is complete; what follows is a Windows
+never stops the app. A change to what is sent changes **Privacy & Terms** (隐私与条款, 1.2.2) in the same
+commit — `PRIVACY.md` and `PRIVACY.zh.md`, the one place every agreement is written in full,
+drawn on the site at /privacy/ and /zh/privacy/ — and the date at their top. The screens say each
+switch in one plain sentence and link there; check_design's S12 keeps GitHub, GoatCounter, the
+internet address and the counting schedule out of Settings. The second door is complete; what follows is a Windows
 build and signing.
 
 ## Nothing in a dashboard is typed by hand

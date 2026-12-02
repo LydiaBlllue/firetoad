@@ -110,9 +110,18 @@ def default_axes(acc, foreign_src="foreign.json"):
     return ax
 
 
+class Refused(SystemExit):
+    """die()'s refusal: still SystemExit with exit code 1, as the setup skill relies on, but
+    carrying its sentence as `why`, so a caller that catches it (the wizard) can say what
+    stopped it instead of the bare code (the app showed "the scaffold refused: 1", 2026-11-29)."""
+    def __init__(self, why):
+        super().__init__(1)
+        self.why = why
+
+
 def die(msg):
     print("  ✗ " + msg)
-    sys.exit(1)
+    raise Refused(msg)
 
 
 def load_answers(path):

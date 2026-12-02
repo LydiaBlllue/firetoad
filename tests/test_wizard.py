@@ -1,8 +1,14 @@
 """wizard.py — what the setup's answers become. One rule here: an early-retirement question the
 owner skips is "no for now" (PRODUCT.md), written down, so the page does not read "never asked"
-and show FIRE to anyone with money invested, and the first import does not ask again.
+and show FIRE to anyone with money invested, and the first import does not ask again. And a setup
+with no account stops before anything is written, saying why in words, never an exit code.
 """
+import contextlib
+import io
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 import _paths  # noqa: F401
 import wizard
@@ -47,6 +53,61 @@ class NotMine(unittest.TestCase):
     def test_a_bank_account_asked_to_be_not_mine_stays_mine(self):
         a = wizard.merge(self.draft(), {"goal": "no", "accounts": [{"i": 0, "role": "not-mine"}]}, "2026-11-12")
         self.assertNotIn("notOwned", a)
+
+
+class NoAccounts(unittest.TestCase):
+    """A screenshot alone in inbox/ drafts no account. The build used to reach the scaffold and
+    end on "the scaffold refused: 1" (2026-11-29); it stops first, names the refusal for the
+    panel, and writes nothing."""
+    def apply(self, root, draft, run=None):
+        with mock.patch.object(wizard, "is_demo", return_value=True), \
+             mock.patch.object(wizard, "inbox_files", return_value=["screenshot.png"]), \
+             mock.patch.object(wizard.propose, "run", return_value={"draft": draft}), \
+             mock.patch.object(wizard.scaffold, "run", side_effect=run or AssertionError("scaffold reached")), \
+             contextlib.redirect_stdout(io.StringIO()):
+            return wizard.apply(root, {"owner": "Test Owner", "goal": "no"}, write=True)
+
+    def test_no_account_stops_before_writing_and_says_why(self):
+        with tempfile.TemporaryDirectory() as root:
+            r = self.apply(root, {"accounts": [], "_open": []})
+            self.assertEqual(r["rc"], 1)
+            self.assertEqual(r["refused"], "no_accounts")
+            self.assertFalse(r["written"])
+            self.assertEqual(os.listdir(root), [])                 # no answers file, nothing else
+            why = [l for l in r["lines"] if "✗" in l]
+            self.assertEqual(len(why), 1)
+            self.assertIn("no account", why[0])
+
+    def test_an_account_added_by_hand_is_enough(self):
+        with tempfile.TemporaryDirectory() as root:
+            ran = []
+            def run(*a, **k):
+                ran.append(1)
+                return {"rc": 1, "lines": []}
+            with mock.patch.object(wizard, "is_demo", return_value=True), \
+                 mock.patch.object(wizard, "inbox_files", return_value=["screenshot.png"]), \
+                 mock.patch.object(wizard.propose, "run", return_value={"draft": {"accounts": []}}), \
+                 mock.patch.object(wizard.scaffold, "run", side_effect=run):
+                r = wizard.apply(root, {"owner": "Test Owner", "goal": "no",
+                                        "added": [{"inst": "Bank", "name": "Chequing", "kind": "Chequing", "balance": "10"}]},
+                                 write=True)
+            self.assertEqual(ran, [1])
+            self.assertNotIn("refused", r)
+
+    def test_a_scaffold_refusal_carries_its_sentence_not_its_exit_code(self):
+        def refuse(*a, **k):
+            wizard.scaffold.die("account #1 has no 'kind'")
+        with tempfile.TemporaryDirectory() as root:
+            r = self.apply(root, {"accounts": [{"inst": "Bank", "name": "Chequing", "kind": "Chequing"}]}, run=refuse)
+            self.assertEqual(r["rc"], 1)
+            why = [l for l in r["lines"] if "✗" in l]
+            self.assertEqual(why, ["  ✗ the scaffold refused: account #1 has no 'kind'"])
+
+    def test_die_is_still_exit_code_1(self):
+        # the setup skill runs scaffold.py as a script and reads its exit code
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            wizard.scaffold.die("anything")
+        self.assertEqual(cm.exception.code, 1)
 
 
 if __name__ == "__main__":

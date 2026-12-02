@@ -50,6 +50,8 @@ SYNCED = [
     "DESIGN.md",
     "RELEASE-ROADMAP.md", # what is coming, and the version rule (ROADMAP.md until 2026-11-13)
     "CHANGELOG.md",
+    "PRIVACY.md",         # 隐私与条款 / Privacy & Terms (2026-11-29): the terms come with the tool
+    "PRIVACY.zh.md",
     "docs/pipeline.svg",
     "docs/hero.png",
     "docs/banks.md",      # the banks page, written from parsers/support.py (S9)
