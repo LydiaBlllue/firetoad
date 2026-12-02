@@ -208,6 +208,10 @@ body[data-first="1"] .bars{display:none}
 .card.view{display:none}
 .card.view.show{display:block}
 .card.view h2{font-size:17px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px}
+/* Done after an import: the toad beside the heading; it hops once when an import has just ended (DESIGN.md 5e) */
+.donehd{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.donehd .toad{width:44px;height:44px;flex:none;color:var(--ink)}
+.donehd h2,.donehd .q{margin-bottom:0}
 .card.view .q{font-size:13px;color:var(--ink-2);margin:2px 0 10px}
 table.tbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
 table.tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--border)}
@@ -260,7 +264,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   </div>
 
   <div class="card view" data-view="4" id="step5">
-    <h2>{{V4_H}}</h2>{{STEP5}}
+    {{V4_HEAD}}{{STEP5}}
   </div>
   {{UPD_ASK}}
 
@@ -887,7 +891,19 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   function goTo(tag){ location.hash = tag; location.reload(); }
   var asked = location.hash.replace('#', '');
   if (asked) history.replaceState(null, '', location.pathname + location.search);
-  show(asked === 'after' ? ((Q.items || []).length ? 3 : 4) : (/^v[1-4]$/.test(asked) ? parseInt(asked.slice(1), 10) : at));
+  var landed = asked === 'after' ? ((Q.items || []).length ? 3 : 4) : (/^v[1-4]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
+  show(landed);
+  // An import has just ended and this is Done: the toad hops once. Only then — not each time
+  // the panel is opened on Done — so the tag that brought the page here is dropped after it.
+  (function(){
+    var toad = document.querySelector('#step5 .donehd .toad');
+    if (!toad || landed !== 4 || (asked !== 'after' && asked !== 'v4')) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (!toad.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    toad.animate([{transform: 'translateY(0) scale(1,1)'}, {transform: 'translateY(4px) scale(1.12,.86)', offset: .18},
+      {transform: 'translateY(-18px) scale(.94,1.08)', offset: .5}, {transform: 'translateY(0) scale(1.08,.92)', offset: .82},
+      {transform: 'translateY(0) scale(1,1)'}], {duration: 620, easing: 'ease-out'});
+  })();
 })();
 </script>
 </body>

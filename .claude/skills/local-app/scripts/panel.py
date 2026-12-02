@@ -38,6 +38,7 @@ import confirm  # noqa: E402  INCOMING: what money in from no named sender can b
 import preflight  # noqa: E402  names the files in inbox/
 import layout  # noqa: E402  where a register file lives
 from strings import t, months, js_strings, wizard_strings  # noqa: E402
+import streak  # noqa: E402  months in a row with an import
 try:
     from parsers import support  # noqa: E402  each bank's own download path, in both languages
 except Exception:  # noqa: BLE001  a workspace without the parsers package still gets a panel
@@ -356,6 +357,42 @@ def day(lang, iso):
     return f"{m} 月 {d} 日" if lang == "zh" else ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1] + f" {d}"
 
 
+TOAD = ('<svg class="toad" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<circle cx="50" cy="50" r="46" stroke-width="3.2"/><g transform="translate(14 14) scale(0.72)" stroke-width="4.6">'
+        '<circle cx="50" cy="25" r="8"/><circle cx="50" cy="25" r="2" fill="currentColor" stroke="none"/><line x1="50" y1="33" x2="50" y2="76"/>'
+        '<polyline points="50,45 38,45 30,35 20,35"/><polyline points="50,45 62,45 70,35 80,35"/>'
+        '<polyline points="50,63 38,63 30,73 20,73"/><polyline points="50,63 62,63 70,73 80,73"/>'
+        '<path d="M20 35 L14 30 M20 35 L13 35 M20 35 L14 40 M80 35 L86 30 M80 35 L87 35 M80 35 L86 40"/>'
+        '<path d="M20 73 L14 68 M20 73 L13 73 M20 73 L14 78 M80 73 L86 68 M80 73 L87 73 M80 73 L86 78"/></g></svg>')
+
+
+def import_days(root):
+    """The day of every import on record, for the run of months the Done view says."""
+    try:
+        with open(layout.path(root, "imports.json"), encoding="utf-8") as fh:
+            recs = json.load(fh)
+    except (OSError, ValueError):
+        return []
+    recs = recs.get("imports") if isinstance(recs, dict) else recs
+    return [r.get("date") for r in recs or [] if isinstance(r, dict) and r.get("date")]
+
+
+def done_head(lang, rec, days):
+    """The Done view's heading. After an import it is said for the doing, with the toad of the
+    logo beside it (the page hops it once, panel.html): which month's import is done, and from
+    the second month in a row, how long the run is. The numbers stay rows below, the same size
+    whether they rose or fell (2026-12-02, user 001; DESIGN.md 5e). A run of one says nothing,
+    and a broken run is never mentioned."""
+    d = (rec or {}).get("date") or ""
+    if not re.match(r"\d{4}-\d{2}-\d{2}$", d):
+        return f'<h2>{e(t(lang, "v4_h"))}</h2>'
+    m = int(d[5:7])
+    name = str(m) if lang == "zh" else t(lang, "month_names").split(",")[m - 1]
+    n = streak.months(days)
+    run = f'<p class="q">{e(t(lang, "done_run", n=n))}</p>' if n >= 2 else ""
+    return f'<div class="donehd">{TOAD}<div><h2>{e(t(lang, "done_h", month=name))}</h2>{run}</div></div>'
+
+
 def step5(lang, rec, base):
     if not rec:
         return f'<p class="foot">{e(t(lang, "no_import"))}</p>'
@@ -523,7 +560,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{BARS}}": bars(view), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
             "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=4)),
             "{{FIRST}}": "1" if first else "0",
-            "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_H}}": e(v3_h), "{{V4_H}}": e(t(lang, "v4_h")),
+            "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_H}}": e(v3_h), "{{V4_HEAD}}": done_head(lang, rec, import_days(root)),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>',
