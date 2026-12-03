@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.3.0 — 2026-12-03
+
+- **The app updates itself** (自动安装新版本, on unless you turn it off). Once a day it checks for
+  a new version; the packaged app downloads it, installs it only if our signature and Apple's
+  notarisation check out and it is the version asked for, and switches to it the next time you
+  open FIRE Toad. The panel says once which version it was updated to. A copy run from Python
+  is told a new version is out, with a link to the download.
+- **An older folder is converted for you**: when a new version stores data in a new shape, the
+  app backs up `findata/` and `dashboards/` first, converts, rebuilds and checks the money; if
+  any step fails, the backup is put back and the panel says what to do.
+- **Anonymous usage count** (匿名使用统计, on unless you turn it off), its own switch beside
+  automatic updates: a count and the version number, never who. Both switches are shown, and
+  turned off, only in Settings, About FIRE Toad. The panel no longer asks about the check.
+- **What a switch did is said.** Turning one says what came of it at once, and the line under
+  *Version* keeps the last result: up to date (with the day it was checked), a version being
+  downloaded, downloaded and waiting for the next launch, a download that did not go through
+  (with a link to the website), or a check that got no answer. The list of every request is
+  gone from Settings; the requests are still logged in `.firetoad/log/updates.jsonl`.
+- **Privacy & Terms says what 1.3.0 does**: automatic updates and the anonymous usage count,
+  each with its own switch, what happens after a 1.2.1 no, and where each request can be checked,
+  in `PRIVACY.md`, `PRIVACY.zh.md` and on the site at /privacy/.
+  Settings still names no service a request goes to (check_design S12).
+- **If you said no to checking for new versions in 1.2.1**, both new switches stay off after the
+  upgrade and nothing is sent; Settings, About FIRE Toad says so once and lets you choose, or keep
+  both off. A folder that never answered, and a new one, start with both on.
+- **Skip on the setup**: the dashboard of a folder not set up yet, with Settings and the version,
+  and the app opens there until you choose *Set up →*. Nothing is written into your data.
+- **Set up with no statement at all.** The setup works with an empty `inbox/`: type each
+  account's balance, and the dashboard is built from those. A typed balance is marked as typed
+  (Accounts says *Not set* for one left blank, and no total counts it); the panel asks for each
+  one again every month (a home once a year). Pages that need a statement or a broker's export
+  say what to drop instead of drawing empty.
+- **A later statement joins the account you typed.** When a statement arrives for an account
+  you set up by hand, the panel asks which typed account it belongs to (or a new one); joined,
+  the statement's balance replaces the typed one and the panel says the difference.
+- **The disk image shows how to install again.** The 1.2.2 disk images opened in Finder's plain
+  window, without the picture that says to double-click FIRE Toad; the build now draws it, and a
+  release build stops if it cannot.
+- **The setup's buttons**: back on the left, the next step on the right, the row stays at the
+  foot of the window; one size on the panel and the setup, with hover, pressed and keyboard
+  focus states.
+
+Your data's shape changes (schema 19: a typed balance is told apart from a statement's). The app
+converts your folder by itself the first time it opens, after a backup; from a chat, run
+`python3 tools/migrate.py`.
+
 ## 1.2.2 — 2026-12-02
 
 - **Privacy & Terms** (隐私与条款): every promise FIRE Toad makes about your data, and the terms

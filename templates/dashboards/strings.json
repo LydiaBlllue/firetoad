@@ -2579,6 +2579,10 @@
   "en": "{amount}, {pct}% of spending",
   "zh": "{amount}，占支出 {pct}%"
  },
+ "home.blank": {
+  "en": "This folder is not set up yet, so the dashboard has no data.",
+  "zh": "这个文件夹尚未建账，看板上还没有数据。"
+ },
  "home.committed": {
   "en": "Fixed costs",
   "zh": "固定支出"
@@ -2714,6 +2718,10 @@
  "home.nw_over_time": {
   "en": "Net worth over time",
   "zh": "净值走势"
+ },
+ "home.nw_typed": {
+  "en": "From the balances you typed. A statement adds spending and income.",
+  "zh": "依据手动填写的余额。导入对账单后显示消费与收入。"
  },
  "home.nw_up_since": {
   "en": "Up {amount} since {month}.",
@@ -3551,33 +3559,61 @@
   "en": "Investment and cash accounts with no age restriction and no penalty on withdrawals",
   "zh": "取款不受年龄限制、也没有罚款的投资账户和现金账户"
  },
+ "set.about.ask": {
+  "en": "You turned off checking for new versions in an earlier version, so both switches below are off. Whether to turn them on is up to you.",
+  "zh": "你在之前的版本中关闭了「检查新版本」，因此下面两项目前都处于关闭状态。是否打开，由你决定。"
+ },
+ "set.about.by_hand": {
+  "en": "This copy of FIRE Toad was not installed from the disk image, so a new version is downloaded by hand.",
+  "zh": "这一份 FIRE蛙 不是用安装包装的，新版本需要你自己下载。"
+ },
  "set.about.check": {
-  "en": "Check for new versions",
-  "zh": "检查新版本"
+  "en": "Install new versions automatically",
+  "zh": "自动安装新版本"
  },
  "set.about.check_why": {
-  "en": "Tells you when a new version is out. While it is on, it also counts anonymously how many people use FIRE Toad, never who.",
-  "zh": "有新版本时告诉你。开启后还会匿名统计有多少人在用 FIRE蛙，不记是谁。"
+  "en": "When a new version is out, it is downloaded and installed the next time you open FIRE Toad.",
+  "zh": "有新版本时自动下载，下次打开 FIRE蛙 时换成新版。"
+ },
+ "set.about.count": {
+  "en": "Anonymous usage count",
+  "zh": "匿名使用统计"
+ },
+ "set.about.count_why": {
+  "en": "Anonymously counts how many people use FIRE Toad, never who.",
+  "zh": "匿名统计有多少人在用 FIRE蛙，不记是谁。"
+ },
+ "set.about.downloading": {
+  "en": "Version {latest} is being downloaded. It is installed the next time you open FIRE Toad.",
+  "zh": "正在下载 {latest} 版，下次打开 FIRE蛙 时自动更新。"
+ },
+ "set.about.failed": {
+  "en": "Version {latest} is out, and it could not be downloaded automatically.",
+  "zh": "{latest} 版已发布，自动下载未成功。"
  },
  "set.about.get": {
   "en": "Download ↗",
   "zh": "下载 ↗"
+ },
+ "set.about.keep_off": {
+  "en": "Keep both off",
+  "zh": "保持关闭"
  },
  "set.about.latest": {
   "en": "The newest version is {latest}.",
   "zh": "最新版本是 {latest}。"
  },
  "set.about.needs_app": {
-  "en": "Checking for new versions works when this page is opened with the FIRE Toad app on your computer.",
-  "zh": "检查新版本仅在通过本机的 FIRE蛙 应用打开本页时可用。"
+  "en": "These switches work when this page is opened with the FIRE Toad app on your computer.",
+  "zh": "这两个开关仅在通过本机的 FIRE蛙 应用打开本页时可用。"
  },
  "set.about.newer": {
   "en": "Version {latest} is out.",
   "zh": "{latest} 版已发布。"
  },
- "set.about.no_answer": {
-  "en": "{what} (did not go through)",
-  "zh": "{what}（未送达）"
+ "set.about.staged": {
+  "en": "Version {latest} is downloaded. It is installed the next time you open FIRE Toad.",
+  "zh": "{latest} 版已下载，下次打开 FIRE蛙 时自动更新。"
  },
  "set.about.subject": {
   "en": "FIRE Toad {version}",
@@ -3595,17 +3631,53 @@
   "en": "A bank FIRE Toad can’t read, a number that doesn’t add up, or an idea. Your email app opens with the version filled in, and you see everything before it is sent.",
   "zh": "读不了的银行、对不上的数字，或者一个想法。会打开你的邮件 app，版本号已经填好，发送前你能看到全部内容。"
  },
+ "set.about.toast_auto_downloading": {
+  "en": "Automatic updates are on. Version {latest} is being downloaded; it is installed the next time you open FIRE Toad.",
+  "zh": "已开启自动安装新版本。正在下载 {latest} 版，下次打开 FIRE蛙 时自动更新。"
+ },
+ "set.about.toast_auto_newer": {
+  "en": "Automatic updates are on. Version {latest} is out.",
+  "zh": "已开启自动安装新版本。{latest} 版已发布。"
+ },
+ "set.about.toast_auto_off": {
+  "en": "Automatic updates are off. New versions are not checked for or downloaded.",
+  "zh": "已关闭自动安装新版本，不再检查或下载新版本。"
+ },
+ "set.about.toast_auto_on": {
+  "en": "Automatic updates are on. FIRE Toad {version} is the newest version.",
+  "zh": "已开启自动安装新版本。FIRE蛙 {version} 已是最新版本。"
+ },
+ "set.about.toast_auto_unreached": {
+  "en": "Automatic updates are on. This check did not get an answer; FIRE Toad checks again the next day it is opened.",
+  "zh": "已开启自动安装新版本。本次检查未能完成（无法连接），FIRE蛙 会在下一个打开的日子再次检查。"
+ },
+ "set.about.toast_count_off": {
+  "en": "Anonymous usage count is off. Nothing more is counted.",
+  "zh": "已关闭匿名使用统计，不再计数。"
+ },
+ "set.about.toast_count_on": {
+  "en": "Anonymous usage count is on.",
+  "zh": "已开启匿名使用统计。"
+ },
+ "set.about.toast_kept_off": {
+  "en": "Both stay off.",
+  "zh": "两项均保持关闭。"
+ },
+ "set.about.toast_staged": {
+  "en": "Version {latest} is downloaded. It is installed the next time you open FIRE Toad.",
+  "zh": "{latest} 版已下载，下次打开 FIRE蛙 时自动更新。"
+ },
+ "set.about.unreached": {
+  "en": "The check on {day} did not get an answer. FIRE Toad checks again the next day it is opened.",
+  "zh": "{day}的检查未能完成（无法连接）。FIRE蛙 会在下一个打开的日子再次检查。"
+ },
+ "set.about.uptodate": {
+  "en": "Up to date. Checked {day}.",
+  "zh": "已是最新版本（{day}检查）。"
+ },
  "set.about.version": {
   "en": "Version",
   "zh": "版本"
- },
- "set.about.what_count": {
-  "en": "Anonymous usage count",
-  "zh": "匿名使用统计"
- },
- "set.about.what_latest": {
-  "en": "Checked for a new version",
-  "zh": "查询新版本"
  },
  "set.ai.api_key": {
   "en": "API key",
@@ -3923,6 +3995,10 @@
   "en": "No statements have been imported yet. Import your first statements in the FIRE Toad app.",
   "zh": "尚未导入对账单。请在 FIRE蛙 应用中导入第一批对账单。"
  },
+ "shell.header_typed": {
+  "en": "From typed balances · no statement yet",
+  "zh": "手动填写的余额 · 尚无对账单"
+ },
  "shell.header_updated": {
   "en": "Updated {date}",
   "zh": "最近导入 {date}"
@@ -4007,6 +4083,10 @@
   "en": "Monthly import →",
   "zh": "月度导入 →"
  },
+ "shell.to_setup": {
+  "en": "Set up →",
+  "zh": "开始建账 →"
+ },
  "shell.version": {
   "en": "v{version}",
   "zh": "v{version}"
@@ -4030,6 +4110,10 @@
  "shell.wait_invested": {
   "en": "with something invested",
   "zh": "需要已有投资"
+ },
+ "shell.wait_statement": {
+  "en": "with a bank or card statement",
+  "zh": "需要银行或信用卡对账单"
  },
  "shell.waiting_fold": {
   "en": "Waiting for data",
@@ -4082,6 +4166,10 @@
  "src.no_date": {
   "en": "—",
   "zh": "—"
+ },
+ "src.none_typed": {
+  "en": "No statement is owed yet: every account is typed by hand. A statement added in the monthly import starts this table.",
+  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，此表开始记录。"
  },
  "src.still_to_bring": {
   "en": "Still to bring for {year}: {sources}.",

@@ -207,6 +207,12 @@ def drop_zone(lang, st, root):
     if items:
         out += (f'<table class="tbl"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th></tr>'
                 + "".join(items) + '</table>')
+    # a file nobody can name may be the first statement of an account typed at setup: the page
+    # asks add_account.py (GET /api/account) which typed accounts it could be, and the owner
+    # chooses (2026-11-29) — nothing here decides
+    if ready < len(names):
+        out += '<div id="attach"></div>'
+
     out += f'<p class="foot"><button type="button" class="lnk" id="openinbox">{e(t(lang, "open_inbox"))}</button></p>'
     return out, len(names), ready
 
@@ -400,6 +406,19 @@ def rec_strings(lang, root):
 
 # ---------------------------------------------------------------- the page
 def tool_notice(lang, tool):
+    out = ""
+    if (tool or {}).get("updated"):
+        out = f'<p class="newv">{e(t(lang, "upd_done", to=tool["updated"].get("to")))}</p>'
+    return out + _tool_notice(lang, tool)
+
+
+def _tool_notice(lang, tool):
+    conv = (tool or {}).get("converted")
+    if conv and conv.get("ok"):
+        path = (conv.get("backup") or "").replace(os.path.expanduser("~"), "~", 1)
+        return f'<p class="newv">{e(t(lang, "convert_done", path=path))}</p>'
+    if conv:
+        return f'<p class="busy bad">{e(t(lang, "convert_failed", code=conv.get("code") or "FT-CONVERT-STOPPED"))}</p>'
     if not tool or tool.get("state") == "same":
         return ""
     st = tool.get("state"); sc = tool.get("schema") or {}
@@ -463,21 +482,14 @@ def update_line(lang, upd):
     """"FIRE Toad 1.3.0 is out. Download ↗" above the steps, when the check is on and found one."""
     if not upd or not upd.get("newer"):
         return ""
+    if upd.get("staged"):
+        return f'<p class="newv">{e(t(lang, "upd_staged", latest=upd.get("latest")))}</p>'
+    if upd.get("downloading"):
+        return f'<p class="newv">{e(t(lang, "upd_downloading", latest=upd.get("latest")))}</p>'
     site = (upd.get("site") or {}).get(lang) or (upd.get("site") or {}).get("en") or ""
-    return (f'<p class="newv">{e(t(lang, "upd_new", latest=upd.get("latest")))}'
+    key = "upd_failed" if upd.get("stageFailed") else "upd_new"
+    return (f'<p class="newv">{e(t(lang, key, latest=upd.get("latest")))}'
             f'<a href="{e(site)}" target="_blank" rel="noopener">{e(t(lang, "upd_get"))}</a></p>')
-
-
-def update_ask(lang, upd, rec):
-    """The one question, on the Done view after an import, until the owner answers it either way.
-    The two buttons are the same size: off is the default, so on is not the one that stands out."""
-    if not upd or upd.get("asked") or not rec:
-        return ""
-    return (f'<div class="card view" data-view="4" id="updask"><h2>{e(t(lang, "upd_ask_h"))}</h2>'
-            f'<p class="q">{e(t(lang, "upd_ask_p"))}</p><div class="act">'
-            f'<button type="button" class="btn" data-upd="on">{e(t(lang, "upd_on"))}</button>'
-            f'<button type="button" class="btn" data-upd="decline">{e(t(lang, "upd_off"))}</button></div>'
-            f'<p class="hint" style="margin-top:8px">{e(t(lang, "upd_later"))}</p></div>')
 
 
 def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, upd=None):
@@ -528,7 +540,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>',
             "{{STEP4}}": step4(lang, q), "{{FILED}}": merchants_list(lang, root),
-            "{{STEP5}}": step5(lang, rec, base), "{{UPD_ASK}}": "" if first else update_ask(lang, upd, rec),
+            "{{STEP5}}": step5(lang, rec, base),
             "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint") if ready else t(lang, "dry_none")),
             "{{BUSY}}": busy,
             "{{SETTINGS}}": e(t(lang, "settings")), "{{MORE}}": e(t(lang, "more_h")),
@@ -549,7 +561,7 @@ def t_w(lang, key):
 def render_setup(base, root, st, job, tool=None, lang="en"):
     tpl = template(root, "setup.html")
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(lang), "{{OTHER_LANG}}": "zh" if lang == "en" else "en",
-            "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{W_LANG}}": e(t_w(lang, "w_lang")),
+            "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{W_LANG}}": e(t_w(lang, "w_lang")), "{{W_SKIP}}": e(t_w(lang, "w_skip")),
             "{{STATE}}": json.dumps(st, ensure_ascii=False).replace("</", "<\\/"),
             "{{WS}}": json.dumps(wizard_strings(lang), ensure_ascii=False).replace("</", "<\\/"),
             "{{BUSY}}": tool_notice(lang, tool), "{{INBOX}}": e(os.path.join(root, "inbox")),

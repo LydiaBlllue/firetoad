@@ -1,32 +1,38 @@
 #!/usr/bin/env python3
-"""updates.py — "Check for new versions": the app asks once, and is off unless the owner says yes.
+"""updates.py — automatic updates and counting this copy: two switches, both on unless the owner
+turns them off, in Settings → About FIRE Toad.
 
-Decided 2026-11-28 by the owner ("都做"): with 63 downloads and no way to tell how many people
-use the app, the app may count itself, but only as an update check the owner turns on. Off is
-the default (Quebec's Law 25, s. 9.1: the most private setting first), and it is asked once, on
-the panel's Done screen after an import; Settings → About FIRE Toad changes it any time.
+The owner, 2026-11-28: first "都做" (an update check that also counts, asked once, off by
+default), then 「我想要自动更新」「全自动」, then 「默认打开自动更新，可以关掉」, and last
+「计入使用人数 默认打开，可以关掉」. The switches are named 自动安装新版本 / "Install new versions
+automatically" and 匿名使用统计 / "Anonymous usage count" (her choice, the same day). So:
 
-On, the app does two things at most once a day, when it starts:
+  automatic updates  Once a day, at start: GET the newest release's version from api.github.com
+                     (this repository); when it is newer, the packaged app downloads it
+                     (selfupdate.py) and switches at the next launch. Nothing about the owner
+                     goes with it, and nothing comes to us.
+  counting           One GET a day on the site's own counter (firetoad.goatcounter.com): an event
+                     app-open-<version>, and the first-of-a-week, -month and -ever counts below —
+                     no amount, merchant, account or file, and no id of this copy.
 
-  1  GitHub      GET the newest release's version number (api.github.com, this repository), so
-                 the panel can say "FIRE Toad 1.3.0 is out".
-  2  GoatCounter GET one count on the site's own counter (firetoad.goatcounter.com, the account
-                 the website uses): an event called app-open-<version>. That is the whole
-                 message — no amount, merchant, account or file, and no id of this copy.
+Neither is announced: both are shown, and turned off, only in Settings → About FIRE Toad (the
+owner, 2026-11-28: 「只放在设置里」). (Quebec's Law 25, s. 9.1, asks for the most private setting by
+default; counting on by default was the owner's call after that was put to her, 2026-11-28 —
+PRIVACY-usage-data.md in the product notes.)
 
 A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
 opened on five days is five. The owner asked for all four figures (2026-11-28: copies in use by
-day, by week and by month, and copies newly turned on), so the day's check sends up to three more
-counts, each the first time only, the same kind of message with no version in its name:
+day, by week and by month, and copies newly counted), so the day's count goes with up to three
+more, each the first time only, the same kind of message with no version in its name:
 
-     app-week    the first check of an ISO week       (copies in use that week)
-     app-month   the first check of a calendar month  (copies in use that month — the figure that
+     app-week    the first count of an ISO week       (copies in use that week)
+     app-month   the first count of a calendar month  (copies in use that month — the figure that
                  matters for a tool opened once a month)
-     app-first   the first check ever in this folder  (copies newly turned on)
+     app-first   the first count ever in this folder  (copies newly counted)
 
 What was already counted is remembered beside the choice ("week", "month", "first") and is written
-only once the count went through: one that fails goes again with the next day's check, since a
-lost one would leave this copy out of the whole week or month. Turning the check off keeps the
+only once the count went through: one that fails goes again with the next day's requests, since a
+lost one would leave this copy out of the whole week or month. Turning counting off keeps the
 three, so off and on again is not a second new copy.
 
 Both see the computer's internet address with the request, as any request does; GoatCounter
@@ -35,12 +41,13 @@ says it does not store it (goatcounter.com/privacy, read 2026-11-28). The User-A
 bot and leaves it out of the counts (zgo.at/isbot UserAgent, read 2026-11-28), and Python's own
 ("Python-urllib/3.x") is one.
 
-Every request is written to .firetoad/log/updates.jsonl, which Settings shows as "What was
-sent", like ai.jsonl for AI assist. The choice lives in .firetoad/settings.json under "updates".
+Every request is written to .firetoad/log/updates.jsonl, for support; Settings shows no list of
+them (2026-12-01, the owner: 「删掉这个」), only what the last check found. The choices live in .firetoad/settings.json under "updates".
 A request that fails is not retried until the next day; it never stops the app.
 
     python3 .claude/skills/local-app/scripts/updates.py <workspace> status
-    python3 .claude/skills/local-app/scripts/updates.py <workspace> on|off
+    python3 .claude/skills/local-app/scripts/updates.py <workspace> auto on|off
+    python3 .claude/skills/local-app/scripts/updates.py <workspace> count on|off
 """
 import datetime
 import json
@@ -94,39 +101,71 @@ def _save(root, s):
     os.replace(tmp, p)
 
 
-def enabled(root):
-    return bool(settings(root).get("on"))
-
-
-def asked(root):
-    """Whether the owner has answered, either way: the panel asks only until then."""
+def waiting(root):
+    """A folder whose owner said no in 1.2.1 and has not chosen since. 1.2.1 had one switch,
+    "Check for new versions", stored as `on` (False with `declined` or `off` when the owner said
+    no); 1.3.0 reads `auto` and `count`, and a missing one counts as on. So an owner who said no
+    would have had both turned on by the upgrade. The owner, 2026-12-02: 「再问一次」 — both stay
+    off, no request of either kind, until the owner chooses in Settings → About FIRE Toad (only
+    there: no card on the panel); one answer settles it. A 1.2.1 folder never asked, and a new
+    one, keep the default on."""
     s = settings(root)
-    return bool(s.get("on") or s.get("declined") or s.get("off"))
+    return s.get("on") is False and "auto" not in s and "count" not in s
 
 
-def turn_on(root):
+def auto(root):
+    """Automatic updates: on unless the owner turned them off (or said no in 1.2.1, waiting())."""
     s = settings(root)
-    s.update(on=True, since=_today())
-    s.pop("checked", None)          # so the first check runs now, not tomorrow
+    return s.get("auto") is not False and not waiting(root)
+
+
+def counting(root):
+    """Counting this copy: on unless the owner turned it off (or said no in 1.2.1, waiting())."""
+    return settings(root).get("count") is not False and not waiting(root)
+
+
+def _settle(root, s):
+    """The first choice after a 1.2.1 no answers the question for both switches: the one not
+    touched stays off, as the owner left it."""
+    if waiting(root):
+        s.setdefault("auto", False)
+        s.setdefault("count", False)
+
+
+def keep_off(root):
+    """Settings' "Keep off", for a folder waiting(): both switches stay off, and it is not asked again."""
+    s = settings(root)
+    s["auto"] = s["count"] = False
+    s["autoChanged"] = s["countChanged"] = _today()
     _save(root, s)
 
 
-def turn_off(root):
-    s = {k: v for k, v in settings(root).items() if k in ("declined", "week", "month", "first")}
-    s.update(on=False, off=_today())
+def set_auto(root, on):
+    s = settings(root)
+    _settle(root, s)
+    s["auto"] = bool(on)
+    s["autoChanged"] = _today()
+    if on:
+        s.pop("checked", None)      # the day's check runs now, not tomorrow
+        s.pop("reached", None)
+    else:
+        s.pop("staged", None)
     _save(root, s)
 
 
-def decline(root):
-    """The panel's "Not now": off, and not asked again."""
+def set_count(root, on):
     s = settings(root)
-    s.update(on=False, declined=_today())
+    _settle(root, s)
+    s["count"] = bool(on)
+    s["countChanged"] = _today()
+    if on:
+        s.pop("checked", None)
     _save(root, s)
 
 
 def due(root, today=None):
     s = settings(root)
-    return bool(s.get("on")) and s.get("checked") != (today or _today())
+    return (auto(root) or counting(root)) and s.get("checked") != (today or _today())
 
 
 def vtuple(v):
@@ -165,6 +204,36 @@ def _log(root, rec):
         fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def check(root, version, opener=None, today=None):
+    """The day's requests, once a day: the newest version from GitHub when automatic updates
+    are on, one count on GoatCounter when counting is on. Returns status(). Never raises for
+    the network."""
+    # the tests and the selftest start the app many times: never a request from them
+    if os.environ.get("FIRETOAD_OFFLINE") and opener is None:
+        return status(root, version)
+    opener = opener or urllib.request.urlopen
+    today = today or _today()
+    if not due(root, today):
+        return status(root, version)
+    s = settings(root)
+    s["checked"] = today            # written first: a failure is not retried until tomorrow
+    _save(root, s)
+    if auto(root):
+        _latest(root, s, version, opener)
+    if counting(root) and vtuple(version):
+        s = settings(root)
+        _count(root, version, f"app-open-{version}", f"App open, version {version}", "open", opener)
+        for what, value, title in (("week", week_of(today), "App open, first this week"),
+                                   ("month", today[:7], "App open, first this month"),
+                                   ("first", today, "App open, first count from this copy")):
+            if s.get(what) == value or (what == "first" and s.get("first")):
+                continue
+            if _count(root, version, f"app-{what}", title, what, opener):
+                s[what] = value         # only once it went through: a lost one goes again tomorrow
+        _save(root, s)
+    return status(root, version)
+
+
 def _count(root, version, path, title, what, opener):
     """One count on GoatCounter, logged either way. True when it went through."""
     q = urllib.parse.urlencode({"p": path, "t": title, "e": "true", "rnd": os.urandom(4).hex()})
@@ -177,38 +246,32 @@ def _count(root, version, path, title, what, opener):
         return False
 
 
-def check(root, version, opener=None, today=None):
-    """The day's check, when it is on and has not run today: the newest version from GitHub,
-    then the day's count on GoatCounter and, the first time in a week, in a month and ever, one
-    more each. Returns status(). Never raises for the network."""
-    opener = opener or urllib.request.urlopen
-    today = today or _today()
-    if not due(root, today):
-        return status(root, version)
-    s = settings(root)
-    s["checked"] = today            # written first: a failure is not retried until tomorrow
-    _save(root, s)
+def _latest(root, s, version, opener):
     try:
         data = json.loads(_get(LATEST, version, opener).decode("utf-8"))
         latest = str(data.get("tag_name") or "").lstrip("v")
         if not vtuple(latest):
             raise ValueError("no version in the answer")
-        s["latest"] = latest
+        s.update(latest=latest, reached=True)
         _log(root, {"to": "GitHub", "what": "latest", "ok": True, "latest": latest})
     except Exception as e:  # noqa: BLE001  offline, rate-limited, a changed answer: tomorrow
+        s["reached"] = False
         _log(root, {"to": "GitHub", "what": "latest", "ok": False, "why": type(e).__name__})
     _save(root, s)
-    if vtuple(version):
-        _count(root, version, f"app-open-{version}", f"App open, version {version}", "open", opener)
-        for what, value, title in (("week", week_of(today), "App open, first this week"),
-                                   ("month", today[:7], "App open, first this month"),
-                                   ("first", today, "Check for new versions, turned on")):
-            if s.get(what) == value or (what == "first" and s.get("first")):
-                continue
-            if _count(root, version, f"app-{what}", title, what, opener):
-                s[what] = value         # only once it went through: a lost one goes again tomorrow
-        _save(root, s)
-    return status(root, version)
+
+
+def staged_result(root, version, ok, why=""):
+    """What selfupdate.stage did with `version`: logged, and remembered so the panel can say the
+    new version is waiting for the next launch."""
+    s = settings(root)
+    if ok:
+        s["staged"] = version
+        s.pop("stageFailed", None)
+    else:
+        s.pop("staged", None)
+        s["stageFailed"] = version  # said, with the website instead, until a download goes through
+    _save(root, s)
+    _log(root, {"to": "GitHub", "what": "download", "ok": bool(ok), "version": version, **({} if ok else {"why": str(why)[:120]})})
 
 
 def history(root):
@@ -230,23 +293,31 @@ def history(root):
 
 
 def status(root, version=None):
-    """What the Settings page and the panel need."""
+    """What the Settings page and the panel need. Every result of the day's check is said, not
+    only a newer version (2026-12-01, the owner: 「app 做了事情，用户没看到」): `checked` is the day
+    it ran and `reached` whether GitHub answered (None before a check), so "up to date, checked
+    Dec 1" and "GitHub could not be reached" can be said too; `stageFailed`, that the download
+    of the newest version did not go through."""
     s = settings(root)
-    latest = s.get("latest")
-    return {"on": bool(s.get("on")), "asked": asked(root), "since": s.get("since"),
-            "version": version, "latest": latest, "newer": bool(s.get("on")) and is_newer(latest, version),
+    latest, a, checked = s.get("latest"), auto(root), s.get("checked")
+    newer = a and is_newer(latest, version)
+    return {"auto": a, "count": counting(root), "ask": waiting(root),
+            "version": version, "latest": latest, "checked": checked,
+            "reached": s.get("reached") if a and checked else None,
+            "newer": newer, "staged": newer and s.get("staged") == latest,
+            "stageFailed": bool(newer and s.get("stageFailed") == latest and s.get("staged") != latest),
             "site": SITE, "tell": TELL, "history": history(root)[:24]}
 
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("status", "on", "off"):
+    if len(argv) < 2 or argv[1] not in ("status", "auto", "count") or (argv[1] != "status" and argv[2:3] not in (["on"], ["off"])):
         print(__doc__)
         return 2
     root = os.path.abspath(argv[0])
-    if argv[1] == "on":
-        turn_on(root)
-    elif argv[1] == "off":
-        turn_off(root)
+    if argv[1] == "auto":
+        set_auto(root, argv[2] == "on")
+    elif argv[1] == "count":
+        set_count(root, argv[2] == "on")
     print(json.dumps(status(root), indent=2, ensure_ascii=False))
     return 0
 

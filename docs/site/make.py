@@ -161,10 +161,9 @@ EN = dict(
          ("Where does my data live?", "In a folder on your Mac: plain CSV and JSON files, plus one web page. "
           "FIRE Toad never sends your financial data to anyone. The only exception is if you turn on "
           "AI assist and choose an online AI. Then your shop names are sent to it. If the AI runs "
-          "on your own computer, nothing is sent. The app can also tell you when a new version is out, "
-          "if you turn that on; while it is on, it also counts, anonymously, how many people use it. "
-          "Everything it sends is on the Privacy & Terms page, linked at the bottom of this page. "
-          "Backing up the folder is up to you."),
+          "on your own computer, nothing is sent. The app also updates itself and counts, "
+          "anonymously, how many people use it; you can turn both off in Settings. Everything it sends is "
+          "on the Privacy & Terms page, linked at the bottom of this page. Backing up the folder is up to you."),
          ("I'm not planning to retire early. Is it for me?", "Yes. Without a goal, it's your spending, what "
           "you keep each month, and how long your savings would last without a paycheque. The years to "
           "financial independence are there when you want them."),
@@ -272,7 +271,7 @@ ZH = dict(
           "你也可以选「不确定」。你开启 AI 辅助的话，其余的商户也会带一个建议。"),
          ("我的数据存在哪里？", "你的数据存在你 Mac 上的一个文件夹里，是普通的 CSV、JSON 文件和一个网页。FIRE蛙不会把你的财务数据"
           "发给任何人。只有一种情况例外：你自己开了 AI 辅助，而且用的是网上的 AI。这时商户名字会发给它。"
-          "如果 AI 装在你自己的电脑上，就什么都不会发出去。你也可以打开「检查新版本」，有新版本时 app 会告诉你；开启后还会匿名统计有多少人在用。"
+          "如果 AI 装在你自己的电脑上，就什么都不会发出去。app 还会自动安装新版本，并匿名统计有多少人在用，这两项都可以在设置里关闭。"
           "app 发送的全部内容，写在本页底部的「隐私与条款」里。这个文件夹需要你自己备份。"),
          ("我没打算提前退休，也能用吗？", "能。你不设目标的时候，FIRE蛙告诉你每月花了多少、存下多少，以及没有工资时存款能用多久。"
           "你想知道还要工作几年才能财务自由的时候，可以随时开启 FIRE 跟踪。"),
