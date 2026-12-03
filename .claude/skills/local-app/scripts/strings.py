@@ -30,8 +30,8 @@ S = {
     "s5": {"en": "Done", "zh": "完成"},
     "lead_todo": {"en": "{n} thing(s) still to get — the rows marked “still missing” below say what and how.",
                   "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。"},
-    "lead_unnamed": {"en": "{n} file(s) in inbox could not be recognised. Nothing imports until they are named — see step 2.",
-                     "zh": "inbox 里有 {n} 个文件认不出来。命名之前什么都不会导入——看第 2 步。"},
+    "lead_unnamed": {"en": "{n} file(s) in inbox could not be recognised. They stay in the folder, and the rest import as usual — see step 2.",
+                     "zh": "inbox 中有 {n} 个文件未能识别，将保留在文件夹中，其余文件照常导入——见第 2 步。"},
     "lead_inbox": {"en": "Files are in. Next: step 3, press “See what would happen”.",
                    "zh": "文件已经放进来了。下一步：第 3 步，点「先看看会发生什么」。"},
     "lead_questions": {"en": "The import is done. {n} question(s) wait for you in step 3.",
@@ -81,6 +81,21 @@ S = {
     "none_waiting_files": {"en": "A PDF statement, or a CSV or OFX export.", "zh": "PDF 对账单，或 CSV、OFX 导出。"},
     "unnamed": {"en": "not recognised — {why}", "zh": "认不出 — {why}"},
     "unnamed_fix": {"en": "It stays in the folder and is not imported.", "zh": "它留在文件夹里，不会被导入。"},
+    # — a statement for an account typed at setup (2026-11-29): the owner says which, never the tool
+    "attach_h": {"en": "{file} may be the statement of an account you typed", "zh": "{file} 可能是某个手动填写账户的对账单"},
+    "attach_reads": {"en": "It reads {what}: {balance} on {date}.", "zh": "该文件显示：{what}，{date} 余额 {balance}。"},
+    "attach_q": {"en": "Which account is it?", "zh": "该对账单属于哪个账户？"},
+    "attach_cands": {"en": "Accounts you typed that it could be", "zh": "可能对应的手动填写账户"},
+    "attach_other": {"en": "Your other typed accounts", "zh": "其他手动填写账户"},
+    "attach_new": {"en": "A new account", "zh": "新账户"},
+    "attach_go": {"en": "Confirm", "zh": "确认"},
+    "attach_running": {"en": "Attaching the statement and importing it…", "zh": "正在关联并导入该对账单…"},
+    "attach_done": {"en": "{name}: the statement says {after} on {date}; you had typed {before}. Difference: {diff}. The statement's balance is kept.",
+                    "zh": "{name}：对账单显示 {date} 余额为 {after}，手动填写为 {before}，差额 {diff}。以对账单余额为准。"},
+    "attach_done_none": {"en": "{name}: the statement says {after} on {date}. It replaces the balance you typed.",
+                         "zh": "{name}：对账单显示 {date} 余额为 {after}，已取代手动填写的余额。"},
+    "attach_added": {"en": "Added as a new account. Its statements import as usual from now on.", "zh": "已添加为新账户，此后其对账单照常导入。"},
+    "attach_next": {"en": "Continue", "zh": "继续"},
     "saved": {"en": "saved", "zh": "已保存"},
     "already": {"en": "already here", "zh": "已经有了"},
     "refused": {"en": "refused", "zh": "没放进去"},
@@ -93,6 +108,7 @@ S = {
     "dry_stop": {"en": "The import stops on the lines marked above. Nothing was changed.", "zh": "导入在上面标出的地方停下了，什么都没改。"},
     "dry_plan": {"en": "You can undo an import afterwards.", "zh": "导入之后可以撤销。"},
     "go_running": {"en": "importing…", "zh": "正在导入…"},
+    "go_busy": {"en": "Importing…", "zh": "正在导入…"},
     "go_done": {"en": "done — the page is rebuilt", "zh": "完成——页面已重建"},
     "go_failed": {"en": "the import failed and nothing was written; the lines say why", "zh": "导入失败，什么都没写；上面的行说了原因"},
     "undo": {"en": "Undo the last import", "zh": "撤销上一次导入"},
@@ -195,6 +211,10 @@ S = {
     # — the folder's tool copy
     "tool_newer": {"en": "This folder was made by a newer FIRE Toad. Update the app to use it. Nothing is changed until then.", "zh": "这个文件夹是更新版的 FIRE Toad 建的。请先更新应用。在那之前不会改动任何东西。"},
     "tool_migrate": {"en": "This folder was made by an older FIRE Toad and has to be converted first. Your data stays as it is.", "zh": "这个文件夹是旧版 FIRE Toad 建的，要先转换。你的数据不会动。"},
+    "convert_done": {"en": "This folder was converted to this version of FIRE Toad. A copy of your data from before is kept in {path}.",
+                     "zh": "已把这个文件夹转换到这一版 FIRE蛙。转换前的数据另存了一份，在 {path}。"},
+    "convert_failed": {"en": "This folder could not be converted to this version, so nothing was changed: your data is as it was. Please send us the code {code} (Settings, About FIRE Toad, Contact us).",
+                       "zh": "这个文件夹没能转换到这一版，所以什么都没有改，你的数据和原来一样。请把错误代码 {code} 发给我们（「设置」里的「关于 FIRE蛙」，点「联系我们」）。"},
     "tool_differs": {"en": "This folder was made by an older FIRE Toad. Update it to match this version. Your data stays as it is.", "zh": "这个文件夹是旧版 FIRE Toad 建的。把它更新到这个版本，你的数据不会动。"},
     "refresh_copy": {"en": "Update", "zh": "更新"},
     "refresh_running": {"en": "updating this folder…", "zh": "正在更新这个文件夹…"},
@@ -214,12 +234,15 @@ S = {
     # by default; the line above the steps when a newer version is out (updates.py)
     "upd_new": {"en": "FIRE Toad {latest} is out.", "zh": "FIRE蛙 {latest} 已发布。"},
     "upd_get": {"en": "Download ↗", "zh": "下载 ↗"},
-    "upd_ask_h": {"en": "Tell you when there is a new version?", "zh": "有新版本时告诉你吗？"},
-    "upd_ask_p": {"en": "While it is on, the app also counts, anonymously, how many people use FIRE Toad, never who. It never sends an amount, a merchant, an account or a file. Everything it sends is written in Privacy & Terms on firetoad.app.",
-                  "zh": "开启后还会匿名统计有多少人在用 FIRE蛙，不记是谁；从不发送金额、商户、账户或文件。发送的全部内容写在 firetoad.app 的「隐私与条款」里。"},
-    "upd_on": {"en": "Turn on", "zh": "打开"},
-    "upd_off": {"en": "Not now", "zh": "先不"},
-    "upd_later": {"en": "You can change this in Settings, under About FIRE Toad.", "zh": "以后可以在「设置」的「关于 FIRE蛙」里改。"},
+    "upd_staged": {"en": "FIRE Toad {latest} is downloaded. It is installed the next time you open FIRE Toad.",
+                   "zh": "FIRE蛙 {latest} 已下载，下次打开 FIRE蛙 时自动更新。"},
+    "upd_done": {"en": "FIRE Toad was updated to {to}.",
+                 "zh": "FIRE蛙 已更新到 {to}。"},
+    # while it downloads, and when the download did not go through (2026-12-01: what the app does is said)
+    "upd_downloading": {"en": "FIRE Toad {latest} is being downloaded. It is installed the next time you open FIRE Toad.",
+                        "zh": "正在下载 FIRE蛙 {latest}，下次打开 FIRE蛙 时自动更新。"},
+    "upd_failed": {"en": "FIRE Toad {latest} is out, and it could not be downloaded automatically.",
+                   "zh": "FIRE蛙 {latest} 已发布，自动下载未成功。"},
     "ai_sug": {"en": "AI assist's suggestion: {cat}", "zh": "AI 辅助的建议：{cat}"},
     # why AI assist gave no suggestion, and the one thing to do about it (ai.py WHY says the same in the import's lines)
     "ai_fail_key": {"en": "{svc} did not accept the key. Put in a new one in Settings, under AI assist.",
@@ -390,13 +413,15 @@ def js_strings(lang):
             "q_month_start", "q_month_end", "q_weekdays", "q_unsure", "q_one_answer", "q_group_out", "q_group_in", "q_enough_h", "q_enough_p",
             "q_left_small", "q_left_unsure", "q_left_money", "q_do_money", "q_do_small", "q_finish",
             "filed_as", "tab_newer", "tab_closed", "q_paid1", "q_paid1_na", "q_paidn", "q_paidn_na", "q_into", "q_out_of", "q_for_now", "q_ask_buy", "q_ask_for", "q_same_day1", "seen_n", "in_ledger",
-            "dry_running", "dry_none", "dry_stop", "dry_plan", "go_running", "go_done", "go_failed", "undo_q", "undo_running",
+            "dry_running", "dry_none", "dry_stop", "dry_plan", "go_running", "go_busy", "go_done", "go_failed", "undo_q", "undo_running",
             "undo_done", "undo_none", "failed_lines", "saving", "saved_rebuilt", "not_saved", "saved", "already", "refused",
             "cands_note", "cands_none", "near", "date_read", "refresh_running", "refresh_done", "refresh_failed",
             "ai_ask", "ai_ask1", "ai_turn_on", "ai_not_now", "ai_nothing_sent", "ai_asking", "ai_sug",
             "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
             "err_h", "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
-            "err_try", "err_close", "err_show", "err_details")
+            "err_try", "err_close", "err_show", "err_details",
+            "attach_h", "attach_reads", "attach_q", "attach_cands", "attach_other", "attach_new", "attach_go",
+            "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next")
     return {k: t(lang, k) for k in keys}
 
 
@@ -449,7 +474,7 @@ W = {
     "w_ofx_ph": {"en": "the bank's name, e.g. RBC", "zh": "银行名，例如 RBC"},
     "w_inst_ph": {"en": "bank or broker", "zh": "银行或券商"}, "w_balance_ph": {"en": "balance", "zh": "余额"},
     # what kind of account, as the bank calls it; the name itself stays the bank's
-    "kind_Chequing": {"en": "Chequing", "zh": "支票"}, "kind_Savings": {"en": "Savings", "zh": "储蓄"}, "kind_Money market": {"en": "Money market", "zh": "货币市场"}, "kind_Credit card": {"en": "Credit card", "zh": "信用卡"}, "kind_Line of credit": {"en": "Line of credit", "zh": "信用额度"}, "kind_Loan": {"en": "Loan", "zh": "贷款"}, "kind_Mortgage": {"en": "Mortgage", "zh": "房贷"}, "kind_Investment": {"en": "Investment", "zh": "投资"}, "kind_TFSA": {"en": "TFSA", "zh": "TFSA"}, "kind_RRSP": {"en": "RRSP", "zh": "RRSP"}, "kind_FHSA": {"en": "FHSA", "zh": "FHSA"}, "kind_Non-registered": {"en": "Non-registered", "zh": "非注册"}, "kind_Crypto": {"en": "Crypto", "zh": "加密货币"}, "kind_Brokerage": {"en": "Brokerage", "zh": "券商"},
+    "kind_Chequing": {"en": "Chequing", "zh": "支票"}, "kind_Savings": {"en": "Savings", "zh": "储蓄"}, "kind_Money market": {"en": "Money market", "zh": "货币市场"}, "kind_Credit card": {"en": "Credit card", "zh": "信用卡"}, "kind_Line of credit": {"en": "Line of credit", "zh": "信用额度"}, "kind_Loan": {"en": "Loan", "zh": "贷款"}, "kind_Mortgage": {"en": "Mortgage", "zh": "房贷"}, "kind_Investment": {"en": "Investment", "zh": "投资"}, "kind_TFSA": {"en": "TFSA", "zh": "TFSA"}, "kind_RRSP": {"en": "RRSP", "zh": "RRSP"}, "kind_FHSA": {"en": "FHSA", "zh": "FHSA"}, "kind_Non-registered": {"en": "Non-registered", "zh": "非注册"}, "kind_Crypto": {"en": "Crypto", "zh": "加密货币"}, "kind_Brokerage": {"en": "Brokerage", "zh": "券商"}, "kind_Property": {"en": "Property", "zh": "房产"},
     "w_col_acc": {"en": "Account", "zh": "账户"}, "w_col_bal": {"en": "Balance", "zh": "余额"}, "w_col_for": {"en": "Used for", "zh": "用途"},
     "w_roles_h": {"en": "What do these mean?", "zh": "这些是什么意思？"},
     "role_not-mine": {"en": "Not mine", "zh": "不是我的"}, "role_not-mine_why": {"en": "someone else's money: left out of every figure", "zh": "别人的钱：不算进任何数字"},
@@ -509,8 +534,23 @@ W = {
     "w_build_it": {"en": "Build it", "zh": "开始生成"},
     # a refusal wizard.apply names (`refused`), said in the owner's language: shown on the Build
     # screen before the button, and in the dialog if a run gets that far (2026-11-29)
-    "w_refused_no_accounts": {"en": "No account was found in the files you added. Go back to Files and add a bank or card statement (PDF or OFX) or a broker export (CSV), or add an account by hand under Accounts.",
-                              "zh": "所添加的文件中未识别出任何账户。请返回「文件」，添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV），或在「账户」中手动添加账户。"},
+    "w_refused_no_accounts": {"en": "No account yet. Go back to Accounts and add one by hand with today's balance, or add a bank or card statement (PDF or OFX) or a broker export (CSV) under Files.",
+                              "zh": "尚未添加任何账户。请返回「账户」手动添加账户及当前余额，或在「文件」中添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV）。"},
+    # — setup with no statement (2026-11-29): the accounts and today's balances are typed, and a
+    # statement can be added whenever there is one
+    "w_files_none_ok": {"en": "No statement yet? You can continue: type your accounts and today's balances, and add statements whenever you have them.",
+                        "zh": "暂无对账单也可继续：手动填写账户及当前余额，对账单可随时补交。"},
+    "w_acc_typed_h": {"en": "Add your accounts", "zh": "添加账户"},
+    "w_acc_typed_q": {"en": "One row per account: the bank or broker, what you call it, today's balance and its kind.",
+                      "zh": "每个账户一行：机构名称、账户名称、当前余额及账户类型。"},
+    "w_bal_typed": {"en": "Today's balance. Leave it blank to fill in later.", "zh": "填写当前余额；暂不填写的，可于月度导入时补填。"},
+    "w_typed_note": {"en": "A balance typed here is asked for again each month in the monthly import, until a statement for the account arrives. The statement's balance then replaces it.",
+                     "zh": "手动填写的余额将在每月导入时再次询问，直至收到该账户的对账单；届时以对账单余额为准。"},
+    "w_money_typed_q": {"en": "Type each amount a month. Leave blank what you do not know.", "zh": "请填写各项每月金额；不确定的可留空。"},
+    "w_build_typed_q": {"en": "Check these, then build. Your page is made from the balances you typed.", "zh": "请核对以上信息后生成。页面将依据手动填写的余额生成。"},
+    "w_take_typed": {"en": "Type your take-home pay a month", "zh": "请填写每月税后收入"},
+    "w_spend_typed": {"en": "Type what a usual month costs you", "zh": "请填写通常每月的日常支出"},
+    "w_invest_typed": {"en": "What you move to your broker a month, if any", "zh": "每月转入券商的金额（如有）"},
     "w_not_finished": {"en": "That did not finish.", "zh": "没有完成。"},
     "w_built": {"en": "Your page is ready.", "zh": "你的页面好了。"},
     "w_open_dash": {"en": "Open the dashboard", "zh": "打开看板"}, "w_panel": {"en": "Monthly import", "zh": "月度导入"},
@@ -551,6 +591,8 @@ W = {
     "w_n_merchant": {"en": "{n} merchant(s)", "zh": "{n} 个商户"}, "w_n_transfer": {"en": "{n} transfer(s)", "zh": "{n} 笔转账"},
     "w_n_other": {"en": "{n} question(s)", "zh": "{n} 个问题"}, "w_and": {"en": " and ", "zh": "、"},
     "w_lang": {"en": "中文", "zh": "English"},
+    # the setup's Skip (1.3.0, 2026-12-02): the empty dashboard, Settings and the version, without setting up
+    "w_skip": {"en": "Skip", "zh": "跳过"},
 }
 
 

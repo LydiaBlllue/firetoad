@@ -1,9 +1,9 @@
-"""updates.py — "Check for new versions", with the network stood in for: off means no request at
-all, and off is what a folder starts as; asked once, either answer ends the asking; on, one day
-sends one question to GitHub and the day's count to GoatCounter, the count carrying the version
-and nothing else, under a User-Agent GoatCounter does not file as a bot, and one more count the
-first time in a week, in a month and ever; a second check the same day sends nothing; a failure is logged and not retried that day; every request lands in the log
-Settings shows; a newer version is said only while the check is on.
+"""updates.py — automatic updates and counting this copy, with the network stood in for: both
+are on in a new folder; updates send one question a day to GitHub; counting sends the day's count
+with the version and nothing else, and one more the first time each week, month and ever, under a
+User-Agent GoatCounter does not file as a bot; both off sends nothing at all; a second check the
+same day sends nothing; a failure is logged and not retried that day, but a lost week or month
+count goes again; every request lands in the log Settings shows.
 """
 import io
 import json
@@ -35,14 +35,8 @@ class Net:
         return io.BytesIO(b"GIF89a")
 
 
-def paths(net):
-    """The event name of every count sent, in order."""
-    out = []
-    for c in net.calls:
-        u = urllib.parse.urlparse(c["url"])
-        if f"{u.scheme}://{u.netloc}{u.path}" == updates.COUNT:
-            out.append(urllib.parse.parse_qs(u.query)["p"][0])
-    return out
+def hosts(net):
+    return [urllib.parse.urlparse(c["url"]).netloc for c in net.calls]
 
 
 class Check(unittest.TestCase):
@@ -52,44 +46,56 @@ class Check(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.ws, ignore_errors=True)
 
-    def test_off_by_default_and_sends_nothing(self):
-        net = Net()
-        st = updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(net.calls, [])
-        self.assertFalse(st["on"])
-        self.assertFalse(st["asked"])
-        self.assertFalse(os.path.exists(os.path.join(self.ws, ".firetoad", "log", "updates.jsonl")))
+    def check(self, net, day="2026-11-28", version="1.2.0"):
+        return updates.check(self.ws, version, opener=net, today=day)
 
-    def test_not_now_is_an_answer_and_stays_off(self):
-        updates.decline(self.ws)
-        st = updates.status(self.ws, "1.2.0")
-        self.assertTrue(st["asked"])
-        self.assertFalse(st["on"])
-        net = Net()
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(net.calls, [])
+    def paths(self, net):
+        return [urllib.parse.parse_qs(urllib.parse.urlparse(c["url"]).query)["p"][0] for c in net.calls if "goatcounter" in c["url"]]
 
-    def test_on_sends_one_question_and_the_days_count(self):
-        updates.turn_on(self.ws)
+    def test_a_new_folder_updates_and_counts(self):
         net = Net()
-        st = updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(paths(net), ["app-open-1.2.0", "app-week", "app-month", "app-first"])
-        self.assertTrue(net.calls[0]["url"].startswith(updates.LATEST))
-        count = urllib.parse.urlparse(net.calls[1]["url"])
-        self.assertEqual(f"{count.scheme}://{count.netloc}{count.path}", updates.COUNT)
-        q = urllib.parse.parse_qs(count.query)
-        self.assertEqual(set(q), {"p", "t", "e", "rnd"})        # nothing else rides along
-        self.assertEqual(q["p"], ["app-open-1.2.0"])
-        self.assertEqual(q["e"], ["true"])
-        self.assertNotIn("b", q)                                 # 1..149 is refused, 150+ is a bot
+        st = self.check(net)
+        self.assertEqual(hosts(net)[0], "api.github.com")
+        self.assertEqual(self.paths(net), ["app-open-1.2.0", "app-week", "app-month", "app-first"])
+        self.assertTrue(st["auto"])
+        self.assertTrue(st["count"])
         self.assertEqual(st["latest"], "1.3.0")
         self.assertTrue(st["newer"])
-        self.assertEqual([h["what"] for h in st["history"]], ["first", "month", "week", "open", "latest"])
-        for c in net.calls[2:]:                                  # the three firsts say no more than the day's
-            self.assertEqual(set(urllib.parse.parse_qs(urllib.parse.urlparse(c["url"]).query)), {"p", "t", "e", "rnd"})
+
+    def test_both_off_sends_nothing(self):
+        updates.set_auto(self.ws, False)
+        updates.set_count(self.ws, False)
+        net = Net()
+        st = self.check(net)
+        self.assertEqual(net.calls, [])
+        self.assertFalse(st["newer"])
+        self.assertFalse(os.path.exists(os.path.join(self.ws, ".firetoad", "log", "updates.jsonl")))
+
+    def test_a_count_carries_the_version_and_nothing_else(self):
+        net = Net()
+        self.check(net)
+        for c in net.calls[1:]:
+            u = urllib.parse.urlparse(c["url"])
+            self.assertEqual(f"{u.scheme}://{u.netloc}{u.path}", updates.COUNT)
+            q = urllib.parse.parse_qs(u.query)
+            self.assertEqual(set(q), {"p", "t", "e", "rnd"})
+            self.assertNotIn("b", q)                             # 1..149 is refused, 150+ is a bot
+        for p in ("app-week", "app-month", "app-first"):
+            self.assertNotIn("1.2.0", p)
+
+    def test_counting_off_sends_no_count(self):
+        updates.set_count(self.ws, False)
+        net = Net()
+        self.check(net)
+        self.assertEqual(hosts(net), ["api.github.com"])
+
+    def test_updates_off_still_counts(self):
+        updates.set_auto(self.ws, False)
+        net = Net()
+        self.check(net)
+        self.assertEqual(set(hosts(net)), {"firetoad.goatcounter.com"})
 
     def test_user_agent_is_not_a_bot_to_goatcounter(self):
-        # zgo.at/isbot: under 10 characters, or no space, or no "/", is a bot; so is a client library
         ua = updates.agent("1.2.0")
         self.assertGreaterEqual(len(ua), 10)
         self.assertIn(" ", ua)
@@ -97,82 +103,79 @@ class Check(unittest.TestCase):
         for lib in ("Python-urllib/", "python-requests/", "curl/", "Go-http-client/"):
             self.assertNotIn(lib, ua)
         self.assertNotRegex(ua.lower(), "bot|crawler|spider|://")
-        updates.turn_on(self.ws)
         net = Net()
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
+        self.check(net)
         self.assertTrue(all(c["ua"] == ua for c in net.calls))
 
-    def test_once_a_day(self):
-        updates.turn_on(self.ws)
+    def test_once_a_day_and_week_month_first_once_each(self):
         net = Net()
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        n = len(net.calls)
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(len(net.calls), n)
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-29")
-        self.assertEqual(paths(net)[-1:], ["app-open-1.2.0"])   # the same week and month: the day's only
-        self.assertEqual(len(net.calls), n + 2)
-
-    def test_a_week_and_a_month_are_counted_once_each(self):
-        updates.turn_on(self.ws)
+        self.check(net, day="2026-11-28")                    # a Saturday, ISO week 48
+        self.check(net, day="2026-11-28")
+        self.assertEqual(len(net.calls), 5)
         net = Net()
-        for day in ("2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02"):
-            updates.check(self.ws, "1.2.0", opener=net, today=day)
-        got = paths(net)
-        self.assertEqual(got.count("app-open-1.2.0"), 5)        # every day
-        self.assertEqual(got.count("app-week"), 2)              # W48, then W49 from Monday the 30th
-        self.assertEqual(got.count("app-month"), 2)             # November, then December
-        self.assertEqual(got.count("app-first"), 1)             # once, ever
-        self.assertEqual(updates.week_of("2026-11-29"), "2026-W48")
-        self.assertEqual(updates.week_of("2026-11-30"), "2026-W49")
-        self.assertEqual(updates.week_of("2027-01-01"), "2026-W53")     # the ISO week's year, not the date's
-
-    def test_a_lost_first_goes_again_with_the_next_days_check(self):
-        updates.turn_on(self.ws)
-        net = Net(fail=("p=app-week", "p=app-first"))
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(paths(net), ["app-open-1.2.0", "app-week", "app-month", "app-first"])
-        s = updates.settings(self.ws)
-        self.assertNotIn("week", s)
-        self.assertNotIn("first", s)
-        self.assertEqual(s["month"], "2026-11")
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(len(net.calls), 5)                     # not the same day
-        net.fail = ()
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-29")
-        self.assertEqual(paths(net)[4:], ["app-open-1.2.0", "app-week", "app-first"])
-        self.assertEqual(updates.settings(self.ws)["first"], "2026-11-29")
-
-    def test_off_and_on_again_is_not_a_second_new_copy(self):
-        updates.turn_on(self.ws)
-        updates.check(self.ws, "1.2.0", opener=Net(), today="2026-11-28")
-        updates.turn_off(self.ws)
-        updates.turn_on(self.ws)
+        self.check(net, day="2026-11-29")                    # same week, same month
+        self.assertEqual(self.paths(net), ["app-open-1.2.0"])
         net = Net()
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(paths(net), ["app-open-1.2.0"])        # the week, the month and the first are remembered
+        self.check(net, day="2026-11-30")                    # week 49
+        self.assertEqual(self.paths(net), ["app-open-1.2.0", "app-week"])
+        net = Net()
+        self.check(net, day="2026-12-01")                    # December
+        self.assertEqual(self.paths(net), ["app-open-1.2.0", "app-month"])
+
+    def test_a_lost_week_count_goes_again_tomorrow(self):
+        self.check(Net(fail=("goatcounter",)), day="2026-11-28")
+        net = Net()
+        self.check(net, day="2026-11-29")
+        self.assertEqual(self.paths(net), ["app-open-1.2.0", "app-week", "app-month", "app-first"])
+
+    def test_off_and_on_again_is_not_a_new_copy(self):
+        self.check(Net(), day="2026-11-28")
+        updates.set_count(self.ws, False)
+        updates.set_count(self.ws, True)
+        net = Net()
+        self.check(net, day="2026-11-29")
+        self.assertNotIn("app-first", self.paths(net))
 
     def test_a_failure_is_logged_and_waits_for_tomorrow(self):
-        updates.turn_on(self.ws)
         net = Net(fail=("api.github.com",))
-        st = updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(len(net.calls), 5)                     # the counts still go
+        st = self.check(net)
         self.assertIsNone(st["latest"])
         self.assertFalse(st["newer"])
         self.assertFalse([h for h in st["history"] if h["to"] == "GitHub"][0]["ok"])
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-28")
-        self.assertEqual(len(net.calls), 5)
+        n = len(net.calls)
+        self.check(net)
+        self.assertEqual(len(net.calls), n)
 
-    def test_off_hides_the_newer_version_and_stops_sending(self):
-        updates.turn_on(self.ws)
-        updates.check(self.ws, "1.2.0", opener=Net(), today="2026-11-28")
-        updates.turn_off(self.ws)
+    def test_off_hides_the_newer_version_and_what_was_downloaded(self):
+        self.check(Net())
+        updates.staged_result(self.ws, "1.3.0", True)
+        self.assertTrue(updates.status(self.ws, "1.2.0")["staged"])
+        updates.set_auto(self.ws, False)
         st = updates.status(self.ws, "1.2.0")
         self.assertFalse(st["newer"])
-        self.assertTrue(st["asked"])
-        net = Net()
-        updates.check(self.ws, "1.2.0", opener=net, today="2026-11-29")
-        self.assertEqual(net.calls, [])
+        self.assertFalse(st["staged"])
+
+    def test_every_result_of_the_check_is_said(self):
+        # up to date is said, with the day (2026-12-01, the owner: 「app 做了事情，用户没看到」)
+        st = self.check(Net(latest="v1.2.0"), day="2026-12-01")
+        self.assertEqual((st["checked"], st["reached"], st["newer"]), ("2026-12-01", True, False))
+        # turned on again: no answer yet until the check runs
+        updates.set_auto(self.ws, True)
+        self.assertIsNone(updates.status(self.ws, "1.2.0")["reached"])
+        # not reached
+        st = self.check(Net(fail=("api.github.com",)), day="2026-12-01")
+        self.assertIs(st["reached"], False)
+
+    def test_a_download_that_did_not_go_through_is_said_until_one_does(self):
+        self.check(Net())
+        updates.staged_result(self.ws, "1.3.0", False, "the disk image did not open")
+        st = updates.status(self.ws, "1.2.0")
+        self.assertTrue(st["stageFailed"])
+        self.assertFalse(st["staged"])
+        updates.staged_result(self.ws, "1.3.0", True)
+        st = updates.status(self.ws, "1.2.0")
+        self.assertFalse(st["stageFailed"])
+        self.assertTrue(st["staged"])
 
     def test_same_or_older_is_not_newer(self):
         self.assertFalse(updates.is_newer("1.2.0", "1.2.0"))
@@ -184,12 +187,78 @@ class Check(unittest.TestCase):
         p = os.path.join(self.ws, ".firetoad", "settings.json")
         os.makedirs(os.path.dirname(p))
         json.dump({"lang": "zh", "ai": {"provider": "none"}}, open(p, "w"))
-        updates.turn_on(self.ws)
+        updates.set_count(self.ws, False)
         s = json.load(open(p))
         self.assertEqual(s["lang"], "zh")
         self.assertEqual(s["ai"], {"provider": "none"})
-        self.assertTrue(s["updates"]["on"])
+        self.assertFalse(s["updates"]["count"])
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SaidNoIn121(unittest.TestCase):
+    """An owner who said no to 1.2.1's "Check for new versions" is asked once more in Settings
+    (2026-12-02, the owner: 「再问一次」): both switches off, and no request of either kind, until
+    they choose; one answer settles both; a 1.2.1 folder never asked, and a new one, stay on."""
+    def setUp(self):
+        self.ws = tempfile.mkdtemp(prefix="ft_upd121_")
+
+    def tearDown(self):
+        shutil.rmtree(self.ws, ignore_errors=True)
+
+    def stored(self, s):
+        updates._save(self.ws, s)
+
+    def check(self, net, day="2026-12-03"):
+        return updates.check(self.ws, "1.3.0", opener=net, today=day)
+
+    def test_a_declined_folder_waits_and_sends_nothing(self):
+        self.stored({"on": False, "declined": "2026-11-29"})
+        net = Net()
+        st = self.check(net)
+        self.assertEqual(net.calls, [])
+        self.assertFalse(st["auto"])
+        self.assertFalse(st["count"])
+        self.assertTrue(st["ask"])
+
+    def test_a_turned_off_folder_waits_and_sends_nothing(self):
+        self.stored({"on": False, "off": "2026-11-30", "since": "2026-11-29", "first": "2026-11-29"})
+        net = Net()
+        self.assertTrue(self.check(net)["ask"])
+        self.assertEqual(net.calls, [])
+
+    def test_nothing_is_sent_on_any_day_before_the_answer(self):
+        self.stored({"on": False, "declined": "2026-11-29"})
+        net = Net()
+        for day in ("2026-12-03", "2026-12-04", "2027-01-01"):
+            self.check(net, day)
+        self.assertEqual(net.calls, [])
+
+    def test_an_unanswered_121_folder_and_a_new_one_stay_on(self):
+        for s in ({"checked": "2026-11-29"}, {}, {"on": True, "since": "2026-11-29"}):
+            self.stored(s)
+            st = updates.status(self.ws, "1.3.0")
+            self.assertTrue(st["auto"], s)
+            self.assertTrue(st["count"], s)
+            self.assertFalse(st["ask"], s)
+
+    def test_turning_one_on_settles_both_and_leaves_the_other_off(self):
+        self.stored({"on": False, "declined": "2026-11-29"})
+        updates.set_count(self.ws, True)
+        st = updates.status(self.ws, "1.3.0")
+        self.assertEqual((st["auto"], st["count"], st["ask"]), (False, True, False))
+        net = Net()
+        self.check(net)
+        self.assertEqual(hosts(net), ["firetoad.goatcounter.com"] * len(net.calls))
+        self.assertTrue(net.calls)
+
+    def test_keep_off_settles_it_and_sends_nothing(self):
+        self.stored({"on": False, "declined": "2026-11-29"})
+        updates.keep_off(self.ws)
+        st = updates.status(self.ws, "1.3.0")
+        self.assertEqual((st["auto"], st["count"], st["ask"]), (False, False, False))
+        net = Net()
+        self.check(net)
+        self.assertEqual(net.calls, [])

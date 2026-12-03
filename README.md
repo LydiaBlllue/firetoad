@@ -57,7 +57,7 @@ card and marked as AI assist's. You still choose: nothing is filed for you, and 
 |---|---|
 | **One of the two ways in** | the app (a Mac), or a Claude plan with the Claude desktop app on Mac or Windows — the table above. Nothing else to pay for |
 | **Python 3 and pypdf** | Inside the app already. For Claude Code, setup checks for them and gives you the one command if one is missing |
-| **Your statements** | Last month's PDFs. A single credit card is enough to start |
+| **Your statements** | Last month's PDFs. A single credit card is enough to start. None yet? Type your accounts and today's balances, and add statements later |
 | **A screen** | The page needs a window at least 800px wide; a phone shows screenshots only |
 
 **Banks.** RBC and BMO statements and Wealthsimple exports are read by a local parser. For any
@@ -86,7 +86,9 @@ each new merchant is.
    click *Open* ([installing it](docs/install.md)).
 2. **Click *Create my folder***: it is made for you in Documents. Your browser opens on the
    setup.
-3. **Drop last month's files** onto the second screen, filenames untouched.
+3. **Drop last month's files** onto the second screen, filenames untouched. No statement yet?
+   Go on without one: you type your accounts and today's balances, and the monthly import asks
+   for them each month until a statement arrives.
 4. **Walk the screens** — your name, each account and what it is for, the month's money in and
    out (pre-filled from the files), one question about FIRE, your import day — and press *Build
    it*. Skip a question and it shows *Not set*, never a made-up number.
@@ -96,7 +98,8 @@ each new merchant is.
 1. **Install the [Claude desktop app](https://claude.com/download)** and sign in.
 2. **Download this folder** (*Code → Download ZIP*) and unzip it anywhere on your computer.
 3. **Open the app's Code tab and choose that folder.**
-4. **Drop last month's files into `inbox/`**, filenames untouched.
+4. **Drop last month's files into `inbox/`**, filenames untouched — or none, and type your
+   accounts and today's balances when asked.
 5. **Say "set this up".** It reads your files, drafts your accounts and plan, and asks only what
    the files cannot say.
 
@@ -133,10 +136,10 @@ the screens do not cover (anything held abroad, a loan to a friend, how you grou
 - **A statement a parser reads never goes to Anthropic.** What Claude does read is the import's
   summary, a merchant it has not seen, and your answers, the way anything you say in Claude Code does.
 - **It stays out of git**: setup keeps your data out of commits, and a guard refuses one that would carry it.
-- **Only two things can reach the internet, each off until you turn it on in Settings**: AI
-  assist, and Check for new versions, which also counts, anonymously, how many people use FIRE
-  Toad. What each sends, to whom, and how to turn it off is in [Privacy & Terms](PRIVACY.md),
-  the one place it is written in full.
+- **Three things can reach the internet, each with its own switch in Settings**: automatic
+  updates and the anonymous usage count, on unless you turn them off, and AI assist, off unless
+  you turn it on. What each sends, to whom, and how to turn it off is in
+  [Privacy & Terms](PRIVACY.md), the one place it is written in full.
 
 **Your numbers**
 
@@ -160,8 +163,8 @@ the screens do not cover (anything held abroad, a loan to a friend, how you grou
 
 - **[How it works](docs/how-it-works.md)**: every page, the monthly run, the folder, and the
   checkers that keep the numbers honest.
-<!-- LINT:FAULTS n=72 -->
-  Four checkers hold every figure to its source; a selftest plants 72 faults to prove they still catch them.
+<!-- LINT:FAULTS n=75 -->
+  Four checkers hold every figure to its source; a selftest plants 75 faults to prove they still catch them.
 - **[Installing the app](docs/install.md)**: the download, the first launch, and what to do if macOS still asks.
 - **[Supported banks and brokers](docs/banks.md)**: which to use, which banks' files are read, which are confirmed on a real
   one, and how to download each.

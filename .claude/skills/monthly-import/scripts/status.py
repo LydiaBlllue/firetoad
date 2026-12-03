@@ -37,6 +37,8 @@ import fetch  # noqa: E402
 # A source is "due" when its newest data is older than one import cycle. The cycle is a month;
 # a few days less, so a statement that closed just before the import day still counts as fresh.
 CYCLE_DAYS = 25
+# A home's value is restated once a year (FINANCE.md §8c); a few weeks less, the same allowance.
+YEAR_DAYS = 340
 
 
 def jload(root, name, default):
@@ -147,21 +149,31 @@ def status(root, today):
                                    "state": "inbox" if have else
                                    ("todo" if ag is None or ag >= CYCLE_DAYS else "ok")})
 
-    # accounts no document covers: their balance is read off the app or the site
+    # accounts no document covers: their balance is read off the app or the site, typed each
+    # month until a statement is attached (2026-11-29) — a bank row in banks.json, or one no file
+    # carries at all (a TFSA typed at setup); a home's value is asked once a year. Money lent is
+    # not typed: what is owed is derived from the ledgers (loans.py).
     for k, a in accts.items():
-        if k in covered or a.get("value") == "stated" or a.get("src") != "banks.json":
+        if k in covered or a.get("ledger"):
+            continue
+        typed = a.get("src") in (None, "none") and not (a.get("role") == "owed" or a.get("agreed"))
+        if a.get("src") != "banks.json" and not typed:
             continue
         ag = age(a.get("asof"), today)
+        cycle = YEAR_DAYS if a.get("kind") == "Property" else CYCLE_DAYS
         out["balances"].append({"account": k, "inst": a.get("inst"), "name": a.get("name"),
-                                "asof": a.get("asof"), "age": ag,
-                                "state": "todo" if ag is None or ag >= CYCLE_DAYS else "ok"})
+                                "asof": a.get("asof"), "age": ag, "kind": a.get("kind"),
+                                "state": "todo" if a.get("balance") is None or ag is None or ag >= cycle else "ok"})
 
     # accounts whose balance is stated, not read from a file: what balance.py accepts — a row in
     # banks.json or foreign.json with no ledger behind it. The panel's typed-balance forms draw
     # from this list (2026-11-06); it adds no row to the panel's groups above.
     out["stated"] = []
     for k, a in accts.items():
-        if a.get("ledger") or a.get("src") not in ("banks.json", "foreign.json"):
+        if a.get("ledger"):
+            continue
+        typed = a.get("src") in (None, "none") and not (a.get("role") == "owed" or a.get("agreed"))
+        if a.get("src") not in ("banks.json", "foreign.json") and not typed:
             continue
         out["stated"].append({"account": k, "inst": a.get("inst"), "name": a.get("name"), "asof": a.get("asof"),
                               "age": age(a.get("asof"), today), "capture": a.get("capture"),

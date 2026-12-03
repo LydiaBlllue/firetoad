@@ -528,6 +528,12 @@ def classify_inbox(ws, plan):
                     plan.stopped.append(f"{os.path.basename(f['name'])}: the transcription names document {key!r}, which is not in the register")
                     continue
             if doc is None:
+                # an account typed at setup has no document yet, so its first statement is a file
+                # nobody can name: said here, and attached only on the owner's word (add_account.py,
+                # the monthly panel) — never here (2026-11-29)
+                if typed_waiting(ws):
+                    note = (note + "; " if note else "") + ("it may be the first statement of an account typed by hand — "
+                                                            "the monthly panel (or add_account.py) attaches it")
                 plan.unknown.append((os.path.basename(f["name"]), note))
                 continue
             named.append((f["path"], doc))
@@ -548,6 +554,15 @@ def classify_inbox(ws, plan):
                 doc = printed
         named.append((f["path"], doc))
     return named
+
+
+def typed_waiting(ws):
+    """Accounts typed by hand that no document covers yet (`value` stated): what a statement could
+    be attached to. A home has no statement, and money lent is derived."""
+    covered = {c for d in ws.docs for c in d.get("covers") or []}
+    return [a for a in ws.accounts if a.get("value") == "stated" and a.get("key") not in covered
+            and a.get("src") in ("banks.json", "none", None) and a.get("kind") != "Property"
+            and a.get("role") != "owed" and not a.get("agreed")]
 
 
 def name_by_contents(ws, plan, path, quiet=False):

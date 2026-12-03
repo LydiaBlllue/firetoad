@@ -39,6 +39,10 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/inbox          (multipart)                  files dropped on the panel, saved to inbox/ under
                                                         their own names and named by preflight; nothing parsed
   POST /api/balance        balance.run(key, amount, asof, write) a balance no file carries; rebuilds
+  GET  /api/account        add_account.run()            the statements in inbox/ no account has, each with the
+                                                        accounts typed at setup it could be — nothing written
+  POST /api/account        add_account.run(file, choice, write) {"file", "choice": "attach:<key>" | "new"}: the
+                                                        owner's choice for one statement, then its import (a job)
   POST /api/setting        setting.run(key, value, reset, write) one of the owner's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh"}         the dashboard's language switch: written where the panel
@@ -50,15 +54,17 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/open-log       —                            shows the app's log in the file manager
   GET  /api/setup          wizard.state()               the setup screens, drafted from inbox/ (demo folders)
   POST /api/setup          wizard.apply(answers, write) the answers file, scaffold, rebuild, first import (a job)
+  POST /api/setup/skip     —                            the setup's Skip: remembered, and the empty dashboard built;
+                                                        /panel opens the dashboard until /panel?setup=1
   GET  /api/ai             ai.status()                  AI assist: the service, on or not, the usage, what was sent (never the key)
   POST /api/ai             ai.turn_on()                 {"service", "key"?, "model"?}: a service by name; the address and model are the tool's
   POST /api/ai/off         ai.turn_off()                off, and the key deleted
   POST /api/ai/decline     ai.decline()                 the panel's "Not now": the first-time question is not asked again
   POST /api/ai/suggest     ai.suggest_open()            a job: the open merchants with no suggestion, asked once
-  GET  /api/updates        updates.status()             Check for new versions: on or not, the newest version, what was sent
-  POST /api/updates        updates.turn_on() + check()  on, and the day's check now (GitHub, then one GoatCounter count)
-  POST /api/updates/off    updates.turn_off()           off
-  POST /api/updates/decline updates.decline()           the panel's "Not now": off, and not asked again
+  GET  /api/updates        updates.status()             automatic updates and counting: each on or not, the newest
+                                                        version, what the last check found, the download
+  POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool} | {"keepOff": true};
+                                                        turning one on runs the day's check now
   GET  /api/tool           —                            how the folder's copy of the tool compares with the
                                                         app's (app.py tool_state: same / differs / newer)
   POST /api/sync           tools/sync.py                refreshes the folder's copy from the app's (a job)
@@ -91,6 +97,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 for d in ("update-dashboard", "monthly-import", "fetch-statements", "local-app", "setup"):
     sys.path.insert(0, os.path.join(SKILLS, d, "scripts"))
+import add_account  # noqa: E402  a statement for an account not in the register yet
 import ai  # noqa: E402  a model, by choice
 import balance  # noqa: E402
 import confirm  # noqa: E402
@@ -332,6 +339,18 @@ class App:
         return self.start_job("balance", True,
                               lambda say: verbs.public(balance.run(self.root, str(key), amount, asof=asof or None, write=True, say=say)))
 
+    def do_account_state(self):
+        return verbs.public(add_account.run(self.root))
+
+    def do_account(self, file, choice):
+        """The owner's choice for a statement no account has: attach it to a typed account, or a
+        new account. Never chosen here (2026-11-29: the owner confirms every match)."""
+        if not file or not isinstance(choice, str) or not (choice == "new" or choice.startswith("attach:")):
+            raise ValueError("file and a choice (attach:<key> or new) are needed")
+        return self.start_job("account", True,
+                              lambda say: verbs.public(add_account.run(self.root, file=os.path.basename(str(file)), choice=choice,
+                                                                       write=True, say=say)))
+
     def do_setting(self, key, value, reset=False):
         """One of the owner's numbers, changed from the dashboard (FINANCE.md §8e). Unlike the
         other writes it answers only when the value is written and the page rebuilt — a second or
@@ -467,21 +486,44 @@ class App:
             if updates.due(self.root):
                 updates.check(self.root, self.version())
                 log.info("updates: checked (newest %s)", updates.settings(self.root).get("latest"))
+            st = updates.status(self.root, self.version())
+            # the packaged app downloads a newer version for the next launch (selfupdate.py),
+            # in its own thread: a 26 MB download never holds a request
+            if st["newer"] and not st["staged"] and "stage" in self.tool_hooks and not getattr(self, "_staging", False):
+                self._staging = True
+
+                def go():
+                    try:
+                        ok = self.tool_hooks["stage"](st["latest"])
+                        log.info("updates: %s %s", "downloaded and checked" if ok else "could not download", st["latest"])
+                    except Exception:  # noqa: BLE001
+                        log.exception("updates: download failed")
+                    finally:
+                        self._staging = False
+                threading.Thread(target=go, name="firetoad-stage", daemon=True).start()
         except Exception:  # noqa: BLE001  the app works the same without it
             log.exception("updates: check failed")
 
-    def do_updates(self, verb):
-        if verb == "on":
-            updates.turn_on(self.root)
-            log.info("updates: on")
+    def do_updates(self, body):
+        if "auto" in body:
+            updates.set_auto(self.root, bool(body["auto"]))
+            log.info("updates: automatic updates %s", "on" if body["auto"] else "off")
+        elif "count" in body:
+            updates.set_count(self.root, bool(body["count"]))
+            log.info("updates: counting %s", "on" if body["count"] else "off")
+        elif body.get("keepOff"):
+            updates.keep_off(self.root)     # a 1.2.1 no, kept (updates.waiting)
+            log.info("updates: both kept off")
+        else:
+            raise ValueError("nothing to change")
+        if body.get("auto") or body.get("count"):
             self.check_updates()
-        elif verb == "off":
-            updates.turn_off(self.root)
-            log.info("updates: off")
-        elif verb == "decline":
-            updates.decline(self.root)
-            log.info("updates: not now")
-        return updates.status(self.root, self.version())
+        return self.updates_status()
+
+    def updates_status(self):
+        """updates.status, and whether this copy can update itself (the packaged app)."""
+        return {**updates.status(self.root, self.version()), "canSelf": "stage" in self.tool_hooks,
+                "downloading": bool(getattr(self, "_staging", False))}   # said while it runs (2026-12-01)
 
     def lang(self, q=None):
         """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json),
@@ -512,6 +554,45 @@ class App:
 
     def do_setup_state(self):
         return verbs.public(wizard.state(self.root))
+
+    # The setup's Skip (1.3.0; 2026-12-02, the owner: 「不想每次测试都进建账页面加一个跳过吧」): the
+    # dashboard of a folder not set up yet — empty, with Settings and the version — and the app
+    # opens on it from then on, until "Set up" on the dashboard (/panel?setup=1) brings the setup
+    # back. Remembered in .firetoad/settings.json under "setup"; findata/ is not touched.
+    def _settings_file(self):
+        return os.path.join(layout.state_dir(self.root), "settings.json")
+
+    def setup_skipped(self):
+        try:
+            return bool((json.load(open(self._settings_file(), encoding="utf-8")).get("setup") or {}).get("skipped"))
+        except (OSError, ValueError, AttributeError):
+            return False
+
+    def do_setup_skip(self, skip=True):
+        sp = self._settings_file()
+        try:
+            allset = json.load(open(sp, encoding="utf-8"))
+        except (OSError, ValueError):
+            allset = {}
+        if skip:
+            allset["setup"] = {"skipped": clock(self.root)[0].isoformat()}
+        else:
+            allset.pop("setup", None)
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        tmp = sp + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(allset, fh, indent=2, ensure_ascii=False)
+        os.replace(tmp, sp)
+        if skip and not self.dashboard():
+            busy = self.lock.acquire("rebuild")
+            if busy:
+                raise ValueError(f"{busy} is running; wait for it")
+            try:
+                rebuild.run(self.root, write=True)     # an empty register, in memory (rebuild.blank)
+            finally:
+                self.lock.release()
+        log.info("setup %s", "skipped" if skip else "asked for again")
+        return {"skipped": skip}
 
     def do_setup(self, answers):
         if not isinstance(answers, dict):
@@ -649,11 +730,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         t0 = time.monotonic()
         try:
             if path == "/":
+                # a folder just made: the setup is the way in, unless the owner skipped it (1.3.0) —
+                # its empty dashboard is built since then (rebuild.blank), so "nothing built" alone
+                # no longer says the folder is not set up
+                if rebuild.blank(app.root) and not app.setup_skipped():
+                    return self._send(302, b"", extra=(("Location", app.base + "/panel"),))
                 p = app.dashboard()
-                if not p:   # nothing built yet (a folder just made): the setup is the way in
+                if not p:   # nothing built yet: the setup is the way in
                     return self._send(302, b"", extra=(("Location", app.base + "/panel"),))
                 return self._send(200, open(p, "rb").read())
             if path == "/panel" and app.is_demo():
+                if q.get("setup", [""])[0] == "1":
+                    app.do_setup_skip(False)
+                elif app.setup_skipped() and app.dashboard():
+                    return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
                 return self._send(200, panel.render_setup(app.base, app.root, app.do_setup_state(),
                                                           app.job.public() if app.job else None, app.tool, app.lang(q)),
                                   extra=[("Content-Security-Policy",
@@ -664,7 +754,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                                     app.last_import(), app.job.public() if app.job else None,
                                                     app.lock.holder(), app.tool, app.lang(q),
                                                     first=(q.get("first", [""])[0] == "1"),
-                                                    upd=updates.status(app.root, app.version())),
+                                                    upd=app.updates_status()),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
                                           "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")])
@@ -683,9 +773,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if path == "/api/ai":
                 return self._json(200, True, ai.status(app.root), t0)
             if path == "/api/updates":
-                return self._json(200, True, updates.status(app.root, app.version()), t0)
+                return self._json(200, True, app.updates_status(), t0)
             if path == "/api/setup":
                 return self._json(200, True, app.do_setup_state(), t0)
+            if path == "/api/account":
+                return self._json(200, True, app.do_account_state(), t0)
             if path == "/api/events":
                 return self._events()
             return self._not_found()
@@ -739,6 +831,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 job, busy = app.do_refile(body.get("match"), body.get("category"))
             elif path == "/api/balance":
                 job, busy = app.do_balance(body.get("key"), body.get("amount"), body.get("asof"))
+            elif path == "/api/account":
+                job, busy = app.do_account(body.get("file"), body.get("choice"))
             elif path == "/api/setting":
                 res, busy = app.do_setting(body.get("key"), body.get("value"), body.get("reset", False))
                 if busy:
@@ -766,6 +860,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 job, busy = app.do_sync()
             elif path == "/api/setup":
                 job, busy = app.do_setup(body.get("answers") or {})
+            elif path == "/api/setup/skip":
+                return self._json(200, True, app.do_setup_skip(), t0)
             elif path == "/api/ai":
                 return self._json(200, True, app.do_ai(body), t0)
             elif path == "/api/ai/off":
@@ -774,8 +870,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_ai_decline(), t0)
             elif path == "/api/ai/suggest":
                 job, busy = app.do_ai_suggest()
-            elif path in ("/api/updates", "/api/updates/off", "/api/updates/decline"):
-                return self._json(200, True, app.do_updates(path.rsplit("/", 1)[1].replace("updates", "on")), t0)
+            elif path == "/api/updates":
+                return self._json(200, True, app.do_updates(body), t0)
             else:
                 return self._not_found()
             if busy:

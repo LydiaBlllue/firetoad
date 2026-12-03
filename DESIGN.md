@@ -356,15 +356,25 @@
   Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; opened as a file or as the demo, it says it works with the app.
-- **About FIRE Toad** (2026-11-28): *Version*; *Check for new versions*, a switch, off unless
-  the owner turns it on (the panel asks once), its one sentence saying it also counts,
-  anonymously, how many people use FIRE Toad; the *Privacy & Terms* line; *What was sent*, each
-  day's requests in plain words (*Checked for a new version*, *Anonymous usage count*), the
-  day's counts as one line; and *Contact us*,
+- **About FIRE Toad** (2026-11-28): *Version*; *Install new versions automatically*, a switch, on unless
+  the owner turns it off (a copy run from Python is told a new version is downloaded by hand);
+  *Anonymous usage count*, a switch, on unless the owner turns it off; the *Privacy & Terms* line.
+  An owner who said no to 1.2.1's *Check for new versions* finds both switches
+  off and one shaded line above them saying so, with *Keep both off* (2026-12-02, the owner:
+  「再问一次」, here only, never a card on the panel); turning either switch on, or *Keep both off*,
+  answers it, and nothing is sent until then (`updates.waiting`). Last, *Contact us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,
-  and *Contact us* still works.
+  and *Contact us* still works. **What a switch did is said** (2026-12-01, the owner: 「app 做了
+  事情，用户没看到」): turning one runs the day's check at once, a toast says what came of it
+  (`Automatic updates are on. FIRE Toad 1.2.1 is the newest version.`, a version being
+  downloaded, a check that got no answer, or that a switch is off), and the line under *Version*
+  keeps the last result — `Up to date. Checked Dec 1.`, `Version 1.3.0 is being downloaded…`
+  (the section asks the app again every few seconds until the download ends, and a toast says
+  how it ended), `…is downloaded…`, `…could not be downloaded automatically.` with *Download ↗*,
+  or a check that got no answer. There is no list of the requests (the owner, 2026-12-01: 「删掉
+  这个」); they are logged in `.firetoad/log/updates.jsonl` for support.
 - **Nothing technical, and every agreement in one place** (2026-11-29, the owner: 「把所有的 user
   agreement 都放在一个文件里。不要说任何 technical 的东西在页面里」). A switch says what it does in
   one plain sentence. What is sent, to whom, how often and on what terms is written only in
@@ -590,8 +600,8 @@ What breaks is **how much fits on one screen**.
 ## 6a. Screens the owner acts on
 
 The panel, the setup and the first-launch dialogs are instructions, and 5b and 6 hold there too.
-Eight rules (2026-11-12, user 001: the setup's first screen ran a question, its answer, a list
-and an instruction together in two paragraphs, and could not be read):
+Nine rules (2026-11-12, user 001: the setup's first screen ran a question, its answer, a list
+and an instruction together in two paragraphs, and could not be read; the ninth 2026-11-29):
 
 1. **One thing to do per screen, and the heading says it**, verb first: `Bring your last 1–3
    months`, not `Last month's files`.
@@ -609,6 +619,14 @@ and an instruction together in two paragraphs, and could not be read):
    not happen (`Your data stays as it is`), in one sentence.
 8. **Blocks of text stand apart**: at most two sentences in a block, space between blocks, small
    grey type for explanation and never under 12px.
+9. **The button row is at the foot of the card, in the same place on every screen**: back on
+   the left, the one thing to do on the right (a second button beside it, to its left). On a
+   screen taller than the window the row stays in view, held at the window's foot. One button,
+   one size, on every screen, in six states: normal; hover, a step lighter (the black one) or
+   darker (the light one); pressed, a step further; a ring for the keyboard and none for the
+   mouse; disabled, faded, with the reason in one line beside it — a button that cannot be
+   pressed yet is shown, never left out; busy, disabled and saying what is running
+   (`Building your page…`), its own label back when the run ends or fails.
 
 What a run printed is never the screen: it is folded under *Details* and opened only when the run
 did not finish. **Nothing a screen says may move what is already on it**: a run that
@@ -623,6 +641,14 @@ categorize` where there is room (the setup's last screen), `5 to categorize` in 
 header, which keeps its one short line — never `5 to confirm` — and says nothing on the web, where
 no app serves the page and nobody can answer (the live demo). **These screens never change the
 dashboard's layout**: the error box, the lists and the tables above are the panel's and the setup's.
+
+**The setup has a Skip** (1.3.0, 2026-12-02, the owner: 「不想每次测试都进建账页面加一个跳过吧」):
+beside the language switch on every setup screen. It opens the dashboard of the folder as it is —
+not set up, no data, Settings and the version there — and the app opens on that dashboard from
+then on. Home says in one line that the folder is not set up, and the sidebar's way to the panel
+reads *Set up →* (开始建账 →) and brings the setup back. Nothing is written to `findata/`: the
+dashboard is built from the register the setup would write for no account, held in memory
+(`rebuild.blank`), and check_data has nothing to check.
 
 **The Done screen is three lines** (1.0.7, the owner: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the
@@ -659,12 +685,18 @@ card its answer is a suggestion: its button comes first, edged in the purple the
 a suggestion, and one line under the buttons says `AI assist's suggestion: Grocery`. It is never
 chosen for the owner, and there is no *Accept all*.
 
-**Check for new versions on the panel** (2026-11-28). Asked once, on Done after an import, in a
-card under the result: `Tell you when there is a new version?`, one sentence of what it would
-send, *Turn on* and *Not now* the same size (off is the default, so neither stands out), and one
-grey line that says where to change it later. Either answer ends the asking. On, when a newer
-version is out, one line above the steps says `FIRE Toad 1.3.0 is out.` with *Download ↗* to the
-website.
+**Automatic updates on the panel** (2026-11-28). Automatic updates and counting this copy are
+both on by default and are announced nowhere: they are shown, and turned off, only in Settings →
+About FIRE Toad (the owner: 「只放在设置里」). When a newer
+version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
+steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
+next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once. A copy that cannot update
+itself (run from Python) says `FIRE Toad 1.3.0 is out.` with *Download ↗* to the website instead;
+while the download runs the line says `FIRE Toad 1.3.0 is being downloaded…`, and a download that
+did not go through or failed its checks says `FIRE Toad 1.3.0 is out, and it could not be
+downloaded automatically.` with *Download ↗*, until a later download goes through. A folder whose data is an older shape than the app's is
+converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
+everything put back if a step fails), and the panel says which of the two happened.
 
 ## 7. Principles for presenting data
 

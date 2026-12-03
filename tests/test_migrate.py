@@ -153,5 +153,29 @@ class Refusals(unittest.TestCase):
         self.assertEqual(digest(os.path.join(ws, "findata")), before)
 
 
+class Step18to19(unittest.TestCase):
+    """Schema 19 (2026-11-29): a banks.json row no document covers is a typed balance, `stated`."""
+
+    def test_an_uncovered_bank_row_becomes_stated_and_a_covered_one_stays(self):
+        ws = workspace_from(os.path.join(ROOT, "tests", "fixtures", "schema18"))
+        p = layout.path(ws, "accounts.json")
+        reg = read_json(p)
+        reg["accounts"].append({"inst": "Bank", "id": "—", "name": "Typed savings", "kind": "Savings", "cur": "CAD",
+                                "balance": 100.0, "asof": "2026-11-01", "src": "banks.json", "side": "asset",
+                                "role": "buffer", "reach": "today", "value": "statement", "ledger": None,
+                                "feeds": "", "key": "typed-savings"})
+        write_json(p, reg)
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_18to19.py"), ws)
+        self.assertEqual(rc, 0, out)
+        acc = {a["key"]: a for a in read_json(p)["accounts"]}
+        self.assertEqual(acc["typed-savings"]["value"], "stated")
+        self.assertEqual(acc["typed-savings"]["balance"], 100.0)
+        covered = {c for d in read_json(p)["documents"] for c in d.get("covers") or []}
+        for k, a in acc.items():
+            if a.get("src") == "banks.json" and k in covered:
+                self.assertEqual(a["value"], "statement", k)
+        self.assertEqual(schema_of(ws), 19)
+
+
 if __name__ == "__main__":
     unittest.main()

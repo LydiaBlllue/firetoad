@@ -209,7 +209,7 @@ def build(a, today):
     out[layout.rel("profile.json")] = json.dumps({
         "note": "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                 "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting.",
-        "schema": 18,
+        "schema": 19,
         "owner": a["owner"],
         # A question skipped is null, never a default that reads as a fact (2026-10-28, first
         # user: 1990 and $0 went onto the page). The page says Not set where one is needed.
@@ -218,24 +218,26 @@ def build(a, today):
     }, ensure_ascii=False, indent=2) + "\n"
 
     # --- the register: accounts, and the documents that arrive for them ------------------
-    seen, accounts, documents = set(), [], []
+    seen, accounts, documents, given = set(), [], [], {}
     for acc in a["accounts"]:
         k = acc.get("key") or acc_key(acc, seen)
         seen.add(k)
         tag = acc.get("tag") or tag_of(acc, k)
-        # An investment account's balance comes from the holdings export and nowhere else: a
-        # figure typed at setup would sit in the register while net worth read an empty export,
-        # and the Accounts page would accuse itself of double-counting. Keep what they said as
-        # `statedBalance` so nothing is lost; `balance` stays unknown until the first import.
+        # An investment account a file covers takes its balance from the holdings export and
+        # nowhere else: a figure typed at setup would sit in the register while net worth read
+        # the export. One no file covers is typed (`src` none, below, once the covers are known).
         investment = acc["kind"] in INVEST_KINDS
         # A stated item -- a home, a car, a loan with no statement -- has no source file: its
         # balance is the owner's word, dated. `src` "none" says so, and D20 keeps the date fresh.
         stated = acc["kind"] == "Property" or acc.get("src") == "none"
+        # A balance left blank stays unknown (null, never 0), and so has no date: the monthly
+        # panel asks for it, and the page says Not set (2026-11-29).
+        bal = acc.get("balance")
         rec = {
             "inst": acc["inst"], "id": acc.get("id", "—"), "name": acc["name"],
             "kind": acc["kind"], "cur": acc.get("cur", cur),
-            "balance": None if investment else acc.get("balance"),
-            "asof": None if investment else acc.get("asof", today),
+            "balance": None if investment else bal,
+            "asof": None if investment or bal is None else acc.get("asof") or today,
             "src": "none" if stated else acc.get("src", "banks.json" if acc["kind"] in CASH_KINDS | DEBT_KINDS
                                                     else "holdings_latest.csv"),
             "ledger": acc.get("ledger"), "feeds": flow_feeds(acc.get("feeds", "")), "key": k,
@@ -250,8 +252,6 @@ def build(a, today):
         # showed one (FINANCE.md §3a), and without the tag the import has nowhere to file it.
         if "Spending" in (acc.get("feeds") or "") or (acc.get("ledger") and acc["kind"] == "Chequing"):
             rec["spendTag"] = tag
-        if investment and acc.get("balance") is not None:
-            rec["statedBalance"] = acc["balance"]
         if acc.get("limit"):
             rec["limit"] = acc["limit"]
         if acc.get("ofxId"):                  # the bank's own id for it, as its OFX download names it
@@ -259,6 +259,7 @@ def build(a, today):
         if acc.get("gap"):
             rec["gap"] = acc["gap"]
         accounts.append(rec)
+        given[k] = acc
         doc = acc.get("doc")
         if doc:
             # `ep` is the entry point the table groups by, `closes` is displayed, so it is the
@@ -309,6 +310,22 @@ def build(a, today):
         accounts[:] = [x for x in accounts if x.get("id") not in others]
         for d in documents:
             d["covers"] = [c for c in d["covers"] if c not in gone]
+    # What a file covers is a statement or an export; what no file covers is the owner's word
+    # (FINANCE.md §8a, 2026-11-29: setup needs no statement). A bank account no document covers
+    # keeps its row in banks.json, valued `stated`, and the monthly panel asks for its balance
+    # until a statement is attached to it (add_account.py); an investment account no export
+    # covers is `src` none, its typed balance kept, as a home's is.
+    covered = {c for d in documents for c in d["covers"]}
+    for rec in accounts:
+        acc = given[rec["key"]]
+        if rec["key"] in covered:
+            continue
+        if rec["src"] == "banks.json":
+            rec["value"] = "stated"
+        elif rec["src"] == "holdings_latest.csv":
+            rec["src"], rec["value"] = "none", "stated"
+            rec["balance"] = acc.get("balance")
+            rec["asof"] = (acc.get("asof") or today) if acc.get("balance") is not None else None
     # Accounts abroad arrive as screenshots of an app, not as statements. One document covers them
     # all, so preflight has something to name a screenshot by (2026-09-12: without it, the first
     # import after setup stopped on two screenshots it could not place).
@@ -349,10 +366,10 @@ def build(a, today):
     }, ensure_ascii=False, indent=2) + "\n"
 
     # --- balances, split the way the dashboard reads them --------------------------------
-    assets = [{"inst": x["inst"], "account": x["name"], "balance": x["balance"] or 0,
+    assets = [{"inst": x["inst"], "account": x["name"], "balance": x["balance"],
                "currency": x["cur"], "asof": x["asof"]}
               for x in accounts if x["kind"] in CASH_KINDS and x["src"] == "banks.json"]
-    debts = [{"inst": x["inst"], "account": x["name"], "balance": x["balance"] or 0,
+    debts = [{"inst": x["inst"], "account": x["name"], "balance": x["balance"],
               "currency": x["cur"], "asof": x["asof"], "limit": x.get("limit")}
              for x in accounts if x["kind"] in DEBT_KINDS and x["src"] == "banks.json"]
     out[layout.rel("banks.json")] = json.dumps({
@@ -488,7 +505,9 @@ def build(a, today):
         "snapshots": [],
     }, ensure_ascii=False, indent=2) + "\n"
 
-    if any(x["kind"] == "Investment" for x in accounts):
+    # Only a holdings export brings positions and a foreign-currency rate; a TFSA typed by hand
+    # has neither, and an empty export would read as "everything sold".
+    if any(d.get("into") == "holdings_latest.csv" for d in documents):
         out[layout.rel("fx.json")] = json.dumps({
             "usd_cad": a.get("fx", 1.0),
             "asof": today,

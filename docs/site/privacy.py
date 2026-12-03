@@ -17,8 +17,8 @@ import path as road
 
 e = html.escape
 FILES = {"en": "PRIVACY.md", "zh": "PRIVACY.zh.md"}
-DESC = {"en": "What FIRE Toad keeps on your Mac, what can reach the internet and how to turn it off, and the terms you use it under.",
-        "zh": "FIRE蛙在你 Mac 上保存什么、哪些功能会连接互联网以及如何关闭，以及你使用它的条款。"}
+DESC = {"en": "What FIRE Toad keeps on your Mac, the three things that can reach the internet and how to turn each off, and the terms you use it under.",
+        "zh": "FIRE蛙在你 Mac 上保存什么、有哪三项功能会连接互联网以及如何关闭，以及你使用它的条款。"}
 CSS = """
 .legal { max-width:760px; padding-bottom:56px; }
 .art.legal h1 { margin:40px 0 6px; }
