@@ -353,11 +353,14 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 /* Once a month, three things to do (2026-11-17, user 001): one step a row, then the result, which asks
    nothing of you. A step is one or two sentences about what you do (2026-12-03, user 001: too many
    words; until then "You" and "The app" each had a line) and the picture says what the app does. The
-   words beside the whole picture: in two columns the panel's tall and short views left holes. */
+   words beside the whole picture: in two columns the panel's tall and short views left holes.
+   The pictures are smaller (2026-12-03, user 001): they set the page's length, not the words. A step's
+   picture is 420px wide, a question's a little over half the row, and in one column neither grows
+   past that. */
 .walk { display:grid; grid-template-columns:1fr; gap:20px; margin:0; padding:0; list-style:none; }
 .wk { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px;
-      display:grid; grid-template-columns:5fr 6fr; gap:20px 40px; align-items:center; }
-@media (max-width:980px) { .wk { grid-template-columns:1fr; padding:22px; } }
+      display:grid; grid-template-columns:1fr 420px; gap:20px 40px; align-items:center; }
+@media (max-width:980px) { .wk { grid-template-columns:1fr; padding:22px; } .wk .pic { max-width:420px; } }
 .wk .txt { display:flex; flex-direction:column; gap:16px; }
 .wk h3 { display:flex; align-items:center; gap:12px; font-size:20px; margin:0; letter-spacing:-.01em; }
 .wk h3 i { flex:none; width:28px; height:28px; border-radius:50%; background:var(--btn); color:#fff; font-style:normal;
@@ -369,12 +372,12 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 .wk.then { background:#eaf1ea; border-color:rgba(30,122,70,.22); }
 .wk.then h3 i { background:var(--ok); }
 .wk.then p { margin:0; font-size:15.5px; color:var(--ink-2); }
-.qs { display:grid; gap:56px; }
-.q { display:grid; grid-template-columns:4fr 7fr; gap:40px; align-items:center; }
-.q:nth-child(even) { grid-template-columns:7fr 4fr; }
+.qs { display:grid; gap:44px; }
+.q { display:grid; grid-template-columns:5fr 6fr; gap:40px; align-items:center; }
+.q:nth-child(even) { grid-template-columns:6fr 5fr; }
 .q:nth-child(even) .qt { order:2; }
 @media (max-width:980px) { .q, .q:nth-child(even) { grid-template-columns:1fr; gap:18px; }
-                           .q:nth-child(even) .qt { order:0; } }
+                           .q:nth-child(even) .qt { order:0; } .q .shot { max-width:560px; } }
 .q h3 { font-size:24px; letter-spacing:-.01em; margin:0 0 8px; }
 .q p { color:var(--ink-2); margin:0; font-size:16px; }
 /* FIRE questions (2026-11-17, user 001): the published pages in the road's order, four at most,
