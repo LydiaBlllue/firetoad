@@ -60,9 +60,8 @@ EN = dict(
     name="FIRE Toad",
     nav=[("#setup", "Setting up"), ("#banks", "Banks"), ("path/", "FIRE questions"), ("#faq", "FAQ")],
     h1="How many years until work is optional?",
-    lede=("FIRE Toad is a Mac app that tells you how many years until financial independence, and how long "
-          "your money lasts after you stop working. Drop in your bank statements once a month. It reads them "
-          "on your computer, with no bank login."),
+    lede=("FIRE Toad is a Mac app. It reads your bank statements and tells you how many years until financial "
+          "independence. No bank login."),
     demo="Try the live demo", get="Free download for Mac",
     download=("Apple silicon", "macOS 11 or later"), download_intel=("Intel", "macOS 10.15 or later"),
     mac=("Which Mac do I have?", "Open the Apple menu, then About This Mac. A line that says Chip means "
@@ -72,64 +71,48 @@ EN = dict(
            "Send yourself the link", "Link copied", "Open the demo anyway",
            "Paste it into a message or an email to yourself, then open it on your Mac."),
     hero_img="crop-fire.png", hero_alt="The FIRE page: how many years to financial independence, and what investing more each month changes",
-    points=[("Years, not just a budget.", "How many years until financial independence at what you really "
-             "invest, and how much sooner if you invest more. Your TFSA, RRSP and FHSA in one net worth, with "
+    points=[("Years, not just a budget.", "Worked out from what you really invest, with your TFSA, RRSP, FHSA, "
              "CPP and OAS counted."),
-            ("No bank login.", "You download your statements; the app reads them on your computer. "
-                               "There's no account to create. Each statement is "
-                               "checked against the totals your bank printed on it, so nothing is missed "
-                               "or counted twice."),
-            ("AI assist, if you want it.", "For a shop the app doesn't know, Claude, ChatGPT or DeepSeek can "
-             "suggest a category. It's off until you turn it on. Only the shop's name is sent, and you still choose.")],
+            ("No bank login.", "You download your statements and the app reads them on your computer. "
+                               "There's no account to create."),
+            ("AI assist, if you want it.", "It's off until you turn it on. Then only shop names are sent, "
+             "and you still choose the category.")],
     setup_lab="The first time", setup_h="Set up in 20–30 minutes", setup_img="setup",
-    setup=[("Bring 1–3 months", "Download your last one to three months of statements, plus your broker's export "
-            "if you have one, and drop them in.",
-            "Recognises each file and drafts your accounts from them.",
+    setup=[("Bring 1–3 months", "Download your last one to three months of statements and drop them in. "
+            "The app drafts your accounts from them.",
             "In the app: the files dropped in, and three accounts drafted from them"),
-           ("Check what it filled in", "Change only what's wrong: your accounts, your income and everyday spending, "
-            "whether to track FIRE, the day you'll import each month.",
-            "Fills in every screen from your files: each account and its balance, your pay, what your cards spend.",
+           ("Check what it filled in", "The app fills in every screen from your files. Change only what's wrong.",
             "In the app: each account filled in, with its balance and what it is for"),
            ("Build your page", "Press Build it, then categorize the shops it couldn't place.",
-            "Reads every file, checks each one adds up, and makes your page. Common Canadian chains are already filed.",
             "In the app: everything you set, checked once before the page is built")],
-    how_lab="A month with the app", how_h="Once a month, three things to do", you="You", app="The app",
-    steps=[("Get your files", "Download last month's statements from your bank, plus your broker's export if you have one.",
-            "Tells you which ones are still missing and where to find each.",
+    how_lab="A month with the app", how_h="Once a month, three things to do",
+    steps=[("Get your files", "Download last month's statements from your bank. The app tells you which are still missing.",
             "In the app: each account and what is still needed, and the files in the folder"),
-           ("Import", "Drag them in and press Import.",
-            "Reads each one on your Mac — nothing is uploaded — and only lets it in if it matches the "
-            "statement's own totals. You can undo it.",
+           ("Import", "Drag them in and press Import. They are read on your Mac, and nothing is uploaded.",
             "In the app: what the import will add, before anything is written"),
-           ("Categorize", "Answer what only you know: a new shop, an e-Transfer with no name. Some months "
+           ("Categorize", "Answer what only you know, like which category a new shop belongs in. Some months "
                           "there's nothing to ask.",
-            "Remembers every shop and sender you name.",
             "In the app: one question at a time, here an e-Transfer with no sender")],
     then_h="Then", then_p="Your page updates with the new month: what you spent, and where your net worth moved.",
     then_alt="In the app: what changed, with the net worth before and after",
     panel="panel",
     ai_lab="AI assist — optional", ai_h="A shop it doesn't know? AI suggests, you choose.",
-    ai=[("Suggests, never decides", "A shop the app has never seen comes with a suggested category: the first "
-         "button on its card, marked as AI assist's. You still tap the answer, and nothing accepts them all at once.",
+    ai=[("Suggests, never decides", "A shop the app has never seen comes with a suggested category, marked as "
+         "AI assist's. You still tap the answer.",
          "ai-card.png", "A card in the panel: AI assist's suggestion is the first button"),
-        ("Your AI, and you see what it got", "Claude, ChatGPT or DeepSeek with your own API key, or Ollama if it "
-         "already runs on your Mac. Only shop names go out, once a month — never an amount, a date or an account. "
-         "Settings lists every one sent and how many suggestions you kept. Off until you turn it on; off again "
-         "deletes the key.",
+        ("Your AI, and you see what it got", "Use Claude, ChatGPT, DeepSeek, or Ollama on your Mac. Only shop names "
+         "go out, never an amount, a date or an account. Settings lists every name sent.",
          "ai-settings.png", "Settings, AI assist: the service, the key, how often it was asked, what was sent")],
     q_lab="What it tells you",
-    qs=[("Where do I stand?", "Your net worth across every account and currency — each part labelled "
-                              "by what it's for, its bar coloured by how easily you can get to it.",
+    qs=[("Where do I stand?", "Your net worth across every account and currency.",
          "crop-home.png", "Home: net worth, years to financial independence, this month's investing and spending"),
-        ("Where did my money go?", "Your year by category and by month, with what stands out: "
-                                   "the biggest category, subscriptions, the priciest month.",
+        ("Where did my money go?", "Your year by category and by month.",
          "crop-year.png", "The year: spending by category and what stands out"),
         ("What do I own?", "Your investments by currency, by type of asset, and by account.",
          "crop-port.png", "Portfolio: by currency, kind of asset and account"),
         ("Is everything in?", "Which statements have arrived each month, and what's still missing.",
          "crop-src.png", "Statements: a dot for each month each statement arrived")],
     road_lab="FIRE questions", road_h="What to know on the way to financial independence",
-    road_lede="One question a page, answered in a sentence, with the sources and a calculator you can try.",
     road_more="See all FIRE questions →",
     banks_lab="Banks it reads", banks_h="Straight from your bank's own files",
     banks=[("Read directly", ["RBC · PDF", "BMO · PDF", "Wealthsimple · exports"]),
@@ -188,8 +171,7 @@ ZH = dict(
     name="FIRE蛙 FIRE Toad",
     nav=[("#setup", "建账"), ("#banks", "支持的银行"), ("path/", "FIRE 问答"), ("#faq", "常见问题")],
     h1="离财务自由，还有几年？",
-    lede=("FIRE蛙是一个 Mac app。它读你的银行对账单，算出你离财务自由还有几年，以及你不工作以后钱能用多久。"
-          "你每月把对账单拖进去一次，它在你的电脑上读取，不用连接银行。"),
+    lede="FIRE蛙是一个 Mac app。它读你的银行对账单，算出你离财务自由还有几年。不用连接银行。",
     demo="看在线演示", get="免费下载 Mac 版",
     download=("Apple 芯片", "macOS 11 及以上"), download_intel=("Intel 芯片", "macOS 10.15 及以上"),
     mac=("我的 Mac 是哪种？", "点左上角苹果菜单，再点「关于本机」。有「芯片」那一行的是 Apple 芯片，"
@@ -198,57 +180,42 @@ ZH = dict(
            "把链接发给自己", "链接已复制", "仍在手机上看演示",
            "粘贴到微信或邮件里发给自己，再在 Mac 上打开。"),
     hero_img="crop-fire-zh.png", hero_alt="FIRE 页：还要几年财务自由，每月多投一点会怎样",
-    points=[("不只记账，还算出你还要工作几年。", "FIRE蛙按你每月实际投资的金额，算出你还要工作几年才能财务自由，"
-             "也算出你每月多投资一些能提前多久。它把 TFSA、RRSP、FHSA 计入同一个净值，也把 CPP 和 OAS 算进去。"),
-            ("不用连接银行。", "你自己从网银下载对账单，FIRE蛙在你的电脑上读取，你不用注册账号。"
-             "它把每份对账单与银行印出的合计核对，所以不会漏记，也不会重记。"),
-            ("你想用的话，可以开启 AI 辅助。", "遇到 FIRE蛙不认识的商户，你可以让 Claude、ChatGPT 或 DeepSeek 建议一个分类。"
-             "AI 辅助默认关闭。开启以后，FIRE蛙只把商户名字发给 AI，分类最后由你决定。")],
+    points=[("不只记账，还算出你还要工作几年。", "按你每月实际投资的金额计算，TFSA、RRSP、FHSA、CPP 和 OAS 都计入。"),
+            ("不用连接银行。", "你自己下载对账单，FIRE蛙在你的电脑上读取，不用注册账号。"),
+            ("你想用的话，可以开启 AI 辅助。", "AI 辅助默认关闭。开启以后只发商户名字，分类由你决定。")],
     setup_lab="第一次使用", setup_h="建账需要 20–30 分钟", setup_img="setup-zh",
-    setup=[("准备最近 1–3 个月的文件","你从网银下载最近一到三个月的对账单。有券商账户的话，再导出一份券商记录。"
-            "然后把这些文件一起拖进 app。",
-            "它认出每份文件，并根据这些文件为你建好账户。",
+    setup=[("准备最近 1–3 个月的文件", "你从网银下载最近一到三个月的对账单，拖进 app。它根据这些文件为你建好账户。",
             "app 里：拖进来的文件，和据此起好的三个账户"),
-           ("核对它填好的内容", "你只需要改不对的地方：你的账户、每月收入和日常支出、是否跟踪 FIRE 目标、每月哪天导入。",
-            "它根据你的文件把每一屏填好：每个账户和余额、你的工资、每张卡每月的支出。",
+           ("核对它填好的内容", "它根据你的文件把每一屏填好，你只需要改不对的地方。",
             "app 里：每个账户都已填好，带余额和用途"),
            ("生成你的页面", "你点「开始生成」，再给它认不出的商户归类。",
-            "它读取每份文件、核对合计，然后生成你的页面。常见的加拿大连锁店它已经归好类。",
             "app 里：生成之前，把你定的都核对一遍")],
-    how_lab="每月怎么用", how_h="每个月，你只做三件事", you="你", app="app",
-    steps=[("下载对账单", "你从网银下载上个月的对账单。有券商账户的话，再导出一份券商记录。",
-            "它提醒你还缺哪几份文件，以及每份文件去哪里下载。",
+    how_lab="每月怎么用", how_h="每个月，你只做三件事",
+    steps=[("下载对账单", "你从网银下载上个月的对账单。app 提醒你还缺哪几份。",
             "app 里：每个账户还差什么，文件夹里已经有哪些文件"),
-           ("导入文件", "你把文件拖进 app，点「导入」。",
-            "它在你的 Mac 上逐份读取文件，不上传。文件里的交易与对账单上印的合计一致，它才收进来。导入以后你也可以撤销。",
+           ("导入文件", "你把文件拖进 app，点「导入」。文件在你的 Mac 上读取，不上传。",
             "app 里：写进去之前，先告诉你会加进来什么"),
-           ("给交易归类", "你回答只有你知道的事，比如第一次出现的商户属于哪一类、没写付款人的 e-Transfer 是谁付的。"
-            "有的月份它一个问题都不问。",
-            "你说过的商户和付款人，它都会记住。",
+           ("给交易归类", "你回答只有你知道的事，比如第一次出现的商户属于哪一类。有的月份它一个问题都不问。",
             "app 里：一次只问一件事，这里是一笔没写付款人的 e-Transfer")],
     then_h="然后", then_p="你的总览页多出新的一个月，你能看到这个月花了多少、净值变了多少。",
     then_alt="app 里：这次改了什么，净值前后各是多少",
     panel="panel-zh",
     ai_lab="AI 辅助（可选）", ai_h="遇到不认识的商户，AI 给出建议，由你来选。",
-    ai=[("AI 只提建议，不替你决定", "第一次出现的商户会带一个建议的类别。这个建议是卡片上的第一个按钮，"
-         "上面标明它来自 AI 辅助。选哪一类仍由你自己点，页面上没有「全部接受」的按钮。",
+    ai=[("AI 只提建议，不替你决定", "第一次出现的商户会带一个建议的类别，上面标明它来自 AI 辅助。选哪一类仍由你自己点。",
          "ai-card-zh.png", "面板里的一张卡片：AI 辅助的建议是第一个按钮"),
-        ("你用自己的 AI，也能看到发出去的每一项", "你可以用 Claude、ChatGPT 或 DeepSeek，这需要你自己的 API 密钥；"
-         "也可以用 Mac 上已经装好的 Ollama。FIRE蛙每月只发一次，只发商户名字，从不发金额、日期和账户。"
-         "设置页列出发过的每一个商户名字，以及你采纳了多少个建议。AI 辅助默认关闭。你关掉它的时候，FIRE蛙会把密钥一起删除。",
+        ("你用自己的 AI，也能看到发出去的每一项", "你可以用 Claude、ChatGPT、DeepSeek，或 Mac 上的 Ollama。"
+         "FIRE蛙只发商户名字，从不发金额、日期和账户。设置页列出发过的每一个名字。",
          "ai-settings.png", "设置里的 AI 辅助：服务、密钥、问过几次、发了什么")],
     q_lab="它能回答这些问题",
-    qs=[("我现在的净值是多少？", "这一页把你所有账户、所有币种的钱合成一个净值。每一行写明这笔钱的用途，"
-         "色条的颜色表示这笔钱取用起来有多方便。",
+    qs=[("我现在的净值是多少？", "这一页把你所有账户、所有币种的钱合成一个净值。",
          "crop-home-zh.png", "首页：净值、还要几年财务自由、这个月的投资和支出"),
-        ("我的钱都花到哪里了？", "这一页按分类和月份列出你一整年的支出，并标出值得注意的几项：最大的分类、订阅、支出最多的月份。",
+        ("我的钱都花到哪里了？", "这一页按分类和月份列出你一整年的支出。",
          "crop-year-zh.png", "这一年：按分类的支出和值得注意的地方"),
-        ("我的投资怎么分布？", "这一页把你的投资组合按币种、资产类别和账户分别列出。",
+        ("我的投资怎么分布？", "这一页按币种、资产类别和账户列出你的投资。",
          "crop-port-zh.png", "投资组合：按币种、资产类别和账户"),
-        ("我的对账单都齐了吗？", "这一页列出每份对账单哪些月份已经收到、哪些月份还缺。",
+        ("我的对账单都齐了吗？", "这一页列出每份对账单哪些月份还缺。",
          "crop-src-zh.png", "对账单：每份每个月到了就是一个点")],
     road_lab="FIRE 问答", road_h="走向财务自由之前，你要先弄懂几个问题",
-    road_lede="每一页回答一个问题：先用一句话给出答案，再列出出处，并附一个你可以自己试的计算器。",
     road_more="查看全部 FIRE 问答 →",
     banks_lab="支持哪些银行", banks_h="FIRE蛙直接读银行给你的文件",
     banks=[("直接读取", ["RBC 的 PDF 对账单", "BMO 的 PDF 对账单", "Wealthsimple 的导出文件"]),
@@ -383,8 +350,9 @@ details.mac p { margin:8px 0 0; }
 .points span { color:var(--ink-2); font-size:15px; }
 section { padding:72px 0 0; scroll-margin-top:60px; }
 h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; margin:0 0 28px; }
-/* Once a month, three things to do (2026-11-17, user 001): what you do is one short line, what the
-   app does the longer one under it; then the result, which asks nothing of you. One step a row, the
+/* Once a month, three things to do (2026-11-17, user 001): one step a row, then the result, which asks
+   nothing of you. A step is one or two sentences about what you do (2026-12-03, user 001: too many
+   words; until then "You" and "The app" each had a line) and the picture says what the app does. The
    words beside the whole picture: in two columns the panel's tall and short views left holes. */
 .walk { display:grid; grid-template-columns:1fr; gap:20px; margin:0; padding:0; list-style:none; }
 .wk { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px;
@@ -394,11 +362,7 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 .wk h3 { display:flex; align-items:center; gap:12px; font-size:20px; margin:0; letter-spacing:-.01em; }
 .wk h3 i { flex:none; width:28px; height:28px; border-radius:50%; background:var(--btn); color:#fff; font-style:normal;
            font-size:14px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
-.who { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:0; font-size:15.5px; line-height:1.5; }
-.who dt { color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-          padding-top:3px; white-space:nowrap; }
-.who dd { margin:0; color:var(--ink-2); }
-.who dd.you { color:var(--ink); }
+.wk .txt p { margin:0; font-size:16px; line-height:1.55; color:var(--ink-2); }
 .wk .pic { margin:0; }
 .wk .pic img { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--border);
                box-shadow:0 1px 2px rgba(46,44,41,.05), 0 10px 28px rgba(46,44,41,.08); }
@@ -415,7 +379,6 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 .q p { color:var(--ink-2); margin:0; font-size:16px; }
 /* FIRE questions (2026-11-17, user 001): the published pages in the road's order, four at most,
    each its question and its one-line answer, read from path.py so a page not yet written is never linked */
-.road-lede { color:var(--ink-2); font-size:17px; margin:-14px 0 24px; max-width:40em; }
 .roads { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0; padding:0; list-style:none; }
 @media (max-width:760px) { .roads { grid-template-columns:1fr; } }
 .roads a { display:block; height:100%; background:var(--surface); border:1px solid var(--border); border-radius:12px;
@@ -433,10 +396,16 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 .more { display:inline-block; margin-top:16px; color:var(--ink-2); font-size:15px; }
 .tell { color:var(--ink-2); font-size:17px; margin:14px 0 0; max-width:40em; }
 .tell a { color:var(--ink); }
-.faq { display:grid; grid-template-columns:1fr 1fr; gap:28px 48px; margin:0; }
-@media (max-width:760px) { .faq { grid-template-columns:1fr; } }
-.faq dt { font-weight:700; font-size:17px; margin:0 0 6px; }
-.faq dd { margin:0; color:var(--ink-2); font-size:15px; }
+/* The questions are a list and an answer opens on a click (2026-12-03, user 001: the page had too many
+   words; the nine answers were 37% of them). The answers are still in the page for a search engine. */
+.faq { max-width:46em; border-top:1px solid var(--border); }
+.faq details { border-bottom:1px solid var(--border); }
+.faq summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px;
+               padding:16px 2px; font-weight:700; font-size:17px; }
+.faq summary::-webkit-details-marker { display:none; }
+.faq summary::after { content:"+"; flex:none; color:var(--muted); font-weight:400; font-size:22px; line-height:1; }
+.faq details[open] summary::after { content:"\\2212"; }
+.faq p { margin:0 2px 18px; color:var(--ink-2); font-size:15.5px; }
 .end { margin:88px 0 0; background:var(--band); color:#fff; border-radius:18px; padding:44px 40px;
        display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; }
 .end h2 { margin:0; color:#fff; font-size:clamp(22px,2.6vw,28px); }
@@ -550,20 +519,18 @@ def page(t, base):
   <section id="setup">
     <p class="lab">{e(t['setup_lab'])}</p>
     <h2>{e(t['setup_h'])}</h2>
-    <ol class="walk">{''.join(f'<li class="wk"><div class="txt"><h3><i>{i}</i>{e(a)}</h3><dl class="who"><dt>{e(t["you"])}</dt>'
-                              f'<dd class="you">{e(y)}</dd><dt>{e(t["app"])}</dt><dd>{e(d)}</dd></dl></div>'
+    <ol class="walk">{''.join(f'<li class="wk"><div class="txt"><h3><i>{i}</i>{e(a)}</h3><p>{e(y)}</p></div>'
                               f'<figure class="pic">{img(t["setup_img"] + f"-{i}.png", alt)}</figure></li>'
-                              for i, (a, y, d, alt) in enumerate(t['setup'], 1))}</ol>
+                              for i, (a, y, alt) in enumerate(t['setup'], 1))}</ol>
     <a class="more" href="{GH}/blob/main/{t['install_doc']}">{e(t['install_more'])}</a>
   </section>
 
   <section id="how">
     <p class="lab">{e(t['how_lab'])}</p>
     <h2>{e(t['how_h'])}</h2>
-    <ol class="walk">{''.join(f'<li class="wk"><div class="txt"><h3><i>{i}</i>{e(a)}</h3><dl class="who"><dt>{e(t["you"])}</dt>'
-                              f'<dd class="you">{e(y)}</dd><dt>{e(t["app"])}</dt><dd>{e(d)}</dd></dl></div>'
+    <ol class="walk">{''.join(f'<li class="wk"><div class="txt"><h3><i>{i}</i>{e(a)}</h3><p>{e(y)}</p></div>'
                               f'<figure class="pic">{img(panel(i), alt)}</figure></li>'
-                              for i, (a, y, d, alt) in enumerate(t['steps'], 1))}<li class="wk then"><div class="txt"><h3><i>✓</i>{e(t['then_h'])}</h3>
+                              for i, (a, y, alt) in enumerate(t['steps'], 1))}<li class="wk then"><div class="txt"><h3><i>✓</i>{e(t['then_h'])}</h3>
       <p>{e(t['then_p'])}</p></div><figure class="pic">{img(panel(4), t['then_alt'])}</figure></li></ol>
   </section>
 
@@ -584,7 +551,6 @@ def page(t, base):
   <section id="road">
     <p class="lab">{e(t['road_lab'])}</p>
     <h2>{e(t['road_h'])}</h2>
-    <p class="road-lede">{e(t['road_lede'])}</p>
     <ul class="roads">{''.join(f'<li><a href="path/{s["slug"]}/"><b>{e(s[t["lang"][:2]]["title"])}</b><span>{e(s[t["lang"][:2]]["line"])}</span></a></li>' for s in road_stops()[:4])}</ul>
     <a class="more" href="path/">{e(t['road_more'])}</a>
   </section>
@@ -592,7 +558,7 @@ def page(t, base):
   <section id="faq">
     <p class="lab">{e(t['faq_lab'])}</p>
     <h2>{e(t['faq_h'])}</h2>
-    <dl class="faq">{''.join(f'<div><dt>{e(q)}</dt><dd>{code(e(a), 1)}</dd></div>' for q, a in t['faq'])}</dl>
+    <div class="faq">{''.join(f'<details><summary>{e(q)}</summary><p>{code(e(a), 1)}</p></details>' for q, a in t['faq'])}</div>
   </section>
 
   <div class="end"><h2>{e(t['end_h'])}</h2><div class="actions">{btns}</div>{onphone}</div>
