@@ -225,7 +225,7 @@ def build(args):
             dmg = os.path.join(TOOL, "dist", f"FIRE-Toad-{ver}{'-Intel' if intel else ''}.dmg")
             if os.path.exists(dmg):
                 os.remove(dmg)
-            make_dmg(out, dmg)
+            make_dmg(out, dmg, strict=bool(args.notarize))
             if args.sign:
                 run(["codesign", "--force", "--timestamp=none" if args.sign == "-" else "--timestamp", "--sign", args.sign, dmg])
             if args.notarize:
@@ -307,7 +307,25 @@ def notarize(path, profile):
     print(f"  ✓ notarised: {os.path.basename(path)}")
 
 
-def make_dmg(app, dmg):
+def draw_background(out):
+    """The disk image's picture (dmg_art.py) at `out`. With this Python's Pillow, else with uv's
+    (the build itself may run under `uv run python`, which has none). None when drawn, else why not."""
+    try:
+        import dmg_art
+        dmg_art.write(out)
+        return None
+    except Exception as e:  # noqa: BLE001
+        why = str(e) or type(e).__name__
+    if shutil.which("uv"):
+        r = subprocess.run(["uv", "run", "--no-project", "--with", "Pillow", "python",
+                            os.path.join(HERE, "dmg_art.py"), out], capture_output=True, text=True)
+        if r.returncode == 0 and os.path.exists(out):
+            return None
+        why += f"; with uv's Pillow: {(r.stderr.strip().splitlines() or ['exit %d' % r.returncode])[-1]}"
+    return why
+
+
+def make_dmg(app, dmg, strict=False):
     """The disk image a person opens: the app in the middle and the instruction in both
     languages under it — double-click, and the app installs itself (app.py
     install_from_disk_image) — with the note at the foot (build/dmg_art.py, build/dmg/). No
@@ -317,7 +335,10 @@ def make_dmg(app, dmg):
     background, the icon size and where each icon sits, and the image is then compressed. A
     .DS_Store written without Finder (dmgbuild) is ignored by Finder on macOS 26: the window came
     out blank. The first build asks once for permission to control Finder. Without Finder (or
-    without Pillow) the image still has all three things, in Finder's plain window."""
+    without Pillow) the image still has all three things, in Finder's plain window — but not a
+    release: `strict` (a notarised build) stops instead. 1.2.2 shipped the plain window unnoticed,
+    built with `uv run python`, which has no Pillow (2026-12-02); the picture is now drawn with
+    uv's Pillow when this Python has none (draw_background)."""
     import tempfile
     notes = [os.path.join(HERE, "dmg", f) for f in sorted(os.listdir(os.path.join(HERE, "dmg"))) if not f.startswith(".")]
     vol = os.path.join("/Volumes", NAME)
@@ -332,13 +353,16 @@ def make_dmg(app, dmg):
     for f in notes:
         shutil.copy(f, stage_dir)
     laid_out = False
-    try:
-        import dmg_art
-        os.makedirs(os.path.join(stage_dir, ".background"))
-        dmg_art.write(os.path.join(stage_dir, ".background", "bg.tiff"))
-    except Exception as e:                       # no Pillow, no tiffutil: the plain window
-        print(f"  · plain disk image (the background could not be drawn: {e})")
+    os.makedirs(os.path.join(stage_dir, ".background"))
+    why = draw_background(os.path.join(stage_dir, ".background", "bg.tiff"))
+    if why:                                      # no Pillow, no tiffutil: the plain window
+        if strict:
+            shutil.rmtree(work, ignore_errors=True)
+            sys.exit(f"  ✗ the disk image's background could not be drawn ({why}): a release is not shipped without it")
+        print(f"  · plain disk image (the background could not be drawn: {why})")
         dmg_art = None
+    else:
+        import dmg_art
     if dmg_art:
         rw = os.path.join(work, "rw.dmg")
         run(["hdiutil", "create", "-quiet", "-volname", NAME, "-srcfolder", stage_dir, "-fs", "HFS+",
@@ -375,6 +399,9 @@ end tell"""
         if laid_out:
             run(["hdiutil", "convert", "-quiet", rw, "-format", "UDZO", "-ov", "-o", dmg])
     if not laid_out:
+        if strict:
+            shutil.rmtree(work, ignore_errors=True)
+            sys.exit("  ✗ Finder did not lay out the disk image: a release is not shipped in the plain window")
         shutil.rmtree(os.path.join(stage_dir, ".background"), ignore_errors=True)
         run(["hdiutil", "create", "-volname", NAME, "-srcfolder", stage_dir, "-ov", "-format", "UDZO", dmg])
     shutil.rmtree(work, ignore_errors=True)
