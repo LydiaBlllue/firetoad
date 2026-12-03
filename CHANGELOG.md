@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 — 2026-12-02
+## 1.3.0 — 2026-12-03
 
 - **The app updates itself** (自动安装新版本, on unless you turn it off). Once a day it checks for
   a new version; the packaged app downloads it, installs it only if our signature and Apple's
@@ -35,6 +35,9 @@
 - **A later statement joins the account you typed.** When a statement arrives for an account
   you set up by hand, the panel asks which typed account it belongs to (or a new one); joined,
   the statement's balance replaces the typed one and the panel says the difference.
+- **The disk image shows how to install again.** The 1.2.2 disk images opened in Finder's plain
+  window, without the picture that says to double-click FIRE Toad; the build now draws it, and a
+  release build stops if it cannot.
 - **The setup's buttons**: back on the left, the next step on the right, the row stays at the
   foot of the window; one size on the panel and the setup, with hover, pressed and keyboard
   focus states.
