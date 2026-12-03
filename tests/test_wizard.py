@@ -110,5 +110,60 @@ class NoAccounts(unittest.TestCase):
         self.assertEqual(cm.exception.code, 1)
 
 
+class Added(unittest.TestCase):
+    """An account added by hand (2026-11-29, setup with no statement): its role is kept, a blank
+    balance stays unknown, a home can be added, and the scaffold — not the wizard — decides where
+    its balance lives."""
+    def merge(self, row):
+        return wizard.merge({"accounts": []}, {"goal": "no", "added": [row]}, "2026-11-29")["accounts"][0]
+
+    def test_the_role_is_kept(self):
+        a = self.merge({"inst": "Bank", "name": "Fund", "kind": "Savings", "role": "set-aside", "balance": "5"})
+        self.assertEqual((a["role"], a["reach"]), ("set-aside", "spoken"))
+
+    def test_a_blank_balance_is_none_and_undated(self):
+        a = self.merge({"inst": "Bank", "name": "Savings", "kind": "Savings", "balance": ""})
+        self.assertIsNone(a["balance"])
+        self.assertNotIn("asof", a)
+
+    def test_a_home_can_be_added(self):
+        a = self.merge({"inst": "Home", "name": "House", "kind": "Property", "balance": "500,000"})
+        self.assertEqual((a["kind"], a["balance"], a["role"], a["reach"]), ("Property", 500000.0, "none", "locked"))
+        self.assertIn("Property", wizard.screens({"accounts": []}, "2026-11-29")["accounts"]["kinds"])
+
+    def test_no_src_is_set_and_a_card_has_no_role(self):
+        a = self.merge({"inst": "Bank", "name": "Card", "kind": "Credit card", "balance": "120"})
+        self.assertNotIn("src", a)
+        self.assertNotIn("role", a)
+        self.assertEqual(a["balance"], -120.0)
+
+
+class Blocking(unittest.TestCase):
+    """What stops the first screen (2026-11-29, setup with no statement): an old Python always;
+    the PDF reader missing only when a PDF waits to be read. An empty inbox stops nothing."""
+    def blocking(self, files, py=True, pdf=True):
+        chk = {"python": {"ok": py}, "pdf": {"ok": pdf}}
+        with mock.patch.object(wizard.ready, "check", return_value=chk), \
+             mock.patch.object(wizard, "inbox_files", return_value=files):
+            return wizard.blocking("/nowhere")
+
+    def test_no_file_stops_nothing(self):
+        self.assertEqual(self.blocking([]), [])
+
+    def test_no_pdf_reader_stops_only_a_pdf(self):
+        self.assertEqual(self.blocking([], pdf=False), [])
+        self.assertEqual(self.blocking(["download.ofx"], pdf=False), [])
+        self.assertEqual(self.blocking(["Statement.PDF"], pdf=False), ["pdf"])
+
+    def test_an_old_python_always_stops(self):
+        self.assertEqual(self.blocking([], py=False), ["python"])
+
+    def test_no_inbox_still_drafts(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = wizard.draft_of(root)
+            self.assertEqual(d["accounts"], [])
+            self.assertTrue(wizard.screens(d, "2026-11-29")["accounts"]["roles"])
+
+
 if __name__ == "__main__":
     unittest.main()

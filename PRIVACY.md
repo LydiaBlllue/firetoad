@@ -1,6 +1,6 @@
 # Privacy & Terms
 
-*Last changed: 30 November 2026.* [中文](PRIVACY.zh.md)
+*Last changed: 2 December 2026.* [中文](PRIVACY.zh.md)
 
 FIRE Toad is a free, open-source app that keeps your finances in a folder on your Mac. This page
 is everything it promises about your data and the terms you use it under. It is the only place
@@ -14,8 +14,8 @@ computer, nothing is sent.
 
 - Your statements, balances and files stay on your Mac. There is no account, no sign-in and no
   FIRE Toad server.
-- Two features can reach the internet, both off until you turn them on in Settings: Check for
-  new versions, which also sends an anonymous usage count, and AI assist.
+- Three features can reach the internet, and each has its own switch in Settings: automatic
+  updates, the anonymous usage count, and AI assist.
 - We never see your financial data, and we do not sell anything.
 
 ## What stays on your Mac
@@ -25,31 +25,42 @@ plans, settings and the dashboard. It is a folder of plain CSV and JSON files an
 in a place you choose. The app's own page is served on your computer only, and no other computer
 can open it.
 
-Outside that folder the app keeps two things on your Mac: which folder you chose, and a log of
-the app's own steps, for when something goes wrong.
+Outside that folder the app keeps three things on your Mac: which folder you chose, a new version
+waiting to be installed, and a log of the app's own steps, for when something goes wrong.
 
 ## What can leave your Mac, and when
 
-### Check for new versions: off unless you turn it on
+If you turned down or turned off Check for new versions in version 1.2.1, both automatic updates
+and the anonymous usage count stay off after you upgrade, until you choose in **Settings → About
+FIRE Toad**.
 
-After your first import, the app asks once whether to tell you when there is a new version. You
-can also turn it on or off at any time in **Settings → About FIRE Toad → Check for new
-versions**. Until you turn it on, the app contacts no one.
+### Automatic updates: on unless you turn it off
 
-While it is on, once a day when the app opens, it asks GitHub, where FIRE Toad is published,
-whether there is a newer version. If there is, the app says so and links to the download; it
-installs nothing by itself. What GitHub receives is the request and the app's version number.
-Like every request on the internet, it also carries your computer's internet address.
+Once a day, when the app opens, it asks GitHub, where FIRE Toad is published, whether there is a
+newer version. If there is, the app downloads it from GitHub and installs it the next time you
+open FIRE Toad. It installs a new version only after checking that we signed it and Apple
+notarised it. If the new version stores data in a new format, the app first backs up your data,
+then converts it on your Mac.
 
-While it is on, the app also sends an anonymous usage count to GoatCounter, the privacy-friendly
-counter our website also uses, so we know how many people use FIRE Toad. It sends one count a
-day, plus one more the first time the app is opened in a week, in a month and ever. That way we
-can tell daily, weekly and monthly use apart. A count carries the app's version number and that
-it runs on a Mac, nothing else: no amount, merchant, account, file or name, and nothing that
-tells your copy from anyone else's. GoatCounter sees your internet address with the request and
-says it does not store it.
+What GitHub receives is the request and the app's version number. Like every request on the
+internet, it also carries your computer's internet address.
 
-Turning Check for new versions off stops both.
+Turn it off in **Settings → About FIRE Toad → Install new versions automatically**. While it is
+off, the app does not contact GitHub, and you can download new versions from firetoad.app
+yourself.
+
+### Anonymous usage count: on unless you turn it off
+
+To know how many people use FIRE Toad, the app sends an anonymous count to GoatCounter, the
+privacy-friendly counter our website also uses. It sends one count a day, plus one more the first
+time the app is opened in a week, in a month and ever. That way we can tell daily, weekly and
+monthly use apart.
+
+A count carries the app's version number and that it runs on a Mac, nothing else: no amount,
+merchant, account, file or name, and nothing that tells your copy from anyone else's. GoatCounter sees your internet address
+with the request and says it does not store it.
+
+Turn it off in **Settings → About FIRE Toad → Anonymous usage count**.
 
 ### AI assist: off unless you turn it on
 
@@ -79,9 +90,11 @@ None of the features above carries them.
 
 ## What you can check
 
-Settings lists every request the app has made, with the day and whether it went through. The
-new-version check and the count are listed under About FIRE Toad, AI assist under AI assist. FIRE Toad's
-code is open on GitHub, so anyone can check what it sends.
+**Settings → AI assist** lists every request AI assist has made, with the day and whether it
+went through. **Settings → About FIRE Toad** shows what the day's check for a new version found.
+Every request for automatic updates and the usage count is also written to a log in your folder
+(.firetoad/log/updates.jsonl). FIRE Toad's code is open on GitHub, so anyone can check what it
+sends.
 
 ## If you use FIRE Toad with Claude Code
 

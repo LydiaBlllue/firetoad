@@ -856,8 +856,29 @@ def check(root):
                 note("D14", f"archive tags in use: {len(seen)} of {len(known)} declared", "hygiene")
 
         loose = sorted(akeys - {c for d in docs for c in d["covers"]})
-        if loose:
-            note("D14", "no document delivers: " + ", ".join(loose))
+        # A balance the owner typed is waiting for its first statement, not missing one: said
+        # apart, so the line reads as the state it is (2026-11-29).
+        typed_ = {a.get("key") for a in aj["accounts"] if a.get("value") == "stated"}
+        # A statement filed as a new account beside the one the owner typed for it counts the
+        # same money twice: one bank, one kind, a typed row next to a statement's row is said
+        # (2026-11-29; the way in is add_account.py --attach, which the panel offers). Two real
+        # accounts of one kind at one bank read the same, so this is a question, not an error.
+        cov_ = {c for d in docs for c in d["covers"]}
+        nrm = lambda x: re.sub(r"[^a-z0-9]", "", (x or "").lower())
+        for a in aj["accounts"]:
+            if a.get("key") not in typed_ or a.get("key") in cov_ or a.get("src") not in ("banks.json", "none", None) \
+                    or a.get("kind") == "Property" or a.get("role") == "owed":
+                continue
+            twin = next((b for b in aj["accounts"] if b.get("key") in cov_ and b.get("kind") == a.get("kind")
+                         and nrm(b.get("inst")) and nrm(b.get("inst")) == nrm(a.get("inst"))), None)
+            if twin:
+                warn("D14", f"accounts.json {a['inst']} {a['name']} is typed by hand and {twin['inst']} {twin['name']} "
+                            f"has statements, both {a.get('kind')}: if they are one account it is counted twice — "
+                            f"remove the typed row ({a['key']}), and the statement's balance stands", "hygiene")
+        if [k for k in loose if k in typed_]:
+            note("D14", "typed by hand, no statement yet: " + ", ".join(k for k in loose if k in typed_))
+        if [k for k in loose if k not in typed_]:
+            note("D14", "no document delivers: " + ", ".join(k for k in loose if k not in typed_))
         note("D14", f"accounts.json: {len(aj['accounts'])} accounts, {len(docs)} documents, "
                     f"{checked} balances re-derived and matching, {len(aj['gaps'])} open gaps")
 
@@ -870,6 +891,7 @@ def check(root):
         REACHES, VALUES = ("today", "costs", "spoken", "lent", "locked", "abroad"), ("export", "statement", "stated")
         V_OF_SRC = {"holdings_latest.csv": "export", "banks.json": "statement", "foreign.json": "statement"}
         keys_ = {a.get("key") for a in aj["accounts"]}
+        covered_ = {c for d in aj.get("documents", []) for c in d.get("covers") or []}
         side_of = {a.get("key"): a.get("side") for a in aj["accounts"]}
         n_ax = 0
         for a in aj["accounts"]:
@@ -880,9 +902,16 @@ def check(root):
             if a.get("value") not in VALUES:
                 err("D19", f"{who}: value must be export, statement or stated, not {a.get('value')!r}")
             want_v = V_OF_SRC.get(a.get("src"), "stated")
+            # A banks.json row is a statement's only when a document covers it; one no file
+            # covers is a balance the owner typed (setup with no statement, 2026-11-29), and
+            # calling it a statement would claim a source nothing can re-derive.
+            if a.get("src") == "banks.json" and a.get("key") not in covered_:
+                want_v = "stated"
             if a.get("value") in VALUES and a.get("value") != want_v:
                 err("D19", f"{who}: value is {a['value']} but its balance comes from "
-                           f"{a.get('src') or 'nowhere'}, which makes it {want_v}")
+                           f"{a.get('src') or 'nowhere'}"
+                           + (" and no document covers it" if a.get("src") == "banks.json" and want_v == "stated" else "")
+                           + f", which makes it {want_v}")
             if a["side"] == "liability":
                 for k in ("role", "reach"):
                     if a.get(k) is not None:
@@ -1290,12 +1319,28 @@ def check(root):
 MONEY = ("reconcile", "rules")
 
 
+def not_set_up(root):
+    """A folder the app made and nobody has set up (profile.json `blank`, no register): since 1.3.0
+    the setup's Skip opens its dashboard (2026-12-02), built from an empty register in memory
+    (rebuild.blank). There is no money in it to check, and that is not a fault."""
+    if os.path.exists(layout.path(root, "accounts.json")):
+        return False
+    try:
+        with open(layout.path(root, "profile.json"), encoding="utf-8") as fh:
+            return bool(json.load(fh).get("blank"))
+    except (OSError, ValueError):
+        return False
+
+
 def main(argv):
     """--money: only whether the money is right (reconcile, rules) — what runs by itself after
     every edit to findata/ and at the end of an import. Whether the page is current and whether
     the data is tidy wait for "check the page" (checks.py --level page), 2026-11-05."""
     v = "-v" in argv or "--verbose" in argv
     root = next((a for a in argv if not a.startswith("-")), ".")
+    if not_set_up(root):
+        print("=== data — is the money true ===\n  not set up yet: no register and no money, so nothing to check")
+        return 0
     F = check(root)
     if "--money" in argv:
         F = [f for f in F if f[3] in MONEY]

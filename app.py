@@ -358,6 +358,49 @@ def eject_later(vol):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
+# ---------------------------------------------------------------- updating itself
+def updates_dir():
+    """Where a downloaded new version waits for the next launch: beside settings.json."""
+    return os.path.join(support_dir(), "updates")
+
+
+def can_self_update():
+    """The packaged app, installed in an Applications folder it may write to."""
+    app = bundle_path()
+    return bool(app) and not app.startswith("/Volumes/") and "/AppTranslocation/" not in app \
+        and os.access(os.path.dirname(app), os.W_OK)
+
+
+def install_waiting(slog):
+    """At launch, before anything else: a newer version downloaded and checked earlier
+    (selfupdate.py) replaces this app, which opens it and quits. True when it did."""
+    if not can_self_update():
+        return False
+    import selfupdate
+    have = tool_version()
+    v, why = selfupdate.install(bundle_path(), updates_dir(), have)
+    if not v:
+        if why != "nothing waiting":
+            slog.warning("update not installed: %s", why)
+        return False
+    s = load_settings()
+    s["updated"] = {"from": have, "to": v}
+    save_settings(s)
+    slog.info("updated itself from %s to %s; opening the new version", have, v)
+    subprocess.run(["open", "-n", bundle_path()])
+    return True
+
+
+def stage_update(root, version):
+    """After the day's check finds `version`: download it and check it (selfupdate.stage), for
+    the next launch to install. Logged with the check's requests."""
+    import selfupdate
+    import updates
+    ok, why = selfupdate.stage(version, bundle_path(), updates_dir(), updates.agent(tool_version()))
+    updates.staged_result(root, version, ok, why)
+    return ok
+
+
 # ---------------------------------------------------------------- main
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -381,6 +424,8 @@ def main(argv):
     if bundle_path() and bundle_path().startswith("/Volumes/"):
         slog.warning("running from the disk image: it could not be copied into Applications")
     eject_later(a.eject)
+    if install_waiting(slog):
+        return 0
     root = choose_workspace(a)
     if not root:
         slog.info("no folder chosen; quit")
@@ -391,6 +436,25 @@ def main(argv):
         remember(root)
     import server
     tool = tool_state(root)
+    converted = None
+    if tool["state"] == "migrate":
+        # the folder's data is an older shape than this app builds: the app converts it itself,
+        # backed up first and put back if any step fails (convert.py; 2026-11-28, the owner)
+        import convert
+        if convert.needed(root, TOOL, tool_version()):
+            slog.info("the folder's data is schema %s, the app's %s: converting", tool["schema"]["workspace"], tool["schema"]["app"])
+            same = os.path.realpath(TOOL) == os.path.realpath(root)
+            converted = convert.run(root, TOOL, version=tool_version(), refresh=None if same else (lambda: refresh_tool(root)),
+                                    say=lambda l: slog.info(l.strip()))
+            if not converted["ok"]:
+                converted["report"] = applog.report("convert", converted["at"].replace(":", "")[-6:], "STOPPED",
+                                                    f"converting schema {converted['from']} to {converted['to']} stopped at {converted['step']}",
+                                                    converted["lines"], tool_version())
+            if not converted["ok"]:
+                convert.remember_code(root, converted["report"]["code"])
+            tool = tool_state(root)
+        else:
+            converted = convert.last(root)   # tried by this version and failed: said again, not retried
     if FROZEN and tool["state"] == "differs":
         # the packaged app brings the folder's copy of the tool up to its own version by itself:
         # it never touches data, and the owner of an app has no way to judge "refresh the copy"
@@ -403,6 +467,13 @@ def main(argv):
             slog.error("%s: the folder's copy could not be updated (exit %s)", applog.code("update", "STOPPED"), rc)
     elif tool["state"] != "same":
         slog.info("the folder's copy of the tool: %s", tool["state"])
+    s = load_settings()
+    if s.get("updated"):                 # said once, on the first panel of the new version
+        tool["updated"] = s.pop("updated")
+        save_settings(s)
+    if converted:
+        tool["converted"] = {k: converted.get(k) for k in ("ok", "from", "to", "backup", "step")}
+        tool["converted"]["code"] = (converted.get("report") or {}).get("code") or converted.get("code")
     here = {}
 
     def ready(url, app):
@@ -415,7 +486,8 @@ def main(argv):
 
     def serve():
         return server.serve(root, a.port, ready=ready, tool=tool,
-                            tool_hooks={"state": lambda: tool_state(root), "refresh": lambda: refresh_tool(root)})
+                            tool_hooks={"state": lambda: tool_state(root), "refresh": lambda: refresh_tool(root),
+                                        **({"stage": lambda v: stage_update(root, v)} if can_self_update() else {})})
 
     def reopen():
         server.log.info("opened again: the panel")   # (the Dock, or a double-click while running)

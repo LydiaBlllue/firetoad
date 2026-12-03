@@ -158,6 +158,8 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .set-pane .set-grp{margin-top:0}
 .set-pane .set-grp h3 + .set-row,.set-pane h2 + .set-row{border-top:0}
 .set-pane .why a,.set-pane .fine a{color:var(--bar);text-decoration:none;white-space:nowrap}
+.set-pane .set-ask{font-size:13px;color:var(--ink-2);line-height:1.55;background:var(--pill);border-radius:10px;padding:10px 12px;margin:10px 0 2px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.set-pane .set-ask .pill{flex:none}
 .set-pane .fine{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
 .set-pane .fine + .fine{margin-top:4px}
 .set-pane .meta{margin-top:4px;max-width:none}
@@ -445,6 +447,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   <div id="partNote" style="margin:0 0 10px"></div>
 
 <section data-pg="home" hidden>
+<div id="homeBlank" style="margin-bottom:12px" hidden></div>
 <div class="grid-stats" id="homeStats"></div>
 <div class="card" style="margin-bottom:10px">
   <div class="lab" id="bothLab" data-t="home.net_worth">Net worth</div>
@@ -1018,7 +1021,7 @@ function setYear(y){
 const PROFILE = {};
 const BROKER = "";          // the institution that holds the portfolio, from accounts.json
 const CP = INVEST.counterparty || null;   // who pays money back, from cashflow.json
-const VERSION = "1.2.2";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
+const VERSION = "1.3.0";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The brand is data, not markup: it used to be typed into the <title>, the sidebar and the link
 // between the two dashboards, which is three places to miss when someone makes this theirs.
 // FIRE Toad is the product; the owner's name is the instance. Both are shown, neither typed
@@ -1036,6 +1039,8 @@ addEventListener("DOMContentLoaded", () => {
   // at the foot of the sidebar; opened from disk there is no panel to go to (2026-11-08)
   const tp = document.getElementById("toPanel");
   if(tp && location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname)) tp.hidden = false;
+  // not set up yet (the setup's Skip, 1.3.0): the same place leads back to the setup
+  if(tp && PROFILE.blank){ tp.textContent = T("shell.to_setup"); tp.href = "panel?setup=1"; }
 });
 
 const NAV = [
@@ -1117,9 +1122,18 @@ const GOAL = () => FIRE_GOAL === true || (FIRE_GOAL === null && INVESTED());
 const WAITS = {
   income: () => (INVEST.cashflow || []).length ? "" : "shell.wait_chequing",
   wsinc:  () => (WSINC || []).length ? "" : "shell.wait_broker_activity",
-  port:   () => INVESTED() ? "" : "shell.wait_broker_holdings",
-  perf:   () => INVESTED() ? "" : "shell.wait_broker_holdings",
-  hold:   () => INVESTED() ? "" : "shell.wait_broker_holdings",
+  // The investing pages read positions: a TFSA typed by hand is invested but holds nothing the
+  // page can show, so they wait for the broker's holdings export (2026-11-29).
+  port:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
+  perf:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
+  hold:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
+  // The spending pages and the plan against it wait for the first statement: an owner set up
+  // from balances alone has net worth and accounts, and nothing yet spent (2026-11-29).
+  cat:    () => SPENDING.length ? "" : "shell.wait_statement",
+  trends: () => SPENDING.length ? "" : "shell.wait_statement",
+  subs:   () => SPENDING.length ? "" : "shell.wait_statement",
+  base:   () => SPENDING.length ? "" : "shell.wait_statement",
+  budget: () => SPENDING.length ? "" : "shell.wait_statement",
   // The FIRE pages wait for a goal, not for money (1.0.1): someone saving toward FIRE with
   // nothing invested yet still has a target to read. Drawdown also waits for something invested,
   // so nobody with nothing invested reads that the money runs out.
@@ -1673,6 +1687,11 @@ function bandLab(){
 // "Dry powder 0.0%" beside the cash at the broker read as a contradiction (2026-11-12, user 001).
 const hasBand = () => (RULES.buckets || []).some(x => Array.isArray(x.target));
 function renderHome(){
+  // a folder not set up yet, opened by the setup's Skip (1.3.0, 2026-12-02): one line, and the way
+  // back to the setup when the app serves the page
+  const servedNow = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
+  $("homeBlank").hidden = !PROFILE.blank;
+  $("homeBlank").innerHTML = PROFILE.blank ? noteBox(T("home.blank") + (servedNow ? ' <a href="panel?setup=1">' + T("shell.to_setup") + '</a>' : "")) : "";
   renderNwChart();
   const yr = TODAY.slice(0,4);
   const invested = INVEST.portfolio;   // every account held to grow, the foreign funds included; 0 until the first holdings export
@@ -1764,6 +1783,11 @@ function renderHome(){
     const html = C[k]();
     if(html) shown.push({k, html});
   }
+  // An owner set up from balances alone (2026-11-29) has no card above: net worth is the one
+  // number every workspace has, so Home always shows at least that.
+  if(!shown.length) shown.push({k: "nw", html: card(term("net_worth", T("home.net_worth_card")),
+    numx(fmt(NW_GLOBAL), [[T("home.you_own"), fmt(gross)], [T("home.you_owe"), "\u2212"+fmt(NW_DEBT)]], "", true),
+    SPENDING.length || PROFILE.blank ? "" : T("home.nw_typed"))});
   $("homeStats").innerHTML = shown.map(s => s.html).join("");
 
   // Net worth, both cuts in one card: a row per purpose, its bar as long as its share and
@@ -1996,6 +2020,10 @@ function drawFlow(){
   const everydayNode = segs.find(a => a.pk === "everyday");
   const over = everydayNode && spent > EVERYDAY ? spent - EVERYDAY : 0;
   const left = [{k:short ? T("budget.flow.node.planned") : T("budget.flow.node.income"), v:Math.max(PLAN.takeHome, used), c:"var(--ink)"}];
+  // no take-home and nothing planned (a folder not set up yet, 2026-12-02): nothing to split, so
+  // nothing is drawn — every height would be divided by zero
+  if(!(left[0].v > 0)){ svg.innerHTML = ""; svg.removeAttribute("viewBox"); svg.style.height = "0"; return; }
+  svg.style.height = "";
   if(everydayNode && back > 0.5) left.push({k:T("budget.flow.node.refunds"), v:back, c:"#9a9890", tip:T("budget.flow.tip.refunds", {month: ymFull(ym)})});
   if(over) left.push({k:T("budget.flow.node.from_savings"), v:over, c:"#c98500",
                       tip:T("budget.flow.tip.over", {amount: fmt(over), month: ymFull(ym)})});
@@ -2667,20 +2695,43 @@ function renderSettings(){
 }
 
 // ===== About FIRE Toad (2026-11-28) =====
-// The version, "Check for new versions" and "Contact us". The check is off unless the owner turns it
-// on (the panel asks once); its state lives with the app on this computer, like AI assist's, so
-// the page asks the app (api/updates) when the section is opened. "Contact us" is an email the
+// The version, the two switches (automatic updates and the anonymous usage count, both on unless
+// turned off) and "Contact us". Their state lives with the app on this computer, like AI assist's,
+// so the page asks the app (api/updates) when the section is opened. "Contact us" is an email the
 // owner writes and sends from their own mail app; it works from a page opened as a file too.
 const TELL = "hello@firetoad.app";
-// Privacy & Terms (隐私与条款, 2026-11-29): every agreement in one document on the site; Settings says
-// each switch in one plain sentence and links there
+// 隐私与条款 / Privacy & Terms (2026-11-29, the owner: every user agreement in one document, nothing
+// technical on the page): Settings says each switch in one plain sentence and links here.
 const PRIVACY = {en: "https://firetoad.app/privacy/", zh: "https://firetoad.app/zh/privacy/"};
 const privacyH = () => '<p class="fine">' + T("set.privacy.line", {link: '<a href="' + (PRIVACY[LANG] || PRIVACY.en) + '" target="_blank" rel="noopener noreferrer">' + T("set.privacy.name") + ' ↗</a>'}) + '</p>';
-let UPD_ST = null, updBusy = false;
-function updPost(path){
+let UPD_ST = null, updBusy = false, updPoll = null;
+// What a switch did is said at once, in a toast, and stays on the Version row: up to date, being
+// downloaded, downloaded, not downloaded, GitHub not reached (2026-12-01, the owner: 「app 做了事情，
+// 用户没看到」). While a download runs, the section asks the app again every few seconds.
+function updSaid(body, st){
+  if(body.keepOff) return T("set.about.toast_kept_off");
+  if("count" in body) return T(body.count ? "set.about.toast_count_on" : "set.about.toast_count_off");
+  if(!body.auto) return T("set.about.toast_auto_off");
+  if(st.staged) return T("set.about.toast_staged", {latest: st.latest});
+  if(st.downloading) return T("set.about.toast_auto_downloading", {latest: st.latest});
+  if(st.newer) return T("set.about.toast_auto_newer", {latest: st.latest});
+  return st.reached === false ? T("set.about.toast_auto_unreached") : T("set.about.toast_auto_on", {version: VERSION});
+}
+function updWatch(){
+  clearTimeout(updPoll);
+  if(!(UPD_ST && UPD_ST.downloading)) return;
+  updPoll = setTimeout(() => fetch("api/updates").then(res => res.json()).then(j => {
+    const was = UPD_ST || {};
+    UPD_ST = j.data || {};
+    if(was.downloading && !UPD_ST.downloading)
+      toast(UPD_ST.staged ? T("set.about.toast_staged", {latest: UPD_ST.latest}) : T("set.about.failed", {latest: UPD_ST.latest}));
+    if(setSec === "about") renderAbout(); else updWatch();
+  }).catch(() => {}), 3000);
+}
+function updPost(body){
   updBusy = true; renderAbout();
-  return fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"})
-    .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; UPD_ST = j.data; }))
+  return fetch("api/updates", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+    .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; UPD_ST = j.data; toast(updSaid(body, j.data || {})); }))
     .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
     .then(() => { updBusy = false; renderAbout(); });
 }
@@ -2693,30 +2744,38 @@ function renderAbout(){
     return;
   }
   const site = (st.site || {})[LANG] || (st.site || {}).en;
-  const verWhy = st.on && st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>'
-    : st.on && st.latest ? T("set.about.latest", {latest: esc(st.latest)}) : "";
-  const tg = '<button class="tg' + (st.on ? " on" : "") + '" role="switch" aria-checked="' + !!st.on + '" aria-label="' + T("set.about.check") + '" data-upd="tg"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
+  const getH = site ? ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>' : "";
+  const verWhy = st.staged ? T("set.about.staged", {latest: esc(st.latest)})
+    : st.newer && st.downloading ? T("set.about.downloading", {latest: esc(st.latest)})
+    : st.newer && st.stageFailed ? T("set.about.failed", {latest: esc(st.latest)}) + getH
+    : st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + getH
+    : st.auto && st.checked && st.reached === true ? T("set.about.uptodate", {day: dLong(st.checked)})
+    : st.auto && st.checked && st.reached === false ? T("set.about.unreached", {day: dLong(st.checked)})
+    : st.auto && st.latest ? T("set.about.latest", {latest: esc(st.latest)}) : "";
+  // automatic updates and counting are both on unless turned off (2026-11-28)
+  const autoOn = app ? st.auto !== false : true, countOn = app ? st.count !== false : true;
+  const tg = (k, on, label) => '<button class="tg' + (on ? " on" : "") + '" role="switch" aria-checked="' + !!on + '" aria-label="' + label + '" data-upd="' + k + '"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
   let h = '<h2>' + T("set.sec_about") + '</h2>'
     + setRowH(T("set.about.version"), verWhy, '<span class="num">' + VERSION + '</span>', "")
-    + setRowH(T("set.about.check"), T("set.about.check_why"), tg, "");
+    // an owner who said no in 1.2.1 is asked once more, here only (2026-12-02, 「再问一次」):
+    // both switches are off until they choose; Keep off answers it too (updates.waiting)
+    + (app && st.ask ? '<div class="set-ask">' + T("set.about.ask") + ' <button class="pill" data-upd="keep"' + (updBusy ? " disabled" : "") + '>' + T("set.about.keep_off") + '</button></div>' : "")
+    + setRowH(T("set.about.check"), T("set.about.check_why"), tg("auto", autoOn, T("set.about.check")), "")
+    + setRowH(T("set.about.count"), T("set.about.count_why"), tg("count", countOn, T("set.about.count")), "");
   if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
+  else if(autoOn && st.canSelf === false) h += '<p class="fine">' + T("set.about.by_hand") + '</p>';
   h += privacyH();
-  // what was sent, in plain words: a day's counts are one line, and no service is named
-  const KIND = {open: "set.about.what_count", week: "set.about.what_count", month: "set.about.what_count", first: "set.about.what_count"};
-  const what = x => { const w = KIND[x.what] ? T(KIND[x.what], {version: esc(x.version || "")}) : T("set.about.what_latest");
-    return x.ok ? w : T("set.about.no_answer", {what: w}); };
-  const hist = [];
-  (st.history || []).forEach(x => { const row = {at: x.at, what: what(x)};
-    if(!hist.some(y => y.at === row.at && y.what === row.what)) hist.push(row); });
-  if(hist.length)
-    h += '<h3>' + T("set.ai.history") + '</h3><table class="dt"><tr><th>' + T("set.ai.th_day") + '</th><th class="l">' + T("set.ai.th_what") + '</th></tr>'
-      + hist.map(x => '<tr><td class="nw">' + dLong(x.at) + '</td><td class="what">' + x.what + '</td></tr>').join("") + '</table>';
+  // no "What was sent" list (2026-12-01, the owner: 「删掉这个」); the requests are still logged in
+  // .firetoad/log/updates.jsonl, and the line under Version says what the last check found
   const mail = 'mailto:' + TELL + '?subject=' + encodeURIComponent(T("set.about.subject", {version: VERSION}));
   h += '<div style="margin-top:22px">' + setRowH(T("set.about.tell"), T("set.about.tell_why") + '<div class="tell-to">' + TELL + '</div>',
     '<a class="pill" href="' + mail + '" style="text-decoration:none">' + T("set.about.tell_btn") + '</a>', "") + '</div>';
   el.innerHTML = h;
-  const b = el.querySelector('[data-upd="tg"]');
-  if(b) b.onclick = () => { if(!updBusy) updPost(st.on ? "api/updates/off" : "api/updates"); };
+  el.querySelectorAll("[data-upd]").forEach(b => b.onclick = () => {
+    if(updBusy) return;
+    updPost(b.dataset.upd === "keep" ? {keepOff: true} : b.dataset.upd === "auto" ? {auto: !autoOn} : {count: !countOn});
+  });
+  updWatch();
 }
 
 // ===== AI assist (1.1.0) =====
@@ -3672,7 +3731,8 @@ function renderAccounts(){
           + (a.asof ? dShort(a.asof) : T("acct.no_date")) + '</td>'
         + '<td class="num bal"' + (a.balance === null ? ' style="color:#c98500;font-weight:700"' : '') + '>'
           + gapsOf(a).map(flag).join("")
-          + (a.balance === null ? T("acct.balance_unknown")
+          // a balance the owner left blank at setup is theirs to type, not lost (2026-11-29)
+          + (a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown")
              : a.cur === "CAD" ? (note ? numx(money2(a.balance, "CAD"), [], note) : money2(a.balance, "CAD"))
              : numx(money2(cad(a), "CAD"), [[a.cur, money2(a.balance, a.cur)], T("acct.fx_rate_row", {cur: a.cur, rate: String(RATE[a.cur])}).split(" | ")], note || "")
                + '<div class="as">' + money2(a.balance, a.cur) + '</div>') + '</td></tr>';
@@ -3726,6 +3786,7 @@ let trackYear = TODAY.slice(0,4);
 const cell = (ym,cls,nowYM) => '<td class="'+(ym===nowYM?"now":"")+'"><span class="mk '+cls+'" title="'+ym+'"></span></td>';
 function renderTracker(){
   const years = [...new Set(Object.values(SUBMITTED).flat().map(m => m.slice(0,4)))].sort();
+  if(!years.length) years.push(TODAY.slice(0,4));      // nothing filed yet: this year, empty
   if(!years.includes(trackYear)) trackYear = years[years.length-1];
   $("srcYears").innerHTML = years.map(y =>
     '<button class="pill num'+(y===trackYear?" sel":"")+'" data-y="'+y+'">'+y+'</button>').join("");
@@ -3762,7 +3823,9 @@ function renderTracker(){
   out += '</table>';
   $("tracker").innerHTML = out;
   const missing = missingSources(trackYear);
-  $("trackBring").innerHTML = missing.length ? T("src.still_to_bring", {year: trackYear, sources: listJoin(missing.map(r => r.nm))}) : T("src.all_in", {year: trackYear});
+  // set up from typed balances alone (2026-11-29): no statement is owed yet, and none is missing
+  $("trackBring").innerHTML = !SOURCES.some(r => !r.optional) ? T("src.none_typed")
+    : missing.length ? T("src.still_to_bring", {year: trackYear, sources: listJoin(missing.map(r => r.nm))}) : T("src.all_in", {year: trackYear});
   $("trackCap").innerHTML = '<div class="cap" style="margin-top:8px">'+T("src.legend")+'</div>';
 }
 function renderSources(){
@@ -3893,7 +3956,7 @@ function overdueSources(){
 function headerLine(){
   const req = SOURCES.filter(r => !r.optional).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
-  if(!req.length && !last) return T("shell.header_nothing_filed");
+  if(!req.length && !last) return PROFILE.blank ? "" : T(SOURCES.length ? "shell.header_nothing_filed" : "shell.header_typed");
   // what still waits for an answer, and where to answer it: the panel when the local app serves
   // this page (its address carries /t/<token>/, and "panel" beside it is the panel), the app or
   // the chat when the file was opened from disk (2026-11-07)

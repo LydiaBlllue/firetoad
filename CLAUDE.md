@@ -218,6 +218,8 @@ script, and the panel follows. Two verbs came with the panel and serve this chat
 ledger, by register key, the register's copy following (D14, D20), refused for an account with
 a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
 this computer and ranks its amounts by the account's `capture` line; it offers, never writes.
+**`add_account.py`** (setup scripts, 2026-11-29) attaches the first statement of an account typed
+at setup to that account, on the owner's word, or adds it as a new one (`GET`/`POST /api/account`).
 **`setting.py`** (1.0.5) changes one of the numbers that are the owner's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
 **Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the
@@ -229,8 +231,11 @@ the app the binary doubles as the interpreter for the core's own subprocess call
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens** (step 2): while a folder is not set up (the demo's, or blank), `/panel` is the
 wizard — the setup skill's interview in six screens, in English or Chinese like the panel, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
-import; the selftest's *local app setup* check builds the same workspace through the app and
-through `wizard.py --apply` and expects identical `findata/`. **AI assist** (AI 辅助, 1.1.0; steps 3–4): `ai.py` in the
+import. No file is needed (2026-11-29): with nothing in `inbox/` the owner types the accounts and
+today's balances, each one `stated` until a statement is attached to it in the monthly panel
+(`add_account.py`), and there is no first import. The selftest's *local app setup* check builds
+the same workspace through the app and through `wizard.py --apply` and expects identical
+`findata/`; its *setup with no file* check does the same with nothing in `inbox/`. **AI assist** (AI 辅助, 1.1.0; steps 3–4): `ai.py` in the
 update-dashboard scripts, off unless the owner turns it on in the dashboard's Settings (or
 `ai.py . set` in the chat): Claude, ChatGPT or DeepSeek by name with the owner's own API key —
 the address and the model are the tool's — or Ollama when it runs on this computer (its
@@ -248,19 +253,22 @@ a key in the environment is set — the Keychain is the whole computer's), the c
 how many suggestions were kept (from `decisions.json`); turning it off deletes the key. The
 selftest's *model side-car* check runs an import against a loopback mock that thinks before it
 answers: off means no call, on means one request, suggestions and still Other, only merchant
-strings and category names on the wire, and off deletes the key. **Check for new versions** (检查新版本, 1.2.1): `updates.py` in the
-local-app scripts, off unless the owner turns it on (asked once, on the panel's Done after an
-import; Settings › About FIRE Toad changes it any time, or `updates.py <workspace> on|off`). On,
-at most once a day at start, it asks GitHub for the newest release's version and sends counts
-to the site's own GoatCounter: `app-open-<version>` each day, and the first time only `app-week`
-(ISO week), `app-month` and `app-first` — the event name and the version, no id of the copy. The
-choice and what was already counted in `.firetoad/settings.json` under `updates`, every request
-in `.firetoad/log/updates.jsonl`, which Settings shows; a failure waits for the next day and
-never stops the app. A change to what is sent changes **Privacy & Terms** (隐私与条款, 1.2.2) in the same
-commit — `PRIVACY.md` and `PRIVACY.zh.md`, the one place every agreement is written in full,
-drawn on the site at /privacy/ and /zh/privacy/ — and the date at their top. The screens say each
-switch in one plain sentence and link there; check_design's S12 keeps GitHub, GoatCounter, the
-internet address and the counting schedule out of Settings. The second door is complete; what follows is a Windows
+strings and category names on the wire, and off deletes the key. **Automatic updates and the anonymous usage count** (自动安装新版本 / 匿名使用统计, 1.3.0): `updates.py` in the
+local-app scripts, two switches, both on unless the owner turns them off, shown and changed only in
+Settings › About FIRE Toad (or `updates.py <workspace> auto|count on|off`). At most once a day at
+start: with updates on, it asks GitHub for the newest release's version, and the packaged app
+downloads a newer one, keeps it only if its signature, Team ID, notarisation and version check out
+(`selfupdate.py`) and swaps it in at the next launch; with counting on, it sends counts to the
+site's own GoatCounter: `app-open-<version>` each day, and the first time only `app-week` (ISO week),
+`app-month` and `app-first` — the event name and the version, no id of the copy. A folder whose data
+is an older shape is backed up and converted at launch (`convert.py`), and put back if any step
+fails. The choices and what was already counted in `.firetoad/settings.json` under `updates`, every
+request in `.firetoad/log/updates.jsonl` (Settings shows no list of them; the line under *Version* says what the last check found); a failure waits for
+the next day and never stops the app. **What is sent, to whom and on what terms is written only in
+`PRIVACY.md` / `PRIVACY.zh.md`** (隐私与条款 / Privacy & Terms, on the site at /privacy/): Settings, the
+FAQ and both READMEs say it in a line and link there, and check_design S12 fails a Settings string
+that names a service, the internet address or the counting schedule. A change to what is sent
+changes PRIVACY.md in the same commit. The second door is complete; what follows is a Windows
 build and signing.
 
 ## Nothing in a dashboard is typed by hand
