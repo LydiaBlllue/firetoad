@@ -70,7 +70,7 @@ EN = dict(
            "The live demo opens in any computer's browser; on a phone it is too narrow and scrolls sideways.",
            "Send yourself the link", "Link copied", "Open the demo anyway",
            "Paste it into a message or an email to yourself, then open it on your Mac."),
-    hero_img="crop-fire.png", hero_alt="The FIRE page: how many years to financial independence, and what investing more each month changes",
+    hero_img="crop-fire.png", hero_full="fire.png", hero_alt="The FIRE page: how many years to financial independence, and what investing more each month changes",
     points=[("Years, not just a budget.", "Worked out from what you really invest, with your TFSA, RRSP, FHSA, "
              "CPP and OAS counted."),
             ("No bank login.", "You download your statements and the app reads them on your computer. "
@@ -179,7 +179,7 @@ ZH = dict(
     phone=("目前只支持 Mac 下载。", "目前没有手机版和 Windows 版。在线演示用任何电脑的浏览器都能看；手机屏幕太窄，要左右滑动。",
            "把链接发给自己", "链接已复制", "仍在手机上看演示",
            "粘贴到微信或邮件里发给自己，再在 Mac 上打开。"),
-    hero_img="crop-fire-zh.png", hero_alt="FIRE 页：还要几年财务自由，每月多投一点会怎样",
+    hero_img="crop-fire-zh.png", hero_full="fire-zh.png", hero_alt="FIRE 页：还要几年财务自由，每月多投一点会怎样",
     points=[("不只记账，还算出你还要工作几年。", "按你每月实际投资的金额计算，TFSA、RRSP、FHSA、CPP 和 OAS 都计入。"),
             ("不用连接银行。", "你自己下载对账单，FIRE蛙在你的电脑上读取，不用注册账号。"),
             ("你想用的话，可以开启 AI 辅助。", "AI 辅助默认关闭。开启以后只发商户名字，分类由你决定。")],
@@ -270,6 +270,9 @@ body { margin:0; color:var(--ink); background:var(--page) url("data:image/svg+xm
        font:16px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif; }
 a { color:inherit; }
 .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+/* The front page is wider (2026-12-04, user 001: on a 1920px screen everything sat in a narrow
+   strip with empty sides). The other pages keep 1120px: they are mostly words. */
+.wrap.wide { max-width:1328px; }
 @media (max-width:600px) { .wrap { padding:0 16px; } }
 .top { position:sticky; top:0; z-index:5; background:rgba(238,236,232,.92); backdrop-filter:blur(8px);
        border-bottom:1px solid var(--border); }
@@ -285,8 +288,20 @@ a { color:inherit; }
 .top a { white-space:nowrap; }
 @media (max-width:400px) { .top .brand { font-size:0; gap:0; } .top nav { gap:14px; font-size:14px; } }
 .lab { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
-.hero { display:grid; grid-template-columns:1fr 1.15fr; gap:48px; align-items:center; padding:64px 0 56px; }
-@media (max-width:980px) { .hero { grid-template-columns:1fr; gap:36px; padding:40px 0; } }
+/* The top of the front page, direction A (2026-12-04, user 001 chose it from three, after ten
+   other products' sites): the words above, left-aligned; under them the FIRE page in its window,
+   as wide as the page, running below the fold. At 1920px the window is about 1280px, 89% of the
+   real size, so the years can be read on the first screen; until then it was 546px, 60%. Below
+   1100px the cropped card replaces the whole window, which would be too small to read. The demo
+   opens from the picture as well. No band behind it (2026-12-04, user 001: after a warm band, a
+   mint band and the whole site in green, side by side, the plain warm grey page): the picture
+   alone fills the screen. */
+.hero { padding:56px 0 48px; }
+.peek { position:relative; display:block; margin-top:40px; text-decoration:none; color:inherit; }
+.peek .go { position:absolute; top:27%; right:5%; box-shadow:inset 0 0 0 1px var(--grid), 0 2px 4px rgba(46,44,41,.08), 0 10px 24px -6px rgba(46,44,41,.22); }
+.peek:hover .go { background:var(--pill); }
+@media (max-width:1099px) { .peek .go { top:12%; } }   /* the cropped card: above its bar, where the row is empty */
+.peek picture, .peek img { display:block; width:100%; height:auto; }
 h1 { font-size:clamp(32px,3.8vw,50px); line-height:1.08; letter-spacing:-.03em; margin:0 0 20px; text-wrap:balance; }
 :lang(zh) h1, :lang(zh-CN) h1 { letter-spacing:0; line-height:1.25; }
 .lede { color:var(--ink-2); font-size:18px; margin:0 0 26px; max-width:34em; }
@@ -332,7 +347,8 @@ details.mac p { margin:8px 0 0; }
   .hero > div { display:contents; }
   .hero > div > * { order:3; }
   .hero > div > h1 { order:1; }
-  .hero .shot { order:2; margin:0 0 22px; }
+  .hero .peek { order:2; margin:0 0 22px; pointer-events:none; }
+  .peek .go { display:none; }
   .hero .lede { margin:0; }
 }
 .shot { margin:0; background:var(--page); border:1px solid var(--border); border-radius:14px; overflow:hidden;
@@ -444,7 +460,8 @@ def page(t, base):
     img = lambda f, alt, lazy=True: (f'<img src="{up}screens/{f}" alt="{e(alt)}"'
                                      + (' loading="lazy"' if lazy else "") + ">")
     # The demo comes first (user 001, 2026-11-27): it needs no install, and most visitors look before
-    # they download. It is outlined, so it does not read as a third download.
+    # they download. It is outlined, so it does not read as a third download. At the top it is also
+    # on the picture of the app (2026-12-04, direction A; user 001: show it in both places).
     btns = (f'<a class="btn line" href="{demo}" data-goatcounter-click="open-demo">{e(t["demo"])}</a>' + downloads(t))
     onphone = (f'<div class="phone"><p><b>{e(t["phone"][0])}</b>{"" if t["lang"].startswith("zh") else " "}'
                f'{e(t["phone"][1])}</p>'
@@ -493,11 +510,11 @@ def page(t, base):
 </script>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="wrap wide">
   <a class="brand" href="{up or './'}"><img src="{up}logo.svg" alt="">{e(t['name'])}</a>
   <nav>{''.join(f'<a class="{"road" if h == "path/" else "sec"}" href="{h}">{e(n)}</a>' for h, n in t['nav'])}<a href="{t['other']}" hreflang="{t['other_lang']}" lang="{t['other_lang']}">{t['other_name']}</a></nav>
 </div></header>
-<main class="wrap">
+<main class="wrap wide">
   <div class="hero">
     <div>
       <h1>{e(t['h1'])}</h1>
@@ -506,7 +523,9 @@ def page(t, base):
       {onphone}
       <details class="fine mac"><summary>{e(t['mac'][0])}</summary><p>{e(t['mac'][1])}</p></details>
     </div>
-    <figure class="shot win">{img(t['hero_img'], t['hero_alt'], lazy=False)}</figure>
+    <a class="peek" href="{demo}" data-goatcounter-click="open-demo"><figure class="shot win"><picture>
+      <source media="(min-width:1100px)" srcset="{up}screens/{t['hero_full']}">{img(t['hero_img'], t['hero_alt'], lazy=False)}</picture></figure>
+      <span class="btn line go">{e(t['demo'])}</span></a>
   </div>
   <ul class="points">{''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in t['points'])}</ul>
 
