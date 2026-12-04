@@ -690,23 +690,10 @@ table.cm input{width:100%}
       line(W.w_sum_fixed, String(fixed.length));
       line(W.w_sum_fire, A.goal === 'yes' ? W.w_yes : (A.goal === 'no' ? W.w_no : W.w_skipped));
       card.appendChild(sum);
-      // The import day is the last thing checked, not a screen (2026-12-04, user 001: a whole
-      // screen held one number already filled in). One fact a line, as it was (2026-11-13): the
-      // last day a statement closes, then the day after it, filled in and open to change. A day
-      // that is no day of the month is said here; it used to be dropped at the build.
-      var dt = el('table', 'acc money'); card.appendChild(dt);
-      var last = scr.day.closes.length ? Math.max.apply(null, scr.day.closes) : 0;
-      if (last) {
-        var lr = el('tr'), l1 = el('td'), l2 = el('td', 'num');
-        l1.appendChild(el('span', null, esc(W.w_day_last))); l2.textContent = fmt(W.w_day_nth, {d: last});
-        lr.appendChild(l1); lr.appendChild(l2); dt.appendChild(lr);
-      }
-      var dr = el('tr'), d1 = el('td'), d2 = el('td', 'num');
-      var dayNote = el('small', null, esc(last ? W.w_day_after : W.w_day_default));
-      d1.appendChild(el('span', null, esc(W.w_day_l))); d1.appendChild(dayNote);
-      var d = text(A.importDay || scr.day.suggest, '', 'amt'); d.inputMode = 'numeric'; d2.appendChild(d);
-      dr.appendChild(d1); dr.appendChild(d2); dt.appendChild(dr);
-      function dayOk(){ var v = String(d.value).trim(); return /^\d{1,2}$/.test(v) && +v >= 1 && +v <= 28; }
+      // The import day is not asked (2026-12-04, user 001: "what is it for? nothing reminds
+      // anyone"). It is in no figure: it dates the "next import" card and says from when a source
+      // with no closing day counts as due. The setup keeps the day it works out, the day after
+      // the last statement closes, and Settings is where it can be changed.
       var over = planGap(); if (over) card.appendChild(el('p', 'busy', esc(over)));
       if (scr.later && scr.later.length) {
         var lt = el('div', 'later', '<b>' + esc(W.w_later) + '</b>');
@@ -731,25 +718,17 @@ table.cm input{width:100%}
         card.insertBefore(el('p', 'busy', esc(W.w_refused_no_accounts)), hint);
         go.disabled = true;
       }
-      d.oninput = function(){
-        A.importDay = d.value;
-        var ok = dayOk();
-        dayNote.textContent = ok ? (last ? W.w_day_after : W.w_day_default) : W.w_why_day; dayNote.className = ok ? '' : 'bad';
-        d.style.borderColor = ok ? '' : 'var(--bad)';
-        if (!none) go.disabled = !ok;
-      };
-      if (!dayOk()) d.oninput();
       var DL = {h: W.w_not_finished, stopped_h: W.w_err_stopped_h, safe: W.w_err_safe, try_: W.w_err_try, copy: W.w_err_copy, copied: W.w_err_copied, close: W.w_err_close, code: W.w_err_code, run: W.w_err_run, log: W.w_err_log, show: W.w_err_show, details: W.w_err_details};
       go.onclick = function(){
         // busy on the button itself: its label says what is running, and comes back if it stops
-        go.disabled = true; b.disabled = true; d.disabled = true; go.textContent = W.w_building; hint.textContent = ''; log.textContent = '';
+        go.disabled = true; b.disabled = true; go.textContent = W.w_building; hint.textContent = ''; log.textContent = '';
         locked = true; steps();
-        var idle = function(){ go.textContent = W.w_build_it; go.disabled = false; b.disabled = false; d.disabled = false; locked = false; steps(); };
+        var idle = function(){ go.textContent = W.w_build_it; go.disabled = false; b.disabled = false; locked = false; steps(); };
         // the planning figure starts from what the cards really spent when the files say, else
         // from the everyday amount as it stands now (it was fixed the first time the money
         // screen was left, and a change made on going back never reached it)
         A.money.planBase = scr.money.planBase.suggest || A.money.everyday;
-        var answers = {owner: A.owner, born: A.goal === 'yes' ? A.born : '', importDay: d.value,
+        var answers = {owner: A.owner, born: A.goal === 'yes' ? A.born : '', importDay: scr.day.suggest,
                        accounts: Object.keys(A.accounts).map(function(k){ return A.accounts[k]; }).filter(Boolean),
                        added: A.added.filter(function(x){ return x.inst && x.name; }),
                        money: {takeHome: A.money.takeHome, invest: A.money.invest, everyday: A.money.everyday, planBase: A.money.planBase,

@@ -438,7 +438,6 @@ W = {
     "w_why_goal": {"en": "Choose one first", "zh": "先选一个"},
     "w_why_name": {"en": "Enter your name first", "zh": "先填你的名字"},
     "w_why_added": {"en": "Enter this account's bank and name first", "zh": "先填这个账户的银行和名字"},
-    "w_why_day": {"en": "The import day must be between 1 and 28", "zh": "导入日要在 1 到 28 之间"},
     # the example of a cost that starts later, for someone who already said they pay rent
     "w_rent_eg_paid": {"en": "For example insurance your job pays today", "zh": "比如现在由工作支付的保险"},
     "w_back": {"en": "Back", "zh": "上一步"}, "w_next": {"en": "Next", "zh": "下一步"},
@@ -521,12 +520,6 @@ W = {
     "w_goal_hint": {"en": "You can turn it on later.", "zh": "以后可以再打开。"},
     "w_pens_q": {"en": "Government pensions, if you know them", "zh": "政府养老金（知道的话）"},
     "w_from_age": {"en": "from age", "zh": "从几岁起"},
-    # 6 day
-    "w_day_last": {"en": "Your last statement closes", "zh": "最晚的一份对账单"},
-    "w_day_nth": {"en": "day {d} of each month", "zh": "每月 {d} 号结账"},
-    "w_day_after": {"en": "One day later, when every statement is out", "zh": "晚一天，所有对账单都出齐了"},
-    "w_day_default": {"en": "Any day works", "zh": "哪天都行"},
-    "w_day_l": {"en": "Import day (1–28)", "zh": "导入日（1–28）"},
     "w_goal_blank": {"en": "Leave blank what you do not know. You can fill it in later.", "zh": "不知道的留空，以后可以再填。"},
     "w_rent_eg": {"en": "For example rent, or insurance your job pays today", "zh": "比如房租，或现在由工作支付的保险"},
     # 7 build

@@ -90,7 +90,7 @@ each new merchant is.
    Go on without one: you type your accounts and today's balances, and the monthly import asks
    for them each month until a statement arrives.
 4. **Walk the screens** — your name, each account and what it is for, the month's money in and
-   out (pre-filled from the files), one question about FIRE, your import day — and press *Build
+   out (pre-filled from the files), one question about FIRE — and press *Build
    it*. Skip a question and it shows *Not set*, never a made-up number.
 
 **With Claude Code**

@@ -672,8 +672,16 @@ dashboard is built from the register the setup would write for no account, held 
 flow first, then the look"; the order was hers to choose and she chose it). Files, Accounts, Money
 in and out, Goal, Build, Categorize. What changed, and why:
 
-- **The import day is a row on the Build screen**, filled in and open to change. It had a screen
-  to itself that held one number already worked out.
+- **The import day is not asked.** It had a screen to itself; for a few hours it was a row on
+  the Build screen; then the owner asked what it is for (2026-12-04: "nothing reminds anyone to
+  import. Does it need to be in the setup?"). It is in no figure. It dates the "next import"
+  card, is said once on Statements and once in the panel, and for a source with no closing day
+  (a broker export) it is the day from which the month counts as due. The panel decides what is
+  due from how old each account's data is, not from this day. So the setup keeps the day it
+  works out (the day after the last statement closes, else the 1st) and Settings is where it
+  can be changed. Given up: nobody sees the day unless they look for it. She has said a
+  reminder on that day (a system notification) can come later; when it does, that is the moment
+  to ask for the day.
 - **Categorizing is the sixth step and the owner presses it.** The Build screen ended on two
   buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
   only way on because the setup once ended on the dashboard with 27 answers waiting,
@@ -689,8 +697,7 @@ in and out, Goal, Build, Categorize. What changed, and why:
   rent: it read as the same question twice.
 - **A press that cannot go on says why beside the button** (rule 9 held for a button that is off;
   now for a refusal too): no name, an added account without its bank or name, no choice on Goal,
-  a year or an import day that cannot be one. Three of these were dropped at the build with
-  nothing said.
+  a year that cannot be one. Two of these were dropped at the build with nothing said.
 - **While the build runs the rail and Skip are off.** A step pressed then drew another screen
   over the run.
 
