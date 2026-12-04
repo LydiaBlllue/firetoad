@@ -560,19 +560,37 @@ Each of these is checked by `check_design.py`.
   another (2026-10-29: the rule that every page fill a screen was retired; Home is short on
   purpose).
 
-## 5e. Motion — two things only
+## 5e. Motion
 
-- **A 120ms fade and 4px rise on page change**, `ease-out`, so a change of page is seen without
-  reading the title.
-- **Pure CSS**: `section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}`. Toggling
-  `hidden` replays it by itself, once per page change — never on a month switch or a slider drag,
-  which a class added in JS would also trigger.
-- **`prefers-reduced-motion: reduce` turns motion off globally.** An accessibility floor, not an
-  option. (Lint L2 forbids only width-based `@media`.)
-- **Not done**: numbers that count up (the eye reads the false values on the way), donuts that
-  spin in, any looping animation, anything over 500ms.
-- **The test**: motion **expresses a change**; it never **performs an entrance**. A curve
-  answering a slider live is the first kind.
+**The old limit is retired (2026-12-02, user 001).** Until that day this section read "two
+things only": a page fade, reduced motion, nothing over 500ms, and motion that "never performs
+an entrance". It was written when FIRE Toad was a page opened as a file. It is an app now, and
+the owner wants it to feel modern, so the limit no longer holds. What replaces it is hers to
+design and is not written yet; until it is, each new motion is shown to her as a drawn candidate
+before it is built.
+
+What moves today:
+
+- **A 120ms fade and 4px rise on page change** in the dashboard, `ease-out`, so a change of page
+  is seen without reading the title. Pure CSS:
+  `section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}`. Toggling `hidden` replays it
+  by itself, once per page change — never on a month switch or a slider drag, which a class
+  added in JS would also trigger.
+- **The end of the setup**: when the page is built, the toad of the logo hops once (620ms) and
+  28 pieces of paper fall once; it is over in 1.75s and does not repeat. The owner chose it from
+  three drawn candidates (a hop alone, a hop with paper, a hop and then the net worth). The
+  reason is the peak-end rule — an experience is remembered by its strongest moment and by its
+  end — and the setup is the longest thing an owner does here. A judgement, not a measurement:
+  nobody has been timed or asked with and without it. What it costs: the move to sorting, which
+  used to follow after 1.5s, now waits until the paper has fallen (measured 2.2s).
+
+What still holds, each for its own reason and not for restraint:
+
+- **`prefers-reduced-motion: reduce` turns motion off.** An accessibility floor, not an option;
+  at the end of the setup the toad stands still. (Lint L2 forbids only width-based `@media`.)
+- **A number does not count up to its value.** The eye reads the false values on the way, and
+  this page is read for its numbers. Open to the owner like everything else here; it is kept
+  because its reason is about being right, not about being quiet.
 
 ## 5f. Accumulating years
 
