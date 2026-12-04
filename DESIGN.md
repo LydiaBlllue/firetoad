@@ -22,7 +22,7 @@
 
 ## 2. Visual style
 
-- **White cards on a pale ground**: page `#f9f9f7`, cards `#fcfcfb` with a 10px radius and a
+- **White cards on a pale ground**: page `#f9f9f7`, cards `#fcfcfb` with a 12px radius and a
   hairline border.
 - **Small grey uppercase labels**: every card title is 10.5px, letter-spaced, uppercase, grey.
 - **Big numbers**: a statistic is bold, tabular numerals, 23px or more.
@@ -31,6 +31,9 @@
 - Month and year switching use **pill selectors**, the selected one black on white.
 - **Compact**: card padding 12/15px, grid gap 10px, list rows 3–5.5px apart. Density first, but
   the line height stays readable.
+- **Shared with the website**: the ink `#1c1b1a`, the hairline border, the solid ink pill for the
+  main action and the 12px card are the same in `docs/site/make.py` and `path.py`, and in
+  `templates/panel/`. A change to one of them is made in all of them in the same PR.
 
 ## 3. Colour
 

@@ -9,8 +9,8 @@
    (templates/dashboards/finance_dashboard.html :root). Shown instead of the monthly panel while
    the folder still holds the demo. Phone-sized, one screen at a time. Every word comes from
    strings.py (W), in the language the header switch picks. */
-:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--muted:#75736d;
-  --grid:#e1e0d9;--border:rgba(11,11,11,.10);--pill:#efeeea;--warn-bg:#fdf6e6;--warn-bd:#f0dfb4;--warn:#c98500;
+:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#1c1b1a;--ink-2:#52514e;--muted:#75736d;
+  --grid:#e1e0d9;--border:rgba(28,27,26,.10);--pill:#efeeea;--warn-bg:#fdf6e6;--warn-bd:#f0dfb4;--warn:#c98500;
   --ok-bg:#eaf6ef;--ok:#1a7a4a;--bad-bg:#fbeaea;--bad:#b3261e}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;padding:28px 16px 64px}
@@ -46,7 +46,7 @@ table.acc .fixed{color:var(--ink-2)}
 .steps span.on{background:var(--ink)}
 .steps span.done{background:var(--ok)}
 .lead{font-size:13.5px;color:var(--ink-2);margin-bottom:12px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 15px;margin-bottom:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin-bottom:12px}
 h2{font-size:17px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px}
 .q{font-size:13px;color:var(--ink-2);margin:6px 0 8px}
 .row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border)}
@@ -112,7 +112,7 @@ details.more summary{cursor:pointer}
 .ready{font-size:14px;font-weight:600;margin-top:12px}
 .ready small{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:2px}
 /* a run that stopped is said in a dialog over the page: nothing on the page moves (DESIGN.md 6a) */
-.dlg-back{position:fixed;inset:0;background:rgba(11,11,11,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg-back{position:fixed;inset:0;background:rgba(28,27,26,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .dlg{background:var(--surface);border-radius:12px;padding:18px 20px;max-width:480px;width:100%;max-height:90vh;overflow:auto;border-top:4px solid var(--bad)}
 .dlg.stopped{border-top-color:var(--warn)}
 .dlg h3{font-size:16px;font-weight:700;margin-bottom:6px}
