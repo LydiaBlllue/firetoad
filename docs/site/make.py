@@ -439,6 +439,30 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 .end .phone p { color:#fff; }
 footer { padding:36px 0 48px; color:var(--muted); font-size:14px; display:flex; flex-wrap:wrap; gap:20px; }
 footer a { color:var(--ink-2); }
+/* Motion (2026-12-04, user 001): here only; the app keeps its two (DESIGN.md §5e). Small,
+   slow and soft: 8px of rise and a fade, a curve that starts fast and lands gently, one thing
+   moving at a time. Pure CSS, so every word is in the page without a script, and a browser that
+   does not run an animation simply shows the page still. prefers-reduced-motion turns all of it
+   off. Not done: looping motion, numbers that count, anything that waits before it can be read. */
+@media (prefers-reduced-motion:no-preference) {
+  :root { --ease:cubic-bezier(.24,.97,.64,1); }
+  @keyframes rise { from { opacity:0; translate:0 8px; } }
+  @keyframes settle { from { scale:.965; } }
+  /* The first screen comes in line by line on load: the question, the answer, the buttons, the picture. */
+  .hero h1, .hero .lede, .hero .actions, .hero .phone, .hero .mac, .hero .peek { animation:rise .9s var(--ease) both; }
+  .hero .lede { animation-delay:.18s; }
+  .hero .actions, .hero .phone { animation-delay:.36s; }
+  .hero .mac { animation-delay:.45s; }
+  .hero .peek { animation-delay:.54s; }
+  /* Further down, each block rises as it comes into view, tied to the scroll: scrolling back
+     reverses it, and nothing plays by itself. Where a browser has no scroll timeline, nothing moves. */
+  @supports (animation-timeline:view()) {
+    .points li, section > .lab, section > h2, .q, .wk, .bank, .roads li, .faq, .end {
+      animation:rise linear both; animation-timeline:view(); animation-range:entry 5% entry 55%; }
+    /* The picture of the app settles to full size over the first part of the scroll. */
+    .hero .peek .shot { animation:settle linear both; animation-timeline:scroll(root); animation-range:0 50vh; }
+  }
+}
 """
 
 
