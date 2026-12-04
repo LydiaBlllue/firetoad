@@ -672,8 +672,9 @@ dashboard is built from the register the setup would write for no account, held 
 (`rebuild.blank`), and check_data has nothing to check.
 
 **The setup is five screens and a sixth step, each about one thing** (2026-12-04, user 001: "the
-flow first, then the look"; the order was hers to choose and she chose it). Files, Accounts, Money
-in and out, Goal, Build, Categorize. What changed, and why:
+flow first, then the look"; the order was hers to choose and she chose it). Your details, Files
+and accounts, Money in and out, Goal, Build, Categorize (the first two were Files and Accounts
+until later the same day; see the two entries below marked *second pass*). What changed, and why:
 
 - **The import day is not asked.** It had a screen to itself; for a few hours it was a row on
   the Build screen; then the owner asked what it is for (2026-12-04: "nothing reminds anyone to
@@ -697,11 +698,21 @@ in and out, Goal, Build, Categorize. What changed, and why:
   That view has one way out, *Finish*, which goes to the dashboard: the header's *Open the
   dashboard* is not shown there (it was a second exit beside it), and the language link keeps
   the owner on the step.
-- **The year of birth is asked on the Goal screen**, to whoever says yes: a pension's "from age"
-  needs it and nothing before that screen does. Given up: someone who answers *Not now* is not
-  asked it at all, and Settings has no place to add it later (it had none before either).
-- **Accounts asks for the name, the table and a missing account.** What the uses mean is folded
-  under its question; open, it was five more lines on the screen that asks the most.
+- **Who this is comes first, as a step of its own** (*second pass*, user 001: "the name and the
+  like are a step by themselves", and asked whether after the files or first, she chose first).
+  The name, which must be given, and the year of birth, which need not. Given up: with no file
+  in the folder yet the name is typed, not read off a statement (it is filled in when files are
+  already there). The year of birth was on Accounts, then for a few hours on Goal for whoever
+  said yes; here everyone is asked, so nobody who answers *Not now* is left with no place to
+  give it (Settings still has none).
+- **The files and the accounts they give are one screen** (*second pass*, user 001: "can
+  accounts and files be one?"). Drop the files and the accounts appear under them with no press
+  between; with no file the accounts are typed there. The files become one line, how many
+  accounts came out of them, with each file under it for whoever asks; the line stays open
+  when a file is one nothing reads. What the uses mean is folded under its question. How long
+  the setup takes is said until the first file is in. What the owner changes on an account is
+  kept by the account, not by its row: a file dropped after a change draws the rows again, and
+  by row the change landed on another account.
 - **Rent is not offered as the example of a later cost** to someone who has just said they pay
   rent: it read as the same question twice.
 - **A press that cannot go on says why beside the button** (rule 9 held for a button that is off;
