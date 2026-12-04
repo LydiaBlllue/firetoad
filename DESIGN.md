@@ -563,19 +563,37 @@ Each of these is checked by `check_design.py`.
   another (2026-10-29: the rule that every page fill a screen was retired; Home is short on
   purpose).
 
-## 5e. Motion — two things only
+## 5e. Motion
 
-- **A 120ms fade and 4px rise on page change**, `ease-out`, so a change of page is seen without
-  reading the title.
-- **Pure CSS**: `section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}`. Toggling
-  `hidden` replays it by itself, once per page change — never on a month switch or a slider drag,
-  which a class added in JS would also trigger.
-- **`prefers-reduced-motion: reduce` turns motion off globally.** An accessibility floor, not an
-  option. (Lint L2 forbids only width-based `@media`.)
-- **Not done**: numbers that count up (the eye reads the false values on the way), donuts that
-  spin in, any looping animation, anything over 500ms.
-- **The test**: motion **expresses a change**; it never **performs an entrance**. A curve
-  answering a slider live is the first kind.
+**The old limit is retired (2026-12-02, user 001).** Until that day this section read "two
+things only": a page fade, reduced motion, nothing over 500ms, and motion that "never performs
+an entrance". It was written when FIRE Toad was a page opened as a file. It is an app now, and
+the owner wants it to feel modern, so the limit no longer holds. What replaces it is hers to
+design and is not written yet; until it is, each new motion is shown to her as a drawn candidate
+before it is built.
+
+What moves today:
+
+- **A 120ms fade and 4px rise on page change** in the dashboard, `ease-out`, so a change of page
+  is seen without reading the title. Pure CSS:
+  `section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}`. Toggling `hidden` replays it
+  by itself, once per page change — never on a month switch or a slider drag, which a class
+  added in JS would also trigger.
+- **The end of the setup**: when the page is built, the toad of the logo hops once (620ms) and
+  28 pieces of paper fall once; it is over in 1.75s and does not repeat. The owner chose it from
+  three drawn candidates (a hop alone, a hop with paper, a hop and then the net worth). The
+  reason is the peak-end rule — an experience is remembered by its strongest moment and by its
+  end — and the setup is the longest thing an owner does here. A judgement, not a measurement:
+  nobody has been timed or asked with and without it. What it costs: the move to sorting, which
+  used to follow after 1.5s, now waits until the paper has fallen (measured 2.2s).
+
+What still holds, each for its own reason and not for restraint:
+
+- **`prefers-reduced-motion: reduce` turns motion off.** An accessibility floor, not an option;
+  at the end of the setup the toad stands still. (Lint L2 forbids only width-based `@media`.)
+- **A number does not count up to its value.** The eye reads the false values on the way, and
+  this page is read for its numbers. Open to the owner like everything else here; it is kept
+  because its reason is about being right, not about being quiet.
 
 ## 5f. Accumulating years
 
@@ -652,6 +670,79 @@ then on. Home says in one line that the folder is not set up, and the sidebar's 
 reads *Set up →* (开始建账 →) and brings the setup back. Nothing is written to `findata/`: the
 dashboard is built from the register the setup would write for no account, held in memory
 (`rebuild.blank`), and check_data has nothing to check.
+
+**The setup is five screens and a sixth step, each about one thing** (2026-12-04, user 001: "the
+flow first, then the look"; the order was hers to choose and she chose it). Files, Accounts, Money
+in and out, Goal, Build, Categorize. What changed, and why:
+
+- **The import day is not asked.** It had a screen to itself; for a few hours it was a row on
+  the Build screen; then the owner asked what it is for (2026-12-04: "nothing reminds anyone to
+  import. Does it need to be in the setup?"). It is in no figure. It dates the "next import"
+  card, is said once on Statements and once in the panel, and for a source with no closing day
+  (a broker export) it is the day from which the month counts as due. The panel decides what is
+  due from how old each account's data is, not from this day. So the setup keeps the day it
+  works out (the day after the last statement closes, else the 1st) and Settings is where it
+  can be changed. Given up: nobody sees the day unless they look for it. She has said a
+  reminder on that day (a system notification) can come later; when it does, that is the moment
+  to ask for the day.
+- **Categorizing is the sixth step and the owner presses it.** The Build screen ended on two
+  buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
+  only way on because the setup once ended on the dashboard with 27 answers waiting,
+  2026-11-12). Now there is one button: *Categorize them* when something waits, *Open the
+  dashboard* when nothing does, and then every step in the rail is ticked. Nothing moves the
+  owner along without a press. The dashboard opens in the same tab.
+  The categorizing view that follows carries the same rail from 860px, five steps ticked and
+  Categorize the one the owner is on, in place of its line "Last step"; nothing in that rail is
+  a link, because the folder is built. The monthly panel is as it was.
+  That view has one way out, *Finish*, which goes to the dashboard: the header's *Open the
+  dashboard* is not shown there (it was a second exit beside it), and the language link keeps
+  the owner on the step.
+- **The year of birth is asked on the Goal screen**, to whoever says yes: a pension's "from age"
+  needs it and nothing before that screen does. Given up: someone who answers *Not now* is not
+  asked it at all, and Settings has no place to add it later (it had none before either).
+- **Accounts asks for the name, the table and a missing account.** What the uses mean is folded
+  under its question; open, it was five more lines on the screen that asks the most.
+- **Rent is not offered as the example of a later cost** to someone who has just said they pay
+  rent: it read as the same question twice.
+- **A press that cannot go on says why beside the button** (rule 9 held for a button that is off;
+  now for a refusal too): no name, an added account without its bank or name, no choice on Goal,
+  a year that cannot be one. Two of these were dropped at the build with nothing said.
+- **While the build runs the rail and Skip are off.** A step pressed then drew another screen
+  over the run.
+
+Judgements, not measurements: nobody outside has been watched going through either order.
+
+**The setup's six steps are a rail down the left** (2026-12-04, user 001, chosen from three drawn
+candidates: the bar as it was with the step names under it, the rail, and no card with the toad
+beside each heading). The six screens were a narrow form on an empty page and the two that ask
+one question looked unfinished. From 860px wide the steps are a list that stays in the window:
+each named, the one you are on marked, one already done ticked and a way back to it (the same as
+pressing Back), and the toad at the foot with the time the whole setup takes. In a narrower
+window they are the six strokes and the one line they were, with the toad beside the name.
+Nothing in the rail moves. The first screen says beside each file the account it was read as and
+the day its statement ends, or that nothing reads it (the monthly panel always did). Given up:
+the day is not the month the mock-up showed — a statement ending 5 September is mostly August,
+so the day is said as the accounts screen says it. A judgement, not a measurement.
+
+**The app opens where there is something to do** (2026-12-04, user 001: an owner with nothing
+to do was shown *Done* and last month's import at every launch). Opened — at launch, from the
+Dock, by a second double-click — the app asks the panel's own judgement (`panel.current_step`,
+through `/open`): a file in the folder that can be read, a question waiting, a statement or a
+balance still to get, or a file nobody can name opens the panel on that view; none of them opens
+the dashboard. What is not set up is as before: the setup, and after *Skip* the empty dashboard.
+The panel asked for by name — the dashboard's *Monthly import →* — is always the panel, its
+*Done* view included. A launch with a line of its own — updated to a new version, the data
+converted, the folder's copy of the tool not the app's — opens on the panel that once, so the
+line is seen; opened again, it goes by what is left to do. **The panel and the dashboard are one
+tab**: every way from the panel to the dashboard (the header's link, *Done*'s button, the first
+view's button when nothing is needed, *Turn on AI assist*) opens it in the tab the panel is in,
+as the dashboard's way back always did, and *Open the dashboard* lost its ↗ — the arrow is only
+for a link that leaves the app (*Download ↗*, *Look it up ↗*). Back from the dashboard is the
+panel, loaded again. Given up: the two side by side without opening a second tab oneself; the
+line that a newer version is out or downloaded at a launch that goes to the dashboard (it is in
+Settings → About FIRE Toad, and on the panel the next time something is to be done); and the
+note that an older tab can be closed, which only one panel tells another — the app opened again
+onto the dashboard tells no one.
 
 **The Done screen is three lines** (1.0.7, the owner: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the

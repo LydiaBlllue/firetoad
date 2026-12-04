@@ -7,9 +7,10 @@
     python3 app.py --no-browser   # print the address instead of opening it
 
 It starts a small server on 127.0.0.1 that only this computer can reach, with a fresh address
-each launch, opens the panel in your browser, and exits by itself five minutes after the last
-tab is closed. Everything it does — the import, the answers, the rebuild — is the same code the
-Claude Code skills run; this is only the second door to it (ROADMAP 2.0.0;
+each launch, opens your browser — on the monthly panel when something is left to do, on the
+dashboard when nothing is — and exits by itself five minutes after the last tab is closed.
+Everything it does — the import, the answers, the rebuild — is the same code the Claude Code
+skills run; this is only the second door to it (ROADMAP 2.0.0;
 .claude/skills/local-app/scripts/server.py has the routes).
 
 Packaged (build/build.py makes a double-clickable app with Python inside), the same file is the
@@ -476,8 +477,10 @@ def main(argv):
         tool["converted"]["code"] = (converted.get("report") or {}).get("code") or converted.get("code")
     here = {}
 
-    def ready(url, app):
-        here["url"] = url
+    def ready(_panel, app):
+        # the entry that goes where there is something to do (server.py /open), not the panel's
+        # own address: the panel when files, questions or downloads wait, else the dashboard
+        url = here["url"] = app.open_url
         print(f"  {APP_NAME} · {root}\n  {url}\n  (closes by itself five minutes after the last tab is closed; Ctrl-C stops it now)", flush=True)
         if tool["state"] != "same":
             print(f"  the folder's copy of the tool: {tool['state']}" + (f" ({len(tool['changed'])} files)" if tool["changed"] else ""), flush=True)
@@ -490,7 +493,7 @@ def main(argv):
                                         **({"stage": lambda v: stage_update(root, v)} if can_self_update() else {})})
 
     def reopen():
-        server.log.info("opened again: the panel")   # (the Dock, or a double-click while running)
+        server.log.info("opened again")   # (the Dock, or a double-click while running)
         if here.get("url") and not a.no_browser:
             webbrowser.open(here["url"])
     try:
@@ -501,10 +504,10 @@ def main(argv):
 
 def run_as_mac_app(serve, reopen):
     """The packaged app on macOS answers the Dock: the server runs on a thread and the main thread
-    runs the system's event loop, so opening the app again while it is running opens the panel
-    again, and Quit in the Dock quits. Without the loop a second double-click only brought a
-    windowless process forward — nothing happened, and it took Force Quit to start over
-    (2026-11-12, user 001). When the server stops (five idle minutes) the app quits. Without
+    runs the system's event loop, so opening the app again while it is running opens the browser
+    again (on the panel or the dashboard, as at launch), and Quit in the Dock quits. Without the
+    loop a second double-click only brought a windowless process forward — nothing happened, and
+    it took Force Quit to start over (2026-11-12, user 001). When the server stops (five idle minutes) the app quits. Without
     PyObjC the server runs as before."""
     try:
         from AppKit import NSApplication, NSObject
