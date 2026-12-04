@@ -590,7 +590,7 @@ RETIREMENT_DEFAULTS = OrderedDict([
 # image README shows resolves, so a missing shot fails the checks rather than leaving a broken image.
 SHOTS = [("home.png", "main", "home"), ("spending.png", "main", "trends"), ("plan.png", "main", "budget"),
          ("sources.png", "main", "src"), ("portfolio.png", "main", "port"),
-         ("fire.png", "main", "fire")]
+         ("fire.png", "main", "fire"), ("fire-zh.png", "main-zh", "fire")]
 
 
 # The live demo's front page shows the content of five pages without the sidebar, so the numbers
@@ -639,7 +639,7 @@ def screenshots(out):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/finance_dashboard.html"
-    paths = {"main": url}
+    paths = {"main": url, "main-zh": url + "?lang=zh"}   # fire-zh.png: the Chinese front page's top picture
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         for fn, which, key in SHOTS:
