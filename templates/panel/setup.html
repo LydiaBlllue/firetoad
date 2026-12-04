@@ -510,7 +510,7 @@ table.cm input{width:100%}
         });
         qa.appendChild(tb); extra.appendChild(qa);
       }
-      [['yes', W.w_yes], ['', W.w_skip]].forEach(function(o){
+      [['yes', W.w_yes], ['', W.w_goal_skip]].forEach(function(o){
         var on = (A.goal === 'yes') === (o[0] === 'yes');
         var p = el('button', 'pl' + (on ? ' sel' : ''), esc(o[1])); p.type = 'button';
         p.onclick = function(){ pills.querySelectorAll('.pl').forEach(function(x){ x.classList.remove('sel'); }); p.classList.add('sel'); A.goal = o[0]; drawExtra(); };
