@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.3.1 — 2026-12-04
+
+- **The setup in six steps, down the left.** Files, Accounts, Money in and out, Goal, Build,
+  Categorize: from 860px wide they are a list beside the screen, the current one marked, each
+  finished one ticked with a way back to it. Narrower, the bar and one line as before. Each screen
+  is about one thing. The import day is no longer asked: the setup works it out (the day after your
+  last statement closes, else the 1st) and Settings is where to change it.
+- **Each file says what it was read as**: beside each file on the first screen, the account and
+  the day its statement ends, or *Broker export*, *Phone screenshot* or *Not recognised*.
+- **Rent is asked.** "Do you pay rent or a mortgage each month?" Fixed costs are never in the
+  files, so the planned savings rate used to leave rent out; it shows a dash until you answer.
+- **The goal question is yours to answer.** The heading says what is tracked; *Show me* and
+  *Not now*, neither chosen for you, and *Next* waits for one. The second choice says *Not now*
+  again (in 1.3.0 it read *Skip*, the same word as the way out of the setup). The year of birth
+  is asked there, of whoever says *Show me*.
+- **A press that cannot go on says why**, beside the button: no name, an added account without
+  its bank or name, no choice on Goal, a year of birth that cannot be one.
+- **Categorizing is the last step, and you press it**: one button at the end (*Categorize them*,
+  or *Open the dashboard* when nothing waits) where two stood and a timer pressed the second. The
+  categorizing view keeps the six steps down the left, and *Finish* is the one way out. The toad
+  hops and paper falls when the page is built.
+- **The app opens where there is something to do**: on the monthly panel when a file, a question
+  or a statement waits, on the dashboard when nothing does. A launch with a message of its own
+  (updated to a new version, data converted) opens on the panel once, so it is seen. The panel's
+  ways to the dashboard open in the same tab, so going back and forth no longer leaves tabs behind.
+- **An open dashboard keeps the app running.** The app quits five minutes after the last request,
+  and a dashboard left open and read made none, so Settings and the way to the panel stopped
+  working with nothing said. It now tells the app every 30 seconds that it is open; if the app has
+  closed, it says so above the heading.
+
+Nothing that is sent has changed. Your data's shape is unchanged.
+
 ## 1.3.0 — 2026-12-03
 
 - **The app updates itself** (自动安装新版本, on unless you turn it off). Once a day it checks for
