@@ -19,7 +19,7 @@ S = {
     # — header
     "subtitle": {"en": "This month's import", "zh": "本月导入"},
     "intro": {"en": "Once a month: get the files, put them here, import, categorize what is left. The highlighted step is where you are.", "zh": "每个月：拿到文件 → 放进来 → 导入 → 给剩下的归类。高亮的那一步就是你现在该做的。"},
-    "open_dash": {"en": "Open the dashboard ↗", "zh": "打开看板 ↗"},
+    "open_dash": {"en": "Open the dashboard", "zh": "打开看板"},
     "lang_other": {"en": "中文", "zh": "English"},
     "import_day": {"en": "your import day is the {day}", "zh": "你的导入日是每月 {day} 号"},
     # — the steps

@@ -8,7 +8,7 @@ confirm.run() — and returns what that script returns. If the app can do someth
 or the reverse, that is a bug; the selftest imports the same month through both doors and expects
 the same findata/.
 
-    python3 app.py                         # the usual way in (app.py finds the workspace, opens the browser)
+    python3 app.py                         # the usual way in (app.py finds the workspace, opens the browser at /open)
     python3 .claude/skills/local-app/scripts/server.py <workspace> [--port N]
 
 What it keeps:
@@ -28,6 +28,9 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
 
   GET  /                   the built dashboard, the static file it is
   GET  /panel              the monthly panel: Bring · Import · Questions · Result (panel.py)
+  GET  /open               where the app opens (app.py, at launch and from the Dock): a redirect to the
+                           panel when panel.current_step says something is left to do, to the dashboard
+                           when it says done; a folder not set up goes to /panel, which is the setup
   GET  /api/status         status.run()                 the panel's rows
   GET  /api/questions      confirm.run()                the open items, numbered as confirm sees them
   POST /api/import         update.run(write=…)          starts the import as a job; lines on /api/events
@@ -211,6 +214,7 @@ class App:
         self.tool_hooks = tool_hooks or {}
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
+        self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
         self.last_ping = time.monotonic()
         self.port = None
         self.httpd = None
@@ -228,6 +232,30 @@ class App:
     @property
     def base(self):
         return f"/t/{self.token}"
+
+    @property
+    def open_url(self):
+        """The address app.py opens, at launch and each time the app is opened again."""
+        return f"http://127.0.0.1:{self.port}{self.base}/open"
+
+    def opens_on(self, q=None):
+        """Where the app opens, as a path under the token (2026-12-04, user 001: an owner with
+        nothing to do was shown the panel's Done view, last month's import, at every launch).
+        The panel when something is left to do, the dashboard when nothing is — and "something
+        to do" is the panel's own judgement, panel.current_step on the same status and questions
+        /panel draws from; nothing here decides it a second time. Two things go to /panel
+        whatever it says: a folder not set up, where /panel is the setup (or, after Skip, sends
+        on to the empty dashboard); and a launch with a line of its own to say — updated to a
+        new version, the data converted, the folder's copy of the tool not the app's
+        (panel.tool_notice) — which only the panel and the setup carry, so the first screen of
+        that launch is one of them and the line is not lost on the way to the dashboard."""
+        if self.is_demo():
+            return "/panel"
+        if not self.notice_said and panel.tool_notice("en", self.tool):
+            return "/panel"
+        if panel.current_step(self.do_status(), self.do_questions())[0] != 5:
+            return "/panel"
+        return "/?lang=" + self.lang(q)
 
     def dashboard(self):
         for n in rebuild.MAIN_NAMES:
@@ -739,17 +767,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not p:   # nothing built yet: the setup is the way in
                     return self._send(302, b"", extra=(("Location", app.base + "/panel"),))
                 return self._send(200, open(p, "rb").read())
+            if path == "/open":
+                return self._send(302, b"", extra=(("Location", app.base + app.opens_on(q)),))
             if path == "/panel" and app.is_demo():
                 if q.get("setup", [""])[0] == "1":
                     app.do_setup_skip(False)
                 elif app.setup_skipped() and app.dashboard():
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
+                app.notice_said = True
                 return self._send(200, panel.render_setup(app.base, app.root, app.do_setup_state(),
                                                           app.job.public() if app.job else None, app.tool, app.lang(q)),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
                                           "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")])
             if path == "/panel":
+                app.notice_said = True
                 return self._send(200, panel.render(app.base, app.root, app.do_status(), app.do_questions(),
                                                     app.last_import(), app.job.public() if app.job else None,
                                                     app.lock.holder(), app.tool, app.lang(q),
@@ -886,8 +918,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None):
     """Start the server on 127.0.0.1:<port> (0 = a free one) and block until it exits. `ready`,
-    when given, is called with (url, app) once the socket is bound — app.py opens the browser from
-    it; `tool` and `tool_hooks` are app.py's view of the folder's tool copy (None when bare)."""
+    when given, is called with (url, app) once the socket is bound: `url` is the panel's address,
+    which a bare run prints; app.py opens the browser at app.open_url instead, the entry that
+    goes to the panel or the dashboard. `tool` and `tool_hooks` are app.py's view of the folder's
+    tool copy (None when bare)."""
     app = App(root, token, tool, tool_hooks)
     handler = type("Handler", (Handler,), {"app": app})
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)

@@ -715,6 +715,26 @@ the day its statement ends, or that nothing reads it (the monthly panel always d
 the day is not the month the mock-up showed — a statement ending 5 September is mostly August,
 so the day is said as the accounts screen says it. A judgement, not a measurement.
 
+**The app opens where there is something to do** (2026-12-04, user 001: an owner with nothing
+to do was shown *Done* and last month's import at every launch). Opened — at launch, from the
+Dock, by a second double-click — the app asks the panel's own judgement (`panel.current_step`,
+through `/open`): a file in the folder that can be read, a question waiting, a statement or a
+balance still to get, or a file nobody can name opens the panel on that view; none of them opens
+the dashboard. What is not set up is as before: the setup, and after *Skip* the empty dashboard.
+The panel asked for by name — the dashboard's *Monthly import →* — is always the panel, its
+*Done* view included. A launch with a line of its own — updated to a new version, the data
+converted, the folder's copy of the tool not the app's — opens on the panel that once, so the
+line is seen; opened again, it goes by what is left to do. **The panel and the dashboard are one
+tab**: every way from the panel to the dashboard (the header's link, *Done*'s button, the first
+view's button when nothing is needed, *Turn on AI assist*) opens it in the tab the panel is in,
+as the dashboard's way back always did, and *Open the dashboard* lost its ↗ — the arrow is only
+for a link that leaves the app (*Download ↗*, *Look it up ↗*). Back from the dashboard is the
+panel, loaded again. Given up: the two side by side without opening a second tab oneself; the
+line that a newer version is out or downloaded at a launch that goes to the dashboard (it is in
+Settings → About FIRE Toad, and on the panel the next time something is to be done); and the
+note that an older tab can be closed, which only one panel tells another — the app opened again
+onto the dashboard tells no one.
+
 **The Done screen is three lines** (1.0.7, the owner: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the
 dashboard (with *Undo the last import*). The import's full record — what was noticed, decided,
