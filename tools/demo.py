@@ -625,6 +625,68 @@ def crops(browser, url, dst):
             pg.close()
 
 
+# The front page's top video (2026-12-04, user 001): the FIRE page as fire.png shows it, and a pointer
+# that drags "Invest more each month" from where it rests to $1,000 and back, the green line
+# moving with it. Recorded a frame at a time — the slider set from the pointer's place, then a
+# screenshot — so the drag is smooth and the same at every release, and joined into an H.264 .mp4 by
+# tools/frames2mp4.swift (AVFoundation, on every Mac). It starts and ends on fire.png's own frame,
+# so it loops without a seam and fire.png is its still. One per language, like the picture.
+HERO_VIDEOS = (("hero-fire.mp4", ""), ("hero-fire-zh.mp4", "?lang=zh"))
+HERO_FPS, HERO_BPS = 30, 2_500_000
+HERO_POINTER = ('<svg xmlns="http://www.w3.org/2000/svg" width="22" height="30" viewBox="0 0 22 30"><path d="M2 2v22'
+                'l5.5-5.2 3.6 8.4 3.6-1.6-3.6-8.2H19z" fill="#1c1b1a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>')
+
+
+def hero_videos(browser, url, dst):
+    import shutil, subprocess, tempfile
+    swift = shutil.which("swift")
+    if not swift:
+        print("  hero video: SKIPPED (no swift) — the front page shows fire.png alone"); return
+    enc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frames2mp4.swift")
+    ease = lambda t: 4 * t ** 3 if t < .5 else 1 - (-2 * t + 2) ** 3 / 2
+    for fn, q in HERO_VIDEOS:
+        pg = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        pg.goto(url + q); pg.wait_for_timeout(500)
+        pg.eval_on_selector('[data-k="fire"]', "el => el.click()"); pg.wait_for_timeout(500)
+        s = pg.evaluate("""() => { const i = document.getElementById('fiMore'), r = i.getBoundingClientRect();
+          return {x: r.left + 8, w: r.width - 16, y: r.top + r.height / 2, min: +i.min, max: +i.max, step: +i.step, v: +i.value}; }""")
+        pg.evaluate("""p => { const d = document.createElement('div'); d.id = 'hero-pointer'; d.innerHTML = p;
+          d.style.cssText = 'position:fixed;left:0;top:0;z-index:99;pointer-events:none;opacity:0;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))';
+          document.body.appendChild(d); }""", HERO_POINTER)
+        X = lambda v: s["x"] + s["w"] * (v - s["min"]) / (s["max"] - s["min"])
+        # On the front page only the top of the window is on the first screen, so the page first
+        # scrolls the slider up near the top, where it and the line under it can be seen, and back.
+        sc = min(s["y"] - 70, pg.evaluate("document.scrollingElement.scrollHeight - innerHeight"))
+        pg.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
+        y = s["y"] - sc
+        rest, at = (X(s["v"]) + 170, y + 120), (X(s["v"]), y)
+        # (second, x, y, opacity, whether the slider follows the pointer on the way here, page scrolled)
+        keys = [(0, *rest, 0, 0, 0), (.6, *rest, 0, 0, 0), (1.7, *rest, 0, 0, sc), (2.3, *at, 1, 0, sc),
+                (2.6, *at, 1, 0, sc), (4.6, X(s["max"]), y, 1, 1, sc), (5.8, X(s["max"]), y, 1, 0, sc),
+                (7.4, *at, 1, 1, sc), (7.7, *at, 1, 0, sc), (8.4, *rest, 0, 0, sc), (9.5, *rest, 0, 0, 0),
+                (10.1, *rest, 0, 0, 0)]
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in range(int(keys[-1][0] * HERO_FPS)):
+                t = f / HERO_FPS
+                a, b = next((a, b) for a, b in zip(keys, keys[1:]) if a[0] <= t < b[0])
+                u = ease((t - a[0]) / (b[0] - a[0]))
+                x, y, o, top = (a[i] + (b[i] - a[i]) * u for i in (1, 2, 3, 5))
+                pg.evaluate("t => { document.scrollingElement.scrollTop = t; }", round(top))
+                if b[4]:
+                    v = s["min"] + (x - s["x"]) / s["w"] * (s["max"] - s["min"])
+                    pg.evaluate("""v => { const i = document.getElementById('fiMore');
+                      if (+i.value !== v) { i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); } }""",
+                                round(v / s["step"]) * s["step"])
+                pg.evaluate("""([x, y, o]) => { const d = document.getElementById('hero-pointer');
+                  d.style.transform = `translate(${x - 3}px, ${y - 3}px)`; d.style.opacity = o; }""", [x, y, o])
+                pg.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                pg.screenshot(path=os.path.join(tmp, f"{f:04d}.png"))
+            pg.close()
+            subprocess.run([swift, enc, tmp, os.path.join(dst, fn), str(HERO_FPS), str(HERO_BPS)],
+                           check=True, stdout=subprocess.DEVNULL)
+    print(f"  hero video: {len(HERO_VIDEOS)} written to docs/screens/")
+
+
 def screenshots(out):
     try:
         from playwright.sync_api import sync_playwright
@@ -648,6 +710,7 @@ def screenshots(out):
             pg.eval_on_selector(f'[data-k="{key}"]', "el => el.click()"); pg.wait_for_timeout(400)
             pg.screenshot(path=os.path.join(dst, fn)); pg.close()
         crops(b, url, dst)
+        hero_videos(b, url, dst)
         srv.shutdown()
         n = panel_shots(out, dst, b)
         b.close()

@@ -70,7 +70,7 @@ EN = dict(
            "The live demo opens in any computer's browser; on a phone it is too narrow and scrolls sideways.",
            "Send yourself the link", "Link copied", "Open the demo anyway",
            "Paste it into a message or an email to yourself, then open it on your Mac."),
-    hero_img="crop-fire.png", hero_full="fire.png", hero_alt="The FIRE page: how many years to financial independence, and what investing more each month changes",
+    hero_img="crop-fire.png", hero_full="fire.png", hero_video="hero-fire.mp4", video=("Pause the video", "Play the video"), hero_alt="The FIRE page: how many years to financial independence, and what investing more each month changes",
     points=[("Years, not just a budget.", "Worked out from what you really invest, with your TFSA, RRSP, FHSA, "
              "CPP and OAS counted."),
             ("No bank login.", "You download your statements and the app reads them on your computer. "
@@ -179,7 +179,7 @@ ZH = dict(
     phone=("目前只支持 Mac 下载。", "目前没有手机版和 Windows 版。在线演示用任何电脑的浏览器都能看；手机屏幕太窄，要左右滑动。",
            "把链接发给自己", "链接已复制", "仍在手机上看演示",
            "粘贴到微信或邮件里发给自己，再在 Mac 上打开。"),
-    hero_img="crop-fire-zh.png", hero_full="fire-zh.png", hero_alt="FIRE 页：还要几年财务自由，每月多投一点会怎样",
+    hero_img="crop-fire-zh.png", hero_full="fire-zh.png", hero_video="hero-fire-zh.mp4", video=("暂停视频", "播放视频"), hero_alt="FIRE 页：还要几年财务自由，每月多投一点会怎样",
     points=[("不只记账，还算出你还要工作几年。", "按你每月实际投资的金额计算，TFSA、RRSP、FHSA、CPP 和 OAS 都计入。"),
             ("不用连接银行。", "你自己下载对账单，FIRE蛙在你的电脑上读取，不用注册账号。"),
             ("你想用的话，可以开启 AI 辅助。", "AI 辅助默认关闭。开启以后只发商户名字，分类由你决定。")],
@@ -298,11 +298,29 @@ a { color:inherit; }
    mint band and the whole site in green, side by side, the plain warm grey page): the picture
    alone fills the screen. */
 .hero { padding:56px 0 48px; }
-.peek { position:relative; display:block; margin-top:40px; text-decoration:none; color:inherit; }
+.peek { position:relative; margin-top:40px; }
+.peek .pic { display:block; text-decoration:none; color:inherit; }
 .peek .go { position:absolute; top:27%; right:5%; box-shadow:inset 0 0 0 1px var(--grid), 0 2px 4px rgba(46,44,41,.08), 0 10px 24px -6px rgba(46,44,41,.22); }
 .peek:hover .go { background:var(--pill); }
 @media (max-width:1099px) { .peek .go { top:12%; } }   /* the cropped card: above its bar, where the row is empty */
 .peek picture, .peek img { display:block; width:100%; height:auto; }
+/* The top video (2026-12-04, user 001): the same window, the pointer dragging "Invest more each month"
+   and the line moving with it; recorded by tools/demo.py at every release, its first and last frame
+   the picture's own, so it lies over the picture and loops without a seam. Only on a wide screen with
+   motion allowed, and only fetched then (the script in the head); everywhere else the picture stays. The
+   button in the title bar pauses it. */
+.shot.win { position:relative; }
+.peek video { display:none; position:absolute; left:0; top:30px; width:100%; height:auto; opacity:0; transition:opacity .4s; }
+.peek video.on { opacity:1; }
+.peek .vp { display:none; position:absolute; top:4px; right:8px; width:22px; height:22px; padding:0; border:0; border-radius:50%;
+            background:transparent; color:var(--muted); cursor:pointer; align-items:center; justify-content:center; }
+.peek .vp:hover { background:rgba(28,27,26,.08); color:var(--ink); }
+.peek .vp::before { content:""; width:8px; height:9px; border-left:2.5px solid currentColor; border-right:2.5px solid currentColor; box-sizing:border-box; }
+.peek .vp.paused::before { width:0; height:0; border:0; border-left:8px solid currentColor; border-top:5px solid transparent; border-bottom:5px solid transparent; margin-left:2px; }
+@media (min-width:1100px) and (prefers-reduced-motion:no-preference) {
+  .peek video { display:block; }
+  .peek .vp:not([hidden]) { display:flex; }
+}
 h1 { font-size:clamp(32px,3.8vw,50px); line-height:1.08; letter-spacing:-.03em; margin:0 0 20px; text-wrap:balance; }
 :lang(zh) h1, :lang(zh-CN) h1 { letter-spacing:0; line-height:1.25; }
 .lede { color:var(--ink-2); font-size:18px; margin:0 0 26px; max-width:34em; }
@@ -344,9 +362,9 @@ details.mac p { margin:8px 0 0; }
   .phone { display:block; margin:22px 0 0; }
   .actions, .mac { display:none; }
   .hero { display:flex; flex-direction:column; gap:0; padding:28px 0 36px; }
-  .hero > div { display:contents; }
-  .hero > div > * { order:3; }
-  .hero > div > h1 { order:1; }
+  .hero > div:not(.peek) { display:contents; }
+  .hero > div:not(.peek) > * { order:3; }
+  .hero > div:not(.peek) > h1 { order:1; }
   .hero .peek { order:2; margin:0 0 22px; pointer-events:none; }
   .peek .go { display:none; }
   .hero .lede { margin:0; }
@@ -447,7 +465,6 @@ footer a { color:var(--ink-2); }
 @media (prefers-reduced-motion:no-preference) {
   :root { --ease:cubic-bezier(.24,.97,.64,1); }
   @keyframes rise { from { opacity:0; translate:0 8px; } }
-  @keyframes settle { from { scale:.965; } }
   /* The first screen comes in line by line on load: the question, the answer, the buttons, the picture. */
   .hero h1, .hero .lede, .hero .actions, .hero .phone, .hero .mac, .hero .peek { animation:rise .9s var(--ease) both; }
   .hero .lede { animation-delay:.18s; }
@@ -459,8 +476,6 @@ footer a { color:var(--ink-2); }
   @supports (animation-timeline:view()) {
     .points li, section > .lab, section > h2, .q, .wk, .bank, .roads li, .faq, .end {
       animation:rise linear both; animation-timeline:view(); animation-range:entry 5% entry 55%; }
-    /* The picture of the app settles to full size over the first part of the scroll. */
-    .hero .peek .shot { animation:settle linear both; animation-timeline:scroll(root); animation-range:0 50vh; }
   }
 }
 """
@@ -531,6 +546,17 @@ def page(t, base):
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, ask);
     else ask();
   }});
+  // The top video: fetched and played only where the CSS shows it; the title-bar button pauses it.
+  addEventListener('DOMContentLoaded', () => {{
+    const v = document.querySelector('.peek video'), b = document.querySelector('.peek .vp'); if (!v) return;
+    const q = matchMedia('(min-width:1100px) and (prefers-reduced-motion:no-preference)');
+    const start = () => {{ if (q.matches && !v.src) {{ v.src = v.dataset.src; v.play().catch(() => {{}}); }} }};
+    const mark = () => {{ b.classList.toggle('paused', v.paused); b.setAttribute('aria-label', v.paused ? b.dataset.play : b.dataset.pause); }};
+    v.addEventListener('playing', () => {{ v.classList.add('on'); b.hidden = false; mark(); }});
+    v.addEventListener('pause', mark);
+    b.addEventListener('click', () => v.paused ? v.play() : v.pause());
+    start(); q.addEventListener('change', start);
+  }});
 </script>
 </head>
 <body>
@@ -547,9 +573,11 @@ def page(t, base):
       {onphone}
       <details class="fine mac"><summary>{e(t['mac'][0])}</summary><p>{e(t['mac'][1])}</p></details>
     </div>
-    <a class="peek" href="{demo}" data-goatcounter-click="open-demo"><figure class="shot win"><picture>
-      <source media="(min-width:1100px)" srcset="{up}screens/{t['hero_full']}">{img(t['hero_img'], t['hero_alt'], lazy=False)}</picture></figure>
+    <div class="peek"><a class="pic" href="{demo}" data-goatcounter-click="open-demo"><figure class="shot win"><picture>
+      <source media="(min-width:1100px)" srcset="{up}screens/{t['hero_full']}">{img(t['hero_img'], t['hero_alt'], lazy=False)}</picture>
+      <video muted loop playsinline preload="none" aria-hidden="true" data-src="{up}screens/{t['hero_video']}"></video></figure>
       <span class="btn line go">{e(t['demo'])}</span></a>
+      <button class="vp" type="button" hidden aria-label="{e(t['video'][0])}" data-pause="{e(t['video'][0])}" data-play="{e(t['video'][1])}"></button></div>
   </div>
   <ul class="points">{''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in t['points'])}</ul>
 
