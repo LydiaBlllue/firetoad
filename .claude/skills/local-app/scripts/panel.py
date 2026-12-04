@@ -588,7 +588,7 @@ def setup_rail(lang):
     """The setup's six steps, on the view that is its sixth (2026-12-04, user 001: categorizing is
     a step of the setup the owner can see). Five ticked, Categorize the one they are on; nothing
     in it is a link, because the folder is built and there is no going back into the screens."""
-    names = [t_w(lang, k) for k in ("w_s2", "w_s3", "w_s4", "w_s5", "w_s7", "w_s8")]
+    names = [t_w(lang, k) for k in ("w_s1", "w_s2", "w_s4", "w_s5", "w_s7", "w_s8")]
     li = "".join(f'<li class="done"><span><i>\u2713</i>{e(n)}</span></li>' for n in names[:-1])
     li += f'<li class="on" aria-current="step"><span><i></i>{e(names[-1])}</span></li>'
     return (f'<div class="rail"><div class="rbrand"><b>FIRE Toad</b><small>{e(t_w(lang, "w_title"))}</small></div>'
