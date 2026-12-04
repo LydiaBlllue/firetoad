@@ -467,10 +467,25 @@ table.cm input{width:100%}
         });
         var tr = el('tr'); tr.setAttribute('data-fixed', '1');
         var c1 = el('td'), c2 = el('td', 'num');
-        c1.appendChild(el('span', null, esc(W.w_committed)));
-        if (!A.money.committed.length && (S.files || []).length) c1.appendChild(el('small', null, esc(W.w_none_found)));
-        var add = el('button', 'btn sm', esc(W.w_add_one)); add.type = 'button';
-        add.onclick = function(){ A.money.committed.push({afterFire: true}); drawFixed(); calc(); }; c2.appendChild(add);
+        if (!A.money.committed.length && A.money.fixedAns !== 'no') {
+          // Rent is seldom in a statement in a form a program can name, so "none found" was said
+          // to everyone and the rate below it was worked out without it. It is asked instead,
+          // and what is kept waits for the answer (2026-12-02, user 001).
+          A.money.fixedAns = '';
+          c1.appendChild(el('span', null, esc(W.w_fixed_q)));
+          var ps = el('div', 'pills'); ps.style.justifyContent = 'flex-end';
+          [['yes', W.w_fixed_yes], ['no', W.w_fixed_no]].forEach(function(o){
+            var b = el('button', 'pl', esc(o[1])); b.type = 'button';
+            b.onclick = function(){ A.money.fixedAns = o[0]; if (o[0] === 'yes') A.money.committed.push({afterFire: true}); drawFixed(); calc(); };
+            ps.appendChild(b);
+          });
+          c2.appendChild(ps);
+        } else {
+          c1.appendChild(el('span', null, esc(W.w_committed)));
+          if (!A.money.committed.length) c1.appendChild(el('small', null, esc(W.w_fixed_no)));
+          var add = el('button', 'btn sm', esc(W.w_add_one)); add.type = 'button';
+          add.onclick = function(){ A.money.fixedAns = 'yes'; A.money.committed.push({afterFire: true}); drawFixed(); calc(); }; c2.appendChild(add);
+        }
         tr.appendChild(c1); tr.appendChild(c2); tb.insertBefore(tr, before);
       }
       // What is kept and its share of the pay: the same two lines whether the owner moves money
@@ -494,10 +509,12 @@ table.cm input{width:100%}
       function num(v){ var x = parseFloat(String(v == null ? '' : v).replace(/[$,\s]/g, '')); return isNaN(x) ? 0 : x; }
       function calc(){
         var pay = num(th.value), fixed = 0;
+        // not known yet: the question is not answered, or a row is still half filled in
+        var open_ = A.money.committed.length ? A.money.committed.some(function(c){ return !(c.name && c.amount); }) : A.money.fixedAns !== 'no';
         A.money.committed.forEach(function(c){ if (c.name && c.amount) fixed += num(c.amount); });
         var kept = pay - fixed - num(ev.value);
         keptHint.className = ''; keptHint.textContent = '';
-        if (pay && String(ev.value).trim()) {
+        if (pay && String(ev.value).trim() && !open_) {
           keptVal.textContent = (kept < 0 ? '\u2212$' : '$') + Math.abs(Math.round(kept)).toLocaleString();
           rateVal.textContent = Math.round(kept / pay * 100) + '%';
           if (kept < 0) { keptHint.textContent = W.w_kept_neg; keptHint.className = 'bad'; }
@@ -520,13 +537,12 @@ table.cm input{width:100%}
       // is spending x 12 x 25 and the day is when investments reach it (2026-11-12). What only
       // matters to someone who says yes is asked only then.
       card.appendChild(el('h2', null, esc(W.w_goal_h)));
-      card.appendChild(el('p', 'q', esc(W.w_goal_q)));
+      card.appendChild(el('p', 'q', esc(W.w_goal_means)));
       var pills = el('div', 'pills');
       var extra = el('div');
       function drawExtra(){
         extra.innerHTML = '';
-        if (A.goal !== 'yes') { extra.appendChild(el('p', 'hint', esc(W.w_goal_hint))); return; }
-        extra.appendChild(el('p', 'hint', esc(W.w_goal_means)));
+        if (A.goal !== 'yes') { if (A.goal) extra.appendChild(el('p', 'hint', esc(W.w_goal_hint))); return; }
         var qa = el('div', 'qa', '<b>' + esc(W.w_goal_more) + '</b>');
         qa.appendChild(el('p', 'hint', esc(W.w_goal_blank)));
         var tb = el('table', 'acc money');
@@ -545,10 +561,13 @@ table.cm input{width:100%}
         });
         qa.appendChild(tb); extra.appendChild(qa);
       }
-      [['yes', W.w_yes], ['', W.w_skip]].forEach(function(o){
-        var on = (A.goal === 'yes') === (o[0] === 'yes');
-        var p = el('button', 'pl' + (on ? ' sel' : ''), esc(o[1])); p.type = 'button';
-        p.onclick = function(){ pills.querySelectorAll('.pl').forEach(function(x){ x.classList.remove('sel'); }); p.classList.add('sel'); A.goal = o[0]; drawExtra(); };
+      // Neither answer is chosen for the owner, and the next step waits for one: this is the
+      // question the tool is named for, and with "Not now" already lit it was passed without
+      // being read (2026-12-02, user 001). '' is not answered yet, 'skip' is "Not now".
+      var goNext = null;
+      [['yes', W.w_goal_show], ['skip', W.w_skip]].forEach(function(o){
+        var p = el('button', 'pl' + (A.goal === o[0] ? ' sel' : ''), esc(o[1])); p.type = 'button';
+        p.onclick = function(){ pills.querySelectorAll('.pl').forEach(function(x){ x.classList.remove('sel'); }); p.classList.add('sel'); A.goal = o[0]; drawExtra(); if (goNext) goNext.disabled = false; };
         pills.appendChild(p);
       });
       card.appendChild(pills); card.appendChild(extra); drawExtra();
@@ -556,6 +575,7 @@ table.cm input{width:100%}
         if (A.goal !== 'yes') { A.money.imputedRent = ''; A.money.pensions = []; }
         step = 4; draw();
       });
+      goNext = card.querySelector('.act .btn.primary'); goNext.disabled = !A.goal;
     } else if (step === 4) {
       card.appendChild(el('h2', null, esc(W.w_day_h)));
       // One fact a line (2026-11-13, user 001: "the 5, 5, 20, 23, 23, 23, 19, 19" left her asking
