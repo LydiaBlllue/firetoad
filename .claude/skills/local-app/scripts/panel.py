@@ -557,7 +557,13 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
         v1_next = f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(lang), "{{TITLE}}": "FIRE Toad",
             "{{SUBTITLE}}": e(t_w(lang, "w_title") if first else t(lang, "subtitle")),
-            "{{OPEN_DASH}}": e(t(lang, "open_dash")), "{{LANG_OTHER}}": e(t(lang, "lang_other")),
+            # As the setup's last step the view has one way out, Finish, which goes to the dashboard
+            # (2026-12-04, user 001): the header's link to the dashboard was a second one beside
+            # it. And the other language keeps the owner on this step: the link dropped first=1
+            # and showed the monthly panel.
+            "{{DASH_LINK}}": "" if first else f'<a href="{e(base)}/?lang={e(lang)}">{e(t(lang, "open_dash"))}</a>',
+            "{{FIRST_Q}}": "first=1&amp;" if first else "",
+            "{{LANG_OTHER}}": e(t(lang, "lang_other")),
             "{{OTHER_LANG}}": "zh" if lang == "en" else "en",
             "{{BARS}}": bars(view), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
             "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=4)),

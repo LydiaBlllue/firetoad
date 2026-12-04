@@ -437,6 +437,7 @@ W = {
     # why a press could not go on, beside the button (DESIGN.md 6a rule 9; agreed 2026-12-04)
     "w_why_goal": {"en": "Choose one first", "zh": "先选一个"},
     "w_why_name": {"en": "Enter your name first", "zh": "先填你的名字"},
+    "w_why_born": {"en": "Enter the year of birth as four digits, for example 1993", "zh": "出生年要填四位数，例如 1993"},
     "w_why_added": {"en": "Enter this account's bank and name first", "zh": "先填这个账户的银行和名字"},
     # the example of a cost that starts later, for someone who already said they pay rent
     "w_rent_eg_paid": {"en": "For example insurance your job pays today", "zh": "比如现在由工作支付的保险"},
@@ -597,9 +598,9 @@ W = {
     # the setup's Skip (1.3.0, 2026-12-02): the empty dashboard, Settings and the version, without setting up
     "w_skip": {"en": "Skip", "zh": "跳过"},
     # beside a file on the first screen, when it is not an account's statement (2026-12-04)
-    "w_told_broker": {"en": "Broker export", "zh": "券商导出"},
-    "w_told_shot": {"en": "Screenshot", "zh": "截图"},
-    "w_told_no": {"en": "Not recognised", "zh": "没认出来"},
+    "w_told_broker": {"en": "Broker export", "zh": "券商导出文件"},
+    "w_told_shot": {"en": "Phone screenshot", "zh": "手机截图"},
+    "w_told_no": {"en": "Not recognised", "zh": "未识别"},
 }
 
 

@@ -632,7 +632,7 @@ table.cm input{width:100%}
         // the year of birth is asked where it is used: a pension's "from age" means nothing
         // without it (it was on the accounts screen, two screens early; 2026-12-04)
         born = field(extra, esc(W.w_born_l), text(A.born, W.w_born_ph, 'amt')); born.inputMode = 'numeric';
-        born.oninput = function(){ A.born = born.value; born.style.borderColor = ''; };
+        born.oninput = function(){ A.born = born.value; born.style.borderColor = ''; why(card, ''); };
         var qa = el('div', 'qa', '<b>' + esc(W.w_goal_more) + '</b>');
         qa.appendChild(el('p', 'hint', esc(W.w_goal_blank)));
         var tb = el('table', 'acc money');
@@ -665,7 +665,7 @@ table.cm input{width:100%}
         if (A.goal !== 'yes') { A.money.imputedRent = ''; A.money.pensions = []; }
         else if (born && born.value.trim() && !(/^\d{4}$/.test(born.value.trim()) && +born.value > 1900 && +born.value < 2100)) {
           // a year that cannot be one was dropped at the build with nothing said
-          born.focus(); born.style.borderColor = 'var(--bad)'; why(card, W.w_born_ph); return;
+          born.focus(); born.style.borderColor = 'var(--bad)'; why(card, W.w_why_born); return;
         }
         step = 4; draw();
       });
