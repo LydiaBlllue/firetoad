@@ -145,6 +145,7 @@ def screens(draft, today):
         "goal": {"ask": (q.get("fire") or {}).get("q")},
         "day": {"suggest": day, "closes": closes},
         "ofx": ofx,
+        "files": draft.get("_told") or [],
         "later": [x for x in (draft.get("_open") or [])
                   if x["id"] in ("foreign", "counterparty", "buckets", "files") or x["id"].startswith("csv:")],
         "today": today,
