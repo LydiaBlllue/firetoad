@@ -256,11 +256,12 @@ ZH = dict(
 
 CSS = """
 /* Warm grey (2026-11-17, user 001 chose it from three greys): the page and its cards a shade warmer
-   than the app's white, so the screenshots sit on it like paper; one deep warm grey for the main
-   button, the step numbers and the closing band. Every text colour is 4.5:1 or more on --page. */
-:root { --page:#eeece8; --surface:#f7f6f3; --ink:#2e2c29; --ink-2:#5c5853; --muted:#6b665f;
-        --grid:#dcd8d1; --border:rgba(46,44,41,.12); --pill:#e2ded7; --ok:#1e7a46;
-        --btn:#4d4842; --btn-hover:#3d3934; --band:#3a3733; }
+   than the app's white, so the screenshots sit on it like paper; one deep warm grey for the closing
+   band. Every text colour is 4.5:1 or more on --page. The ink, the border, the pill button and the
+   12px card are the app's own values (DESIGN.md §2): change them in both. */
+:root { --page:#eeece8; --surface:#f7f6f3; --ink:#1c1b1a; --ink-2:#5c5853; --muted:#6b665f;
+        --grid:#dcd8d1; --border:rgba(28,27,26,.12); --pill:#e2ded7; --ok:#1e7a46;
+        --btn:#1c1b1a; --btn-hover:#34322f; --band:#3a3733; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 /* A little depth (2026-11-27): paper grain over the page, and a soft light behind the top. */
@@ -306,10 +307,10 @@ h1 { font-size:clamp(32px,3.8vw,50px); line-height:1.08; letter-spacing:-.03em; 
 :lang(zh) h1, :lang(zh-CN) h1 { letter-spacing:0; line-height:1.25; }
 .lede { color:var(--ink-2); font-size:18px; margin:0 0 26px; max-width:34em; }
 .actions { display:flex; flex-wrap:wrap; gap:10px; }
-.btn { display:inline-block; border-radius:10px; padding:12px 18px; font-size:16px; font-weight:600; text-decoration:none;
+.btn { display:inline-block; border-radius:999px; padding:12px 18px; font-size:16px; font-weight:600; text-decoration:none;
        transition:background .15s, box-shadow .15s, transform .1s; }
 .btn:active { transform:translateY(1px); }
-.primary { background:linear-gradient(#5a544d, #443f3a); color:#fff;
+.primary { background:var(--btn); color:var(--page);
            box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 1px 2px rgba(46,44,41,.3), 0 6px 14px -4px rgba(46,44,41,.28); }
 .primary:hover { background:var(--btn-hover); }
 .secondary { background:var(--pill); color:var(--ink); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 1px 2px rgba(46,44,41,.1); }
@@ -326,8 +327,7 @@ h1 { font-size:clamp(32px,3.8vw,50px); line-height:1.08; letter-spacing:-.03em; 
 .dl b, .dl small { display:block; }
 .dl b { font-weight:600; line-height:1.25; }
 .dl small { font-size:12.5px; font-weight:400; opacity:.78; line-height:1.3; }
-.end .dl p { color:rgba(255,255,255,.8); }
-details.mac summary { cursor:pointer; width:fit-content; color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; list-style:none; }
+.end .dl p { color:rgba(255,255,255,.8); }details.mac summary { cursor:pointer; width:fit-content; color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; list-style:none; }
 details.mac summary::-webkit-details-marker { display:none; }
 details.mac p { margin:8px 0 0; }
 /* On a phone (2026-11-21): nothing here can be installed and the demo wants a wide screen, so the
@@ -374,7 +374,7 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
    picture is 420px wide, a question's a little over half the row, and in one column neither grows
    past that. */
 .walk { display:grid; grid-template-columns:1fr; gap:20px; margin:0; padding:0; list-style:none; }
-.wk { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px;
+.wk { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px;
       display:grid; grid-template-columns:1fr 420px; gap:20px 40px; align-items:center; }
 @media (max-width:980px) { .wk { grid-template-columns:1fr; padding:22px; } .wk .pic { max-width:420px; } }
 .wk .txt { display:flex; flex-direction:column; gap:16px; }
