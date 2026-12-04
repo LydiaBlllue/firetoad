@@ -237,7 +237,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
 <body data-base="{{BASE}}" data-cur="{{CUR}}" data-view="{{VIEW}}" data-infolder="{{INFOLDER}}" data-stepof="{{STEP_OF}}" data-first="{{FIRST}}">
 <div class="wrap">
   <div class="brand"><h1>{{TITLE}}</h1><small>{{SUBTITLE}}</small>
-    <span class="r"><a href="{{BASE}}/panel?lang={{OTHER_LANG}}">{{LANG_OTHER}}</a><a href="{{BASE}}/?lang={{LANG}}" target="_blank" rel="noopener">{{OPEN_DASH}}</a></span></div>
+    <span class="r"><a href="{{BASE}}/panel?lang={{OTHER_LANG}}">{{LANG_OTHER}}</a><a href="{{BASE}}/?lang={{LANG}}">{{OPEN_DASH}}</a></span></div>
   <div class="bars" id="bars">{{BARS}}</div>
   <p class="lead" id="stepof"></p>
   {{BUSY}}
@@ -560,9 +560,9 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
       var ask = el('div', 'aiask');
       ask.appendChild(el('div', 'w', esc(noSug.length === 1 ? T.ai_ask1 : fmtS(T.ai_ask, {n: noSug.length}))));
       var aa = el('div', 'act');
-      var on = el('a', 'btn sm primary', esc(T.ai_turn_on)); on.href = base + '/#p=set&ss=ai'; on.target = '_blank'; on.rel = 'noopener';
-      // back from Settings: the panel loads again, and asks the service if it was turned on
-      on.onclick = function(){ window.addEventListener('focus', function(){ location.reload(); }, {once: true}); };
+      // Settings opens in this tab, like every way to the dashboard (2026-12-04); back from it
+      // the panel loads again, and asks the service if it was turned on
+      var on = el('a', 'btn sm primary', esc(T.ai_turn_on)); on.href = base + '/#p=set&ss=ai';
       var no = el('button', 'btn sm', esc(T.ai_not_now)); no.type = 'button';
       no.onclick = function(){ api('POST', '/api/ai/decline', {}); ask.remove(); };
       aa.appendChild(on); aa.appendChild(no); ask.appendChild(aa);
@@ -938,6 +938,11 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     bc.onmessage = function(e){ if (e.data === 'opened') tabNote(T.tab_newer); };
     bc.postMessage('opened');
   } catch (e) {}
+  // The dashboard opens in this tab (2026-12-04), so Back from it leads here. A browser may
+  // bring the page back as it left it instead of loading it: its rows would be the old ones,
+  // and a panel opened since in this same tab would have told it that it is the older tab.
+  // Brought back that way, the page loads again.
+  window.addEventListener('pageshow', function(e){ if (e.persisted) location.reload(); });
   var missed = 0;
   setInterval(function(){
     api('GET', '/api/ping').then(function(){ missed = 0; }).catch(function(){ if (++missed >= 2) tabNote(T.tab_closed); });
