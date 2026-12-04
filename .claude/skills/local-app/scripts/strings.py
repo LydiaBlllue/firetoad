@@ -598,6 +598,10 @@ W = {
     "w_lang": {"en": "中文", "zh": "English"},
     # the setup's Skip (1.3.0, 2026-12-02): the empty dashboard, Settings and the version, without setting up
     "w_skip": {"en": "Skip", "zh": "跳过"},
+    # beside a file on the first screen, when it is not an account's statement (2026-12-04)
+    "w_told_broker": {"en": "Broker export", "zh": "券商导出"},
+    "w_told_shot": {"en": "Screenshot", "zh": "截图"},
+    "w_told_no": {"en": "Not recognised", "zh": "没认出来"},
 }
 
 

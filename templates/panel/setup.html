@@ -7,14 +7,14 @@
 <style>
 /* The setup wizard: the setup skill's interview as screens, in the dashboard's tokens
    (templates/dashboards/finance_dashboard.html :root). Shown instead of the monthly panel while
-   the folder still holds the demo. Phone-sized, one screen at a time. Every word comes from
+   the folder still holds the demo. One screen at a time; the steps are a rail in a wide window. Every word comes from
    strings.py (W), in the language the header switch picks. */
 :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--muted:#75736d;
   --grid:#e1e0d9;--border:rgba(11,11,11,.10);--pill:#efeeea;--warn-bg:#fdf6e6;--warn-bd:#f0dfb4;--warn:#c98500;
   --ok-bg:#eaf6ef;--ok:#1a7a4a;--bad-bg:#fbeaea;--bad:#b3261e}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;padding:28px 16px 64px}
-.wrap{max-width:760px;margin:0 auto}
+.wrap{max-width:760px;margin:0 auto;position:relative}
 /* the accounts screen is one table: an account a row, its use already chosen */
 table.acc{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px}
 table.acc th{text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--border)}
@@ -35,16 +35,48 @@ table.acc.money small.bad{color:var(--bad)}
 table.acc .fixed{color:var(--ink-2)}
 .kv.wide{grid-template-columns:auto 1fr;max-width:none}
 .kv.wide span:nth-child(even){text-align:left}
-.brand{display:flex;align-items:baseline;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px}
 .brand h1{font-size:19px;font-weight:700;letter-spacing:-.3px}
 .brand small{color:var(--muted);font-size:12px}
-.brand a{margin-left:auto;font-size:12.5px;color:var(--ink-2)}
-.brand button.skip{font:inherit;font-size:12.5px;color:var(--ink-2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
-.brand button.skip:disabled{color:var(--muted);cursor:default}
-.steps{display:flex;gap:4px;margin-bottom:14px}
-.steps span{flex:1;height:4px;border-radius:2px;background:var(--grid)}
-.steps span.on{background:var(--ink)}
-.steps span.done{background:var(--ok)}
+.brand svg{width:24px;height:24px;flex:none}
+.tools{position:absolute;top:4px;right:0;display:flex;gap:10px;align-items:baseline}
+.tools a{font-size:12.5px;color:var(--ink-2)}
+.tools button.skip{font:inherit;font-size:12.5px;color:var(--ink-2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.tools button.skip:disabled{color:var(--muted);cursor:default}
+/* The six steps (2026-12-04, user 001 chose the side rail of three drawn candidates: the setup
+   looked like a narrow web form). In a narrow window they are the bar they were: six strokes and
+   one line saying which step this is. From 860px they are a list down the left that stays in the
+   window, each step named, a step already done ticked and a way back to it, and the toad at the
+   foot. Nothing in the rail moves. */
+.steps{display:flex;gap:4px;margin-bottom:14px;list-style:none}
+.steps li{flex:1;height:4px;border-radius:2px;background:var(--grid);overflow:hidden}
+.steps li.on{background:var(--ink)}
+.steps li.done{background:var(--ok)}
+.steps li>*{display:none}
+.mascot{display:none}
+@media (min-width:860px){
+  .wrap{max-width:980px;display:grid;grid-template-columns:176px minmax(0,1fr);gap:0 36px;align-items:start}
+  .rail{position:sticky;top:28px;height:calc(100vh - 92px);min-height:420px;display:flex;flex-direction:column}
+  .brand{border-bottom:0;padding-bottom:0;margin-bottom:22px;flex-wrap:wrap;gap:2px 8px}
+  .brand svg{display:none}
+  .tools{position:static;justify-content:flex-end;margin-bottom:10px}
+  .lead{display:none}
+  .steps{display:block;margin:0}
+  .steps li{height:auto;background:none!important;border-radius:0;overflow:visible;margin-bottom:2px}
+  .steps li>*{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;margin-left:-8px;border-radius:8px;
+    font:inherit;font-size:13.5px;color:var(--muted);background:none;border:0;text-align:left}
+  .steps li i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--grid);font-style:normal;font-size:11px;
+    line-height:15px;text-align:center;color:transparent}
+  .steps li.on>*{color:var(--ink);font-weight:600}
+  .steps li.on i{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3.5px var(--page)}
+  .steps li.done>*{color:var(--ink-2);cursor:pointer}
+  .steps li.done i{border-color:var(--ok);background:var(--ok);color:#fff}
+  .steps li.done>button:hover{background:var(--pill)}
+  .steps li.done>button:focus{outline:none}
+  .steps li.done>button:focus-visible{outline:2px solid #2a78d6;outline-offset:1px}
+  .mascot{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:12px;color:var(--muted)}
+  .mascot svg{width:46px;height:46px;color:var(--ink);flex:none}
+}
 .lead{font-size:13.5px;color:var(--ink-2);margin-bottom:12px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 15px;margin-bottom:12px}
 h2{font-size:17px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px}
@@ -95,7 +127,11 @@ pre.log{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3
 .drop small{display:block;font-size:11px;color:var(--muted);word-break:break-all;margin-top:4px}
 .lnk{background:none;border:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
 ul.files{list-style:none;font-size:12.5px;margin-top:8px}
-ul.files li{padding:3px 0;border-top:1px solid var(--border)}
+ul.files li{padding:3px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+ul.files li span{word-break:break-all}
+ul.files li small{font-size:12px;color:var(--ink-2);text-align:right;margin-left:auto}
+ul.files li small.no{color:var(--muted)}
+ul.files li small em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:8px}
 ul.files li:first-child{border-top:0}
 ul.bring{list-style:none;font-size:13px;margin:8px 0 2px}
 ul.bring li{padding:2px 0}
@@ -138,12 +174,18 @@ table.cm input{width:100%}
 </head>
 <body data-base="{{BASE}}">
 <div class="wrap" data-page="setup">
-  <div class="brand"><h1>FIRE Toad</h1><small>{{W_TITLE}}</small><a href="{{BASE}}/panel?lang={{OTHER_LANG}}">{{W_LANG}}</a><button type="button" class="skip" id="skip">{{W_SKIP}}</button></div>
-  {{BUSY}}
-  <div class="steps" id="steps"></div>
-  <p class="lead" id="lead"></p>
-  <div id="screen"></div>
-  <div class="ver">v{{VERSION}}</div>
+  <div class="rail">
+    <div class="brand"><span id="bt"></span><h1>FIRE Toad</h1><small>{{W_TITLE}}</small></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="mascot" id="mascot"></div>
+  </div>
+  <div class="main">
+    <div class="tools"><a href="{{BASE}}/panel?lang={{OTHER_LANG}}">{{W_LANG}}</a><button type="button" class="skip" id="skip">{{W_SKIP}}</button></div>
+    {{BUSY}}
+    <p class="lead" id="lead"></p>
+    <div id="screen"></div>
+    <div class="ver">v{{VERSION}}</div>
+  </div>
 </div>
 <script>
 // Skip (1.3.0, 2026-12-02): the dashboard of a folder not set up yet; the app opens on it from then
@@ -212,7 +254,14 @@ table.cm input{width:100%}
   }
   function steps(){
     var s = $('steps'); s.innerHTML = '';
-    NAMES.forEach(function(n, i){ var d = el('span', i < step ? 'done' : (i === step ? 'on' : '')); d.title = n; s.appendChild(d); });
+    NAMES.forEach(function(n, i){
+      // a step already done is a way back to it (the same as pressing Back that many times)
+      var d = el('li', i < step ? 'done' : (i === step ? 'on' : '')), b = el(i < step ? 'button' : 'span', null, '<i>' + (i < step ? '\u2713' : '') + '</i>' + esc(n));
+      d.title = n; if (i === step) d.setAttribute('aria-current', 'step');
+      if (i < step) { b.type = 'button'; b.onclick = function(){ step = i; draw(); }; }
+      d.appendChild(b); s.appendChild(d);
+    });
+    if (!$('mascot').firstChild) { $('mascot').innerHTML = TOAD + '<span>' + esc(W.w_long_sumv) + '</span>'; $('bt').innerHTML = TOAD; }
     $('lead').textContent = fmt(W.w_step, {i: step + 1, n: NAMES.length, name: NAMES[step]});
   }
   // the button row (DESIGN.md 6a rule 9). With no way on, the primary button is still there,
@@ -306,7 +355,17 @@ table.cm input{width:100%}
       var drop = el('div', 'drop', '<b>' + esc(W.w_drop) + '</b><span><label class="lnk">' + esc(W.w_or_choose) + '<input type="file" multiple hidden id="pick"></label></span>');
       card.appendChild(drop);
       var ul = el('ul', 'files');
-      (S.files || []).forEach(function(f){ ul.appendChild(el('li', null, esc(f))); });
+      // beside each file, the account it was read as and the day its statement ends (2026-12-04:
+      // the monthly panel said it, this screen did not), or that nothing here reads it
+      var told = {}; ((scr && scr.files) || []).forEach(function(x){ told[x.file] = x; });
+      (S.files || []).forEach(function(f){
+        var li = el('li', null, '<span>' + esc(f) + '</span>'), t = told[f];
+        if (t && t.accounts.length) t.accounts.forEach(function(a){
+          li.appendChild(el('small', null, esc([a.inst, W['kind_' + a.kind] || a.kind, a.account ? '\u2026' + a.account : ''].filter(Boolean).join(' ')) + '<em>' + esc(a.to || '') + '</em>'));
+        });
+        else if (t) li.appendChild(el('small', t.what ? null : 'no', esc(t.what === 'broker' ? W.w_told_broker : (t.what === 'shot' ? W.w_told_shot : W.w_told_no))));
+        ul.appendChild(li);
+      });
       if (!(S.files || []).length) ul.appendChild(el('li', 'hint', esc(W.w_none_yet)));
       card.appendChild(ul);
       if (!(S.files || []).length) card.appendChild(el('p', 'ok', esc(W.w_files_none_ok)));

@@ -668,6 +668,18 @@ reads *Set up →* (开始建账 →) and brings the setup back. Nothing is writ
 dashboard is built from the register the setup would write for no account, held in memory
 (`rebuild.blank`), and check_data has nothing to check.
 
+**The setup's six steps are a rail down the left** (2026-12-04, user 001, chosen from three drawn
+candidates: the bar as it was with the step names under it, the rail, and no card with the toad
+beside each heading). The six screens were a narrow form on an empty page and the two that ask
+one question looked unfinished. From 860px wide the steps are a list that stays in the window:
+each named, the one you are on marked, one already done ticked and a way back to it (the same as
+pressing Back), and the toad at the foot with the time the whole setup takes. In a narrower
+window they are the six strokes and the one line they were, with the toad beside the name.
+Nothing in the rail moves. The first screen says beside each file the account it was read as and
+the day its statement ends, or that nothing reads it (the monthly panel always did). Given up:
+the day is not the month the mock-up showed — a statement ending 5 September is mostly August,
+so the day is said as the accounts screen says it. A judgement, not a measurement.
+
 **The Done screen is three lines** (1.0.7, the owner: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the
 dashboard (with *Undo the last import*). The import's full record — what was noticed, decided,

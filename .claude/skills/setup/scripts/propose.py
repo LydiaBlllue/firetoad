@@ -113,6 +113,8 @@ def sniff_csv(path):
 def propose(root, inbox):
     files = sorted(f for f in os.listdir(inbox) if f not in IGNORE and not f.startswith("."))
     seen = []                       # what each file was read as, for the report
+    told = collections.defaultdict(list)    # file -> the accounts it was read as, for the first screen
+    what = {}                       # file -> "broker" or "shot", when it is not an account's statement
     stmts = {}                      # (inst, digits) -> the newest statement of that account
     every = collections.defaultdict(list)   # (inst, digits) -> every statement of it, for averages
     first = {}                      # (inst, digits) -> the earliest month seen
@@ -142,15 +144,18 @@ def propose(root, inbox):
                 if k not in stmts or part["period"]["to"] > stmts[k]["period"]["to"]:
                     stmts[k] = part
                 first[k] = min(first.get(k, part["period"]["to"][:7]), part["period"]["to"][:7])
+                told[f].append({"inst": inst, "kind": part["kind"], "account": part["account"], "to": part["period"]["to"]})
                 seen.append((f, f"{part['parser']}", f"{inst} {part.get('product') or part['kind']} …{part['account']}, "
                              f"to {part['period']['to']}, {'reconciled' if part['reconcile']['ok'] else 'DOES NOT reconcile'}"))
         elif low.endswith(".csv"):
             kind = sniff_csv(p)
             if kind == "holdings":
                 holdings = (f, list(csv.DictReader(open(p, encoding="utf-8-sig"))))
+                what[f] = "broker"
                 seen.append((f, "broker holdings export", f"{len({r['Account Number'] for r in holdings[1] if r.get('Account Number')})} accounts"))
             elif kind == "activities":
                 activities = (f, list(csv.DictReader(open(p, encoding="utf-8-sig"))))
+                what[f] = "broker"
                 seen.append((f, "broker activities export", f"{len(activities[1])} rows"))
             else:
                 # A bank's own transaction download (2026-11-03): its layout is recognised, never
@@ -178,6 +183,8 @@ def propose(root, inbox):
                 if k not in stmts or part["period"]["to"] > stmts[k]["period"]["to"]:
                     stmts[k] = part
                 first[k] = min(first.get(k, part["period"]["to"][:7]), part["period"]["to"][:7])
+                told[f].append({"inst": inst, "kind": part["kind"], "account": "" if part["_nodigits"] else digits,
+                                "to": res["period"]["to"]})
                 seen.append((f, f"a {inst} download", f"{len(res['rows'])} rows to {res['period']['to']}, "
                              + ("balances follow" if res["reconcile"]["ok"] else "no running balance")
                              + ("" if csv_bank.PROFILES[prof]["verified"] else " — layout not yet confirmed on a real file")))
@@ -200,10 +207,12 @@ def propose(root, inbox):
                 every[k].append(part)
                 stmts[k] = part
                 first[k] = part["period"]["to"][:7]
+                told[f].append({"inst": "", "kind": part["kind"], "account": part["account"][-4:], "to": part["asof"]})
                 seen.append((f, "an OFX download", f"{part['kind']} {part['cur']} …{part['account'][-4:]}, "
                              f"{len(part['rows'])} rows, the bank's balance {part['closing']:,.2f} on {part['asof']}"))
         elif low.endswith(IMAGES):
             images.append(f)
+            what[f] = "shot"
             seen.append((f, "a screenshot", "read with you — balances abroad, usually"))
         else:
             unknown.append(f)
@@ -490,7 +499,10 @@ def propose(root, inbox):
                "accounts": accounts, "plan": plan, "rules": rules,
                "foreign": None, "fx": fx or 1.0,
                "_proposed": proposed, "_open": questions,
-               "_files": [{"file": f, "read_as": w, "detail": d} for f, w, d in seen]}
+               "_files": [{"file": f, "read_as": w, "detail": d} for f, w, d in seen],
+               # what the first screen says beside each file (2026-12-04): the accounts it was read
+               # as, in fields the page words in the owner's language; "" when nothing read it
+               "_told": [{"file": f, "accounts": told.get(f, []), "what": what.get(f, "")} for f in files]}
     src("importDay", "default: the 1st")
     if fx:
         src("fx", fx_note)
