@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211%22%20r%3D%228.6%22%20fill%3D%22%23f0c649%22/%3E%3Cg%20fill%3D%22%230b0b0b%22%3E%3Cpath%20d%3D%22M11%2013.4c2.1%200%203.6%201.7%204%203.4.2%201.1-.4%201.9-1.6%201.9H8.6c-1.1%200-1.8-.8-1.5-1.9.4-1.7%201.9-3.4%203.9-3.4Z%22/%3E%3Ccircle%20cx%3D%2210.6%22%20cy%3D%2211.6%22%20r%3D%222.5%22/%3E%3Cpath%20d%3D%22M12.3%2010.2c1.4-1%203.3-1.2%204.7-.5.7.3.7%201.1.1%201.5-1.1.8-2.6%201.2-3.8.9-.9-.2-1.2-1.1-1-1.9Z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211%22%20r%3D%228.6%22%20fill%3D%22%23f0c649%22/%3E%3Cg%20fill%3D%22%231c1b1a%22%3E%3Cpath%20d%3D%22M11%2013.4c2.1%200%203.6%201.7%204%203.4.2%201.1-.4%201.9-1.6%201.9H8.6c-1.1%200-1.8-.8-1.5-1.9.4-1.7%201.9-3.4%203.9-3.4Z%22/%3E%3Ccircle%20cx%3D%2210.6%22%20cy%3D%2211.6%22%20r%3D%222.5%22/%3E%3Cpath%20d%3D%22M12.3%2010.2c1.4-1%203.3-1.2%204.7-.5.7.3.7%201.1.1%201.5-1.1.8-2.6%201.2-3.8.9-.9-.2-1.2-1.1-1-1.9Z%22/%3E%3C/g%3E%3C/svg%3E">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FIRE Toad</title>   <!-- becomes "FIRE Toad · <owner>" on load -->
 <style>
 :root{
   color-scheme: light;
-  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#75736d;
-  --grid:#e1e0d9; --border:rgba(11,11,11,.10); --pill:#efeeea;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#1c1b1a; --ink-2:#52514e; --muted:#75736d;
+  --grid:#e1e0d9; --border:rgba(28,27,26,.10); --pill:#efeeea;
   /* --muted must stay >=4.5:1 on --surface; it is used at 10.5-11.5px */
   /* the categories, in their stack order (categories.py): the eight validated slots, six more, grey */
   --c-grocery:#2a78d6; --c-dining:#eb6834; --c-housing:#1baf7a; --c-shopping:#eda100;
@@ -106,7 +106,7 @@ h1{font-size:21px;font-weight:700;letter-spacing:-.2px}
 .kept .kb{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;max-width:720px}
 .kept .kk{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:7px;font-size:13px}
 .kept .kk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 15px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 15px}
 .card.tight{max-width:780px}
 /* --- Motion (2026-09-06). Two rules only: a page change should be felt, and anyone who has
    asked their system for less motion gets none. Nothing loops, nothing runs past 120ms. --- */
@@ -423,7 +423,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <svg class="coin" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="11" r="8.6" fill="#f0c649"/>
       <!-- the moon toad, drawn as the Majiayao frog motif: round head, one spine, four bent limbs -->
-      <g transform="translate(4.1 3.1) scale(0.158)" fill="none" stroke="#0b0b0b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(4.1 3.1) scale(0.158)" fill="none" stroke="#1c1b1a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="50" cy="25" r="8"/><line x1="50" y1="33" x2="50" y2="76"/>
         <polyline points="50,45 38,45 30,35 20,35"/><polyline points="50,45 62,45 70,35 80,35"/>
         <polyline points="50,63 38,63 30,73 20,73"/><polyline points="50,63 62,63 70,73 80,73"/>

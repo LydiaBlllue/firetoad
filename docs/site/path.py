@@ -111,9 +111,9 @@ def svg_lines(series, xs, x0, x1, y0, y1, xlab, ytick, yfmt, xfmt, marks=(), w=6
         g.append(f'<polyline points="{" ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in zip(xs, ys))}" fill="none" stroke="{col}" stroke-width="2.5"/>')
         g.append(f'<text x="{X(xs[-1]) + 8:.1f}" y="{Y(ys[-1]) + 4:.1f}" style="fill:{col};font-weight:600">{e(name)}</text>')
     for x, y, t in marks:
-        g.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="4.5" fill="#2e2c29"/>'
-                 f'<text x="{X(x):.1f}" y="{Y(y) - 10:.1f}" text-anchor="middle" style="fill:#2e2c29;font-weight:600">{e(t)}</text>')
-    g.append(f'<line class="vl" x1="{X(x0)}" x2="{X(x0)}" y1="{T}" y2="{h - B}" stroke="#2e2c29" stroke-dasharray="3 3"/>')
+        g.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="4.5" fill="#1c1b1a"/>'
+                 f'<text x="{X(x):.1f}" y="{Y(y) - 10:.1f}" text-anchor="middle" style="fill:#1c1b1a;font-weight:600">{e(t)}</text>')
+    g.append(f'<line class="vl" x1="{X(x0)}" x2="{X(x0)}" y1="{T}" y2="{h - B}" stroke="#1c1b1a" stroke-dasharray="3 3"/>')
     return (f'<svg viewBox="0 0 {w} {h}" role="img" data-l="{L}" data-r="{w - R}" data-x0="{x0}" data-x1="{x1}">'
             + "".join(g) + "</svg>")
 
@@ -322,7 +322,7 @@ CSS = """
 .art .lede { font-size:19px; margin:0 0 30px; color:var(--ink-2); }
 .art h2 { font-size:20px; letter-spacing:-.01em; margin:34px 0 10px; }
 .art p { margin:0 0 12px; color:var(--ink-2); }
-.calc, .chart { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin:6px 0 8px; }
+.calc, .chart { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin:6px 0 8px; }
 .calc label { display:flex; align-items:center; gap:12px; font-weight:600; flex-wrap:wrap; }
 .calc input { font:inherit; font-size:20px; font-weight:700; width:150px; padding:6px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; font-variant-numeric:tabular-nums; }
 .rows { margin:14px 0 0; }
@@ -345,7 +345,7 @@ CSS = """
 .src { margin:0; padding:0; list-style:none; }
 .src li { border-top:1px solid var(--grid); padding:12px 0; color:var(--ink-2); font-size:15.5px; }
 .src li b { color:var(--ink); font-weight:600; }
-.cta { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; margin:34px 0 0; }
+.cta { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; margin:34px 0 0; }
 .cta p { margin:0 0 14px; }
 .cta .dl p { margin:0 0 -2px; }
 .pn { display:flex; justify-content:space-between; gap:16px; margin:34px 0 0; padding:18px 0 0; border-top:1px solid var(--grid); font-size:15.5px; }

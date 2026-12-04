@@ -7,8 +7,8 @@
 <style>
 /* The dashboard's tokens (templates/dashboards/finance_dashboard.html :root), so the panel reads
    as the same product. Sized for a phone screen. Five numbered steps; the current one is lit. */
-:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--muted:#75736d;
-  --grid:#e1e0d9;--border:rgba(11,11,11,.10);--pill:#efeeea;--warn-bg:#fdf6e6;--warn-bd:#f0dfb4;--warn:#c98500;
+:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#1c1b1a;--ink-2:#52514e;--muted:#75736d;
+  --grid:#e1e0d9;--border:rgba(28,27,26,.10);--pill:#efeeea;--warn-bg:#fdf6e6;--warn-bd:#f0dfb4;--warn:#c98500;
   --ok-bg:#eaf6ef;--ok:#1a7a4a;--bad-bg:#fbeaea;--bad:#b3261e;--jade:#1baf7a}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;padding:24px 16px 64px}
@@ -40,7 +40,7 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .stp.on .n{background:var(--ink);color:#fff}
 .lead{font-size:13.5px;font-weight:600;margin:4px 0 14px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--ink);border-radius:8px}
 /* a step card */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 15px;margin-bottom:12px;scroll-margin-top:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 15px;margin-bottom:12px;scroll-margin-top:12px}
 .card.on{border-color:var(--ink)}
 .card h2{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;margin-bottom:8px}
 .card h2 .n{width:22px;height:22px;border-radius:50%;background:var(--pill);color:var(--ink-2);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -89,7 +89,7 @@ details.how p{font-size:12.5px;color:var(--ink-2);background:var(--pill);border-
 pre.log{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f2ee;border-radius:8px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;display:none}
 pre.log.on{display:block}
 /* a run that stopped is said in a dialog over the page: nothing on the page moves (DESIGN.md 6a) */
-.dlg-back{position:fixed;inset:0;background:rgba(11,11,11,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dlg-back{position:fixed;inset:0;background:rgba(28,27,26,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .dlg{background:var(--surface);border-radius:12px;padding:18px 20px;max-width:480px;width:100%;max-height:90vh;overflow:auto;border-top:4px solid var(--bad)}
 .dlg.stopped{border-top-color:var(--warn)}
 .dlg h3{font-size:16px;font-weight:700;margin-bottom:6px}
@@ -172,7 +172,7 @@ details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-a
 .mrow select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink)}
 .mrow .mmsg{white-space:nowrap}
 .deck{position:relative;margin-top:6px}
-.cq{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(11,11,11,.04);transition:transform .12s ease-out,opacity .12s ease-out}
+.cq{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(28,27,26,.04);transition:transform .12s ease-out,opacity .12s ease-out}
 .cq.out{transform:translateX(-36px);opacity:0}
 .cq.in{transform:translateX(24px);opacity:0}
 .cq .name{font-size:17px;font-weight:700;letter-spacing:-.2px;line-height:1.35;word-break:break-word}
