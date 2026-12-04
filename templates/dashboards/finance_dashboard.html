@@ -438,6 +438,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div id="ver" class="ver"></div>
 </aside>
 <main class="main">
+  <div id="appGone" hidden style="margin:0 0 10px"></div>
   <div class="pghead">
     <div><div class="eyebrow" id="pgSec"></div><h2 id="pgTitle"></h2><div class="pgsub" id="pgSub"></div></div>
     <div class="ph-r"><div class="k" data-t="shell.hdr_net_worth">Net worth</div><div class="v" id="hdrNW"></div><div class="s" id="hdrSub"></div></div>
@@ -1041,6 +1042,17 @@ addEventListener("DOMContentLoaded", () => {
   if(tp && location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname)) tp.hidden = false;
   // not set up yet (the setup's Skip, 1.3.0): the same place leads back to the setup
   if(tp && PROFILE.blank){ tp.textContent = T("shell.to_setup"); tp.href = "panel?setup=1"; }
+  // Served by the app, the page tells it every 30 s that it is open (2026-12-04). The app quits
+  // five minutes after the last request, and a dashboard left open and read made none: Settings
+  // and the way to the panel died under it with nothing said (measured: only the dashboard open,
+  // the server gone at its limit). Two pings lost and the app is closed: the page says so once,
+  // above the heading, in the panel's own sentence; a ping that answers again takes it away.
+  if(location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname)){
+    let missed = 0;
+    const gone = document.getElementById("appGone");
+    setInterval(() => fetch("api/ping").then(r => { if(!r.ok) throw new Error(r.status); missed = 0; gone.hidden = true; })
+      .catch(() => { if(++missed >= 2){ gone.innerHTML = noteBox(T("shell.app_closed")); gone.hidden = false; } }), 30000);
+  }
 });
 
 const NAV = [

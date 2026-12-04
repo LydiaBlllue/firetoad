@@ -3975,6 +3975,10 @@
   "en": "Not set yet. Set {how} on the Settings page.",
   "zh": "尚未设置。请在「设置」页设定{how}。"
  },
+ "shell.app_closed": {
+  "en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on; this tab can be closed.",
+  "zh": "FIRE Toad 已经关闭，这个标签页不会再更新。要继续，就重新打开 FIRE Toad；这个标签页可以关掉。"
+ },
  "shell.brand": {
   "en": "FIRE Toad",
   "zh": "FIRE蛙"
