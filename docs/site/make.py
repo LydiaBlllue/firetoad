@@ -455,6 +455,15 @@ h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; ma
 @media (max-width:600px) { .end { padding:28px 20px; } }
 .end .phone { margin:0; }
 .end .phone p { color:#fff; }
+/* The toad pattern (2026-12-04, user 001 chose it from three directions, after eight other sites):
+   the toad of the logo (the Majiayao frog) drawn small and faint, repeated across the top of the
+   front page in the ink, fading out downwards. The only change kept from those directions: the
+   section colours, the light behind the picture and the coloured band were tried and taken out. */
+body { overflow-x:clip; }   /* the pattern is as wide as the window, never wider */
+.hero { position:relative; }
+.hero::before { content:""; position:absolute; z-index:-1; left:50%; translate:-50% 0; width:100vw; top:-60px; height:560px;
+  pointer-events:none; opacity:.045; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%231c1b1a' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(14 14) scale(.72)' stroke-width='5.2'%3E%3Ccircle cx='50' cy='25' r='8'/%3E%3Ccircle cx='50' cy='25' r='2.2' fill='%231c1b1a' stroke='none'/%3E%3Cpath d='M50 33v43M50 45H38l-8-10H20M50 45h12l8-10h10M50 63H38l-8 10H20M50 63h12l8 10h10M20 35l-6-5m6 5h-7m7 0l-6 5M80 35l6-5m-6 5h7m-7 0l6 5M20 73l-6-5m6 5h-7m7 0l-6 5M80 73l6-5m-6 5h7m-7 0l6 5'/%3E%3C/g%3E%3C/svg%3E") 0 0/78px 78px repeat;
+  -webkit-mask-image:linear-gradient(#000 30%, transparent); mask-image:linear-gradient(#000 30%, transparent); }
 footer { padding:36px 0 48px; color:var(--muted); font-size:14px; display:flex; flex-wrap:wrap; gap:20px; }
 footer a { color:var(--ink-2); }
 /* Motion (2026-12-04, user 001): here only; the app keeps its two (DESIGN.md §5e). Small,
