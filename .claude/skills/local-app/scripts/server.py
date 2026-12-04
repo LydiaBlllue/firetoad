@@ -270,9 +270,15 @@ class App:
         day, it would count ages, the month and what is due from that day (2026-11-16, user 001:
         "does the app know the date?"). So the page is rebuilt first when its day is not today's
         — a rebuild changes no data and is the same on any run of the same day. Skipped while
-        another writer holds the folder, or when the folder's data is newer than this app."""
+        another writer holds the folder, or when the folder's data is newer than this app.
+
+        The whole file is read for its day. Only its first 200,000 characters were, and since
+        1.2.0 the page's words in two languages sit before the day, about 230,000 characters in
+        (the owner's spending and chequing rows come before it too): no day was found, so from
+        1.2.0 to 1.3.0 a page was never rebuilt for today (found 2026-12-04)."""
         try:
-            m = re.search(r'const TODAY = "(\d{4}-\d{2}-\d{2})"', open(page, encoding="utf-8").read(200000))
+            with open(page, encoding="utf-8") as fh:
+                m = re.search(r'const TODAY = "(\d{4}-\d{2}-\d{2})"', fh.read())
             built, today = (m.group(1) if m else ""), clock(self.root)[0].isoformat()
         except (OSError, ValueError):
             return
