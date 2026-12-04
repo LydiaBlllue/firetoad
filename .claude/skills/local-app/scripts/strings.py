@@ -508,7 +508,7 @@ W = {
     # rent is asked, not looked for: the files seldom show it in a form a program can name
     "w_fixed_q": {"en": "Do you pay rent or a mortgage each month?", "zh": "你每月付房租或房贷吗？"},
     "w_fixed_yes": {"en": "Yes", "zh": "付"}, "w_fixed_no": {"en": "No", "zh": "不付"},
-    "w_yes": {"en": "Yes", "zh": "是"}, "w_no": {"en": "No", "zh": "不是"}, "w_skip": {"en": "Not now", "zh": "先不用"},
+    "w_yes": {"en": "Yes", "zh": "是"}, "w_no": {"en": "No", "zh": "不是"}, "w_goal_skip": {"en": "Not now", "zh": "先不用"},
     "w_goal_hint": {"en": "You can turn it on later.", "zh": "以后可以再打开。"},
     "w_pens_q": {"en": "Government pensions, if you know them", "zh": "政府养老金（知道的话）"},
     "w_from_age": {"en": "from age", "zh": "从几岁起"},
@@ -561,7 +561,6 @@ W = {
     "w_open_dash": {"en": "Open the dashboard", "zh": "打开看板"}, "w_panel": {"en": "Monthly import", "zh": "月度导入"},
     "w_details": {"en": "Details", "zh": "详情"},
     # the money screen: three amounts filled in, and what is left worked out (2026-11-12)
-    "w_take": {"en": "Income a month", "zh": "每月收入"},
     "w_take_hint": {"en": "{per} arrives twice a month", "zh": "{per} 每月到账两次"},
     "w_take_nohint": {"en": "No pay found in your files", "zh": "文件里没找到工资"},
     "w_none_found": {"en": "None found in your files", "zh": "文件里没找到"},

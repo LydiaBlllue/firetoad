@@ -624,7 +624,7 @@ table.cm input{width:100%}
       // question the tool is named for, and with "Not now" already lit it was passed without
       // being read (2026-12-02, user 001). '' is not answered yet, 'skip' is "Not now".
       var goNext = null;
-      [['yes', W.w_goal_show], ['skip', W.w_skip]].forEach(function(o){
+      [['yes', W.w_goal_show], ['skip', W.w_goal_skip]].forEach(function(o){
         var p = el('button', 'pl' + (A.goal === o[0] ? ' sel' : ''), esc(o[1])); p.type = 'button';
         p.onclick = function(){ pills.querySelectorAll('.pl').forEach(function(x){ x.classList.remove('sel'); }); p.classList.add('sel'); A.goal = o[0]; drawExtra(); if (goNext) goNext.disabled = false; };
         pills.appendChild(p);

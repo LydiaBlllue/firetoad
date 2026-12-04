@@ -17,6 +17,17 @@ class Table(unittest.TestCase):
                 self.assertEqual(set(row), {"en", "zh"}, k)
                 self.assertTrue(row["en"].strip() and row["zh"].strip(), k)
 
+    def test_no_key_is_written_twice(self):
+        # A dict literal keeps the last of two equal keys and says nothing: the setup's "Not now"
+        # read "Skip", the word of the button that leaves the setup, once both were w_skip (1.3.0)
+        import ast
+        tree = ast.parse(open(strings.__file__, encoding="utf-8").read())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Dict):
+                keys = [k.value for k in node.keys if isinstance(k, ast.Constant)]
+                twice = sorted({k for k in keys if keys.count(k) > 1}, key=str)
+                self.assertEqual(twice, [], f"line {node.lineno}")
+
     def test_no_placeholder_shadows_the_helpers_parameters(self):
         # t(lang, key, **kw): a placeholder called key or lang crashed the panel (2026-11-07)
         for table in (strings.S, strings.W):
