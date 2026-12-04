@@ -69,7 +69,8 @@ table.acc .fixed{color:var(--ink-2)}
     line-height:15px;text-align:center;color:transparent}
   .steps li.on>*{color:var(--ink);font-weight:600}
   .steps li.on i{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3.5px var(--page)}
-  .steps li.done>*{color:var(--ink-2);cursor:pointer}
+  .steps li.done>*{color:var(--ink-2)}
+  .steps li.done>button{cursor:pointer}
   .steps li.done i{border-color:var(--ok);background:var(--ok);color:#fff}
   .steps li.done>button:hover{background:var(--pill)}
   .steps li.done>button:focus{outline:none}
@@ -208,8 +209,11 @@ table.cm input{width:100%}
   var W = {{WS}};
   var INBOX = "{{INBOX}}";
   var A = {owner: '', born: '', importDay: '', accounts: [], added: [], money: {committed: [], pensions: []}, goal: ''};
-  var NAMES = [W.w_s2, W.w_s3, W.w_s4, W.w_s5, W.w_s6, W.w_s7];
-  var step = 0;
+  // Five screens here and a sixth step, categorizing, that the panel shows (2026-12-04, user 001:
+  // the flow first, then the look). `locked` while the build runs: no way back and no Skip under
+  // a run. `ended` once it is built: 5 when there is something to categorize, 6 when nothing is.
+  var NAMES = [W.w_s2, W.w_s3, W.w_s4, W.w_s5, W.w_s7, W.w_s8];
+  var step = 0, locked = false, ended = null;
   var $ = function(id){ return document.getElementById(id); };
   function fmt(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] == null ? '' : o[k]; }); }
   function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
@@ -254,15 +258,17 @@ table.cm input{width:100%}
   }
   function steps(){
     var s = $('steps'); s.innerHTML = '';
+    var at = ended == null ? step : ended, back = !locked && ended == null;
     NAMES.forEach(function(n, i){
       // a step already done is a way back to it (the same as pressing Back that many times)
-      var d = el('li', i < step ? 'done' : (i === step ? 'on' : '')), b = el(i < step ? 'button' : 'span', null, '<i>' + (i < step ? '\u2713' : '') + '</i>' + esc(n));
-      d.title = n; if (i === step) d.setAttribute('aria-current', 'step');
-      if (i < step) { b.type = 'button'; b.onclick = function(){ step = i; draw(); }; }
+      var d = el('li', i < at ? 'done' : (i === at ? 'on' : '')), b = el(i < at && back ? 'button' : 'span', null, '<i>' + (i < at ? '\u2713' : '') + '</i>' + esc(n));
+      d.title = n; if (i === at) d.setAttribute('aria-current', 'step');
+      if (i < at && back) { b.type = 'button'; b.onclick = function(){ step = i; draw(); }; }
       d.appendChild(b); s.appendChild(d);
     });
+    var sk = $('skip'); if (sk) sk.disabled = locked || ended != null;
     if (!$('mascot').firstChild) { $('mascot').innerHTML = TOAD + '<span>' + esc(W.w_long_sumv) + '</span>'; $('bt').innerHTML = TOAD; }
-    $('lead').textContent = fmt(W.w_step, {i: step + 1, n: NAMES.length, name: NAMES[step]});
+    $('lead').textContent = at < NAMES.length ? fmt(W.w_step, {i: at + 1, n: NAMES.length, name: NAMES[at]}) : '';
   }
   // the button row (DESIGN.md 6a rule 9). With no way on, the primary button is still there,
   // disabled, with why beside it — never left out
@@ -274,6 +280,13 @@ table.cm input{width:100%}
     if (next) n.onclick = next; else n.disabled = true;
     a.appendChild(n);
     card.appendChild(a);
+  }
+  // a press that cannot go on says why beside the button, as a button that is off does
+  function why(card, text){
+    var a = card.querySelector('.act.nav'), w = a.querySelector('.why');
+    if (!text) { if (w) w.remove(); return; }
+    if (!w) { w = el('span', 'why'); a.insertBefore(w, a.querySelector('.btn.primary')); }
+    w.textContent = text;
   }
   // what is waiting, by what it is: "3 merchants and 2 transfers", never a bare number
   function waiting(items){
@@ -399,12 +412,13 @@ table.cm input{width:100%}
     } else if (step === 1) {
       card.appendChild(el('h2', null, esc(scr.accounts.rows.length ? W.w_acc_h : W.w_acc_typed_h)));
       var own = field(card, esc(W.w_name_l) + (scr.owner.suggest ? esc(fmt(W.w_name_says, {who: scr.owner.suggest})) : ''), text(A.owner || scr.owner.suggest || '', W.w_name_ph));
-      var born = field(card, esc(W.w_born_l), text(A.born, W.w_born_ph, 'amt'));
-      born.inputMode = 'numeric';
-      A.ofx = A.ofx || {};
+      // each OFX account says the bank typed for its own file, as it is typed (it said the first
+      // file's for every row, and only after the screen was drawn again)
+      A.ofx = A.ofx || {}; var ofxSaid = {};
+      function ofxLine(r){ return esc(A.ofx[r.doc] || '?') + ' ' + esc(W['kind_' + r.kind] || r.kind) + (r.id && r.id !== '\u2014' ? ' ' + esc(r.id) : ''); }
       (scr.ofx || []).forEach(function(o){
         var inp = field(card, esc(fmt(W.w_ofx_q, {file: o.file})), text(A.ofx[o.file] || '', W.w_ofx_ph));
-        inp.oninput = function(){ A.ofx[o.file] = inp.value; };
+        inp.oninput = function(){ A.ofx[o.file] = inp.value; (ofxSaid[o.file] || []).forEach(function(x){ x[0].innerHTML = ofxLine(x[1]); }); };
       });
       // one table, one account a row, every answer already filled in: the owner changes only
       // what is wrong (2026-11-12, user 001: eighteen accounts each showed four choices, as if
@@ -420,7 +434,9 @@ table.cm input{width:100%}
         var nm = text((A.accounts[r.i] || {}).name || r.name, W.w_call_it);
         nm.oninput = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).name = nm.value; };
         c1.appendChild(nm);
-        c1.appendChild(el('small', null, esc(r.inst === 'OFX' ? ((A.ofx && Object.values(A.ofx)[0]) || '?') : r.inst) + ' ' + esc(W['kind_' + r.kind] || r.kind) + (r.id && r.id !== '—' ? ' ' + esc(r.id) : '')));
+        var under = el('small', null, r.inst === 'OFX' ? ofxLine(r) : esc(r.inst) + ' ' + esc(W['kind_' + r.kind] || r.kind) + (r.id && r.id !== '—' ? ' ' + esc(r.id) : ''));
+        if (r.inst === 'OFX') (ofxSaid[r.doc] = ofxSaid[r.doc] || []).push([under, r]);
+        c1.appendChild(under);
         if (r.needsBalance) {
           var bl = text((A.accounts[r.i] || {}).balance || '', W.w_bal_ph, 'amt'); bl.inputMode = 'decimal';
           bl.oninput = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).balance = bl.value; };
@@ -440,8 +456,10 @@ table.cm input{width:100%}
         }
         tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
       });
-      var qa2 = el('div', 'qa', '<b>' + esc(W.w_roles_h) + '</b>'); card.appendChild(qa2);
-      var kv2 = el('div', 'kv wide');
+      // what the choices mean is there for whoever asks, folded: open, it was five more lines
+      // on a screen that already asks the most (2026-12-04)
+      var qa2 = el('details', 'more', '<summary>' + esc(W.w_roles_h) + '</summary>'); card.appendChild(qa2);
+      var kv2 = el('div', 'kv wide'); kv2.style.marginTop = '6px';
       scr.accounts.roles.map(function(ro){ return ro.key; }).concat(canDisown ? ['not-mine'] : []).forEach(function(k){
         kv2.appendChild(el('span', null, esc(W['role_' + k] || k))); kv2.appendChild(el('span', null, esc(W['role_' + k + '_why'] || '')));
       });
@@ -458,12 +476,18 @@ table.cm input{width:100%}
         if (kind === 'FHSA') return 'set-aside';
         return ['Chequing', 'Savings', 'Money market'].indexOf(kind) >= 0 ? 'buffer' : 'grow';
       }
+      // a row someone began and left without its bank or its name was dropped at the build with
+      // nothing said (2026-12-04): Next stops on it, marks what is missing and says why
+      function begun(x){ return (x.inst || '').trim() || (x.name || '').trim() || (x.balance || '').trim(); }
+      function halfDone(x){ return begun(x) && !((x.inst || '').trim() && (x.name || '').trim()); }
+      var showHalf = false;
       function drawAdded(){
         addBox.innerHTML = '';
         A.added.forEach(function(x, k){
           var t = el('table', 'cm'); var tr = el('tr'); t.appendChild(tr);
           [['inst', W.w_inst_ph], ['name', W.w_call_it], ['balance', W.w_balance_ph]].forEach(function(f){
-            var td = el('td'); var i = text(x[f[0]] || '', f[1], f[0] === 'balance' ? 'amt' : null); i.oninput = function(){ x[f[0]] = i.value; }; td.appendChild(i);
+            var td = el('td'); var i = text(x[f[0]] || '', f[1], f[0] === 'balance' ? 'amt' : null); i.oninput = function(){ x[f[0]] = i.value; i.style.borderColor = ''; }; td.appendChild(i);
+            if (showHalf && f[0] !== 'balance' && halfDone(x) && !(x[f[0]] || '').trim()) i.style.borderColor = 'var(--bad)';
             if (f[0] === 'balance') { i.inputMode = 'decimal'; i.title = W.w_bal_typed; }
             tr.appendChild(td);
           });
@@ -487,9 +511,11 @@ table.cm input{width:100%}
       }
       if (typedOnly && !A.added.length) A.added.push({kind: 'Chequing'});
       drawAdded();
+      own.oninput = function(){ own.style.borderColor = ''; };
       nav(card, true, function(){
-        A.owner = own.value; A.born = born.value;
-        if (!A.owner.trim()) { own.focus(); own.style.borderColor = 'var(--bad)'; return; }
+        A.owner = own.value;
+        if (!A.owner.trim()) { own.focus(); own.style.borderColor = 'var(--bad)'; why(card, W.w_why_name); return; }
+        if (A.added.some(halfDone)) { showHalf = true; drawAdded(); why(card, W.w_why_added); return; }
         step = 2; draw();
       });
     } else if (step === 2) {
@@ -587,8 +613,6 @@ table.cm input{width:100%}
       [th, inv, ev].forEach(function(x){ x.addEventListener('input', calc); }); calc();
       nav(card, true, function(){
         A.money.takeHome = th.value; A.money.invest = hasInv ? inv.value : ''; A.money.everyday = ev.value;
-        // the planning figure starts from what the cards really spent when the files say, else from the everyday amount
-        if (A.money.planBase == null) A.money.planBase = m.planBase.suggest || A.money.everyday;
         step = 3; draw();
       });
     } else if (step === 3) {
@@ -598,15 +622,22 @@ table.cm input{width:100%}
       card.appendChild(el('h2', null, esc(W.w_goal_h)));
       card.appendChild(el('p', 'q', esc(W.w_goal_means)));
       var pills = el('div', 'pills');
-      var extra = el('div');
+      var extra = el('div'), born = null;
+      // whoever said on the money screen that they pay rent is not offered rent as the example
+      // of a cost that starts later (2026-12-04: it read as the same question asked twice)
+      var paysRent = A.money.fixedAns === 'yes' || A.money.committed.some(function(c){ return /rent|mortgage|\u623f\u79df|\u623f\u8d37/i.test(c.name || ''); });
       function drawExtra(){
         extra.innerHTML = '';
         if (A.goal !== 'yes') { if (A.goal) extra.appendChild(el('p', 'hint', esc(W.w_goal_hint))); return; }
+        // the year of birth is asked where it is used: a pension's "from age" means nothing
+        // without it (it was on the accounts screen, two screens early; 2026-12-04)
+        born = field(extra, esc(W.w_born_l), text(A.born, W.w_born_ph, 'amt')); born.inputMode = 'numeric';
+        born.oninput = function(){ A.born = born.value; born.style.borderColor = ''; };
         var qa = el('div', 'qa', '<b>' + esc(W.w_goal_more) + '</b>');
         qa.appendChild(el('p', 'hint', esc(W.w_goal_blank)));
         var tb = el('table', 'acc money');
         var r1 = el('tr'), a1 = el('td'), a2 = el('td', 'num');
-        a1.appendChild(el('span', null, esc(W.w_rent))); a1.appendChild(el('small', null, esc(W.w_rent_eg)));
+        a1.appendChild(el('span', null, esc(W.w_rent))); a1.appendChild(el('small', null, esc(paysRent ? W.w_rent_eg_paid : W.w_rent_eg)));
         var rent = text(A.money.imputedRent || '', W.w_amonth, 'amt'); rent.inputMode = 'decimal'; rent.oninput = function(){ A.money.imputedRent = rent.value; };
         a2.appendChild(rent); r1.appendChild(a1); r1.appendChild(a2); tb.appendChild(r1);
         if (!A.money.pensions.length) A.money.pensions = [{name: 'CPP'}, {name: 'OAS'}];
@@ -626,33 +657,21 @@ table.cm input{width:100%}
       var goNext = null;
       [['yes', W.w_goal_show], ['skip', W.w_goal_skip]].forEach(function(o){
         var p = el('button', 'pl' + (A.goal === o[0] ? ' sel' : ''), esc(o[1])); p.type = 'button';
-        p.onclick = function(){ pills.querySelectorAll('.pl').forEach(function(x){ x.classList.remove('sel'); }); p.classList.add('sel'); A.goal = o[0]; drawExtra(); if (goNext) goNext.disabled = false; };
+        p.onclick = function(){ pills.querySelectorAll('.pl').forEach(function(x){ x.classList.remove('sel'); }); p.classList.add('sel'); A.goal = o[0]; drawExtra(); if (goNext) { goNext.disabled = false; why(card, ''); } };
         pills.appendChild(p);
       });
       card.appendChild(pills); card.appendChild(extra); drawExtra();
       nav(card, true, function(){
         if (A.goal !== 'yes') { A.money.imputedRent = ''; A.money.pensions = []; }
+        else if (born && born.value.trim() && !(/^\d{4}$/.test(born.value.trim()) && +born.value > 1900 && +born.value < 2100)) {
+          // a year that cannot be one was dropped at the build with nothing said
+          born.focus(); born.style.borderColor = 'var(--bad)'; why(card, W.w_born_ph); return;
+        }
         step = 4; draw();
       });
       goNext = card.querySelector('.act .btn.primary'); goNext.disabled = !A.goal;
+      if (!A.goal) why(card, W.w_why_goal);
     } else if (step === 4) {
-      card.appendChild(el('h2', null, esc(W.w_day_h)));
-      // One fact a line (2026-11-13, user 001: "the 5, 5, 20, 23, 23, 23, 19, 19" left her asking
-      // where the 24 came from): the last day a statement closes, then the day after it, filled in.
-      card.appendChild(el('p', 'q', esc(W.w_day_q)));
-      var dt = el('table', 'acc money'); card.appendChild(dt);
-      var last = scr.day.closes.length ? Math.max.apply(null, scr.day.closes) : 0;
-      if (last) {
-        var lr = el('tr'), l1 = el('td'), l2 = el('td', 'num');
-        l1.appendChild(el('span', null, esc(W.w_day_last))); l2.textContent = fmt(W.w_day_nth, {d: last});
-        lr.appendChild(l1); lr.appendChild(l2); dt.appendChild(lr);
-      }
-      var dr = el('tr'), d1 = el('td'), d2 = el('td', 'num');
-      d1.appendChild(el('span', null, esc(W.w_day_l))); d1.appendChild(el('small', null, esc(last ? W.w_day_after : W.w_day_default)));
-      var d = text(A.importDay || scr.day.suggest, '', 'amt'); d.inputMode = 'numeric'; d2.appendChild(d);
-      dr.appendChild(d1); dr.appendChild(d2); dt.appendChild(dr);
-      nav(card, true, function(){ A.importDay = d.value; step = 5; draw(); });
-    } else if (step === 5) {
       card.appendChild(el('h2', null, esc(W.w_build_h)));
       card.appendChild(el('p', 'q', esc((S.files || []).length ? W.w_build_q : W.w_build_typed_q)));
       var added = A.added.filter(function(x){ return x.inst && x.name; }).length;
@@ -661,15 +680,33 @@ table.cm input{width:100%}
       var fixed = A.money.committed.filter(function(c){ return c.name && c.amount; });
       line(W.w_sum_name, A.owner);
       line(W.w_sum_born, A.born);
-      line(W.w_sum_accounts, String(scr.accounts.rows.length + added));
+      // an account said to be somebody else's is in no figure, so it is not counted here either
+      var mine = scr.accounts.rows.filter(function(r){ return ((A.accounts[r.i] || {}).role || r.role) !== 'not-mine'; }).length;
+      line(W.w_sum_accounts, String(mine + added));
       function whole(v){ return v ? (Math.round(+v) < 0 ? '\u2212$' : '$') + Math.abs(Math.round(+v)).toLocaleString() : ''; }
       line(W.w_sum_take, whole(A.money.takeHome));
       line(W.w_sum_invest, whole(A.money.invest));
       line(W.w_sum_every, whole(A.money.everyday));
       line(W.w_sum_fixed, String(fixed.length));
       line(W.w_sum_fire, A.goal === 'yes' ? W.w_yes : (A.goal === 'no' ? W.w_no : W.w_skipped));
-      line(W.w_sum_day, String(A.importDay || scr.day.suggest));
       card.appendChild(sum);
+      // The import day is the last thing checked, not a screen (2026-12-04, user 001: a whole
+      // screen held one number already filled in). One fact a line, as it was (2026-11-13): the
+      // last day a statement closes, then the day after it, filled in and open to change. A day
+      // that is no day of the month is said here; it used to be dropped at the build.
+      var dt = el('table', 'acc money'); card.appendChild(dt);
+      var last = scr.day.closes.length ? Math.max.apply(null, scr.day.closes) : 0;
+      if (last) {
+        var lr = el('tr'), l1 = el('td'), l2 = el('td', 'num');
+        l1.appendChild(el('span', null, esc(W.w_day_last))); l2.textContent = fmt(W.w_day_nth, {d: last});
+        lr.appendChild(l1); lr.appendChild(l2); dt.appendChild(lr);
+      }
+      var dr = el('tr'), d1 = el('td'), d2 = el('td', 'num');
+      var dayNote = el('small', null, esc(last ? W.w_day_after : W.w_day_default));
+      d1.appendChild(el('span', null, esc(W.w_day_l))); d1.appendChild(dayNote);
+      var d = text(A.importDay || scr.day.suggest, '', 'amt'); d.inputMode = 'numeric'; d2.appendChild(d);
+      dr.appendChild(d1); dr.appendChild(d2); dt.appendChild(dr);
+      function dayOk(){ var v = String(d.value).trim(); return /^\d{1,2}$/.test(v) && +v >= 1 && +v <= 28; }
       var over = planGap(); if (over) card.appendChild(el('p', 'busy', esc(over)));
       if (scr.later && scr.later.length) {
         var lt = el('div', 'later', '<b>' + esc(W.w_later) + '</b>');
@@ -685,20 +722,34 @@ table.cm input{width:100%}
       // folded, and opened only when it did not finish (2026-11-12, user 001)
       var more = el('details', 'more', '<summary>' + esc(W.w_details) + '</summary>'); more.style.display = 'none';
       var log = el('pre', 'log'); more.appendChild(log); card.appendChild(more);
-      var a = el('div', 'act nav'); var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step = 4; draw(); }; a.appendChild(b);
+      var a = el('div', 'act nav'); var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step = 3; draw(); }; a.appendChild(b);
       var go = el('button', 'btn primary', esc(W.w_build_it)); go.type = 'button'; a.appendChild(go); card.appendChild(a);
       // no account, from the files or added by hand: the build would only refuse (wizard.apply),
       // so say why here and keep the button off (2026-11-29: a screenshot alone ended on "1")
-      if (!(scr.accounts.rows.length + added)) {
+      var none = !(scr.accounts.rows.length + added);
+      if (none) {
         card.insertBefore(el('p', 'busy', esc(W.w_refused_no_accounts)), hint);
         go.disabled = true;
       }
+      d.oninput = function(){
+        A.importDay = d.value;
+        var ok = dayOk();
+        dayNote.textContent = ok ? (last ? W.w_day_after : W.w_day_default) : W.w_why_day; dayNote.className = ok ? '' : 'bad';
+        d.style.borderColor = ok ? '' : 'var(--bad)';
+        if (!none) go.disabled = !ok;
+      };
+      if (!dayOk()) d.oninput();
       var DL = {h: W.w_not_finished, stopped_h: W.w_err_stopped_h, safe: W.w_err_safe, try_: W.w_err_try, copy: W.w_err_copy, copied: W.w_err_copied, close: W.w_err_close, code: W.w_err_code, run: W.w_err_run, log: W.w_err_log, show: W.w_err_show, details: W.w_err_details};
       go.onclick = function(){
         // busy on the button itself: its label says what is running, and comes back if it stops
-        go.disabled = true; b.disabled = true; go.textContent = W.w_building; hint.textContent = ''; log.textContent = '';
-        var idle = function(){ go.textContent = W.w_build_it; go.disabled = false; b.disabled = false; };
-        var answers = {owner: A.owner, born: A.born, importDay: A.importDay || scr.day.suggest,
+        go.disabled = true; b.disabled = true; d.disabled = true; go.textContent = W.w_building; hint.textContent = ''; log.textContent = '';
+        locked = true; steps();
+        var idle = function(){ go.textContent = W.w_build_it; go.disabled = false; b.disabled = false; d.disabled = false; locked = false; steps(); };
+        // the planning figure starts from what the cards really spent when the files say, else
+        // from the everyday amount as it stands now (it was fixed the first time the money
+        // screen was left, and a change made on going back never reached it)
+        A.money.planBase = scr.money.planBase.suggest || A.money.everyday;
+        var answers = {owner: A.owner, born: A.goal === 'yes' ? A.born : '', importDay: d.value,
                        accounts: Object.keys(A.accounts).map(function(k){ return A.accounts[k]; }).filter(Boolean),
                        added: A.added.filter(function(x){ return x.inst && x.name; }),
                        money: {takeHome: A.money.takeHome, invest: A.money.invest, everyday: A.money.everyday, planBase: A.money.planBase,
@@ -724,32 +775,36 @@ table.cm input{width:100%}
               // a page with none of the files in it. The files are still there; the monthly
               // import is where they are imported from now on.
               hint.textContent = W.w_not_finished; go.style.display = 'none'; b.style.display = 'none';
+              locked = false; ended = 5; steps();
               if (j.report) errDialog(j.report, DL, j.lines, null);
               var pan0 = el('a', 'btn primary push', esc(W.w_panel)); pan0.href = base + '/panel'; a.appendChild(pan0);
               return;
             }
-            // built: say so, then the one next thing — sort what the import could not file, when
-            // there is any, before the page; else the page (2026-11-12: the setup used to end on
-            // the dashboard with 27 answers waiting and nothing saying what they were)
+            // Built: say so, then the one next thing, as the one button (2026-12-04, user 001).
+            // With something to categorize, that is the sixth step and the owner presses it: two
+            // buttons stood here and a timer pressed the second (it had been made the only way
+            // on because the setup once ended on the dashboard with 27 answers waiting,
+            // 2026-11-12). With nothing to categorize every step is done and the button is the
+            // dashboard, in this tab.
             hint.textContent = ''; go.style.display = 'none'; b.style.display = 'none';
             var done = el('div', 'ready ok', '\u2713 ' + esc(W.w_built)); card.insertBefore(done, a);
-            var ran = cheer(done, done), t0 = Date.now();   // the move to sorting waits for the hop and the paper
+            cheer(done, done);
             api('GET', '/api/questions').then(function(q){
               var items = (q.ok && q.data && q.data.items) || [], what = waiting(items);
-              var open = el('a', 'btn' + (what ? '' : ' primary'), esc(W.w_open_dash)); open.href = base + '/'; open.target = '_blank';
-              var pan = el('a', 'btn' + (what ? ' primary' : ''), esc(what ? W.w_sort_go : W.w_panel)); pan.href = base + '/panel' + (what ? '?first=1#v3' : '');
+              locked = false; ended = what ? 5 : 6; steps();
+              var on = el('a', 'btn primary push', esc(what ? W.w_sort_go : W.w_open_dash));
               // this screen IS /panel: a link to /panel#v3 only moves the fragment and nothing reloads (2026-11-13)
-              pan.onclick = function(ev){ ev.preventDefault(); location.href = base + '/panel' + (what ? '?first=1#v3' : ''); };
-              // on the right, the one to press last (DESIGN.md 6a rule 9)
-              if (what) { done.appendChild(el('small', null, esc(fmt(W.w_sort_n, {what: what})))); open.classList.add('push'); a.appendChild(open); a.appendChild(pan); setTimeout(function(){ pan.click(); }, Math.max(1500, ran + 650 - (Date.now() - t0))); }
-              else { pan.classList.add('push'); a.appendChild(pan); a.appendChild(open); }
+              var to = base + (what ? '/panel?first=1#v3' : '/');
+              on.href = to; on.onclick = function(ev){ ev.preventDefault(); location.href = to; };
+              if (what) done.appendChild(el('small', null, esc(fmt(W.w_sort_n, {what: what}))));
+              a.appendChild(on);
             });
           });
         }).catch(function(e){ hint.textContent = String(e); idle(); });
       };
     }
   }
-  if (JOB && !JOB.done && JOB.verb === 'setup') { step = 5; }
+  if (JOB && !JOB.done && JOB.verb === 'setup') { step = 4; }
   draw();
   setInterval(function(){ api('GET', '/api/ping').catch(function(){}); }, 30000);
 })();

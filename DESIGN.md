@@ -668,6 +668,34 @@ reads *Set up →* (开始建账 →) and brings the setup back. Nothing is writ
 dashboard is built from the register the setup would write for no account, held in memory
 (`rebuild.blank`), and check_data has nothing to check.
 
+**The setup is five screens and a sixth step, each about one thing** (2026-12-04, user 001: "the
+flow first, then the look"; the order was hers to choose and she chose it). Files, Accounts, Money
+in and out, Goal, Build, Categorize. What changed, and why:
+
+- **The import day is a row on the Build screen**, filled in and open to change. It had a screen
+  to itself that held one number already worked out.
+- **Categorizing is the sixth step and the owner presses it.** The Build screen ended on two
+  buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
+  only way on because the setup once ended on the dashboard with 27 answers waiting,
+  2026-11-12). Now there is one button: *Categorize them* when something waits, *Open the
+  dashboard* when nothing does, and then every step in the rail is ticked. Nothing moves the
+  owner along without a press. The dashboard opens in the same tab.
+- **The year of birth is asked on the Goal screen**, to whoever says yes: a pension's "from age"
+  needs it and nothing before that screen does. Given up: someone who answers *Not now* is not
+  asked it at all, and Settings has no place to add it later (it had none before either).
+- **Accounts asks for the name, the table and a missing account.** What the uses mean is folded
+  under its question; open, it was five more lines on the screen that asks the most.
+- **Rent is not offered as the example of a later cost** to someone who has just said they pay
+  rent: it read as the same question twice.
+- **A press that cannot go on says why beside the button** (rule 9 held for a button that is off;
+  now for a refusal too): no name, an added account without its bank or name, no choice on Goal,
+  a year or an import day that cannot be one. Three of these were dropped at the build with
+  nothing said.
+- **While the build runs the rail and Skip are off.** A step pressed then drew another screen
+  over the run.
+
+Judgements, not measurements: nobody outside has been watched going through either order.
+
 **The setup's six steps are a rail down the left** (2026-12-04, user 001, chosen from three drawn
 candidates: the bar as it was with the step names under it, the rail, and no card with the toad
 beside each heading). The six screens were a narrow form on an empty page and the two that ask

@@ -430,8 +430,17 @@ W = {
     "w_title": {"en": "Set up your folder", "zh": "建账"},
     "w_step": {"en": "Step {i} of {n}: {name}", "zh": "第 {i} 步，共 {n} 步：{name}"},
     "w_s2": {"en": "Files", "zh": "文件"}, "w_s3": {"en": "Accounts", "zh": "账户"},
-    "w_s4": {"en": "Money in and out", "zh": "收支"}, "w_s5": {"en": "Goal", "zh": "目标"}, "w_s6": {"en": "Day", "zh": "导入日"},
+    "w_s4": {"en": "Money in and out", "zh": "收支"}, "w_s5": {"en": "Goal", "zh": "目标"},
     "w_s7": {"en": "Build", "zh": "生成"},
+    # the sixth step is the categorizing the panel shows after the build (2026-12-04)
+    "w_s8": {"en": "Categorize", "zh": "归类"},
+    # why a press could not go on, beside the button (DESIGN.md 6a rule 9; agreed 2026-12-04)
+    "w_why_goal": {"en": "Choose one first", "zh": "先选一个"},
+    "w_why_name": {"en": "Enter your name first", "zh": "先填你的名字"},
+    "w_why_added": {"en": "Enter this account's bank and name first", "zh": "先填这个账户的银行和名字"},
+    "w_why_day": {"en": "The import day must be between 1 and 28", "zh": "导入日要在 1 到 28 之间"},
+    # the example of a cost that starts later, for someone who already said they pay rent
+    "w_rent_eg_paid": {"en": "For example insurance your job pays today", "zh": "比如现在由工作支付的保险"},
     "w_back": {"en": "Back", "zh": "上一步"}, "w_next": {"en": "Next", "zh": "下一步"},
     # the readiness check, shown on the files screen only when something is missing
     "w_need_h": {"en": "Before the statements can be read", "zh": "读对账单之前还缺一样东西"},
@@ -447,7 +456,7 @@ W = {
     "w_files_2": {"en": "Broker exports (CSV)", "zh": "券商导出（CSV）"},
     "w_files_3": {"en": "Screenshots of accounts abroad", "zh": "境外账户的截图"},
     "w_long_1": {"en": "Download from each bank", "zh": "从每家银行下载"}, "w_long_1v": {"en": "5–10 min", "zh": "5–10 分钟"},
-    "w_long_2": {"en": "These six screens", "zh": "这里的六屏"}, "w_long_2v": {"en": "5–8 min", "zh": "5–8 分钟"},
+    "w_long_2": {"en": "These five screens", "zh": "这里的五屏"}, "w_long_2v": {"en": "5–8 min", "zh": "5–8 分钟"},
     "w_long_3": {"en": "Categorize what is left", "zh": "给剩下的归类"}, "w_long_3v": {"en": "5–10 min", "zh": "5–10 分钟"},
     "w_long_sum": {"en": "One bank and a broker", "zh": "一家银行加一家券商"}, "w_long_sumv": {"en": "20–30 min", "zh": "20–30 分钟"},
     "w_drop": {"en": "Drop files here", "zh": "把文件拖到这里"}, "w_or_choose": {"en": "or choose files", "zh": "或选择文件"},
@@ -513,8 +522,6 @@ W = {
     "w_pens_q": {"en": "Government pensions, if you know them", "zh": "政府养老金（知道的话）"},
     "w_from_age": {"en": "from age", "zh": "从几岁起"},
     # 6 day
-    "w_day_h": {"en": "Your import day", "zh": "你的导入日"},
-    "w_day_q": {"en": "The day of the month you sit down with the new statements.", "zh": "每个月你坐下来处理新对账单的那一天。"},
     "w_day_last": {"en": "Your last statement closes", "zh": "最晚的一份对账单"},
     "w_day_nth": {"en": "day {d} of each month", "zh": "每月 {d} 号结账"},
     "w_day_after": {"en": "One day later, when every statement is out", "zh": "晚一天，所有对账单都出齐了"},
@@ -587,7 +594,6 @@ W = {
     "w_sum_accounts": {"en": "Accounts", "zh": "账户"}, "w_sum_take": {"en": "Income a month", "zh": "每月收入"},
     "w_sum_invest": {"en": "To the broker a month", "zh": "每月投资"}, "w_sum_every": {"en": "Everyday a month", "zh": "每月日常支出"},
     "w_sum_fixed": {"en": "Fixed costs", "zh": "固定支出"}, "w_sum_fire": {"en": "Track when investments cover spending", "zh": "跟踪投资何时够花"},
-    "w_sum_day": {"en": "Import day", "zh": "导入日"},
     "w_over": {"en": "This plan asks for {ask} a month and income is {pay}. The {gap} gap would come from savings.",
                "zh": "这个计划每月要 {ask}，收入是 {pay}。差的 {gap} 要从存款里出。"},
     "w_sort_n": {"en": "{what} to categorize first.", "zh": "先归类：{what}。"},
