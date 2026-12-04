@@ -497,6 +497,28 @@ def update_line(lang, upd):
             f'<a href="{e(site)}" target="_blank" rel="noopener">{e(t(lang, "upd_get"))}</a></p>')
 
 
+# the toad of the logo, as the setup page draws it (templates/panel/setup.html TOAD): the same
+# drawing, because the rail below is the setup's rail carried onto this page
+TOAD = ('<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<circle cx="50" cy="50" r="46" stroke-width="3.2"/><g transform="translate(14 14) scale(0.72)" stroke-width="4.6">'
+        '<circle cx="50" cy="25" r="8"/><circle cx="50" cy="25" r="2" fill="currentColor" stroke="none"/><line x1="50" y1="33" x2="50" y2="76"/>'
+        '<polyline points="50,45 38,45 30,35 20,35"/><polyline points="50,45 62,45 70,35 80,35"/>'
+        '<polyline points="50,63 38,63 30,73 20,73"/><polyline points="50,63 62,63 70,73 80,73"/>'
+        '<path d="M20 35 L14 30 M20 35 L13 35 M20 35 L14 40 M80 35 L86 30 M80 35 L87 35 M80 35 L86 40"/>'
+        '<path d="M20 73 L14 68 M20 73 L13 73 M20 73 L14 78 M80 73 L86 68 M80 73 L87 73 M80 73 L86 78"/></g></svg>')
+
+
+def setup_rail(lang):
+    """The setup's six steps, on the view that is its sixth (2026-12-04, user 001: categorizing is
+    a step of the setup the owner can see). Five ticked, Categorize the one they are on; nothing
+    in it is a link, because the folder is built and there is no going back into the screens."""
+    names = [t_w(lang, k) for k in ("w_s2", "w_s3", "w_s4", "w_s5", "w_s7", "w_s8")]
+    li = "".join(f'<li class="done"><span><i>\u2713</i>{e(n)}</span></li>' for n in names[:-1])
+    li += f'<li class="on" aria-current="step"><span><i></i>{e(names[-1])}</span></li>'
+    return (f'<div class="rail"><div class="rbrand"><b>FIRE Toad</b><small>{e(t_w(lang, "w_title"))}</small></div>'
+            f'<ol class="steps">{li}</ol><div class="mascot">{TOAD}<span>{e(t_w(lang, "w_long_sumv"))}</span></div></div>')
+
+
 def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, upd=None):
     """The monthly panel, one step at a time (2026-11-12, user 001: four cards in two columns
     showed every step at once, each with a paragraph). Four views — get the files, import,
@@ -539,7 +561,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{OTHER_LANG}}": "zh" if lang == "en" else "en",
             "{{BARS}}": bars(view), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
             "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=4)),
-            "{{FIRST}}": "1" if first else "0",
+            "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
             "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_H}}": e(v3_h), "{{V4_H}}": e(t(lang, "v4_h")),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come

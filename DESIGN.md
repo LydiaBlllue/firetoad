@@ -688,6 +688,9 @@ in and out, Goal, Build, Categorize. What changed, and why:
   2026-11-12). Now there is one button: *Categorize them* when something waits, *Open the
   dashboard* when nothing does, and then every step in the rail is ticked. Nothing moves the
   owner along without a press. The dashboard opens in the same tab.
+  The categorizing view that follows carries the same rail from 860px, five steps ticked and
+  Categorize the one the owner is on, in place of its line "Last step"; nothing in that rail is
+  a link, because the folder is built. The monthly panel is as it was.
 - **The year of birth is asked on the Goal screen**, to whoever says yes: a pension's "from age"
   needs it and nothing before that screen does. Given up: someone who answers *Not now* is not
   asked it at all, and Settings has no place to add it later (it had none before either).

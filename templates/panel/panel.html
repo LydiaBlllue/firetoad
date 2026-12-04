@@ -208,6 +208,28 @@ details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-a
 /* one step at a time (2026-11-12): the setup's bar, one card, tables for what a step lists */
 .wrap{max-width:760px}
 body[data-first="1"] .bars{display:none}
+/* The setup's sixth step (2026-12-04, user 001): this view after the setup carries the setup's
+   rail, five steps ticked and Categorize the one the owner is on, so it reads as the same
+   place. From 860px, as on the setup; narrower, the one line that says this is the last step. */
+.rail{display:none}
+@media (min-width:860px){
+  body[data-first="1"] .wrap{max-width:980px;display:grid;grid-template-columns:176px minmax(0,1fr);column-gap:36px;align-items:start}
+  body[data-first="1"] .wrap>*{grid-column:2}
+  body[data-first="1"] .rail{grid-column:1;grid-row:1 / span 40;position:sticky;top:24px;height:calc(100vh - 88px);min-height:420px;display:flex;flex-direction:column}
+  body[data-first="1"] .brand{border-bottom:0;padding-bottom:0;margin-bottom:10px;justify-content:flex-end}
+  body[data-first="1"] .brand h1,body[data-first="1"] .brand>small,body[data-first="1"] #stepof{display:none}
+  .rail .rbrand{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-bottom:22px}
+  .rail .rbrand b{font-size:19px;font-weight:700;letter-spacing:-.3px}
+  .rail .rbrand small{color:var(--muted);font-size:12px}
+  .rail .steps{list-style:none;margin:0;padding:0}
+  .rail .steps li{margin-bottom:2px}
+  .rail .steps li>span{display:flex;align-items:center;gap:9px;padding:6px 8px;margin-left:-8px;font-size:13.5px;color:var(--ink-2)}
+  .rail .steps li i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ok);background:var(--ok);color:#fff;font-style:normal;font-size:11px;line-height:15px;text-align:center}
+  .rail .steps li.on>span{color:var(--ink);font-weight:600}
+  .rail .steps li.on i{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 3.5px var(--page)}
+  .rail .mascot{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:12px;color:var(--muted)}
+  .rail .mascot svg{width:46px;height:46px;color:var(--ink);flex:none}
+}
 .paid{display:block;width:100%;max-width:320px;margin:6px 0 8px;font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}
 .bars{display:flex;gap:4px;margin-bottom:14px}
 .bars a{flex:1;height:4px;border-radius:2px;background:var(--grid);display:block}
@@ -236,6 +258,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
 </head>
 <body data-base="{{BASE}}" data-cur="{{CUR}}" data-view="{{VIEW}}" data-infolder="{{INFOLDER}}" data-stepof="{{STEP_OF}}" data-first="{{FIRST}}">
 <div class="wrap">
+  {{RAIL}}
   <div class="brand"><h1>{{TITLE}}</h1><small>{{SUBTITLE}}</small>
     <span class="r"><a href="{{BASE}}/panel?lang={{OTHER_LANG}}">{{LANG_OTHER}}</a><a href="{{BASE}}/?lang={{LANG}}">{{OPEN_DASH}}</a></span></div>
   <div class="bars" id="bars">{{BARS}}</div>
