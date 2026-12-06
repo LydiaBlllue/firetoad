@@ -744,6 +744,16 @@ Settings → About FIRE Toad, and on the panel the next time something is to be 
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
 
+**The packaged Mac app is one window, not tabs** (2026-12-06, `local-app/scripts/appwindow.py`):
+the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language.
+The Dock brings that window forward and never opens a second; closing it quits the app, and while
+an import, the setup or a save is writing it first asks *Quit when it finishes* or *Keep using*.
+A link that leaves the app (the site, GitHub, Privacy & Terms, *Download ↗*) opens in the default
+browser; everything the browser did for the page — choosing and dropping files, ⌘P, ⌘+ / ⌘− / ⌘0,
+⌘[ / ⌘], the window's size and place — the window does. So the tab notes (the newer tab, *the app
+has closed*) never show there, and the app does not quit after five idle minutes: the window is
+the app. `python3 app.py`, `--no-browser`, the online demo and the site keep the browser.
+
 **The Done screen is three lines** (1.0.7, the owner: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the
 dashboard (with *Undo the last import*). The import's full record — what was noticed, decided,
