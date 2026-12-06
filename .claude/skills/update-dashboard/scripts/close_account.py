@@ -2,7 +2,7 @@
 """close_account.py — say an account is closed, or open it again.
 
 A bank account is closed, a card is cancelled, and nothing in the files says so: the statements
-just stop. Until 1.5.0 the tool had no word for it, so the account's last balance stayed in net
+just stop. Until 2026-12-06 the tool had no word for it, so the account's last balance stayed in net
 worth for good, its statement was asked for every month, and a closed card held back how far the
 data counted as complete. This is that word, as a verb both doors use:
 

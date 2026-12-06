@@ -410,7 +410,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 #acctTable td.bal{font-weight:600}
 #acctTable tr.tiny td.bal{color:var(--muted);font-weight:400}
 #acctTable td.num{white-space:nowrap}
-/* One account opened beside the list (1.5.0): where it is seen is where it is changed. On a
+/* One account opened beside the list (2026-12-06): where it is seen is where it is changed. On a
    narrow window there is no room beside, so the account takes the list's place. */
 .acct-wrap{display:flex;gap:24px;align-items:flex-start}
 .acct-list{flex:1;min-width:0}
@@ -3985,7 +3985,7 @@ function renderAccounts(){
   $("acctLoose").innerHTML = loose.map(g => '<div class="cap" style="margin:0 0 8px 10px">' + flag(g) + g.what + '</div>').join("");
 }
 
-// ===== One account, opened beside the list (1.5.0; DESIGN.md §4, Accounts) =====
+// ===== One account, opened beside the list (2026-12-06; DESIGN.md §4, Accounts) =====
 // What the list shows of an account and, where the app serves the page, the one thing that can be
 // changed about it today: that it is no longer used. Closing asks the app first what it would do
 // to net worth (close_account.py, the page's own sums) and writes only on the second press;

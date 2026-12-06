@@ -387,7 +387,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
       var hb = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: res.held.length})) + '</span><span class="v">'
         + res.held.map(function(h, i){
             var o = (res.held_t || [])[i] || {};
-            // a statement for an account that was closed (1.5.0): the two ways on, beside it
+            // a statement for an account that was closed (2026-12-06): the two ways on, beside it
             var two = o.t === 'h_closed' && o.key ? '<br><span data-two><button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(T.held_reopen) + '</button> '
               + '<button type="button" class="btn sm" data-aside="' + esc(h[0]) + '">' + esc(T.held_aside) + '</button><small data-msg></small></span>' : '';
             return '<b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small>' + two;

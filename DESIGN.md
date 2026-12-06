@@ -340,7 +340,7 @@
   each typed ledger row — transfers, fees and e-Transfers one row each, newest first, sixty at a
   time, the year beside a date that is not this year's — with a search that reads the label and
   the bank's own words, and one pill per account when there is more than one.
-- **One account opens beside the list** (1.5.0, the owner, 2026-12-06: *where a thing is seen is
+- **One account opens beside the list** (the owner, 2026-12-06: *where a thing is seen is
   where it is changed*; the window's structure is hers too, a list with the opened thing beside
   it). A click on a row puts that account in a card to the right of the table — its balance, the
   balance's date, its newest statement, what it is for — and the table stays. Under 1120px there
@@ -607,7 +607,7 @@ these jobs is deleted, not shortened.
   in* over a grid of filled dots).
 - **With no statement owed at all** — every account typed by hand at setup — the card is one
   sentence saying so: no year to pick, no empty grid, no key to its marks.
-- **A source whose accounts are all closed** (1.5.0) keeps its row and what it filed, says
+- **A source whose accounts are all closed** (2026-12-06) keeps its row and what it filed, says
   *Closed* after its name, and owes nothing: its unfiled months are grey dots, its date is never
   amber, it is not in the sentence above the grid, and it does not hold back *Data as of* under
   the net worth. Which sources these are is `DOC_ENDED`, worked out by `rebuild.py`; the page
@@ -729,7 +729,7 @@ header, which keeps its one short line — never `5 to confirm` — and says not
 no app serves the page and nobody can answer (the live demo). **These screens never change the
 dashboard's layout**: the error box, the lists and the tables above are the panel's and the setup's.
 
-**A row that asks every month is where an account no longer used shows up** (1.5.0): in the
+**A row that asks every month is where an account no longer used shows up** (2026-12-06): in the
 monthly panel's table of what to bring, a row that wants a statement or a balance carries *No
 longer use this account?* beneath what it wants, a link to that account on the dashboard's
 Accounts page, where it is closed. A statement dropped in for an account already closed is kept

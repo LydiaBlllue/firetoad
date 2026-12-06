@@ -134,7 +134,7 @@ def need_table(lang, st, base=""):
 
     def no_longer(key):
         # A row that asks for something every month is where an account no longer used shows up:
-        # the way to that account on the dashboard, where it is closed (1.5.0, FINANCE.md §8a).
+        # the way to that account on the dashboard, where it is closed (2026-12-06, FINANCE.md §8a).
         if not key:
             return ""
         return (f'<small><a href="{e(base)}/?lang={e(lang)}#p=acct&amp;ak={e(urllib.parse.quote(str(key), safe=""))}">'

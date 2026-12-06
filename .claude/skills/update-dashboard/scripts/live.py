@@ -7,7 +7,7 @@ thing, and every reader asks it here so no two of them answer differently: **the
 no total, and nothing is asked of it** — not its next statement, not a fresher balance, and it
 does not hold back how far the data counts as complete.
 
-Until 1.5.0 there was no such thing: a closed account kept its last balance in net worth for
+Until 2026-12-06 there was no such thing: a closed account kept its last balance in net worth for
 good, its statement was listed as still to get every month (so the app opened on the panel at
 every launch), and a closed card froze "complete to" at its last statement, which stopped the
 usual month, the baseline and the savings rate from advancing (measured on the demo: the card's
