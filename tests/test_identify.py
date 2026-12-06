@@ -344,6 +344,36 @@ class StillNeeded(unittest.TestCase):
         self.assertEqual(self.f(["2026-11"], gaps, [{}, {}]), ([], []))
 
 
+class Until(Base):
+    """A document's `until` is the last month a statement is expected (a card replaced, an account
+    closed): nothing after it is asked for, and once nothing up to it is missing it is not listed.
+    2026-12-06: a Visa replaced by another card from September was asked for every month since."""
+
+    def missing(self, until, filed=()):
+        sys.path.insert(0, os.path.join(_paths.SKILLS, "fetch-statements", "scripts"))
+        import fetch
+        reg = json.loads(json.dumps(REGISTER))
+        doc = next(d for d in reg["documents"] if d["key"] == "Card 5678")
+        doc["from"] = "2026-01"
+        if until:
+            doc["until"] = until
+        self.write_register(reg)
+        p = layout.path(self.root, "filings.json")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump({"filed": {"Card 5678": list(filed)}}, fh)
+        rows = {d["key"]: gap for d, last, gap, holes in fetch.missing(self.root, None, datetime.date(2026, 12, 6))}
+        return rows.get("Card 5678")
+
+    def test_nothing_after_the_last_month_is_asked_for(self):
+        self.assertEqual(len(self.missing(None)), 12)
+        self.assertEqual(self.missing("2026-08", ["2026-01", "2026-02"]),
+                         ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08"])
+
+    def test_a_document_with_nothing_left_is_not_listed(self):
+        self.assertIsNone(self.missing("2026-08", ["2026-07", "2026-08"]))
+
+
 class Migration(unittest.TestCase):
     def test_an_archive_name_loses_the_archive(self):
         import migrate_20to21 as M

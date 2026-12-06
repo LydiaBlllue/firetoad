@@ -43,7 +43,9 @@ Every place money sits and every file that arrives is registered in
   balance — the monthly import panel shows that line, so the owner can take it without asking.
 - `documents[]` — one row per file dropped each month, with the bank's filename pattern (what the
   panel says the bank calls the file — nothing is named by it: `identify.py` names a file by what
-  it says, below), the closing day, `into` (which findata file it lands in), `reconcile` (what has to balance before it is
+  it says, below), the closing day, `from` and `until` (the first and the last month a statement is
+expected — a card replaced or an account closed gets an `until`, and nothing after it is asked
+for), `into` (which findata file it lands in), `reconcile` (what has to balance before it is
   allowed in), `covers` (which accounts) and `tags` (how it is named in `archive/`). A
   counterparty's ledger (someone repaying a loan) is a document like any other, with
   `counterparty` naming the person; D10 reads it there.

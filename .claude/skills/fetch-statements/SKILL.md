@@ -57,6 +57,11 @@ number the register does not have and nothing names the file (the panel says *a 
 the `spendTag` and the archive `tags` (keys never move, and the filing history stays one series),
 and write the date and the old number in both `note`s. Rebuild, and the file is named.
 
+When the new card is **a different account** — another product, already registered with its own
+key and `spendTag` — the old one is not renamed: give its document `until`, the last month it
+printed a statement (`"until": "2026-08"`), and a dated `note`. Nothing after that month is asked
+for, and the panel stops listing it once nothing before it is missing.
+
 ## Bank notes
 
 Each note is what the site actually did, not what it looks like it should do.
