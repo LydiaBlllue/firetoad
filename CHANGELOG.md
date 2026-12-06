@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 — 2026-12-06
 
 - **A file is recognised by what it says, not by its name.** The panel used to go by the
   filename alone, so statements renamed by a browser, an earlier archive or by hand were all
@@ -27,6 +27,8 @@
   last month it is expected (a card replaced by another, an account closed); nothing after it is
   listed as still needed.
 - **A card paid off reads $0.00**, not −$0.00, when its balance is typed as zero.
+
+Nothing that is sent has changed.
 
 Your data's shape changes (schema 21): a document's filename pattern no longer carries the name
 an earlier archive gave its files. The app converts your folder by itself the first time it
