@@ -653,6 +653,11 @@ def derive(d):
             v = None
         latest[doc["key"]] = v
     out["DOC_LATEST"] = latest
+    # A document whose every account is closed owes nothing further (live.py). The page's filing
+    # grid, its "still to bring" line and "complete to" under the net worth read this list: the
+    # page never works out for itself whether an account is still in use.
+    in_use = {a.get("key"): a for a in accs}
+    out["DOC_ENDED"] = [doc["key"] for doc in d["accounts"].get("documents", []) if not live.doc_live(doc, in_use)]
 
     # --- the net-worth family, read off the register's axes (schema 4, FINANCE.md §8a).
     # Every total reads exactly one axis: net worth reads `side`, the by-purpose card reads

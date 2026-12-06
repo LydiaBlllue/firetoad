@@ -410,6 +410,33 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 #acctTable td.bal{font-weight:600}
 #acctTable tr.tiny td.bal{color:var(--muted);font-weight:400}
 #acctTable td.num{white-space:nowrap}
+/* One account opened beside the list (1.5.0): where it is seen is where it is changed. On a
+   narrow window there is no room beside, so the account takes the list's place. */
+.acct-wrap{display:flex;gap:24px;align-items:flex-start}
+.acct-list{flex:1;min-width:0}
+.acct-side{width:320px;flex:none;position:sticky;top:16px;border:1px solid var(--grid);border-radius:12px;padding:14px 16px}
+.acct-side .an{font-size:15px;font-weight:700;letter-spacing:-.1px}
+.acct-side .as{color:var(--muted);font-size:12px;margin-top:2px}
+.acct-side .meta{margin-top:12px;max-width:none}
+.acct-side .act{margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acct-side .say{font-size:13px;line-height:1.55;margin:12px 0 0}
+.acct-side .fine{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.acct-side .from{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--ink-2)}
+.acct-side .from .set-in{margin:0;text-align:left}
+.acct-side .back{font:inherit;font-size:12px;color:var(--bar);background:none;border:0;cursor:pointer;padding:0;margin:0 0 10px;display:none}
+.acct-side .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
+.acct-side .pill:disabled{opacity:.45;cursor:default}
+.acct-side .why{font-size:12px;color:#8a5a00;line-height:1.5;margin:8px 0 0;text-align:right}
+#acctTable tr.pick{cursor:pointer}
+#acctTable tr.pick:hover td, #acctTable tr.pick.sel td{background:var(--pill)}
+#acctTable tr.pick:focus-visible{outline:2px solid var(--bar);outline-offset:-2px}
+#acctTable tr.shut td{color:var(--muted)}
+#acctTable tr.shut td.bal{font-weight:400}
+@media (max-width:1119px){
+  .acct-wrap.open .acct-list{display:none}
+  .acct-side{width:auto;flex:1;position:static}
+  .acct-side .back{display:block}
+}
 #acctTable tr.tot td{padding-top:12px;border-top:2px solid var(--border);font-weight:700}
 #acctTable tr.tot td.sub{font-weight:400;color:var(--muted);font-size:12px}
 .alert-row .tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--pill);border-radius:4px;padding:1px 5px;vertical-align:1px;margin-right:2px}
@@ -710,14 +737,18 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   <div class="grid-stats" id="acctStats"></div>
   <div class="card anchor" id="secAccts" style="margin-bottom:10px">
     <div class="lab" data-t="acct.every_account">Every account, by institution</div>
-    <div id="acctLoose"></div>
-    <table class="dt" id="acctTable"></table>
-    <div class="cap" id="acctCap"></div>
+    <div class="acct-wrap" id="acctWrap">
+      <div class="acct-list">
+        <div id="acctLoose"></div>
+        <table class="dt" id="acctTable"></table>
+        <div class="cap" id="acctCap"></div>
+      </div>
+      <aside class="acct-side" id="acctSide" hidden></aside>
+    </div>
   </div>
   <div class="card anchor" id="secGaps" style="margin-bottom:10px">
     <div class="lab" data-t="acct.no_file">What no file shows yet</div>
     <div id="gapList"></div>
-    <div class="cap" id="gapCap"></div>
   </div>
   <div class="card anchor" id="secRows" style="margin-bottom:10px">
     <div class="lab" id="chqLab" data-t="acct.every_row">Every row in your bank accounts</div>
@@ -865,6 +896,7 @@ const ordinal = d => LANG === "zh" ? T("common.ordinal", {n: d}) : d + (d % 10 =
 const STMT_END = {};
 const LEDGER_THRU = {};
 const DOC_LATEST = {};
+const DOC_ENDED = [];
 
 // The categories (categories.py): key, name, group and colour. A colour follows the category and
 // is never reassigned by rank; the categories past the seven validated slots share the rest band.
@@ -912,6 +944,7 @@ function saveState(){
               care:careAge, ltc:ltcAge, home:ltcTier};
   if(navShut.size) st.shut = [...navShut].join(",");
   if(setSec !== "num") st.ss = setSec;
+  if(acctOpen) st.ak = acctOpen;
   Object.entries(stBuilt).forEach(([k,v]) => { st["of_"+k] = v; });
   try{ localStorage.setItem("ly_state", JSON.stringify(st)); }catch(e){}
   try{ history.replaceState(null, "", "#" + Object.entries(st)
@@ -1143,6 +1176,10 @@ const PAGE_SECS = {
 
 };
 PAGES.forEach(p => { p.secs = PAGE_SECS[p.k] || []; });
+// A section that has nothing to say is not on the page, and not in the sidebar's list either
+// (2026-12-06, the owner: an empty card is a wasted place).
+const SEC_SHOWN = {secGaps: () => GAPS.length > 0};
+const secsOf = p => (p.secs || []).filter(x => !SEC_SHOWN[x[0]] || SEC_SHOWN[x[0]]());
 const PILL_PAGES = ["cat","budget"];                          // driven by the month cursor
 const YEAR_PAGES = ["cat","income","trends","budget"];                 // driven by the year container
 let curPage = "home";   // real starting page is chosen at boot from ST.p
@@ -1209,11 +1246,11 @@ const CHEV = '<svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5 L5 6.5 L8 3.
 function drawNav(){
   const f = pageFlags();
   // The current page, when it is long enough to have sections (PAGE_SECS), lists them under it.
-  const subs = i => i.k !== curPage || !(i.secs || []).length || navShut.has("p:"+i.k) ? ""
-    : '<div class="subs">' + i.secs.map(x => '<button class="sub" data-sec="'+x[0]+'"><span>'+x[1]+'</span></button>').join("") + '</div>';
+  const subs = i => i.k !== curPage || !secsOf(i).length || navShut.has("p:"+i.k) ? ""
+    : '<div class="subs">' + secsOf(i).map(x => '<button class="sub" data-sec="'+x[0]+'"><span>'+x[1]+'</span></button>').join("") + '</div>';
   const btn = i => '<button data-k="'+i.k+'" class="'+(i.k===curPage?"sel":"")+'"><span>'+i.n+'</span>'
     + (f[i.k] ? '<span class="dot-n" style="background:'+f[i.k]+'"></span>' : '')
-    + (i.k === curPage && (i.secs || []).length ? '<span class="tw'+(navShut.has("p:"+i.k) ? " shut" : "")+'" data-tog="p:'+i.k+'" title="'+T("shell.sections_toggle")+'">'+CHEV+'</span>' : '')
+    + (i.k === curPage && secsOf(i).length ? '<span class="tw'+(navShut.has("p:"+i.k) ? " shut" : "")+'" data-tog="p:'+i.k+'" title="'+T("shell.sections_toggle")+'">'+CHEV+'</span>' : '')
     + '</button>' + subs(i);
   const waiting = PAGES.filter(i => waitsFor(i.k));
   if(waiting.some(i => i.k === curPage)) waitOpen = true;
@@ -3826,7 +3863,10 @@ const money2 = (v, cur) => v !== 0 && Math.abs(v) < 1
 function renderAccounts(){
   // Accounts lists the places money sits (2026-11-03, the owner): a home or a car is something you
   // own, not an account, so it is on Home under Other assets, and here only in the reconciliation.
-  const A = ACCT.accounts.filter(a => a.role !== "none"), OWN = ACCT.accounts.filter(a => a.role === "none"), G = ACCT.gaps;
+  // An account the owner closed is in no total (rebuild.py, FINANCE.md §8a): it is listed last,
+  // under Closed, at 0, and counted nowhere on this page either.
+  const ALL = ACCT.accounts.filter(a => a.role !== "none"), A = ALL.filter(a => !a.closed), SHUT = ALL.filter(a => a.closed);
+  const OWN = ACCT.accounts.filter(a => a.role === "none" && !a.closed), G = ACCT.gaps;
   const known = A.filter(a => a.balance !== null);
   const insts = [...new Set(A.map(a => a.inst))].filter(i => i !== "Unconfirmed bank");
   const stale = known.filter(a => acctAge(a) > 30);
@@ -3847,11 +3887,11 @@ function renderAccounts(){
   // that is in dollars. Currencies are never added together inside a row (§7).
   const RATE = {CAD:1, USD:INVEST.fx, [FOREIGN.currency || "XXX"]: FOREIGN.cadPerUnit};
   const cad = a => a.balance === null ? 0 : a.balance * (RATE[a.cur] || 0);
-  const byKey = {}; A.forEach(a => byKey[a.key] = a);
-  const roleOf = a => a.side === "liability"
+  const byKey = {}; ALL.forEach(a => byKey[a.key] = a);
+  const roleOf = (a, sep) => a.side === "liability"
       ? term("liabilities", a.against && byKey[a.against] ? T("acct.for_owed_on", {name: byKey[a.against].name}) : T("acct.for_owed"))
       : [ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : "", REACH_TERM[a.reach] && a.reach !== "today" ? term(REACH_TERM[a.reach]) : ""]
-          .filter(Boolean).join(" \u00b7 ") || T("acct.for_none");
+          .filter(Boolean).join(sep || " \u00b7 ") || T("acct.for_none");
   const loanOf = a => LOANS.find(l => l.key === a.key || l.name === a.name);
   // What is still unaccounted for sits on the row it is about (2026-11-03, the owner: not a card
   // at the foot): a mark beside the balance, the story and the fix on hover. A gap that belongs to
@@ -3884,7 +3924,7 @@ function renderAccounts(){
       // A long number (a broker's account id) is shortened to its last four; the whole one is on hover.
       const id = a.id && a.id !== "\u2014" ? (a.id.replace(/^[…\.]+/, "").length > 8 ? '<span title="' + a.id + '">\u2026' + a.id.replace(/[^A-Za-z0-9]/g, "").replace(/(CAD|USD|CNY)$/, "").slice(-4) + '</span>' : a.id) : "";
       const sub = [own(a, "kind"), id].filter(Boolean).join(" \u00b7 ");
-      out += '<tr' + (tiny ? ' class="tiny"' : '') + '><td style="text-align:left"><div class="an">' + a.name + '</div>'
+      out += '<tr class="pick' + (tiny ? ' tiny' : '') + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + a.name + '</div>'
         + (sub ? '<div class="as">' + sub + '</div>' : '') + '</td>'
         + '<td class="opt" style="text-align:left;font-size:12px">' + roleOf(a) + '</td>'
         // An old balance is the date in amber, with how old on hover; the mark ⚠ is kept for what
@@ -3917,13 +3957,111 @@ function renderAccounts(){
                  : totEq ? T("acct.tot_equal") : T("acct.tot_apart", {amount: totDiff}))
        + '</td><td class="num">' + numx(fmt(Math.round(totCad)), byCurAll.map(([c,v]) => [money2(v,c), money2(v*RATE[c], "CAD")]),
            (rateNote ? rateNote + (zh ? "。" : ". ") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td></tr>';
+  // Closed, below the total it is no part of: the day it was closed where the others carry the
+  // day of their balance, and 0 where they carry the balance.
+  if(SHUT.length){
+    out += '<tr class="gap"><td colspan="4"></td></tr><tr class="grp"><td>' + T("acct.closed_group") + '</td><td class="opt"></td><td></td><td></td></tr>';
+    SHUT.forEach(a => {
+      out += '<tr class="pick shut' + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + a.name + '</div>'
+        + '<div class="as">' + a.inst + '</div></td><td class="opt"></td><td class="num">' + dShort(a.closed) + '</td>'
+        + '<td class="num bal">' + money2(0, "CAD") + '</td></tr>';
+    });
+  }
   $("acctTable").innerHTML = out;
   foldGroups($("acctTable"), "account");
   $("acctCap").innerHTML = "";
+  $("acctTable").querySelectorAll("tr.pick").forEach(tr => {
+    const open = () => { acctOpen = tr.dataset.ak; acctAsk = null; saveState(); renderAccounts(); };
+    tr.onclick = ev => { if(!ev.target.closest("a,button,.numx")) open(); };
+    tr.onkeydown = ev => { if(ev.key === "Enter"){ ev.preventDefault(); open(); } };
+  });
+  renderAcctSide(byKey, roleOf);
 
   const owned = new Set(ACCT.accounts.map(a => a.gap).filter(Boolean));
   const loose = G.filter(g => !owned.has(g.k));
   $("acctLoose").innerHTML = loose.map(g => '<div class="cap" style="margin:0 0 8px 10px">' + flag(g) + g.what + '</div>').join("");
+}
+
+// ===== One account, opened beside the list (1.5.0; DESIGN.md §4, Accounts) =====
+// What the list shows of an account and, where the app serves the page, the one thing that can be
+// changed about it today: that it is no longer used. Closing asks the app first what it would do
+// to net worth (close_account.py, the page's own sums) and writes only on the second press;
+// the answer comes back as a rebuilt page. A page opened as a file shows the account and no button.
+let acctOpen = ST.ak || null;      // the open account's register key
+let acctAsk = null;                // a closing being confirmed: {key, day, res, busy}
+const acctCall = body => fetch("api/account/close", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+  .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }));
+const acctToast = e => toast(e.type === "Busy" ? T("set.toast_busy") : e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer"));
+function acctLook(){
+  const ask = acctAsk;
+  acctCall({key: ask.key, date: ask.day || undefined}).then(res => {
+    if(acctAsk !== ask) return;
+    ask.res = res; if(!ask.day) ask.day = res.closed || res.today || TODAY;
+    renderAccounts();
+  }).catch(e => { if(acctAsk === ask){ acctAsk = null; renderAccounts(); } acctToast(e); });
+}
+function acctWrite(body){
+  if(acctAsk) acctAsk.busy = true;
+  renderAccounts();
+  acctCall(Object.assign({write: true}, body)).then(() => { acctAsk = null; saveState(); location.reload(); })
+    .catch(e => { if(acctAsk) acctAsk.busy = false; renderAccounts(); acctToast(e); });
+}
+function renderAcctSide(byKey, roleOf){
+  const side = $("acctSide"), a = byKey[acctOpen];
+  $("acctWrap").classList.toggle("open", !!a);
+  side.hidden = !a;
+  if(!a){ side.innerHTML = ""; return; }
+  const canWrite = SET_MODE === "save", isLoan = a.role === "owed" || !!a.agreed;
+  const docs = SOURCES.filter(r => (r.covers || []).includes(a.key));
+  const last = docs.map(r => DOC_LATEST[r.src]).filter(Boolean).sort().pop();
+  const back = '<button class="back" data-back>\u2190 ' + T("acct.tot_all") + '</button>';
+  const head = t => back + '<div class="an">' + t + '</div>';
+  const ask = acctAsk && acctAsk.key === a.key ? acctAsk : null;
+  let h;
+  if(ask){
+    // the second screen: from which day, what it does to net worth, and only then the button
+    const r = ask.res, cur = a.cur || "CAD";
+    const tiedSay = t => T("acct.tied_" + (["fund", "flow", "debt"].includes(t.kind) ? t.kind : "flow"), {name: esc(t.name)});
+    const range = r && ["date", "future", "early"].includes(r.refused);
+    const say = !r ? "" : r.refused === "tied" ? T("acct.close_tied", {what: listJoin(r.tied.map(tiedSay))})
+      : range ? ""
+      : r.delta > 0 ? T("acct.close_owes", {amount: money2(Math.abs(r.balance || 0), cur), change: fmt(r.delta)})
+      : !r.delta && !r.balance ? T("acct.close_zero")
+      : T("acct.close_has", {amount: money2(r.balance || 0, cur), change: fmt(Math.abs(r.delta || 0))});
+    const tied = r && r.refused === "tied";
+    h = head(T("acct.close_title", {account: a.name}))
+      + (tied ? "" : '<label class="from">' + T("acct.close_from") + '<input type="date" class="set-in" data-day value="' + esc(ask.day || "") + '"'
+          + (r && r.earliest ? ' min="' + r.earliest + '"' : "") + (r && r.today ? ' max="' + r.today + '"' : "") + (ask.busy ? " disabled" : "") + '></label>')
+      + (say ? '<p class="say">' + say + '</p>' : "")
+      + (tied || !say ? "" : '<p class="fine">' + T("acct.close_after") + '</p>')
+      + '<div class="act"><button class="pill" data-cancel' + (ask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
+      + (tied ? "" : '<button class="pill go" data-do' + (!r || r.refused || ask.busy ? " disabled" : "") + '>' + T("acct.close_do") + '</button>') + '</div>'
+      + (range ? '<p class="why">' + T("acct.close_range", {from: r.earliest ? dFull(r.earliest) : ""}) + '</p>' : "");
+  } else if(a.closed){
+    h = head(a.name) + '<div class="as">' + a.inst + '</div>'
+      + metaList([[T("acct.closed_on"), dFull(a.closed)],
+                  [T("acct.closed_before"), a.balance === null || a.balance === undefined ? T("acct.no_date") : money2(a.balance, a.cur || "CAD")],
+                  [T("acct.statements"), last ? dFull(last) : T("src.no_date")]])
+      + (canWrite ? '<div class="act"><button class="pill" data-reopen>' + T("acct.reopen_btn") + '</button></div>'
+                  : '<p class="fine">' + T("set.need_app") + '</p>');
+  } else {
+    const age = last ? Math.round((new Date(TODAY) - new Date(last)) / 864e5) : null;
+    h = head(a.name) + '<div class="as">' + a.inst + '</div>'
+      + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || "CAD")],
+                  [T("acct.th_as_of"), a.asof ? dFull(a.asof) : T("acct.no_date")],
+                  [T("acct.statements"), last ? dFull(last) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("src.no_date")],
+                  [T("acct.th_for"), roleOf(a, "<br>"), "mut"]])
+      + (isLoan ? "" : canWrite ? '<div class="act"><button class="pill" data-close>' + T("acct.close_btn") + '</button></div>'
+                                : '<p class="fine">' + T("set.need_app") + '</p>');
+  }
+  side.innerHTML = h;
+  const on = (sel, fn) => side.querySelectorAll(sel).forEach(b => b.onclick = fn);
+  on("[data-back]", () => { acctOpen = null; acctAsk = null; saveState(); renderAccounts(); });
+  on("[data-close]", () => { acctAsk = {key: a.key, day: null, res: null, busy: false}; renderAccounts(); acctLook(); });
+  on("[data-cancel]", () => { acctAsk = null; renderAccounts(); });
+  on("[data-do]", () => acctWrite({key: a.key, date: ask.day}));
+  on("[data-reopen]", () => acctWrite({key: a.key, reopen: true}));
+  side.querySelectorAll("[data-day]").forEach(inp => inp.onchange = () => { ask.day = inp.value; ask.res = null; renderAccounts(); acctLook(); });
 }
 
 // ===== Data sources: one row per file the owner drops in, one list of what is still missing =====
@@ -3959,6 +4097,7 @@ function renderTracker(){
     + '<th class="nm" style="text-align:right;padding-right:2px">'+T("src.th_last_in")+'</th></tr>';
   SOURCES.forEach(r => {
     if(r.optional) return;          // on demand, not monthly — a grid of empty circles says nothing
+    const ended = DOC_ENDED.includes(r.src);   // every account it covers is closed: what it filed stays, nothing more is owed
     if(r.ep !== ep){ ep = r.ep; out += '<tr class="grp"><td colspan="14">'+ep+'</td></tr>'; }
     const got = new Set(SUBMITTED[r.src] || []);
     let n = 0, miss = 0;
@@ -3973,20 +4112,20 @@ function renderTracker(){
       const before = r.from && ym < r.from;
       const pending = ym > nowYM || (ym === nowYM && dayNow < closeDay);
       if(got.has(ym)){ cells += cell(ym,"done",nowYM); n++; continue; }
-      if(before || pending)  cells += cell(ym,"na",nowYM);
+      if(before || pending || ended)  cells += cell(ym,"na",nowYM);
       else if(r.optional)    cells += cell(ym,"opt",nowYM);
       else { cells += cell(ym,"miss",nowYM); miss++; }
     }
     const last = DOC_LATEST[r.src], age = last ? Math.round((new Date(TODAY) - new Date(last))/864e5) : null;
-    out += '<tr><td class="nm">'+r.nm+'</td>'+cells
+    out += '<tr><td class="nm">'+r.nm+(ended ? ' <span style="color:var(--muted);font-weight:400">'+T("acct.closed_group")+'</span>' : '')+'</td>'+cells
         +  '<td class="cnt" style="text-align:right;white-space:nowrap">'+(last ? dLong(last) : T("src.no_date"))
-        +  (age !== null && age > 30 ? ' <span style="color:#c98500;font-weight:700">'+T("src.age_days", {n: age})+'</span>' : '')+'</td></tr>';
+        +  (age !== null && age > 30 && !ended ? ' <span style="color:#c98500;font-weight:700">'+T("src.age_days", {n: age})+'</span>' : '')+'</td></tr>';
   });
   out += '</table>';
   $("tracker").innerHTML = out;
   const missing = missingSources(trackYear);
   // set up from typed balances alone (2026-11-29): no statement is owed yet, and none is missing
-  $("trackBring").innerHTML = !SOURCES.some(r => !r.optional) ? T("src.none_typed")
+  $("trackBring").innerHTML = !SOURCES.some(r => !r.optional && !DOC_ENDED.includes(r.src)) ? T("src.none_typed")
     : missing.length ? T("src.still_to_bring", {year: trackYear, sources: listJoin(missing.map(r => r.nm))}) : T("src.all_in", {year: trackYear});
   $("trackCap").innerHTML = '<div class="cap" style="margin-top:8px">'+T("src.legend")+'</div>';
 }
@@ -4018,8 +4157,9 @@ function renderSources(){
       +'<div class="cap" style="margin-top:1px">'+T("acct.stmt_gap_detail", {before: fmt2(g.before), after: fmt2(g.after), diff: fmt2(g.diff)})
       +' '+T(g.unavailable ? "acct.stmt_gap_gone" : "acct.stmt_gap_fix")+'</div></span></div>'
     : '<div class="alert-row"><span class="sym" style="color:var(--muted)">○</span><span><b>'+T("acct.gap_item", {source: g.ep, what: g.t})+'</b><div class="cap" style="margin-top:1px">'+g.d+'</div></span></div>';
+  // with nothing missing there is no card: nothing is said about all being well (DESIGN.md §4)
+  $("secGaps").hidden = !GAPS.length;
   $("gapList").innerHTML = GAPS.map(gapRow).join("");
-  $("gapCap").innerHTML = GAPS.length ? "" : '<div class="empty">'+T("acct.gaps_empty")+'</div>';
 }
 
 // ===== Investment income (findata/ws_activities.csv) =====
@@ -4090,7 +4230,7 @@ const DECISIONS = [];
 function missingSources(year){
   const nowYM = TODAY.slice(0,7), dayNow = Number(TODAY.slice(8));
   return SOURCES.filter(r => {
-    if(r.optional) return false;
+    if(r.optional || DOC_ENDED.includes(r.src)) return false;
     const closeDay = parseInt(r.closes) || IMPORT_DAY;
     for(let i=0;i<12;i++){
       const ym = year+"-"+String(i+1).padStart(2,"0");
@@ -4106,7 +4246,7 @@ function missingSources(year){
 function overdueSources(){
   const nowYM = TODAY.slice(0,7), dayNow = Number(TODAY.slice(8)), yr = TODAY.slice(0,4);
   return SOURCES.filter(r => {
-    if(r.optional) return false;
+    if(r.optional || DOC_ENDED.includes(r.src)) return false;
     const closeDay = parseInt(r.closes) || IMPORT_DAY;
     let last = null;
     for(let i=0;i<12;i++){
@@ -4122,7 +4262,7 @@ function overdueSources(){
 // to (the oldest of the newest statements, optional ones left out), and the day of the last
 // update. What is missing or waiting is the To do page's to say (the owner, 2026-10-27).
 function headerLine(){
-  const req = SOURCES.filter(r => !r.optional).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
+  const req = SOURCES.filter(r => !r.optional && !DOC_ENDED.includes(r.src)).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
   if(!req.length && !last) return PROFILE.blank ? "" : T(SOURCES.length ? "shell.header_nothing_filed" : "shell.header_typed");
   // what still waits for an answer, and where to answer it: the panel when the local app serves

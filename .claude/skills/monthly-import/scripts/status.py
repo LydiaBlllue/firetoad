@@ -136,6 +136,9 @@ def status(root, today, read=True):
              # what is still to fetch once the files already in inbox/ are counted: the months
              # after the last statement filed, and each stretch missing in between (1.4.0)
              "missing": gap, "gaps": holes,
+             # the accounts it carries that are still in use: the panel's way from a row that
+             # asks for a statement to the account, where it can be closed (live.py)
+             "accounts": [k for k in d.get("covers") or [] if k in accts and not live.is_closed(accts[k])],
              # how the file arrives, for the panel's "how do I get this" line (parsers/support.py)
              "parser": d.get("parser"), "file": d.get("file")})
     for ep, rows in by_bank.items():

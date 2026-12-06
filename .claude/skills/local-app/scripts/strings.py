@@ -296,6 +296,8 @@ S = {
     "v4_h": {"en": "Done", "zh": "完成"},
     "col_account": {"en": "Account", "zh": "账户"}, "col_need": {"en": "Still needed", "zh": "还缺"},
     "col_file": {"en": "File", "zh": "文件"}, "col_is": {"en": "Read as", "zh": "认出为"},
+    "no_longer": {"en": "No longer use this account?", "zh": "不再用这个账户？"},
+    "held_reopen": {"en": "Reopen this account", "zh": "恢复这个账户"}, "held_aside": {"en": "Set this file aside", "zh": "把这份文件放到一边"},
     "up_to_date": {"en": "Up to date", "zh": "已是最新"}, "in_folder": {"en": "In the folder", "zh": "已放进来"},
     "need_newer": {"en": "A newer one", "zh": "更新的一份"}, "need_balance": {"en": "Today's balance", "zh": "今天的余额"},
     "not_read": {"en": "Not recognised", "zh": "没认出来"},
@@ -408,6 +410,9 @@ HOLD = {
                    "zh": "{doc}：转录内容与对账单合计不符。请核对后重新上传。"},
     "h_hand_shape": {"en": "The transcription of this file is not in a form the import can read.", "zh": "该文件的转录格式无法读取。"},
     "h_hand_doc": {"en": "The transcription names a document that is not registered ({doc}).", "zh": "转录内容指向未登记的文件类型（{doc}）。"},
+    # a statement that runs past the day its account was closed (live.py): the panel puts the two
+    # ways on beside it, held_reopen and held_aside
+    "h_closed": {"en": "{acct} is closed, but a statement for it was dropped in.", "zh": "{acct} 已停用，但又放进了它的对账单。"},
     "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
                         "zh": "{doc}下载文件没有{acct}的余额。请填写网上银行显示的当前余额。"},
     "s_export_accounts": {"en": "{file} contains {n} account(s) that are not registered ({ids}). Add each one, or mark it as not yours.",
@@ -479,7 +484,7 @@ def js_strings(lang):
     """The strings the page needs after load (progress hints, prompts), as a dict for one language."""
     keys = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
             "r_asked", "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
-            "r_held", "r_gaps", *HOLD,
+            "r_held", "r_gaps", *HOLD, "held_reopen", "held_aside",
             "r_findings", "r_clean", "r_raw",
             "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
             "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "own_account", "spent_it", "spent_on", "save_answers", "unanswered_keep", "go", "dry_hint",

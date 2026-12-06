@@ -331,10 +331,33 @@
   belongs to no account (`standalone`) is one small line above the table. With none, nothing is
   shown — no card saying all is well. The source is `findata/register/accounts.json`, **a
   register, not a second set of books**. Under the table, **What no file shows yet** (`GAPS`, from
-  Statements in 1.0.6), and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6):
+  Statements in 1.0.6) — **only when there is something in it**: with nothing missing the card is
+  not on the page and its name is not in the sidebar (2026-12-06, the owner, of a card that said
+  only *Nothing missing*: 「没用删了，浪费位置」) — and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6):
   each typed ledger row — transfers, fees and e-Transfers one row each, newest first, sixty at a
   time, the year beside a date that is not this year's — with a search that reads the label and
   the bank's own words, and one pill per account when there is more than one.
+- **One account opens beside the list** (1.5.0, the owner, 2026-12-06: *where a thing is seen is
+  where it is changed*; the window's structure is hers too, a list with the opened thing beside
+  it). A click on a row puts that account in a card to the right of the table — its balance, the
+  balance's date, its newest statement, what it is for — and the table stays. Under 1120px there
+  is no room beside it, so the account takes the table's place, with *All accounts* above it as
+  the way back. **Close this account** is the one thing that can be changed there today, shown
+  only when the app serves the page; a page opened as a file says to open it with the app, and
+  money lent has no such button (a loan is settled, not closed). The press turns the card into a
+  second screen: the day (today unless changed; between the account's own newest data and
+  today), one sentence with the last balance and what net worth does — down by it, up by it for
+  a card that still owed, unchanged at 0 — one line on what stays and what stops, then *Cancel*
+  and *Close*. The sentence's figures are the app's (`close_account.py`, the page's own sums),
+  asked before anything is written, and nothing is written until *Close*; a day out of range
+  leaves *Close* off with the reason beside it (6a, rule 9). An account a savings goal, a Budget
+  line or a debt still points at gets that reason and only *Cancel*. **Closed accounts are a last
+  group under the total** they are no part of, each at $0, with the day it was closed where the
+  others carry the day of their balance; opened, one shows that day, the balance before and its
+  newest statement, and **Reopen this account**, which writes at once. Given up: on a wide
+  window the card stays open until another row is chosen; an account's name, what it is for and
+  its number cannot be changed here yet; adding an account is still the setup's and the monthly
+  import's.
 - **Statements** — *is everything in, and what do I still bring?* One sentence first, what is
   still to bring this year; then the filing grid (§5c), its last column the date the newest file
   of each source came, in amber past a month. How each file is named and what it feeds is the
@@ -577,6 +600,11 @@ these jobs is deleted, not shortened.
 - The last column, **Last in**, is the date the newest file of that source came, in amber with
   its age past 30 days. Which months are missing the dots already say; the sentence above the
   grid names what is still to bring.
+- **A source whose accounts are all closed** (1.5.0) keeps its row and what it filed, says
+  *Closed* after its name, and owes nothing: its unfiled months are grey dots, its date is never
+  amber, it is not in the sentence above the grid, and it does not hold back *Data as of* under
+  the net worth. Which sources these are is `DOC_ENDED`, worked out by `rebuild.py`; the page
+  does not decide for itself whether an account is still in use.
 
 ## 5d. Measured constraints
 
@@ -693,6 +721,14 @@ categorize` where there is room (the setup's last screen), `5 to categorize` in 
 header, which keeps its one short line — never `5 to confirm` — and says nothing on the web, where
 no app serves the page and nobody can answer (the live demo). **These screens never change the
 dashboard's layout**: the error box, the lists and the tables above are the panel's and the setup's.
+
+**A row that asks every month is where an account no longer used shows up** (1.5.0): in the
+monthly panel's table of what to bring, a row that wants a statement or a balance carries *No
+longer use this account?* beneath what it wants, a link to that account on the dashboard's
+Accounts page, where it is closed. A statement dropped in for an account already closed is kept
+in the inbox with its reason like any other held file, and with the two ways on as buttons
+beside it: *Reopen this account*, after which the next import reads it, and *Set this file
+aside*, which leaves it out and lists it under the files.
 
 **The setup has a Skip** (1.3.0, 2026-12-02, the owner: 「不想每次测试都进建账页面加一个跳过吧」):
 beside the language switch on every setup screen. It opens the dashboard of the folder as it is —

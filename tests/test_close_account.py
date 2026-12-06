@@ -109,6 +109,8 @@ class Writes(Demo):
         self.assertIn("MC", out0["STMT_END"])
         self.assertNotIn("MC", out1["STMT_END"])
         self.assertGreater(usual.cov_end(out1["STMT_END"]), usual.cov_end(out0["STMT_END"]))
+        # and the page is told which document ended, so its own readers of "still owed" pass it
+        self.assertEqual((out0["DOC_ENDED"], out1["DOC_ENDED"]), ([], ["MasterCard 5518"]))
 
     def test_its_statement_is_no_longer_asked_for(self):
         asked = lambda: [d["key"] for b in status.run(self.tmp)["statements"] for d in b["docs"]]

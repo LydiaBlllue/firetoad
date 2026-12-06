@@ -43,6 +43,62 @@
   "en": "You owe",
   "zh": "负债"
  },
+ "acct.close_after": {
+  "en": "Earlier months stay as they are. Its statements are no longer asked for.",
+  "zh": "以前各月的记录不变。以后不再要它的对账单。"
+ },
+ "acct.close_btn": {
+  "en": "Close this account",
+  "zh": "停用这个账户"
+ },
+ "acct.close_cancel": {
+  "en": "Cancel",
+  "zh": "取消"
+ },
+ "acct.close_do": {
+  "en": "Close",
+  "zh": "停用"
+ },
+ "acct.close_from": {
+  "en": "From",
+  "zh": "从哪天起"
+ },
+ "acct.close_has": {
+  "en": "This account's last balance is {amount}. Closed, it counts as 0, and net worth goes down by {change}.",
+  "zh": "这个账户最后的余额是 {amount}。停用后按 0 计，净值会减少 {change}。"
+ },
+ "acct.close_owes": {
+  "en": "This account still owed {amount}. Closed, it counts as 0, and net worth goes up by {change}.",
+  "zh": "这个账户最后还欠 {amount}。停用后按 0 计，净值会增加 {change}。"
+ },
+ "acct.close_range": {
+  "en": "The day must be between {from} and today",
+  "zh": "停用日要在 {from} 到今天之间"
+ },
+ "acct.close_tied": {
+  "en": "This account is still tied to {what}. Point that to another account first, then close this one.",
+  "zh": "这个账户还连着{what}。先在那里换一个账户，再停用。"
+ },
+ "acct.close_title": {
+  "en": "Close {account}",
+  "zh": "停用 {account}"
+ },
+ "acct.close_zero": {
+  "en": "This account's balance is 0. Closing it does not change net worth.",
+  "zh": "这个账户的余额是 0，停用后净值不变。"
+ },
+ "acct.closed_before": {
+  "en": "Balance before",
+  "zh": "停用前的余额"
+ },
+ "acct.closed_group": {
+  "en": "Closed",
+  "zh": "已停用"
+ },
+ "acct.closed_on": {
+  "en": "Closed on",
+  "zh": "停用日"
+ },
  "acct.col_account": {
   "en": "Account",
   "zh": "账户"
@@ -119,10 +175,6 @@
   "en": "{what}. {why}. To close it: {fix}.",
   "zh": "{what}。{why}。解决办法：{fix}。"
  },
- "acct.gaps_empty": {
-  "en": "Nothing missing.",
-  "zh": "无缺失项。"
- },
  "acct.group_no_balance": {
   "en": "No balance yet",
   "zh": "尚无余额"
@@ -155,6 +207,10 @@
   "en": "No bank statement yet.",
   "zh": "尚无银行对账单。"
  },
+ "acct.reopen_btn": {
+  "en": "Reopen this account",
+  "zh": "恢复这个账户"
+ },
  "acct.rows_label": {
   "en": "All bank account transactions",
   "zh": "银行账户的所有交易"
@@ -170,6 +226,10 @@
  "acct.show_more": {
   "en": "Show {n} more of {m}",
   "zh": "再显示 {n} 条（共还有 {m} 条）"
+ },
+ "acct.statements": {
+  "en": "Statements",
+  "zh": "对账单"
  },
  "acct.stmt_gap": {
   "en": "{acct} — no statement from {from} to {to}",
@@ -202,6 +262,18 @@
  "acct.th_for": {
   "en": "For",
   "zh": "用途"
+ },
+ "acct.tied_debt": {
+  "en": "the debt “{name}”",
+  "zh": "负债「{name}」"
+ },
+ "acct.tied_flow": {
+  "en": "the Budget line “{name}”",
+  "zh": "月度计划里的「{name}」"
+ },
+ "acct.tied_fund": {
+  "en": "the savings goal “{name}”",
+  "zh": "专项储蓄「{name}」"
  },
  "acct.tot_all": {
   "en": "All accounts",

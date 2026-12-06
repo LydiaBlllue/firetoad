@@ -383,8 +383,33 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     var day0 = new Date().toISOString().slice(0, 10);
     if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(document.documentElement.lang === 'zh' ? '；' : '; ')]);
     // a file kept in the inbox, each with its reason in the owner's language (1.4.0)
-    if ((res.held || []).length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: res.held.length})) + '</span><span class="v">'
-      + res.held.map(function(h, i){ return '<b>' + esc(h[0]) + '</b><br><small>' + esc(recSay((res.held_t || [])[i], h[1], day0, T)) + '</small>'; }).join('<br>') + '</span>'));
+    if ((res.held || []).length) {
+      var hb = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: res.held.length})) + '</span><span class="v">'
+        + res.held.map(function(h, i){
+            var o = (res.held_t || [])[i] || {};
+            // a statement for an account that was closed (1.5.0): the two ways on, beside it
+            var two = o.t === 'h_closed' && o.key ? '<br><span data-two><button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(T.held_reopen) + '</button> '
+              + '<button type="button" class="btn sm" data-aside="' + esc(h[0]) + '">' + esc(T.held_aside) + '</button><small data-msg></small></span>' : '';
+            return '<b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small>' + two;
+          }).join('<br>') + '</span>');
+      rbox.appendChild(hb);
+      // reopened, the file is read by the next import; set aside, it stays out and is listed under the files
+      var again = function(b, text){ b.disabled = false; var m = b.parentNode.querySelector('[data-msg]'); if (m) m.textContent = text; };
+      hb.querySelectorAll('[data-reopen]').forEach(function(b){ b.onclick = function(){
+        if (running) return;
+        b.disabled = true;
+        api('POST', '/api/account/close', {key: b.getAttribute('data-reopen'), reopen: true, write: true}).then(function(j){
+          if (j.ok) goTo('v2'); else again(b, (j.error || {}).text || ('HTTP ' + j.status));
+        }).catch(function(e){ again(b, String(e)); });
+      }; });
+      hb.querySelectorAll('[data-aside]').forEach(function(b){ b.onclick = function(){
+        if (running) return;
+        b.disabled = true;
+        api('POST', '/api/identify', {file: b.getAttribute('data-aside'), choice: 'skip'}).then(function(j){
+          if (j.ok) goTo('v1'); else again(b, (j.error || {}).text || ('HTTP ' + j.status));
+        }).catch(function(e){ again(b, String(e)); });
+      }; });
+    }
     if ((res.gaps || []).length) notes.push(['warn', fmtS(T.r_gaps, {n: res.gaps.length})]);
     if ((res.by_hand || []).length) notes.push(['warn', fmtS(T.r_by_hand, {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
     if ((res.untyped || []).length) notes.push(['warn', fmtS(T.r_untyped, {n: res.untyped.length})]);

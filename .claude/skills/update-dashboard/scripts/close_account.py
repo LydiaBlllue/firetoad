@@ -77,13 +77,15 @@ def run(root, key, date=None, reopen=False, write=False, say=None):
     """Close or reopen one account (verbs.py). Returns rc, lines, and `key`, `name`, `inst`,
     `kind`, `side`, `cur`, `balance` and `asof` (the account's last balance, its own currency, as
     the register has it), `closed` (the day, or None after a reopen), `was` (the day it had been
-    closed on, for a reopen), `netBefore`, `netAfter`, `delta`, `tied` ([{kind, name}] when
-    refused for that), `refused` (a short code when refused), `written` and `findings`."""
+    closed on, for a reopen), `earliest` and `today` (the days a closing day may lie between: the
+    account's own newest data, and today), `netBefore`, `netAfter`, `delta`, `tied` ([{kind,
+    name}] when refused for that), `refused` (a short code when refused), `written` and
+    `findings`."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
     fd = lambda n: layout.path(root, n)
     res = {"key": key, "name": None, "inst": None, "kind": None, "side": None, "cur": None, "balance": None, "asof": None,
-           "closed": None, "was": None, "netBefore": None, "netAfter": None, "delta": None, "tied": [], "refused": None,
+           "closed": None, "was": None, "earliest": None, "today": None, "netBefore": None, "netAfter": None, "delta": None, "tied": [], "refused": None,
            "written": False, "findings": []}
 
     def no(code, text):
@@ -111,11 +113,12 @@ def run(root, key, date=None, reopen=False, write=False, say=None):
             return no("loan", f"{who} is money lent: what is owed is derived from its agreed figure and the repayments. "
                               f"Settle the loan instead of closing it.")
         day = str(date)[:10] if date else today.isoformat()
+        newest = newest_data(root, acc)
+        res.update(earliest=newest[:10] if newest else None, today=today.isoformat())
         if not live.valid_day(day):
             return no("date", f"{date!r} is not a date (YYYY-MM-DD)")
         if day > today.isoformat():
             return no("future", f"{day} is in the future")
-        newest = newest_data(root, acc)
         if newest and day < newest[:10]:
             return no("early", f"{who} has data to {newest[:10]}, after {day}. Close it on that day or later.")
         hold = live.tied(key, reg.get("accounts", []), jload(fd("funds.json"), {}))

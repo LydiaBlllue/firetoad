@@ -52,6 +52,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         accounts typed at setup it could be — nothing written
   POST /api/account        add_account.run(file, choice, write) {"file", "choice": "attach:<key>" | "new"}: the
                                                         owner's choice for one statement, then its import (a job)
+  POST /api/account/close  close_account.run(key, date, reopen, write) {"key", "date"?, "reopen"?, "write"?}: an account
+                           closed or opened again, from the dashboard's Accounts page; without "write" a look only
   POST /api/setting        setting.run(key, value, reset, write) one of the owner's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh"}         the dashboard's language switch: written where the panel
@@ -112,6 +114,7 @@ for d in ("update-dashboard", "monthly-import", "fetch-statements", "local-app",
 import add_account  # noqa: E402  a statement for an account not in the register yet
 import ai  # noqa: E402  a model, by choice
 import balance  # noqa: E402
+import close_account  # noqa: E402  an account closed, or opened again
 import confirm  # noqa: E402
 import fetch  # noqa: E402  find_root
 import jlock  # noqa: E402  one writer at a time, both doors
@@ -443,6 +446,29 @@ class App:
         finally:
             self.lock.release()
         log.info("setting %s: %s", key, "written" if res.get("written") else "refused")
+        return res, None
+
+    def do_close(self, key, date=None, reopen=False, write=False):
+        """An account closed or opened again, from the dashboard's Accounts page (FINANCE.md §8a).
+        Without `write` it is a look only: the last balance, the net worth before and after, or
+        the code of why it is refused, and no lock is taken. With it, shaped like do_setting:
+        answered when the day is written and the page rebuilt. Returns (result, busy)."""
+        if not key:
+            raise ValueError("an account's key is needed")
+        if not write:
+            return close_account.run(self.root, str(key), date=date or None, reopen=bool(reopen)), None
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire("close")
+        if held:
+            return None, held
+        try:
+            res = close_account.run(self.root, str(key), date=date or None, reopen=bool(reopen), write=True)
+        finally:
+            self.lock.release()
+        log.info("account %s %s: %s", key, "reopened" if reopen else "closed", "written" if res.get("written") else "refused")
         return res, None
 
     def save_inbox(self, parts):
@@ -997,6 +1023,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not res.get("written"):
                     why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
                     return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
+                return self._json(200, True, verbs.public(res), t0)
+            elif path == "/api/account/close":
+                res, busy = app.do_close(body.get("key"), body.get("date"), body.get("reopen", False), body.get("write", False))
+                if busy:
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                if body.get("write") and not res.get("written"):
+                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
+                                                   "tied": res.get("tied")}, t0)
                 return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/lang":
                 if body.get("lang") not in ("en", "zh"):

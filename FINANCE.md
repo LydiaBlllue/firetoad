@@ -387,9 +387,9 @@ and needs no special case.
   statement is not listed as still to get; it is not "data gone stale"; and it does not hold back
   how far the cards count as complete, so the usual month, the baseline and the savings rate go
   on advancing. A document that carries several accounts ends only when every one of them is
-  closed. A statement that runs past the closing day stops the import until the owner says which
-  it is, reopened or left out; one that ends on or before it is the last statement arriving
-  late, and is read. Not allowed, and refused with the reason: a closing day earlier than the
+  closed. A statement that runs past the closing day is held in the inbox, alone, until the
+  owner says which it is, reopened or left out; one that ends on or before it is the last
+  statement arriving late, and is read. Not allowed, and refused with the reason: a closing day earlier than the
   account's own newest data, an account a fund sits on, a plan line pays or saves into, or a
   debt is secured against, and money lent (settle the loan). D33 holds a register edited by hand
   to the same. What is given up: a card closed with charges after its last statement never
