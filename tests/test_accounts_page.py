@@ -97,6 +97,9 @@ class NothingToSay(unittest.TestCase):
         said, grid = trk.index('T("src.none_typed"); return;'), trk.index('<table class="trk">')
         self.assertLess(said, grid)                                       # said, and nothing drawn after it
         self.assertIn('["srcYears", "tracker", "trackCap"].forEach(id => { $(id).hidden = typed; })', trk)
+        # the sentence stands alone, so it names no table (the owner, 2026-12-06)
+        self.assertNotIn("table", WORDS["src.none_typed"]["en"])
+        self.assertNotIn("此表", WORDS["src.none_typed"]["zh"])
         # typed by hand means no document at all, not documents whose accounts are all closed
         self.assertIn("const typed = !SOURCES.some(r => !r.optional);", trk)
 

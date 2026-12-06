@@ -4340,8 +4340,8 @@
   "zh": "—"
  },
  "src.none_typed": {
-  "en": "No statement is owed yet: every account is typed by hand. A statement added in the monthly import starts this table.",
-  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，此表开始记录。"
+  "en": "No statement is owed yet: every account is typed by hand. Once a statement is added in the monthly import, each month’s arrival is recorded here.",
+  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，这里按月记录是否收到。"
  },
  "src.still_to_bring": {
   "en": "Still to bring for {year}: {sources}.",
