@@ -171,6 +171,22 @@
   "en": "Show {n} more of {m}",
   "zh": "再显示 {n} 条（共还有 {m} 条）"
  },
+ "acct.stmt_gap": {
+  "en": "{acct} — no statement from {from} to {to}",
+  "zh": "{acct}：缺少 {from} 至 {to} 的对账单"
+ },
+ "acct.stmt_gap_detail": {
+  "en": "Closed at {before}, opened again at {after}: {diff} moved with no rows.",
+  "zh": "缺口前余额 {before}，缺口后余额 {after}，其间净变动 {diff}，无交易明细。"
+ },
+ "acct.stmt_gap_fix": {
+  "en": "Its months are left out of comparisons until the statement is added.",
+  "zh": "补齐该对账单之前，相关月份不参与月度对比。"
+ },
+ "acct.stmt_gap_gone": {
+  "en": "You said this statement cannot be had; its months stay out of comparisons.",
+  "zh": "已确认无法取得该对账单，相关月份仍不参与月度对比。"
+ },
  "acct.th_account": {
   "en": "Account",
   "zh": "账户"
@@ -274,6 +290,10 @@
  "base.ready_after_two": {
   "en": "Ready after two more full months",
   "zh": "尚需 2 个完整月份"
+ },
+ "base.skip_gap": {
+  "en": "A statement is missing ({accounts}), so this month's money is incomplete",
+  "zh": "缺少对账单（{accounts}），本月收支不完整"
  },
  "base.skip_partial_first": {
   "en": "Some statements begin after the first of the month ({accounts})",

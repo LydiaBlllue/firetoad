@@ -3892,8 +3892,14 @@ function renderSources(){
     ["Import day", "The " + ordinal(IMPORT_DAY) + " of each month"],
     ["Older than a month", stale ? String(stale) : "None"]
   ]);
-  $("gapList").innerHTML = GAPS.map(g =>
-    '<div class="alert-row"><span class="sym" style="color:var(--muted)">○</span><span><b>'+T("acct.gap_item", {source: g.ep, what: g.t})+'</b><div class="cap" style="margin-top:1px">'+g.d+'</div></span></div>').join("");
+  // A statement gap (statements.py, 1.4.0): which account, the days missing, the balance on each
+  // side and what moved between them with no rows; one the owner said cannot be had says so.
+  const gapRow = g => g.kind === "statement"
+    ? '<div class="alert-row"><span class="sym" style="color:#c98500">○</span><span><b>'+T("acct.stmt_gap", {acct: esc(g.acct), from: dLong(g.from), to: dLong(g.to)})+'</b>'
+      +'<div class="cap" style="margin-top:1px">'+T("acct.stmt_gap_detail", {before: fmt2(g.before), after: fmt2(g.after), diff: fmt2(g.diff)})
+      +' '+T(g.unavailable ? "acct.stmt_gap_gone" : "acct.stmt_gap_fix")+'</div></span></div>'
+    : '<div class="alert-row"><span class="sym" style="color:var(--muted)">○</span><span><b>'+T("acct.gap_item", {source: g.ep, what: g.t})+'</b><div class="cap" style="margin-top:1px">'+g.d+'</div></span></div>';
+  $("gapList").innerHTML = GAPS.map(gapRow).join("");
   $("gapCap").innerHTML = GAPS.length ? "" : '<div class="empty">'+T("acct.gaps_empty")+'</div>';
 }
 

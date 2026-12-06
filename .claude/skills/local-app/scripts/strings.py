@@ -134,6 +134,12 @@ S = {
     "r_untyped": {"en": "{n} row(s) nobody could type", "zh": "{n} 行没人认得出是什么"},
     "r_unknown": {"en": "Left in the folder, not recognised ({n})", "zh": "留在文件夹里，没认出来（{n} 个）"},
     "r_stopped": {"en": "Stopped", "zh": "停下了"},
+    # — a file kept in the inbox while everything else is written (1.4.0): the reason, in the
+    # owner's language, from the key and values the import recorded (update.py plan.hold)
+    "gap_between": {"en": "{from} to {to} (missing in between)", "zh": "{from}至{to}（中间缺失）"},
+    "list_sep": {"en": "; ", "zh": "；"},
+    "r_held": {"en": "Kept in the inbox ({n}); everything else was written", "zh": "以下文件留在收件箱（{n} 个），其余文件已正常写入"},
+    "r_gaps": {"en": "{n} missing statement period(s) recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比"},
     "r_nothing_written": {"en": "Nothing was written.", "zh": "什么都没有写入。"},
     "r_changed": {"en": "What changed", "zh": "变了什么"},
     "r_noticed": {"en": "Noticed", "zh": "顺带发现"},
@@ -148,6 +154,8 @@ S = {
     "qs_account_from": {"en": "{amount} came from an account you haven't added, on {date} ({desc}).", "zh": "{date}有 {amount} 从一个你还没添加的账户转来（{desc}）。"},
     "qs_merchant": {"en": "{merchant} — the first time it appears. Which category?", "zh": "{merchant}——第一次出现。算哪一类？"},
     "qs_merchant_starter": {"en": "{merchant} — the first time it appears; a known chain, filed as {cat}.", "zh": "{merchant}——第一次出现；常见连锁店，暂记为 {cat}。"},
+    "qs_statement": {"en": "{doc}: no statement from {from} to {to} ({diff} moved with no detail). Download it, or say it cannot be had.", "zh": "{doc}缺少 {from} 至 {to} 的对账单（其间净变动 {diff}，无交易明细）。请下载补齐，或确认无法取得。"},
+    "opt_Download": {"en": "I'll download it", "zh": "去下载"}, "opt_Unavailable": {"en": "Can't get it", "zh": "拿不到了"},
     "qs_fire": {"en": "Is retiring early (FIRE) something you are working toward? The FIRE pages show only for yes.", "zh": "提前退休（FIRE）是你在努力的方向吗？FIRE 页面只在「是」时出现。"},
     "opt_Pay": {"en": "Pay", "zh": "工资"}, "opt_Family or gift": {"en": "Family or gift", "zh": "家人或礼物"},
     "opt_Other income": {"en": "Other income", "zh": "其他收入"}, "opt_Own money": {"en": "Own money", "zh": "自己的钱"},
@@ -377,6 +385,30 @@ S = {
     "m_front": {"en": "Bring All to Front", "zh": "前置全部窗口"},
 }
 
+# Why the import kept a file back, or stopped (update.py plan.hold / plan.stop): one key each, said
+# in the owner's language on the panel and at the end of the setup (1.4.0, R8). The chat and the
+# log keep the English sentence the import prints.
+HOLD = {
+    "h_mismatch": {"en": "The {doc} statement to {upto} does not follow the statement beside it ({closed} on {closed_on}, then {opened} on {opened_on}). Check the file, then add it again.",
+                   "zh": "{doc}截至{upto}的对账单与相邻对账单衔接不上（{closed_on}余额 {closed}，{opened_on}余额 {opened}）。请核对文件后重新上传。"},
+    "h_overlap": {"en": "The {doc} statement to {upto} covers {from} to {to}, part of which is already recorded ({other_from} to {other_to}).",
+                  "zh": "{doc}截至{upto}的对账单期间为{from}至{to}，与已记录的期间（{other_from}至{other_to}）重叠。"},
+    "h_hand_sum": {"en": "{doc}: the transcription does not add up to the statement's totals. Check it, then add it again.",
+                   "zh": "{doc}：转录内容与对账单合计不符。请核对后重新上传。"},
+    "h_hand_shape": {"en": "The transcription of this file is not in a form the import can read.", "zh": "该文件的转录格式无法读取。"},
+    "h_hand_doc": {"en": "The transcription names a document that is not registered ({doc}).", "zh": "转录内容指向未登记的文件类型（{doc}）。"},
+    "h_identical": {"en": "Identical to another file registered as a different document ({names}); one of the two never arrived.",
+                    "zh": "与另一份文件内容完全相同，但被识别为不同类型的文件（{names}）；其中一份实际并未收到。"},
+    "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
+                        "zh": "{doc}下载文件没有{acct}的余额。请填写网上银行显示的当前余额。"},
+    "s_export_accounts": {"en": "{file} contains {n} account(s) that are not registered ({ids}). Add each one, or mark it as not yours.",
+                          "zh": "{file} 包含 {n} 个未登记的账户（{ids}）。请逐一添加，或标记为不属于你。"},
+    "s_export_columns": {"en": "{file} has new column(s) ({cols}); importing it would lose them.",
+                         "zh": "{file} 含有新的列（{cols}），直接导入会丢失这些列。"},
+}
+S.update(HOLD)
+
+
 MONTHS = {"en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
           "zh": tuple(f"{i} 月" for i in range(1, 13))}
 
@@ -438,6 +470,7 @@ def js_strings(lang):
     """The strings the page needs after load (progress hints, prompts), as a dict for one language."""
     keys = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
             "r_asked", "r_by_hand", "r_untyped", "r_unknown", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
+            "r_held", "r_gaps", *HOLD,
             "r_findings", "r_clean", "r_raw",
             "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
             "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "own_account", "spent_it", "spent_on", "save_answers", "unanswered_keep", "go", "dry_hint",
@@ -632,6 +665,11 @@ W = {
     # the setup's Skip (1.3.0, 2026-12-02): the empty dashboard, Settings and the version, without setting up
     "w_skip": {"en": "Skip", "zh": "跳过"},
     # beside a file on the first screen, when it is not an account's statement (2026-12-04)
+    # files the first import kept in the inbox, each with its reason (1.4.0, R5)
+    "w_held": {"en": "Kept in the inbox ({n}), not recorded:", "zh": "以下文件留在收件箱，未记录（{n} 个）："},
+    "w_held_item": {"en": "{file}: {why}", "zh": "{file}：{why}"},
+    "w_held_next": {"en": "Everything else is recorded. Fix each file, then add it again in the monthly import; it goes into its place.",
+                    "zh": "其余文件均已记录。请逐一修正后在每月导入中重新上传，程序会按日期放回对应位置。"},
     "w_told_broker": {"en": "Broker export", "zh": "券商导出文件"},
     "w_told_shot": {"en": "Phone screenshot", "zh": "手机截图"},
     "w_told_no": {"en": "Not recognised", "zh": "未识别"},
@@ -639,7 +677,7 @@ W = {
 
 
 def wizard_strings(lang):
-    out = {}
+    out = {k: HOLD[k].get(lang) or HOLD[k]["en"] for k in HOLD}
     for k, row in W.items():
         out[k] = row.get(lang) or row.get("en") or k
     return out

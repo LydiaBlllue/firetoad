@@ -249,6 +249,73 @@ therefore after refunds without any of them knowing refunds exist.
   what has arrived and what is missing.
 - Each quarter: go through Investing → Rules and Investing → Checkpoints.
 
+## 4a. Statements that are missing, late or out of order (1.4.0)
+
+**A missing month is a state, not an error.** The import files whatever it can, records the
+stretch it does not have as a *gap*, and says so. Only a statement that cannot be right is
+refused, and it holds back only itself.
+
+Every statement filed leaves one row in `statements.csv` (facts layer): the account, the
+statement tag its rows carry, the period it prints, and its opening and closing balances — a
+card's previous and new balance, owed positive, as printed. The opening is the one the statement
+prints, else its first row's balance before that row's amount. A batch is put in order by the
+period each statement prints, never by its filename.
+
+A bank's download into a ledger (CSV or OFX) leaves a row too, for the rows it adds: from its
+first new row to its last, the balance before the first and after the last. It is compared like
+a statement, so a statement, then a download, then a statement is continuous when the balances
+meet. A card's download leaves none: it prints no balance that belongs to a day. Ledger rows
+with no `statements.csv` row are worked out from the rows when the next statement of that account
+arrives, so a neighbour is never missed. A ledger row dated outside its statement's period is an
+error (D32).
+
+Two neighbouring statements of one account are compared, closing against opening:
+
+| balances | dates | verdict | what happens |
+|---|---|---|---|
+| equal | any | **continuous** | filed. A bank that sends no statement for a month with no activity leaves equal balances either side |
+| unequal | more than **7 days** apart | **gap** | both filed; the days between are a gap |
+| unequal | touching or overlapping | **mismatch** | the statement being added stays in `inbox/` with its reason |
+
+Seven days because a bank moves its closing day a day or two around a weekend. A pair with a
+balance missing on either side is not compared. A statement whose period overlaps one already
+filed is a mismatch too; the same statement dropped twice is written once.
+
+**A gap** runs from the day after the earlier statement closes to the day before the later one
+opens. It carries the balance on each side and their difference — the net of everything that
+moved in it, with no rows. It is never stored: it is worked out from `statements.csv` each time
+(`statements.py`), so a statement that arrives late changes it everywhere at once.
+
+- **Months.** Every calendar month a gap touches is incomplete: it is left out of every
+  comparison and average, the way an owner's own skipped month is (`MONTH_SKIP`), and says which
+  account is missing. A month's own total stays as it is.
+- **Net worth** is not affected: a balance is always the newest statement's.
+- **The Accounts page** lists each gap with its account, its days and the balances either side.
+- **Statements to fetch** (`fetch.py missing`, the panel's first step) list every gap, not only
+  the months after the last statement.
+- **A question.** Each gap asks once (`decisions.json`): download it, or it cannot be had.
+  *Cannot be had* takes it off the statements to fetch; its months stay out of comparisons.
+- **A ledger's balance chain** may jump across a gap, and only there (D1).
+
+**A statement uploaded late** — inside a gap, or before the first one — goes where its period
+puts it, and the ledger is put back in date order, each statement's rows in the order it prints
+them. The gap closes if both ends meet, shrinks if one does, and splits in two if neither does;
+a question about a gap that closed is answered by the statement itself. Rows already filed keep
+their categories and types; the late statement's rows are categorised by what is known today.
+
+**One statement holds back only itself.** A mismatch, an overlap, a transcription that does not
+add up, or two identical files named as different documents: that file stays in `inbox/` with
+its reason, and every other file, every other account and the page are written. For its account
+the held statement is simply missing — the next one is filed after a gap — until it is fixed and
+dropped again. The setup does the same: it finishes, and lists what it held and why. What still
+stops a whole run is what would leave the books torn or needs the owner first: a file nobody can
+name (in the chat), a download that needs the balance the banking app shows, a broker export
+with an account or a column nobody has seen.
+
+**Every reason is said in the owner's language.** The import records each reason as a key and
+its values (`local-app/scripts/strings.py`); the panel and the setup say it in English or
+Chinese, and the chat and the log keep the English sentence.
+
 ## 5. The tool landscape
 
 This workspace is all of it. No budgeting app, no cloud connector; the data exists only in this

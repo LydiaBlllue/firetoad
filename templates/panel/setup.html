@@ -749,6 +749,9 @@ table.cm input{width:100%}
               if (j.report) errDialog(j.report, DL, j.lines, function(){ go.click(); });
               return;
             }
+            // why the first import stopped, in the owner's language (update.py plan.stop, 1.4.0)
+            var st0 = ((res['import'] || {}).stopped_t || [])[0];
+            if (j.report && st0 && W[st0.t]) j.report.message = fmt(W[st0.t], st0);
             if (res.imported === false) {
               // the folder is set up but its first import stopped: never "your page is ready" over
               // a page with none of the files in it. The files are still there; the monthly
@@ -768,6 +771,18 @@ table.cm input{width:100%}
             hint.textContent = ''; go.style.display = 'none'; b.style.display = 'none';
             var done = el('div', 'ready ok', '\u2713 ' + esc(W.w_built)); card.insertBefore(done, a);
             cheer(done, done);
+            // The setup does not stop on one statement (1.4.0, R5): what was kept in the inbox is
+            // listed here with the reason, and is added again from the monthly import once fixed.
+            var imp = res['import'] || {}, held = imp.held || [];
+            if (held.length) {
+              var hl = el('div', 'later', '<b>' + esc(fmt(W.w_held, {n: held.length})) + '</b>');
+              held.forEach(function(h, i){
+                var o = (imp.held_t || [])[i];
+                hl.appendChild(el('div', null, '\u2022 ' + esc(o && W[o.t] ? fmt(W.w_held_item, {file: h[0], why: fmt(W[o.t], o)}) : h[0])));
+              });
+              hl.appendChild(el('div', 'hint', esc(W.w_held_next)));
+              card.insertBefore(hl, a);
+            }
             api('GET', '/api/questions').then(function(q){
               var items = (q.ok && q.data && q.data.items) || [], what = waiting(items);
               locked = false; ended = what ? 5 : 6; steps();

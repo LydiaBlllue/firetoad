@@ -110,7 +110,11 @@ def parse(path):
                 continue
             if wrap is not None:
                 raise ParseError(f"{sec['name']}: row without amount and balance: {wrap[1]!r}")
-            date = date_in_period(month_no(dm.group(1)), int(dm.group(2)), end.replace(day=1), end)
+            # The window is the month before the closing day, not the closing month: a statement
+            # to Jan 5 opens on Dec 6 and its December rows are last year's. From the first of the
+            # closing month they came out a year late (2026-12-06, found when the import began
+            # reading each statement's own period).
+            date = date_in_period(month_no(dm.group(1)), int(dm.group(2)), end - datetime.timedelta(days=40), end)
             rest = dm.group(3)
             if rest.startswith("Opening balance"):
                 opening = money(rest.split()[-1]); start = date; continue

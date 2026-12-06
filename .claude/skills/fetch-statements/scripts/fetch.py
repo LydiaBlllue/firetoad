@@ -7,7 +7,8 @@
 
 `missing` reads the register (accounts.json documents[]) and the filing history (filings.json):
 for every monthly document with a closing day, it says the last month filed and every month
-since that should have closed by today. Nothing is listed by hand — a new document in the register
+since that should have closed by today — and, since 1.4.0, every gap between two statements
+already filed (statements.py), unless the owner said that statement cannot be had. Nothing is listed by hand — a new document in the register
 shows up here the day it is registered.
 
 `collect` moves files out of a downloads folder into inbox/, but only those modified in the last
@@ -31,6 +32,7 @@ SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "update-dashboard
 sys.path.insert(0, SCRIPTS)
 import layout  # noqa: E402
 import preflight  # noqa: E402
+import statements  # noqa: E402  the gaps between statements already filed
 
 
 def find_root(start):
@@ -76,9 +78,26 @@ def waiting(root):
     return out
 
 
+def gaps_by_doc(root, reg):
+    """documents[].key -> the gaps of the accounts it covers still worth fetching: every gap
+    statements.py finds, less the ones answered "cannot be had" in decisions.json."""
+    gone = {(d.get("gap") or {}).get("id") for d in jload(root, "decisions.json", {}).get("decisions", [])
+            if d.get("kind") == "statement" and d.get("answer") == "Unavailable"}
+    out = {}
+    for g in statements.gaps(statements.load(root)):
+        if g["id"] in gone:
+            continue
+        doc = next((d for d in reg.get("documents", []) if g["account"] in (d.get("covers") or []) and d.get("parser")), None)
+        if doc:
+            out.setdefault(doc["key"], []).append(g)
+    return out
+
+
 def missing(root, bank, today):
+    """[(document, last month filed, months to fetch after it, gaps in the middle)]."""
     reg = jload(root, "accounts.json", {})
     filed = jload(root, "filings.json", {}).get("filed", {})
+    holes = gaps_by_doc(root, reg)
     rows = []
     for d in reg.get("documents", []):
         if bank and (d.get("ep") or "").lower() != bank.lower():
@@ -94,10 +113,10 @@ def missing(root, bank, today):
         have = sorted(filed.get(d["key"], []))
         start = have[-1] if have else (d.get("from") or None)
         if not start:
-            rows.append((d, None, ["(nothing filed yet — ask how far back to go)"]))
+            rows.append((d, None, ["(nothing filed yet — ask how far back to go)"], []))
             continue
         gap = months_after(start, through) if have else [start] + months_after(start, through)
-        rows.append((d, have[-1] if have else None, gap))
+        rows.append((d, have[-1] if have else None, gap, holes.get(d["key"], [])))
     return rows
 
 
@@ -148,10 +167,13 @@ def main(argv):
             print(f"no monthly statements registered{' at ' + a.bank if a.bank else ''}")
             return 1
         print(f"=== statements to fetch{' — ' + a.bank if a.bank else ''} ===")
-        for d, last, gap in rows:
+        for d, last, gap, holes in rows:
             want = ", ".join(gap) if gap else "nothing — up to date"
             print(f"  {d['ep']:<13} {d['key']:<28} closes {d.get('closes',''):<5} "
                   f"last filed {last or '—':<8} → {want}")
+            for g in holes:
+                print(f"      missing in between: {g['from']} to {g['to']} "
+                      f"({g['before']:,.2f} then {g['after']:,.2f}, {g['diff']:+,.2f} with no rows)")
             for n in inbox.get(d["key"], []):
                 print(f"      already in inbox/: {n}")
         return 0
