@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 — 2026-12-06
 
+- **Check for updates yourself.** Settings → Software Update shows your version, when it last
+  checked and what it found. Check for Updates asks for the newest version at once, and a new one
+  comes with what it changes and Update Now. FIRE Toad › Check for Updates… in the menu bar opens
+  it. Install new versions automatically has moved here from About.
 - **TD chequing is confirmed**: a real TD download, OFX and CSV, read and reconciled, the OFX to
   TD's own balance and the CSV row by row. The banks page says so; TD savings and the Visa stay
   expected until a file of theirs is read.
@@ -9,6 +13,9 @@
   US-dollar account read from one was filed as Canadian. The setup's accounts screen now offers
   Canadian or US dollars beside the balance of every account read from a CSV, and the question
   the interview asks names the currency too.
+
+A check by hand sends GitHub the same request as the day's check, and is not counted
+([PRIVACY.md](PRIVACY.md)). Your data's shape is unchanged.
 
 ## 1.4.0 — 2026-12-06
 
