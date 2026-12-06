@@ -73,6 +73,7 @@ import verbs  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import loans  # noqa: E402  what a borrower still owes (loans.py)
 import statements  # noqa: E402  one row per statement, and the gaps between them (schema 20)
+import live  # noqa: E402  whether an account is still in use (live.py)
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the owner turned it on)
 sys.path.insert(0, CHECKS)
 from check_data import merchant_key, refund_pool  # noqa: E402  the one definition of "the same merchant"
@@ -776,6 +777,15 @@ def plan_statement(ws, plan, path, doc):
     recs = {}
     for part in parts:
         acc = ws.account_for(doc, part.get("account"))
+        # A statement that runs past the day its account was closed is not history: it says the
+        # account is in use after all. The file is held and the owner is asked: reopen the account,
+        # or leave the file out (live.py, FINANCE.md §8a). One that ends on or before that day is
+        # the account's last statement arriving late, and is read as any other.
+        if acc and live.after_close(acc, part["period"]["to"]):
+            plan.hold(name, f"{acc['name']} was closed on {acc['closed']}, and this statement runs to "
+                            f"{part['period']['to']}. Reopen the account (close_account.py --reopen), or leave the file out.",
+                      "h_closed", acct=acc["name"], key=acc["key"], closed_on=acc["closed"], upto=str(part["period"]["to"])[:10])
+            return
         rec = statement_record(ws, acc, doc, part) if acc else None
         if rec is None:
             continue
@@ -1665,7 +1675,7 @@ def noticed_lines(ws, out, plan):
         if g.get("sev") in ("warn", "bad"):
             lines.append({"sev": g["sev"], "text": f"{g.get('what', '')}. {g.get('fix', '')}".strip()})
     for a in ws.accounts:
-        if a.get("src") == "banks.json" and a.get("asof") and a.get("kind") != "Savings":
+        if a.get("src") == "banks.json" and a.get("asof") and a.get("kind") != "Savings" and not live.is_closed(a):
             age = (ws.today - iso_to_date(a["asof"])).days
             if age > 45:
                 lines.append(keyed({"sev": "warn", "text": f"The {a['inst']} {a['name']} statement is {age} days old. The next one is ready to download."},

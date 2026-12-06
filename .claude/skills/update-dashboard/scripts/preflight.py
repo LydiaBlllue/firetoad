@@ -128,10 +128,16 @@ def freshness(root):
             rows.append((label, "—", None)); return
         age = (today - datetime.strptime(d, "%Y-%m-%d").date()).days
         rows.append((label, d, age))
+    # an account the owner closed is not a source that has gone stale (live.py): it is left out
+    try:
+        shut = {(a.get("inst"), a.get("name")) for a in json.load(open(fd("accounts.json"), encoding="utf-8")).get("accounts", [])
+                if a.get("closed")}
+    except Exception:
+        shut = set()
     try:
         bj = json.load(open(fd("banks.json"), encoding="utf-8"))
         for a in bj["assets"] + bj["debts"]:
-            if a.get("asof"):
+            if a.get("asof") and (a.get("inst"), a.get("account")) not in shut:
                 add(f"{a['inst']} {a['account']}", a["asof"])
     except Exception:
         pass

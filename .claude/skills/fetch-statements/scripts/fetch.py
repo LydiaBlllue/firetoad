@@ -33,6 +33,7 @@ sys.path.insert(0, SCRIPTS)
 import layout  # noqa: E402
 import identify  # noqa: E402  which document a file is, by what it says
 import statements  # noqa: E402  the gaps between statements already filed
+import live  # noqa: E402  whether an account is still in use
 
 
 def find_root(start):
@@ -97,8 +98,13 @@ def missing(root, bank, today):
     filed = jload(root, "filings.json", {}).get("filed", {})
     holes = gaps_by_doc(root, reg)
     rows = []
+    by_key = {a.get("key"): a for a in reg.get("accounts", [])}
     for d in reg.get("documents", []):
         if bank and (d.get("ep") or "").lower() != bank.lower():
+            continue
+        # every account it covers is closed: no statement of it is still to come (live.py). It
+        # was listed as missing every month, for good.
+        if not live.doc_live(d, by_key):
             continue
         day = re.search(r"\d+", d.get("closes") or "")
         if not day or not (d.get("file") or "").lower().endswith(".pdf") or d.get("counterparty"):

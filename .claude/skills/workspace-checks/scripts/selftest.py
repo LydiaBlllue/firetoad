@@ -502,6 +502,13 @@ def m_statement_edited(r):
 def m_setting_out_of_range(r):
     # A return after inflation no setting allows, typed into the file past setting.py's own check.
     edit_json(r, layout.rel("plan.json"), lambda d: d.update(growth=50))
+def m_closed_account_with_rows_after(r):
+    # An account marked closed on a day before its own ledger's last rows: typed into the register
+    # past close_account.py's check, it would drop money the books still show moving.
+    def f(d):
+        a = next(x for x in d["accounts"] if x.get("ledger"))
+        a["closed"] = "2000-01-01"
+    edit_json(r, layout.rel("accounts.json"), f)
 def m_decision_no_default(r):
     # An empty queue (an owner with nothing waiting) gets one item planted without its default;
     # this used to index [0] and crash the whole selftest in such a workspace (2026-09-10).
@@ -643,6 +650,7 @@ CASES = [
     ("D30", "a chequing bill that never reached spending",  m_chequing_no_spend_tag, "find"),
     ("D31", "a setting outside the range its row allows",   m_setting_out_of_range, "find"),
     ("D32", "a statement's opening edited so it meets nothing", m_statement_edited, "find"),
+    ("D33", "an account closed before its own ledger ends", m_closed_account_with_rows_after, "find"),
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),

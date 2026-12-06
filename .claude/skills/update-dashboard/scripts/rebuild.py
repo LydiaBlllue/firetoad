@@ -35,6 +35,7 @@ import fire                                # the FIRE target, progress and month
 import savings                             # the savings rate and the years it takes -- computed once, here
 import drawdown                            # living on the portfolio and late-life care, at the plan's own ages
 import statements                          # one row per statement, and the gaps between them -- worked out there
+import live                                # whether an account is still in use -- one place
 
 MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # an owner's copy, or the template's
 INV_NAME = "investment_dashboard.html"
@@ -205,6 +206,11 @@ def load(root):
     others = {x["id"] for x in accounts.get("notOwned", [])}
     d["hold"] = [r for r in d["hold"] if r.get("Account Number") not in others]
     d["acts"] = [r for r in d["acts"] if r.get("account_id") not in others]
+    # An account the owner closed is in no total from then on (live.py, FINANCE.md §8a). A broker
+    # account still listed in an old export would otherwise go on showing its positions: they are
+    # dropped here, once. Its activities stay: what was deposited and earned is history.
+    gone = {a.get("id") for a in accounts.get("accounts", []) if live.is_closed(a) and a.get("src") == "holdings_latest.csv"}
+    d["hold"] = [r for r in d["hold"] if r.get("Account Number") not in gone]
     have = int(d["profile"].get("schema", 2))
     if have < SCHEMA:
         raise SystemExit(f"findata/ is schema {have} and this tool builds schema {SCHEMA} — run "
@@ -565,6 +571,10 @@ def derive(d):
     iso = lambda s: s and f"{s[:4]}-{s[4:6]}-{s[6:]}"
     stmt, thru = {}, {}
     for a in accs:
+        # a closed account reports nothing further, so it holds nothing back (live.py): one closed
+        # card kept "complete to" at its last statement, and the usual month with it
+        if live.is_closed(a):
+            continue
         if a.get("ledger") and a.get("stmtTag"):
             thru[a["key"]] = iso(newest(d["ledgers"].get(a["key"], []), "statement", a["stmtTag"]))
         if not a.get("stmtLabel"):
@@ -684,6 +694,10 @@ def derive(d):
         return dict(a, side="asset", role="buffer", reach="today", against=None, credit=True)
     items = []
     for a in accs:
+        # closed: in no total. Its last balance stays in the register for the record; the money
+        # went wherever the owner moved it, and counting it here counted it twice (live.py)
+        if live.is_closed(a):
+            continue
         if a.get("src") in (None, "none") and a.get("balance") is None:
             continue
         # A bank balance left blank at setup is unknown, not $0: it is in no total until it is

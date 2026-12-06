@@ -17,6 +17,7 @@ import loans                                                    # what a borrowe
 import settings                                                 # the numbers that are the owner's to choose, one table
 import debts                                                    # when a debt has to be paid: now, or over time
 import statements as stmts                                      # one row per statement, and the gaps between them
+import live                                                     # whether an account is still in use, one place
 
 from categories import CATEGORIES as _CATS                       # the categories, defined once
 CATEGORIES = set(_CATS)
@@ -137,7 +138,7 @@ def check(root):
             "D3":"rules", "D6":"rules", "D10":"rules", "D13":"rules", "D14":"rules",
             "D11":"build", "D12":"build", "D17":"build", "T1":"build", "T2":"hygiene", "D15":"build", "D16":"conform",
             "D2":"hygiene", "D4":"hygiene", "D9":"hygiene", "D18":"hygiene",
-            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
+            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D33":"rules", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
     F = []          # (severity, rule, message, category)
     def err(r, m, cat=None):  F.append(("ERROR", r, m, cat or HOME.get(r, "rules")))
     def warn(r, m, cat=None): F.append(("WARN",  r, m, cat or HOME.get(r, "rules")))
@@ -309,6 +310,32 @@ def check(root):
     for k in ((sfiles["plan.json"].get("changed") or {})):
         if k not in settings.BY_KEY:
             warn("D31", f"plan.json changed names {k!r}, which is not a setting", "hygiene")
+
+    # -- D33 a closed account stays closed, and nothing leans on it ------------------------
+    # (live.py, FINANCE.md §8a). close_account.py refuses each of these; a register edited by
+    # hand has no such guard. A row after the closing day says the account is in use after all,
+    # and a fund, a plan line or a debt that still points at it points at money counted as none.
+    ap32, fp32 = load(root, "accounts.json"), load(root, "funds.json")
+    reg32 = json.load(open(ap32, encoding="utf-8")) if ap32 else {}
+    funds32 = json.load(open(fp32, encoding="utf-8")) if fp32 else {}
+    for a in reg32.get("accounts") or []:
+        c = live.closed_on(a)
+        if not c:
+            continue
+        who = f"{a.get('inst')} {a.get('name')}"
+        if not live.valid_day(c):
+            err("D33", f"{who}: closed is {c!r}, which is not a day (YYYY-MM-DD)")
+            continue
+        if c > now.isoformat():
+            err("D33", f"{who} is closed on {c}, a day that has not come")
+        lp = load(root, a["ledger"]) if a.get("ledger") else None
+        if lp:
+            late = [r.get("date") or "" for r in csv.DictReader(open(lp, encoding="utf-8-sig")) if (r.get("date") or "")[:10] > c]
+            if late:
+                err("D33", f"{who} was closed on {c}, and its ledger has {len(late)} row(s) after that day, to {max(late)[:10]} — "
+                           f"reopen it, or close it on the day of its last row")
+        for kind, name in live.tied(a.get("key"), reg32.get("accounts") or [], funds32):
+            err("D33", f"{who} is closed, and the {kind} {name!r} still points at it")
 
     # -- spending.csv ---------------------------------------------------------
     p = load(root, "spending.csv")
