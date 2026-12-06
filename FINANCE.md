@@ -389,7 +389,12 @@ and needs no special case.
   on advancing. A document that carries several accounts ends only when every one of them is
   closed. **A document can also stop while its account goes on** — a card replaced by another
   product keeps its balance and prints no more statements: that is the document's `until`, the
-  last month it printed one. The months up to it are still owed, none after; once its last
+  last month it printed one. **It is a month, not a day** (the owner, 2026-12-06, asked why and
+  kept it): statements come one a month, so the question is which one is the last, and the last
+  statement on hand says so; a day does not — a card cancelled on the 5th may or may not print
+  that month's statement, and a wrong guess asks for one that never comes, for good. `closed`
+  is a day because the balance counts as nothing from that day on. What is given up: the two
+  ends are written in two units. The months up to it are still owed, none after; once its last
   statement is in it is not "gone stale" and holds nothing back either, and the account stays
   in every total. `live.py` answers for both (`doc_end`), so the list of files to fetch, the
   page's filing grid, *Data as of* and the stale-statement note cannot disagree (until
