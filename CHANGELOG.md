@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.2 — 2026-12-06
+
+- **FIRE蛙 in every Chinese sentence.** The dashboard's Settings already named the app FIRE蛙; the
+  monthly panel, the setup, the app's own windows (the welcome, choosing your folder), the
+  dashboard's line when the app has closed and the Chinese list of supported banks said
+  FIRE Toad. They all say FIRE蛙 now. English is unchanged, and so is your folder's name.
+
+Nothing that is sent has changed. Your data's shape is unchanged.
+
 ## 1.3.1 — 2026-12-04
 
 - **The setup in six steps, down the left.** Files, Accounts, Money in and out, Goal, Build,
