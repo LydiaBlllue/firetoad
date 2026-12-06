@@ -11,7 +11,8 @@ workspace (SYNCED — the skills, templates, tools, tests, the governing documen
 nothing else: *Create my folder* starts a folder holding only the tool and a profile.json that says
 it is not set up yet, and the setup writes the owner's own data. The interpreter is PyInstaller's
 (one folder, not one file: the core runs its own scripts as subprocesses, and app.py doubles as
-the interpreter for them). pypdf and, on macOS, ocrmac and the Vision bindings come along.
+the interpreter for them). pypdf and, on macOS, ocrmac, the Vision bindings and WebKit's (the
+app's own window, appwindow.py) come along.
 
 What never goes in: a workspace. The build refuses to run from a checkout whose findata/ is not
 the demo (profile.json `demo: true`), a sign it is someone's folder, and it adds no inbox/,
@@ -94,16 +95,29 @@ def version():
 
 def set_bundle_version(app, ver):
     """PyInstaller writes 0.0.0 into Info.plist, which is what Finder's Get Info showed; the
-    app's version is the page's `const VERSION`, the same one the dmg is named after."""
+    app's version is the page's `const VERSION`, the same one the dmg is named after. And the
+    app's own window (appwindow.py) loads the local server's pages over plain http on
+    127.0.0.1: App Transport Security is told that local addresses are allowed, and nothing
+    else — the web still needs https, and every other address opens in the browser anyway."""
     import plistlib
     p = os.path.join(app, "Contents", "Info.plist")
     with open(p, "rb") as fh:
         info = plistlib.load(fh)
     info["CFBundleShortVersionString"] = ver
     info["CFBundleVersion"] = ver
+    info["NSAppTransportSecurity"] = {"NSAllowsLocalNetworking": True}
     with open(p, "wb") as fh:
         plistlib.dump(info, fh)
-    print(f"  Info.plist: version {ver}")
+    print(f"  Info.plist: version {ver}, local addresses allowed")
+
+
+def has_webkit(app):
+    """True when PyObjC's WebKit bindings are inside the app: without them the app opens the
+    browser, as before 2026-12-06 (app.py own_window), so a release without them is refused."""
+    for _, _, fs in os.walk(os.path.join(app, "Contents")):
+        if any(f.startswith("_WebKit.") and f.endswith(".so") for f in fs):
+            return True
+    return False
 
 
 def stage(work):
@@ -165,7 +179,8 @@ def pyinstaller_cmd(arch="arm64"):
         py = (f"cpython-{PYTHON}-macos-{ARCH_UV[arch]}-none" if sys.platform == "darwin" else PYTHON)
         return ["uv", "run", "--no-project", "--managed-python", "--python", py,
                 "--with", "pyinstaller", "--with", "pypdf", "--with", "cryptography"] \
-            + (["--with", "ocrmac", "--with", "Pillow"] if sys.platform == "darwin" else []) + ["pyinstaller"]
+            + (["--with", "ocrmac", "--with", "Pillow", "--with", "pyobjc-framework-WebKit"] if sys.platform == "darwin" else []) \
+            + ["pyinstaller"]
     if sys.platform == "darwin" and arch != platform.machine():
         die(f"--arch {arch} needs uv: this Python is {platform.machine()}")
     return [sys.executable, "-m", "PyInstaller"]
@@ -186,6 +201,7 @@ def build(args):
     if sys.platform == "darwin":
         cmd += ["--collect-all", "ocrmac", "--hidden-import", "objc", "--hidden-import", "Vision", "--hidden-import", "Quartz",
                 "--hidden-import", "AppKit", "--hidden-import", "PyObjCTools.AppHelper",   # app.py run_as_mac_app
+                "--hidden-import", "Foundation", "--collect-all", "WebKit",   # appwindow.py, the app's own window
                 "--hidden-import", "PIL", "--osx-bundle-identifier", "app.firetoad.local"]
     icon = os.path.join(HERE, "icon.icns" if sys.platform == "darwin" else "icon.ico")
     if os.path.exists(icon):
@@ -206,6 +222,11 @@ def build(args):
     out = os.path.join(dist, NAME + ".app") if sys.platform == "darwin" else os.path.join(dist, NAME)
     if sys.platform == "darwin":
         set_bundle_version(out, version())   # before signing: the signature seals Info.plist
+        if not has_webkit(out):
+            msg = "no WebKit bindings in the app (pip install pyobjc-framework-WebKit): it would open the browser, not its window"
+            if args.notarize:
+                die(msg)
+            print("  ⚠ " + msg)
         if args.sign:
             sign_app(out, args.sign)
         else:
