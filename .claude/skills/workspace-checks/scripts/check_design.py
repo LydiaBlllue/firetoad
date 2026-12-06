@@ -608,10 +608,10 @@ def check(path):
         # The owner: 「把所有的 user agreement 都放在一个文件里。不要说任何 technical 的东西在页面里。」
         # A switch says what it does in one plain sentence; who receives a request, the internet
         # address and the counting schedule are written only in PRIVACY.md / PRIVACY.zh.md, which
-        # About FIRE Toad and AI assist link to. AI assist may name the companies: choosing one is
+        # About FIRE Toad, Software Update and AI assist link to. AI assist may name the companies: choosing one is
         # the setting.
         for k, row in strs.items():
-            if not k.startswith(("set.about.", "set.ai.", "set.privacy.")):
+            if not k.startswith(("set.about.", "set.update.", "set.ai.", "set.privacy.")):
                 continue
             for lang in ("en", "zh"):
                 m = re.search(TECH, (row or {}).get(lang) or "", re.I)

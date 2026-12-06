@@ -67,6 +67,13 @@ def where(url, port):
     return "ignore"
 
 
+def update_url(url):
+    """The dashboard's Software Update section, from the address the app opened (…/t/<token>/open)."""
+    p = urllib.parse.urlsplit(url)
+    path = p.path[:-len("open")] if p.path.endswith("/open") else p.path.rsplit("/", 1)[0] + "/"
+    return urllib.parse.urlunsplit((p.scheme, p.netloc, path, "", "p=set&ss=update"))
+
+
 def zoom_step(z, step):
     """The next zoom level from `z`: step +1 bigger, -1 smaller, 0 back to 100 %."""
     if step == 0:
@@ -89,7 +96,8 @@ def lang_of(html_lang):
 # the menu bar: (title key, [(item key, action, key, modifiers, to the shell?)]); None is a line.
 # An action not sent to the shell goes to whatever has focus (the page, a field, the window).
 MENU = [
-    (None, [("m_about", "orderFrontStandardAboutPanel:", "", "", False), None,
+    (None, [("m_about", "orderFrontStandardAboutPanel:", "", "", False),
+            ("m_check_updates", "checkForUpdates:", "", "", True), None,
             ("m_hide", "hide:", "h", "cmd", False), ("m_hide_others", "hideOtherApplications:", "h", "cmd+opt", False),
             ("m_show_all", "unhideAllApplications:", "", "", False), None,
             ("m_quit", "terminate:", "q", "cmd", False)]),
@@ -210,6 +218,9 @@ def _delegate_class():
         def printPage_(self, sender):
             self.shell.print_page()
 
+        def checkForUpdates_(self, sender):
+            self.shell.check_for_updates()
+
     _CLASSES["D"] = FireToadWindowDelegate
     return FireToadWindowDelegate
 
@@ -224,6 +235,7 @@ class Shell:
         self.busy = busy
         self.log = log
         self.port = None
+        self.url = None
         self.window = self.view = self.delegate = None
         self.quitting = False
 
@@ -316,7 +328,16 @@ class Shell:
         """The server's address, once it listens; from the server's thread."""
         from PyObjCTools import AppHelper
         self.port = urllib.parse.urlsplit(url).port
+        self.url = url
         AppHelper.callAfter(self._load, url)
+
+    def check_for_updates(self):
+        """FIRE Toad › Check for Updates…: Settings › Software Update on the dashboard, as an
+        iPhone has Settings › General › Software Update (2026-12-06). Nothing is checked until the
+        owner presses Check for Updates there."""
+        if self.url:
+            self._load(update_url(self.url))
+            self.front()
 
     def _load(self, url):
         from Foundation import NSURL, NSURLRequest

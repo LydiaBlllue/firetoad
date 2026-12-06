@@ -240,8 +240,9 @@ S = {
     "ai_asking": {"en": "Asking AI assist…", "zh": "正在问 AI 辅助…"},
     # — Check for new versions (2026-11-28, the owner approved the mock): asked once on Done, off
     # by default; the line above the steps when a newer version is out (updates.py)
-    "upd_new": {"en": "FIRE Toad {latest} is out.", "zh": "FIRE蛙 {latest} 已发布。"},
+    "upd_new": {"en": "FIRE Toad {latest} is available.", "zh": "FIRE蛙 {latest} 现已推出。"},
     "upd_get": {"en": "Download ↗", "zh": "下载 ↗"},
+    "upd_view": {"en": "View update ›", "zh": "查看更新 ›"},   # Settings › Software Update (2026-12-06)
     "upd_staged": {"en": "FIRE Toad {latest} is downloaded. It is installed the next time you open FIRE Toad.",
                    "zh": "FIRE蛙 {latest} 已下载，下次打开 FIRE蛙 时自动更新。"},
     "upd_done": {"en": "FIRE Toad was updated to {to}.",
@@ -363,6 +364,7 @@ S = {
     "win_ok": {"en": "OK", "zh": "好"}, "win_cancel": {"en": "Cancel", "zh": "取消"},
     # — its menu bar, in the system's language like every Mac app's
     "m_about": {"en": "About FIRE Toad", "zh": "关于 FIRE蛙"},
+    "m_check_updates": {"en": "Check for Updates…", "zh": "检查更新…"},
     "m_hide": {"en": "Hide FIRE Toad", "zh": "隐藏 FIRE蛙"},
     "m_hide_others": {"en": "Hide Others", "zh": "隐藏其他"},
     "m_show_all": {"en": "Show All", "zh": "全部显示"},

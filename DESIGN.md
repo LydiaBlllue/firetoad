@@ -359,11 +359,30 @@
   Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; opened as a file or as the demo, it says it works with the app.
-- **About FIRE Toad** (2026-11-28): *Version*; *Install new versions automatically*, a switch, on unless
-  the owner turns it off (a copy run from Python is told a new version is downloaded by hand);
+- **Software Update** (2026-12-06, the owner: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」),
+  between AI assist and About, as an iPhone's Settings › General › Software Update: one card with
+  `FIRE Toad 1.4.0`, what the last check found — `FIRE Toad 1.4.0 is up to date.`, `FIRE Toad 1.4.1
+  is available.`, `Unable to check for updates: the update server could not be reached. Check your
+  internet connection and try again.`, or `Not checked yet.` — and `Last checked: today at 14:32`,
+  with *Check for Updates* on the right (`Checking for update…` while it runs). A newer version opens
+  a second part of the card: its name, the day it was released, its notes as the release gives
+  them (the changes only, without the install lines; the Chinese page shows a release's Chinese
+  notes when it carries them, else the English with `更新说明暂仅提供英文。`), *Full release notes
+  ↗*, and **Update Now**: asked once in a dialog, it downloads and checks the new version, then the
+  app quits and opens again as it (after an import or a save that is writing has finished; `FIRE
+  Toad 1.4.1 is downloaded and verified. FIRE Toad will quit and open again…`). A copy that cannot
+  update itself (run from Python, or not in Applications) shows *Download from the website ↗*
+  instead. Below the card, *Install new versions automatically*, the switch, on unless the owner
+  turns it off — moved here from About the same day, as Automatic Updates sits in an iPhone's
+  Software Update. Checking by hand works with the switch off, asks only for the newest version
+  and counts nothing (`updates.check_now`). The app menu's *Check for Updates…* (检查更新…), after
+  *About FIRE Toad*, opens this section, and the panel's line about a newer version links here
+  (*View update ›*). Opened as a file or as the demo, one line says it works with the app.
+- **About FIRE Toad** (2026-11-28): *Version*, with *Software Update ›* under it (and that a newer
+  version is out, when one is);
   *Anonymous usage count*, a switch, on unless the owner turns it off; the *Privacy & Terms* line.
   An owner who said no to 1.2.1's *Check for new versions* finds both switches
-  off and one shaded line above them saying so, with *Keep both off* (2026-12-02, the owner:
+  off and one shaded line above them saying so (in About and in Software Update, beside the switch each keeps), with *Keep both off* (2026-12-02, the owner:
   「再问一次」, here only, never a card on the panel); turning either switch on, or *Keep both off*,
   answers it, and nothing is sent until then (`updates.waiting`). Last, *Contact us*,
   a button that opens the owner's own mail app on hello@firetoad.app with the version in the
@@ -372,17 +391,15 @@
   and *Contact us* still works. **What a switch did is said** (2026-12-01, the owner: 「app 做了
   事情，用户没看到」): turning one runs the day's check at once, a toast says what came of it
   (`Automatic updates are on. FIRE Toad 1.2.1 is the newest version.`, a version being
-  downloaded, a check that got no answer, or that a switch is off), and the line under *Version*
-  keeps the last result — `Up to date. Checked Dec 1.`, `Version 1.3.0 is being downloaded…`
-  (the section asks the app again every few seconds until the download ends, and a toast says
-  how it ended), `…is downloaded…`, `…could not be downloaded automatically.` with *Download ↗*,
-  or a check that got no answer. There is no list of the requests (the owner, 2026-12-01: 「删掉
+  downloaded, a check that got no answer, or that a switch is off), and Software Update's card
+  keeps the last result (the section asks the app again every few seconds while a download runs,
+  and a toast says how it ended). There is no list of the requests (the owner, 2026-12-01: 「删掉
   这个」); they are logged in `.firetoad/log/updates.jsonl` for support.
 - **Nothing technical, and every agreement in one place** (2026-11-29, the owner: 「把所有的 user
   agreement 都放在一个文件里。不要说任何 technical 的东西在页面里」). A switch says what it does in
   one plain sentence. What is sent, to whom, how often and on what terms is written only in
   `PRIVACY.md` / `PRIVACY.zh.md` (隐私与条款 / Privacy & Terms, on the site at /privacy/), and
-  About FIRE Toad and AI assist each end with one line linking there. No service that receives
+  About FIRE Toad, Software Update and AI assist each end with one line linking there. No service that receives
   the request (GitHub, GoatCounter), no internet address and no counting schedule appears in a
   Settings string; S12 in check_design fails one that does. AI assist names the companies, because
   choosing one is the setting.
@@ -754,7 +771,7 @@ as the dashboard's way back always did, and *Open the dashboard* lost its ↗ �
 for a link that leaves the app (*Download ↗*, *Look it up ↗*). Back from the dashboard is the
 panel, loaded again. Given up: the two side by side without opening a second tab oneself; the
 line that a newer version is out or downloaded at a launch that goes to the dashboard (it is in
-Settings → About FIRE Toad, and on the panel the next time something is to be done); and the
+Settings → Software Update, and on the panel the next time something is to be done); and the
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
 
@@ -804,12 +821,13 @@ a suggestion, and one line under the buttons says `AI assist's suggestion: Groce
 chosen for the owner, and there is no *Accept all*.
 
 **Automatic updates on the panel** (2026-11-28). Automatic updates and counting this copy are
-both on by default and are announced nowhere: they are shown, and turned off, only in Settings →
-About FIRE Toad (the owner: 「只放在设置里」). When a newer
+both on by default and are announced nowhere: they are shown, and turned off, only in Settings
+(Software Update and About FIRE Toad; the owner: 「只放在设置里」). When a newer
 version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
 steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
 next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once. A copy that cannot update
-itself (run from Python) says `FIRE Toad 1.3.0 is out.` with *Download ↗* to the website instead;
+itself (run from Python) says `FIRE Toad 1.3.0 is available.` with *View update ›*, Settings →
+Software Update, which offers the website;
 while the download runs the line says `FIRE Toad 1.3.0 is being downloaded…`, and a download that
 did not go through or failed its checks says `FIRE Toad 1.3.0 is out, and it could not be
 downloaded automatically.` with *Download ↗*, until a later download goes through. A folder whose data is an older shape than the app's is

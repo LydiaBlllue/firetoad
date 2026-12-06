@@ -405,6 +405,18 @@ def stage_update(root, version):
     return ok
 
 
+def relaunch_later(app=None, pid=None, popen=subprocess.Popen):
+    """Update Now (server.py install_now): open this app again once this process has quit, so
+    the launch installs the waiting copy (install_waiting). The app and the process id are passed
+    as arguments, never into a shell string; the caller then stops the server, and the app quits."""
+    app = app or bundle_path()
+    if not app or not app.endswith(".app"):
+        raise RuntimeError("not the packaged app")
+    popen(["/bin/sh", "-c", 'while kill -0 "$1" 2>/dev/null; do sleep 0.5; done; sleep 1; open -n "$2"',
+           "sh", str(pid or os.getpid()), app],
+          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 # ---------------------------------------------------------------- main
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -502,7 +514,8 @@ def main(argv):
         # the window is the server's client while it is open, and closing it quits: no idle exit
         return server.serve(root, a.port, ready=ready, tool=tool, idle_exit=None if shell else server.IDLE_EXIT,
                             tool_hooks={"state": lambda: tool_state(root), "refresh": lambda: refresh_tool(root),
-                                        **({"stage": lambda v: stage_update(root, v)} if can_self_update() else {})})
+                                        **({"stage": lambda v: stage_update(root, v), "relaunch": relaunch_later}
+                                           if can_self_update() else {})})
 
     def reopen():
         server.log.info("opened again")   # (the Dock, or a double-click while running)
