@@ -100,7 +100,7 @@ def run(root, key, amount, asof=None, write=False, say=None):
         if row is None:
             emit(f"  ✗ {who}: no row in banks.json {side} matches it — the register and the file disagree (D14)")
             return verbs.result(res, 1, lines)
-        new = -abs(amt) if side == "debts" else amt
+        new = (-abs(amt) or 0.0) if side == "debts" else amt      # a paid-off card is 0, not -0
         res["before"] = {"balance": row.get("balance"), "asof": row.get("asof")}
         res["after"] = {"balance": new, "asof": asof}
         if write:
@@ -126,7 +126,7 @@ def run(root, key, amount, asof=None, write=False, say=None):
             jsave(fd("foreign.json"), fj)
     elif src in (None, "none") and not (loans.is_loan(acc) or acc.get("agreed")):
         # the register is the source: the write below is the whole write (2026-11-29)
-        new = -abs(amt) if acc.get("side") == "liability" else amt
+        new = (-abs(amt) or 0.0) if acc.get("side") == "liability" else amt
         res["before"] = {"balance": acc.get("balance"), "asof": acc.get("asof")}
         res["after"] = {"balance": new, "asof": asof}
     elif acc.get("role") == "owed" or acc.get("agreed"):
