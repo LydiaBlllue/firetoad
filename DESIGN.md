@@ -610,8 +610,12 @@ these jobs is deleted, not shortened.
 - **A source whose accounts are all closed** (2026-12-06) keeps its row and what it filed, says
   *Closed* after its name, and owes nothing: its unfiled months are grey dots, its date is never
   amber, it is not in the sentence above the grid, and it does not hold back *Data as of* under
-  the net worth. Which sources these are is `DOC_ENDED`, worked out by `rebuild.py`; the page
-  does not decide for itself whether an account is still in use.
+  the net worth. **A source with a last month** (`until`: a card replaced, its account still
+  there) is owed up to that month and not after: later months are grey dots, a missing earlier
+  one is still an amber ring and still named above the grid, and once its last statement is in
+  its date is never amber and it holds back nothing. It carries no word after its name. Where
+  each source ends is `DOC_ENDED`, worked out by `live.py` through `rebuild.py`; the page does
+  not decide for itself whether an account is still in use or a document still printed.
 
 ## 5d. Measured constraints
 

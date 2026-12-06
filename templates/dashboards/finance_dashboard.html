@@ -896,7 +896,7 @@ const ordinal = d => LANG === "zh" ? T("common.ordinal", {n: d}) : d + (d % 10 =
 const STMT_END = {};
 const LEDGER_THRU = {};
 const DOC_LATEST = {};
-const DOC_ENDED = [];
+const DOC_ENDED = {};
 
 // The categories (categories.py): key, name, group and colour. A colour follows the category and
 // is never reassigned by rank; the categories past the seven validated slots share the rest band.
@@ -4079,6 +4079,13 @@ const SUBMITTED = {};
 // already drifted apart. `src` keeps the old field name because SUBMITTED is keyed on it.
 const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: own(d, "key"), file: esc(d.file)}));
+// Where a document stops being expected (DOC_ENDED, worked out by live.py at build time): not in
+// it, the document goes on; "" — every account it covers is closed, nothing more is owed; a
+// month — the last one it printed a statement (`until`), owed up to it and not after. Every
+// reader of what is still owed asks these two, and the page decides neither.
+const docOwes = (r, ym) => !(r.src in DOC_ENDED) || ym <= DOC_ENDED[r.src];
+// it reports nothing further: closed, or its last month is in
+const docDone = r => r.src in DOC_ENDED && (!DOC_ENDED[r.src] || (SUBMITTED[r.src] || []).includes(DOC_ENDED[r.src]));
 const GAPS = [];
 // Facts about the cash-flow table that only a person knows. Shown under the table.
 // Footnotes under the cash-flow table, from cashflow.json `notes`: a label, the text, and an
@@ -4106,7 +4113,7 @@ function renderTracker(){
     + '<th class="nm" style="text-align:right;padding-right:2px">'+T("src.th_last_in")+'</th></tr>';
   SOURCES.forEach(r => {
     if(r.optional) return;          // on demand, not monthly — a grid of empty circles says nothing
-    const ended = DOC_ENDED.includes(r.src);   // every account it covers is closed: what it filed stays, nothing more is owed
+    const shut = DOC_ENDED[r.src] === "";      // every account it covers is closed: what it filed stays, nothing more is owed
     if(r.ep !== ep){ ep = r.ep; out += '<tr class="grp"><td colspan="14">'+ep+'</td></tr>'; }
     const got = new Set(SUBMITTED[r.src] || []);
     let n = 0, miss = 0;
@@ -4121,14 +4128,14 @@ function renderTracker(){
       const before = r.from && ym < r.from;
       const pending = ym > nowYM || (ym === nowYM && dayNow < closeDay);
       if(got.has(ym)){ cells += cell(ym,"done",nowYM); n++; continue; }
-      if(before || pending || ended)  cells += cell(ym,"na",nowYM);
+      if(before || pending || !docOwes(r, ym))  cells += cell(ym,"na",nowYM);
       else if(r.optional)    cells += cell(ym,"opt",nowYM);
       else { cells += cell(ym,"miss",nowYM); miss++; }
     }
     const last = DOC_LATEST[r.src], age = last ? Math.round((new Date(TODAY) - new Date(last))/864e5) : null;
-    out += '<tr><td class="nm">'+r.nm+(ended ? ' <span style="color:var(--muted);font-weight:400">'+T("acct.closed_group")+'</span>' : '')+'</td>'+cells
+    out += '<tr><td class="nm">'+r.nm+(shut ? ' <span style="color:var(--muted);font-weight:400">'+T("acct.closed_group")+'</span>' : '')+'</td>'+cells
         +  '<td class="cnt" style="text-align:right;white-space:nowrap">'+(last ? dLong(last) : T("src.no_date"))
-        +  (age !== null && age > 30 && !ended ? ' <span style="color:#c98500;font-weight:700">'+T("src.age_days", {n: age})+'</span>' : '')+'</td></tr>';
+        +  (age !== null && age > 30 && !docDone(r) ? ' <span style="color:#c98500;font-weight:700">'+T("src.age_days", {n: age})+'</span>' : '')+'</td></tr>';
   });
   out += '</table>';
   $("tracker").innerHTML = out;
@@ -4240,11 +4247,11 @@ const DECISIONS = [];
 function missingSources(year){
   const nowYM = TODAY.slice(0,7), dayNow = Number(TODAY.slice(8));
   return SOURCES.filter(r => {
-    if(r.optional || DOC_ENDED.includes(r.src)) return false;
+    if(r.optional) return false;
     const closeDay = parseInt(r.closes) || IMPORT_DAY;
     for(let i=0;i<12;i++){
       const ym = year+"-"+String(i+1).padStart(2,"0");
-      if(ym > nowYM || (ym === nowYM && dayNow < closeDay) || (r.from && ym < r.from)) continue;
+      if(ym > nowYM || (ym === nowYM && dayNow < closeDay) || (r.from && ym < r.from) || !docOwes(r, ym)) continue;
       if(!(SUBMITTED[r.src]||[]).includes(ym)) return true;
     }
     return false;
@@ -4256,12 +4263,12 @@ function missingSources(year){
 function overdueSources(){
   const nowYM = TODAY.slice(0,7), dayNow = Number(TODAY.slice(8)), yr = TODAY.slice(0,4);
   return SOURCES.filter(r => {
-    if(r.optional || DOC_ENDED.includes(r.src)) return false;
+    if(r.optional) return false;
     const closeDay = parseInt(r.closes) || IMPORT_DAY;
     let last = null;
     for(let i=0;i<12;i++){
       const ym = yr+"-"+String(i+1).padStart(2,"0");
-      if(ym > nowYM || (ym === nowYM && dayNow < closeDay) || (r.from && ym < r.from)) continue;
+      if(ym > nowYM || (ym === nowYM && dayNow < closeDay) || (r.from && ym < r.from) || !docOwes(r, ym)) continue;
       last = ym;
     }
     return !!last && !(SUBMITTED[r.src]||[]).includes(last);
@@ -4272,7 +4279,7 @@ function overdueSources(){
 // to (the oldest of the newest statements, optional ones left out), and the day of the last
 // update. What is missing or waiting is the To do page's to say (the owner, 2026-10-27).
 function headerLine(){
-  const req = SOURCES.filter(r => !r.optional && !DOC_ENDED.includes(r.src)).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
+  const req = SOURCES.filter(r => !r.optional && !docDone(r)).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
   if(!req.length && !last) return PROFILE.blank ? "" : T(SOURCES.length ? "shell.header_nothing_filed" : "shell.header_typed");
   // what still waits for an answer, and where to answer it: the panel when the local app serves

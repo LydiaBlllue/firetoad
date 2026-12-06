@@ -387,12 +387,18 @@ and needs no special case.
   statement is not listed as still to get; it is not "data gone stale"; and it does not hold back
   how far the cards count as complete, so the usual month, the baseline and the savings rate go
   on advancing. A document that carries several accounts ends only when every one of them is
-  closed. A statement that runs past the closing day is held in the inbox, alone, until the
+  closed. **A document can also stop while its account goes on** — a card replaced by another
+  product keeps its balance and prints no more statements: that is the document's `until`, the
+  last month it printed one. The months up to it are still owed, none after; once its last
+  statement is in it is not "gone stale" and holds nothing back either, and the account stays
+  in every total. `live.py` answers for both (`doc_end`), so the list of files to fetch, the
+  page's filing grid, *Data as of* and the stale-statement note cannot disagree (until
+  2026-12-06 only the list of files read `until`). A statement that runs past the closing day is held in the inbox, alone, until the
   owner says which it is, reopened or left out; one that ends on or before it is the last
   statement arriving late, and is read. Not allowed, and refused with the reason: a closing day earlier than the
   account's own newest data, an account a fund sits on, a plan line pays or saves into, or a
   debt is secured against, and money lent (settle the loan). D33 holds a register edited by hand
-  to the same. What is given up: a card closed with charges after its last statement never
+  to the same, and an `until` to being a month with nothing filed after it. What is given up: a card closed with charges after its last statement never
   reports them, and the months after count as complete without them; and closing a card that
   still owes money raises net worth by what it owed, which is what the books then say.
 - Dry powder is not an axis: `rules.json` names the symbols, counted inside `grow`.

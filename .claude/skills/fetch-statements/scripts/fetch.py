@@ -102,9 +102,12 @@ def missing(root, bank, today):
     for d in reg.get("documents", []):
         if bank and (d.get("ep") or "").lower() != bank.lower():
             continue
-        # every account it covers is closed: no statement of it is still to come (live.py). It
-        # was listed as missing every month, for good.
-        if not live.doc_live(d, by_key):
+        # where it stops being expected (live.py): nothing at all once every account it covers is
+        # closed — it was listed as missing every month, for good — or nothing after `until`, the
+        # last month it printed a statement (2026-12-06, a Visa replaced by another card from
+        # September), and once nothing up to that month is missing it is not listed at all
+        end = live.doc_end(d, by_key)
+        if end == "":
             continue
         day = re.search(r"\d+", d.get("closes") or "")
         if not day or not (d.get("file") or "").lower().endswith(".pdf") or d.get("counterparty"):
@@ -114,10 +117,7 @@ def missing(root, bank, today):
         # the day this month's statement may simply not be out yet
         through = (today.year, today.month) if today.day >= day else \
             ((today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12))
-        # `until`, the last month a statement is expected: a card replaced or an account closed
-        # (2026-12-06, a Visa replaced by another card from September). Nothing after it is
-        # asked for, and once nothing up to it is missing the document is not listed at all.
-        last = tuple(map(int, d["until"].split("-"))) if d.get("until") else None
+        last = tuple(map(int, end.split("-"))) if end else None
         if last:
             through = min(through, last)
         have = sorted(filed.get(d["key"], []))

@@ -583,6 +583,10 @@ def derive(d):
             stmt[a["stmtLabel"]] = thru[a["key"]]
         elif a.get("spendTag"):
             stmt[a["stmtLabel"]] = iso(newest(d["spending"], "note", a["spendTag"]))
+        # its last statement is in (a document's `until`, live.py): it reports nothing further
+        # either, and holds nothing back from then on
+        if live.acct_reached(a, d["accounts"].get("documents", []), {x.get("key"): x for x in accs}, stmt.get(a["stmtLabel"])):
+            stmt.pop(a["stmtLabel"], None)
     out["STMT_END"] = stmt
     out["LEDGER_THRU"] = thru
     # A first month is a full month only if every source with spending in it covers its first day
@@ -653,11 +657,18 @@ def derive(d):
             v = None
         latest[doc["key"]] = v
     out["DOC_LATEST"] = latest
-    # A document whose every account is closed owes nothing further (live.py). The page's filing
-    # grid, its "still to bring" line and "complete to" under the net worth read this list: the
-    # page never works out for itself whether an account is still in use.
+    # Where each document stops being expected (live.doc_end): "" when every account it covers is
+    # closed, nothing more owed; a month when it has an `until`, owed up to it and not after. A
+    # document that goes on is not in it. The page's filing grid, its "still to bring" line and
+    # "complete to" under the net worth read this: the page never works out for itself whether
+    # an account is still in use, or a document still printed.
     in_use = {a.get("key"): a for a in accs}
-    out["DOC_ENDED"] = [doc["key"] for doc in d["accounts"].get("documents", []) if not live.doc_live(doc, in_use)]
+    ended = {}
+    for doc in d["accounts"].get("documents", []):
+        end = live.doc_end(doc, in_use)
+        if end is not None:
+            ended[doc["key"]] = end
+    out["DOC_ENDED"] = ended
 
     # --- the net-worth family, read off the register's axes (schema 4, FINANCE.md §8a).
     # Every total reads exactly one axis: net worth reads `side`, the by-purpose card reads

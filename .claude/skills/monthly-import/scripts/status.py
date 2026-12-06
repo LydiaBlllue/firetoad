@@ -153,9 +153,9 @@ def status(root, today, read=True):
     for d in docs:
         covered |= set(d.get("covers") or [])
         when = (d.get("closes") or "").lower()
-        # nothing is asked of a closed account (live.py): a document ends when every account it
-        # covers is closed, and inside one that goes on, a closed account is passed over
-        if not live.doc_live(d, accts):
+        # nothing is asked of a document that has ended (live.py): every account it covers is
+        # closed, or its last month is past; inside one that goes on, a closed account is passed over
+        if not live.doc_live(d, accts, today.isoformat()):
             continue
         if d.get("counterparty"):
             out["people"].append({"key": d["key"], "who": d["counterparty"], "from": d.get("ep"),

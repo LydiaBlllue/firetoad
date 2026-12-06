@@ -13,9 +13,16 @@ every launch), and a closed card froze "complete to" at its last statement, whic
 usual month, the baseline and the savings rate from advancing (measured on the demo: the card's
 last statement of 20 August held "complete to" at July).
 
+A document can stop while its account goes on: a card replaced by another product keeps its
+balance and its history, and prints no more statements. That is the document's `until`, the last
+month it printed one (1.5.0, where only the list of files still to fetch read it, so the page went
+on showing its months as missing and it went on holding back "complete to"). Both ends are
+answered here, by `doc_end`, and nothing else reads `closed` or `until` to decide what is asked.
+
 Pure: dicts in, answers out. No file is read here.
 """
 import datetime
+import re
 
 
 def closed_on(acct):
@@ -31,14 +38,63 @@ def open_accounts(accts):
     return [a for a in accts or [] if not is_closed(a)]
 
 
-def doc_live(doc, by_key):
-    """A document is still expected while any account it covers is in use. One file can carry
-    several accounts (a holdings export, a two-account statement): it ends only when every one of
-    them is closed. A document that names no account, or one the register does not have, is left
-    to whoever asked — it is not this rule's to end."""
+def valid_month(s):
+    """`until` is a month (YYYY-MM), or it is nothing this module can read."""
+    return bool(re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", str(s or "")))
+
+
+def doc_end(doc, by_key):
+    """Where a document stops being expected, one of three answers:
+
+    - None: it goes on.
+    - "": nothing more is owed, not even a month it never filed — every account it covers is
+      closed. One file can carry several accounts (a holdings export, a two-account statement):
+      it ends only when every one of them is closed. A document that names no account, or one
+      the register does not have, is not this rule's to end.
+    - a month (YYYY-MM): its `until`, the last month it printed a statement. The months up to it
+      are still owed, none after. An `until` that is not a month is read as none (D33 says so).
+
+    Closed accounts come first: a closed account's document owes nothing, whatever its `until`."""
     covers = [by_key.get(k) for k in (doc or {}).get("covers") or []]
     known = [a for a in covers if a is not None]
-    return not known or any(not is_closed(a) for a in known)
+    if known and all(is_closed(a) for a in known):
+        return ""
+    u = (doc or {}).get("until")
+    return u if valid_month(u) else None
+
+
+def doc_live(doc, by_key, month):
+    """Is this document's statement for `month` (YYYY-MM, or a day in it) still expected."""
+    end = doc_end(doc, by_key)
+    return end is None or str(month)[:7] <= end
+
+
+def carried_by(acct, docs):
+    return [d for d in docs or [] if (acct or {}).get("key") in (d.get("covers") or [])]
+
+
+def acct_asked(acct, docs, by_key, month):
+    """Is anything still asked of this account in `month`: not once it is closed, and not once
+    every document that carries it has ended. An account no document carries (a balance typed
+    each month) is asked while it is open."""
+    if is_closed(acct):
+        return False
+    mine = carried_by(acct, docs)
+    return not mine or any(doc_live(d, by_key, month) for d in mine)
+
+
+def acct_reached(acct, docs, by_key, last_day):
+    """True when this account reports nothing further: it is closed, or every document that
+    carries it has an end and `last_day`, the day its newest statement closes, is in or past the
+    last month owed. Such an account holds back nothing — not how far the data counts as
+    complete. One whose last statement is still missing goes on holding it back: that month's
+    spending is not all in."""
+    if is_closed(acct):
+        return True
+    ends = [doc_end(d, by_key) for d in carried_by(acct, docs)]
+    if not ends or any(e is None for e in ends):
+        return False
+    return bool(last_day) and str(last_day)[:7] >= max(ends)
 
 
 def tied(key, accounts, funds):

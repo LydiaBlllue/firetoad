@@ -110,7 +110,29 @@ class Writes(Demo):
         self.assertNotIn("MC", out1["STMT_END"])
         self.assertGreater(usual.cov_end(out1["STMT_END"]), usual.cov_end(out0["STMT_END"]))
         # and the page is told which document ended, so its own readers of "still owed" pass it
-        self.assertEqual((out0["DOC_ENDED"], out1["DOC_ENDED"]), ([], ["MasterCard 5518"]))
+        self.assertEqual((out0["DOC_ENDED"], out1["DOC_ENDED"]), ({}, {"MasterCard 5518": ""}))
+
+    def test_a_document_with_a_last_month_ends_there_and_its_account_stays_in_every_total(self):
+        """`until` on a document (a card replaced, its account still there): the same answer the
+        closed card gets for what is asked, and none of it for what is counted."""
+        out0 = rebuild.derive(rebuild.load(self.tmp))
+        last = out0["STMT_END"]["MC"][:7]                       # the month of the card's newest statement
+
+        def until(month):
+            reg = self.reg()
+            next(d for d in reg["documents"] if d["key"] == "MasterCard 5518")["until"] = month
+            json.dump(reg, open(layout.path(self.tmp, "accounts.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+            return rebuild.derive(rebuild.load(self.tmp))
+
+        out1 = until(last)                                      # its last statement is in
+        self.assertEqual(out1["DOC_ENDED"], {"MasterCard 5518": last})
+        self.assertNotIn("MC", out1["STMT_END"])                # holds nothing back
+        self.assertGreater(usual.cov_end(out1["STMT_END"]), usual.cov_end(out0["STMT_END"]))
+        self.assertEqual(out1["INVEST"]["netWorth"], out0["INVEST"]["netWorth"])      # what it owes still counts
+        asked = [d["key"] for b in status.run(self.tmp)["statements"] for d in b["docs"]]
+        self.assertNotIn("MasterCard 5518", asked)
+        out2 = until(usual.ym_shift(last, 1))                   # one more month is owed, and is not in
+        self.assertEqual(out2["STMT_END"].get("MC"), out0["STMT_END"]["MC"])          # so it still holds "complete to" back
 
     def test_its_statement_is_no_longer_asked_for(self):
         asked = lambda: [d["key"] for b in status.run(self.tmp)["statements"] for d in b["docs"]]

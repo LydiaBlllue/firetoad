@@ -38,6 +38,7 @@ from datetime import date, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layout  # where each findata file lives (schema 6)
 import identify  # which document each file is, by what it says
+import live  # is an account, or a document, still expected (closed, until)
 
 IGNORE = identify.IGNORE
 
@@ -128,10 +129,13 @@ def freshness(root):
             rows.append((label, "—", None)); return
         age = (today - datetime.strptime(d, "%Y-%m-%d").date()).days
         rows.append((label, d, age))
-    # an account the owner closed is not a source that has gone stale (live.py): it is left out
+    # an account the owner closed, or one whose statements have ended, is not a source that has
+    # gone stale (live.py): it is left out
     try:
-        shut = {(a.get("inst"), a.get("name")) for a in json.load(open(fd("accounts.json"), encoding="utf-8")).get("accounts", [])
-                if a.get("closed")}
+        reg = json.load(open(fd("accounts.json"), encoding="utf-8"))
+        by_key = {a.get("key"): a for a in reg.get("accounts", [])}
+        shut = {(a.get("inst"), a.get("name")) for a in reg.get("accounts", [])
+                if not live.acct_asked(a, reg.get("documents", []), by_key, today.isoformat())}
     except Exception:
         shut = set()
     try:

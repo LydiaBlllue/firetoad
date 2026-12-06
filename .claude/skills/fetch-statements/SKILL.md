@@ -60,7 +60,10 @@ and write the date and the old number in both `note`s. Rebuild, and the file is 
 When the new card is **a different account** — another product, already registered with its own
 key and `spendTag` — the old one is not renamed: give its document `until`, the last month it
 printed a statement (`"until": "2026-08"`), and a dated `note`. Nothing after that month is asked
-for, and the panel stops listing it once nothing before it is missing.
+for, and the panel stops listing it once nothing before it is missing; the dashboard's filing
+grid and *Data as of* follow the same answer (`live.py`). The old card's account stays in net
+worth with the balance it has. If the account itself is gone, close it on the Accounts page
+instead (`close_account.py`): that takes it out of every total as well.
 
 ## Bank notes
 

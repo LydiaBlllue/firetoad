@@ -336,6 +336,21 @@ def check(root):
                            f"reopen it, or close it on the day of its last row")
         for kind, name in live.tied(a.get("key"), reg32.get("accounts") or [], funds32):
             err("D33", f"{who} is closed, and the {kind} {name!r} still points at it")
+    # a document's `until` is typed into the register by hand: it is a month, and nothing is
+    # filed after it. One that is not a month is read as none, so the document is asked for again.
+    fl32 = load(root, "filings.json")
+    filed32 = (json.load(open(fl32, encoding="utf-8")).get("filed") or {}) if fl32 else {}
+    for doc in reg32.get("documents") or []:
+        u = doc.get("until")
+        if u is None:
+            continue
+        if not live.valid_month(u):
+            err("D33", f"document {doc.get('key')!r}: until is {u!r}, which is not a month (YYYY-MM), so it is not read")
+            continue
+        late = sorted(m for m in filed32.get(doc.get("key")) or [] if m > u)
+        if late:
+            warn("D33", f"document {doc.get('key')!r} says its last statement was {u} (until), and one for {late[-1]} is filed — "
+                        f"move `until` to that month, or take it out", "hygiene")
 
     # -- spending.csv ---------------------------------------------------------
     p = load(root, "spending.csv")

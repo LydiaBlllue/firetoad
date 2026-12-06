@@ -1674,8 +1674,11 @@ def noticed_lines(ws, out, plan):
     for g in ws.reg.get("gaps", []):
         if g.get("sev") in ("warn", "bad"):
             lines.append({"sev": g["sev"], "text": f"{g.get('what', '')}. {g.get('fix', '')}".strip()})
+    by_key = {x.get("key"): x for x in ws.accounts}
     for a in ws.accounts:
-        if a.get("src") == "banks.json" and a.get("asof") and a.get("kind") != "Savings" and not live.is_closed(a):
+        # no next statement is coming for an account that is closed, or whose statements have ended (live.py)
+        if a.get("src") == "banks.json" and a.get("asof") and a.get("kind") != "Savings" \
+                and live.acct_asked(a, ws.reg.get("documents", []), by_key, ws.today.isoformat()):
             age = (ws.today - iso_to_date(a["asof"])).days
             if age > 45:
                 lines.append(keyed({"sev": "warn", "text": f"The {a['inst']} {a['name']} statement is {age} days old. The next one is ready to download."},

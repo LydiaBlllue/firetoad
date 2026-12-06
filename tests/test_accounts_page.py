@@ -55,12 +55,17 @@ class ThePage(unittest.TestCase):
         self.assertLess(acc.index('class="tot"'), acc.index('T("acct.closed_group")'))
 
     def test_every_reader_of_what_is_owed_passes_an_ended_document(self):
-        for name in ("missingSources", "overdueSources", "headerLine", "renderTracker"):
-            self.assertIn("DOC_ENDED.includes(r.src)", fn(name), name)
+        # month by month for what is missing; whether it reports anything further for the header
+        for name in ("missingSources", "overdueSources", "renderTracker"):
+            self.assertIn("!docOwes(r, ym)", fn(name), name)
+        self.assertIn("!docDone(r)", fn("headerLine"))
+        self.assertIn("!docDone(r)", fn("renderTracker"))       # no amber age on a date that will not move
 
     def test_the_page_does_not_decide_which_documents_ended(self):
-        self.assertRegex(PAGE, r"(?m)^const DOC_ENDED = \[\];$")          # rebuild.py fills it (live.py)
+        self.assertRegex(PAGE, r"(?m)^const DOC_ENDED = \{\};$")          # rebuild.py fills it (live.py)
         self.assertNotIn("covers.every", PAGE)
+        self.assertNotIn("r.until", PAGE)                                 # nor reads a document's last month itself
+        self.assertEqual(PAGE.count("DOC_ENDED["), 4)                     # the two questions, and "closed" after a name
 
     def test_an_empty_card_is_not_shown(self):
         self.assertIn('$("secGaps").hidden = !GAPS.length', PAGE)
