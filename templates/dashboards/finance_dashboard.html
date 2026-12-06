@@ -443,6 +443,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div><div class="eyebrow" id="pgSec"></div><h2 id="pgTitle"></h2><div class="pgsub" id="pgSub"></div></div>
     <div class="ph-r"><div class="k" data-t="shell.hdr_net_worth">Net worth</div><div class="v" id="hdrNW"></div><div class="s" id="hdrSub"></div></div>
   </div>
+  <div id="dayNote" hidden style="margin:0 0 10px"></div>
   <div class="pills" id="yearPills"></div>
   <div class="pills" id="pills"></div>
   <div id="partNote" style="margin:0 0 10px"></div>
@@ -1023,6 +1024,34 @@ const PROFILE = {};
 const BROKER = "";          // the institution that holds the portfolio, from accounts.json
 const CP = INVEST.counterparty || null;   // who pays money back, from cashflow.json
 const VERSION = "1.3.3";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
+// The page's "today" is the day it was built (TODAY), and the app builds it for today before it
+// serves it. Left open past midnight it would go on counting ages, the month and what is due
+// from yesterday (2026-12-04, user 001). So, served by the app, the page loads itself again
+// the next time it is looked at on a later day — once the app has answered, since a reload from
+// an app that has quit would put an error where the page was — and says nothing: what the app
+// can do by itself is not asked of the owner. A page that arrives already behind is one the app
+// could not build for today (the folder's data is newer than the app, or an import is running):
+// that is said, once, under the heading, and such a page does not load itself again. The demo
+// is never behind: its today is its own newest data. A folder not set up is built for today.
+const servedByApp = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
+const dayBehind = () => servedByApp && !(PROFILE.demo && !PROFILE.blank)
+  && /^\d{4}-\d{2}-\d{2}$/.test(TODAY) && TODAY < new Date().toLocaleDateString("en-CA");
+addEventListener("DOMContentLoaded", () => {
+  if(dayBehind()){
+    const n = document.getElementById("dayNote");
+    n.innerHTML = noteBox(T("shell.day_behind", {date: dShort(TODAY)})); n.hidden = false;
+    return;
+  }
+  let asking = false;
+  const look = () => {
+    if(asking || document.hidden || !dayBehind()) return;
+    asking = true;
+    fetch("api/ping").then(r => { if(!r.ok) throw new Error(r.status); location.reload(); }).catch(() => { asking = false; });
+  };
+  document.addEventListener("visibilitychange", look);
+  addEventListener("focus", look);
+  addEventListener("pageshow", look);
+});
 // The brand is data, not markup: it used to be typed into the <title>, the sidebar and the link
 // between the two dashboards, which is three places to miss when someone makes this theirs.
 // FIRE Toad is the product; the owner's name is the instance. Both are shown, neither typed
