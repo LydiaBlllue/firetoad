@@ -445,6 +445,13 @@ table.cm input{width:100%}
           c2.appendChild(el('span', null, money(r.balance)));
           c2.appendChild(el('small', null, esc(r.asof || '')));
         }
+        if (r.askCur) {
+          // a bank's CSV names no currency (an OFX does): the owner says which
+          var cs = el('select'), cc = (A.accounts[r.i] || {}).cur || r.cur || 'CAD';
+          ['CAD', 'USD'].forEach(function(k){ var o = el('option', null, esc(W['w_cur_' + k])); o.value = k; if (k === cc) o.selected = true; cs.appendChild(o); });
+          cs.onchange = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).cur = cs.value; };
+          cs.style.marginTop = '5px'; c2.appendChild(cs); c2.appendChild(el('small', null, esc(W.w_cur_csv)));
+        }
         if (r.liability) c3.appendChild(el('span', 'fixed', esc(W.w_debt)));
         else {
           var sel = el('select'), cur = (A.accounts[r.i] || {}).role || r.role;
