@@ -16,6 +16,7 @@ import layout                                                   # where each fin
 import loans                                                    # what a borrower still owes, read once, there
 import settings                                                 # the numbers that are the owner's to choose, one table
 import debts                                                    # when a debt has to be paid: now, or over time
+import statements as stmts                                      # one row per statement, and the gaps between them
 
 from categories import CATEGORIES as _CATS                       # the categories, defined once
 CATEGORIES = set(_CATS)
@@ -136,7 +137,7 @@ def check(root):
             "D3":"rules", "D6":"rules", "D10":"rules", "D13":"rules", "D14":"rules",
             "D11":"build", "D12":"build", "D17":"build", "T1":"build", "T2":"hygiene", "D15":"build", "D16":"conform",
             "D2":"hygiene", "D4":"hygiene", "D9":"hygiene", "D18":"hygiene",
-            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
+            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
     F = []          # (severity, rule, message, category)
     def err(r, m, cat=None):  F.append(("ERROR", r, m, cat or HOME.get(r, "rules")))
     def warn(r, m, cat=None): F.append(("WARN",  r, m, cat or HOME.get(r, "rules")))
@@ -146,20 +147,29 @@ def check(root):
     SOURCES, LEDGERS = _registry(root)
 
     # -- D1 every ledger's balance column must actually chain -----------------
+    # A chain may jump in one place only: between two statements statements.csv records a gap
+    # between (FINANCE.md §4a) — the rows of the missing stretch were never had.
+    STMTS = stmts.load(root)
+    GAP_BREAKS = stmts.breaks(STMTS)
     closing = {}
     for fn, label in LEDGERS:
         p = load(root, fn)
         if not p:
             warn("D1", f"{fn} is missing"); continue
         rows = list(csv.DictReader(open(p, encoding="utf-8-sig")))
-        prev, breaks = None, 0
+        prev, breaks, prev_tag, jumps = None, 0, None, 0
         for r in rows:
             bal, amt = float(r["balance"]), float(r["amount"])
             if prev is not None and abs(prev + amt - bal) > 0.005:
-                err("D1", f"{fn} {r['date']} {r['description'][:34]}: "
-                          f"{prev:,.2f} + {amt:,.2f} != {bal:,.2f}")
-                breaks += 1
-            prev = bal
+                if (prev_tag, r.get("statement")) in GAP_BREAKS:
+                    jumps += 1
+                else:
+                    err("D1", f"{fn} {r['date']} {r['description'][:34]}: "
+                              f"{prev:,.2f} + {amt:,.2f} != {bal:,.2f}")
+                    breaks += 1
+            prev, prev_tag = bal, r.get("statement")
+        if jumps:
+            note("D1", f"{fn}: the chain jumps {jumps} time(s), each across a gap statements.csv records")
         closing[label] = prev
         if not rows:
             # A ledger with only its header is a workspace that has been set up but not yet
@@ -167,6 +177,66 @@ def check(root):
             note("D1", f"{fn}: no rows yet — nothing imported into this ledger")
         elif not breaks:
             note("D1", f"{fn}: {len(rows)} rows, balance chain closes at {prev:,.2f}")
+
+    # -- D32 statements.csv: one row per statement, and they meet (FINANCE.md §4a) ----
+    # The import files a statement only if it meets its neighbours, or leaves a gap of more than
+    # stmts.HOLE days; a row that does neither was edited in, and the gaps — and with them the
+    # months left out of comparisons — would be wrong.
+    try:
+        _accs = json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))["accounts"]
+    except (OSError, ValueError, KeyError):
+        _accs = []
+    by_key = {a["key"]: a for a in _accs}
+    for r in STMTS:
+        if r["account"] not in by_key:
+            err("D32", f"statements.csv {r['statement']}: account {r['account']!r} is not in the register")
+        if r["from"] > r["to"]:
+            err("D32", f"statements.csv {r['statement']}: the period runs backwards ({r['from']} to {r['to']})")
+    seen = collections.Counter((r["account"], r["statement"]) for r in STMTS)
+    for (a, s), n in seen.items():
+        if n > 1:
+            err("D32", f"statements.csv carries {s} of {a} {n} times")
+    for a, b in stmts.mismatches(STMTS):
+        if stmts.overlaps(a, b):
+            err("D32", f"statements.csv: {a['statement']} ({a['from']}..{a['to']}) and {b['statement']} "
+                       f"({b['from']}..{b['to']}) cover the same days")
+        else:
+            err("D32", f"statements.csv: {a['statement']} closes at {a['closing']:,.2f} and {b['statement']} opens at "
+                       f"{b['opening']:,.2f} {stmts.hole(a, b)} day(s) later — a gap needs more than {stmts.HOLE}")
+    rec_by = {(r["account"], r["statement"]): r for r in STMTS}
+    for a in _accs:
+        if not (a.get("ledger") and a.get("stmtTag")):
+            continue
+        lp = load(root, a["ledger"])
+        if not lp:
+            continue
+        groups = collections.OrderedDict()
+        for r in csv.DictReader(open(lp, encoding="utf-8-sig")):
+            if (r.get("statement") or "").startswith(a["stmtTag"] + "/"):
+                groups.setdefault(r["statement"], []).append(r)
+        for tag, rows in groups.items():
+            rec = rec_by.get((a["key"], tag))
+            if rec is None:
+                if STMTS or not os.path.exists(layout.path(root, stmts.FILE)):
+                    warn("D32", f"{a['ledger']}: statement {tag} has rows but no row in statements.csv "
+                                "(the next import adds it from these rows)", "hygiene")
+                continue
+            # A row dated outside the period its statement covers is a misread date: bmo_banking
+            # put a January statement's December rows a year late until 1.4.0, so December showed
+            # the year before's rows (review of #57). tools/migrate_19to20.py mends what archive/
+            # can still say; this finds the rest.
+            out_of = [r["date"] for r in rows if not (rec["from"] <= r["date"] <= rec["to"])]
+            if out_of:
+                err("D32", f"{a['ledger']} {tag}: {len(out_of)} row(s) dated outside the statement's period "
+                           f"{rec['from']}..{rec['to']} (first {out_of[0]})")
+            first = round(float(rows[0]["balance"]) - float(rows[0]["amount"]), 2)
+            last = round(float(rows[-1]["balance"]), 2)
+            if rec["opening"] is not None and abs(rec["opening"] - first) > 0.005:
+                err("D32", f"{a['ledger']} {tag}: the rows open at {first:,.2f}, the statement at {rec['opening']:,.2f}")
+            if rec["closing"] is not None and abs(rec["closing"] - last) > 0.005:
+                err("D32", f"{a['ledger']} {tag}: the rows close at {last:,.2f}, the statement at {rec['closing']:,.2f}")
+    if STMTS:
+        note("D32", f"statements.csv: {len(STMTS)} statement(s), {len(stmts.gaps(STMTS))} gap(s)")
 
     # -- rewards.csv: a card's cash back, income (FINANCE.md §2) -----------------
     p = load(root, "rewards.csv")
