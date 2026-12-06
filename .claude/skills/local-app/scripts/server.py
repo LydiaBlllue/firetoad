@@ -69,7 +69,10 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /api/updates        updates.status()             automatic updates and counting: each on or not, the newest
                                                         version, what the last check found, the download
   POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool} | {"keepOff": true};
-                                                        turning one on runs the day's check now
+                                                        turning one on runs the day's check now;
+                           updates.check_now            {"check": true}: Check for Updates, by hand (GitHub only);
+                           selfupdate (app.py hooks)    {"install": true}: Update Now — download and check the
+                                                        newest version, then quit and open it (packaged app)
   GET  /api/tool           —                            how the folder's copy of the tool compares with the
                                                         app's (app.py tool_state: same / differs / newer)
   POST /api/sync           tools/sync.py                refreshes the folder's copy from the app's (a job)
@@ -560,6 +563,16 @@ class App:
         elif body.get("keepOff"):
             updates.keep_off(self.root)     # a 1.2.1 no, kept (updates.waiting)
             log.info("updates: both kept off")
+        elif body.get("check"):
+            # Check for Updates (Settings → Software Update): GitHub only, now; with automatic
+            # updates on, a newer version found this way starts downloading as the day's would
+            st = updates.check_now(self.root, self.version())
+            log.info("updates: checked by hand (%s)", f"newest {st.get('latest')}" if st.get("reached") else "GitHub not reached")
+            if st.get("auto"):
+                self.check_updates()
+            return self.updates_status()
+        elif body.get("install"):
+            return self.install_now()
         else:
             raise ValueError("nothing to change")
         if body.get("auto") or body.get("count"):
@@ -568,8 +581,67 @@ class App:
 
     def updates_status(self):
         """updates.status, and whether this copy can update itself (the packaged app)."""
-        return {**updates.status(self.root, self.version()), "canSelf": "stage" in self.tool_hooks,
-                "downloading": bool(getattr(self, "_staging", False))}   # said while it runs (2026-12-01)
+        return {**updates.status(self.root, self.version()),
+                "canSelf": "stage" in self.tool_hooks and "relaunch" in self.tool_hooks,
+                "downloading": bool(getattr(self, "_staging", False)),   # said while it runs (2026-12-01)
+                "installing": bool(getattr(self, "_install_after", False))}
+
+    def install_now(self):
+        """Update Now (2026-12-06, the owner: like an iPhone): the newest version, downloaded and
+        checked (selfupdate.stage) unless it already is, then this app quits and opens again, and
+        the launch installs it (app.py install_waiting). An import or a save that is writing is
+        let finish first. Only the packaged app in a folder it may write to."""
+        if "stage" not in self.tool_hooks or "relaunch" not in self.tool_hooks:
+            raise ValueError("this copy of FIRE Toad cannot update itself; download the new version from the website")
+        st = updates.status(self.root, self.version())
+        if not st["newer"]:
+            raise ValueError("there is no newer version to install")
+        self._install_after = True
+        log.info("updates: Update Now to %s", st["latest"])
+        if st["staged"]:
+            threading.Thread(target=self._relaunch_when_idle, name="firetoad-relaunch", daemon=True).start()
+        elif not getattr(self, "_staging", False):
+            self._staging = True
+            latest = st["latest"]
+
+            def go():
+                ok = False
+                try:
+                    ok = self.tool_hooks["stage"](latest)
+                    log.info("updates: %s %s", "downloaded and checked" if ok else "could not download", latest)
+                except Exception:  # noqa: BLE001
+                    log.exception("updates: download failed")
+                finally:
+                    self._staging = False
+                if ok:
+                    self._relaunch_when_idle()
+                else:
+                    self._install_after = False
+            threading.Thread(target=go, name="firetoad-stage", daemon=True).start()
+        else:   # the day's download is already running (check_updates): wait for it, then relaunch
+            threading.Thread(target=self._relaunch_after_download, name="firetoad-relaunch", daemon=True).start()
+        return self.updates_status()
+
+    def _relaunch_after_download(self):
+        while getattr(self, "_staging", False):
+            time.sleep(0.5)
+        if updates.status(self.root, self.version())["staged"]:
+            self._relaunch_when_idle()
+        else:
+            self._install_after = False
+
+    def _relaunch_when_idle(self):
+        """Quit and open again once nothing is being written: the new launch installs the waiting copy."""
+        while self.busy():
+            time.sleep(0.5)
+        try:
+            self.tool_hooks["relaunch"]()
+        except Exception:  # noqa: BLE001
+            log.exception("updates: could not open the app again")
+            self._install_after = False
+            return
+        log.info("updates: quitting to install the new version")
+        threading.Thread(target=self.httpd.shutdown, daemon=True).start()
 
     def lang(self, q=None):
         """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json),

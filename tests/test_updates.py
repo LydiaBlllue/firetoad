@@ -198,6 +198,131 @@ if __name__ == "__main__":
     unittest.main()
 
 
+BODY = ("**FIRE Toad has its own window.** Your data's shape is unchanged.\n\n"
+        "- **One window**: the panel and the dashboard open in it.\n"
+        "- **Today again**: the dashboard counts from today.\n\n"
+        "<!-- zh -->\n**FIRE蛙 有了自己的窗口。**\n<!-- /zh -->\n\n"
+        "The full list is in [CHANGELOG.md](https://github.com/lydiablllue/firetoad/blob/v1.4.1/CHANGELOG.md).\n\n"
+        "**Install**: download the file for your Mac.\n\nSHA-256:\n- `FIRE-Toad.dmg`: `f4e1`\n")
+
+
+class Release(Net):
+    """GitHub's whole answer for the newest release: the version, its notes, the day, the page."""
+    def __init__(self, latest="v1.4.1", body=BODY, **kw):
+        super().__init__(latest, **kw)
+        self.body = body
+
+    def __call__(self, req, timeout=None):
+        url = req.full_url
+        if url.startswith(updates.LATEST) and not any(f in url for f in self.fail):
+            self.calls.append({"url": url, "ua": req.get_header("User-agent")})
+            return io.BytesIO(json.dumps({"tag_name": self.latest, "body": self.body, "published_at": "2026-12-08T10:00:00Z",
+                                          "html_url": f"https://github.com/lydiablllue/firetoad/releases/tag/{self.latest}"}).encode())
+        return super().__call__(req, timeout)
+
+
+class CheckByHand(unittest.TestCase):
+    """Settings › Software Update › Check for Updates (2026-12-06, the owner: 「更新能不能手动看有没有
+    新版本。学习苹果手机更新的方法。」): up to date, a new version with what it changes, or GitHub
+    not reached — each said with when it was checked; GitHub only, and never in place of the
+    day's requests."""
+
+    def setUp(self):
+        self.ws = tempfile.mkdtemp(prefix="ft_upd_")
+
+    def tearDown(self):
+        shutil.rmtree(self.ws, ignore_errors=True)
+
+    def test_up_to_date_is_said_with_when_it_was_checked(self):
+        net = Release(latest="v1.4.0")
+        st = updates.check_now(self.ws, "1.4.0", opener=net)
+        self.assertEqual((st["reached"], st["newer"], st["latest"]), (True, False, "1.4.0"))
+        self.assertRegex(st["checkedAt"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$")
+        self.assertNotIn("notes", st)      # nothing to show for the version already running
+
+    def test_a_new_version_comes_with_what_it_changes(self):
+        st = updates.check_now(self.ws, "1.4.0", opener=Release())
+        self.assertEqual((st["reached"], st["newer"], st["latest"]), (True, True, "1.4.1"))
+        self.assertTrue(st["notes"].startswith("**FIRE Toad has its own window.**"))
+        self.assertIn("- **Today again**", st["notes"])
+        for gone in ("The full list", "Install", "SHA-256", "<!--", "FIRE蛙"):
+            self.assertNotIn(gone, st["notes"])
+        self.assertEqual(st["notesZh"], "**FIRE蛙 有了自己的窗口。**")
+        self.assertEqual(st["published"], "2026-12-08")
+        self.assertEqual(st["url"], "https://github.com/lydiablllue/firetoad/releases/tag/v1.4.1")
+
+    def test_a_release_with_no_chinese_notes_has_none(self):
+        st = updates.check_now(self.ws, "1.4.0", opener=Release(body="- One thing.\n\n**Install**: x"))
+        self.assertEqual((st["notes"], st["notesZh"]), ("- One thing.", ""))
+
+    def test_offline_is_said_and_what_was_found_before_is_kept(self):
+        updates.check_now(self.ws, "1.4.0", opener=Release())
+        net = Release(fail=("api.github.com",))
+        st = updates.check_now(self.ws, "1.4.0", opener=net)
+        self.assertIs(st["reached"], False)
+        self.assertTrue(st["checkedAt"])
+        self.assertEqual(st["latest"], "1.4.1")      # the last answer GitHub gave still stands
+        self.assertTrue(st["newer"])
+        with open(os.path.join(self.ws, ".firetoad", "log", "updates.jsonl"), encoding="utf-8") as fh:
+            log = fh.read().splitlines()
+        last = json.loads(log[-1])
+        self.assertEqual((last["to"], last["ok"], last["how"]), ("GitHub", False, "manual"))
+
+    def test_offline_never_raises_whatever_goes_wrong(self):
+        def broken(req, timeout=None):
+            raise OSError("no route to host")
+        st = updates.check_now(self.ws, "1.4.0", opener=broken)
+        self.assertIs(st["reached"], False)
+        self.assertFalse(st["newer"])
+
+    def test_under_firetoad_offline_nothing_is_sent(self):
+        old = os.environ.get("FIRETOAD_OFFLINE")
+        os.environ["FIRETOAD_OFFLINE"] = "1"
+        try:
+            st = updates.check_now(self.ws, "1.4.0")
+        finally:
+            if old is None:
+                os.environ.pop("FIRETOAD_OFFLINE", None)
+            else:
+                os.environ["FIRETOAD_OFFLINE"] = old
+        self.assertIs(st["reached"], False)
+        self.assertTrue(st["checkedAt"])
+
+    def test_it_asks_github_only_and_leaves_the_days_requests_due(self):
+        net = Release()
+        updates.check_now(self.ws, "1.4.0", opener=net)
+        self.assertEqual(hosts(net), ["api.github.com"])
+        self.assertTrue(updates.due(self.ws, "2026-12-06"))
+        updates.check(self.ws, "1.4.0", opener=net, today="2026-12-06")
+        self.assertIn("firetoad.goatcounter.com", hosts(net))
+
+    def test_it_works_with_automatic_updates_off(self):
+        updates.set_auto(self.ws, False)
+        st = updates.check_now(self.ws, "1.4.0", opener=Release())
+        self.assertFalse(st["auto"])
+        self.assertTrue(st["newer"])
+        # turned off again: what that check found is not said
+        updates.set_auto(self.ws, False)
+        st = updates.status(self.ws, "1.4.0")
+        self.assertFalse(st["newer"])
+        self.assertIsNone(st["checkedAt"])
+
+    def test_it_works_in_a_folder_still_waiting_for_its_121_answer(self):
+        p = os.path.join(self.ws, ".firetoad", "settings.json")
+        os.makedirs(os.path.dirname(p))
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump({"updates": {"on": False, "declined": "2026-11-29"}}, fh)
+        st = updates.check_now(self.ws, "1.4.0", opener=Release())
+        self.assertTrue(st["ask"])            # still asked; checking by hand is not an answer
+        self.assertTrue(st["newer"])
+
+    def test_the_days_check_keeps_the_notes_too(self):
+        st = updates.check(self.ws, "1.4.0", opener=Release(), today="2026-12-06")
+        self.assertTrue(st["newer"])
+        self.assertTrue(st["notes"])
+        self.assertTrue(st["checkedAt"])
+
+
 class SaidNoIn121(unittest.TestCase):
     """An owner who said no to 1.2.1's "Check for new versions" is asked once more in Settings
     (2026-12-02, the owner: 「再问一次」): both switches off, and no request of either kind, until

@@ -500,16 +500,21 @@ def waiting_words(lang, items):
     return t_w(lang, "w_and").join(parts)
 
 
-def update_line(lang, upd):
-    """"FIRE Toad 1.3.0 is out. Download ↗" above the steps, when the check is on and found one."""
+def update_line(lang, upd, base=None):
+    """"FIRE Toad 1.3.0 is available. View update ›" above the steps, when a check found one: the
+    link opens Settings › Software Update on the dashboard (its notes and Update Now, 2026-12-06);
+    with no dashboard address, the website."""
     if not upd or not upd.get("newer"):
         return ""
     if upd.get("staged"):
         return f'<p class="newv">{e(t(lang, "upd_staged", latest=upd.get("latest")))}</p>'
     if upd.get("downloading"):
         return f'<p class="newv">{e(t(lang, "upd_downloading", latest=upd.get("latest")))}</p>'
-    site = (upd.get("site") or {}).get(lang) or (upd.get("site") or {}).get("en") or ""
     key = "upd_failed" if upd.get("stageFailed") else "upd_new"
+    if base is not None:
+        return (f'<p class="newv">{e(t(lang, key, latest=upd.get("latest")))}'
+                f'<a href="{e(base)}/#p=set&amp;ss=update">{e(t(lang, "upd_view"))}</a></p>')
+    site = (upd.get("site") or {}).get(lang) or (upd.get("site") or {}).get("en") or ""
     return (f'<p class="newv">{e(t(lang, key, latest=upd.get("latest")))}'
             f'<a href="{e(site)}" target="_blank" rel="noopener">{e(t(lang, "upd_get"))}</a></p>')
 
@@ -549,7 +554,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     items = (q or {}).get("items") or []
     cur, _lead, _kw = current_step(st, q)
     view = VIEW_OF[cur]
-    busy = update_line(lang, upd) + tool_notice(lang, tool)
+    busy = update_line(lang, upd, base) + tool_notice(lang, tool)
     if job and not job.get("done"):
         busy += f'<p class="busy">{e(t(lang, "running_busy", verb=job["verb"]))}</p>'
     elif held:

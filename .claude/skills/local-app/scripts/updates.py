@@ -45,7 +45,17 @@ Every request is written to .firetoad/log/updates.jsonl, for support; Settings s
 them (2026-12-01, the owner: 「删掉这个」), only what the last check found. The choices live in .firetoad/settings.json under "updates".
 A request that fails is not retried until the next day; it never stops the app.
 
+Checking by hand (2026-12-06, the owner: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」):
+Settings → Software Update has a "Check for Updates" button, as on an iPhone. check_now() asks
+GitHub for the newest release and nothing else — no count, whichever switch is on — and is not
+the day's check: the once-a-day requests still go the next time they are due. What any check
+found is kept with the time it ran (`checkedAt`), and the release's own notes (`notes`, the part
+before "The full list is in" and the install lines; `notesZh` from a <!-- zh --> … <!-- /zh -->
+block when a release carries one), so the page can say "Up to date, last checked today 14:32",
+"FIRE Toad 1.4.1 is available" with what changed, or that GitHub could not be reached.
+
     python3 .claude/skills/local-app/scripts/updates.py <workspace> status
+    python3 .claude/skills/local-app/scripts/updates.py <workspace> check
     python3 .claude/skills/local-app/scripts/updates.py <workspace> auto on|off
     python3 .claude/skills/local-app/scripts/updates.py <workspace> count on|off
 """
@@ -149,7 +159,9 @@ def set_auto(root, on):
         s.pop("checked", None)      # the day's check runs now, not tomorrow
         s.pop("reached", None)
     else:
-        s.pop("staged", None)
+        # what an earlier check found is not said once updates are off; a check by hand says it again
+        for k in ("staged", "latest", "reached", "checkedAt") + FOUND:
+            s.pop(k, None)
     _save(root, s)
 
 
@@ -246,18 +258,62 @@ def _count(root, version, path, title, what, opener):
         return False
 
 
-def _latest(root, s, version, opener):
+# what a check keeps about the newest release, beside `latest`
+FOUND = ("notes", "notesZh", "published", "url")
+NOTES_MAX = 3000
+_ZH = re.compile(r"<!--\s*zh\s*-->(.*?)<!--\s*/zh\s*-->", re.S)
+# a release's notes end where the pointer to the changelog or the install lines begin
+_NOTES_END = re.compile(r"^\s*(The full list is in|\*\*Install\*\*|SHA-256)", re.M)
+
+
+def notes_of(body):
+    """(notes, notesZh) from a release's body: the changes, without the install lines, the
+    checksums or a Chinese block; the Chinese block on its own, or "" when there is none."""
+    body = str(body or "").replace("\r\n", "\n")
+    m = _ZH.search(body)
+    zh = m.group(1).strip() if m else ""
+    en = _ZH.sub("", body)
+    cut = _NOTES_END.search(en)
+    en = (en[:cut.start()] if cut else en).strip()
+    return en[:NOTES_MAX], zh[:NOTES_MAX]
+
+
+def _now():
+    return datetime.datetime.now().isoformat(timespec="seconds")
+
+
+def _latest(root, s, version, opener, how="daily"):
+    s["checkedAt"] = _now()
+    tag = {} if how == "daily" else {"how": how}
     try:
         data = json.loads(_get(LATEST, version, opener).decode("utf-8"))
         latest = str(data.get("tag_name") or "").lstrip("v")
         if not vtuple(latest):
             raise ValueError("no version in the answer")
-        s.update(latest=latest, reached=True)
-        _log(root, {"to": "GitHub", "what": "latest", "ok": True, "latest": latest})
+        notes, zh = notes_of(data.get("body"))
+        s.update(latest=latest, reached=True, notes=notes, notesZh=zh,
+                 published=str(data.get("published_at") or "")[:10],
+                 url=str(data.get("html_url") or "") if str(data.get("html_url") or "").startswith("https://github.com/") else "")
+        _log(root, {"to": "GitHub", "what": "latest", "ok": True, "latest": latest, **tag})
     except Exception as e:  # noqa: BLE001  offline, rate-limited, a changed answer: tomorrow
         s["reached"] = False
-        _log(root, {"to": "GitHub", "what": "latest", "ok": False, "why": type(e).__name__})
+        _log(root, {"to": "GitHub", "what": "latest", "ok": False, "why": type(e).__name__, **tag})
     _save(root, s)
+
+
+def check_now(root, version, opener=None):
+    """Check for Updates, by hand: the newest version from GitHub, now, whatever the switches say
+    and whether or not the day's check ran. Nothing is counted, and `checked` (the day's requests)
+    is left alone. Returns status(). Never raises for the network; under FIRETOAD_OFFLINE (the
+    tests and the selftest) it sends nothing and says GitHub was not reached."""
+    s = settings(root)
+    if os.environ.get("FIRETOAD_OFFLINE") and opener is None:
+        s.update(checkedAt=_now(), reached=False)
+        _save(root, s)
+        _log(root, {"to": "GitHub", "what": "latest", "ok": False, "why": "offline", "how": "manual"})
+        return status(root, version)
+    _latest(root, s, version, opener or urllib.request.urlopen, how="manual")
+    return status(root, version)
 
 
 def staged_result(root, version, ok, why=""):
@@ -300,17 +356,21 @@ def status(root, version=None):
     of the newest version did not go through."""
     s = settings(root)
     latest, a, checked = s.get("latest"), auto(root), s.get("checked")
-    newer = a and is_newer(latest, version)
+    # what the last check found, by hand or the day's: turning updates off forgets it (set_auto),
+    # and a 1.2.1 folder still waiting for its answer says nothing until it is checked by hand
+    at = s.get("checkedAt") or (checked if a else None)
+    newer = (a or bool(s.get("checkedAt"))) and is_newer(latest, version)
     return {"auto": a, "count": counting(root), "ask": waiting(root),
-            "version": version, "latest": latest, "checked": checked,
-            "reached": s.get("reached") if a and checked else None,
+            "version": version, "latest": latest, "checked": checked, "checkedAt": at,
+            "reached": s.get("reached") if at else None,
+            **({k: s.get(k) or "" for k in FOUND} if newer else {}),
             "newer": newer, "staged": newer and s.get("staged") == latest,
             "stageFailed": bool(newer and s.get("stageFailed") == latest and s.get("staged") != latest),
             "site": SITE, "tell": TELL, "history": history(root)[:24]}
 
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("status", "auto", "count") or (argv[1] != "status" and argv[2:3] not in (["on"], ["off"])):
+    if len(argv) < 2 or argv[1] not in ("status", "check", "auto", "count") or (argv[1] not in ("status", "check") and argv[2:3] not in (["on"], ["off"])):
         print(__doc__)
         return 2
     root = os.path.abspath(argv[0])
@@ -318,6 +378,8 @@ def main(argv):
         set_auto(root, argv[2] == "on")
     elif argv[1] == "count":
         set_count(root, argv[2] == "on")
+    elif argv[1] == "check":
+        check_now(root, None)
     print(json.dumps(status(root), indent=2, ensure_ascii=False))
     return 0
 
