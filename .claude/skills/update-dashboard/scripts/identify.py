@@ -266,13 +266,16 @@ def by_name(name, docs, reg):
 
 # ---------------------------------------------------------------- naming a file
 def name_file(path, reg, name=None):
-    """{doc: key | None, by, why, code, kind}: the register's document this file is, from what it
-    says. Reads the file; stores nothing. `name` is the file's name when `path` is a copy."""
+    """{doc: key | None, by, why, code, kind, end}: the register's document this file is, from what
+    it says, and for a statement the last day of the period it prints (`end`, so the panel can say
+    which months are still to fetch without reading it again). Reads the file; stores nothing.
+    `name` is the file's name when `path` is a copy."""
     name = name or os.path.basename(path)
     low = name.lower()
     docs = reg.get("documents", [])
-    out = lambda doc, by, kind, why=None, code=None: {"doc": doc["key"] if doc else None, "by": by if doc else None,
-                                                      "kind": kind, "why": why, "code": None if doc else code}
+    out = lambda doc, by, kind, why=None, code=None, end=None, also=None: {
+        "doc": doc["key"] if doc else None, "by": by if doc else None, "kind": kind, "why": why,
+        "code": None if doc else code, "end": end if doc else None, "also": (also or {}) if doc else {}}
 
     if low.endswith(IMAGES):
         shots = [d for d in docs if d.get("into") == "foreign.json"]
@@ -351,14 +354,23 @@ def name_file(path, reg, name=None):
             reads = _statements(path)
         except ParserUnavailable as e:
             return out(None, None, "statement", f"{e}", "pypdf")
-        hits, plain, seen = [], [], []
+        hits, plain, seen, ends, others = [], [], [], {}, {}
         for parser, res in reads:
             parts = res.get("accounts") or [res]
             d4 = digits(parts[0].get("account"))[-4:]
+            end = (parts[0].get("period") or res.get("period") or {}).get("to")
             seen.append((parser, parts[0], d4))
+            # one statement may print several accounts (a BMO chequing statement prints the
+            # savings account too): the import reads each, so each is counted as in the folder
+            for x in parts[1:]:
+                x4 = digits(x.get("account"))[-4:]
+                for d in docs:
+                    if x4 and d.get("parser") == parser and digits(_acct_of(reg, d).get("id")).endswith(x4):
+                        others.setdefault(parser, {})[d["key"]] = (x.get("period") or res.get("period") or {}).get("to")
             for d in docs:
                 if d.get("parser") != parser:
                     continue
+                ends.setdefault(d["key"], end)
                 if not d4:
                     plain.append(d)
                 elif digits(_acct_of(reg, d).get("id")).endswith(d4):
@@ -366,12 +378,13 @@ def name_file(path, reg, name=None):
         # a reading that reconciles is trusted over one that does not
         best = [d for ok, d in hits if ok] or [d for ok, d in hits]
         best = list({d["key"]: d for d in best}.values()) or list({d["key"]: d for d in plain}.values())
+        also = lambda d: {k: v for k, v in others.get(d.get("parser"), {}).items() if k != d["key"]}
         if len(best) == 1:
-            return out(best[0], "contents", "statement")
+            return out(best[0], "contents", "statement", end=ends.get(best[0]["key"]), also=also(best[0]))
         if best:
             d = by_name(name, best, reg)
             if d:
-                return out(d, "name", "statement")
+                return out(d, "name", "statement", end=ends.get(d["key"]), also=also(d))
             return out(None, None, "statement", "a statement more than one document could be, and its name does not "
                                                 "say which: " + ", ".join(x["key"] for x in best), "ambiguous")
         if seen:
@@ -436,7 +449,7 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
     st = _load(root)
     docs = {d["key"]: d for d in reg.get("documents", [])}
     res = {"name": name, "path": path, "sha": h, "doc": None, "key": None, "label": None, "by": None,
-           "kind": None, "why": None, "code": None, "skip": False, "pending": False}
+           "kind": None, "why": None, "code": None, "end": None, "also": {}, "skip": False, "pending": False}
     mine = st["owner"].get(h)
     kept = st["files"].get(h) if st.get("register") == rh else None
     if kept is None and read:
@@ -448,7 +461,7 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
                 s["files"][h] = kept
             _update(root, put)
     if kept:
-        res.update({k: kept.get(k) for k in ("by", "kind", "why", "code")})
+        res.update({k: kept.get(k) for k in ("by", "kind", "why", "code", "end")}, also=kept.get("also") or {})
         res["key"] = kept.get("doc") if kept.get("doc") in docs else None
     elif not mine:
         res["pending"] = True

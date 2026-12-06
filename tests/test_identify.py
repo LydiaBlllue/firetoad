@@ -103,6 +103,12 @@ class Statements(Base):
                 r = self.named(self.chequing(name))
                 self.assertEqual((r["doc"], r["by"]), ("Chequing 1234", "contents"))
 
+    def test_a_statement_keeps_the_last_day_it_prints(self):
+        # so the panel can say which months are still to fetch without reading it again
+        self.assertEqual(self.named(self.chequing("foo.pdf"))["end"], E.isoformat())
+        identify.inbox(self.root)
+        self.assertEqual(identify.inbox(self.root, read=False)[0]["end"], E.isoformat())
+
     def test_a_card_under_the_chequing_name_is_the_card(self):
         p = os.path.join(self.root, "inbox", "20261005_BMO_CHQ1234_October 5, 2026.pdf")
         write_pdf(p, fixtures.bmo_mastercard("5678", S, E, 0.0, [{"date": "2026-09-20", "description": "EXAMPLE GROCER",
@@ -287,6 +293,55 @@ class Import(Base):
         plan = update.Plan(); plan.hand = {}
         named = update.classify_inbox(update.Workspace(self.root), plan)
         self.assertEqual((len(named), [os.path.basename(p) for p in plan.delete]), (1, ["b.csv"]))
+
+
+class TwoAccounts(Base):
+    """A statement that prints two accounts (a BMO chequing statement printing the savings account
+    too) is the first account's file, and counts as in the folder for the second as well."""
+
+    def test_the_second_account_is_counted(self):
+        reg = json.loads(json.dumps(REGISTER))
+        reg["accounts"].append({"key": "sav", "inst": "BMO", "name": "Savings", "kind": "Savings", "id": "…4321"})
+        reg["documents"].append({"key": "Savings 4321", "ep": "BMO", "file": "<Month D, YYYY>-2.pdf", "closes": "5th",
+                                 "parser": "bmo_banking", "into": "savings.csv", "covers": ["sav"], "tags": ["BMO_SAV4321"]})
+        self.write_register(reg)
+        reading = {"reconcile": {"ok": True}, "accounts": [
+            {"account": "0006 1234", "period": {"from": "2026-09-05", "to": "2026-10-05"}},
+            {"account": "0006 4321", "period": {"from": "2026-09-05", "to": "2026-10-05"}}]}
+        self.put("both.pdf", data=b"%PDF-1.4 made up")
+        with mock.patch.object(identify, "_statements", return_value=[("bmo_banking", reading)]):
+            r = identify.inbox(self.root)[0]
+        self.assertEqual((r["key"], r["end"], r["also"]), ("Chequing 1234", "2026-10-05", {"Savings 4321": "2026-10-05"}))
+
+
+class StillNeeded(unittest.TestCase):
+    """What the panel says is still to fetch counts the statements already in inbox/ by the period
+    each prints (status.still_missing). Until 1.5.0 it compared counts: four files against five
+    months said all five were missing; twelve files, three of them copies, against twelve months
+    said nothing was."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(_paths.SKILLS, "monthly-import", "scripts"))
+        import status
+        self.f = status.still_missing
+
+    def test_the_months_the_folder_holds_are_not_asked_for(self):
+        have = [{"end": "2026-07-24"}, {"end": "2026-08-25"}, {"end": "2026-09-25"}, {"end": "2026-10-23"}]
+        months, gaps = self.f(["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], [], have)
+        self.assertEqual((months, gaps), (["2026-11"], []))
+
+    def test_copies_of_one_month_count_once(self):
+        have = [{"end": "2026-06-05"}, {"end": "2026-06-05"}, {"end": "2026-07-03"}]
+        self.assertEqual(self.f(["2026-06", "2026-07", "2026-08"], [], have)[0], ["2026-08"])
+
+    def test_a_statement_ending_in_a_gap_fills_it(self):
+        gaps = [{"from": "2026-03-05", "to": "2026-04-02"}, {"from": "2026-08-05", "to": "2026-09-04"}]
+        self.assertEqual(self.f([], gaps, [{"end": "2026-04-02"}])[1], [gaps[1]])
+
+    def test_a_file_not_read_yet_is_taken_for_the_earliest_month(self):
+        self.assertEqual(self.f(["2026-10", "2026-11"], [], [{"end": None}])[0], ["2026-11"])
+        gaps = [{"from": "2026-03-05", "to": "2026-04-02"}]
+        self.assertEqual(self.f(["2026-11"], gaps, [{}, {}]), ([], []))
 
 
 class Migration(unittest.TestCase):
