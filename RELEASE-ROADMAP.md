@@ -9,7 +9,7 @@ already shipped is in [`CHANGELOG.md`](CHANGELOG.md).
   an emergency fund, fees, compounding, when to take a pension — set out in order, each in one
   sentence, with a formula or a chart, its source, and where you stand on it today.
 
-## 1.5.0
+## 1.6.0
 
 - **Income that needs no work, of every kind.** Rent from a property, royalties, a pension, an
   annuity: each counts toward the day work becomes optional, beside what your investments can
