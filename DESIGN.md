@@ -333,7 +333,10 @@
   register, not a second set of books**. Under the table, **What no file shows yet** (`GAPS`, from
   Statements in 1.0.6) — **only when there is something in it**: with nothing missing the card is
   not on the page and its name is not in the sidebar (2026-12-06, the owner, of a card that said
-  only *Nothing missing*: 「没用删了，浪费位置」) — and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6):
+  only *Nothing missing*: 「没用删了，浪费位置」) — and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6;
+  like the card above it, there only when there is a row, so an owner with no bank statement
+  sees no search box over an empty table; with one section left on the page the sidebar lists
+  none, a list of one being no list):
   each typed ledger row — transfers, fees and e-Transfers one row each, newest first, sixty at a
   time, the year beside a date that is not this year's — with a search that reads the label and
   the bank's own words, and one pill per account when there is more than one.
@@ -599,7 +602,11 @@ these jobs is deleted, not shortened.
   `SUBMITTED`, never written down.
 - The last column, **Last in**, is the date the newest file of that source came, in amber with
   its age past 30 days. Which months are missing the dots already say; the sentence above the
-  grid names what is still to bring.
+  grid names what is still to bring, **and is not there when everything is in** (2026-12-06, the
+  owner: what takes a place and says nothing goes; until then it said *Everything due in 2026 is
+  in* over a grid of filled dots).
+- **With no statement owed at all** — every account typed by hand at setup — the card is one
+  sentence saying so: no year to pick, no empty grid, no key to its marks.
 - **A source whose accounts are all closed** (1.5.0) keeps its row and what it filed, says
   *Closed* after its name, and owes nothing: its unfiled months are grey dots, its date is never
   amber, it is not in the sentence above the grid, and it does not hold back *Data as of* under

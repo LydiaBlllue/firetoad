@@ -68,6 +68,38 @@ class ThePage(unittest.TestCase):
         self.assertNotIn("acct.gaps_empty", WORDS)
 
 
+class NothingToSay(unittest.TestCase):
+    """What takes a place and says nothing is not drawn (the owner, 2026-12-06; DESIGN.md §4, 5c).
+    How each of these looks for an owner with no bank statement, with typed balances only and with
+    everything in is walked in a browser; here the parts are held in place."""
+
+    def test_the_bank_rows_are_there_only_when_there_is_a_row(self):
+        self.assertIn('$("secRows").hidden = !CHEQUING.length', fn("renderChq"))
+        self.assertIn("secRows: () => CHEQUING.length > 0", PAGE)        # nor named in the sidebar
+        self.assertNotIn("acct.no_statement", WORDS)
+
+    def test_one_section_left_is_not_listed(self):
+        self.assertIn("return on.length > 1 ? on : [];", PAGE)
+
+    def test_with_everything_in_the_sentence_above_the_grid_is_not_there(self):
+        trk = fn("renderTracker")
+        self.assertIn('$("trackBring").hidden = !missing.length', trk)
+        self.assertIn('T("src.still_to_bring"', trk)                      # what is missing is still named
+        self.assertNotIn("src.all_in", WORDS)
+
+    def test_with_no_statement_owed_the_card_is_one_sentence(self):
+        trk = fn("renderTracker")
+        said, grid = trk.index('T("src.none_typed"); return;'), trk.index('<table class="trk">')
+        self.assertLess(said, grid)                                       # said, and nothing drawn after it
+        self.assertIn('["srcYears", "tracker", "trackCap"].forEach(id => { $(id).hidden = typed; })', trk)
+        # typed by hand means no document at all, not documents whose accounts are all closed
+        self.assertIn("const typed = !SOURCES.some(r => !r.optional);", trk)
+
+    def test_the_page_no_longer_asks_for_the_sentences_taken_out(self):
+        for k in ("acct.gaps_empty", "acct.no_statement", "src.all_in"):
+            self.assertNotIn('"' + k + '"', PAGE, k)
+
+
 class TheWords(unittest.TestCase):
     AGREED = {
         "acct.close_btn": ("Close this account", "停用这个账户"),

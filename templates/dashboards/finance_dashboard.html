@@ -1178,8 +1178,9 @@ const PAGE_SECS = {
 PAGES.forEach(p => { p.secs = PAGE_SECS[p.k] || []; });
 // A section that has nothing to say is not on the page, and not in the sidebar's list either
 // (2026-12-06, the owner: an empty card is a wasted place).
-const SEC_SHOWN = {secGaps: () => GAPS.length > 0};
-const secsOf = p => (p.secs || []).filter(x => !SEC_SHOWN[x[0]] || SEC_SHOWN[x[0]]());
+const SEC_SHOWN = {secGaps: () => GAPS.length > 0, secRows: () => CHEQUING.length > 0};
+// One section left is the page itself: a list of one is not a list, so nothing is listed.
+const secsOf = p => { const on = (p.secs || []).filter(x => !SEC_SHOWN[x[0]] || SEC_SHOWN[x[0]]()); return on.length > 1 ? on : []; };
 const PILL_PAGES = ["cat","budget"];                          // driven by the month cursor
 const YEAR_PAGES = ["cat","income","trends","budget"];                 // driven by the year container
 let curPage = "home";   // real starting page is chosen at boot from ST.p
@@ -2538,6 +2539,8 @@ function renderYr(){
 // account. The year follows the year pills, like the rest of the page.
 let chqAcct = "", chqQ = "", chqN = 8;   // a long table starts with its newest rows; Show more brings the rest
 function renderChq(){
+  // no bank statement yet (cards only, or balances typed by hand): no search box over an empty table
+  $("secRows").hidden = !CHEQUING.length;
   const accts = [...new Set(CHEQUING.map(r => r.src))];
   $("chqAcct").innerHTML = accts.length > 1 ? ["", ...accts].map(a =>
     '<button class="pill'+(a === chqAcct ? " sel" : "")+'" data-a="'+a+'">'+(a || T("acct.filter_all"))+'</button>').join("") : "";
@@ -2553,7 +2556,7 @@ function renderChq(){
       {h:T("acct.col_type"), c: r => esc(STR["ledger.type." + r.type] ? T("ledger.type." + r.type) : r.type), a:"l", m:1, num:false}]
       .concat(accts.length > 1 ? [{h:T("acct.col_account"), c: r => esc(r.src), a:"l", m:1, nw:1, num:false}] : [])
       .concat([{h:T("acct.col_amount"), c: r => fmt2(r.amount), nw:1}]),
-    rows.slice(0, chqN), {inner: true, empty: CHEQUING.length ? T("acct.no_match") : T("acct.no_statement")});
+    rows.slice(0, chqN), {inner: true, empty: T("acct.no_match")});
   $("chqMore").innerHTML = rows.length > chqN
     ? '<button class="pill" id="chqMoreB" style="margin-top:8px">'+T("acct.show_more", {n: Math.min(60, rows.length - chqN), m: rows.length - chqN})+'</button>' : "";
   if($("chqMoreB")) $("chqMoreB").onclick = () => { chqN += 60; renderChq(); };
@@ -4085,6 +4088,12 @@ const GAPS = [];
 let trackYear = TODAY.slice(0,4);
 const cell = (ym,cls,nowYM) => '<td class="'+(ym===nowYM?"now":"")+'"><span class="mk '+cls+'" title="'+ym+'"></span></td>';
 function renderTracker(){
+  // Set up from typed balances alone (2026-11-29): no statement is owed, so there is no grid to
+  // draw. One sentence says so, with no year to pick, no empty grid and no key to its marks.
+  const typed = !SOURCES.some(r => !r.optional);
+  ["srcYears", "tracker", "trackCap"].forEach(id => { $(id).hidden = typed; });
+  $("trackBring").hidden = false;
+  if(typed){ $("trackBring").innerHTML = T("src.none_typed"); return; }
   const years = [...new Set(Object.values(SUBMITTED).flat().map(m => m.slice(0,4)))].sort();
   if(!years.length) years.push(TODAY.slice(0,4));      // nothing filed yet: this year, empty
   if(!years.includes(trackYear)) trackYear = years[years.length-1];
@@ -4123,10 +4132,11 @@ function renderTracker(){
   });
   out += '</table>';
   $("tracker").innerHTML = out;
+  // The sentence above the grid names what is still to bring. With everything in it is not
+  // there: the dots already say so (the owner, 2026-12-06).
   const missing = missingSources(trackYear);
-  // set up from typed balances alone (2026-11-29): no statement is owed yet, and none is missing
-  $("trackBring").innerHTML = !SOURCES.some(r => !r.optional && !DOC_ENDED.includes(r.src)) ? T("src.none_typed")
-    : missing.length ? T("src.still_to_bring", {year: trackYear, sources: listJoin(missing.map(r => r.nm))}) : T("src.all_in", {year: trackYear});
+  $("trackBring").hidden = !missing.length;
+  $("trackBring").innerHTML = missing.length ? T("src.still_to_bring", {year: trackYear, sources: listJoin(missing.map(r => r.nm))}) : "";
   $("trackCap").innerHTML = '<div class="cap" style="margin-top:8px">'+T("src.legend")+'</div>';
 }
 function renderSources(){

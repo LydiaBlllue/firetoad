@@ -203,10 +203,6 @@
   "en": "No transactions match your search.",
   "zh": "没有符合搜索条件的交易。"
  },
- "acct.no_statement": {
-  "en": "No bank statement yet.",
-  "zh": "尚无银行对账单。"
- },
  "acct.reopen_btn": {
   "en": "Reopen this account",
   "zh": "恢复这个账户"
@@ -4330,10 +4326,6 @@
  "src.age_days": {
   "en": "{n}d",
   "zh": "{n} 天"
- },
- "src.all_in": {
-  "en": "Everything due in {year} is in.",
-  "zh": "{year}年应到的对账单均已到齐。"
  },
  "src.filed_each_month": {
   "en": "Filed each month",
