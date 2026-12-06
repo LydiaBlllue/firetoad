@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **TD chequing is confirmed**: a real TD download, OFX and CSV, read and reconciled, the OFX to
+  TD's own balance and the CSV row by row. The banks page says so; TD savings and the Visa stay
+  expected until a file of theirs is read.
+- **A CSV account's currency is asked.** A bank's CSV names no currency (an OFX does), so a
+  US-dollar account read from one was filed as Canadian. The setup's accounts screen now offers
+  Canadian or US dollars beside the balance of every account read from a CSV, and the question
+  the interview asks names the currency too.
+
 ## 1.4.0 — 2026-12-06
 
 - **A missing statement no longer stops the setup or the import.** When a statement's opening
