@@ -181,6 +181,50 @@ class Kept(Base):
         self.assertEqual(identify.inbox(self.root, read=False)[0]["key"], "Holdings")
 
 
+def ofx(*accts):
+    """A bank's OFX download carrying these account ids (made up), one statement each."""
+    body = "".join(f"<STMTRS><CURDEF>CAD<BANKACCTFROM><BANKID>001<ACCTID>{a}<ACCTTYPE>CHECKING</BANKACCTFROM>"
+                   "<BANKTRANLIST><DTSTART>20260901<DTEND>20260930</BANKTRANLIST>"
+                   "<LEDGERBAL><BALAMT>100.00<DTASOF>20260930</LEDGERBAL></STMTRS>" for a in accts)
+    return "OFXHEADER:100\nDATA:OFXSGML\n\n<OFX><BANKMSGSRSV1><STMTTRNRS>" + body + "</STMTTRNRS></BANKMSGSRSV1></OFX>\n"
+
+
+class Ofx(Base):
+    """An OFX download goes to the register's OFX document by the account ids in it; for accounts
+    registered with other files it says so, and is never pointed at a document that cannot read it
+    (2026-12-06: it was called "no account in it", and the owner was offered the PDF documents)."""
+
+    def test_accounts_registered_with_pdfs_say_so(self):
+        r = self.named(self.put("download.ofx", ofx("00012341234")))
+        self.assertEqual((r["doc"], r["code"]), (None, "no_ofx_doc"))
+        self.assertIn("Chequing 1234", r["why"])
+
+    def test_an_ofx_document_names_it(self):
+        reg = json.loads(json.dumps(REGISTER))
+        reg["documents"].append({"key": "BMO OFX", "ep": "BMO", "file": "<date>.ofx", "parser": "ofx",
+                                 "into": "chequing.csv", "covers": ["chq"], "tags": ["BMO_OFX"]})
+        self.write_register(reg)
+        r = identify.name_file(self.put("anything.qfx", ofx("00012341234")), identify.load_register(self.root))
+        self.assertEqual((r["doc"], r["by"]), ("BMO OFX", "contents"))
+
+    def test_an_unknown_account_is_new_and_none_is_unread(self):
+        self.assertEqual(self.named(self.put("a.ofx", ofx("00099999999")))["code"], "new_account")
+        self.assertEqual(self.named(self.put("b.ofx", "<OFX></OFX>\n"))["code"], "unread")
+
+    def test_only_a_document_that_reads_it_is_offered(self):
+        docs = {d["key"]: d for d in self.reg["documents"]}
+        self.assertFalse(identify.fits(docs["Chequing 1234"], "download.ofx"))
+        self.assertFalse(identify.fits(docs["TD A"], "download.ofx"))
+        self.assertFalse(identify.fits(docs["TD A"], "statement.pdf"))
+        self.assertFalse(identify.fits(docs["Chequing 1234"], "export.csv"))
+        self.assertTrue(identify.fits(docs["Chequing 1234"], "renamed.PDF"))
+        self.assertTrue(identify.fits(docs["Alex"], "alex.xlsx"))
+        self.put("download.ofx", ofx("00012341234"))
+        with self.assertRaises(ValueError):
+            identify.choose(self.root, "download.ofx", "doc:Chequing 1234")
+        self.assertTrue(identify.choose(self.root, "download.ofx", "skip")["skip"])
+
+
 class Asked(Base):
     """What nothing names is the owner's to say, once, for that file."""
 

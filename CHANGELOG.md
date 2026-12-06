@@ -15,6 +15,9 @@
   it is not a statement and stays out of the import. The answer is kept for that file; files
   left out are listed under the table and can be asked again. The question that attached a first
   statement to an account typed at setup is now this one.
+- **An OFX download for accounts set up with PDF statements says so**, instead of "no account in
+  it", and is not offered the PDF statements' accounts: a file is only ever pointed at an account
+  whose reader can read it.
 - **TD chequing is confirmed**: a real TD download, OFX and CSV, read and reconciled, the OFX to
   TD's own balance and the CSV row by row. The banks page says so; TD savings and the Visa stay
   expected until a file of theirs is read.

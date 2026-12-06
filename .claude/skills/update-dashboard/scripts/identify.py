@@ -80,9 +80,38 @@ NOTES = {
 }
 # Why a file was not named, as a code the panel says in the owner's language (strings.py
 # `why_<code>`); `why` beside it is the English for the chat.
-WHY = ("new_account", "ambiguous", "unread", "pypdf", "no_shot_doc")
+WHY = ("new_account", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc")
 
 digits = lambda s: re.sub(r"\D", "", s or "")
+
+
+def _family(parser):
+    """What kind of file a document's reader reads: pdf, csv, ofx — or None, read by hand (a
+    broker export, a counterparty's ledger, a screenshot), which any file may be."""
+    if parser == "ofx":
+        return "ofx"
+    if parser == "csv":
+        return "csv"
+    return "pdf" if parser in PDF_PARSERS else None
+
+
+def fits(doc, name):
+    """Whether this document's reader could read a file of this kind. The owner is never offered,
+    and choose() refuses, a document whose reader cannot (2026-12-06: an OFX download pointed at a
+    PDF statement's document would fail at the import, after the owner had answered). Only what
+    can never work is ruled out: an OFX is read by the OFX reader alone, a PDF reader reads only a
+    PDF, a CSV reader no PDF, OFX or picture."""
+    low = name.lower()
+    kind = "ofx" if low.endswith((".ofx", ".qfx")) else "pdf" if low.endswith(".pdf") \
+        else "image" if low.endswith(IMAGES) else "other"
+    fam = _family(doc.get("parser"))
+    if kind == "ofx" or fam == "ofx":
+        return kind == fam
+    if fam == "pdf":
+        return kind == "pdf"
+    if fam == "csv":
+        return kind == "other"
+    return True
 
 
 # ---------------------------------------------------------------- reading a file
@@ -272,8 +301,16 @@ def name_file(path, reg, name=None):
         if new:
             return out(None, None, "ofx", f"an OFX download for account(s) {', '.join('…' + i[-4:] for i in new)} "
                                           f"the register does not know yet", "new_account")
-        return out(None, None, "ofx", "an OFX download whose accounts belong to more than one document"
-                   if hit else "an OFX download with no account in it", "ambiguous" if hit else "unread")
+        if hit:
+            return out(None, None, "ofx", "an OFX download whose accounts belong to more than one document", "ambiguous")
+        if keys:
+            # The accounts are known, but each is registered with another kind of file (a PDF
+            # statement, a CSV): nothing here reads this one until an OFX document is registered.
+            # Using both for one account would overlap (statements.py), so it is never guessed.
+            have = sorted({d["key"] for d in docs if keys & set(d.get("covers") or [])})
+            return out(None, None, "ofx", "an OFX download for accounts registered with other files ("
+                       + ", ".join(have) + "); accounts.json has no OFX document for them", "no_ofx_doc")
+        return out(None, None, "ofx", "an OFX download with no account in it", "unread")
 
     if low.endswith(".csv"):
         kind = sniff_csv(path)
@@ -487,6 +524,8 @@ def choose(root, name, choice):
     if choice == "skip":
         ans = {"skip": True}
     elif choice.startswith("doc:") and any(d["key"] == choice[4:] for d in reg.get("documents", [])):
+        if not fits(next(d for d in reg["documents"] if d["key"] == choice[4:]), path):
+            raise ValueError(f"{choice[4:]!r} is read from another kind of file; {name!r} cannot be its")
         ans = {"doc": choice[4:]}
     elif choice == "ask":
         ans = None                              # take the answer back

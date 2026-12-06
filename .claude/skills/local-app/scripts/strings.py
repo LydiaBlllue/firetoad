@@ -85,6 +85,8 @@ S = {
     "why_unread": {"en": "No statement FIRE Toad can read is in this file.", "zh": "文件中没有可读取的对账单。"},
     "why_pypdf": {"en": "PDFs cannot be read on this computer yet.", "zh": "本机暂时无法读取 PDF。"},
     "why_no_shot_doc": {"en": "An image; no account is kept from screenshots.", "zh": "这是图片，没有账户通过截图记录。"},
+    "why_no_ofx_doc": {"en": "An OFX download. These accounts are registered with other files (such as PDF statements), and no OFX document is registered for them, so it is not imported.",
+                       "zh": "这是 OFX 下载文件。这些账户目前按其他文件（如 PDF 对账单）登记，登记中没有对应的 OFX 文档，因此不会导入。"},
     "reading": {"en": "Reading…", "zh": "正在识别…"},
     "attach_q": {"en": "Which account is it?", "zh": "这个文件属于哪个账户？"},
     "ask_docs": {"en": "Your accounts", "zh": "已登记的账户"},

@@ -205,7 +205,8 @@ def ask(lang, r, reg):
                                      for a in add_account.typed_rows(reg)])
         opts.append(f'<option value="new">{e(t(lang, "attach_new"))}</option>')
     elif r["kind"] != "image":
-        group(t(lang, "ask_docs"), [("doc:" + d["key"], identify.label(d)) for d in reg.get("documents", [])])
+        group(t(lang, "ask_docs"), [("doc:" + d["key"], identify.label(d)) for d in reg.get("documents", [])
+                                    if identify.fits(d, r["name"])])
     opts.append(f'<option value="skip">{e(t(lang, "ask_skip"))}</option>')
     return (f'<div class="ask" data-file="{e(r["name"])}"><select aria-label="{e(t(lang, "attach_q"))}">'
             f'<option value="" selected disabled>{e(t(lang, "attach_q"))}</option>{"".join(opts)}</select>'
