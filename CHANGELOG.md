@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.3 — 2026-12-06
+
+- **Several months of one account, dropped together, go in by their dates.** They were put in
+  order by the date in each file's name, and a name an earlier archive gave a statement starts
+  with the day it was filed away: months filed away on the same day went in alphabetically, April
+  before February, and the next one stopped the import with "a statement in between is missing"
+  though none was. The order is now the period each statement prints, whatever the files are
+  called.
+
+Nothing that is sent has changed. Your data's shape is unchanged.
+
 ## 1.3.2 — 2026-12-06
 
 - **FIRE蛙 in every Chinese sentence.** The dashboard's Settings already named the app FIRE蛙; the
