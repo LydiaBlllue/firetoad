@@ -11,7 +11,9 @@ whether two statements meet. This file keeps those four numbers, one row per sta
 the register's account key and the same statement tag the ledger rows and spending rows carry.
 
 It is a fact (the facts layer): written only by the import's parse step, from what the statement
-prints; never typed. A card's balances are as the statement prints them, owed positive.
+prints; never typed. A card's balances are as the statement prints them, owed positive. A bank's
+download into a ledger has a row too, for the rows it adds (update.download_record), so a
+statement → download → statement run is compared across the download like any other.
 
 A GAP IS NOT STORED. It is what two neighbouring rows of one account say (FINANCE.md §4a):
 
@@ -20,7 +22,7 @@ A GAP IS NOT STORED. It is what two neighbouring rows of one account say (FINANC
     unequal, more than HOLE days apart   a gap: both statements are filed, the stretch between
                                          is missing, and every calendar month it touches is left
                                          out of comparisons
-    unequal, touching or overlapping     a mismatch: the newer statement is held in inbox/
+    unequal, touching or overlapping     a mismatch: the statement being added is held in inbox/
 
 A pair with a balance missing on either side is not compared. Everything that needs the gaps —
 the import's questions, rebuild's MONTH_SKIP and the Accounts page, `fetch.py missing`, D1 and

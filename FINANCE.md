@@ -261,13 +261,21 @@ card's previous and new balance, owed positive, as printed. The opening is the o
 prints, else its first row's balance before that row's amount. A batch is put in order by the
 period each statement prints, never by its filename.
 
+A bank's download into a ledger (CSV or OFX) leaves a row too, for the rows it adds: from its
+first new row to its last, the balance before the first and after the last. It is compared like
+a statement, so a statement, then a download, then a statement is continuous when the balances
+meet. A card's download leaves none: it prints no balance that belongs to a day. Ledger rows
+with no `statements.csv` row are worked out from the rows when the next statement of that account
+arrives, so a neighbour is never missed. A ledger row dated outside its statement's period is an
+error (D32).
+
 Two neighbouring statements of one account are compared, closing against opening:
 
 | balances | dates | verdict | what happens |
 |---|---|---|---|
 | equal | any | **continuous** | filed. A bank that sends no statement for a month with no activity leaves equal balances either side |
 | unequal | more than **7 days** apart | **gap** | both filed; the days between are a gap |
-| unequal | touching or overlapping | **mismatch** | the newer statement stays in `inbox/` with its reason |
+| unequal | touching or overlapping | **mismatch** | the statement being added stays in `inbox/` with its reason |
 
 Seven days because a bank moves its closing day a day or two around a weekend. A pair with a
 balance missing on either side is not compared. A statement whose period overlaps one already

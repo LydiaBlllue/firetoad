@@ -669,13 +669,19 @@ def name_by_contents(ws, plan, path, quiet=False):
 
 
 def statement_record(ws, acc, doc, part):
-    """The statements.csv row a parsed statement makes, or None for what keeps none: a bank's
-    download (it covers the last 30 or 90 days, not a period of its own), a balance-only account,
-    a statement with no period. A ledger's balances are the ones it prints, else its first row's
-    balance before its amount and its last row's balance; a card's are its previous and new
-    balance, owed positive, as printed."""
+    """The statements.csv row a parsed statement makes, or None for what keeps none: a
+    balance-only account, a statement with no period. A ledger's balances are the ones it prints,
+    else its first row's balance before its amount and its last row's balance; a card's are its
+    previous and new balance, owed positive, as printed.
+
+    A bank's download into a ledger is recorded too, for the rows it adds (csv_fit has dropped
+    the ones already in the books): from its first new row to its last, the balance before the
+    first and after the last. Its rows carry the ledger's statement tag like a statement's, and
+    a statement → download → statement run is continuous only if the download is there to be
+    compared (review of #57: left out, the stretch it covered read as a gap, and every download
+    warned under D32). A card's download is not: it prints no balance that belongs to a day."""
     if doc.get("parser") in ("csv", "ofx"):
-        return None
+        return download_record(acc, part)
     try:
         frm, to = part["period"]["from"], part["period"]["to"]
         iso_to_date(frm); p_end = iso_to_date(to)
@@ -697,6 +703,47 @@ def statement_record(ws, acc, doc, part):
     return statements.record(acc["key"], f"{acc['stmtTag']}/{stamp(p_end)}", frm, to, opening, closing)
 
 
+def download_record(acc, part):
+    rows = part.get("rows") or []
+    if not rows or acc.get("side") == "liability" or not (acc.get("ledger") and acc.get("stmtTag")):
+        return None
+    try:
+        to = part["period"]["to"]
+        p_end = iso_to_date(to)
+    except (KeyError, TypeError, ValueError):
+        return None
+    frm = min(r["date"] for r in rows)
+    closing = rows[-1].get("balance")
+    if closing is None:
+        closing = part.get("closing")
+    if rows[0].get("balance") is not None:
+        opening = round(float(rows[0]["balance"]) - float(rows[0]["amount"]), 2)
+    elif closing is not None:
+        opening = round(float(closing) - sum(float(r["amount"]) for r in rows), 2)
+    else:
+        opening = None
+    return statements.record(acc["key"], f"{acc['stmtTag']}/{stamp(p_end)}", frm, to, opening, closing)
+
+
+def unrecorded(ws, plan, acc):
+    """Records for a ledger's statements that are in the books with no statements.csv row — rows
+    a migration could not account for, say — worked out from the rows the way the migration does
+    (statements.from_ledger). Added before a statement is compared with its neighbours, so a
+    neighbour with no row still counts (review of #57: a PDF after an unrecorded download was
+    filed with its balance not meeting the ledger's, and nothing said so)."""
+    if not (acc.get("ledger") and acc.get("stmtTag")):
+        return []
+    done = plan.__dict__.setdefault("_healed", set())
+    if acc["key"] in done:
+        return []
+    done.add(acc["key"])
+    rows = [r for r in csv_rows(ws.fd(acc["ledger"])) + [dict(zip(LEDGER_COLS, x)) for x in plan.ledger.get(acc["ledger"], [])]
+            if (r.get("statement") or "").startswith(acc["stmtTag"] + "/")]
+    rows = [r for _, r in sorted(enumerate(rows), key=lambda ir: row_order(ir[1], ir[0]))]
+    have = {r["statement"] for r in statements_now(ws, plan) if r["account"] == acc["key"]}
+    return [r for r in statements.from_ledger(rows, acc["key"]) if r["statement"] not in have]
+
+
 def statements_now(ws, plan):
     """statements.csv as it will stand: what is on disk, then what this run files."""
     if not hasattr(plan, "_disk_statements"):
@@ -707,13 +754,13 @@ def statements_now(ws, plan):
     return out
 
 
-def ledger_overlap(ws, acc, rec):
+def ledger_overlap(ws, plan, acc, rec):
     """('overlap', span) when a ledger already has rows inside this statement's period that no
     statement on record accounts for — a bank's download filed before, say — else None: those
     rows would be in the books twice."""
     if not acc.get("ledger"):
         return None
-    known = {r["statement"] for r in statements.load(ws.root) if r["account"] == acc["key"]} | {rec["statement"]}
+    known = {r["statement"] for r in statements_now(ws, plan) if r["account"] == acc["key"]} | {rec["statement"]}
     inside = [r["date"] for r in csv_rows(ws.fd(acc["ledger"]))
               if r.get("statement") not in known and rec["from"] <= r["date"] <= rec["to"]]
     if not inside:
@@ -793,11 +840,11 @@ def plan_statement(ws, plan, path, doc):
         rec = statement_record(ws, acc, doc, part) if acc else None
         if rec is None:
             continue
+        plan.statements.extend(unrecorded(ws, plan, acc))
         books = statements_now(ws, plan)
         if any(r["account"] == rec["account"] and r["statement"] == rec["statement"] for r in books):
-            recs[id(part)] = rec                   # the same statement again: filed as "already"
-            continue
-        bad = statements.fits(books, rec) or ledger_overlap(ws, acc, rec)
+            continue                               # the same statement again: filed as "already", its row kept
+        bad = statements.fits(books, rec) or ledger_overlap(ws, plan, acc, rec)
         if bad:
             why, other = bad
             p_end = iso_to_date(rec["to"])
@@ -941,7 +988,7 @@ def csv_fit_part(ws, plan, doc, acc, res):
         existing = csv_rows(ws.fd(acc["ledger"])) + [dict(zip(LEDGER_COLS, x)) for x in plan.ledger.get(acc["ledger"], [])]
         keep = rows
         if existing:
-            last = existing[-1]
+            last = ledger_last(existing)
             same = lambda r: (r["date"] == last["date"] and abs(r["amount"] - float(last["amount"])) < 0.005
                               and (r.get("balance") is None or abs(r["balance"] - float(last["balance"])) < 0.005))
             hit = max((i for i, r in enumerate(rows) if same(r)), default=None)
@@ -1077,7 +1124,7 @@ def plan_ledger(ws, plan, acc, doc, part, end):
         rec = statement_record(ws, acc, doc, part)
         prev = statements.place(statements_now(ws, plan), rec)[0] if rec else None
         bal = prev["closing"] if prev and prev.get("closing") is not None else (
-            float(existing[-1]["balance"]) if existing else 0.0)
+            float(ledger_last(existing)["balance"]) if existing else 0.0)
     table = {e["match"]: e for e in ws.merchants.get("merchants", [])}
     src = f"{ws.doc_name(doc)} statement to {short(end)}"
     for r in rows:
@@ -1432,6 +1479,21 @@ def write_plan(ws, plan):
         os.remove(p)
 
 
+def row_order(r, i=0):
+    """Where a ledger row sits once the ledger is in order (in_order): by the day its statement
+    closes (the tag's date), a row with no tag by its own date, rows of one statement as printed."""
+    m = re.search(r"/(\d{8})$", r.get("statement") or "")
+    return (m.group(1) if m else (r.get("date") or "").replace("-", ""), (r.get("date") or "") if not m else "", i)
+
+
+def ledger_last(rows):
+    """The row a ledger ends on once it is in order — not the row appended last: a statement
+    uploaded late is appended after newer ones until write_plan sorts the ledger (review of #57:
+    a download dropped beside a late statement was matched against the late statement's last row,
+    and every row already on disk went in twice)."""
+    return max(enumerate(rows), key=lambda ir: row_order(ir[1], ir[0]))[1] if rows else None
+
+
 def in_order(p):
     """A ledger in the order its statements cover (1.4.0, R4): a statement uploaded late — a gap
     filled, or the months before the first one — goes where its dates put it, not at the end.
@@ -1446,11 +1508,8 @@ def in_order(p):
         di, si = head.index("date"), head.index("statement")
     except ValueError:
         return False
-    def key(ir):
-        i, r = ir
-        m = re.search(r"/(\d{8})$", r[si] if len(r) > si else "")
-        return (m.group(1) if m else r[di].replace("-", ""), r[di] if not m else "", i)
-    keyed = sorted(enumerate(rows), key=key)
+    keyed = sorted(enumerate(rows), key=lambda ir: row_order(
+        {"statement": ir[1][si] if len(ir[1]) > si else "", "date": ir[1][di]}, ir[0]))
     if [i for i, _ in keyed] == list(range(len(rows))):
         return False
     with open(p, "w", encoding="utf-8", newline="") as fh:

@@ -219,8 +219,16 @@ def check(root):
             if rec is None:
                 if STMTS or not os.path.exists(layout.path(root, stmts.FILE)):
                     warn("D32", f"{a['ledger']}: statement {tag} has rows but no row in statements.csv "
-                                "(run tools/migrate.py)", "hygiene")
+                                "(the next import adds it from these rows)", "hygiene")
                 continue
+            # A row dated outside the period its statement covers is a misread date: bmo_banking
+            # put a January statement's December rows a year late until 1.4.0, so December showed
+            # the year before's rows (review of #57). tools/migrate_19to20.py mends what archive/
+            # can still say; this finds the rest.
+            out_of = [r["date"] for r in rows if not (rec["from"] <= r["date"] <= rec["to"])]
+            if out_of:
+                err("D32", f"{a['ledger']} {tag}: {len(out_of)} row(s) dated outside the statement's period "
+                           f"{rec['from']}..{rec['to']} (first {out_of[0]})")
             first = round(float(rows[0]["balance"]) - float(rows[0]["amount"]), 2)
             last = round(float(rows[-1]["balance"]), 2)
             if rec["opening"] is not None and abs(rec["opening"] - first) > 0.005:

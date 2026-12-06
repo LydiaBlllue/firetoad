@@ -1174,6 +1174,12 @@ def csv_download_check(root, base):
                                       r["note"].rstrip().endswith(f"/{stamp_}]") and "(debit)" in r["note"])]
     with open(sp, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=scols, lineterminator="\n"); w.writeheader(); w.writerows(srows)
+    stp = layout.path(ws, "statements.csv")       # the month never arrived: no statements.csv row either
+    if os.path.exists(stp):
+        st_rows = list(csv.DictReader(open(stp, encoding="utf-8")))
+        with open(stp, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(st_rows[0].keys())); w.writeheader()
+            w.writerows([x for x in st_rows if x["statement"] != newest])
     us = lambda d: f"{d[5:7]}/{d[8:10]}/{d[:4]}"
     dl = [[us(r["date"]), r["description"], f"{-float(r['amount']):.2f}" if float(r["amount"]) < 0 else "",
            f"{float(r['amount']):.2f}" if float(r["amount"]) > 0 else "", r["balance"]] for r in keep[-4:] + back]
@@ -1187,6 +1193,12 @@ def csv_download_check(root, base):
     if r.returncode not in (0, 2) or sig(got) != sig(keep + back):
         return [f"  ✗ csv download: the chequing month did not come back as it was (exit {r.returncode}, "
                 f"{len(got)} rows, expected {len(keep) + len(back)}): " + " | ".join((r.stdout + r.stderr).strip().splitlines()[-3:])]
+    # A download is recorded in statements.csv like a statement (1.4.0, review of #57): D32 has
+    # nothing to say about an account fed by downloads alone.
+    cd = subprocess.run([sys.executable, os.path.join(HERE, "check_data.py"), "."], cwd=ws, capture_output=True, text=True)
+    d32 = [l.strip() for l in cd.stdout.splitlines() if "[D32]" in l and ("✗" in l or "⚠" in l)]
+    if os.path.exists(stp) and d32:
+        return [f"  ✗ csv download: a download-fed account after migration: {d32[0]}"]
     # the card: three purchases after the newest, no running balance
     acc = next(a for a in reg["accounts"] if card["covers"][0] == a["key"])
     acc = next(a for a in json.load(open(ap_, encoding="utf-8"))["accounts"] if a["key"] == acc["key"])
@@ -1201,7 +1213,8 @@ def csv_download_check(root, base):
     if "--balance" not in asked.stdout or n1 - n0 != 3 or "does not reconcile" not in wrong.stdout:
         return [f"  ✗ csv download: a card download without balances (asked {'--balance' in asked.stdout}, "
                 f"wrong balance refused {'does not reconcile' in wrong.stdout}, purchases added {n1 - n0} of 3)"]
-    return ["  ✓ csv download: a chequing month (no header, newest first, overlapping the last) came back exactly, nothing twice; "
+    return ["  ✓ csv download: a chequing month (no header, newest first, overlapping the last) came back exactly, nothing twice, "
+            "recorded in statements.csv with D32 clean; "
             "a card download without balances stopped for the app's balance, refused a wrong one, took the right one"]
 
 
@@ -2274,6 +2287,182 @@ def missing_statements_check(root, base):
     if bad:
         return ["  ✗ missing statements: " + b for b in bad]
     return ["  ✓ missing statements: " + "; ".join(did)]
+
+
+def statement_review_check(root, base):
+    """What the review of #57 found, each as a case (the missing-statements cases above are the
+    requirements'; these are the holes found in them):
+
+      R1 a card month with only a payment, migrated            a row for it; no gap
+      R1 a card month whose copy is gone, filings say filed    a period-only row; no gap
+      R5 a January statement's December rows a year late      the migration puts them back
+      R2 a late statement and a 90-day download in one batch  nothing twice; the gap closed
+      R3 a download after migration                            recorded; no D32 warning
+      R4 a statement after an unrecorded download, opening off held; with the right opening, filed"""
+    upd = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "update.py"))
+    scripts = os.path.dirname(upd)
+    if not os.path.exists(os.path.join(scripts, "statements.py")) or not demo_like(root):
+        return []
+    sys.path.insert(0, scripts)
+    import statements as st_mod
+    bad, did = [], []
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+
+    def staged(name):
+        ws = os.path.join(base, name); os.makedirs(ws); stage(root, ws)
+        return ws, fixtures_for(ws)
+
+    def go(ws, *extra):
+        r = subprocess.run([sys.executable, upd, ".", "--write", "--json", *extra], cwd=ws, capture_output=True, text=True,
+                           timeout=600, env=env)
+        try:
+            return r.returncode, json.loads(r.stdout[r.stdout.index("{"):])
+        except ValueError:
+            return r.returncode, {"raw": (r.stdout + r.stderr)[-400:]}
+
+    def d32(ws):
+        r = subprocess.run([sys.executable, os.path.join(HERE, "check_data.py"), "."], cwd=ws, capture_output=True, text=True, env=env)
+        return [l.strip() for l in (r.stdout + r.stderr).splitlines() if "D32" in l and ("✗" in l or "⚠" in l)]
+
+    rows_of = lambda p: list(csv.DictReader(open(p, encoding="utf-8")))
+
+    def put(p, rows):
+        with open(p, "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+
+    ws0, man = staged("rv_probe")
+    if not man:
+        return []
+    reg = json.load(open(layout.path(ws0, "accounts.json"), encoding="utf-8"))
+    accs = {a["key"]: a for a in reg["accounts"]}
+    docs = {d["key"]: d for d in reg["documents"]}
+    chq_doc = next(k for k, d in docs.items() if d.get("parser") == "bmo_banking" and accs[d["covers"][0]].get("spendTag"))
+    card_doc = next(k for k, d in docs.items() if d.get("parser") == "bmo_mastercard")
+    chq, card = accs[docs[chq_doc]["covers"][0]], accs[docs[card_doc]["covers"][0]]
+    full_chq = rows_of(layout.path(ws0, chq["ledger"]))
+    full_sp = rows_of(layout.path(ws0, "spending.csv"))
+    sig = lambda xs: [(x["date"], x["description"], x["amount"], x["balance"], x["statement"]) for x in xs]
+
+    # R1 + R5: a schema-19 workspace with its statements in archive/, migrated.
+    ws, _ = staged("rv_migrate")
+    for m in man:
+        d = docs[m["doc"]]
+        name = os.path.basename(m["file"])
+        shutil.copy(m["file"], os.path.join(ws, "archive", f"{name[-12:-4]}_{d['tags'][0]}_{name}"))
+    ctags = sorted({re.search(r"\[(" + re.escape(card["spendTag"]) + r"/\d{8})\]", r["note"]).group(1) for r in full_sp if "[" + card["spendTag"] + "/" in r["note"]})
+    pay_only, gone = ctags[4], ctags[2]
+    sp = [r for r in full_sp if not r["note"].rstrip().endswith(f"[{pay_only}]") and not r["note"].rstrip().endswith(f"[{gone}]")]
+    for f in os.listdir(os.path.join(ws, "archive")):
+        if f.endswith(f"{gone.replace('/', '_')}.pdf"):
+            os.remove(os.path.join(ws, "archive", f))
+    jan = full_chq[0]["statement"]
+    late = lambda x: (str(int(x[:4]) + 1) + x[4:]) if x[5:7] == "12" else x
+    led = [dict(r, date=late(r["date"])) if r["statement"] == jan else r for r in full_chq]
+    sp = [dict(r, date=late(r["date"])) if r["note"].rstrip().endswith(f"[{chq['spendTag']}/{jan[-8:]}]") else r for r in sp]
+    put(layout.path(ws, chq["ledger"]), led)
+    put(layout.path(ws, "spending.csv"), sp)
+    os.remove(layout.path(ws, "statements.csv"))
+    pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["schema"] = 19
+    json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    r = subprocess.run([sys.executable, os.path.join(ws, "tools", "migrate_19to20.py"), "."], cwd=ws, capture_output=True, text=True, env=env)
+    recs = st_mod.load(ws)
+    have = {x["statement"] for x in recs if x["account"] == card["key"]}
+    gc = [g for g in st_mod.gaps(recs) if g["account"] == card["key"]]
+    if r.returncode != 0 or gc or pay_only not in have or gone not in have:
+        bad.append(f"R1: card months with no purchase, migrated: exit {r.returncode}, gaps {gc}, "
+                   f"payment-only month recorded {pay_only in have}, gone month recorded {gone in have} — {r.stdout[-200:]}")
+    else:
+        did.append("R1 a card month with only a payment, and one whose copy is gone, migrated with no gap")
+    now = rows_of(layout.path(ws, chq["ledger"]))
+    want_sp = sorted((x["date"], x["amount"], x["note"]) for x in full_sp
+                     if not x["note"].rstrip().endswith(f"[{pay_only}]") and not x["note"].rstrip().endswith(f"[{gone}]"))
+    got_sp = sorted((x["date"], x["amount"], x["note"]) for x in rows_of(layout.path(ws, "spending.csv")))
+    moved = sum(1 for x in full_chq if x["statement"] == jan and x["date"][5:7] == "12")
+    errs = d32(ws)
+    if not moved or sig(now) != sig(full_chq) or got_sp != want_sp or errs:
+        bad.append(f"R5: December rows a year late: {moved} to mend, ledger back {sig(now) == sig(full_chq)}, "
+                   f"spending back {got_sp == want_sp}, D32 {errs[:2]}")
+    else:
+        did.append(f"R5 {moved} December rows filed a year late put back by the migration, spending too, D32 clean")
+
+    # R2 + R3: chequing also fed by a download. March pulled (a gap); then March's PDF and a
+    # download repeating the ledger's last six rows plus two new ones, in one batch.
+    ws, _ = staged("rv_download")
+    ap_ = layout.path(ws, "accounts.json"); reg2 = json.load(open(ap_, encoding="utf-8"))
+    reg2["documents"].append({"key": "Chequing download", "ep": "BMO", "file": "accountactivity.csv", "closes": "any time",
+                              "feeds": "Pay, transfers, cash flow", "covers": [chq["key"]], "tags": ["BMO_CHQDL"],
+                              "into": chq["ledger"], "reconcile": "balance chain", "parser": "csv",
+                              "csv": {"header": False, "date": 0, "dateFormat": "%m/%d/%Y", "description": 1, "out": 2, "in": 3, "balance": 4}})
+    json.dump(reg2, open(ap_, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    tags_c = sorted({x["statement"] for x in full_chq})
+    _pull(ws, chq["key"], [tags_c[2]])
+    m = next(x for x in man if os.path.basename(x["file"]) == tags_c[2].replace("/", "_") + ".pdf")
+    _drop(ws, m["file"], _tag_date(tags_c[2]))
+    bal = float(full_chq[-1]["balance"])
+    new = [("2026-09-08", "CAFE OTTAWA ON", -12.50), ("2026-09-10", "BOOKSHOP OTTAWA ON", -30.00)]
+    extra = []
+    for dt, desc, amt in new:
+        bal = round(bal + amt, 2); extra.append({"date": dt, "description": desc, "amount": amt, "balance": bal})
+    us = lambda d: f"{d[5:7]}/{d[8:10]}/{d[:4]}"
+    dl = [[us(x["date"]), x["description"], f"{-float(x['amount']):.2f}" if float(x["amount"]) < 0 else "",
+           f"{float(x['amount']):.2f}" if float(x["amount"]) > 0 else "", f"{float(x['balance']):.2f}"] for x in full_chq[-6:] + extra]
+    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="") as fh:
+        csv.writer(fh).writerows(dl)
+    rc, out = go(ws)
+    now = rows_of(layout.path(ws, chq["ledger"]))
+    keys = [(x["date"], x["description"], x["amount"]) for x in now]
+    twice = len(keys) - len(set(keys))
+    gaps = [g for g in st_mod.gaps(st_mod.load(ws)) if g["account"] == chq["key"]]
+    if rc not in (0, 2) or twice or sig(now[:len(full_chq)]) != sig(full_chq) or len(now) != len(full_chq) + 2 or gaps:
+        bad.append(f"R2: a late statement and a download in one batch: exit {rc}, {twice} row(s) twice, "
+                   f"{len(now)} rows for {len(full_chq) + 2}, gaps {gaps} — {out.get('held') or out.get('raw', '')}")
+    else:
+        did.append("R2 a late statement and a download repeating the ledger's last rows, one batch: nothing twice, the gap closed")
+    dl_rec = [x for x in st_mod.load(ws) if x["account"] == chq["key"] and x["statement"].endswith("20260910")]
+    errs = d32(ws)
+    if not dl_rec or errs:
+        bad.append(f"R3: a download after migration: recorded {dl_rec}, D32 {errs[:2]}")
+    else:
+        did.append("R3 a download recorded in statements.csv, D32 clean")
+
+    # R4: the newest statement's first half in the books as a download nobody recorded; then a
+    # PDF for the rest whose opening is off — held; then with the right opening — filed.
+    ws, _ = staged("rv_unrecorded")
+    newest = tags_c[-1]
+    rows_n = [x for x in full_chq if x["statement"] == newest]
+    half = len(rows_n) // 2
+    cut = rows_n[half - 1]["date"]
+    dl_tag = f"{chq['stmtTag']}/{cut.replace('-', '')}"
+    led = [x for x in full_chq if x["statement"] != newest] + [dict(x, statement=dl_tag) for x in rows_n[:half]]
+    put(layout.path(ws, chq["ledger"]), led)
+    put(layout.path(ws, "statements.csv"), [x for x in rows_of(layout.path(ws, "statements.csv"))
+                                            if not (x["account"] == chq["key"] and x["statement"] == newest)])
+    rest = [{"date": x["date"], "description": x["description"], "amount": float(x["amount"]), "balance": float(x["balance"])}
+            for x in rows_n[half:]]
+    start = datetime.date.fromisoformat(cut) + datetime.timedelta(days=1)
+    opening = round(float(rows_n[half - 1]["balance"]), 2)
+    off = [dict(x, balance=round(x["balance"] + 250, 2)) for x in rest]
+    name = _drop(ws, _bmo_pdf(ws, os.path.join(ws, "_off.pdf"), chq, start, _tag_date(newest), opening + 250, off), _tag_date(newest))
+    rc, out = go(ws)
+    held = [n for n, _ in out.get("held") or []]
+    if held != [name] or newest in {x["statement"] for x in rows_of(layout.path(ws, chq["ledger"]))}:
+        bad.append(f"R4: a statement after an unrecorded download, its opening off by 250: held {held}, exit {rc} — {out.get('raw', '')}")
+    else:
+        os.remove(os.path.join(ws, "inbox", name))
+        _drop(ws, _bmo_pdf(ws, os.path.join(ws, "_ok.pdf"), chq, start, _tag_date(newest), opening, rest), _tag_date(newest))
+        rc, out = go(ws)
+        recs = st_mod.load(ws)
+        errs = d32(ws)
+        filed = newest in {x["statement"] for x in rows_of(layout.path(ws, chq["ledger"]))}
+        if out.get("held") or not filed or any(g["account"] == chq["key"] for g in st_mod.gaps(recs)) \
+                or not any(x["statement"] == dl_tag for x in recs) or errs:
+            bad.append(f"R4: with the right opening: held {out.get('held')}, filed {filed}, "
+                       f"download recorded {any(x['statement'] == dl_tag for x in recs)}, D32 {errs[:2]}")
+        else:
+            did.append("R4 a statement after an unrecorded download held when its opening is off, filed when it meets")
+    if bad:
+        return ["  ✗ statement review: " + b for b in bad]
+    return ["  ✓ statement review: " + "; ".join(did)]
 
 
 def undo_check(root, base):
@@ -3489,7 +3678,7 @@ def main(argv):
         # the parsers, on statements: the demo owner's, rendered back into PDFs (tools/fixtures.py),
         # and in an owner's workspace every real statement in archive/ that names a parser.
         runs = []
-        for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, undo_check, drift_check,
+        for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, undo_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, browser_copy_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
                     demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, ai_sidecar_check):
             try:
