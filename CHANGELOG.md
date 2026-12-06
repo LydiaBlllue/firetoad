@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4.0 — 2026-12-06
+
+- **A missing statement no longer stops the setup or the import.** When a statement's opening
+  balance is not the closing balance of the one before and more than seven days lie between their
+  periods, the stretch between is recorded as missing and everything else is written. Its months
+  are left out of comparisons, the Accounts page names it, and one question asks whether you will
+  download it or it cannot be had.
+- **A late statement goes into its place.** Added later, it fills the gap and the balances join
+  up again.
+- **A file that does not fit is held, not the whole import.** When the balances differ but the
+  periods meet or overlap, that file stays in the inbox with its reason; the panel and the setup
+  list what was held, in English and Chinese.
+- **December on a January statement is dated right.** Until now the BMO bank statement for
+  January dated its December rows a year late, so December showed the year before's rows. The
+  conversion to 1.4.0 puts back the ones the statements in your archive can speak for.
+- **Known limit**: a download covering part of a month, then that month's PDF statement, overlap,
+  so the statement is held.
+
+Nothing that is sent has changed.
+
+Your data's shape changes (schema 20: `findata/ledgers/statements.csv`, one row per statement,
+its period and its opening and closing balances; a gap is worked out from it, never stored). The
+app converts your folder by itself the first time it opens, after a backup, filling it from the
+statements already in your archive; from a chat, run `python3 tools/migrate.py`.
+
 ## 1.3.4 — 2026-12-06
 
 - **FIRE Toad has its own window.** The Mac app shows the monthly panel, the setup and the
