@@ -342,9 +342,12 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   // way the dashboard's Updates page says it (recT): a day as 10月5日, a month as 10月, or
   // 25年10月 outside the record's year, a category by its name. No key, no Chinese: as stored.
   var MKEYS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-  function recSay(o, en, today){
-    var S = REC.s || {};
-    if (!o || !o.t || !S[o.t]) return en;
+  // `words`, when given, is where the sentence is looked up instead (the panel's own strings: why a
+  // file was kept in the inbox, why a run stopped — update.py plan.hold / plan.stop); the days and
+  // months in it are said the same way.
+  function recSay(o, en, today, words){
+    var S = REC.s || {}, W0 = words || S;
+    if (!o || !o.t || !W0[o.t]) return en;
     var mon = function(m){ return S['common.month_' + MKEYS[m - 1]] || m; };
     var val = function(k, v){
       if (typeof v !== 'string') return v;
@@ -355,7 +358,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
       return m[1] === String(today || '').slice(0, 4) ? mon(+m[2]) : fmtS(S['common.month_year_short'] || '{yy}/{mon}', {mon: mon(+m[2]), yy: m[1].slice(2)});
     };
     var v = {}; Object.keys(o).forEach(function(k){ v[k] = val(k, o[k]); });
-    return fmtS(S[o.t], v);
+    return fmtS(W0[o.t], v);
   }
   function resultCard(res, written, err){
     rbox.innerHTML = '';
@@ -368,7 +371,12 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     if (cs.length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_counts) + '</span><span class="v">' + cs.map(esc).join('<br>') + '</span>'));
     var notes = [];
     if ((res.unknown || []).length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_unknown, {n: res.unknown.length})) + '</span><span class="v">' + res.unknown.map(function(u){ return esc(u[0]); }).join('<br>') + '</span>'));
-    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.join('; ')]);
+    var day0 = new Date().toISOString().slice(0, 10);
+    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(document.documentElement.lang === 'zh' ? '；' : '; ')]);
+    // a file kept in the inbox, each with its reason in the owner's language (1.4.0)
+    if ((res.held || []).length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: res.held.length})) + '</span><span class="v">'
+      + res.held.map(function(h, i){ return '<b>' + esc(h[0]) + '</b><br><small>' + esc(recSay((res.held_t || [])[i], h[1], day0, T)) + '</small>'; }).join('<br>') + '</span>'));
+    if ((res.gaps || []).length) notes.push(['warn', fmtS(T.r_gaps, {n: res.gaps.length})]);
     if ((res.by_hand || []).length) notes.push(['warn', fmtS(T.r_by_hand, {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
     if ((res.untyped || []).length) notes.push(['warn', fmtS(T.r_untyped, {n: res.untyped.length})]);
     if ((res.asked || []).length) notes.push(['ok', fmtS(T.r_asked, {n: res.asked.length})]);

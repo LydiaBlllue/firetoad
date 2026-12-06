@@ -489,6 +489,16 @@ def m_settings_technical(r):
         d = json.loads(t); d["set.about.count_why"]["en"] += " It goes to GoatCounter once a day."
         return json.dumps(d, ensure_ascii=False, indent=1)
     edit(r, "templates/dashboards/strings.json", f)
+def m_statement_edited(r):
+    # a statement's opening typed over in statements.csv: it no longer meets the one before it,
+    # nor its own rows — and the gaps, and the months they leave out, would follow it (1.4.0)
+    p = layout.path(r, "statements.csv")
+    rows = list(csv.DictReader(open(p, encoding="utf-8")))
+    x = next(x for x in rows[1:] if x["opening"] and x["account"] == rows[0]["account"])
+    x["opening"] = f"{float(x['opening']) + 100:.2f}"
+    with open(p, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+
 def m_setting_out_of_range(r):
     # A return after inflation no setting allows, typed into the file past setting.py's own check.
     edit_json(r, layout.rel("plan.json"), lambda d: d.update(growth=50))
@@ -632,6 +642,7 @@ CASES = [
     ("D29", "a gift declared in the broker with no such deposit", m_broker_gift_no_deposit, "find"),
     ("D30", "a chequing bill that never reached spending",  m_chequing_no_spend_tag, "find"),
     ("D31", "a setting outside the range its row allows",   m_setting_out_of_range, "find"),
+    ("D32", "a statement's opening edited so it meets nothing", m_statement_edited, "find"),
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
@@ -1765,8 +1776,13 @@ def update_check(root, base):
         wrong = json.loads(json.dumps(hand)); wrong[0]["rows"][0]["amount"] = round(wrong[0]["rows"][0]["amount"] + 10, 2)
         json.dump(wrong, open(hp, "w", encoding="utf-8"))
         r5 = subprocess.run([sys.executable, upd, ".", "--write", "--hand", hp], cwd=ws, capture_output=True, text=True, timeout=300)
-        if r5.returncode != 1 or "does not add up" not in r5.stdout:
-            bad.append(f"a transcription off by $10 was not refused (exit {r5.returncode})")
+        # 1.4.0 (R5): a transcription that does not add up holds its own file in inbox/, nothing
+        # else; the run finishes. Its rows must not be in the ledger.
+        held_rows = list(csv.DictReader(open(fd(acc["ledger"]), encoding="utf-8")))
+        if (r5.returncode != 0 or "does not add up" not in r5.stdout or len(held_rows) != len(keep)
+                or not os.path.exists(os.path.join(ws, "inbox", "scan.pdf"))):
+            bad.append(f"a transcription off by $10 was not held in inbox/ (exit {r5.returncode}, "
+                       f"{len(held_rows)} of {len(keep)} rows)")
         json.dump(hand, open(hp, "w", encoding="utf-8"))
         r6 = subprocess.run([sys.executable, upd, ".", "--write", "--hand", hp], cwd=ws, capture_output=True, text=True, timeout=300)
         now = list(csv.DictReader(open(fd(acc["ledger"]), encoding="utf-8")))
@@ -1777,7 +1793,7 @@ def update_check(root, base):
     if bad:
         return ["  ✗ update.py: " + b for b in bad[:8]]
     return [f"  ✓ update.py: {len(newest)} statements round-tripped — {n_led} ledger rows and every purchase back where the "
-            f"demo had them, banks and filings as they were, a date-only PDF named by its contents, a renamed one recognised and a card under the chequing's date named by the account it prints, checkers clean, rebuild idempotent, a second drop wrote nothing, a transcribed statement filed and a wrong one refused"]
+            f"demo had them, banks and filings as they were, a date-only PDF named by its contents, a renamed one recognised and a card under the chequing's date named by the account it prints, checkers clean, rebuild idempotent, a second drop wrote nothing, a transcribed statement filed and a wrong one held in inbox/"]
 
 
 def strip_statement(ws, m):
@@ -1960,6 +1976,304 @@ def update_batch_check(root, base):
     if bad:
         return ["  ✗ update.py batch: " + b for b in bad]
     return [f"  ✓ update.py batch: " + "; ".join(did)] if did else []
+
+
+# ---------------------------------------------------------------- missing statements (1.4.0)
+LONG_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+               "October", "November", "December")
+
+
+def _tag_date(tag):
+    t = tag[-8:]
+    return datetime.date(int(t[:4]), int(t[4:6]), int(t[6:]))
+
+
+def _pull(ws, key, tags, fresh=False):
+    """Take statements out of the books as if they had never arrived: the account's ledger rows
+    (or, for a card, its spending rows), the spending a ledger statement wrote, its statements.csv
+    row and its filings month. banks.json keeps what it says (an older statement never moves it),
+    unless `fresh`: then the account is as a setup leaves it, its balance not yet known."""
+    fd = lambda n: layout.path(ws, n)
+    reg = json.load(open(fd("accounts.json"), encoding="utf-8"))
+    acc = next(a for a in reg["accounts"] if a["key"] == key)
+    doc = next(d for d in reg["documents"] if key in (d.get("covers") or []) and d.get("parser"))
+    ends = {t[-8:] for t in tags}
+    if acc.get("ledger"):
+        rows = list(csv.DictReader(open(fd(acc["ledger"]), encoding="utf-8")))
+        with open(fd(acc["ledger"]), "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader()
+            w.writerows([r for r in rows if r["statement"] not in tags])
+    sp = list(csv.DictReader(open(fd("spending.csv"), encoding="utf-8")))
+    gone = re.compile(r"\[" + re.escape(acc.get("spendTag") or "~") + r"/(\d{8})\]\s*$")
+    with open(fd("spending.csv"), "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"]); w.writeheader()
+        w.writerows([r for r in sp if not ((m := gone.search(r["note"])) and m.group(1) in ends)])
+    st = list(csv.DictReader(open(fd("statements.csv"), encoding="utf-8")))
+    with open(fd("statements.csv"), "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(st[0].keys())); w.writeheader()
+        w.writerows([r for r in st if not (r["account"] == key and r["statement"][-8:] in ends)])
+    fl = json.load(open(fd("filings.json"), encoding="utf-8"))
+    months = {f"{e[:4]}-{e[4:6]}" for e in ends}
+    fl["filed"][doc["key"]] = [m for m in fl["filed"].get(doc["key"], []) if m not in months]
+    json.dump(fl, open(fd("filings.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    for p, side in ((("banks.json", "assets"), ("banks.json", "debts"), ("accounts.json", "accounts")) if fresh else ()):
+        j = json.load(open(fd(p), encoding="utf-8"))
+        for x in j.get(side, []):
+            if x.get("account", x.get("name")) == acc["name"] and (p == "banks.json" or x["key"] == key):
+                x["balance"], x["asof"] = 0.0, "2000-01-01"
+        json.dump(j, open(fd(p), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    return acc, doc
+
+
+def _drop(ws, src, end, prefix="", suffix=""):
+    """A statement into inbox/ under the bank's own name: `<Month D, YYYY>.pdf`."""
+    name = f"{prefix}{LONG_MONTHS[end.month - 1]} {end.day}, {end.year}{suffix}.pdf"
+    shutil.copy(src, os.path.join(ws, "inbox", name))
+    return name
+
+
+def _bmo_pdf(ws, out, acc, start, end, opening, rows):
+    """A BMO bank statement made by the fixture writer itself, with what this case needs in it."""
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("fx_ms", os.path.join(ws, "tools", "fixtures.py"))
+    fx = importlib.util.module_from_spec(sp); sp.loader.exec_module(fx)
+    owner = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8")).get("owner", "Owner")
+    digits = re.sub(r"\D", "", acc.get("id") or "") or "0000"
+    fx.write_pdf(out, fx.bmo_banking(acc["name"], digits, start, end, opening, rows, owner))
+    return out
+
+
+def missing_statements_check(root, base):
+    """A missing month is a state, not an error (1.4.0; requirements section 五, every case an
+    automatic test). On 2026-12-04 an owner's first import stopped on "a statement in between is
+    missing" with nothing missing; and the design behind it stopped every account on one gap, had
+    no way past a month that can never be had, and never noticed a card's missing month. Each case
+    is a staged copy of the demo with statements taken out of the books and dropped back as the
+    fixture writer renders them:
+
+      1  seven months under one archive day, out of order        all filed, no gap
+      2  Jan, Feb, Apr                                            a gap, its difference, its months skipped
+      3  then Mar                                                 the gap closes, the months come back
+      4  Jul–Sep filed, then Jan–Jun                              all filed, the ledger in date order
+      5  Feb's opening wrong, its dates meeting Jan               Feb alone held; the rest written
+      6  savings with no statement for a quiet month              continuous, no gap
+      7  a card with a month missing                              a gap; the months skipped
+      8  case 2's gap answered "can't get it"                     not listed to fetch; months still skipped
+      9  one statement dropped twice                              written once
+      10 case 5 in Chinese                                        the reason in Chinese"""
+    upd = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "update.py"))
+    scripts = os.path.dirname(upd)
+    if not os.path.exists(os.path.join(scripts, "statements.py")):
+        return []
+    sys.path.insert(0, scripts)
+    import statements as st_mod
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts"))
+    import strings as str_mod
+    bad, did = [], []
+
+    def staged(name):
+        ws = os.path.join(base, name); os.makedirs(ws); stage(root, ws)
+        man = fixtures_for(ws)
+        return ws, man
+
+    def go(ws, *extra):
+        r = subprocess.run([sys.executable, upd, ".", "--write", "--json", *extra], cwd=ws, capture_output=True, text=True,
+                           timeout=600, env=dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1"))
+        try:
+            return r.returncode, json.loads(r.stdout[r.stdout.index("{"):])
+        except ValueError:
+            return r.returncode, {"raw": (r.stdout + r.stderr)[-400:]}
+
+    def rebuild(ws):
+        subprocess.run([sys.executable, os.path.join(scripts, "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
+
+    def page(ws, name):
+        """A constant as rebuild derives it, from the workspace as it stands."""
+        r = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0, sys.argv[1]); import rebuild; "
+                            "print(json.dumps(rebuild.derive(rebuild.load(sys.argv[2]))[sys.argv[3]]))", scripts, ws, name],
+                           capture_output=True, text=True)
+        return json.loads(r.stdout)
+
+    def gaps_of(ws, key):
+        return [g for g in st_mod.gaps(st_mod.load(ws)) if g["account"] == key]
+
+    def ledger(ws, acc):
+        return list(csv.DictReader(open(layout.path(ws, acc["ledger"]), encoding="utf-8")))
+
+    core = ("date", "description", "amount", "balance", "statement")
+    same_rows = lambda a, b: len(a) == len(b) and all(x[c] == y[c] for x, y in zip(a, b) for c in core)
+    inbox = lambda ws: sorted(n for n in os.listdir(os.path.join(ws, "inbox")) if n.endswith(".pdf"))
+
+    ws0, man0 = staged("ms_probe")
+    if not man0:
+        return []
+    by_doc = {}
+    for m in man0:
+        by_doc.setdefault(m["doc"], []).append(m)
+    for v in by_doc.values():
+        v.sort(key=lambda m: os.path.basename(m["file"]))
+    reg = json.load(open(layout.path(ws0, "accounts.json"), encoding="utf-8"))
+    accs = {a["key"]: a for a in reg["accounts"]}
+    docs = {d["key"]: d for d in reg["documents"]}
+    chq_doc = next(k for k, d in docs.items() if d.get("parser") == "bmo_banking" and accs[d["covers"][0]].get("spendTag"))
+    sav_doc = next(k for k, d in docs.items() if d.get("parser") == "bmo_banking" and k != chq_doc)
+    card_doc = next(k for k, d in docs.items() if d.get("parser") == "bmo_mastercard")
+    chq, sav, card = (accs[docs[k]["covers"][0]] for k in (chq_doc, sav_doc, card_doc))
+    tags = lambda doc: [re.search(r"([A-Z0-9]+_\d{8})\.pdf$", m["file"]).group(1).replace("_", "/") for m in by_doc[doc]]
+    full_chq = ledger(ws0, chq)
+
+    # 1 + 4. Jan–Jul under one archive day, in the order the names sort (April first) — and, in
+    # another copy, Jan–Jun dropped after Jul–Sep are filed: history before the first statement.
+    ws, _ = staged("ms_order")
+    t = tags(chq_doc)
+    _pull(ws, chq["key"], t, fresh=True)
+    for m in by_doc[chq_doc][:7]:
+        _drop(ws, m["file"], _tag_date(m["file"][:-4]), prefix=f"20260812_{docs[chq_doc]['tags'][0]}_")
+    rebuild(ws)
+    rc, out = go(ws)
+    want = [r for r in full_chq if r["statement"] in t[:7]]
+    now = ledger(ws, chq)
+    if rc != 0 or not same_rows(want, now) or gaps_of(ws, chq["key"]) or out.get("held"):
+        bad.append(f"case 1: Jan–Jul under one archive day: exit {rc}, {len(now)} of {len(want)} rows, "
+                   f"{len(gaps_of(ws, chq['key']))} gap(s), held {out.get('held')}")
+    else:
+        did.append("1 seven months under one archive day filed in order, no gap")
+    ws, _ = staged("ms_history")
+    _pull(ws, chq["key"], t[:6])
+    for m in by_doc[chq_doc][:6]:
+        _drop(ws, m["file"], _tag_date(m["file"][:-4]))
+    rebuild(ws)
+    rc, out = go(ws)
+    now = ledger(ws, chq)
+    if rc != 0 or not same_rows(full_chq, now) or gaps_of(ws, chq["key"]):
+        bad.append(f"case 4: Jan–Jun after Jul–Sep: exit {rc}, {len(now)} of {len(full_chq)} rows, "
+                   f"in order {same_rows(full_chq, now)}, gaps {gaps_of(ws, chq['key'])} — {out.get('held') or out.get('raw', '')}")
+    else:
+        did.append("4 Jan–Jun filed before Jul–Sep, the ledger in date order")
+
+    # 2, 8, 3. Jan, Feb and Apr: a gap where Mar was, its months skipped and asked about; then
+    # "can't get it"; then Mar after all.
+    ws, _ = staged("ms_gap")
+    _pull(ws, chq["key"], t[:4])
+    for i in (0, 1, 3):
+        m = by_doc[chq_doc][i]
+        _drop(ws, m["file"], _tag_date(m["file"][:-4]))
+    rebuild(ws)
+    rc, out = go(ws)
+    g = gaps_of(ws, chq["key"])
+    feb = [r for r in full_chq if r["statement"] == t[1]]
+    apr = [r for r in full_chq if r["statement"] == t[3]]
+    diff = round(float(apr[0]["balance"]) - float(apr[0]["amount"]) - float(feb[-1]["balance"]), 2)
+    skip = page(ws, "MONTH_SKIP")
+    months = st_mod.months(g[0]) if len(g) == 1 else []
+    asked = [d for d in json.load(open(layout.path(ws, "decisions.json"), encoding="utf-8"))["decisions"]
+             if d.get("kind") == "statement" and d.get("status") == "open"]
+    filed3 = len({r["statement"] for r in ledger(ws, chq) if r["statement"] in t[:4]})
+    if rc != 0 or filed3 != 3 or len(g) != 1 or abs(g[0]["diff"] - diff) > 0.005 \
+            or not months or any((skip.get(mo) or {}).get("t") != "base.skip_gap" for mo in months) or len(asked) != 1:
+        bad.append(f"case 2: Jan, Feb, Apr: exit {rc}, {filed3} of 3 filed, gaps {g}, want difference {diff:,.2f}, "
+                   f"skipped {[skip.get(mo) for mo in months]}, {len(asked)} question(s)")
+    else:
+        did.append(f"2 a gap of {g[0]['diff']:+,.2f} recorded, {', '.join(months)} left out, one question")
+    # 8. "can't get it": not listed to fetch, the months still out
+    fetch = os.path.normpath(os.path.join(scripts, "..", "..", "fetch-statements", "scripts", "fetch.py"))
+    q = next((i for i, d in enumerate(json.load(open(layout.path(ws, "decisions.json"), encoding="utf-8"))["decisions"])
+              if d.get("kind") == "statement" and d.get("status") == "open"), -1)
+    cf = subprocess.run([sys.executable, os.path.join(scripts, "confirm.py"), ".", "--write", "--set", f"id:{q}=Unavailable"],
+                        cwd=ws, capture_output=True, text=True)
+    listed = subprocess.run([sys.executable, fetch, "missing"], cwd=ws, capture_output=True, text=True).stdout
+    skip = page(ws, "MONTH_SKIP")
+    if cf.returncode != 0 or "missing in between" in listed or not months \
+            or any((skip.get(mo) or {}).get("t") != "base.skip_gap" for mo in months):
+        bad.append(f"case 8: can't get it: confirm exit {cf.returncode} {cf.stdout.strip().splitlines()[-1:]}, "
+                   f"still listed {'missing in between' in listed}, skipped {[skip.get(mo) for mo in months]}")
+    else:
+        did.append("8 can't get it: no longer listed to fetch, the months still out")
+    m = by_doc[chq_doc][2]
+    _drop(ws, m["file"], _tag_date(m["file"][:-4]))
+    rc, out = go(ws)
+    skip = page(ws, "MONTH_SKIP")
+    want = [r for r in full_chq if r["statement"] in t[:4]]
+    now = [r for r in ledger(ws, chq) if r["statement"] in t[:4]]
+    if rc != 0 or gaps_of(ws, chq["key"]) or any((skip.get(mo) or {}).get("t") == "base.skip_gap" for mo in months) \
+            or not same_rows(want, now):
+        bad.append(f"case 3: Mar after the gap: exit {rc}, gaps {gaps_of(ws, chq['key'])}, "
+                   f"skipped {[skip.get(mo) for mo in months]}, rows in order {same_rows(want, now)}")
+    else:
+        did.append("3 the late statement closed the gap, its months came back")
+
+    # 5, 6, 7, 9, 10 in one batch: chequing Jan, Mar and a Feb whose opening was changed (its
+    # dates still meet Jan's); savings Jul and a Sep that opens on Jul's closing with no Aug
+    # statement (a month with nothing in it); the card's May and Jul with Jun missing; and the
+    # newest chequing statement, already in the books, dropped again.
+    ws, man = staged("ms_batch")
+    _pull(ws, chq["key"], t[:3])
+    for i in (0, 2):
+        m = by_doc[chq_doc][i]
+        _drop(ws, m["file"], _tag_date(m["file"][:-4]))
+    feb_end = _tag_date(t[1]); jan_end = _tag_date(t[0])
+    off = 250.0
+    rows = [{"date": r["date"], "description": r["description"], "amount": float(r["amount"]),
+             "balance": round(float(r["balance"]) + off, 2)} for r in feb]
+    held_name = _drop(ws, _bmo_pdf(ws, os.path.join(ws, "_feb.pdf"), chq, jan_end + datetime.timedelta(days=1), feb_end,
+                                   round(float(feb[0]["balance"]) - float(feb[0]["amount"]) + off, 2), rows), feb_end)
+    ts = tags(sav_doc)
+    _pull(ws, sav["key"], ts[6:9])
+    full_sav = list(csv.DictReader(open(layout.path(ws0, sav["ledger"]), encoding="utf-8")))
+    jul = [r for r in full_sav if r["statement"] == ts[6]]
+    sep = [r for r in full_sav if r["statement"] == ts[8]]
+    _drop(ws, by_doc[sav_doc][6]["file"], _tag_date(ts[6]), suffix="-2")
+    bal, srows = float(jul[-1]["balance"]), []
+    for r in sep:
+        bal = round(bal + float(r["amount"]), 2)
+        srows.append({"date": r["date"], "description": r["description"], "amount": float(r["amount"]), "balance": bal})
+    _drop(ws, _bmo_pdf(ws, os.path.join(ws, "_sep.pdf"), sav, _tag_date(ts[7]) + datetime.timedelta(days=1), _tag_date(ts[8]),
+                       float(jul[-1]["balance"]), srows), _tag_date(ts[8]), suffix="-2")
+    tc = tags(card_doc)
+    _pull(ws, card["key"], tc[4:7])
+    for i in (4, 6):
+        m = by_doc[card_doc][i]
+        _drop(ws, m["file"], _tag_date(m["file"][:-4]))
+    m = by_doc[chq_doc][-1]
+    dup = _drop(ws, m["file"], _tag_date(m["file"][:-4]))
+    rows_before = len(ledger(ws, chq))
+    rebuild(ws)
+    rc, out = go(ws)
+    held = [n for n, _ in out.get("held") or []]
+    sav_now = ledger(ws, sav)
+    got = {r["statement"] for r in ledger(ws, chq)}
+    if rc not in (0, 2) or held != [held_name] or inbox(ws) != [held_name] or t[1] in got or not {t[0], t[2]} <= got:
+        bad.append(f"case 5: a wrong opening: exit {rc}, held {held}, left in inbox {inbox(ws)}, "
+                   f"Jan/Mar filed {t[0] in got}/{t[2] in got}, Feb filed {t[1] in got} — {out.get('raw', '')}")
+    else:
+        did.append("5 only the statement with the wrong opening held; the rest written")
+    gs = gaps_of(ws, sav["key"])
+    if gs or ts[6] not in {r["statement"] for r in sav_now} or ts[8] not in {r["statement"] for r in sav_now}:
+        bad.append(f"case 6: a quiet month: gaps {gs}, savings statements {sorted({r['statement'] for r in sav_now})[-3:]}")
+    else:
+        did.append("6 a month with no statement and the same balance either side is continuous")
+    gc = gaps_of(ws, card["key"])
+    skip = page(ws, "MONTH_SKIP")
+    cm = st_mod.months(gc[0]) if len(gc) == 1 else []
+    if len(gc) != 1 or not cm or any((skip.get(mo) or {}).get("t") != "base.skip_gap" for mo in cm) \
+            or not any(card["name"] in " ".join((skip.get(mo) or {}).get("accounts") or []) for mo in cm):
+        bad.append(f"case 7: the card's missing month: gaps {gc}, skipped {[skip.get(mo) for mo in cm]}")
+    else:
+        did.append(f"7 the card's missing month a gap, {', '.join(cm)} left out")
+    if len(ledger(ws, chq)) - rows_before != sum(1 for r in full_chq if r["statement"] in (t[0], t[2])) or dup in inbox(ws):
+        bad.append(f"case 9: a statement dropped twice: {len(ledger(ws, chq)) - rows_before} rows added, still in inbox {dup in inbox(ws)}")
+    else:
+        did.append("9 a statement dropped twice written once")
+    ht = (out.get("held_t") or [None])[0] or {}
+    zh = str_mod.t("zh", ht.get("t", "?"), **{k: v for k, v in ht.items() if k != "t"}) if ht.get("t") in str_mod.S else ""
+    english = re.findall(r"[A-Za-z]{3,}", re.sub(re.escape(ht.get("doc", "~")), "", zh))
+    if not zh or not re.search(r"[一-鿿]", zh) or english:
+        bad.append(f"case 10: the reason in Chinese: {zh or ht!r}")
+    else:
+        did.append("10 the reason said in Chinese")
+    if bad:
+        return ["  ✗ missing statements: " + b for b in bad]
+    return ["  ✓ missing statements: " + "; ".join(did)]
 
 
 def undo_check(root, base):
@@ -3175,7 +3489,7 @@ def main(argv):
         # the parsers, on statements: the demo owner's, rendered back into PDFs (tools/fixtures.py),
         # and in an owner's workspace every real statement in archive/ that names a parser.
         runs = []
-        for chk in (parser_checks, update_check, update_batch_check, undo_check, drift_check,
+        for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, undo_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, browser_copy_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
                     demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, ai_sidecar_check):
             try:

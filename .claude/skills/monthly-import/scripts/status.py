@@ -103,14 +103,16 @@ def status(root, today):
     # statements, per bank
     waiting = fetch.waiting(root)
     by_bank = collections.OrderedDict()
-    for d, last, gap in fetch.missing(root, None, today):
+    for d, last, gap, holes in fetch.missing(root, None, today):
         have = waiting.get(d["key"], [])
         by_bank.setdefault(d["ep"], []).append(
             {"key": d["key"], "last": last, "missing": gap, "inbox": have,
+             # statements missing in between (1.4.0): each gap still worth fetching, first and last day
+             "gaps": [{"from": g["from"], "to": g["to"]} for g in holes],
              # how the file arrives, for the panel's "how do I get this" line (parsers/support.py)
              "parser": d.get("parser"), "file": d.get("file")})
     for ep, rows in by_bank.items():
-        todo = [r for r in rows if r["missing"] and len(r["inbox"]) < len(r["missing"])]
+        todo = [r for r in rows if (r["missing"] or r["gaps"]) and len(r["inbox"]) < len(r["missing"]) + len(r["gaps"])]
         out["statements"].append({"bank": ep, "docs": rows,
                                   "state": "todo" if todo else ("inbox" if any(r["inbox"] for r in rows) else "ok")})
 

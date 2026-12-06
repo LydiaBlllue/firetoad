@@ -37,6 +37,10 @@ from update import jload, jsave, csv_rows, sender_of  # noqa: E402
 
 SEEN = re.compile(r"^(.*?), seen for the first time\.")
 # what money coming in from no named sender can be: the ledger type, and how it is said
+# what a missing statement can be answered with (1.4.0, R6): it will be downloaded — the gap
+# stays listed among the statements to fetch until it arrives — or it cannot be had, and the
+# reminder stops. Either way its months stay out of comparisons until the statement is filed.
+STATEMENT = {"Download": "download", "Unavailable": "unavailable"}
 INCOMING = {"Payroll": "Pay", "Gift": "Family or gift", "Other": "Other income", "Transfer": "Own money", "Repayment": "Paid back"}
 
 
@@ -312,6 +316,15 @@ def run(root, write=False, ok=False, sets=(), say=None):
                 want[idx] = UNSURE
             else:
                 bad.append(f"--set {s!r}: #{idx + 1} is answered yes or no")
+            continue
+        if idx is not None and 0 <= idx < len(items) and items[idx].get("kind") == "statement":
+            said0 = said.lower().replace("'", "").replace("’", "")
+            st = ("Unavailable" if said0 in ("unavailable", "cant get it", "cannot be had")
+                  else "Download" if said0 in ("download", "ill download it") else None)
+            if st is None:
+                bad.append(f"--set {s!r}: #{idx + 1} is a missing statement; say download or unavailable")
+            else:
+                want[idx] = st
             continue
         if idx is not None and 0 <= idx < len(items) and items[idx].get("kind") == "fire":
             # the FIRE goal is answered yes or no, and lands in plan.json

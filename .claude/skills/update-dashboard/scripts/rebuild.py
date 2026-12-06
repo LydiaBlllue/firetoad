@@ -34,6 +34,7 @@ import fixed                               # which spending rows are a declared 
 import fire                                # the FIRE target, progress and months to go -- computed once, here
 import savings                             # the savings rate and the years it takes -- computed once, here
 import drawdown                            # living on the portfolio and late-life care, at the plan's own ages
+import statements                          # one row per statement, and the gaps between them -- worked out there
 
 MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # an owner's copy, or the template's
 INV_NAME = "investment_dashboard.html"
@@ -110,7 +111,7 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # Subscription category, and chequing rent, bills, cash and fees in spending.csv (2026-10-29);
 # 12 = every merchant held against the fifteen categories, a better fit asked (2026-10-30);
 # 13 = a card's cash back is income in rewards.csv, filed again from the archive (2026-10-30).
-SCHEMA = 19
+SCHEMA = 20
 
 
 def same(a, b):
@@ -185,6 +186,7 @@ def load(root):
          "filings": jd("filings.json", {"filed": {}}),
          "imports": jd("imports.json", {"imports": []}),
          "decisions": jd("decisions.json", {"decisions": []}),
+         "statements": statements.load(root),
          "nw_hist": jd("networth_history.json", {"snapshots": []}),
          # The ledgers this workspace actually has, keyed by account key.
          "ledgers": {a["key"]: rd(a["ledger"]) for a in accounts["accounts"] if a.get("ledger")},
@@ -598,6 +600,26 @@ def derive(d):
         if late and m0 not in out["MONTH_SKIP"]:
             # the page's own sentence, as a key the page reads in its language (the owner's reasons are strings)
             out["MONTH_SKIP"] = dict(out["MONTH_SKIP"], **{m0: {"t": "base.skip_partial_first", "accounts": late}})
+    # A gap between two statements of one account (statements.py, FINANCE.md §4a, 1.4.0): every
+    # calendar month it touches has money that moved with no rows, so it is left out of every
+    # comparison and average, and says which account. An owner's own reason for a month stands.
+    # The gap is listed on the Accounts page with the balances on each side; one the owner said
+    # cannot be had is marked so, and its months stay out all the same.
+    gone = {(x.get("gap") or {}).get("id") for x in d["decisions"]["decisions"]
+            if x.get("kind") == "statement" and x.get("answer") == "Unavailable"}
+    stmt_gaps = []
+    for g in statements.gaps(d["statements"]):
+        a = next((x for x in accs if x["key"] == g["account"]), {})
+        name = " ".join(x for x in (a.get("inst"), a.get("name")) if x) or g["account"]
+        for m in statements.months(g):
+            had = out["MONTH_SKIP"].get(m)
+            if had is None or (isinstance(had, dict) and had.get("t") == "base.skip_partial_first"):
+                out["MONTH_SKIP"] = dict(out["MONTH_SKIP"], **{m: {"t": "base.skip_gap", "accounts": [name]}})
+            elif isinstance(had, dict) and had.get("t") == "base.skip_gap" and name not in had["accounts"]:
+                had["accounts"] = had["accounts"] + [name]
+        stmt_gaps.append({"kind": "statement", "acct": name, "from": g["from"], "to": g["to"], "before": g["before"],
+                          "after": g["after"], "diff": g["diff"], "unavailable": g["id"] in gone})
+    out["GAPS"] = out["GAPS"] + stmt_gaps
     by_key = {a["key"]: a for a in accs}
     acts_latest = max((r["effective_date"] for r in d["acts"]), default=None)
     bank_asof = {x["account"]: x.get("asof") for x in bank["assets"] + bank["debts"]}

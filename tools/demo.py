@@ -450,7 +450,7 @@ def build(out):
     J("profile.json", OrderedDict([
         ("note", "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                  "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting."),
-        ("schema", 19), ("demo", True), ("owner", P["name"]), ("born", 1994), ("importDay", 1)]))
+        ("schema", 20), ("demo", True), ("owner", P["name"]), ("born", 1994), ("importDay", 1)]))
     J("plan.json", OrderedDict([
         ("note", "Your planning assumptions. `planBase` is the monthly planning spend the FIRE target is built on (× 12 × 25); `skipMonths` are months excluded from every comparison, each with the reason the page shows. `retirement` holds the projection scenarios and the late-life care model; `descriptions` are your own one-liners under the net-worth parts (leave them out and the page describes each part from the register)."),
         ("planBase", int(P["rent"] + P["everyday"])),
@@ -540,6 +540,21 @@ def build(out):
         ("tasks", [
             dict(added="2026-09-07", due="2027-03-01", tag="Money", text="RRSP contribution before the March 1 deadline — decide the amount once the year's pay slips are in.", status="open"),
             dict(added="2026-09-06", due="2027-01-15", tag="Money", text="Rebalance in January: new money to whichever side is under its target.", status="open")])]))
+
+    # statements.csv (schema 20): one row per statement, as the import records it. The bank
+    # statements from their ledgers; her card is paid in full each month, so each statement opens
+    # on what the one before it closed at and closes on its own purchases.
+    import statements
+    recs = []
+    for name, key in (("chequing.csv", f"bmo-chq-{ID['bmo_chq']}"), ("bmo_savings.csv", f"bmo-sav-{ID['bmo_sav']}")):
+        recs += statements.from_ledger(list(csv.DictReader(open(layout.path(out, name), encoding="utf-8"))), key)
+    prev, prev_to = 0.0, None
+    for t in sorted(mc_tot):
+        to = D(int(t[:4]), int(t[4:6]), int(t[6:]))
+        frm = prev_to + dt.timedelta(days=1) if prev_to else statements.month_before(to) + dt.timedelta(days=1)
+        recs.append(statements.record(f"bmo-mc-{ID['bmo_mc']}", f"BMO{ID['bmo_mc']}/{t}", iso(frm), iso(to), prev, r2(mc_tot[t])))
+        prev, prev_to = r2(mc_tot[t]), to
+    statements.save(out, recs)
 
     open(os.path.join(out, "OWNER.md"), "w", encoding="utf-8").write(f"""# OWNER.md — {P['name']}'s workspace notes
 

@@ -58,6 +58,7 @@ The rest of `findata/`, and what each carries:
 |---|---|
 | `spending.csv` | every purchase, tagged with the statement it came from |
 | `rewards.csv` | a card's cash back, tagged the same way — income, never pay, never spending |
+| `statements.csv` | one row per statement filed — account, statement tag, the period it prints, its opening and closing balance (a card's as printed, owed positive). The gaps between statements are worked out from it (`statements.py` in the update-dashboard scripts, FINANCE.md §4a), never stored |
 | `card_interest.csv` | what each card statement charged in interest, from the total it prints — one row per statement, 0.00 included |
 | each account's ledger CSV | date, description, amount, balance, statement, **`type`**, `label` — the balance chain must close (D1), and `type` is the classification the page shows |
 | `holdings_latest.csv`, `ws_activities.csv` | the broker's exports |
@@ -87,7 +88,7 @@ checker guards it, and whether the page may read it:
 | layer | answers | only writer | how it changes |
 |---|---|---|---|
 | **evidence** — `inbox/` → `archive/` | where is the original | the import (rename and move) | append only |
-| **facts** — `findata/ledgers/`: the ledgers, `spending.csv`, `rewards.csv`, the broker exports, `banks.json`, `fx.json`, `foreign.json` | what actually happened to the money | the import's parse step | a ledger is append only and every row carries its statement tag; a snapshot (`holdings_latest.csv`, `banks.json`, `fx.json`, `foreign.json`) is replaced whole and dated by `asof`, its previous state living in `archive/` and in `history/` |
+| **facts** — `findata/ledgers/`: the ledgers, `spending.csv`, `rewards.csv`, `statements.csv`, the broker exports, `banks.json`, `fx.json`, `foreign.json` | what actually happened to the money | the import's parse step | a ledger is append only — a statement uploaded late goes in where its dates put it — and every row carries its statement tag; a snapshot (`holdings_latest.csv`, `banks.json`, `fx.json`, `foreign.json`) is replaced whole and dated by `asof`, its previous state living in `archive/` and in `history/` |
 | **history** — `findata/history/`: `imports.json`, `decisions.json`, `filings.json`, the two `*_history.json` | what the world looked like at each update | the import's last step | one record per update, never rewritten — except a `decisions.json` item, which is closed in place (`answer`, `resolved`) when the owner answers |
 | **declarations** — `findata/register/`: `accounts.json`, `funds.json`, `plan.json`, `rules.json`, `merchants.json`, `senders.json`, `profile.json`, `tasks.json` | how the owner chooses to see the money | the owner, through `setup` or out loud | edited, with a dated reason beside the value |
 | **derived** — `dashboards/`, the figures table in `FINANCE.md` | what the page shows | `rebuild.py` | overwritten whole, idempotent |
@@ -313,7 +314,7 @@ Three levels (2026-11-05, the owner: most checks are run when asked, not after e
 |---|---|---|
 | **① the money** — by itself | after any edit to `findata/` (the `PostToolUse` hook) and at the end of an import | `check_data.py . --money`: the `reconcile` and `rules` findings only. Under a second, **silent when clean** |
 | **② check the page** — 检查页面 | when the owner says so, and **before saying a change to the page, a template, DESIGN.md, README or the data's shape is done** | `checks.py . --level page`: check_data in full, check_design, check_render (widths, a short window, every kind of owner). About 20 seconds |
-| **③ check before a release** — 发版前检查 | when the owner says so, and before a release PR | `checks.py . --level release`: the unit tests in `tests/` (one per rule in a pure module — `flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`; standard-library `unittest`, see `tests/README.md`), level ② and the selftest |
+| **③ check before a release** — 发版前检查 | when the owner says so, and before a release PR | `checks.py . --level release`: the unit tests in `tests/` (one per rule in a pure module — `flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`; standard-library `unittest`, see `tests/README.md`), level ② and the selftest |
 
 ⚠ Level ② is manual for the owner, **not optional for you**: a change to the page is not done
 until it has run, and the reply says what it found.

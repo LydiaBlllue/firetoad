@@ -73,6 +73,7 @@ import rebuild  # noqa: E402
 import verbs  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import loans  # noqa: E402  what a borrower still owes (loans.py)
+import statements  # noqa: E402  one row per statement, and the gaps between them (schema 20)
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the owner turned it on)
 sys.path.insert(0, CHECKS)
 from check_data import merchant_key, refund_pool  # noqa: E402  the one definition of "the same merchant"
@@ -506,6 +507,15 @@ class Plan:
         self.judged = []
         self.by_hand = []
         self.stopped = []
+        self.stopped_t = {}                             # the same, as a key and its values (strings.py)
+        # A file kept back in inbox/ while everything else is written (1.4.0, R5): a statement
+        # that does not meet its neighbour, overlaps one already filed, or was transcribed and
+        # does not add up. (name, the English sentence); held_t the key and values by position.
+        self.held = []
+        self.held_t = {}
+        self.statements = []                            # statements.csv rows this run files
+        self.gaps = []                                  # the gaps as the books will stand
+        self.gaps_closed = []                           # open gap questions a late statement answered
         self.unknown = []
         self.untyped = []
         self.credits = []
@@ -527,6 +537,19 @@ class Plan:
         """Something decided without asking: the English sentence, and its key with the values."""
         self.judged_t[len(self.judged)] = dict(t=t, **v)
         self.judged.append(text)
+
+    def stop(self, text, t, **v):
+        """Something that stops the whole run: the English sentence for the chat and the log,
+        and its key (local-app strings.py) with the values, for the panel in either language."""
+        self.stopped_t[len(self.stopped)] = dict(t=t, **v)
+        self.stopped.append(text)
+
+    def hold(self, name, text, t, **v):
+        """One file kept in inbox/, and why: nothing of it is written, everything else is."""
+        if any(n == name for n, _ in self.held):
+            return
+        self.held_t[len(self.held)] = dict(t=t, file=name, **v)
+        self.held.append((name, text))
 
     def file(self, text, t, **v):
         """A file that came in, the way the owner knows it, and its key with the values."""
@@ -556,8 +579,12 @@ def classify_inbox(ws, plan):
                 plan.delete.append(f["path"])
             group = group[:1]
         elif len(group) > 1:
-            plan.stopped.append(f"{' == '.join(os.path.basename(f['name']) for f in group)} are identical but classify as "
-                                f"different documents ({' / '.join(sorted(str(l) for l in labels))}); one of them never arrived")
+            names = ' == '.join(os.path.basename(f['name']) for f in group)
+            for f in group:
+                plan.hold(os.path.basename(f["name"]),
+                          f"{names} are identical but classify as different documents "
+                          f"({' / '.join(sorted(str(l) for l in labels))}); one of them never arrived",
+                          "h_identical", names=names)
             continue
         f = group[0]
         label, _acct, into, note = preflight.classify(os.path.basename(f["name"]))
@@ -567,7 +594,8 @@ def classify_inbox(ws, plan):
                 key = plan.hand[os.path.basename(f["name"])].get("doc")
                 doc = next((d for d in ws.docs if d.get("key") == key), None)
                 if doc is None:
-                    plan.stopped.append(f"{os.path.basename(f['name'])}: the transcription names document {key!r}, which is not in the register")
+                    plan.hold(os.path.basename(f["name"]), f"the transcription names document {key!r}, which is not in the register",
+                              "h_hand_doc", doc=str(key))
                     continue
             if doc is None:
                 # an account typed at setup has no document yet, so its first statement is a file
@@ -640,6 +668,89 @@ def name_by_contents(ws, plan, path, quiet=False):
     return hits[0]
 
 
+def statement_record(ws, acc, doc, part):
+    """The statements.csv row a parsed statement makes, or None for what keeps none: a bank's
+    download (it covers the last 30 or 90 days, not a period of its own), a balance-only account,
+    a statement with no period. A ledger's balances are the ones it prints, else its first row's
+    balance before its amount and its last row's balance; a card's are its previous and new
+    balance, owed positive, as printed."""
+    if doc.get("parser") in ("csv", "ofx"):
+        return None
+    try:
+        frm, to = part["period"]["from"], part["period"]["to"]
+        iso_to_date(frm); p_end = iso_to_date(to)
+    except (KeyError, TypeError, ValueError):
+        return None
+    pdoc = ws.doc_for_account(acc["key"]) or doc
+    rows = part.get("rows") or []
+    if pdoc.get("into") == "spending.csv" or acc.get("side") == "liability":
+        if not acc.get("spendTag"):
+            return None
+        return statements.record(acc["key"], f"{acc['spendTag']}/{stamp(p_end)}", frm, to, part.get("opening"), part.get("closing"))
+    if not (acc.get("ledger") and acc.get("stmtTag")):
+        return None
+    opening, closing = part.get("opening"), part.get("closing")
+    if opening is None and rows and rows[0].get("balance") is not None:
+        opening = round(float(rows[0]["balance"]) - float(rows[0]["amount"]), 2)
+    if closing is None and rows and rows[-1].get("balance") is not None:
+        closing = rows[-1]["balance"]
+    return statements.record(acc["key"], f"{acc['stmtTag']}/{stamp(p_end)}", frm, to, opening, closing)
+
+
+def statements_now(ws, plan):
+    """statements.csv as it will stand: what is on disk, then what this run files."""
+    if not hasattr(plan, "_disk_statements"):
+        plan._disk_statements = statements.load(ws.root)
+    out = list(plan._disk_statements)
+    for r in plan.statements:
+        out = statements.upsert(out, r)
+    return out
+
+
+def ledger_overlap(ws, acc, rec):
+    """('overlap', span) when a ledger already has rows inside this statement's period that no
+    statement on record accounts for — a bank's download filed before, say — else None: those
+    rows would be in the books twice."""
+    if not acc.get("ledger"):
+        return None
+    known = {r["statement"] for r in statements.load(ws.root) if r["account"] == acc["key"]} | {rec["statement"]}
+    inside = [r["date"] for r in csv_rows(ws.fd(acc["ledger"]))
+              if r.get("statement") not in known and rec["from"] <= r["date"] <= rec["to"]]
+    if not inside:
+        return None
+    return "overlap", {"from": min(inside), "to": max(inside)}
+
+
+def plan_gaps(ws, plan):
+    """The gaps as the books will stand once this run is written (statements.py), each asked
+    about once (1.4.0, R6): download it, or it cannot be had. A question whose gap a late
+    statement closed, shrank or split is answered by the statement itself, and a gap that
+    changed shape is asked about anew."""
+    plan.gaps = statements.gaps(statements_now(ws, plan))
+    ids = {g["id"] for g in plan.gaps}
+    asked = set()
+    for d in ws.decisions.get("decisions", []):
+        if d.get("kind") != "statement":
+            continue
+        gid = (d.get("gap") or {}).get("id")
+        asked.add(gid)
+        if d.get("status") == "open" and gid not in ids:
+            plan.gaps_closed.append(d)
+    for g in plan.gaps:
+        if g["id"] in asked:
+            continue
+        acc = ws.by_key.get(g["account"], {})
+        doc = ws.doc_for_account(g["account"])
+        name = ws.doc_name(doc) if doc else acc.get("name", g["account"])
+        plan.decisions.append({
+            "kind": "statement", "default": "Download", "gap": g,
+            "what": (f"The {name} statements from {short(iso_to_date(g['from']))} to {short(iso_to_date(g['to']))} "
+                     f"({g['from'][:4]}) are missing: {money(abs(g['diff']))} moved with no rows to show for it. "
+                     f"Download them, or say they cannot be had."),
+            "source": f"{name}, {g['from']} to {g['to']}",
+            "facts": {"kind": "statement", "doc": name, "from": g["from"], "to": g["to"], "diff": g["diff"]}})
+
+
 def plan_statement(ws, plan, path, doc):
     name = os.path.basename(path)
     res = None
@@ -672,6 +783,39 @@ def plan_statement(ws, plan, path, doc):
     parts = res.get("accounts") or [res]
     end = iso_to_date(parts[0]["period"]["to"])
     tag = doc["tags"][0]
+    # Does each statement meet the ones beside it (statements.py, FINANCE.md §4a)? One that
+    # does not is held with its reason, alone: its account's other statements, every other
+    # account and every other file go on (1.4.0, R2 and R5). Decided before any row of it is
+    # planned, so a held file leaves nothing behind.
+    recs = {}
+    for part in parts:
+        acc = ws.account_for(doc, part.get("account"))
+        rec = statement_record(ws, acc, doc, part) if acc else None
+        if rec is None:
+            continue
+        books = statements_now(ws, plan)
+        if any(r["account"] == rec["account"] and r["statement"] == rec["statement"] for r in books):
+            recs[id(part)] = rec                   # the same statement again: filed as "already"
+            continue
+        bad = statements.fits(books, rec) or ledger_overlap(ws, acc, rec)
+        if bad:
+            why, other = bad
+            p_end = iso_to_date(rec["to"])
+            if why == "mismatch":
+                prev = other["to"] < rec["from"]
+                a, b = (other, rec) if prev else (rec, other)
+                plan.hold(name, f"the {ws.doc_name(doc)} statement to {short(p_end)} does not follow the one "
+                                f"{'before' if prev else 'after'} it: {a['closing']:,.2f} on {a['to']}, then {b['opening']:,.2f} "
+                                f"on {b['from']} — a misread or a wrong statement; fix it and drop it again",
+                          "h_mismatch", doc=ws.doc_name(doc), upto=rec["to"], closed=f"{a['closing']:,.2f}", closed_on=a["to"],
+                          opened=f"{b['opening']:,.2f}", opened_on=b["from"])
+            else:
+                plan.hold(name, f"the {ws.doc_name(doc)} statement to {short(p_end)} covers {rec['from']}..{rec['to']}, part of "
+                                f"which is already filed ({other['from']}..{other['to']})",
+                          "h_overlap", doc=ws.doc_name(doc), upto=rec["to"], **{"from": rec["from"], "to": rec["to"]},
+                          other_from=other["from"], other_to=other["to"])
+            return
+        recs[id(part)] = rec
     dst = os.path.join(ws.root, "archive", f"{stamp(end)}_{tag}_{name}")
     redrop = os.path.exists(dst)
     if redrop:
@@ -704,6 +848,8 @@ def plan_statement(ws, plan, path, doc):
             n = plan_ledger(ws, plan, acc, pdoc, part, p_end)
             if n is None:
                 continue                      # the chain does not follow: nothing from this part
+        if id(part) in recs:
+            plan.statements.append(recs[id(part)])
         closing = part.get("closing")
         if closing is not None:
             plan.bank[acc["name"]] = (round(float(closing), 2), p_end.isoformat(), acc.get("side") == "liability")
@@ -834,8 +980,9 @@ def csv_fit_part(ws, plan, doc, acc, res):
     elif res["reconcile"].get("needs_balance"):
         said = plan.stated.get(acc["key"], plan.stated.get(doc["key"]))
         if said is None:
-            plan.stopped.append(f"The {ws.doc_name(doc)} file has no running balance for {acc['name']}. Read the balance your "
-                                f"banking app shows for it and run again with --balance \"{acc['key']}=<amount>\"")
+            plan.stop(f"The {ws.doc_name(doc)} file has no running balance for {acc['name']}. Read the balance your "
+                      f"banking app shows for it and run again with --balance \"{acc['key']}=<amount>\"",
+                      "s_needs_balance", doc=ws.doc_name(doc), acct=acc['name'])
             return None
         liability = acc.get("side") == "liability"
         before = float(acc.get("balance") or 0.0)
@@ -868,7 +1015,8 @@ def hand_result(ws, plan, doc, h):
         for r in rows:
             iso_to_date(r["date"])
     except (KeyError, TypeError, ValueError) as e:
-        plan.stopped.append(f"{h.get('file')}: the transcription is not in the shape update.py reads ({e})")
+        plan.hold(os.path.basename(str(h.get('file'))), f"the transcription is not in the shape update.py reads ({e})",
+                  "h_hand_shape", why=str(e))
         return None
     opening = h.get("opening"); closing = h.get("closing")
     totals = h.get("totals") or {}
@@ -896,7 +1044,8 @@ def hand_result(ws, plan, doc, h):
     ok = not problems
     detail = "; ".join(problems) if problems else f"{len(rows)} rows transcribed; chain and totals agree"
     if not ok:
-        plan.stopped.append(f"{h.get('file')} ({ws.doc_name(doc)}): the transcription does not add up — {detail}")
+        plan.hold(os.path.basename(str(h.get('file'))), f"{ws.doc_name(doc)}: the transcription does not add up — {detail}",
+                  "h_hand_sum", doc=ws.doc_name(doc), why=detail)
         return None
     return {"parser": "hand", "file": h.get("file"), "account": str(h.get("account") or "")[-4:] or None,
             "period": period, "opening": opening, "closing": closing, "rows": rows, "totals": totals,
@@ -917,19 +1066,18 @@ def plan_ledger(ws, plan, acc, doc, part, end):
     rows = part["rows"]
     if not rows:
         return 0
-    last = existing[-1] if existing else None
-    if last is not None:
-        opening = round(float(rows[0]["balance"]) - float(rows[0]["amount"]), 2) if rows[0].get("balance") is not None \
-            else (round(float(part["opening"]), 2) if part.get("opening") is not None else None)
-        if opening is not None and abs(opening - float(last["balance"])) > 0.005:
-            plan.stopped.append(f"{ws.doc_name(doc)} statement to {short(end)} opens at {opening:,.2f} but the ledger "
-                                f"closes at {float(last['balance']):,.2f} on {last['date']} — a statement in between is missing")
-            return None
-        if rows[0]["date"] < last["date"]:
-            plan.stopped.append(f"{ws.doc_name(doc)} statement to {short(end)} starts {rows[0]['date']}, before the ledger's "
-                                f"last row {last['date']}")
-            return None
-    bal = float(part["opening"]) if part.get("opening") is not None else (float(last["balance"]) if last else 0.0)
+    # Whether this statement meets its neighbours was settled before (plan_statement, through
+    # statements.py): a statement that does not is held, one after a gap is filed, and one that
+    # arrives late goes in by its date (write_plan puts the ledger back in order). A row without a
+    # balance of its own runs on from the statement's printed opening, else from what the
+    # statement before it closed at.
+    if part.get("opening") is not None:
+        bal = float(part["opening"])
+    else:
+        rec = statement_record(ws, acc, doc, part)
+        prev = statements.place(statements_now(ws, plan), rec)[0] if rec else None
+        bal = prev["closing"] if prev and prev.get("closing") is not None else (
+            float(existing[-1]["balance"]) if existing else 0.0)
     table = {e["match"]: e for e in ws.merchants.get("merchants", [])}
     src = f"{ws.doc_name(doc)} statement to {short(end)}"
     for r in rows:
@@ -1129,9 +1277,10 @@ def plan_export(ws, plan, path, doc):
             if n and n not in known:
                 seen.setdefault(n, r.get("Account Name") or r.get("account_type") or "")
         if seen:
-            plan.stopped.append(f"{name} carries {len(seen)} account(s) the register does not know: "
-                                + ", ".join(f"{n} ({what})" for n, what in seen.items())
-                                + " — add each to accounts.json, or to notOwned if it is not the owner's money")
+            plan.stop(f"{name} carries {len(seen)} account(s) the register does not know: "
+                      + ", ".join(f"{n} ({what})" for n, what in seen.items())
+                      + " — add each to accounts.json, or to notOwned if it is not the owner's money",
+                      "s_export_accounts", file=name, n=len(seen), ids=", ".join(seen))
             return
     plan.archive.append((path, dst))
     plan.filed[doc["key"]].add(asof[:7])
@@ -1141,8 +1290,9 @@ def plan_export(ws, plan, path, doc):
     elif into == "ws_activities.csv":
         extra = activities_columns(ws, path)
         if extra:
-            plan.stopped.append(f"{name} has column(s) ws_activities.csv has never had: {', '.join(extra)} — "
-                                f"merging would drop them; add them to the ledger's header first")
+            plan.stop(f"{name} has column(s) ws_activities.csv has never had: {', '.join(extra)} — "
+                      f"merging would drop them; add them to the ledger's header first",
+                      "s_export_columns", file=name, cols=", ".join(extra))
             plan.archive.pop()
             return
         plan.activities = (path, asof)
@@ -1178,6 +1328,12 @@ def write_plan(ws, plan):
             if new:
                 w.writerow(LEDGER_COLS)
             w.writerows(rows)
+        in_order(p)
+    if plan.statements:
+        recs = statements.load(ws.root)
+        for r in plan.statements:
+            recs = statements.upsert(recs, r)
+        statements.save(ws.root, recs)
     if plan.spend:
         p = fd("spending.csv")
         new = not os.path.exists(p) or os.path.getsize(p) == 0
@@ -1263,13 +1419,43 @@ def write_plan(ws, plan):
                 {"added": ws.today.isoformat(), "kind": d["kind"], **({"match": d["match"]} if d.get("match") else {}),
                  "what": d["what"], "default": d["default"], "source": d.get("source", ""), "status": "open",
                  # what confirm.py needs to act on the answer: a suggestion, and the row it lands on
-                 **{k: d[k] for k in ("suggest", "suggestBy", "row", "credit", "sender", "facts") if d.get(k)}})
+                 **{k: d[k] for k in ("suggest", "suggestBy", "row", "credit", "sender", "facts", "gap") if d.get(k)}})
+    for d in plan.gaps_closed:
+        # the statement the question asked for arrived (or the gap changed shape): answered by it
+        d["answer"], d["resolved"], d["status"] = "Arrived", ws.today.isoformat(), "confirmed"
+    if plan.decisions or plan.gaps_closed:
         jsave(fd("decisions.json"), ws.decisions)
     os.makedirs(os.path.join(ws.root, "archive"), exist_ok=True)
     for src, dst in plan.archive:
         shutil.move(src, dst)
     for p in plan.delete:
         os.remove(p)
+
+
+def in_order(p):
+    """A ledger in the order its statements cover (1.4.0, R4): a statement uploaded late — a gap
+    filled, or the months before the first one — goes where its dates put it, not at the end.
+    Each statement's rows keep the order it prints them in; statements go by the day they close
+    (the tag's date), a row with no tag by its own date. Nothing moves when nothing is out of order."""
+    with open(p, encoding="utf-8-sig", newline="") as fh:
+        body = list(csv.reader(fh))
+    if len(body) < 3:
+        return False
+    head, rows = body[0], body[1:]
+    try:
+        di, si = head.index("date"), head.index("statement")
+    except ValueError:
+        return False
+    def key(ir):
+        i, r = ir
+        m = re.search(r"/(\d{8})$", r[si] if len(r) > si else "")
+        return (m.group(1) if m else r[di].replace("-", ""), r[di] if not m else "", i)
+    keyed = sorted(enumerate(rows), key=key)
+    if [i for i, _ in keyed] == list(range(len(rows))):
+        return False
+    with open(p, "w", encoding="utf-8", newline="") as fh:
+        csv.writer(fh).writerows([head] + [r for _, r in keyed])
+    return True
 
 
 def activities_columns(ws, src):
@@ -1493,6 +1679,8 @@ def record(ws, plan, changed, noticed, seconds=None):
     asked = [d["what"] + f" Filed as {d['default']} meanwhile." for d in plan.decisions]
     for name, why in plan.by_hand:
         asked.append(f"{name} needs a pair of eyes: {why}.")
+    for name, why in plan.held:
+        asked.append(f"{name} was kept in the inbox: {why}.")
     for ledger, d, desc, amt in plan.untyped:
         asked.append(f"What the {money(abs(amt))} on {short(iso_to_date(d))} ({desc[:40]}) was.")
     rec = {"date": ws.today.isoformat(), "files": plan.files, "changed": changed, "noticed": noticed,
@@ -1500,6 +1688,9 @@ def record(ws, plan, changed, noticed, seconds=None):
            # judged and files as keys and values, by position, for the dashboard in either language
            "judgedT": [plan.judged_t.get(i) for i in range(len(plan.judged))],
            "filesT": [plan.files_t.get(i) for i in range(len(plan.files))],
+           # the files kept in inbox/ and why, as keys and values (local-app strings.py) — 1.4.0
+           **({"held": [n for n, _ in plan.held], "heldT": [plan.held_t.get(i) for i in range(len(plan.held))]}
+              if plan.held else {}),
            # what the Done screen says, as facts any language can say (1.0.7, feedback 89)
            "facts": {"files": len(plan.files), "reach": plan.reach or None}}
     if seconds:
@@ -1643,6 +1834,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         say(f"  ✗ {e}. Nothing can be parsed until it is installed; then run again.", loud_line=True)
         return 3, summary
     lap("read")
+    plan_gaps(ws, plan)
     plan.interest += interest_backfill(ws, plan)
     # The FIRE goal is asked once (1.0.1): a workspace that never answered, with nothing invested,
     # gets one question. Someone already investing reads as yes until they say otherwise.
@@ -1673,6 +1865,13 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         say(f"  ? {d['what']} (filed as {d['default']} meanwhile)")
     for src, d, desc, amt in plan.credits:
         say(f"  · credit not filed: {src} {d} {desc[:40]!r} {amt:,.2f}")
+    for g in plan.gaps:
+        say(f"  · gap: {g['account']} {g['from']}..{g['to']} — {g['before']:,.2f} then {g['after']:,.2f} "
+            f"({g['diff']:+,.2f} with no rows); {', '.join(statements.months(g))} left out of comparisons")
+    if plan.held:
+        say("\n  --- held in inbox/: everything else goes on ---")
+        for name, why in plan.held:
+            say(f"  ⚠ {name}: {why}")
 
     stop = plan.stopped or (plan.unknown and not leave_unnamed)
     if plan.unknown and leave_unnamed:
@@ -1688,6 +1887,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         for s in plan.stopped:
             say(f"  ✗ {s}")
     summary.update(files=plan.files, by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
+                   stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
+                   held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,
                    credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed))
     if stop:

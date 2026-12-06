@@ -27,13 +27,19 @@ copies (3), rebuilds the page (4), runs the checkers (5), archives the originals
 the update record and the queue of decisions (7). It prints a summary and nothing else — not the
 rows. **Read the summary, not the statements.** What it hands back is the whole of your job:
 
-- **A file it stopped on.** A name it could not match to the register, or an identical pair that
-  classifies as two documents: ask the owner, never guess. (A PDF whose name says nothing — an
-  RBC download arrives as `20260819.pdf` — is first offered to every parser, and the one that
-  reads it and reconciles names it by the account the statement itself prints; only a file no
-  parser can place stops the run.) A statement that does not follow its
-  ledger (the opening balance is not the ledger's closing): a statement in between is missing —
-  ask for it, do not bridge the gap by hand.
+- **A file it stopped on.** A name it could not match to the register: ask the owner, never
+  guess. (A PDF whose name says nothing — an RBC download arrives as `20260819.pdf` — is first
+  offered to every parser, and the one that reads it and reconciles names it by the account the
+  statement itself prints; only a file no parser can place stops the run.)
+- **A file it held** (`held in inbox/`, 1.4.0): a statement that does not meet the one beside it
+  (the balances differ and the dates touch or overlap), a transcription that does not add up, an
+  identical pair named as two documents. Only that file stays in `inbox/`; everything else was
+  written. Say which and why; once it is fixed, drop it again and it goes into its place.
+- **A gap** (`gap:` lines, 1.4.0): two statements of one account whose balances differ with more
+  than 7 days between them. Both are filed, the months between are left out of comparisons, and
+  the owner is asked once whether the missing statement can be downloaded (`confirm.py --set
+  id:N=Download` or `=Unavailable`). Do not bridge a gap by hand: a statement uploaded later,
+  in any order, closes it (FINANCE.md §4a).
 - **An OFX or QFX download** is named by the account ids inside it (the register's `ofxId`), never
   by its name: every bank's arrives as `statement.ofx`. It carries the bank's balance, so it is
   held to it on its own: a ledger's rows have to join its last balance, a card or balance-only

@@ -134,8 +134,13 @@ def need_table(lang, st):
             done.append(b["bank"]); continue
         parser = None
         for r in b["docs"]:
-            if r.get("missing") and len(r.get("inbox") or []) < len(r["missing"]):
-                line(r["key"], e(months(lang, r["missing"])), "todo"); need += 1
+            gaps = r.get("gaps") or []
+            want = len(r.get("missing") or []) + len(gaps)
+            if want and len(r.get("inbox") or []) < want:
+                # the months after the last statement, then each stretch missing in between (1.4.0)
+                said = [months(lang, r["missing"])] if r.get("missing") else []
+                said += [t(lang, "gap_between", **{"from": day_s(lang, g["from"]), "to": day_s(lang, g["to"])}) for g in gaps]
+                line(r["key"], e(t(lang, "list_sep").join(said)), "todo"); need += 1
                 parser = parser or r.get("parser")
             elif r.get("inbox"):
                 line(r["key"], e(t(lang, "in_folder")), "ok")
@@ -227,6 +232,8 @@ def choices_for(item):
     kind = item.get("kind")
     if kind == "fire":
         return ["Yes", "No"]
+    if kind == "statement":
+        return list(confirm.STATEMENT)
     if item.get("credit"):
         return list(confirm.INCOMING.values())
     if kind == "merchant" or (kind == "transfer" and item.get("spent")):
@@ -264,6 +271,9 @@ def say(lang, it):
         if f.get("starter"):
             return t(lang, "qs_merchant_starter", merchant=f.get("merchant"), cat=categories.label(f["starter"], lang))
         return t(lang, "qs_merchant", merchant=f.get("merchant"))
+    if k == "statement":
+        return t(lang, "qs_statement", doc=f.get("doc") or "", **{"from": day_s(lang, f.get("from")), "to": day_s(lang, f.get("to"))},
+                 diff=money_s(f.get("diff")))
     if k == "fire" or it.get("kind") == "fire":
         return t(lang, "qs_fire")
     return it.get("what") or ""
@@ -365,6 +375,13 @@ def day(lang, iso):
     """A date as the panel says it: "Oct 23" or "10 月 23 日"."""
     y, m, d = (int(x) for x in iso.split("-"))
     return f"{m} 月 {d} 日" if lang == "zh" else ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1] + f" {d}"
+
+
+def day_s(lang, iso):
+    """A date with its year, for a stretch that may cross one: "Mar 6, 2026" or "2026 年 3 月 6 日"."""
+    if not iso:
+        return ""
+    return f"{iso[:4]} 年 {day(lang, iso)}" if lang == "zh" else f"{day(lang, iso)}, {iso[:4]}"
 
 
 def step5(lang, rec, base):
