@@ -21,7 +21,7 @@ you own, how far you are from FIRE. No bank login, no server, no account anywher
 
 | | **The app** — no Claude plan | **Claude Code** |
 |---|---|---|
-| What it is | `FIRE Toad.app` on a Mac: your folder in your browser — the setup as six screens, the month as four steps, in English or Chinese | the same folder, driven in the chat of the Claude desktop app |
+| What it is | `FIRE Toad.app` on a Mac: your folder in a window of its own — the setup as six screens, the month as four steps, in English or Chinese | the same folder, driven in the chat of the Claude desktop app |
 | You need | a Mac and its download: [Apple silicon](https://github.com/lydiablllue/firetoad/releases/latest/download/FIRE-Toad.dmg), macOS 11 or later, or [Intel](https://github.com/lydiablllue/firetoad/releases/latest/download/FIRE-Toad-Intel.dmg), macOS 10.15 or later (signed and notarised by Apple: it opens with a double-click — [installing it](docs/install.md)) | a Claude plan that includes Claude Code (Pro, Max, Team or Enterprise), the Claude desktop app, Python 3 |
 | Best when | your bank is one the tool reads (RBC, BMO, or any bank's OFX download) and your broker is Wealthsimple | a statement no parser reads, a bank's CSV to map, anything held abroad, a loan to a friend, a question in words |
 
@@ -84,7 +84,7 @@ each new merchant is.
    double-click the app in it: it installs itself into Applications and opens. It is signed and
    notarised by Apple; macOS asks once whether to open an app downloaded from the internet:
    click *Open* ([installing it](docs/install.md)).
-2. **Click *Create my folder***: it is made for you in Documents. Your browser opens on the
+2. **Click *Create my folder***: it is made for you in Documents. The app's window opens on the
    setup.
 3. **Drop last month's files** onto the second screen, filenames untouched. No statement yet?
    Go on without one: you type your accounts and today's balances, and the monthly import asks

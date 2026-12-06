@@ -1047,7 +1047,9 @@ addEventListener("DOMContentLoaded", () => {
   // and the way to the panel died under it with nothing said (measured: only the dashboard open,
   // the server gone at its limit). Two pings lost and the app is closed: the page says so once,
   // above the heading, in the panel's own sentence; a ping that answers again takes it away.
-  if(location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname)){
+  // Not in the packaged app's own window (window.FIRETOAD_WINDOW): closing it is quitting, and
+  // the app does not quit by itself while it is open (2026-12-06).
+  if(location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname) && !window.FIRETOAD_WINDOW){
     let missed = 0;
     const gone = document.getElementById("appGone");
     setInterval(() => fetch("api/ping").then(r => { if(!r.ok) throw new Error(r.status); missed = 0; gone.hidden = true; })

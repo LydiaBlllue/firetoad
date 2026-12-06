@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""app.py — FIRE Toad without Claude: the dashboard and the monthly panel in your browser.
+"""app.py — FIRE Toad without Claude: the dashboard and the monthly panel in your browser, or
+in the packaged Mac app's own window.
 
     python3 app.py                # this folder's workspace, a free port, the browser opened
     python3 app.py ~/FireToad     # another workspace
@@ -9,6 +10,8 @@
 It starts a small server on 127.0.0.1 that only this computer can reach, with a fresh address
 each launch, opens your browser — on the monthly panel when something is left to do, on the
 dashboard when nothing is — and exits by itself five minutes after the last tab is closed.
+The packaged Mac app shows the same pages in one window of its own instead (appwindow.py,
+2026-12-06): opening the app again brings that window forward, and closing it quits.
 Everything it does — the import, the answers, the rebuild — is the same code the Claude Code
 skills run; this is only the second door to it (ROADMAP 2.0.0;
 .claude/skills/local-app/scripts/server.py has the routes).
@@ -412,6 +415,8 @@ def main(argv):
     ap.add_argument("--make", action="store_true", help="with a folder: make a new workspace there")
     ap.add_argument("--forget", action="store_true", help="do not remember this folder for next time")
     ap.add_argument("--eject", help=argparse.SUPPRESS)   # the disk image this copy was installed from
+    # the packaged app's window from a checkout, to try it without building (needs PyObjC's WebKit)
+    ap.add_argument("--window", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     import applog
     slog = applog.setup(tool_version(), FROZEN)
@@ -476,19 +481,26 @@ def main(argv):
         tool["converted"] = {k: converted.get(k) for k in ("ok", "from", "to", "backup", "step")}
         tool["converted"]["code"] = (converted.get("report") or {}).get("code") or converted.get("code")
     here = {}
+    shell = own_window(a, slog, lambda: here["app"].busy() if "app" in here else None)
 
     def ready(_panel, app):
         # the entry that goes where there is something to do (server.py /open), not the panel's
         # own address: the panel when files, questions or downloads wait, else the dashboard
         url = here["url"] = app.open_url
-        print(f"  {APP_NAME} · {root}\n  {url}\n  (closes by itself five minutes after the last tab is closed; Ctrl-C stops it now)", flush=True)
+        here["app"] = app
+        how = ("closing the window quits" if shell else
+               "closes by itself five minutes after the last tab is closed")
+        print(f"  {APP_NAME} · {root}\n  {url}\n  ({how}; Ctrl-C stops it now)", flush=True)
         if tool["state"] != "same":
             print(f"  the folder's copy of the tool: {tool['state']}" + (f" ({len(tool['changed'])} files)" if tool["changed"] else ""), flush=True)
-        if not a.no_browser:
+        if shell:
+            shell.load(url)
+        elif not a.no_browser:
             webbrowser.open(url)
 
     def serve():
-        return server.serve(root, a.port, ready=ready, tool=tool,
+        # the window is the server's client while it is open, and closing it quits: no idle exit
+        return server.serve(root, a.port, ready=ready, tool=tool, idle_exit=None if shell else server.IDLE_EXIT,
                             tool_hooks={"state": lambda: tool_state(root), "refresh": lambda: refresh_tool(root),
                                         **({"stage": lambda v: stage_update(root, v)} if can_self_update() else {})})
 
@@ -497,13 +509,31 @@ def main(argv):
         if here.get("url") and not a.no_browser:
             webbrowser.open(here["url"])
     try:
+        if shell:
+            return shell.run(serve)
         return run_as_mac_app(serve, reopen) if FROZEN and sys.platform == "darwin" else serve()
     except KeyboardInterrupt:
         return 0
 
 
+def own_window(a, slog, busy):
+    """The packaged Mac app's own window (appwindow.Shell), or None for the browser: `python3
+    app.py`, --no-browser, another system, or a Python without PyObjC's WebKit. --window asks for
+    it from a checkout."""
+    if a.no_browser or sys.platform != "darwin" or not (FROZEN or a.window):
+        return None
+    import appwindow
+    if not appwindow.available():
+        slog.warning("no WebKit in this Python: the browser instead of the window")
+        return None
+    from strings import system_lang
+    import server
+    return appwindow.Shell(system_lang(), busy, log=server.log)
+
+
 def run_as_mac_app(serve, reopen):
-    """The packaged app on macOS answers the Dock: the server runs on a thread and the main thread
+    """The packaged app without its window (--no-browser, or no WebKit) still answers the Dock:
+    the server runs on a thread and the main thread
     runs the system's event loop, so opening the app again while it is running opens the browser
     again (on the panel or the dashboard, as at launch), and Quit in the Dock quits. Without the
     loop a second double-click only brought a windowless process forward — nothing happened, and
