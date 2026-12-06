@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **A file is recognised by what it says, not by its name.** The panel used to go by the
+  filename alone, so statements renamed by a browser, an earlier archive or by hand were all
+  listed as not recognised, although the import could read them. Now the panel, the import and
+  the chat recognise a file the same way: a statement by the account it prints, a Wealthsimple
+  export by its columns (whatever it is called), a bank download by its layout. The name only
+  decides when the contents cannot.
+- **A file is read once.** What each file is gets kept, so opening the panel never waits on a
+  stack of PDFs: a file not yet read shows *Reading…* for a moment, and a renamed file is not
+  read again.
+- **A file nothing recognises gets a question beside it**: which account it belongs to, or that
+  it is not a statement and stays out of the import. The answer is kept for that file; files
+  left out are listed under the table and can be asked again. The question that attached a first
+  statement to an account typed at setup is now this one.
 - **TD chequing is confirmed**: a real TD download, OFX and CSV, read and reconciled, the OFX to
   TD's own balance and the CSV row by row. The banks page says so; TD savings and the Visa stay
   expected until a file of theirs is read.
@@ -9,6 +22,10 @@
   US-dollar account read from one was filed as Canadian. The setup's accounts screen now offers
   Canadian or US dollars beside the balance of every account read from a CSV, and the question
   the interview asks names the currency too.
+
+Your data's shape changes (schema 21): a document's filename pattern no longer carries the name
+an earlier archive gave its files. The app converts your folder by itself the first time it
+opens, after a backup; from a chat, run `python3 tools/migrate.py`.
 
 ## 1.4.0 — 2026-12-06
 

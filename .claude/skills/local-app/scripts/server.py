@@ -42,7 +42,11 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/refile         confirm.refile(match, cat)   a filed merchant into another category; rebuilds
   POST /api/undo           update.undo()                the last write back
   POST /api/inbox          (multipart)                  files dropped on the panel, saved to inbox/ under
-                                                        their own names and named by preflight; nothing parsed
+                                                        their own names; each named by what it says
+                                                        (identify.py), in the background when not yet read
+  GET  /api/identified     identify.inbox(read=False)   how many files in inbox/ are still being read
+  POST /api/identify       identify.choose(file, choice) {"file", "choice": "doc:<key>" | "skip" | "ask"}: the
+                                                        owner's answer for a file nothing names
   POST /api/balance        balance.run(key, amount, asof, write) a balance no file carries; rebuilds
   GET  /api/account        add_account.run()            the statements in inbox/ no account has, each with the
                                                         accounts typed at setup it could be — nothing written
@@ -114,7 +118,7 @@ import jlock  # noqa: E402  one writer at a time, both doors
 import layout  # noqa: E402  where the app's own files live in a workspace
 import ocr  # noqa: E402
 import panel  # noqa: E402
-import preflight  # noqa: E402  names a dropped file
+import identify  # noqa: E402  which document a file in inbox/ is, by what it says
 import rebuild  # noqa: E402  MAIN_NAMES
 import setting  # noqa: E402  one of the owner's numbers, changed
 import status  # noqa: E402
@@ -352,7 +356,27 @@ class App:
         return job, None
 
     def do_status(self):
-        return verbs.public(status.run(self.root))
+        # never reads a PDF: what nothing has read yet is `pending`, read in the background
+        return verbs.public(status.run(self.root, read=False))
+
+    def fill_inbox(self):
+        """Read, in the background, every file in inbox/ nothing has read yet (identify.fill): the
+        page draws at once and asks /api/identified until nothing is pending."""
+        threading.Thread(target=identify.fill, args=(self.root,), name="firetoad-identify", daemon=True).start()
+
+    def identified(self):
+        pending = [r["name"] for r in identify.inbox(self.root, read=False) if r["pending"]]
+        if pending:
+            self.fill_inbox()
+        return {"pending": len(pending)}
+
+    def do_identify(self, file, choice):
+        """The owner's answer for one file nothing names: doc:<key>, skip, or ask (take it back)."""
+        if not file or not isinstance(choice, str):
+            raise ValueError("file and a choice (doc:<key>, skip or ask) are needed")
+        r = identify.choose(self.root, str(file), choice)
+        log.info("identify %s: %s", r["name"], choice)
+        return {k: r[k] for k in ("name", "key", "label", "skip", "by")}
 
     def do_questions(self):
         return verbs.public(confirm.run(self.root))
@@ -422,13 +446,13 @@ class App:
         return res, None
 
     def save_inbox(self, parts):
-        """Files dropped on the panel: into inbox/ under their own (base)names, then named the way
-        preflight names them. A file already there, byte for byte, is said so and not written
-        twice; a different file under the same name is refused rather than overwritten."""
+        """Files dropped on the panel: into inbox/ under their own (base)names. A file already
+        there, byte for byte, is said so and not written twice; a different file under the same
+        name is refused rather than overwritten. Each is named by what it says — from what is
+        kept when the same bytes were read before, else in the background (`pending`: the page
+        asks /api/identified until it is read)."""
         inbox = os.path.join(self.root, "inbox")
         os.makedirs(inbox, exist_ok=True)
-        preflight.ROOT = self.root
-        preflight.DOCS = preflight.load_docs(self.root)
         out = []
         for name, data in parts:
             name = safe_name(name)
@@ -437,13 +461,16 @@ class App:
             dest = os.path.join(inbox, name)
             if os.path.exists(dest):
                 if open(dest, "rb").read() == data:
-                    out.append({"name": name, "state": "already there", "label": preflight.classify(name)[0]}); continue
+                    out.append({"name": name, "state": "already there", "label": identify.identify(self.root, dest, read=False)["label"]}); continue
                 out.append({"name": name, "state": "refused", "why": "a different file of that name is already in inbox"}); continue
             with open(dest, "wb") as fh:
                 fh.write(data)
-            label, _a, _into, note = preflight.classify(name)
-            out.append({"name": name, "state": "saved", "label": label, "note": None if label else note})
+            r = identify.identify(self.root, dest, read=False)
+            out.append({"name": name, "state": "saved", "label": r["label"], "pending": r["pending"],
+                        "note": None if r["label"] or r["pending"] else r["why"]})
         log.info("inbox: %s", [(o["name"], o["state"]) for o in out])
+        if any(o.get("pending") for o in out):
+            self.fill_inbox()
         return out
 
     def do_ocr(self, key, name, data):
@@ -906,6 +933,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_setup_state(), t0)
             if path == "/api/account":
                 return self._json(200, True, app.do_account_state(), t0)
+            if path == "/api/identified":
+                return self._json(200, True, app.identified(), t0)
             if path == "/api/events":
                 return self._events()
             return self._not_found()
@@ -975,6 +1004,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, {"lang": app.lang({"lang": [body["lang"]]})}, t0)
             elif path == "/api/inbox":
                 return self._json(200, True, app.save_inbox(body.get("files") or []), t0)
+            elif path == "/api/identify":
+                return self._json(200, True, app.do_identify(body.get("file"), body.get("choice")), t0)
             elif path == "/api/ocr":
                 files = body.get("files") or []
                 if not files:
@@ -1031,6 +1062,8 @@ def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None, idle
     # the day's update check, when the owner turned it on: in the background, so a slow network
     # never holds the panel (updates.py)
     threading.Thread(target=app.check_updates, name="firetoad-updates", daemon=True).start()
+    # the files already in inbox/ are read now, in the background, so the panel finds them named
+    app.fill_inbox()
     if ready:
         ready(url, app)
     try:

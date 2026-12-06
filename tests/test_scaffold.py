@@ -70,9 +70,9 @@ class Typed(unittest.TestCase):
         a = acc["home-house"]
         self.assertEqual((a["src"], a["value"], a["role"], a["reach"]), ("none", "stated", "none", "locked"))
 
-    def test_the_schema_is_20(self):
+    def test_the_schema_is_21(self):
         out, _, _, _ = build([covered_chequing()])
-        self.assertEqual(json.loads(out[layout.rel("profile.json")])["schema"], 20)
+        self.assertEqual(json.loads(out[layout.rel("profile.json")])["schema"], 21)
 
 
 if __name__ == "__main__":

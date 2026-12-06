@@ -37,10 +37,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(SKILLS, "update-dashboard", "scripts"))
 sys.path.insert(0, os.path.join(SKILLS, "update-dashboard"))
+sys.path.insert(0, os.path.join(SKILLS, "setup", "scripts"))
+import add_account  # noqa: E402  the accounts typed by hand a first statement can be attached to
 import ai  # noqa: E402  whether AI assist is on, for the first-time question and the cards
 import categories  # noqa: E402
 import confirm  # noqa: E402  INCOMING: what money in from no named sender can be
-import preflight  # noqa: E402  names the files in inbox/
+import identify  # noqa: E402  which document each file in inbox/ is, by what it says
 import layout  # noqa: E402  where a register file lives
 from strings import t, months, js_strings, wizard_strings  # noqa: E402
 try:
@@ -189,42 +191,62 @@ def need_table(lang, st):
     return out, need, more
 
 
+def ask(lang, r, reg):
+    """The question for one file nothing names: which account it is, or not to be imported.
+    A statement of an account the register does not have can be attached to an account typed by
+    hand or added as a new one (add_account.py, /api/account); anything else is one of the
+    registered documents (identify.choose, /api/identify). The answer is kept for that file."""
+    opts = []
+    def group(label, rows):
+        if rows:
+            opts.append(f'<optgroup label="{e(label)}">' + "".join(f'<option value="{e(v)}">{e(x)}</option>' for v, x in rows) + '</optgroup>')
+    if r["code"] == "new_account":
+        group(t(lang, "ask_typed"), [("attach:" + a["key"], " ".join(x for x in (a.get("inst"), a.get("name")) if x))
+                                     for a in add_account.typed_rows(reg)])
+        opts.append(f'<option value="new">{e(t(lang, "attach_new"))}</option>')
+    elif r["kind"] != "image":
+        group(t(lang, "ask_docs"), [("doc:" + d["key"], identify.label(d)) for d in reg.get("documents", [])])
+    opts.append(f'<option value="skip">{e(t(lang, "ask_skip"))}</option>')
+    return (f'<div class="ask" data-file="{e(r["name"])}"><select aria-label="{e(t(lang, "attach_q"))}">'
+            f'<option value="" selected disabled>{e(t(lang, "attach_q"))}</option>{"".join(opts)}</select>'
+            f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
+
+
 def drop_zone(lang, st, root):
     """Where the files go, and what is already in the folder as a table: the file left, what it
-    was read as right. No folder path on screen: nobody types it, and *Open the folder* shows it."""
-    inbox = os.path.join(root, "inbox")
-    names = sorted(n for n in (os.listdir(inbox) if os.path.isdir(inbox) else []) if not n.startswith(".") and n != "README.txt")
-    items, ready = [], 0
-    if names:
-        try:
-            preflight.ROOT = root
-            preflight.DOCS = preflight.load_docs(root)
-        except Exception:  # noqa: BLE001
-            pass
-        for n in names:
-            try:
-                label, _a, _into, note = preflight.classify(n)
-            except Exception:  # noqa: BLE001
-                label, note = None, ""
-            if label:
-                ready += 1
-                items.append(f'<tr class="ok"><td>{e(n)}</td><td>{e(label)}</td></tr>')
-            else:
-                items.append(f'<tr class="bad"><td>{e(n)}</td><td>{e(t(lang, "not_read"))}<small>{e(t(lang, "unnamed_fix"))}</small></td></tr>')
+    was read as right. No folder path on screen: nobody types it, and *Open the folder* shows it.
+    Each file is named by what it says (identify.py, 1.5.0), from what is kept: the page never
+    reads a PDF, and a file not read yet says so until the server has read it. A file nothing
+    names asks which account it is, or whether to leave it; a file the owner left goes below."""
+    files = identify.inbox(root, read=False)
+    reg = identify.load_register(root)
+    items, left, ready = [], [], 0
+    for r in files:
+        n = r["name"]
+        if r["skip"]:
+            left.append(f'<tr><td>{e(n)}</td><td><button type="button" class="lnk undo-skip" data-file="{e(n)}">'
+                        f'{e(t(lang, "skip_undo"))}</button></td></tr>')
+        elif r["label"]:
+            ready += 1
+            items.append(f'<tr class="ok"><td>{e(n)}</td><td>{e(r["label"])}</td></tr>')
+        elif r["pending"]:
+            ready += 1                  # the import reads it, whatever the page has seen yet
+            items.append(f'<tr class="wait"><td>{e(n)}</td><td>{e(t(lang, "reading"))}</td></tr>')
+        else:
+            why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else t(lang, "not_read")
+            items.append(f'<tr class="bad"><td>{e(n)}</td><td>{e(t(lang, "not_read"))}<small>{e(why)}</small>'
+                         f'{ask(lang, r, reg)}</td></tr>')
     out = (f'<div class="drop" id="drop"><b>{e(t(lang, "drop"))}</b>'
            f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick"></label>'
            f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')
     if items:
-        out += (f'<table class="tbl"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th></tr>'
+        out += (f'<table class="tbl" id="infolder"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th></tr>'
                 + "".join(items) + '</table>')
-    # a file nobody can name may be the first statement of an account typed at setup: the page
-    # asks add_account.py (GET /api/account) which typed accounts it could be, and the owner
-    # chooses (2026-11-29) — nothing here decides
-    if ready < len(names):
-        out += '<div id="attach"></div>'
-
+    if left:
+        out += (f'<details class="more"><summary>{e(t(lang, "skipped_h", n=len(left)))}</summary>'
+                f'<table class="tbl">{"".join(left)}</table></details>')
     out += f'<p class="foot"><button type="button" class="lnk" id="openinbox">{e(t(lang, "open_inbox"))}</button></p>'
-    return out, len(names), ready
+    return out, len(files) - len(left), ready
 
 
 # ---------------------------------------------------------------- step 4
@@ -458,7 +480,7 @@ def current_step(st, q):
     todo = sum(1 for k in ("statements", "exports", "screenshots", "balances") for r in st.get(k) or [] if r.get("state") == "todo")
     unnamed = len(st.get("unnamed") or [])
     nq = len((q or {}).get("items") or [])
-    inbox = st.get("inbox") or 0
+    inbox = (st.get("inbox") or 0) - len(st.get("skipped") or [])
     # A file nobody can name stays in the folder and stops nothing (2026-11-12), so it must not
     # hold the owner on the first view either (2026-11-13, user 001: six screenshots kept the
     # panel on "get the files" with an "Import 6 files" button that had nothing to import).

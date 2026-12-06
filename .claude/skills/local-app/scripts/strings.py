@@ -30,8 +30,8 @@ S = {
     "s5": {"en": "Done", "zh": "完成"},
     "lead_todo": {"en": "{n} thing(s) still to get — the rows marked “still missing” below say what and how.",
                   "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。"},
-    "lead_unnamed": {"en": "{n} file(s) in inbox could not be recognised. They stay in the folder, and the rest import as usual — see step 2.",
-                     "zh": "inbox 中有 {n} 个文件未能识别，将保留在文件夹中，其余文件照常导入——见第 2 步。"},
+    "lead_unnamed": {"en": "{n} file(s) in inbox could not be recognised. Say which account each is, or that it is not to be imported — see step 1.",
+                     "zh": "inbox 中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。"},
     "lead_inbox": {"en": "Files are in. Next: step 3, press “See what would happen”.",
                    "zh": "文件已经放进来了。下一步：第 3 步，点「先看看会发生什么」。"},
     "lead_questions": {"en": "The import is done. {n} question(s) wait for you in step 3.",
@@ -79,14 +79,20 @@ S = {
     "waiting": {"en": "In the folder", "zh": "已放进来的文件"},
     "none_waiting": {"en": "A PDF statement, a CSV or OFX export, or a screenshot.", "zh": "PDF 对账单、CSV 或 OFX 导出、截图都可以。"},
     "none_waiting_files": {"en": "A PDF statement, or a CSV or OFX export.", "zh": "PDF 对账单，或 CSV、OFX 导出。"},
-    "unnamed": {"en": "not recognised — {why}", "zh": "认不出 — {why}"},
-    "unnamed_fix": {"en": "It stays in the folder and is not imported.", "zh": "它留在文件夹里，不会被导入。"},
-    # — a statement for an account typed at setup (2026-11-29): the owner says which, never the tool
-    "attach_h": {"en": "{file} may be the statement of an account you typed", "zh": "{file} 可能是某个手动填写账户的对账单"},
-    "attach_reads": {"en": "It reads {what}: {balance} on {date}.", "zh": "该文件显示：{what}，{date} 余额 {balance}。"},
-    "attach_q": {"en": "Which account is it?", "zh": "该对账单属于哪个账户？"},
-    "attach_cands": {"en": "Accounts you typed that it could be", "zh": "可能对应的手动填写账户"},
-    "attach_other": {"en": "Your other typed accounts", "zh": "其他手动填写账户"},
+    # — a file nothing names (identify.py, 1.5.0): why, and the owner's answer, kept for that file
+    "why_new_account": {"en": "A statement of an account not registered yet.", "zh": "这是尚未登记的账户的对账单。"},
+    "why_ambiguous": {"en": "It could be more than one of your accounts.", "zh": "可能属于多个账户，无法自动判断。"},
+    "why_unread": {"en": "No statement FIRE Toad can read is in this file.", "zh": "文件中没有可读取的对账单。"},
+    "why_pypdf": {"en": "PDFs cannot be read on this computer yet.", "zh": "本机暂时无法读取 PDF。"},
+    "why_no_shot_doc": {"en": "An image; no account is kept from screenshots.", "zh": "这是图片，没有账户通过截图记录。"},
+    "reading": {"en": "Reading…", "zh": "正在识别…"},
+    "attach_q": {"en": "Which account is it?", "zh": "这个文件属于哪个账户？"},
+    "ask_docs": {"en": "Your accounts", "zh": "已登记的账户"},
+    "ask_typed": {"en": "Accounts you typed", "zh": "手动填写的账户"},
+    "ask_skip": {"en": "Not to be imported", "zh": "不导入"},
+    "ask_saving": {"en": "Saving…", "zh": "正在保存…"},
+    "skipped_h": {"en": "Not to be imported ({n})", "zh": "不导入的文件（{n} 个）"},
+    "skip_undo": {"en": "Choose again", "zh": "重新选择"},
     "attach_new": {"en": "A new account", "zh": "新账户"},
     "attach_go": {"en": "Confirm", "zh": "确认"},
     "attach_running": {"en": "Attaching the statement and importing it…", "zh": "正在关联并导入该对账单…"},
@@ -133,6 +139,7 @@ S = {
     "r_by_hand": {"en": "{n} file(s) no program can read: a person has to", "zh": "{n} 个文件程序读不了，得人来读"},
     "r_untyped": {"en": "{n} row(s) nobody could type", "zh": "{n} 行没人认得出是什么"},
     "r_unknown": {"en": "Left in the folder, not recognised ({n})", "zh": "留在文件夹里，没认出来（{n} 个）"},
+    "r_unknown_ask": {"en": "Assign them in step 1", "zh": "在第 1 步指定所属账户"},
     "r_stopped": {"en": "Stopped", "zh": "停下了"},
     # — a file kept in the inbox while everything else is written (1.4.0): the reason, in the
     # owner's language, from the key and values the import recorded (update.py plan.hold)
@@ -399,8 +406,6 @@ HOLD = {
                    "zh": "{doc}：转录内容与对账单合计不符。请核对后重新上传。"},
     "h_hand_shape": {"en": "The transcription of this file is not in a form the import can read.", "zh": "该文件的转录格式无法读取。"},
     "h_hand_doc": {"en": "The transcription names a document that is not registered ({doc}).", "zh": "转录内容指向未登记的文件类型（{doc}）。"},
-    "h_identical": {"en": "Identical to another file registered as a different document ({names}); one of the two never arrived.",
-                    "zh": "与另一份文件内容完全相同，但被识别为不同类型的文件（{names}）；其中一份实际并未收到。"},
     "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
                         "zh": "{doc}下载文件没有{acct}的余额。请填写网上银行显示的当前余额。"},
     "s_export_accounts": {"en": "{file} contains {n} account(s) that are not registered ({ids}). Add each one, or mark it as not yours.",
@@ -471,7 +476,7 @@ def months(lang, ms):
 def js_strings(lang):
     """The strings the page needs after load (progress hints, prompts), as a dict for one language."""
     keys = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
-            "r_asked", "r_by_hand", "r_untyped", "r_unknown", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
+            "r_asked", "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
             "r_held", "r_gaps", *HOLD,
             "r_findings", "r_clean", "r_raw",
             "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
@@ -489,7 +494,7 @@ def js_strings(lang):
             "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
             "err_h", "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
             "err_try", "err_close", "err_show", "err_details",
-            "attach_h", "attach_reads", "attach_q", "attach_cands", "attach_other", "attach_new", "attach_go",
+            "attach_q", "attach_new", "attach_go", "ask_saving",
             "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next")
     return {k: t(lang, k) for k in keys}
 

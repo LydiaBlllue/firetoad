@@ -12,11 +12,11 @@ already filed (statements.py), unless the owner said that statement cannot be ha
 shows up here the day it is registered.
 
 `collect` moves files out of a downloads folder into inbox/, but only those modified in the last
-N minutes AND named by preflight's own classifier, so a stray invoice in ~/Downloads is never
-swept up and nothing is guessed from a filename that preflight would have refused. It compares
-without moving by default; --write moves (never over an existing file).
+N minutes AND named by their contents (identify.py, the way every door names a file), so a
+stray invoice in ~/Downloads is never swept up and nothing is guessed from a filename. It
+compares without moving by default; --write moves (never over an existing file).
 
-It never logs in, never touches findata/, and never opens a statement.
+It never logs in and never touches findata/; it reads a statement only to name it.
 """
 import argparse
 import datetime as dt
@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "update-dashboard", "scripts")
 sys.path.insert(0, SCRIPTS)
 import layout  # noqa: E402
-import preflight  # noqa: E402
+import identify  # noqa: E402  which document a file is, by what it says
 import statements  # noqa: E402  the gaps between statements already filed
 
 
@@ -66,15 +66,13 @@ def months_after(ym, through):
         out.append(f"{y:04d}-{m:02d}")
 
 
-def waiting(root):
-    """documents[].key -> files already in inbox/ under it (named by preflight, as collect is)."""
-    preflight.DOCS = preflight.load_docs(root)
-    inbox, out = os.path.join(root, "inbox"), {}
-    for n in sorted(os.listdir(inbox)) if os.path.isdir(inbox) else []:
-        label = preflight.classify(n)[0]
-        for x in preflight.DOCS:
-            if label == f"{x['doc']['ep']} {x['doc']['key']}":
-                out.setdefault(x["doc"]["key"], []).append(n)
+def waiting(root, read=True):
+    """documents[].key -> files already in inbox/ that are it (named by identify.py, as the import
+    names them). read=False: only what is already known — the panel never waits on a PDF."""
+    out = {}
+    for r in identify.inbox(root, read=read):
+        if r["key"]:
+            out.setdefault(r["key"], []).append(r["name"])
     return out
 
 
@@ -121,7 +119,8 @@ def missing(root, bank, today):
 
 
 def collect(root, src, minutes, write):
-    preflight.DOCS = preflight.load_docs(root)
+    reg = identify.load_register(root)
+    docs = {d["key"]: d for d in reg.get("documents", [])}
     inbox = os.path.join(root, "inbox")
     cutoff = time.time() - minutes * 60
     moved, skipped = [], []
@@ -132,7 +131,8 @@ def collect(root, src, minutes, write):
         if n.endswith((".crdownload", ".download", ".part")):
             skipped.append((n, "still downloading"))
             continue
-        label = preflight.classify(n)[0]
+        key = identify.name_file(p, reg)["doc"]
+        label = identify.label(docs[key]) if key else None
         if not label:
             skipped.append((n, "not a registered document — left where it is"))
             continue

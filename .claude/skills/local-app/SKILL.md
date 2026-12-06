@@ -48,8 +48,10 @@ merchants already filed are listed under it and any can be refiled (`confirm.py 
 "MERCHANT=Category" --write` does the same from this chat).
 
 What the panel can do today (1b + 1c): show what is left to bring (the rows `status.py`
-draws); take files dropped onto it into `inbox/` under their own names, named by preflight at
-once (nothing is parsed until Import); run the import as a dry run and then for real with its
+draws); take files dropped onto it into `inbox/` under their own names, each named by its contents
+(`identify.py`) in the background — the panel shows *reading…* until it is, and never reads a
+PDF itself; a file nothing names gets a question beside it — which account it is, or not to be
+imported — and the answer is kept by the file's hash (`POST /api/identify`); run the import as a dry run and then for real with its
 lines streaming in; undo the last import; answer the open questions with pills and save them all
 at once; type a balance no file carries (`balance.py` behind it — banks.json and foreign.json
 rows with no ledger; the register's copy follows); read such a balance off a phone screenshot

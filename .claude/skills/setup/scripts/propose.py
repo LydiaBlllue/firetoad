@@ -41,7 +41,8 @@ import layout  # noqa: E402
 import verbs  # noqa: E402
 import scaffold  # noqa: E402  default_axes and the kinds the tool understands
 import seen_accounts  # noqa: E402
-from parsers import NAMES, ParseError, ParserUnavailable, parse  # noqa: E402
+from identify import EXPORTS, read_statement, sniff_csv  # noqa: E402  one reading of a file, for every door
+from parsers import ParseError, ParserUnavailable, parse  # noqa: E402
 from parsers import csv_bank  # noqa: E402
 
 IGNORE = {"README.txt", ".gitkeep", ".DS_Store"}
@@ -49,16 +50,6 @@ IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
 MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 # A parser's name says whose layout it reads; that is the institution the statement came from.
 INST_OF_PARSER = {"rbc": "RBC", "bmo": "BMO"}
-# Broker exports are recognised by their column set. These two are the column sets the tool's
-# broker reads (rebuild.py reads holdings_latest.csv and ws_activities.csv in exactly this shape).
-EXPORTS = {
-    "holdings": {"inst": "Wealthsimple", "cols": {"Account Name", "Account Type", "Account Number",
-                                                  "Symbol", "Market Value", "Market Value Currency"},
-                 "into": "holdings_latest.csv", "reconcile": "positions replace the previous snapshot"},
-    "activities": {"inst": "Wealthsimple", "cols": {"account_id", "account_type", "activity_type",
-                                                    "net_cash_amount", "effective_date"},
-                   "into": "ws_activities.csv", "reconcile": "also refresh fx.json from the 'FX Rate:' rows"},
-}
 # Generic words, not anyone's employer: a credit whose description carries one is pay.
 PAY = re.compile(r"\b(PAY|PAYROLL|PYRL|SALARY|WAGES)\b")
 DEBIT_PURCHASE = re.compile(r"INTERAC PURCHASE|CONTACTLESS INTERAC|POINT OF SALE|DEBIT PURCHASE|POS PURCHASE", re.I)
@@ -68,12 +59,23 @@ CARD_CREDIT = re.compile(r"PAYMENT|TRSF FROM|CASHBACK|REMISES", re.I)
 def pattern_of(name):
     """The bank's own filename with its date taken out: 'Chequing Statement-1234 2026-08-25.pdf'
     -> 'Chequing Statement-1234 <date>.pdf', 'August 5, 2026-2.pdf' -> '<Month D, YYYY>-2.pdf'.
-    That pattern is how preflight will recognise next month's file."""
-    stem, ext = os.path.splitext(name)
+    What the panel's "how do I get it" says the bank calls the file; nothing is named by it
+    (identify.py names a file by what it says). A name an archive gave it ('20260812_BMO_CHQ123_…',
+    the day it was filed and the document's tag) is taken off first: the setup once recorded
+    those, and the owner was told the bank's file would be called that (2026-12-06)."""
+    stem, ext = os.path.splitext(strip_archive(name))
     s = re.sub(MONTH + r" \d{1,2}, \d{4}", "<Month D, YYYY>", stem)
     s = re.sub(r"\d{4}-\d{2}-\d{2}", "<date>", s)
     s = re.sub(r"(?<!\d)20\d{6}(?!\d)", "<date>", s)
     return s + ext
+
+
+def strip_archive(name):
+    """'20260812_BMO_CHQ123_April 2, 2026.pdf' -> 'April 2, 2026.pdf': the day an archive filed it
+    and the tag it filed it under — words of letters and digits, each followed by "_" — taken off
+    the front. Only after the eight digits of a filing day, so a bank's own name is left alone."""
+    m = re.match(r"^20\d{6}_((?:[A-Za-z0-9]+_)*)(.+)$", name)
+    return m.group(2) if m and m.group(1) and m.group(2) else name
 
 
 def date_in_name(name):
@@ -88,26 +90,6 @@ def money(v):
     if v is None:
         return "—"
     return ("-" if v < 0 else "") + f"${abs(v):,.2f}"
-
-
-def read_statement(path):
-    """Offer the PDF to every parser; the first that reads it wins. (result, None) or (None, why)."""
-    last = None
-    for name in NAMES:
-        try:
-            return parse(path, name), None
-        except ParseError as e:
-            last = str(e)
-    return None, last or "no parser reads this layout"
-
-
-def sniff_csv(path):
-    with open(path, encoding="utf-8-sig") as fh:
-        header = set(next(csv.reader(fh), []))
-    for kind, spec in EXPORTS.items():
-        if spec["cols"] <= header:
-            return kind
-    return None
 
 
 def propose(root, inbox):

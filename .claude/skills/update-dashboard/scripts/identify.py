@@ -1,0 +1,535 @@
+#!/usr/bin/env python3
+"""identify.py — which document of the register a file is, from what the file says.
+
+    python3 .claude/skills/update-dashboard/scripts/identify.py .            # every file in inbox/
+    python3 .claude/skills/update-dashboard/scripts/identify.py . FILE       # one file, anywhere
+    python3 .claude/skills/update-dashboard/scripts/identify.py . --choose "FILE" doc:KEY|skip|ask
+                                    # the owner's answer for a file in inbox/ nothing names
+
+WHY. Until 1.5.0 a file was named twice, two ways. The setup read every file (a PDF by the
+parsers, a CSV by its columns, an OFX by its account ids); the monthly import, the panel and
+fetch.py named a file by its NAME — documents[].file, a pattern taken from the name the first
+file had — and the import alone fell back on the contents of a PDF. A name is the least
+reliable thing a file carries: a bank names it one way, a browser adds "(1)", an earlier archive
+adds "20260812_BMO_CHQ123_", a person renames it. On 2026-12-06 the panel listed all 68 files of
+an owner's inbox as "not recognised, will not be imported"; the import would have named 47 of
+them, and nothing at all could name the Wealthsimple exports. Each rule the name needed had been
+added as a patch (the close day, "-2", "(1)", "two documents under one name").
+
+So, one way, for every door: a file is named by what it says.
+
+  a PDF    every PDF parser is offered it; the account the statement prints, matched against the
+           register's account ids, names the document (a reconciled reading first)
+  a CSV    a broker export by its columns (EXPORTS); a bank's own download by the register's
+           `csv` map that reads it
+  an OFX   by the account ids inside it (accounts[].ofxId, else the last digits of the number)
+  an image a screenshot, for the document that takes screenshots (foreign.json)
+
+The name is a hint only where the contents cannot decide: two documents read the same way (a
+bank's CSV layout used for two accounts, with no number in it), or a document with nothing to
+read it by (a counterparty's ledger). What nothing names is asked: the owner says which account
+it is, or that it is not to be imported (`choose`), and that answer is kept for that file.
+
+Every answer is kept in .firetoad/identified.json under the file's content hash, so a file is
+read once — renamed, it is not read again — and the panel draws from what is kept, never reading
+a PDF itself (a first inbox of 48 statements took 8.6 s to read). An answer from the contents is
+dropped when accounts.json changes; the owner's own answer is kept until the file leaves inbox/.
+"""
+import copy
+import csv
+import hashlib
+import json
+import os
+import re
+import sys
+import threading
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+from parsers import parse as parse_file, ParserUnavailable, ParseError, NAMES as PARSERS  # noqa: E402
+from parsers import csv_bank  # noqa: E402
+import layout  # noqa: E402
+
+STORE = "identified.json"
+IGNORE = {".DS_Store", "README.txt", "Icon\r", ".gitkeep"}
+IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
+PDF_PARSERS = tuple(n for n in PARSERS if n not in ("csv", "ofx"))
+MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+# Broker exports are recognised by their column set. These two are the column sets the tool's
+# broker reads (rebuild.py reads holdings_latest.csv and ws_activities.csv in exactly this shape).
+EXPORTS = {
+    "holdings": {"inst": "Wealthsimple", "cols": {"Account Name", "Account Type", "Account Number",
+                                                  "Symbol", "Market Value", "Market Value Currency"},
+                 "into": "holdings_latest.csv", "reconcile": "positions replace the previous snapshot"},
+    "activities": {"inst": "Wealthsimple", "cols": {"account_id", "account_type", "activity_type",
+                                                    "net_cash_amount", "effective_date"},
+                   "into": "ws_activities.csv", "reconcile": "also refresh fx.json from the 'FX Rate:' rows"},
+}
+# What to do with each target file, for the chat's report: tool knowledge, keyed by file.
+NOTES = {
+    "spending.csv": "Categorise via merchants.json; a miss is a new merchant for the report.",
+    "chequing.csv": "Payroll and broker transfers are typed on the ledger rows. Check every "
+                    "Interac sender against the friend ledger before typing anything as income.",
+    "rbc_chequing.csv": "Contactless Interac purchases ALSO go to spending.csv, tagged with this "
+                        "account's spendTag. An e-Transfer received from the owner's own name is a "
+                        "move between her banks, not income.",
+    "holdings_latest.csv": "Replaces the file wholesale. Also refresh accounts.json balances.",
+    "ws_activities.csv": "Also update fx.json from the 'FX Rate:' rows, and WSDEP / WSINC.",
+    "foreign.json": "Read the balances off the image; each account carries its own as-of.",
+}
+# Why a file was not named, as a code the panel says in the owner's language (strings.py
+# `why_<code>`); `why` beside it is the English for the chat.
+WHY = ("new_account", "ambiguous", "unread", "pypdf", "no_shot_doc")
+
+digits = lambda s: re.sub(r"\D", "", s or "")
+
+
+# ---------------------------------------------------------------- reading a file
+_PARSED = {}
+_parsed_lock = threading.Lock()
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def parse_once(path, name, spec=None):
+    """One reading of a file by one parser, kept for the life of the process: the file is named
+    by it and then filed by the same reading. Keyed by size and time as well as path — the app's
+    server lives across runs, and a file put back under the same name may be another one."""
+    st = os.stat(path)
+    k = (os.path.abspath(path), st.st_size, st.st_mtime_ns, name, json.dumps(spec, sort_keys=True))
+    with _parsed_lock:
+        hit = _PARSED.get(k)
+    if hit is None:
+        try:
+            hit = parse_file(path, name, spec)
+        except ParserUnavailable:
+            raise
+        except ParseError as e:
+            hit = e
+        except Exception as e:  # noqa: BLE001  a damaged file (pypdf's own errors) is one no parser reads
+            hit = ParseError(f"the file cannot be read: {type(e).__name__}: {e}")
+        with _parsed_lock:
+            _PARSED[k] = hit
+    if isinstance(hit, ParseError):
+        raise hit
+    return copy.deepcopy(hit)
+
+
+def read_statement(path):
+    """Offer the PDF to every parser; the first that reads it wins. (result, None) or (None, why).
+    ParserUnavailable (no pypdf) is raised, not swallowed: nothing can be read without it."""
+    last = None
+    for name in PDF_PARSERS:
+        try:
+            return parse_once(path, name), None
+        except ParseError as e:
+            last = str(e)
+    return None, last or "no parser reads this layout"
+
+
+def sniff_csv(path):
+    """"holdings" or "activities" when the CSV has the broker's columns, else None."""
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            header = {c.strip() for c in next(csv.reader(fh), [])}
+    except (OSError, UnicodeDecodeError):
+        return None
+    for kind, spec in EXPORTS.items():
+        if spec["cols"] <= header:
+            return kind
+    return None
+
+
+def _statements(path):
+    """Every PDF parser's reading of the file: [(parser, result)]. Raises ParserUnavailable."""
+    out = []
+    for name in PDF_PARSERS:
+        try:
+            out.append((name, parse_once(path, name)))
+        except ParseError:
+            continue
+    return out
+
+
+# ---------------------------------------------------------------- the register
+def load_register(root):
+    try:
+        return json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def register_hash(root):
+    try:
+        return sha(layout.path(root, "accounts.json"))
+    except OSError:
+        return ""
+
+
+def label(doc):
+    """How a document is said in the chat's report and on the panel: '<bank> <key>'."""
+    return f"{doc.get('ep', '')} {doc['key']}".strip()
+
+
+def note(doc):
+    return ((doc.get("reconcile") or "") + " " + NOTES.get(doc.get("into"), "")).strip()
+
+
+def _acct_of(reg, doc):
+    by_key = {a["key"]: a for a in reg.get("accounts", [])}
+    return by_key.get((doc.get("covers") or [None])[0]) or {}
+
+
+def _content_free(doc):
+    """A document nothing in a file can name: no parser, not a broker export, not screenshots —
+    a counterparty's ledger, kept by hand. Only its name says what it is."""
+    return not doc.get("parser") and doc.get("into") not in (
+        {x["into"] for x in EXPORTS.values()} | {"foreign.json"})
+
+
+# ---------------------------------------------------------------- the name, as a hint only
+_PH = {"<date>": r"(?:20\d{6}|20\d{2}-\d{2}-\d{2})", "<Month D, YYYY>": MONTH + r" \d{1,2}, 20\d{2}"}
+
+
+def _pattern_rx(pattern):
+    stem, ext = os.path.splitext(pattern or "")
+    if not stem:
+        return None
+    body = "".join(_PH.get(p, re.escape(p)) for p in re.split(r"(<date>|<Month D, YYYY>)", stem))
+    # a "-2" or a browser's copy number, or a note in brackets, after what the bank wrote
+    return re.compile("^" + body + r"(?:-2| \([^)]*\))?" + re.escape(ext) + "$", re.I)
+
+
+def _literal(pattern):
+    """The text of a pattern that is not a placeholder or the extension."""
+    return re.sub(r"<[^>]+>", "", os.path.splitext(pattern or "")[0])
+
+
+def by_name(name, docs, reg):
+    """The one document among `docs` the filename points at, or None. Asked only when the
+    contents cannot decide. The pattern as a whole (a name an archive gave), the bank's own part
+    of it (after the last "_", when it has words of its own), and the last digits of the account
+    each document covers."""
+    canon = re.sub(r"_+", " ", name)
+    hits = []
+    for d in docs:
+        pats = [d.get("file") or ""]
+        tail = pats[0].rsplit("_", 1)[-1]
+        if tail != pats[0] and len(re.sub(r"[^A-Za-z0-9]", "", _literal(tail))) >= 3:
+            pats.append(tail)
+        if any(rx and (rx.match(name) or rx.match(canon)) for rx in map(_pattern_rx, pats)):
+            hits.append(d)
+    if len(hits) != 1:
+        nums = set(re.findall(r"\d{3,}", name))
+        by_num = [d for d in (hits or docs)
+                  if (n := digits(_acct_of(reg, d).get("id"))[-4:]) and any(x.endswith(n) for x in nums)]
+        if len(by_num) == 1:
+            return by_num[0]
+    return hits[0] if len(hits) == 1 else None
+
+
+# ---------------------------------------------------------------- naming a file
+def name_file(path, reg, name=None):
+    """{doc: key | None, by, why, code, kind}: the register's document this file is, from what it
+    says. Reads the file; stores nothing. `name` is the file's name when `path` is a copy."""
+    name = name or os.path.basename(path)
+    low = name.lower()
+    docs = reg.get("documents", [])
+    out = lambda doc, by, kind, why=None, code=None: {"doc": doc["key"] if doc else None, "by": by if doc else None,
+                                                      "kind": kind, "why": why, "code": None if doc else code}
+
+    if low.endswith(IMAGES):
+        shots = [d for d in docs if d.get("into") == "foreign.json"]
+        if shots:
+            return out(shots[0], "contents", "image")
+        return out(None, None, "image", "a picture, but no document in accounts.json takes screenshots", "no_shot_doc")
+
+    if low.endswith((".ofx", ".qfx")):
+        from parsers import ofx
+        try:
+            ids = ofx.accounts_in(path)
+        except Exception:  # noqa: BLE001
+            ids = []
+        accts = reg.get("accounts", [])
+        def key_of(i):
+            exact = [a["key"] for a in accts if a.get("ofxId") == i]
+            if exact:
+                return exact[0]
+            tail = [a["key"] for a in accts if len(digits(a.get("id"))) >= 3 and i.endswith(digits(a.get("id"))[-4:])]
+            return tail[0] if len(tail) == 1 else None
+        keys = {key_of(i) for i in ids} - {None}
+        new = [i for i in ids if key_of(i) is None]
+        hit = [d for d in docs if d.get("parser") == "ofx" and keys & set(d.get("covers") or [])]
+        if len(hit) == 1 and not new:
+            return out(hit[0], "contents", "ofx")
+        if new:
+            return out(None, None, "ofx", f"an OFX download for account(s) {', '.join('…' + i[-4:] for i in new)} "
+                                          f"the register does not know yet", "new_account")
+        return out(None, None, "ofx", "an OFX download whose accounts belong to more than one document"
+                   if hit else "an OFX download with no account in it", "ambiguous" if hit else "unread")
+
+    if low.endswith(".csv"):
+        kind = sniff_csv(path)
+        if kind:
+            into = EXPORTS[kind]["into"]
+            hit = [d for d in docs if d.get("into") == into]
+            if hit:
+                return out(hit[0], "contents", "export")
+            return out(None, None, "export", f"a {EXPORTS[kind]['inst']} {kind} export, and the register has no document "
+                                             f"for it", "new_account")
+        readers = []
+        for d in docs:
+            if d.get("parser") == "csv":
+                try:
+                    parse_once(path, "csv", d.get("csv"))
+                    readers.append(d)
+                except ParseError:
+                    continue
+        if len(readers) == 1:
+            return out(readers[0], "contents", "bank_csv")
+        if readers:
+            d = by_name(name, readers, reg)
+            if d:
+                return out(d, "name", "bank_csv")
+            return out(None, None, "bank_csv", "a bank download that more than one document reads the same way, "
+                                               "and its name does not say which: " + ", ".join(x["key"] for x in readers),
+                       "ambiguous")
+        try:
+            prof = csv_bank.detect(path)
+        except (ParseError, OSError):
+            prof = None
+        if prof:
+            return out(None, None, "bank_csv", f"a {csv_bank.PROFILES[prof]['label']} transaction download no document "
+                                               f"of the register reads", "new_account")
+
+    if low.endswith(".pdf"):
+        try:
+            reads = _statements(path)
+        except ParserUnavailable as e:
+            return out(None, None, "statement", f"{e}", "pypdf")
+        hits, plain, seen = [], [], []
+        for parser, res in reads:
+            parts = res.get("accounts") or [res]
+            d4 = digits(parts[0].get("account"))[-4:]
+            seen.append((parser, parts[0], d4))
+            for d in docs:
+                if d.get("parser") != parser:
+                    continue
+                if not d4:
+                    plain.append(d)
+                elif digits(_acct_of(reg, d).get("id")).endswith(d4):
+                    hits.append((bool(res["reconcile"]["ok"]), d))
+        # a reading that reconciles is trusted over one that does not
+        best = [d for ok, d in hits if ok] or [d for ok, d in hits]
+        best = list({d["key"]: d for d in best}.values()) or list({d["key"]: d for d in plain}.values())
+        if len(best) == 1:
+            return out(best[0], "contents", "statement")
+        if best:
+            d = by_name(name, best, reg)
+            if d:
+                return out(d, "name", "statement")
+            return out(None, None, "statement", "a statement more than one document could be, and its name does not "
+                                                "say which: " + ", ".join(x["key"] for x in best), "ambiguous")
+        if seen:
+            parser, part, d4 = seen[0]
+            what = part.get("product") or part.get("kind") or "statement"
+            return out(None, None, "statement", f"a {parser.split('_')[0].upper()} {what} for the account ending "
+                                                f"{d4 or '(no number)'}, which the register does not have", "new_account")
+
+    # nothing in the file names it: only a document that has nothing to read it by goes by name
+    d = by_name(name, [x for x in docs if _content_free(x)], reg)
+    if d:
+        return out(d, "name", "other")
+    return out(None, None, "other", "FIRE Toad reads no statement in this file", "unread")
+
+
+# ---------------------------------------------------------------- what is kept
+_store_lock = threading.Lock()
+
+
+def _store_path(root):
+    return os.path.join(layout.state_dir(root), STORE)
+
+
+def _load(root):
+    try:
+        st = json.load(open(_store_path(root), encoding="utf-8"))
+    except (OSError, ValueError):
+        st = {}
+    st.setdefault("register", "")
+    st.setdefault("files", {})
+    st.setdefault("owner", {})
+    return st
+
+
+def _save(root, st):
+    p = _store_path(root)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(st, fh, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+
+
+def _update(root, fn):
+    with _store_lock:
+        st = _load(root)
+        fn(st)
+        _save(root, st)
+        return st
+
+
+def identify(root, path, reg=None, read=True, name=None, h=None):
+    """What one file is: {name, path, sha, doc (the register's document or None), key, label,
+    by ("contents" | "name" | "owner"), kind, why, code, skip, pending}.
+
+    read=False never opens the file beyond its hash: a file nobody has read yet comes back
+    `pending` (the panel draws at once and the server reads it in the background)."""
+    reg = load_register(root) if reg is None else reg
+    name = name or os.path.basename(path)
+    h = h or sha(path)
+    rh = register_hash(root)
+    st = _load(root)
+    docs = {d["key"]: d for d in reg.get("documents", [])}
+    res = {"name": name, "path": path, "sha": h, "doc": None, "key": None, "label": None, "by": None,
+           "kind": None, "why": None, "code": None, "skip": False, "pending": False}
+    mine = st["owner"].get(h)
+    kept = st["files"].get(h) if st.get("register") == rh else None
+    if kept is None and read:
+        kept = name_file(path, reg, name)
+        if kept.get("code") != "pypdf":       # read again once pypdf is there
+            def put(s):
+                if s.get("register") != rh:
+                    s["register"], s["files"] = rh, {}
+                s["files"][h] = kept
+            _update(root, put)
+    if kept:
+        res.update({k: kept.get(k) for k in ("by", "kind", "why", "code")})
+        res["key"] = kept.get("doc") if kept.get("doc") in docs else None
+    elif not mine:
+        res["pending"] = True
+    if mine and not res["key"]:
+        if mine.get("skip"):
+            res.update(skip=True, by="owner", pending=False)
+        elif mine.get("doc") in docs:
+            res.update(key=mine["doc"], by="owner", pending=False)
+    if res["key"]:
+        res["doc"] = docs[res["key"]]
+        res["label"] = label(res["doc"])
+        res["why"] = res["code"] = None
+    return res
+
+
+def files_in(root):
+    """Every file under inbox/, its folders included (an import has always taken them), as
+    (name relative to inbox/, path)."""
+    inbox = os.path.join(root, "inbox")
+    out = []
+    for dirpath, dirs, files in os.walk(inbox):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        for f in sorted(files):
+            if f in IGNORE or f.startswith("."):
+                continue
+            p = os.path.join(dirpath, f)
+            out.append((os.path.relpath(p, inbox), p))
+    return out
+
+
+def inbox(root, read=True):
+    """identify() for every file in inbox/, in name order; what is kept for a file no longer
+    there is let go (an imported statement's entry, an owner's answer about a deleted file)."""
+    reg = load_register(root)
+    paths = files_in(root)
+    hashes = {p: sha(p) for _n, p in paths}
+    out = [identify(root, p, reg, read=read, name=n, h=hashes[p]) for n, p in paths]
+    here = set(hashes.values())
+    st = _load(root)
+    if set(st["files"]) - here or set(st["owner"]) - here:
+        def prune(s):
+            s["files"] = {k: v for k, v in s["files"].items() if k in here}
+            s["owner"] = {k: v for k, v in s["owner"].items() if k in here}
+        _update(root, prune)
+    return out
+
+
+_filling = threading.Lock()
+
+
+def fill(root):
+    """Read every file in inbox/ nothing is kept for — the server runs this in the background so
+    the panel never waits on a PDF. True when this call did the reading, False when another
+    call already is."""
+    if not _filling.acquire(blocking=False):
+        return False
+    try:
+        inbox(root, read=True)
+        return True
+    finally:
+        _filling.release()
+
+
+def choose(root, name, choice):
+    """The owner's answer for one file in inbox/ that nothing names: "doc:<key>" — it is that
+    document's — or "skip" — not to be imported, and not asked about again. Kept under the
+    file's hash until the file leaves inbox/. Returns identify() of the file after it."""
+    inbox_dir = os.path.realpath(os.path.join(root, "inbox"))
+    path = os.path.realpath(os.path.join(inbox_dir, name))
+    if not path.startswith(inbox_dir + os.sep) or not os.path.isfile(path):
+        raise ValueError(f"no file {name!r} in inbox/")
+    reg = load_register(root)
+    if choice == "skip":
+        ans = {"skip": True}
+    elif choice.startswith("doc:") and any(d["key"] == choice[4:] for d in reg.get("documents", [])):
+        ans = {"doc": choice[4:]}
+    elif choice == "ask":
+        ans = None                              # take the answer back
+    else:
+        raise ValueError(f"{choice!r}: the answer is doc:<document key>, skip or ask")
+    h = sha(path)
+    def put(s):
+        if ans is None:
+            s["owner"].pop(h, None)
+        else:
+            s["owner"][h] = ans
+    _update(root, put)
+    return identify(root, path, reg, read=False, name=name, h=h)
+
+
+def main(argv):
+    root = os.path.abspath(argv[1]) if len(argv) > 1 else os.getcwd()
+    if "--choose" in argv:
+        i = argv.index("--choose")
+        if len(argv) < i + 3:
+            print('usage: identify.py <workspace> --choose "<file in inbox>" doc:<KEY>|skip|ask')
+            return 2
+        try:
+            r = choose(root, argv[i + 1], argv[i + 2])
+        except ValueError as e:
+            print(f"✗ {e}"); return 2
+        print(f"  {r['name']}  →  " + ("not to be imported" if r["skip"] else r["label"] or r["why"]))
+        return 0
+    paths = [os.path.abspath(p) for p in argv[2:]]
+    rows = [identify(root, p) for p in paths] if paths else inbox(root)
+    if not rows:
+        print("inbox/ is empty")
+        return 0
+    w = max(len(r["name"]) for r in rows)
+    for r in rows:
+        if r["skip"]:
+            print(f"  {r['name']:<{w}}  ·  not to be imported (the owner's answer)")
+        elif r["key"]:
+            print(f"  {r['name']:<{w}}  →  {r['label']}  (by {r['by']})")
+        else:
+            print(f"  {r['name']:<{w}}  ✗  {r['why']}")
+    return 1 if any(not r["key"] and not r["skip"] for r in rows) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

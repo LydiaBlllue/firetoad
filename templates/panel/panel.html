@@ -138,6 +138,9 @@ details.more[open] summary::before{content:"\2212 "}
 .dropped{width:100%;text-align:left;font-size:12px;margin-top:4px}
 .dropped div{padding:2px 0}
 .dropped .no{color:var(--bad)}
+.tbl tr.wait td:last-child{color:var(--muted)}
+.ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.ask select{max-width:100%}
 ul.files{list-style:none;font-size:12.5px;margin-top:4px}
 ul.files li{padding:4px 0;border-top:1px solid var(--border)}
 ul.files li:first-child{border-top:0}
@@ -370,7 +373,13 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     Object.keys(counts).forEach(function(k){ var key = 'c_' + k; cs.push(T[key] ? fmtS(T[key], {n: counts[k]}) : counts[k] + ' ' + k); });
     if (cs.length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_counts) + '</span><span class="v">' + cs.map(esc).join('<br>') + '</span>'));
     var notes = [];
-    if ((res.unknown || []).length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_unknown, {n: res.unknown.length})) + '</span><span class="v">' + res.unknown.map(function(u){ return esc(u[0]); }).join('<br>') + '</span>'));
+    if ((res.unknown || []).length) {
+      // each of these has its question in view 1, beside the file (1.5.0): the way there is a button
+      var uk = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_unknown, {n: res.unknown.length})) + '</span><span class="v">' + res.unknown.map(function(u){ return esc(u[0]); }).join('<br>')
+        + (written ? '' : '<br><button type="button" class="btn sm" data-go="1">' + esc(T.r_unknown_ask) + '</button>') + '</span>');
+      rbox.appendChild(uk);
+      uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); show(1); }; });
+    }
     var day0 = new Date().toISOString().slice(0, 10);
     if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(document.documentElement.lang === 'zh' ? '；' : '; ')]);
     // a file kept in the inbox, each with its reason in the owner's language (1.4.0)
@@ -858,58 +867,61 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   if (pick) pick.onchange = function(){ upload(pick.files); pick.value = ''; };
   var oi = $('openinbox');
   if (oi) oi.onclick = function(){ api('POST', '/api/open-inbox', {}).catch(function(){}); };
-  // A file nobody can name may be the first statement of an account typed at setup
-  // (add_account.py behind /api/account, 2026-11-29). The owner says which account it is, or that
-  // it is a new one; the tool never decides. Its balance then replaces the typed one, and the
-  // difference is said.
-  var att = $('attach');
-  function money2(v){ var n = Number(v); return (n < 0 ? '\u2212$' : '$') + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
-  if (att) api('GET', '/api/account').then(function(r){
-    if (!r.ok || !r.data) return;
-    (r.data.found || []).forEach(function(f){
-      if (!f.file || !((f.candidates || []).length || (f.others || []).length)) return;
-      var a = f.account || {}, box = el('div', 'bal');
-      box.appendChild(el('b', null, esc(fmtS(T.attach_h, {file: f.file}))));
-      var what = [a.inst, a.name, a.id && a.id !== '\u2014' ? a.id : ''].filter(Boolean).join(' ');
-      if (a.balance != null) box.appendChild(el('small', null, esc(fmtS(T.attach_reads, {what: what, balance: money2(a.balance), date: a.asof || ''}))));
-      var sel = el('select'); sel.setAttribute('aria-label', T.attach_q);
-      function group(label, rows){
-        if (!rows.length) return;
-        var g = document.createElement('optgroup'); g.label = label;
-        rows.forEach(function(c){ var o = el('option', null, esc([c.inst, c.name].join(' ') + (c.balance != null ? ' \u00b7 ' + money2(c.balance) : ''))); o.value = 'attach:' + c.key; g.appendChild(o); });
-        sel.appendChild(g);
+  // A file nothing names (identify.py, 1.5.0): the owner says which account it is, or that it is
+  // not to be imported, and the answer is kept for that file. A statement of an account the
+  // register does not have is attached to an account typed at setup or added as a new one
+  // (add_account.py behind /api/account, 2026-11-29): its balance then replaces the typed one, and
+  // the difference is said. The tool never decides.
+  function money2(v){ var n = Number(v); return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+  document.querySelectorAll('.ask').forEach(function(box){
+    var file = box.getAttribute('data-file'), sel = box.querySelector('select'), go = box.querySelector('button'), msg = box.querySelector('.note');
+    go.onclick = function(){
+      var choice = sel.value;
+      if (!choice || running) return;
+      go.disabled = true; sel.disabled = true;
+      var again = function(text){ go.disabled = false; sel.disabled = false; msg.textContent = text; };
+      if (choice === 'skip' || choice.indexOf('doc:') === 0) {
+        msg.textContent = T.ask_saving;
+        api('POST', '/api/identify', {file: file, choice: choice}).then(function(r){
+          if (!r.ok) { again(r.error && r.error.text || ('HTTP ' + r.status)); return; }
+          goTo('v1');                 // the next question is on the same view
+        }).catch(function(e){ again(String(e)); });
+        return;
       }
-      group(T.attach_cands, f.candidates || []); group(T.attach_other, f.others || []);
-      var nw = el('option', null, esc(T.attach_new)); nw.value = 'new'; sel.appendChild(nw);
-      var row = el('div', 'bf'); row.appendChild(sel);
-      var go = el('button', 'btn sm primary', esc(T.attach_go)); go.type = 'button'; row.appendChild(go);
-      var msg = el('div', 'note'); box.appendChild(row); box.appendChild(msg);
-      go.onclick = function(){
-        if (running) return;
-        go.disabled = true; sel.disabled = true; msg.textContent = T.attach_running; setBusy(true);
-        api('POST', '/api/account', {file: f.file, choice: sel.value}).then(function(p){
-          if (!p.ok) { setBusy(false); go.disabled = false; sel.disabled = false; msg.textContent = p.error && p.error.text || ('HTTP ' + p.status); return; }
-          follow(function(job){
-            setBusy(false);
-            var res = job.result || {};
-            if (job.error || !res.written) { msg.textContent = T.failed_lines; go.disabled = false; sel.disabled = false; return; }
-            if (res.done === 'added') msg.textContent = T.attach_added;
-            else {
-              var c = (f.candidates || []).concat(f.others || []).filter(function(x){ return x.key === res.key; })[0] || {};
-              var af = res.after || {}, bf = res.before || {};
-              msg.textContent = bf.balance != null && af.balance != null
-                ? fmtS(T.attach_done, {name: c.name || res.key, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
-                : fmtS(T.attach_done_none, {name: c.name || res.key, after: af.balance != null ? money2(af.balance) : '', date: af.asof || ''});
-            }
-            // the sentence stays until the owner has read it; the page then moves on
-            var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };
-            row.remove(); box.appendChild(on);
-          });
-        }).catch(function(e){ setBusy(false); go.disabled = false; sel.disabled = false; msg.textContent = String(e); });
-      };
-      att.appendChild(box);
-    });
-  }).catch(function(){});
+      msg.textContent = T.attach_running; setBusy(true);
+      api('POST', '/api/account', {file: file, choice: choice}).then(function(p){
+        if (!p.ok) { setBusy(false); again(p.error && p.error.text || ('HTTP ' + p.status)); return; }
+        follow(function(job){
+          setBusy(false);
+          var res = job.result || {};
+          if (job.error || !res.written) { again(T.failed_lines); return; }
+          if (res.done === 'added') msg.textContent = T.attach_added;
+          else {
+            var name = sel.options[sel.selectedIndex].text, af = res.after || {}, bf = res.before || {};
+            msg.textContent = bf.balance != null && af.balance != null
+              ? fmtS(T.attach_done, {name: name, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
+              : fmtS(T.attach_done_none, {name: name, after: af.balance != null ? money2(af.balance) : '', date: af.asof || ''});
+          }
+          // the sentence stays until the owner has read it; the page then moves on
+          var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };
+          sel.remove(); go.remove(); box.appendChild(on);
+        });
+      }).catch(function(e){ setBusy(false); again(String(e)); });
+    };
+  });
+  document.querySelectorAll('.undo-skip').forEach(function(b){
+    b.onclick = function(){
+      b.disabled = true;
+      api('POST', '/api/identify', {file: b.getAttribute('data-file'), choice: 'ask'}).then(function(){ goTo('v1'); });
+    };
+  });
+  // Files not read yet say "Reading…": the server reads them in the background, and the page
+  // comes back named once nothing is left to read.
+  if (document.querySelector('#infolder tr.wait')) (function poll(){
+    api('GET', '/api/identified').then(function(r){
+      if (r.ok && r.data && !r.data.pending) location.reload(); else setTimeout(poll, 1500);
+    }).catch(function(){ setTimeout(poll, 3000); });
+  })();
   document.querySelectorAll('.bf').forEach(function(f){
     var key = f.getAttribute('data-key'), amt = f.querySelector('.amt'), asof = f.querySelector('.asof');
     var cands = f.nextElementSibling;
