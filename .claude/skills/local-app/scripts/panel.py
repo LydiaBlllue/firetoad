@@ -137,8 +137,8 @@ def need_table(lang, st):
         parser = None
         for r in b["docs"]:
             gaps = r.get("gaps") or []
-            want = len(r.get("missing") or []) + len(gaps)
-            if want and len(r.get("inbox") or []) < want:
+            # what is still to fetch, the files already in the folder counted (status.still_missing)
+            if r.get("missing") or gaps:
                 # the months after the last statement, then each stretch missing in between (1.4.0)
                 said = [months(lang, r["missing"])] if r.get("missing") else []
                 said += [t(lang, "gap_between", **{"from": day_s(lang, g["from"]), "to": day_s(lang, g["to"])}) for g in gaps]
@@ -153,6 +153,8 @@ def need_table(lang, st):
     for x in st.get("exports") or []:
         if x["state"] == "ok":
             done.append(x["from"]); continue
+        if x["state"] == "inbox":
+            line(f'{x["from"]} {x["key"]}', e(t(lang, "in_folder")), "ok"); continue
         line(f'{x["from"]} {x["key"]}', e(t(lang, "need_newer")), "todo"); need += 1
         if x["state"] == "todo":
             hows.setdefault(x["from"], []).append(e(x["key"]) + ": " + export_how(lang, x["from"], x["key"]))

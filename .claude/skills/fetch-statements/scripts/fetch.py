@@ -108,12 +108,22 @@ def missing(root, bank, today):
         # the day this month's statement may simply not be out yet
         through = (today.year, today.month) if today.day >= day else \
             ((today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12))
+        # `until`, the last month a statement is expected: a card replaced or an account closed
+        # (2026-12-06, a Visa replaced by another card from September). Nothing after it is
+        # asked for, and once nothing up to it is missing the document is not listed at all.
+        last = tuple(map(int, d["until"].split("-"))) if d.get("until") else None
+        if last:
+            through = min(through, last)
         have = sorted(filed.get(d["key"], []))
         start = have[-1] if have else (d.get("from") or None)
         if not start:
-            rows.append((d, None, ["(nothing filed yet — ask how far back to go)"], []))
+            if not last:
+                rows.append((d, None, ["(nothing filed yet — ask how far back to go)"], []))
             continue
-        gap = months_after(start, through) if have else [start] + months_after(start, through)
+        gap = months_after(start, through) if have else [m for m in [start] + months_after(start, through)
+                                                         if tuple(map(int, m.split("-"))) <= through]
+        if last and not gap and not holes.get(d["key"]):
+            continue
         rows.append((d, have[-1] if have else None, gap, holes.get(d["key"], [])))
     return rows
 

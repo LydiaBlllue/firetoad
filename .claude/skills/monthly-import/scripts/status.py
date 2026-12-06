@@ -85,6 +85,21 @@ def categories(root):
     return list(cats.CATEGORIES)
 
 
+def still_missing(months, gaps, have):
+    """What is still to fetch once the files waiting in inbox/ are counted. A statement read by its
+    contents says the last day of its period (identify.py `end`): it is that month's statement, and
+    fills a gap it ends in. A file whose period is not known yet — not read, or named by the owner —
+    is taken for the earliest month still open, the way it will most often turn out; the import
+    then says what it really is. Until 1.5.0 the panel compared counts: four files against five
+    months said all five were missing, and twelve files (three of them copies) against twelve
+    months said nothing was."""
+    ends = sorted(r["end"] for r in have if r.get("end"))
+    months = [m for m in months if not any(e[:7] == m for e in ends)]
+    gaps = [g for g in gaps if not any(g["from"] <= e <= g["to"] for e in ends)]
+    unknown = sum(1 for r in have if not r.get("end"))
+    return months[unknown:], gaps[max(0, unknown - len(months)):]
+
+
 def status(root, today, read=True):
     """read=False (the panel): a file in inbox/ nothing has read yet is `pending`, not read here —
     the server reads it in the background (identify.fill)."""
@@ -107,18 +122,23 @@ def status(root, today, read=True):
     waiting = {}
     for r in files:
         if r["key"]:
-            waiting.setdefault(r["key"], []).append(r["name"])
+            waiting.setdefault(r["key"], []).append(r)
+            # the other accounts the same statement prints (identify.py `also`)
+            for k, end in (r.get("also") or {}).items():
+                waiting.setdefault(k, []).append({"name": r["name"], "end": end})
     by_bank = collections.OrderedDict()
     for d, last, gap, holes in fetch.missing(root, None, today):
         have = waiting.get(d["key"], [])
+        gap, holes = still_missing(gap, [{"from": g["from"], "to": g["to"]} for g in holes], have)
         by_bank.setdefault(d["ep"], []).append(
-            {"key": d["key"], "last": last, "missing": gap, "inbox": have,
-             # statements missing in between (1.4.0): each gap still worth fetching, first and last day
-             "gaps": [{"from": g["from"], "to": g["to"]} for g in holes],
+            {"key": d["key"], "last": last, "inbox": [r["name"] for r in have],
+             # what is still to fetch once the files already in inbox/ are counted: the months
+             # after the last statement filed, and each stretch missing in between (1.4.0)
+             "missing": gap, "gaps": holes,
              # how the file arrives, for the panel's "how do I get this" line (parsers/support.py)
              "parser": d.get("parser"), "file": d.get("file")})
     for ep, rows in by_bank.items():
-        todo = [r for r in rows if (r["missing"] or r["gaps"]) and len(r["inbox"]) < len(r["missing"]) + len(r["gaps"])]
+        todo = [r for r in rows if r["missing"] or r["gaps"]]
         out["statements"].append({"bank": ep, "docs": rows,
                                   "state": "todo" if todo else ("inbox" if any(r["inbox"] for r in rows) else "ok")})
 
