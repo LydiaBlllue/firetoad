@@ -62,6 +62,24 @@ class SiteBuilds(unittest.TestCase):
         self.assertIn('<a href="privacy/">Privacy &amp; Terms</a>', self.read("index.html"))
         self.assertIn('<a href="privacy/">隐私与条款</a>', self.read("zh/index.html"))
 
+    def test_every_download_block_can_say_your_mac(self):
+        # "Your Mac" (2026-12-06): each pair of download buttons names its chip and carries the
+        # tag, hidden until the page's script knows the chip; Apple silicon is dark as built, so a
+        # browser that cannot tell (Safari) shows the page as it always was. The question pages
+        # take the buttons from make.py, so the script has to arrive with them.
+        for rel, tag in (("index.html", "Your Mac"), ("zh/index.html", "你的 Mac"), ("path/index.html", "Your Mac")):
+            page = self.read(rel)
+            blocks = re.findall(r'<div class="dl">.*?</div>', page, re.S)
+            self.assertTrue(blocks, rel)
+            for b in blocks:
+                arm = re.search(r'<a class="btn (\w+)"[^>]*data-chip="arm".*?</a>', b, re.S)
+                x86 = re.search(r'<a class="btn (\w+)"[^>]*data-chip="x86".*?</a>', b, re.S)
+                self.assertTrue(arm and x86, rel)
+                self.assertEqual((arm.group(1), x86.group(1)), ("primary", "secondary"), rel)
+                for m in (arm, x86):
+                    self.assertIn(f'<i class="mine" hidden>{tag}</i>', m.group(0), rel)
+            self.assertIn("getHighEntropyValues(['architecture'])", page, rel)
+
 
 if __name__ == "__main__":
     unittest.main()

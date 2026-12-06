@@ -40,6 +40,35 @@ DOWNLOAD_INTEL = GH + "/releases/latest/download/FIRE-Toad-Intel.dmg"   # from 1
 COUNTER = "firetoad"
 
 
+# "Your Mac" (2026-12-06): which chip this Mac has, where the browser can say. Chrome and Edge say
+# it outright (userAgentData's architecture: "arm" or "x86"; their user-agent line says "Intel Mac
+# OS X" on every Mac, so it is never read). Firefox names the graphics chip: "Apple M…" is Apple
+# silicon, Intel, AMD or NVIDIA graphics is an Intel Mac. Safari says "Apple GPU" on both, and
+# anything else unclear leaves the page as it was built. Only a Mac without a touch screen: an
+# iPad also calls itself "MacIntel".
+MINE_JS = """addEventListener('DOMContentLoaded', async () => {
+  if (navigator.platform !== 'MacIntel' || navigator.maxTouchPoints > 1 || !document.querySelector('.dl')) return;
+  let chip = null;
+  try {
+    const d = navigator.userAgentData;
+    if (d && d.getHighEntropyValues) {
+      const a = (await d.getHighEntropyValues(['architecture'])).architecture;
+      chip = a === 'arm' ? 'arm' : a === 'x86' ? 'x86' : null;
+    } else {
+      const gl = document.createElement('canvas').getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      const r = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '';
+      chip = /Apple M\\d/.test(r) ? 'arm' : /Intel|AMD|Radeon|NVIDIA|GeForce/i.test(r) ? 'x86' : null;
+    }
+  } catch (err) {}
+  if (!chip) return;
+  document.querySelectorAll('.dl a[data-chip]').forEach(a => {
+    const me = a.dataset.chip === chip, tag = a.querySelector('.mine');
+    a.classList.toggle('primary', me); a.classList.toggle('secondary', !me);
+    if (me) { tag.hidden = false; a.setAttribute('aria-label', a.getAttribute('aria-label') + ' (' + tag.textContent + ')'); }
+  });
+});"""
+
+
 def counter_tag():
     return (f'<script data-goatcounter="https://{COUNTER}.goatcounter.com/count" async '
             f'src="https://gc.zgo.at/count.js"></script>') if COUNTER else ""
@@ -64,6 +93,7 @@ EN = dict(
           "independence. No bank login."),
     demo="Try the live demo", get="Free download for Mac",
     download=("Apple silicon", "macOS 11 or later"), download_intel=("Intel", "macOS 10.15 or later"),
+    mine="Your Mac",
     mac=("Which Mac do I have?", "Open the Apple menu, then About This Mac. A line that says Chip means "
          "Apple silicon. A line that says Processor means Intel."),
     phone=("For now, FIRE Toad is a download for Mac only.", "There is no phone or Windows version. "
@@ -174,6 +204,7 @@ ZH = dict(
     lede="FIRE蛙是一个 Mac app。它读你的银行对账单，算出你离财务自由还有几年。不用连接银行。",
     demo="看在线演示", get="免费下载 Mac 版",
     download=("Apple 芯片", "macOS 11 及以上"), download_intel=("Intel 芯片", "macOS 10.15 及以上"),
+    mine="你的 Mac",
     mac=("我的 Mac 是哪种？", "点左上角苹果菜单，再点「关于本机」。有「芯片」那一行的是 Apple 芯片，"
          "有「处理器」那一行的是 Intel。"),
     phone=("目前只支持 Mac 下载。", "目前没有手机版和 Windows 版。在线演示用任何电脑的浏览器都能看；手机屏幕太窄，要左右滑动。",
@@ -345,7 +376,15 @@ h1 { font-size:clamp(32px,3.8vw,50px); line-height:1.08; letter-spacing:-.03em; 
 .dl b, .dl small { display:block; }
 .dl b { font-weight:600; line-height:1.25; }
 .dl small { font-size:12.5px; font-weight:400; opacity:.78; line-height:1.3; }
-.end .dl p { color:rgba(255,255,255,.8); }details.mac summary { cursor:pointer; width:fit-content; color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; list-style:none; }
+.end .dl p { color:rgba(255,255,255,.8); }
+/* "Your Mac" (2026-12-06): where the browser can say which chip this Mac has (Chrome, Edge,
+   Firefox; Safari cannot), that button wears a small tag on its top edge and becomes the dark one.
+   A tag on the edge, not beside the words, so the two buttons keep their width. */
+.dl .btn { position:relative; }
+.dl .mine { position:absolute; top:-9px; right:12px; padding:1px 8px; border-radius:999px; font-size:11px;
+            font-style:normal; font-weight:600; line-height:16px; color:var(--ink); background:var(--surface);
+            box-shadow:inset 0 0 0 1px var(--grid), 0 1px 2px rgba(46,44,41,.12); }
+.dl .mine[hidden] { display:none; }details.mac summary { cursor:pointer; width:fit-content; color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; list-style:none; }
 details.mac summary::-webkit-details-marker { display:none; }
 details.mac p { margin:8px 0 0; }
 /* On a phone (2026-11-21): nothing here can be installed and the demo wants a wide screen, so the
@@ -545,6 +584,7 @@ def page(t, base):
 <style>{CSS}</style>
 {counter_tag()}
 <script>
+  {MINE_JS}
   // "Send yourself the link": the phone's share sheet where there is one, else copy it.
   document.addEventListener('click', ev => {{
     const b = ev.target.closest('.phone button'); if (!b) return;
@@ -661,18 +701,21 @@ def road_stops():
 def downloads(t):
     """The two download buttons under their one label, for the front page and the question pages.
 
-    One button for each kind of Mac (2026-11-27, user 001): a browser cannot tell the page which chip
-    a Mac has, so the page cannot pick and the owner does. Apple silicon is the dark one, because most
-    Macs sold since 2020 have it; Intel is a full button beside it, lighter, and not small print."""
+    One button for each kind of Mac (2026-11-27, user 001). Apple silicon is the dark one, because most
+    Macs sold since 2020 have it; Intel is a full button beside it, lighter, and not small print.
+    Where the browser can say which chip this Mac has, MINE_JS tags that button "Your Mac" and makes
+    it the dark one (2026-12-06, the owner); Safari cannot say, so
+    there both stay as they are. Both buttons are always there."""
     e = html.escape
     arrow = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v8.5M4.2 7.2 8 11l3.8-3.8'
              'M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-    dl = lambda href, click, kind, words: (
-        f'<a class="btn {kind}" href="{href}" data-goatcounter-click="{click}" aria-label="{e(t["get"])}: {e(words[0])}">'
-        f'{arrow}<span><b>{e(words[0])}</b><small>{e(words[1])}</small></span></a>')
+    dl = lambda href, chip, click, kind, words: (
+        f'<a class="btn {kind}" href="{href}" data-chip="{chip}" data-goatcounter-click="{click}" aria-label="{e(t["get"])}: {e(words[0])}">'
+        f'{arrow}<span><b>{e(words[0])}</b><small>{e(words[1])}</small></span>'
+        f'<i class="mine" hidden>{e(t["mine"])}</i></a>')
     return (f'<div class="dl"><p>{e(t["get"])}</p>'
-            + dl(DOWNLOAD, "download-mac", "primary", t["download"])
-            + dl(DOWNLOAD_INTEL, "download-intel", "secondary", t["download_intel"]) + '</div>')
+            + dl(DOWNLOAD, "arm", "download-mac", "primary", t["download"])
+            + dl(DOWNLOAD_INTEL, "x86", "download-intel", "secondary", t["download_intel"]) + '</div>')
 
 
 def build(dst, base):
@@ -681,7 +724,9 @@ def build(dst, base):
     for t in (EN, ZH):
         with open(os.path.join(dst, t["path"], "index.html"), "w", encoding="utf-8") as f:
             f.write(page(t, base))
-    stops = road.build(dst, base, CSS, REPO, {"en": downloads(EN), "zh": downloads(ZH)}, counter_tag())
+    # A question page has one download block, so its "Your Mac" script travels with it.
+    mine = f"<script>{MINE_JS}</script>"
+    stops = road.build(dst, base, CSS, REPO, {"en": downloads(EN) + mine, "zh": downloads(ZH) + mine}, counter_tag())
     stops += privacy.build(dst, base, CSS, REPO, GH, counter_tag())
     with open(os.path.join(dst, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
