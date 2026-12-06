@@ -1874,6 +1874,25 @@ def update_batch_check(root, base):
         else:
             did.append("two months of one account filed in one batch")
 
+        # 1b. the same two months under the names an earlier archive gave them (2026-12-04): each
+        # starts with the day it was filed away, and here the newer one's is the earlier day. The
+        # batch goes by the period each statement prints, not by the name.
+        tag = docs[two[0]["doc"]]["tags"][0]
+        inbox = os.path.join(ws, "inbox")
+        for m, filed in ((two[1], "20000101"), (two[0], "20000102")):
+            before = set(os.listdir(inbox))
+            strip(m)
+            new = (set(os.listdir(inbox)) - before).pop()
+            os.rename(os.path.join(inbox, new), os.path.join(inbox, f"{filed}_{tag}_{new}"))
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
+        rc, out = go()
+        now = list(csv.DictReader(open(fd(ledger), encoding="utf-8")))
+        if rc != 0 or len(now) != len(want) or any(a[c] != b[c] for a, b in zip(want, now) for c in core):
+            bad.append(f"two months of {two[0]['doc']} under archive names, the newer filed away first: exit {rc}, "
+                       f"{len(now)} of {len(want)} rows — " + " | ".join(l.strip() for l in out.splitlines() if "✗" in l)[:200])
+        else:
+            did.append("two months under archive names filed by the period they print")
+
         # 3b. an activities export with a column the ledger never had stops the run BEFORE the
         # statement dropped beside it is written — a run that stops halfway leaves the books torn
         act = fd("ws_activities.csv")
