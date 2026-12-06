@@ -45,9 +45,14 @@ then converts it on your Mac.
 What GitHub receives is the request and the app's version number. Like every request on the
 internet, it also carries your computer's internet address.
 
-Turn it off in **Settings → About FIRE Toad → Install new versions automatically**. While it is
-off, the app does not contact GitHub, and you can download new versions from firetoad.app
-yourself.
+Turn it off in **Settings → Software Update → Install new versions automatically**. While it is
+off, the app does not contact GitHub by itself, and you can download new versions from
+firetoad.app yourself.
+
+**Check for Updates**, in Settings → Software Update, asks GitHub for the newest version when you
+press it, whether this switch is on or off. GitHub receives the same as above; nothing is counted.
+If a newer version is out, **Update Now** downloads it from GitHub, checks it the same way, and
+opens FIRE Toad again as the new version.
 
 ### Anonymous usage count: on unless you turn it off
 
@@ -91,7 +96,7 @@ None of the features above carries them.
 ## What you can check
 
 **Settings → AI assist** lists every request AI assist has made, with the day and whether it
-went through. **Settings → About FIRE Toad** shows what the day's check for a new version found.
+went through. **Settings → Software Update** shows what the last check for a new version found, and when.
 Every request for automatic updates and the usage count is also written to a log in your folder
 (.firetoad/log/updates.jsonl). FIRE Toad's code is open on GitHub, so anyone can check what it
 sends.

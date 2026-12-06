@@ -256,7 +256,11 @@ selftest's *model side-car* check runs an import against a loopback mock that th
 answers: off means no call, on means one request, suggestions and still Other, only merchant
 strings and category names on the wire, and off deletes the key. **Automatic updates and the anonymous usage count** (自动安装新版本 / 匿名使用统计, 1.3.0): `updates.py` in the
 local-app scripts, two switches, both on unless the owner turns them off, shown and changed only in
-Settings › About FIRE Toad (or `updates.py <workspace> auto|count on|off`). At most once a day at
+Settings › Software Update and Settings › About FIRE Toad (or `updates.py <workspace> auto|count on|off`).
+**Check for Updates** (检查更新, 2026-12-06), in Settings › Software Update and the app menu, asks
+GitHub for the newest release now, whatever the switches say, and counts nothing (`updates.py
+check_now`); **Update Now** downloads and checks it the same way, then the app quits and opens
+again as the new version (`server.py install_now`, `app.py relaunch_later`). At most once a day at
 start: with updates on, it asks GitHub for the newest release's version, and the packaged app
 downloads a newer one, keeps it only if its signature, Team ID, notarisation and version check out
 (`selfupdate.py`) and swaps it in at the next launch; with counting on, it sends counts to the
@@ -264,7 +268,7 @@ site's own GoatCounter: `app-open-<version>` each day, and the first time only `
 `app-month` and `app-first` — the event name and the version, no id of the copy. A folder whose data
 is an older shape is backed up and converted at launch (`convert.py`), and put back if any step
 fails. The choices and what was already counted in `.firetoad/settings.json` under `updates`, every
-request in `.firetoad/log/updates.jsonl` (Settings shows no list of them; the line under *Version* says what the last check found); a failure waits for
+request in `.firetoad/log/updates.jsonl` (Settings shows no list of them; Software Update says what the last check found and when); a failure waits for
 the next day and never stops the app. **What is sent, to whom and on what terms is written only in
 `PRIVACY.md` / `PRIVACY.zh.md`** (隐私与条款 / Privacy & Terms, on the site at /privacy/): Settings, the
 FAQ and both READMEs say it in a line and link there, and check_design S12 fails a Settings string

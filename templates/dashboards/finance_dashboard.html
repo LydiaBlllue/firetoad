@@ -171,6 +171,20 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .set-pane .set-in.w-k{width:250px;text-align:left}
 .set-pane ul.sent{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.7}
 .set-pane .tell-to{font-size:12px;color:var(--muted);margin-top:4px}
+/* Software Update: this version and what the last check found, then a newer one with its notes */
+.set-pane .upd-card{border:1px solid var(--grid);border-radius:12px;padding:14px 16px;margin-top:8px}
+.set-pane .upd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.set-pane .upd-name{font-weight:700;font-size:14.5px}
+.set-pane .upd-said{font-size:13px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+.set-pane .upd-said.bad{color:var(--ink)}
+.set-pane .upd-when{font-size:12px;color:var(--muted);margin-top:3px}
+.set-pane .upd-ctl{flex:none}
+.set-pane .upd-new{border-top:1px solid var(--grid);margin-top:14px;padding-top:12px}
+.set-pane .upd-notes{font-size:13px;color:var(--ink-2);line-height:1.55;margin-top:8px}
+.set-pane .upd-notes p{margin:0 0 6px}
+.set-pane .upd-notes ul{margin:0 0 6px;padding-left:18px}
+.set-pane .upd-notes li{margin:0 0 4px}
+.set-pane .upd-act{margin-top:12px}
 .set-ctl .row2{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .set-pane .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
 .tg{display:inline-block;width:38px;height:22px;border-radius:11px;background:#d9d7d0;position:relative;vertical-align:middle;cursor:pointer;border:0;padding:0}
@@ -680,7 +694,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   <div id="setNote"></div>
   <div class="set-wrap">
     <nav class="set-nav" id="setNav"></nav>
-    <div class="set-pane"><div id="setList"></div><div id="aiPane" hidden></div><div id="aboutPane" hidden></div></div>
+    <div class="set-pane"><div id="setList"></div><div id="aiPane" hidden></div><div id="updPane" hidden></div><div id="aboutPane" hidden></div></div>
   </div>
 </section>
 
@@ -2713,8 +2727,8 @@ function wireSettings(root){
 }
 // Settings in sections (1.1.0): Your numbers — the rows above, under the four stage names — and
 // AI assist. The section shown is kept with the page's state (ss), so the panel can link to AI assist.
-let setSec = ["ai", "about"].includes(ST.ss) ? ST.ss : "num";
-const SET_SECS = [["num", T("set.sec_numbers")], ["ai", T("set.sec_ai")], ["about", T("set.sec_about")]];
+let setSec = ["ai", "update", "about"].includes(ST.ss) ? ST.ss : "num";
+const SET_SECS = [["num", T("set.sec_numbers")], ["ai", T("set.sec_ai")], ["update", T("set.sec_update")], ["about", T("set.sec_about")]];
 function renderSettings(){
   $("setNote").innerHTML = SET_MODE === "read" ? noteBox(T("set.note_read"))
     : SET_MODE === "demo" ? noteBox(T("set.note_demo")) : "";
@@ -2723,6 +2737,7 @@ function renderSettings(){
   $("setNav").querySelectorAll("[data-ss]").forEach(b => b.onclick = () => { setSec = b.dataset.ss; saveState(); renderSettings(); });
   $("setList").hidden = setSec !== "num";
   $("aiPane").hidden = setSec !== "ai";
+  $("updPane").hidden = setSec !== "update";
   $("aboutPane").hidden = setSec !== "about";
   $("setList").innerHTML = '<h2>' + T("set.sec_numbers") + '</h2>' + Object.keys(SET_STAGE).map(st => {
     const rows = SETTINGS.filter(r => r.stage === st);
@@ -2734,6 +2749,7 @@ function renderSettings(){
   }).join("");
   wireSettings($("setList"));
   if(setSec === "ai") renderAI();
+  if(setSec === "update") renderUpdate();
   if(setSec === "about") renderAbout();
 }
 
@@ -2747,11 +2763,13 @@ const TELL = "hello@firetoad.app";
 // technical on the page): Settings says each switch in one plain sentence and links here.
 const PRIVACY = {en: "https://firetoad.app/privacy/", zh: "https://firetoad.app/zh/privacy/"};
 const privacyH = () => '<p class="fine">' + T("set.privacy.line", {link: '<a href="' + (PRIVACY[LANG] || PRIVACY.en) + '" target="_blank" rel="noopener noreferrer">' + T("set.privacy.name") + ' ↗</a>'}) + '</p>';
-let UPD_ST = null, updBusy = false, updPoll = null;
+let UPD_ST = null, updBusy = false, updPoll = null, updChecking = false;
 // What a switch did is said at once, in a toast, and stays on the Version row: up to date, being
 // downloaded, downloaded, not downloaded, GitHub not reached (2026-12-01, the owner: 「app 做了事情，
 // 用户没看到」). While a download runs, the section asks the app again every few seconds.
 function updSaid(body, st){
+  if(body.check) return st.reached === false ? T("set.update.unreached") : st.newer ? T("set.update.available", {latest: st.latest}) : T("set.update.uptodate", {version: VERSION});
+  if(body.install) return st.staged ? T("set.update.restarting", {latest: st.latest}) : T("set.update.downloading", {latest: st.latest});
   if(body.keepOff) return T("set.about.toast_kept_off");
   if("count" in body) return T(body.count ? "set.about.toast_count_on" : "set.about.toast_count_off");
   if(!body.auto) return T("set.about.toast_auto_off");
@@ -2762,51 +2780,156 @@ function updSaid(body, st){
 }
 function updWatch(){
   clearTimeout(updPoll);
-  if(!(UPD_ST && UPD_ST.downloading)) return;
+  if(!(UPD_ST && (UPD_ST.downloading || UPD_ST.installing))) return;
   updPoll = setTimeout(() => fetch("api/updates").then(res => res.json()).then(j => {
     const was = UPD_ST || {};
     UPD_ST = j.data || {};
     if(was.downloading && !UPD_ST.downloading)
-      toast(UPD_ST.staged ? T("set.about.toast_staged", {latest: UPD_ST.latest}) : T("set.about.failed", {latest: UPD_ST.latest}));
-    if(setSec === "about") renderAbout(); else updWatch();
-  }).catch(() => {}), 3000);
+      toast(UPD_ST.installing ? T("set.update.restarting", {latest: UPD_ST.latest})
+        : UPD_ST.staged ? T("set.about.toast_staged", {latest: UPD_ST.latest}) : T("set.about.failed", {latest: UPD_ST.latest}));
+    updRender();
+  }).catch(() => {}), 3000);    // once the app has quit to install, nothing answers: the window closes with it
+}
+// the section open now, drawn again after the app answered
+function updRender(){
+  if(setSec === "update") renderUpdate(); else if(setSec === "about") renderAbout(); else updWatch();
 }
 function updPost(body){
-  updBusy = true; renderAbout();
+  updBusy = true; updChecking = !!body.check; updRender();
   return fetch("api/updates", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
     .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; UPD_ST = j.data; toast(updSaid(body, j.data || {})); }))
     .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
-    .then(() => { updBusy = false; renderAbout(); });
+    .then(() => { updBusy = false; updChecking = false; updRender(); });
+}
+// asked of the app when a section that shows it is opened
+function updLoad(then){
+  fetch("api/updates").then(res => res.json()).then(j => { UPD_ST = j.data || {}; then(); })
+    .catch(() => { UPD_ST = {}; then(); });
+}
+const updSwitch = (k, on, label, app) => '<button class="tg' + (on ? " on" : "") + '" role="switch" aria-checked="' + !!on + '" aria-label="' + label + '" data-upd="' + k + '"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
+function updWire(el, autoOn, countOn){
+  el.querySelectorAll("[data-upd]").forEach(b => b.onclick = () => {
+    if(updBusy) return;
+    const k = b.dataset.upd;
+    if(k === "install" && !confirm(T("set.update.confirm", {latest: (UPD_ST || {}).latest}))) return;
+    updPost(k === "keep" ? {keepOff: true} : k === "check" ? {check: true} : k === "install" ? {install: true}
+      : k === "auto" ? {auto: !autoOn} : {count: !countOn});
+  });
+  el.querySelectorAll("[data-ss-go]").forEach(a => a.onclick = ev => { ev.preventDefault(); setSec = a.dataset.ssGo; saveState(); renderSettings(); });
+  updWatch();
+}
+
+// FIRE Toad › Check for Updates… in the app's menu bar opens #p=set&ss=update (appwindow.py);
+// with the dashboard already open that is a change of the hash only, so it is followed here
+window.addEventListener("hashchange", () => {
+  const h = {};
+  location.hash.slice(1).split("&").forEach(kv => { const i = kv.indexOf("="); if(i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  if(h.p === "set" && ["ai", "update", "about"].includes(h.ss) && (curPage !== "set" || setSec !== h.ss)){
+    setSec = h.ss; setPage("set"); renderSettings();
+  }
+});
+
+// ===== Software Update (2026-12-06) =====
+// The owner: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」 So, as in an iPhone's
+// Settings › General › Software Update: this version, what the last check found and when, a
+// Check for Updates button, and for a newer version what it changes and Update Now (download,
+// check the signature, quit and open the new version: app.py relaunch_later). Install new
+// versions automatically lives here too, as Automatic Updates does on an iPhone (moved from About,
+// the owner's choice the same day). A check by hand asks GitHub only and counts nothing (updates.py
+// check_now); it works with automatic updates off.
+const hhmm = iso => String(iso).slice(11, 16);
+function updWhen(iso){
+  if(!iso) return "";
+  const d = String(iso).slice(0, 10), now = new Date();
+  const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  const t = hhmm(iso);
+  return d === today ? (t ? T("set.update.today_at", {time: t}) : T("set.update.today"))
+    : (t ? T("set.update.day_at", {day: dLong(d), time: t}) : dLong(d));
+}
+// a release's notes, as GitHub has them: paragraphs, "- " lines as a list, **bold**; a link is
+// shown as its text (the full notes are one link below). Escaped first: nothing in them is markup.
+function updNotes(md){
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+  let h = "", list = false;
+  String(md || "").split(/\n/).forEach(ln => {
+    const li = ln.match(/^\s*[-*]\s+(.*)$/);
+    if(li){ if(!list){ h += "<ul>"; list = true; } h += "<li>" + inline(li[1]) + "</li>"; return; }
+    if(list){ h += "</ul>"; list = false; }
+    const t = ln.replace(/^#+\s*/, "").trim();
+    if(t) h += "<p>" + inline(t) + "</p>";
+  });
+  return h + (list ? "</ul>" : "");
+}
+function renderUpdate(){
+  const el = $("updPane"), st = UPD_ST || {}, app = SET_MODE === "save";
+  if(app && !UPD_ST){
+    el.innerHTML = '<h2>' + T("set.sec_update") + '</h2>';
+    updLoad(renderUpdate);
+    return;
+  }
+  const site = (st.site || {})[LANG] || (st.site || {}).en;
+  const autoOn = app ? st.auto !== false : true;
+  const btn = (k, label, go) => '<button class="pill' + (go ? " go" : "") + '" data-upd="' + k + '"' + (updBusy || !app ? " disabled" : "") + '>' + label + '</button>';
+  // what the last check found, said the way an iPhone says it
+  const said = updChecking ? T("set.update.checking")
+    : !app ? T("set.update.needs_app")
+    : st.installing && st.staged ? T("set.update.restarting", {latest: esc(st.latest)})
+    : st.newer && (st.downloading || st.installing) ? T("set.update.downloading", {latest: esc(st.latest)})
+    : st.newer ? T("set.update.available", {latest: esc(st.latest)})
+    : st.reached === false ? T("set.update.unreached")
+    : st.checkedAt && st.reached ? T("set.update.uptodate", {version: VERSION})
+    : T("set.update.never");
+  const when = app && st.checkedAt && !updChecking ? '<div class="upd-when">' + T("set.update.last", {when: updWhen(st.checkedAt)}) + '</div>' : "";
+  let h = '<h2>' + T("set.sec_update") + '</h2>'
+    + '<div class="upd-card"><div class="upd-head"><div><div class="upd-name">' + T("set.update.name", {version: VERSION}) + '</div>'
+    + '<div class="upd-said' + (st.reached === false && !st.newer && !updChecking ? " bad" : "") + '">' + said + '</div>' + when + '</div>'
+    + '<div class="upd-ctl">' + btn("check", updChecking ? T("set.update.checking_btn") : T("set.update.check")) + '</div></div>';
+  if(app && st.newer && !updChecking){
+    const zh = LANG === "zh" && st.notesZh, notes = zh ? st.notesZh : st.notes;
+    const url = /^https:\/\/github\.com\//.test(st.url || "") ? String(st.url).replace(/"/g, "%22") : "";
+    h += '<div class="upd-new"><div class="upd-name">' + T("set.update.name", {version: esc(st.latest)}) + '</div>'
+      + (st.published ? '<div class="upd-when">' + T("set.update.published", {day: dFull(st.published)}) + '</div>' : "")
+      + (notes ? '<div class="upd-notes">' + updNotes(notes) + '</div>' : "")
+      + (LANG === "zh" && st.notes && !st.notesZh ? '<p class="fine">' + T("set.update.notes_en") + '</p>' : "")
+      + (url ? '<p class="fine"><a href="' + url + '" target="_blank" rel="noopener noreferrer">' + T("set.update.full_notes") + '</a></p>' : "")
+      + '<div class="upd-act">' + (st.canSelf
+          ? btn("install", st.installing ? T("set.update.installing_btn") : T("set.update.install"), true)
+          : site ? '<a class="pill go" href="' + site + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">' + T("set.update.get") + '</a>' : "")
+      + '</div>'
+      + (st.canSelf ? '<p class="fine">' + T("set.update.install_why") + '</p>'
+          : '<p class="fine">' + T("set.about.by_hand") + '</p>')
+      + (st.stageFailed && !st.downloading ? '<p class="fine">' + T("set.about.failed", {latest: esc(st.latest)}) + '</p>' : "")
+      + '</div>';
+  }
+  h += '</div>';
+  // Install new versions automatically, as Automatic Updates sits on an iPhone's Software Update.
+  // An owner who said no in 1.2.1 is asked once more, here only (2026-12-02, 「再问一次」): both
+  // switches are off until they choose; Keep off answers it too (updates.waiting)
+  h += (app && st.ask ? '<div class="set-ask">' + T("set.about.ask") + ' <button class="pill" data-upd="keep"' + (updBusy ? " disabled" : "") + '>' + T("set.about.keep_off") + '</button></div>' : "")
+    + '<div style="margin-top:18px">' + setRowH(T("set.about.check"), T("set.about.check_why"), updSwitch("auto", autoOn, T("set.about.check"), app), "") + '</div>';
+  if(app && autoOn && !st.canSelf && st.canSelf !== undefined) h += '<p class="fine">' + T("set.about.by_hand") + '</p>';
+  h += '<p class="fine">' + T("set.update.what_sent") + '</p>' + privacyH();
+  el.innerHTML = h;
+  updWire(el, autoOn, st.count !== false);
 }
 function renderAbout(){
   const el = $("aboutPane"), st = UPD_ST || {}, app = SET_MODE === "save";
   if(app && !UPD_ST){
     el.innerHTML = '<h2>' + T("set.sec_about") + '</h2>';
-    fetch("api/updates").then(res => res.json()).then(j => { UPD_ST = j.data || {}; renderAbout(); })
-      .catch(() => { UPD_ST = {}; renderAbout(); });
+    updLoad(renderAbout);
     return;
   }
-  const site = (st.site || {})[LANG] || (st.site || {}).en;
-  const getH = site ? ' <a href="' + site + '" target="_blank" rel="noopener noreferrer">' + T("set.about.get") + '</a>' : "";
-  const verWhy = st.staged ? T("set.about.staged", {latest: esc(st.latest)})
-    : st.newer && st.downloading ? T("set.about.downloading", {latest: esc(st.latest)})
-    : st.newer && st.stageFailed ? T("set.about.failed", {latest: esc(st.latest)}) + getH
-    : st.newer && site ? T("set.about.newer", {latest: esc(st.latest)}) + getH
-    : st.auto && st.checked && st.reached === true ? T("set.about.uptodate", {day: dLong(st.checked)})
-    : st.auto && st.checked && st.reached === false ? T("set.about.unreached", {day: dLong(st.checked)})
-    : st.auto && st.latest ? T("set.about.latest", {latest: esc(st.latest)}) : "";
+  // the version, and where updates are now: Software Update says what the last check found
+  const verWhy = (app && st.newer ? T("set.about.newer", {latest: esc(st.latest)}) + " " : "")
+    + '<a href="#" data-ss-go="update">' + T("set.about.to_update") + '</a>';
   // automatic updates and counting are both on unless turned off (2026-11-28)
   const autoOn = app ? st.auto !== false : true, countOn = app ? st.count !== false : true;
-  const tg = (k, on, label) => '<button class="tg' + (on ? " on" : "") + '" role="switch" aria-checked="' + !!on + '" aria-label="' + label + '" data-upd="' + k + '"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
   let h = '<h2>' + T("set.sec_about") + '</h2>'
     + setRowH(T("set.about.version"), verWhy, '<span class="num">' + VERSION + '</span>', "")
-    // an owner who said no in 1.2.1 is asked once more, here only (2026-12-02, 「再问一次」):
-    // both switches are off until they choose; Keep off answers it too (updates.waiting)
+    // the 1.2.1 question covers both switches; it is asked here too, beside the one it leaves here
     + (app && st.ask ? '<div class="set-ask">' + T("set.about.ask") + ' <button class="pill" data-upd="keep"' + (updBusy ? " disabled" : "") + '>' + T("set.about.keep_off") + '</button></div>' : "")
-    + setRowH(T("set.about.check"), T("set.about.check_why"), tg("auto", autoOn, T("set.about.check")), "")
-    + setRowH(T("set.about.count"), T("set.about.count_why"), tg("count", countOn, T("set.about.count")), "");
+    + setRowH(T("set.about.count"), T("set.about.count_why"), updSwitch("count", countOn, T("set.about.count"), app), "");
   if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
-  else if(autoOn && st.canSelf === false) h += '<p class="fine">' + T("set.about.by_hand") + '</p>';
   h += privacyH();
   // no "What was sent" list (2026-12-01, the owner: 「删掉这个」); the requests are still logged in
   // .firetoad/log/updates.jsonl, and the line under Version says what the last check found
@@ -2814,11 +2937,7 @@ function renderAbout(){
   h += '<div style="margin-top:22px">' + setRowH(T("set.about.tell"), T("set.about.tell_why") + '<div class="tell-to">' + TELL + '</div>',
     '<a class="pill" href="' + mail + '" style="text-decoration:none">' + T("set.about.tell_btn") + '</a>', "") + '</div>';
   el.innerHTML = h;
-  el.querySelectorAll("[data-upd]").forEach(b => b.onclick = () => {
-    if(updBusy) return;
-    updPost(b.dataset.upd === "keep" ? {keepOff: true} : b.dataset.upd === "auto" ? {auto: !autoOn} : {count: !countOn});
-  });
-  updWatch();
+  updWire(el, autoOn, countOn);
 }
 
 // ===== AI assist (1.1.0) =====
