@@ -30,7 +30,7 @@ SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(SKILLS, "update-dashboard", "scripts"))
 sys.path.insert(0, os.path.join(SKILLS, "fetch-statements", "scripts"))
 import layout  # noqa: E402
-import preflight  # noqa: E402
+import identify  # noqa: E402  which document each file in inbox/ is, by what it says
 import verbs  # noqa: E402
 import fetch  # noqa: E402
 
@@ -85,23 +85,29 @@ def categories(root):
     return list(cats.CATEGORIES)
 
 
-def status(root, today):
+def status(root, today, read=True):
+    """read=False (the panel): a file in inbox/ nothing has read yet is `pending`, not read here —
+    the server reads it in the background (identify.fill)."""
     reg = jload(root, "accounts.json", {})
     accts = {a["key"]: a for a in reg.get("accounts", [])}
     docs = reg.get("documents", [])
     filed = jload(root, "filings.json", {}).get("filed", {})
-    preflight.DOCS = preflight.load_docs(root)
     inbox_dir = os.path.join(root, "inbox")
-    inbox = [n for n in sorted(os.listdir(inbox_dir)) if not n.startswith(".") and n != "README.txt"] \
-        if os.path.isdir(inbox_dir) else []
-    named = {n: preflight.classify(n)[0] for n in inbox}
+    files = identify.inbox(root, read=read)
+    named = {r["name"]: r["label"] for r in files}
     out = {"today": today.isoformat(), "importDay": jload(root, "profile.json", {}).get("importDay"),
-           "inbox": len(inbox), "unnamed": [n for n, l in named.items() if not l],
+           "inbox": len(files),
+           "unnamed": [r["name"] for r in files if not r["key"] and not r["skip"] and not r["pending"]],
+           "pending": [r["name"] for r in files if r["pending"]],
+           "skipped": [r["name"] for r in files if r["skip"]],
            "statements": [], "exports": [], "screenshots": [], "balances": [], "people": [],
            "questions": []}
 
     # statements, per bank
-    waiting = fetch.waiting(root)
+    waiting = {}
+    for r in files:
+        if r["key"]:
+            waiting.setdefault(r["key"], []).append(r["name"])
     by_bank = collections.OrderedDict()
     for d, last, gap, holes in fetch.missing(root, None, today):
         have = waiting.get(d["key"], [])
@@ -206,10 +212,10 @@ def status(root, today):
     return out
 
 
-def run(root, today=None, say=None):
+def run(root, today=None, say=None, read=True):
     """The panel's rows (status()) plus `rc` and the readable summary as `lines` (verbs.py)."""
     emit, lines = verbs.speaker(say)
-    s = status(root, today or dt.date.today())
+    s = status(root, today or dt.date.today(), read=read)
     mark = {"todo": "✗", "inbox": "→", "ok": "✓", "optional": "·"}
     emit(f"=== monthly import — {s['today']} · {s['inbox']} file(s) in inbox/ ===")
     for b in s["statements"]:
@@ -227,7 +233,9 @@ def run(root, today=None, say=None):
         emit(f"  ? question    {q['what']}  [now: {q['default']}"
              + (f", suggested: {q['suggest']}]" if q.get("suggest") else "]"))
     for n in s["unnamed"]:
-        emit(f"  ✗ unnamed     {n} — preflight cannot name it; ask before anything else")
+        emit(f"  ✗ unnamed     {n} — nothing in it names an account; ask which it is, or whether to leave it")
+    for n in s["skipped"]:
+        emit(f"  · left        {n} — not to be imported (the owner's answer)")
     return verbs.result(s, 0, lines)
 
 

@@ -115,6 +115,18 @@ def candidates(x, reg):
     return out
 
 
+def file_of(draft, x):
+    """The file in inbox/ an account of the draft was read from: the one whose statement printed
+    its number (propose.py's `_told`), never a name matched against a pattern."""
+    xd = digits(x.get("id")) or digits(x.get("ofxId"))
+    for told in draft.get("_told") or []:
+        if xd and any(digits(a.get("account")) and xd.endswith(digits(a.get("account"))[-4:])
+                      for a in told.get("accounts") or []):
+            return told["file"]
+    f = (x.get("doc") or {}).get("file")            # a download keeps its own name
+    return f if f and any(t.get("file") == f for t in draft.get("_told") or []) else None
+
+
 def brief(r):
     return {k: r.get(k) for k in ("key", "inst", "name", "kind", "id", "balance", "asof", "cur")}
 
@@ -158,8 +170,7 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
     new = [x for x in draft.get("accounts") or [] if known(x, reg) is None]
     for x in new:
         cands = candidates(x, reg)
-        res["found"].append({"file": (x.get("doc") or {}).get("file") and next(
-                                 (f for f in os.listdir(os.path.join(root, "inbox")) if P.pattern_of(f) == x["doc"]["file"] or f == x["doc"]["file"]), None),
+        res["found"].append({"file": os.path.basename(file) if file else file_of(draft, x),
                              "account": brief(x), "candidates": [brief(r) for r in cands],
                              # the owner's other typed accounts of the same kind, at another bank
                              "others": [brief(r) for r in typed_rows(reg) if r not in cands

@@ -1118,28 +1118,50 @@ def no_pay_check(root, base):
     return ["  ✓ no pay: a plan drawn from savings checks clean"]
 
 
-def browser_copy_check(root, base):
-    """A browser's copy number on a statement's name ("October 13, 2026 (1).pdf") is named as the
-    statement it copies, never asked about: a "(1)" stopped a first owner's run (2026-11)."""
-    sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard", "scripts"))
-    import importlib, preflight
-    importlib.reload(preflight)
-    docs = preflight.load_docs(root)
-    dated = [x for x in docs if x["prefix"] == "" and x["suffix"].endswith(".pdf")
-             and not x["suffix"].startswith("-2") and x["close_day"]]
-    if not dated:
+def named_by_contents_check(root, base):
+    """A file is named by what it says, whatever it is called (identify.py, 1.5.0). On 2026-12-06
+    the panel listed an owner's 68 files as not recognised: an earlier archive had renamed them,
+    and the names matched no pattern. A chequing statement under a browser's copy number, an
+    archive's name, a bare date and no name at all; a card statement under the chequing
+    statement's own pattern; and a broker export renamed — each has to come back as its document."""
+    if not demo_like(root) or not os.path.exists(os.path.join(root, "tools", "fixtures.py")):
         return []
-    x, second = dated[0], [d for d in docs if d["prefix"] == "" and d["suffix"].startswith("-2")]
-    name = f"October {x['close_day']}, 2026 (1).pdf"
-    # With a second account in the batch the copy number is that account, as a "-2" is; without
-    # one it is the statement it copies.
-    for label, pool, want in (("with a second account", docs, (second or [x])[0]),
-                              ("without one", [d for d in docs if d not in second], x)):
-        preflight.DOCS = pool
-        got = preflight.classify(name)
-        if not got[0] or want["doc"]["key"] not in got[0]:
-            return [f"  ✗ browser copy {label}: {name!r} was named {got[0]!r}, not {want['doc']['key']!r}"]
-    return ["  ✓ browser copy: a (1) on a statement's name is named as the statement it copies"]
+    ws = os.path.join(base, "named")
+    os.makedirs(ws); stage(root, ws)
+    sys.path.insert(0, os.path.join(ws, "tools"))
+    sys.path.insert(0, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts"))
+    import importlib, fixtures, identify
+    importlib.reload(identify)
+    from pdfgen import write_pdf
+    reg = identify.load_register(ws)
+    docs = reg.get("documents", [])
+    chq = next((d for d in docs if d.get("parser") == "bmo_banking" and "-2" not in (d.get("file") or "")), None)
+    card = next((d for d in docs if d.get("parser") == "bmo_mastercard"), None)
+    hold = next((d for d in docs if d.get("into") == "holdings_latest.csv"), None)
+    if not (chq and card and hold):
+        return []
+    digits_of = lambda d: re.sub(r"\D", "", next(a for a in reg["accounts"] if a["key"] == d["covers"][0]).get("id") or "")[-4:]
+    s_, e_ = datetime.date(2026, 9, 14), datetime.date(2026, 10, 13)
+    rows = [{"date": "2026-10-03", "description": "Pre-Authorized Payment, EXAMPLE INSURANCE CO", "amount": -88.40, "balance": 911.60}]
+    one = os.path.join(base, "named-files"); os.makedirs(one)
+    cases = []
+    for name in ("October 13, 2026 (1).pdf", f"20261013_{chq['tags'][0]}_October 13, 2026.pdf", "20261013.pdf", "statement.pdf"):
+        p = os.path.join(one, name)
+        write_pdf(p, fixtures.bmo_banking("Primary Chequing", digits_of(chq), s_, e_, 1000.0, rows, "Emma Roy"))
+        cases.append((p, chq["key"]))
+    p = os.path.join(one, "October 13, 2026 (2).pdf")
+    write_pdf(p, fixtures.bmo_mastercard(digits_of(card), s_, e_, 0.0,
+                                         [{"date": "2026-10-03", "description": "EXAMPLE GROCER", "amount": 42.10}], "Emma Roy"))
+    cases.append((p, card["key"]))
+    p = os.path.join(one, "my broker export.csv")
+    with open(p, "w", encoding="utf-8", newline="") as fh:
+        csv.writer(fh).writerow(sorted(identify.EXPORTS["holdings"]["cols"]))
+    cases.append((p, hold["key"]))
+    for p, want in cases:
+        got = identify.name_file(p, reg)["doc"]
+        if got != want:
+            return [f"  ✗ named by contents: {os.path.basename(p)!r} was named {got!r}, not {want!r}"]
+    return [f"  ✓ named by contents: {len(cases)} files under names that say nothing, each its document"]
 
 
 def csv_download_check(root, base):
@@ -1712,9 +1734,9 @@ def update_check(root, base):
     bad = []
     if rc != 0:
         bad.append(f"update.py exited {rc}: " + " | ".join(out.strip().splitlines()[-3:]))
-    if any(len([k for k, d in docs.items() if d.get("parser") and d.get("file") == x.get("file")]) > 1 for x in docs.values()) \
-            and "prints the" not in out:
-        bad.append("a statement under the other account's close day was not named by the account it prints")
+    # A twin under the other one's close day is named by the account it prints (identify.py, 1.5.0,
+    # the only way a file is named): the ledgers below hold it — a misnamed file lands its rows
+    # in the other account's ledger and fails the comparison.
     for ledger, rows in want["ledger"].items():
         now = list(csv.DictReader(open(fd(ledger), encoding="utf-8")))
         if len(now) != len(rows):
@@ -3679,7 +3701,7 @@ def main(argv):
         # and in an owner's workspace every real statement in archive/ that names a parser.
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, undo_check, drift_check,
-                    own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, browser_copy_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
+                    own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
                     demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)

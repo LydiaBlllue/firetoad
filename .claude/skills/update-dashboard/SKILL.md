@@ -117,14 +117,18 @@ after the run, because putting the copy back would throw those edits away.
 python3 .claude/skills/update-dashboard/scripts/preflight.py .
 ```
 
-It names every file in `inbox/`, says which `findata/` file each one feeds, finds byte-identical
+It names every file in `inbox/` by what the file says (`identify.py`: the account a statement
+prints, a broker export's columns, a bank download's layout — the filename only breaks a tie),
+says which `findata/` file each one feeds, finds byte-identical
 pairs, and prints how old everything already on hand is. For a CSV export it also says when the
 columns differ from the last one in `archive/` — a broker changes its export without notice; a
 column gone is left blank, a new one stops the import until the ledger has a place for it. A
 PDF needs no such line: its parser reconciles against the totals it prints, and a layout it
 does not know fails that check.
 
-**Anything it cannot name stops the run.** Ask the owner. A file nobody can name may be the first
+**Anything it cannot name stops the run.** Ask the owner, and keep the answer:
+`identify.py . --choose "<file>" doc:<KEY>` (or `skip` to leave it in the folder) — the panel
+asks the same question and keeps it the same way. A file nobody can name may be the first
 statement of an account the owner typed at setup (2026-11-29): `add_account.py .` lists the typed
 accounts it could be, the owner says which — or that it is a new account — and
 `add_account.py . --attach KEY --write` (or `--new --write`) does it; never choose for them. An

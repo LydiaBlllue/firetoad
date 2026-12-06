@@ -32,8 +32,11 @@ a row by hand** — if the panel is wrong, the register is, and that is what to 
 4. After the answers are written, draw the **result card**: the import record's `changed` and
    `noticed`, read from the newest entry in `imports.json`. That is the report.
 
-Anything `unnamed` (a file preflight cannot name) is drawn first, in red, and **stops the run**:
-ask what it is. Never infer an account from a filename.
+Anything `unnamed` (a file nothing can name by its contents) is drawn first, in red, and
+**stops the run**: ask which account it is, or whether to leave it, and keep the answer with
+`identify.py . --choose "<file>" doc:<KEY>` (or `skip`). `pending` files are not read yet —
+run `status.py` again in a moment. `skipped` ones the owner said to leave. Never infer an account
+from a filename.
 
 ## What each button does
 

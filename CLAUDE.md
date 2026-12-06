@@ -41,8 +41,9 @@ Every place money sits and every file that arrives is registered in
   for a counterparty's ledger); `ledger` names its CSV; `label` is what the Investing pages call
   it; `capture`, on an account read off a phone screenshot, says which app and page carries its
   balance — the monthly import panel shows that line, so the owner can take it without asking.
-- `documents[]` — one row per file dropped each month, with the filename pattern, the closing
-  day, `into` (which findata file it lands in), `reconcile` (what has to balance before it is
+- `documents[]` — one row per file dropped each month, with the bank's filename pattern (what the
+  panel says the bank calls the file — nothing is named by it: `identify.py` names a file by what
+  it says, below), the closing day, `into` (which findata file it lands in), `reconcile` (what has to balance before it is
   allowed in), `covers` (which accounts) and `tags` (how it is named in `archive/`). A
   counterparty's ledger (someone repaying a loan) is a document like any other, with
   `counterparty` naming the person; D10 reads it there.
@@ -165,14 +166,25 @@ report template are all in that file. **Do not work from memory.**
   are your job; the statements themselves are not, and you do not open one a parser has read.
   The selftest strips the newest statement of every document out of a copy of the demo, runs
   the script on the synthetic statement, and expects the demo's own rows back.
-- **Step 0 is always `preflight.py`** (the run does it first). It names every file in `inbox/` from `accounts.json`,
-  finds byte-identical duplicates, and says how old everything already on hand is. It also
+- **Step 0 is always `preflight.py`** (the run does it first). It names every file in `inbox/`,
+  finds byte-identical duplicates, and says how old everything already on hand is. **A file is
+  named by what it says, never by its name** (`identify.py` in the update-dashboard scripts,
+  1.5.0): the account a statement prints, a broker export's columns, a bank download's `csv`
+  map, an OFX file's account ids. The name only breaks a tie the contents leave (one CSV layout
+  for two accounts) or names a document nothing can read (a counterparty's ledger). Every door
+  uses it — the import, preflight, the panel, `fetch.py`, the setup's reading — and each answer
+  is kept in `.firetoad/identified.json` under the file's hash, so a file is read once and the
+  panel never reads a PDF itself (until 1.5.0 the panel went by the name alone, and listed an
+  owner's 68 renamed files as not recognised while the import could name 47 of them). It also
   fingerprints `inbox/` **and** `findata/` by content hash, because two different things move
   under a long run: a file *arrives* in inbox, or a file you already *read* changes behind you.
   The second cannot be grepped for — the file is right, the write is right, and the only thing
   out of date is the copy in your head. So: **`--verify` before every write, `--reseed` after
   every write of your own.**
-- **Anything preflight cannot name stops the run.** Ask; never infer an account from a filename.
+- **Anything nothing can name stops the chat's run.** Ask the owner which account it is, or
+  whether to leave it in the folder, and keep the answer with `identify.choose` (the panel asks
+  the same question beside the file and keeps it the same way); never infer an account from a
+  filename.
 - **Parsers read the statements; a person reads only what a parser refuses.** Every bank
   document in the register names one (`documents[].parser`), the modules live in
   `.claude/skills/update-dashboard/parsers/`, and `scripts/parse.py <file> --doc <key>` runs it:
@@ -220,7 +232,9 @@ ledger, by register key, the register's copy following (D14, D20), refused for a
 a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
 this computer and ranks its amounts by the account's `capture` line; it offers, never writes.
 **`add_account.py`** (setup scripts, 2026-11-29) attaches the first statement of an account typed
-at setup to that account, on the owner's word, or adds it as a new one (`GET`/`POST /api/account`).
+at setup to that account, on the owner's word, or adds it as a new one (`GET`/`POST /api/account`);
+the panel asks it beside the file, in the same question it asks of any file nothing names —
+which registered account it is, or not to be imported (`POST /api/identify`, 1.5.0).
 **`setting.py`** (1.0.5) changes one of the numbers that are the owner's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
 **Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the
@@ -373,6 +387,17 @@ deeper, it linted a directory with no data in it, reported three ledgers "missin
 and went on saying it had passed.** That is why `selftest.py` exists, why it plants faults instead
 of asserting a clean run, and why finding the workspace is done by looking for `findata/` and
 `dashboards/` rather than by counting parents. When you change a checker, run the selftest.
+
+## When a fix needs a new shape
+
+The owner's rule (2026-12-06): **do not lean on the old structure.** When a problem shows that a
+structure is wrong — two ways of doing one thing, a rule that keeps needing patches — change the
+structure: merge the two, delete what it replaces without a compatibility shell, and, when the
+data's shape changes, raise `SCHEMA` and write the migration. A fix that adds one more patch to
+the old shape is the wrong fix. The plan still comes first, in plain words, for the owner to
+approve. (The case that set it: naming a file by its name had grown a close-day rule, a "-2"
+rule, a "(1)" rule and a contents fallback, and still named none of an owner's 68 files;
+`identify.py` replaced all of it.)
 
 ## Style
 

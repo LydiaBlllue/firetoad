@@ -113,17 +113,26 @@ class SetUp(Asks, unittest.TestCase):
             d["decisions"] = [x for x in d["decisions"] if x.get("status") != "open"]
         json.dump(d, open(self.dec, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 
-    def drop(self, name):
-        open(os.path.join(self.ws, "inbox", name), "wb").write(b"%PDF-1.4\n")
+    def drop(self, name, statement=False):
+        """A file in inbox/: the demo's chequing statement a month on when `statement` (a real one:
+        a file is named by what it says, identify.py), else bytes nothing reads."""
+        p = os.path.join(self.ws, "inbox", name)
+        if not statement:
+            open(p, "wb").write(b"%PDF-1.4\n")
+            return
+        sys.path.insert(0, os.path.join(_paths.ROOT, "tools"))
+        import fixtures
+        from pdfgen import write_pdf
+        end = self.pin + datetime.timedelta(days=30)
+        write_pdf(p, fixtures.bmo_banking("Primary Chequing", "4471", end - datetime.timedelta(days=30), end, 1000.0,
+                                          [{"date": end.isoformat(), "description": "Example", "amount": -10.0, "balance": 990.0}],
+                                          "Emma Roy"))
 
-    def statement_name(self):
-        """A filename the register's first monthly PDF is known by, a month after the demo's day."""
-        reg = json.load(open(os.path.join(self.ws, "findata", "register", "accounts.json"), encoding="utf-8"))
-        pat = next(d["file"] for d in reg["documents"] if "<Month D, YYYY>" in d.get("file", ""))
-        day = self.pin + datetime.timedelta(days=30)
-        return pat.replace("<Month D, YYYY>", f"{LONG[day.month - 1]} {day.day}, {day.year}")
-
-    def step(self):
+    def step(self, read=True):
+        """Where the panel opens once the server has read what is in inbox/ (identify.fill runs
+        in the background; read=False is the moment before)."""
+        if read:
+            server.identify.fill(self.ws)
         return server.panel.current_step(self.a.do_status(), self.a.do_questions())[0]
 
     # -- the four states, and the fifth current_step knows
@@ -132,7 +141,7 @@ class SetUp(Asks, unittest.TestCase):
         self.assertEqual(self.opens(), "dashboard")
 
     def test_a_file_that_can_be_read_opens_the_panel(self):
-        self.drop(self.statement_name())
+        self.drop("anything.pdf", statement=True)          # named by what it says, not by its name
         self.assertEqual(self.step(), 3)
         self.assertEqual(self.opens(), "panel")
         self.assertIn('data-view="2"', self.get("/panel")[2])          # the import view
@@ -154,6 +163,13 @@ class SetUp(Asks, unittest.TestCase):
         self.drop("a file nobody can name.txt")
         self.assertEqual(self.step(), 2)
         self.assertEqual(self.opens(), "panel")
+
+    def test_a_file_not_read_yet_is_the_import(self):
+        # the panel never waits on a PDF: a file nothing has read is one the import will read,
+        # and the page says it is being read until the server has
+        open(os.path.join(self.ws, "inbox", "not read yet.pdf"), "wb").write(f"%PDF-1.4\n% {time.time()}\n".encode())
+        self.assertEqual(self.step(read=False), 3)
+        self.assertIn(strings.t("en", "reading"), self.get("/panel?lang=en")[2])
 
     def test_it_is_current_step_that_decides(self):
         # one judgement of "something to do", the panel's: whatever it says, /open follows

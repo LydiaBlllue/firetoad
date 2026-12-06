@@ -1,0 +1,303 @@
+"""identify.py — a file is named by what it says, never by its name alone (1.5.0).
+
+On 2026-12-06 the panel listed all 68 files of an owner's inbox as "not recognised, will not be
+imported": an earlier archive had renamed them, and the names matched no pattern. The import
+would have named 47 of them by their contents; nothing at all named the broker's exports. These
+pin the rules that replaced the name: the contents decide, the name only breaks a tie, what
+nothing names is asked once and the answer kept, and a file is read once.
+
+Every account number here is made up.
+"""
+import csv
+import datetime
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import _paths  # noqa: F401
+sys.path.insert(0, os.path.join(_paths.ROOT, "tools"))
+sys.path.insert(0, os.path.join(_paths.SKILLS, "update-dashboard", "scripts"))
+import identify  # noqa: E402
+import layout  # noqa: E402
+
+try:
+    import pypdf  # noqa: F401
+    import fixtures  # noqa: E402  tools/: statements in the real ones' text shape
+    from pdfgen import write_pdf  # noqa: E402
+    HAVE_PDF = True
+except ImportError:
+    HAVE_PDF = False
+
+S, E = datetime.date(2026, 9, 6), datetime.date(2026, 10, 5)
+ROWS = [{"date": "2026-09-20", "description": "Pre-Authorized Payment, EXAMPLE INSURANCE CO", "amount": -88.40, "balance": 911.60}]
+TD = {"header": False, "date": 0, "dateFormat": "%m/%d/%Y", "description": 1, "out": 2, "in": 3, "balance": 4}
+
+REGISTER = {
+    "accounts": [
+        {"key": "chq", "inst": "BMO", "name": "Chequing", "kind": "Chequing", "id": "…1234"},
+        {"key": "card", "inst": "BMO", "name": "Card", "kind": "Credit card", "id": "…5678"},
+        {"key": "td-a", "inst": "TD", "name": "TD A", "kind": "Chequing", "id": "…1111"},
+        {"key": "td-b", "inst": "TD", "name": "TD B", "kind": "Chequing", "id": "…2222"},
+        {"key": "tfsa", "inst": "Wealthsimple", "name": "TFSA", "kind": "TFSA", "id": "AB12"},
+        {"key": "typed", "inst": "Tangerine", "name": "Savings", "kind": "Savings", "id": "—", "value": "stated", "src": "banks.json"},
+    ],
+    "documents": [
+        # the pattern an archive's name left (the 2026-12-06 owner's): it names nothing now
+        {"key": "Chequing 1234", "ep": "BMO", "file": "<date>_BMO_CHQ1234_<Month D, YYYY>.pdf", "closes": "5th",
+         "parser": "bmo_banking", "into": "chequing.csv", "covers": ["chq"], "tags": ["BMO_CHQ1234"]},
+        {"key": "Card 5678", "ep": "BMO", "file": "<Month D, YYYY>.pdf", "closes": "5th",
+         "parser": "bmo_mastercard", "into": "spending.csv", "covers": ["card"], "tags": ["BMO_MC5678"]},
+        {"key": "TD A", "ep": "TD", "file": "accountactivity-1111.csv", "parser": "csv", "csv": TD,
+         "into": "td_a.csv", "covers": ["td-a"], "tags": ["TD1111"]},
+        {"key": "TD B", "ep": "TD", "file": "accountactivity-2222.csv", "parser": "csv", "csv": TD,
+         "into": "td_b.csv", "covers": ["td-b"], "tags": ["TD2222"]},
+        {"key": "Holdings", "ep": "Wealthsimple", "file": "<date>_WS_HOLDINGS_holdings-report-<date>.csv",
+         "into": "holdings_latest.csv", "covers": ["tfsa"], "tags": ["WS_HOLDINGS"]},
+        {"key": "Alex", "ep": "Alex", "file": "alex-repayments.csv", "into": "friend_ledger.csv",
+         "counterparty": "Alex", "covers": [], "tags": ["ALEX"]},
+    ],
+}
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="ft_identify_")
+        os.makedirs(os.path.join(self.root, "inbox"))
+        self.write_register(REGISTER)
+        self.reg = identify.load_register(self.root)
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def write_register(self, reg):
+        p = layout.path(self.root, "accounts.json")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(reg, fh)
+
+    def put(self, name, text=None, data=None):
+        p = os.path.join(self.root, "inbox", name)
+        with open(p, "wb") as fh:
+            fh.write(data if data is not None else text.encode("utf-8"))
+        return p
+
+    def chequing(self, name):
+        p = os.path.join(self.root, "inbox", name)
+        write_pdf(p, fixtures.bmo_banking("Primary Chequing", "1234", S, E, 1000.0, ROWS, "Alex Example"))
+        return p
+
+    def named(self, p):
+        return identify.name_file(p, self.reg)
+
+
+@unittest.skipUnless(HAVE_PDF, "pypdf is not installed")
+class Statements(Base):
+    def test_any_name_is_the_statement_it_prints(self):
+        for name in ("October 5, 2026.pdf", "20261005_BMO_CHQ1234_October 5, 2026.pdf",
+                     "October 5, 2026 (1).pdf", "20261119.pdf", "foo.pdf"):
+            with self.subTest(name=name):
+                r = self.named(self.chequing(name))
+                self.assertEqual((r["doc"], r["by"]), ("Chequing 1234", "contents"))
+
+    def test_a_card_under_the_chequing_name_is_the_card(self):
+        p = os.path.join(self.root, "inbox", "20261005_BMO_CHQ1234_October 5, 2026.pdf")
+        write_pdf(p, fixtures.bmo_mastercard("5678", S, E, 0.0, [{"date": "2026-09-20", "description": "EXAMPLE GROCER",
+                                                                  "amount": 42.10}], "Alex Example"))
+        self.assertEqual(self.named(p)["doc"], "Card 5678")
+
+    def test_an_account_the_register_lacks_is_a_new_account(self):
+        p = os.path.join(self.root, "inbox", "October 5, 2026.pdf")
+        write_pdf(p, fixtures.bmo_banking("Primary Chequing", "9999", S, E, 1000.0, ROWS, "Alex Example"))
+        r = self.named(p)
+        self.assertEqual((r["doc"], r["code"]), (None, "new_account"))
+
+    def test_a_pdf_no_parser_reads_is_unread(self):
+        r = self.named(self.put("receipt.pdf", data=b"%PDF-1.4\n"))
+        self.assertEqual((r["doc"], r["code"]), (None, "unread"))
+
+
+class Downloads(Base):
+    def test_the_broker_export_by_its_columns(self):
+        cols = ",".join(sorted(identify.EXPORTS["holdings"]["cols"]))
+        for name in ("holdings-report-2026-11-25.csv", "20261025_WS_HOLDINGS_holdings-report-2026-10-25.csv", "mine.csv"):
+            with self.subTest(name=name):
+                self.assertEqual(self.named(self.put(name, cols + "\n"))["doc"], "Holdings")
+
+    def test_a_csv_with_other_columns_is_not_the_export(self):
+        r = self.named(self.put("holdings-report-2026-11-25.csv", "Symbol,Quantity\nXEQT,3\n"))
+        self.assertIsNone(r["doc"])
+
+    def test_one_layout_two_accounts_the_name_breaks_the_tie(self):
+        rows = "10/03/2026,EXAMPLE,10.00,,990.00\n"
+        self.assertEqual(self.named(self.put("accountactivity-2222.csv", rows))["doc"], "TD B")
+        r = self.named(self.put("accountactivity.csv", rows))
+        self.assertEqual((r["doc"], r["code"]), (None, "ambiguous"))
+
+    def test_a_counterparty_ledger_goes_by_its_name(self):
+        r = self.named(self.put("alex-repayments.csv", "date,amount\n2026-10-01,50\n"))
+        self.assertEqual((r["doc"], r["by"]), ("Alex", "name"))
+
+    def test_what_is_not_a_statement_says_why(self):
+        self.assertEqual(self.named(self.put("wallet.png", data=b"\x89PNG"))["code"], "no_shot_doc")
+        self.assertEqual(self.named(self.put("bill.xlsx", data=b"PK"))["code"], "unread")
+        self.assertEqual(self.named(self.put("notes.html", "<p>hi</p>"))["code"], "unread")
+
+
+class Kept(Base):
+    """A file is read once; the panel never reads it."""
+
+    def setUp(self):
+        super().setUp()
+        self.p = self.put("mine.csv", ",".join(sorted(identify.EXPORTS["holdings"]["cols"])) + "\n")
+
+    def count(self):
+        return mock.patch.object(identify, "name_file", wraps=identify.name_file)
+
+    def test_read_once_and_not_again_when_renamed(self):
+        with self.count() as nf:
+            self.assertEqual(identify.identify(self.root, self.p)["key"], "Holdings")
+            os.rename(self.p, os.path.join(self.root, "inbox", "renamed.csv"))
+            self.assertEqual([r["key"] for r in identify.inbox(self.root)], ["Holdings"])
+        self.assertEqual(nf.call_count, 1)
+
+    def test_a_changed_register_reads_again(self):
+        identify.identify(self.root, self.p)
+        reg = json.loads(json.dumps(REGISTER))
+        reg["documents"] = [d for d in reg["documents"] if d["key"] != "Holdings"]
+        self.write_register(reg)
+        with self.count() as nf:
+            r = identify.identify(self.root, self.p)
+        self.assertEqual((nf.call_count, r["key"], r["code"]), (1, None, "new_account"))
+
+    def test_the_panel_never_reads(self):
+        with self.count() as nf:
+            r = identify.inbox(self.root, read=False)[0]
+        self.assertEqual((nf.call_count, r["pending"], r["key"]), (0, True, None))
+        identify.fill(self.root)
+        self.assertEqual(identify.inbox(self.root, read=False)[0]["key"], "Holdings")
+
+
+def ofx(*accts):
+    """A bank's OFX download carrying these account ids (made up), one statement each."""
+    body = "".join(f"<STMTRS><CURDEF>CAD<BANKACCTFROM><BANKID>001<ACCTID>{a}<ACCTTYPE>CHECKING</BANKACCTFROM>"
+                   "<BANKTRANLIST><DTSTART>20260901<DTEND>20260930</BANKTRANLIST>"
+                   "<LEDGERBAL><BALAMT>100.00<DTASOF>20260930</LEDGERBAL></STMTRS>" for a in accts)
+    return "OFXHEADER:100\nDATA:OFXSGML\n\n<OFX><BANKMSGSRSV1><STMTTRNRS>" + body + "</STMTTRNRS></BANKMSGSRSV1></OFX>\n"
+
+
+class Ofx(Base):
+    """An OFX download goes to the register's OFX document by the account ids in it; for accounts
+    registered with other files it says so, and is never pointed at a document that cannot read it
+    (2026-12-06: it was called "no account in it", and the owner was offered the PDF documents)."""
+
+    def test_accounts_registered_with_pdfs_say_so(self):
+        r = self.named(self.put("download.ofx", ofx("00012341234")))
+        self.assertEqual((r["doc"], r["code"]), (None, "no_ofx_doc"))
+        self.assertIn("Chequing 1234", r["why"])
+
+    def test_an_ofx_document_names_it(self):
+        reg = json.loads(json.dumps(REGISTER))
+        reg["documents"].append({"key": "BMO OFX", "ep": "BMO", "file": "<date>.ofx", "parser": "ofx",
+                                 "into": "chequing.csv", "covers": ["chq"], "tags": ["BMO_OFX"]})
+        self.write_register(reg)
+        r = identify.name_file(self.put("anything.qfx", ofx("00012341234")), identify.load_register(self.root))
+        self.assertEqual((r["doc"], r["by"]), ("BMO OFX", "contents"))
+
+    def test_an_unknown_account_is_new_and_none_is_unread(self):
+        self.assertEqual(self.named(self.put("a.ofx", ofx("00099999999")))["code"], "new_account")
+        self.assertEqual(self.named(self.put("b.ofx", "<OFX></OFX>\n"))["code"], "unread")
+
+    def test_only_a_document_that_reads_it_is_offered(self):
+        docs = {d["key"]: d for d in self.reg["documents"]}
+        self.assertFalse(identify.fits(docs["Chequing 1234"], "download.ofx"))
+        self.assertFalse(identify.fits(docs["TD A"], "download.ofx"))
+        self.assertFalse(identify.fits(docs["TD A"], "statement.pdf"))
+        self.assertFalse(identify.fits(docs["Chequing 1234"], "export.csv"))
+        self.assertTrue(identify.fits(docs["Chequing 1234"], "renamed.PDF"))
+        self.assertTrue(identify.fits(docs["Alex"], "alex.xlsx"))
+        self.put("download.ofx", ofx("00012341234"))
+        with self.assertRaises(ValueError):
+            identify.choose(self.root, "download.ofx", "doc:Chequing 1234")
+        self.assertTrue(identify.choose(self.root, "download.ofx", "skip")["skip"])
+
+
+class Asked(Base):
+    """What nothing names is the owner's to say, once, for that file."""
+
+    def setUp(self):
+        super().setUp()
+        self.p = self.put("statement.txt", "nothing here names an account\n")
+        identify.inbox(self.root)
+
+    def test_the_answer_names_the_file_and_survives_a_rename(self):
+        identify.choose(self.root, "statement.txt", "doc:TD A")
+        os.rename(self.p, os.path.join(self.root, "inbox", "other.txt"))
+        r = identify.inbox(self.root)[0]
+        self.assertEqual((r["key"], r["by"]), ("TD A", "owner"))
+
+    def test_left_alone_is_not_asked_again_until_taken_back(self):
+        identify.choose(self.root, "statement.txt", "skip")
+        r = identify.inbox(self.root)[0]
+        self.assertEqual((r["skip"], r["key"]), (True, None))
+        identify.choose(self.root, "statement.txt", "ask")
+        self.assertFalse(identify.inbox(self.root)[0]["skip"])
+
+    def test_the_answer_outlives_a_changed_register(self):
+        identify.choose(self.root, "statement.txt", "doc:TD B")
+        reg = json.loads(json.dumps(REGISTER)); reg["accounts"][0]["name"] = "Everyday"
+        self.write_register(reg)
+        self.assertEqual(identify.inbox(self.root)[0]["key"], "TD B")
+
+    def test_an_answer_is_let_go_with_its_file(self):
+        identify.choose(self.root, "statement.txt", "skip")
+        os.remove(self.p)
+        identify.inbox(self.root)
+        self.put("statement.txt", "nothing here names an account\n")
+        self.assertFalse(identify.inbox(self.root)[0]["skip"])
+
+    def test_only_a_registered_document_or_skip(self):
+        for bad in ("doc:Nope", "attach:typed", "", "new"):
+            with self.subTest(choice=bad):
+                with self.assertRaises(ValueError):
+                    identify.choose(self.root, "statement.txt", bad)
+        with self.assertRaises(ValueError):
+            identify.choose(self.root, "../findata/register/accounts.json", "skip")
+
+
+class Import(Base):
+    """The import files what is named, leaves what the owner left, and stops only on the rest."""
+
+    def test_left_files_stop_nothing_and_unnamed_ones_do(self):
+        import update
+        self.put("left.txt", "a\n"); self.put("asked.txt", "b\n")
+        identify.inbox(self.root)
+        identify.choose(self.root, "left.txt", "skip")
+        plan = update.Plan(); plan.hand = {}
+        named = update.classify_inbox(update.Workspace(self.root), plan)
+        self.assertEqual((named, plan.skipped, [n for n, _ in plan.unknown]), ([], ["left.txt"], ["asked.txt"]))
+
+    def test_the_same_bytes_twice_keep_one(self):
+        import update
+        cols = ",".join(sorted(identify.EXPORTS["holdings"]["cols"])) + "\n"
+        self.put("a.csv", cols); self.put("b.csv", cols)
+        plan = update.Plan(); plan.hand = {}
+        named = update.classify_inbox(update.Workspace(self.root), plan)
+        self.assertEqual((len(named), [os.path.basename(p) for p in plan.delete]), (1, ["b.csv"]))
+
+
+class Migration(unittest.TestCase):
+    def test_an_archive_name_loses_the_archive(self):
+        import migrate_20to21 as M
+        self.assertEqual(M.bank_part("<date>_BMO_CHQ123_<Month D, YYYY>.pdf"), "<Month D, YYYY>.pdf")
+        self.assertEqual(M.bank_part("<date>_Visa_Statement4567_Visa Statement-9012 <date>.pdf"), "Visa Statement-9012 <date>.pdf")
+        self.assertEqual(M.bank_part("<date>_WS_activities-export-<date>.csv"), "activities-export-<date>.csv")
+        for kept in ("<Month D, YYYY>-2.pdf", "holdings-report-<date>.csv", "accountactivity.csv", "<date>.pdf"):
+            self.assertEqual(M.bank_part(kept), kept)
+
+
+if __name__ == "__main__":
+    unittest.main()

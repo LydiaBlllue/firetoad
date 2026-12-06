@@ -3,10 +3,10 @@
 
 Two jobs, both of them lessons rather than conveniences.
 
-1. NAME every file, and stop on anything it cannot name. Mis-filing a statement is worse than
-   missing one: at one bank a "-2" suffix is a different ACCOUNT, while at another it
-   "-2" is a byte-identical duplicate. Getting that backwards either invents a ledger or
-   destroys one. Where the name alone is ambiguous the script says so instead of choosing.
+1. NAME every file, and stop on anything nothing can name. Mis-filing a statement is worse than
+   missing one. Every file is named by what it says (identify.py, 1.5.0): the account a
+   statement prints, a broker export's columns, an OFX file's account ids — never its name
+   alone, which a bank, a browser, an archive or a person may have changed.
 
 2. CATCH WHAT MOVES UNDER YOU. Two different failures, one mechanism:
 
@@ -37,150 +37,24 @@ import sys, os, re, json, csv, hashlib, tempfile
 from datetime import date, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layout  # where each findata file lives (schema 6)
+import identify  # which document each file is, by what it says
 
-IGNORE = {".DS_Store", "README.txt", "Icon\r"}
-MONTHS = ("January February March April May June July August September October November December").split()
-
-# --- what a filename means -------------------------------------------------
-# The naming rules are the banks' own defaults, and the accounts come from findata/accounts.json:
-# documents[].file is the pattern each one arrives under, documents[].closes tells same-named
-# statements apart (same filename, different close day). Until 2026-09-09 this was a table of
-# the owner's account numbers written into the script -- the same drift as a table in a doc.
-NOTES = {   # what to do with each target file: tool knowledge, keyed by file, not by account
-    "spending.csv": "Categorise via merchants.json; a miss is a new merchant for the report.",
-    "chequing.csv": "Payroll and broker transfers are typed on the ledger rows. Check every "
-                    "Interac sender against the friend ledger before typing anything as income.",
-    "rbc_chequing.csv": "Contactless Interac purchases ALSO go to spending.csv, tagged with this "
-                        "account's spendTag. An e-Transfer received from the owner's own name is a "
-                        "move between her banks, not income.",
-    "bmo_savings.csv": "The '-2' file is a second ACCOUNT, not a duplicate.",
-    "holdings_latest.csv": "Replaces the file wholesale. Also refresh accounts.json balances.",
-    "ws_activities.csv": "Also update fx.json from the 'FX Rate:' rows, and WSDEP / WSINC.",
-    "foreign.json": "Read the balances off the image; each account carries its own as-of.",
-}
-DOCS = []           # set by main() from accounts.json; classify() reads it
-ROOT = None         # the workspace load_docs() last read: where an OFX file is looked for by name
-OFX_IDS = {}        # the bank's id of each account (accounts[].ofxId) -> its register key
-OFX_TAILS = {}      # the last digits of each account number -> register keys, for an id that ends in it
-
-def load_docs(root):
-    try:
-        aj = json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))
-    except Exception:
-        return []
-    by_key = {a["key"]: a for a in aj.get("accounts", [])}
-    global ROOT
-    ROOT = root
-    OFX_IDS.clear()
-    OFX_IDS.update({a["ofxId"]: a["key"] for a in aj.get("accounts", []) if a.get("ofxId")})
-    OFX_TAILS.clear()
-    for a in aj.get("accounts", []):
-        d = re.sub(r"\D", "", a.get("id") or "")
-        if len(d) >= 3:
-            OFX_TAILS.setdefault(d[-4:], []).append(a["key"])
-    out = []
-    for d in aj.get("documents", []):
-        pat = d.get("file", "") or ""
-        if "<" in pat and ">" in pat:
-            pre, suf = pat.split("<", 1)[0], pat.rsplit(">", 1)[1]
-        else:
-            pre, suf = pat, ""
-        m = re.search(r"\d{3,}", pre)
-        closes = re.search(r"\d+", d.get("closes", "") or "")
-        out.append(dict(doc=d, prefix=pre.strip().lower(), suffix=suf.lower(),
-                        digits=m.group(0) if m else None,
-                        close_day=int(closes.group(0)) if closes else None,
-                        acct=by_key.get((d.get("covers") or [None])[0]) or {}))
-    return out
-
-def canonical(name):
-    """The name a bank gave the file, back from what an upload made of it: spaces and commas
-    turned into underscores (`April_16_2026.pdf` for `April 16, 2026.pdf`, 2026-10-28)."""
-    n = re.sub(r"_+", " ", name.strip())
-    return re.sub(r"^([A-Z][a-z]+) (\d{1,2}) (\d{4})", r"\1 \2, \3", n)
-
-def classify(name):
-    n = canonical(name)
-    low = n.lower()
-    def hit(x, extra=""):
-        d, a = x["doc"], x["acct"]
-        note = ((d.get("reconcile") or "") + " " + NOTES.get(d.get("into"), "") + extra).strip()
-        return (f"{d['ep']} {d['key']}", a.get("id") or "all covered accounts", d.get("into"), note)
-
-    # An OFX or QFX download is named by the accounts inside it, never by its name: every bank's
-    # arrives as statement.ofx, statement (1).ofx (2026-11-04). The bank's id for each account is
-    # the register's `ofxId`; setup writes it the first time.
-    if low.endswith((".ofx", ".qfx")):
-        path = os.path.join(ROOT, "inbox", name) if ROOT else None
-        try:
-            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-            from parsers import ofx
-            ids = ofx.accounts_in(path) if path and os.path.exists(path) else []
-        except Exception:
-            ids = []
-        def key_of(i):
-            if i in OFX_IDS:
-                return OFX_IDS[i]
-            hits = [k for t, ks in OFX_TAILS.items() if i.endswith(t) for k in ks]
-            return hits[0] if len(hits) == 1 else None
-        keys = {key_of(i) for i in ids} - {None}
-        new = [i for i in ids if key_of(i) is None]
-        docs = [x for x in DOCS if x["doc"].get("parser") == "ofx" and keys & set(x["doc"].get("covers") or [])]
-        if len({id(x["doc"]) for x in docs}) == 1 and not new:
-            return hit(docs[0])
-        return (None, None, None,
-                f"an OFX download for account(s) {', '.join('…' + i[-4:] for i in new)} the register does not know yet: "
-                f"setup adds them" if new else "an OFX download whose accounts belong to more than one document")
-
-    if low.endswith((".png", ".jpg", ".jpeg", ".heic", ".webp")):
-        shots = [x for x in DOCS if x["doc"].get("into") == "foreign.json"]
-        if shots:
-            return ("Screenshot: " + " / ".join(x["doc"]["key"] for x in shots), "foreign accounts",
-                    "foreign.json", NOTES["foreign.json"])
-        return (None, None, None, "A screenshot, but no document in accounts.json expects one.")
-
-    # Some banks ship several accounts under the same "<Month D, YYYY>.pdf" name. The close DAY
-    # separates them (documents[].closes); a -2 suffix is the second account in the same batch.
-    # A browser numbers a second download of the same name, "(1)" in one and "(2)" in another
-    # (2026-11, user 002: a "(1)" stopped the run). Where the register has a second account in
-    # the batch, that is what it is; otherwise it is the same document again -- a byte-identical
-    # copy is found below, and a statement already in the books is never written twice.
-    m = re.match(r"^([A-Z][a-z]+) (\d{1,2}), (\d{4})(-2| \(\d+\))?\.pdf$", n)
-    if m and m.group(1) in MONTHS:
-        day, dup = int(m.group(2)), m.group(4)
-        cands = [x for x in DOCS if x["prefix"] == "" and x["suffix"].endswith(".pdf")]
-        c = [x for x in cands if x["suffix"].startswith("-2")] if dup else []
-        if c:
-            return hit(c[0], " *** The '-2' file is a second ACCOUNT, not a duplicate. ***")
-        c = sorted([x for x in cands if not x["suffix"].startswith("-2") and x["close_day"]],
-                   key=lambda x: abs(x["close_day"] - day))
-        if c and abs(c[0]["close_day"] - day) <= 7:
-            return hit(c[0], " A browser's copy number; named as the statement it copies." if dup and dup != "-2" else "")
-        return (None, None, None,
-                f"A bank statement dated the {day}th -- no document in accounts.json closes near "
-                f"that day. Ask which account it is.")
-    for x in DOCS:
-        if x["prefix"] and low.startswith(x["prefix"]):
-            return hit(x)
-    for x in DOCS:
-        if x["digits"] and x["digits"] in low:
-            return hit(x)
-    return (None, None, None, "Filename matches nothing in accounts.json documents[].")
+IGNORE = identify.IGNORE
 
 
-def csv_drift(root, path, label):
+def csv_drift(root, path, doc):
     """How a CSV export's columns differ from the newest one of the same document in archive/ —
     the broker changes its export now and then without a word (2026-10: Wealthsimple dropped
     'underlying symbol'). Said here, before the import, rather than discovered halfway through
     it. Nothing is stored: the last file filed is the reference."""
-    if not path.lower().endswith(".csv"):
+    if not path.lower().endswith(".csv") or not doc:
         return None
-    x = next((x for x in DOCS if f"{x['doc']['ep']} {x['doc']['key']}" == label), None)
     arc = os.path.join(root, "archive")
-    if not x or not os.path.isdir(arc):
+    if not os.path.isdir(arc):
         return None
-    mine = set(x["doc"].get("tags") or [])
-    tags = sorted({t for y in DOCS for t in (y["doc"].get("tags") or [])}, key=len, reverse=True)
+    mine = set(doc.get("tags") or [])
+    tags = sorted({t for y in identify.load_register(root).get("documents", []) for t in (y.get("tags") or [])},
+                  key=len, reverse=True)
     prev = None
     for f in sorted(os.listdir(arc)):
         m = re.match(r"\d{8}_(.+)$", f)
@@ -195,7 +69,7 @@ def csv_drift(root, path, label):
     gone, added = [c for c in old if c not in new], [c for c in new if c not in old]
     if not (gone or added):
         return None
-    out = f"⚠ its columns are not the ones the last {x['doc']['key']} export had (filed {prev[:8]}):"
+    out = f"⚠ its columns are not the ones the last {doc['key']} export had (filed {prev[:8]}):"
     if gone:
         out += f" gone {', '.join(repr(c) for c in gone)} (left blank on import);"
     if added:
@@ -281,8 +155,6 @@ def freshness(root):
 
 def main(argv):
     root = os.path.abspath(argv[1]) if len(argv) > 1 and not argv[1].startswith("--") else os.getcwd()
-    global DOCS
-    DOCS = load_docs(root)
     verify = "--verify" in argv
     reseed = "--reseed" in argv
     session = "--session" in argv
@@ -367,57 +239,41 @@ def main(argv):
         return 1
 
     print(f"=== preflight — {len(files)} file(s) in inbox/ ===\n")
-    unknown, plan = [], []
-    for f in files:
-        label, acct, feeds, note = classify(os.path.basename(f["name"]))
-        (plan if label else unknown).append((f, label, acct, feeds, note))
-
+    named = identify.inbox(root)
+    plan = [r for r in named if r["doc"]]
+    unknown = [r for r in named if not r["doc"] and not r["skip"]]
     if plan:
-        w = max(len(os.path.basename(f["name"])) for f, *_ in plan)
-        for f, label, acct, feeds, note in plan:
-            print(f"  {os.path.basename(f['name']):<{w}}  →  {label}")
-            print(f"  {'':<{w}}     feeds {feeds}")
-            drift = csv_drift(root, f["path"], label)
+        w = max(len(r["name"]) for r in plan)
+        for r in plan:
+            acct = next((a for a in identify.load_register(root).get("accounts", [])
+                         if a["key"] in (r["doc"].get("covers") or [])), {})
+            print(f"  {r['name']:<{w}}  →  {r['label']}" + ("  (by its name)" if r["by"] == "name" else ""))
+            print(f"  {'':<{w}}     {acct.get('id') or 'all covered accounts'}, feeds {r['doc'].get('into')}")
+            drift = csv_drift(root, r["path"], r["doc"])
             if drift:
                 print(f"  {'':<{w}}     {drift}")
-            print(f"  {'':<{w}}     {note}\n")
+            print(f"  {'':<{w}}     {identify.note(r['doc'])}\n")
+    for r in named:
+        if r["skip"]:
+            print(f"  · {r['name']}: not to be imported (the owner's answer) — left where it is")
 
-    # Byte-identical pairs. This is how a bank's "-2" duplicates are confirmed rather than assumed.
-    by_size = {}
-    for f in files:
-        by_size.setdefault(f["size"], []).append(f)
-    dups = []
-    for group in by_size.values():
-        if len(group) < 2:
-            continue
-        seen = {}
-        for f in group:
-            seen.setdefault(sha(f["path"]), []).append(f["name"])
-        dups += [v for v in seen.values() if len(v) > 1]
-    bmo_clash = []
+    # Byte-identical files are the same bytes, so the same document: keep one.
+    by_hash = {}
+    for r in named:
+        by_hash.setdefault(r["sha"], []).append(r["name"])
+    dups = [v for v in by_hash.values() if len(v) > 1]
     if dups:
         print("  --- byte-identical files ---")
         for v in dups:
-            labels = {classify(os.path.basename(x))[0] for x in v}
-            # One bank ships true duplicates; another ships two different accounts under
-            # near-identical names. The general rule: an identical pair that classifies as TWO
-            # documents means one of them never arrived -- a pair that classifies as one is a copy.
-            if len(labels) > 1:
-                bmo_clash.append(v)
-                print(f"  ✗ {' == '.join(v)}")
-                print(f"      These classify as DIFFERENT documents ({' / '.join(sorted(labels))}) "
-                      f"but the files are identical.")
-                print(f"      One of them did not come through. Ask for it again "
-                      f"rather than filing the same PDF twice.")
-            else:
-                print(f"  · {' == '.join(v)}   → true duplicate, keep one and delete the rest")
+            print(f"  · {' == '.join(v)}   → true duplicate, keep one and delete the rest")
         print()
 
     if unknown:
         print("  --- STOP ---")
-        for f, _, _, _, note in unknown:
-            print(f"  ✗ {os.path.basename(f['name'])}\n      {note}")
-        print("\n  Ask the owner what these are. Do not guess: a guessed merchant became a "
+        for r in unknown:
+            print(f"  ✗ {r['name']}\n      {r['why']}")
+        print("\n  Ask the owner which account each is, or that it is not to be imported "
+              "(identify.choose; the panel asks the same). Do not guess: a guessed merchant became a "
               "subscription on 2026-09-06 and had to be walked back.\n")
 
     rows = freshness(root)
@@ -435,7 +291,7 @@ def main(argv):
     print(f"  fingerprint saved over {len(fp)} files ({n_in} in inbox/, {len(fp)-n_in} in findata/).")
     print(f"  Before each write:   python3 {here} . --verify")
     print(f"  After a write of your own:  python3 {here} . --reseed")
-    return 1 if (unknown or bmo_clash) else 0
+    return 1 if unknown else 0
 
 
 if __name__ == "__main__":

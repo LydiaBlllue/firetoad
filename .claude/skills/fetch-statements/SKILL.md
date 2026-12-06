@@ -41,7 +41,8 @@ first**.
    ```
 
    The first compares, the second moves. Only files modified in that window **and** named by
-   preflight's own classifier move; everything else in the downloads folder stays where it is.
+   their contents (`identify.py`, the one way every door names a file) move; everything else in
+   the downloads folder stays where it is.
 
 6. **Run `preflight.py`** (in the update-dashboard scripts) and report. A file it cannot name
    stops here — ask, exactly as the import would. Then the owner says "update dashboards"; this
@@ -49,12 +50,12 @@ first**.
 
 ## When a filename stops matching
 
-A card that is reissued keeps its account and changes its number, so the bank's file arrives
-under a new name and preflight refuses it. **Ask the owner** whether the card was replaced —
-never assume. If it was: change that account's `id` and the document's `file` pattern in the
-register, keep the `key`, the `spendTag` and the archive `tags` (keys never move, and the filing
-history stays one series), and write the date and the old number in both `note`s. Rebuild, and
-preflight names the file.
+A card that is reissued keeps its account and changes its number, so the statement prints a
+number the register does not have and nothing names the file (the panel says *a new account*).
+**Ask the owner** whether the card was replaced — never assume. If it was: change that account's
+`id` (and, if the bank renamed its file, the document's `file`) in the register, keep the `key`,
+the `spendTag` and the archive `tags` (keys never move, and the filing history stays one series),
+and write the date and the old number in both `note`s. Rebuild, and the file is named.
 
 ## Bank notes
 

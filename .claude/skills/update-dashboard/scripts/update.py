@@ -27,8 +27,8 @@ cannot decide. Those — and only those — are what the model reads:
     back as JSON (`--hand rows.json`), and this script reconciles them and files them the same
     way it files a parser's. A transcription that does not add up is refused, not written.
 
-What it never does: infer an account from a filename (preflight names files, and anything it
-cannot name stops the run), write a row that does not reconcile, or type a repayment as income
+What it never does: infer an account from a filename (identify.py names each file by what it
+says, and anything it cannot name stops the run or waits for the owner's word), write a row that does not reconcile, or type a repayment as income
 (the counterparty ledger is checked first, the way D10 checks it afterwards).
 
 A write is all or nothing. Before the first byte, findata/ is copied to .undo/<time>/ with the
@@ -47,7 +47,6 @@ is missing; nothing can be parsed.
 import argparse
 import time
 import collections
-import copy
 import csv
 import datetime
 import hashlib
@@ -62,10 +61,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 CHECKS = os.path.join(os.path.dirname(os.path.dirname(SKILL)), "skills", "workspace-checks", "scripts")
 sys.path.insert(0, SKILL)
-from parsers import parse as parse_file, ParserUnavailable, ParseError, NAMES as PARSERS  # noqa: E402
+from parsers import parse as parse_file, ParserUnavailable, ParseError  # noqa: E402
 sys.path.insert(0, HERE)
 import layout  # noqa: E402
-import preflight  # noqa: E402
+import identify  # noqa: E402  which document each file is, by what it says
 import seen_accounts  # noqa: E402
 import categories  # noqa: E402
 import fixed  # noqa: E402  which spending rows are a declared payment
@@ -147,18 +146,9 @@ def name_date(path):
     return "99999999"
 
 
-# One reading of each file a run: the batch is put in order by what the statements print, and the
-# same reading is then filed, so a PDF is not read twice. Keyed by size and time as well as path:
-# the app's server lives across runs, and a file put back under the same name may be another one.
-_PARSED = {}
-
-
-def parse_once(path, name, spec=None):
-    st = os.stat(path)
-    k = (os.path.abspath(path), st.st_size, st.st_mtime_ns, name, json.dumps(spec, sort_keys=True))
-    if k not in _PARSED:
-        _PARSED[k] = parse_file(path, name, spec)
-    return copy.deepcopy(_PARSED[k])
+# One reading of each file: identify.py names it by that reading, the batch is put in order by
+# what the statements print, and the same reading is then filed, so a PDF is not read twice.
+parse_once = identify.parse_once
 
 
 def statement_order(plan, path, doc):
@@ -517,6 +507,7 @@ class Plan:
         self.gaps = []                                  # the gaps as the books will stand
         self.gaps_closed = []                           # open gap questions a late statement answered
         self.unknown = []
+        self.skipped = []                               # files the owner said are not to be imported
         self.untyped = []
         self.credits = []
         self.rewards = []                               # rewards.csv rows: cash back a card paid
@@ -565,64 +556,45 @@ def keyed(line, t, **v):
 
 
 def classify_inbox(ws, plan):
-    preflight.DOCS = preflight.load_docs(ws.root)
-    label_to_doc = {f"{d['ep']} {d['key']}": d for d in ws.docs}
-    named = []
-    files = preflight.scan(os.path.join(ws.root, "inbox"))
-    by_hash = collections.defaultdict(list)
-    for f in files:
-        by_hash[preflight.sha(f["path"])].append(f)
-    for h, group in by_hash.items():
-        labels = {preflight.classify(os.path.basename(f["name"]))[0] for f in group}
-        if len(group) > 1 and len(labels) == 1:
-            for f in group[1:]:
-                plan.delete.append(f["path"])
-            group = group[:1]
-        elif len(group) > 1:
-            names = ' == '.join(os.path.basename(f['name']) for f in group)
-            for f in group:
-                plan.hold(os.path.basename(f["name"]),
-                          f"{names} are identical but classify as different documents "
-                          f"({' / '.join(sorted(str(l) for l in labels))}); one of them never arrived",
-                          "h_identical", names=names)
+    """[(path, document)]: every file in inbox/ to be filed, named by what it says (identify.py,
+    1.5.0 — never by its name alone). A byte-identical copy of another is deleted. What nothing
+    names stops the chat's run (plan.unknown); a file the owner said is not to be imported stays
+    where it is and stops nothing (plan.skipped). A screenshot is read by hand."""
+    named, seen, no_pdf = [], set(), None
+    for r in identify.inbox(ws.root):
+        name, base = r["name"], os.path.basename(r["name"])
+        if r["sha"] in seen:
+            plan.delete.append(r["path"])
             continue
-        f = group[0]
-        label, _acct, into, note = preflight.classify(os.path.basename(f["name"]))
-        if not label:
-            doc = name_by_contents(ws, plan, f["path"])
-            if doc is None and os.path.basename(f["name"]) in plan.hand:
-                key = plan.hand[os.path.basename(f["name"])].get("doc")
-                doc = next((d for d in ws.docs if d.get("key") == key), None)
-                if doc is None:
-                    plan.hold(os.path.basename(f["name"]), f"the transcription names document {key!r}, which is not in the register",
-                              "h_hand_doc", doc=str(key))
-                    continue
+        seen.add(r["sha"])
+        if r["skip"]:
+            plan.skipped.append(name)
+            continue
+        doc = r["doc"]
+        if doc is None and base in plan.hand:
+            key = plan.hand[base].get("doc")
+            doc = next((d for d in ws.docs if d.get("key") == key), None)
             if doc is None:
-                # an account typed at setup has no document yet, so its first statement is a file
-                # nobody can name: said here, and attached only on the owner's word (add_account.py,
-                # the monthly panel) — never here (2026-11-29)
-                if typed_waiting(ws):
-                    note = (note + "; " if note else "") + ("it may be the first statement of an account typed by hand — "
-                                                            "the monthly panel (or add_account.py) attaches it")
-                plan.unknown.append((os.path.basename(f["name"]), note))
+                plan.hold(base, f"the transcription names document {key!r}, which is not in the register",
+                          "h_hand_doc", doc=str(key))
                 continue
-            named.append((f["path"], doc))
+        if doc is None:
+            if r["code"] == "pypdf":
+                no_pdf = no_pdf or r["why"]
+            why = r["why"] or "nothing in it names an account"
+            # an account typed at setup has no document yet, so its first statement is a file
+            # nothing can name: said here, and attached only on the owner's word (add_account.py,
+            # the monthly panel) — never here (2026-11-29)
+            if r["code"] == "new_account" and typed_waiting(ws):
+                why += "; it may be the first statement of an account typed by hand — the monthly panel (or add_account.py) attaches it"
+            plan.unknown.append((name, why))
             continue
-        if label.startswith("Screenshot:"):
-            plan.by_hand.append((os.path.basename(f["name"]), "a screenshot of an account held abroad: read the balances off the image into foreign.json"))
+        if r["kind"] == "image":
+            plan.by_hand.append((base, "a screenshot of an account held abroad: read the balances off the image into foreign.json"))
             continue
-        doc = label_to_doc[label]
-        # Two documents arriving under one filename pattern (a card and a chequing account, both
-        # `<Month D, YYYY>.pdf`) are told apart by the account the statement prints; the close
-        # day the name carries is only the fallback (2026-10-28).
-        if sum(1 for d in ws.docs if d.get("file") == doc.get("file")) > 1:
-            printed = name_by_contents(ws, plan, f["path"], quiet=True)
-            if printed is not None and printed is not doc:
-                plan.judge(f"{os.path.basename(f['name'])} has the name of the {ws.doc_name(doc)} statement, but it "
-                           f"prints the {ws.doc_name(printed)} account; filed as that.", "upd.rec.j_named_printed",
-                           file=os.path.basename(f['name']), doc=ws.doc_name(doc), printed=ws.doc_name(printed))
-                doc = printed
-        named.append((f["path"], doc))
+        named.append((r["path"], doc))
+    if no_pdf:
+        raise ParserUnavailable(no_pdf)
     return named
 
 
@@ -633,39 +605,6 @@ def typed_waiting(ws):
     return [a for a in ws.accounts if a.get("value") == "stated" and a.get("key") not in covered
             and a.get("src") in ("banks.json", "none", None) and a.get("kind") != "Property"
             and a.get("role") != "owed" and not a.get("agreed")]
-
-
-def name_by_contents(ws, plan, path, quiet=False):
-    """A PDF whose name says nothing — an RBC download arrives as `20260819.pdf` — is named by
-    the statement itself: every parser is offered the file (the way setup drafts the register),
-    and the one that reads it and reconciles says which account. Still never the filename."""
-    if not path.lower().endswith(".pdf"):
-        return None
-    hits = []
-    for name in PARSERS:
-        if name in ("csv", "ofx"):
-            continue                          # a download is named by its register entry, not read blind
-        try:
-            res = parse_once(path, name)
-        except ParseError:
-            continue
-        if not res["reconcile"]["ok"]:
-            continue
-        parts = res.get("accounts") or [res]
-        acct_digits = (parts[0].get("account") or "")[-4:]
-        for doc in ws.docs:
-            if doc.get("parser") != name or not acct_digits:
-                continue
-            acc = ws.by_key.get((doc.get("covers") or [None])[0])
-            if acc and digits(acc.get("id")).endswith(acct_digits):
-                hits.append(doc)
-    if len(hits) != 1:
-        return None
-    if not quiet:
-        plan.judge(f"{os.path.basename(path)} carried no account in its name; the statement itself says it is "
-                   f"the {ws.doc_name(hits[0])} statement.", "upd.rec.j_named_contents",
-                   file=os.path.basename(path), doc=ws.doc_name(hits[0]))
-    return hits[0]
 
 
 def statement_record(ws, acc, doc, part):
@@ -1879,9 +1818,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         nonlocal t0
         now = time.monotonic(); secs[name] = round(now - t0, 1); t0 = now
 
-    _PARSED.clear()
-    named = sorted(classify_inbox(ws, plan), key=lambda pd: statement_order(plan, *pd))
     try:
+        named = sorted(classify_inbox(ws, plan), key=lambda pd: statement_order(plan, *pd))
         for path, doc in named:
             if doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
                     and doc.get("into") not in ("holdings_latest.csv", "ws_activities.csv") and not doc.get("counterparty") \
@@ -1927,6 +1865,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
     for g in plan.gaps:
         say(f"  · gap: {g['account']} {g['from']}..{g['to']} — {g['before']:,.2f} then {g['after']:,.2f} "
             f"({g['diff']:+,.2f} with no rows); {', '.join(statements.months(g))} left out of comparisons")
+    for name in plan.skipped:
+        say(f"  · left in inbox/, not to be imported (the owner's answer): {name}")
     if plan.held:
         say("\n  --- held in inbox/: everything else goes on ---")
         for name, why in plan.held:
@@ -1949,7 +1889,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
                    stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,
-                   credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed))
+                   credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed),
+                   skipped=plan.skipped)
     if stop:
         say("\n  Nothing written. Ask the owner, then run again.")
         return 1, summary
