@@ -483,6 +483,12 @@ def m_string_no_zh(r):
         d = json.loads(t); d["shell.hdr_net_worth"].pop("zh", None)
         return json.dumps(d, ensure_ascii=False, indent=1)
     edit(r, "templates/dashboards/strings.json", f)
+def m_typed_english(r):
+    # A sentence typed into the page code instead of strings.json: the Chinese page would show
+    # it in English, and the table check never sees it (S11).
+    edit(r, "templates/dashboards/finance_dashboard.html",
+         lambda s: s.replace("""'<div class="empty">'+T("acct.gaps_empty")+'</div>'""",
+                             """'<div class="empty">Nothing is missing</div>'""", 1))
 def m_settings_technical(r):
     # A Settings sentence that names who receives a request: that belongs in PRIVACY.md (S12).
     def f(t):
@@ -644,6 +650,7 @@ CASES = [
     ("D31", "a setting outside the range its row allows",   m_setting_out_of_range, "find"),
     ("D32", "a statement's opening edited so it meets nothing", m_statement_edited, "find"),
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
+    ("S11", "a sentence typed into the page code",          m_typed_english,      "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),

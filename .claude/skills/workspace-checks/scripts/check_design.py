@@ -42,6 +42,38 @@ def js_strings(src):
         out.append((line, s))
     return out
 
+def line_literals(line):
+    """The string literals on one line of script -- '…', "…" and the part of a `…` on this line --
+    up to a // comment. Read a line at a time because js_strings, reading the whole script, loses
+    step at a regex or a template literal and pairs the wrong quotes from there on."""
+    out, i, n = [], 0, len(line)
+    while i < n:
+        c = line[i]
+        if c == "/" and line[i + 1:i + 2] == "/":
+            break
+        if c in "'\"`":
+            j = i + 1
+            while j < n and line[j] != c:
+                j += 2 if line[j] == "\\" else 1
+            out.append(line[i + 1:j])
+            i = j + 1
+        else:
+            i += 1
+    return out
+
+def english_words(s):
+    """Two English words in a row in what a literal or a text node would put on screen, once its
+    markup, attributes, inline styles and ${…} are taken out; None for a selector or a piece of
+    code a line's quotes happened to enclose."""
+    if re.match(r"\s*[.#\[]", s):
+        return None                                   # a CSS selector
+    t = re.sub(r"<[^>]*(?:>|$)|^[^<>]*>|\$\{[^}]*\}|&\w+;", " ", s)
+    t = re.sub(r"""[\w-]+=\s*["'][^"']*["']?|[\w-]+:[^;]+;""", " ", t)
+    if re.search(r"[(){};=]|&&|\|\|", t):
+        return None
+    m = re.search(r"\b[A-Za-z][a-z]+ [a-z]{2,}\b", t)
+    return m.group(0) if m else None
+
 # ---------------------------------------------------------------- rules
 def _data_file(root, tok):
     """A findata file this owner may simply not have -- a workspace with no broker has no
@@ -598,6 +630,30 @@ def check(path):
                     err("S8", f'strings.json "{k}": "{en[:80]}" — {why} ({m.group(0)!r}). The page talks '
                               "about your money, never about itself (DESIGN.md §5b).")
                     break
+        # The table only holds what goes through it: a sentence typed straight into the page code
+        # shows in English on the Chinese page, and nothing above sees it (2026-12-06: three
+        # summary lines and a sources table had been, unseen only because their elements were gone).
+        # Every string literal in the script and every text node in markup with no data-t is
+        # read; a literal that is data, never shown, says so on its line ("S11:").
+        in_script = False
+        for no, ln in enumerate(code.split("\n"), 1):
+            if "<script" in ln:
+                in_script = True
+            if "</script>" in ln:
+                in_script = False
+            if not in_script or "S11:" in ln:
+                continue
+            for s in line_literals(ln):
+                w = english_words(s)
+                if w:
+                    err("S11", f'template line {no}: "{s[:70]}" — English typed into the page code ({w!r}); '
+                               "the Chinese page would show it as is. Put the sentence in strings.json and read it with T().")
+        for m in re.finditer(r"<(\w+)([^<>]*)>([^<>]+)<", html):
+            w = None if "data-t" in m.group(2) else english_words(m.group(3))
+            if w:
+                err("S11", f'template line {html[:m.start()].count(chr(10)) + 1}: "{m.group(3).strip()[:70]}" — '
+                           f"markup text with no data-t ({w!r}); the Chinese page would show it in English.")
+
         # Keys reached by a computed name (T("nav." + k)) are not seen here, so an unused key is a note.
         unused = sorted(k for k in strs if k not in used)
         if unused:

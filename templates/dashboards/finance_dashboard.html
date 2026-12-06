@@ -759,10 +759,10 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
 // ===== Data (regenerated from data/spending.csv on every "update dashboards") =====
 // The page in two languages (2026-11-25): every sentence is a key in STR with both languages side
 // by side (templates/dashboards/strings.json, baked in by rebuild.py) and is read through T().
-// The page opens in ?lang= when its address carries one (the panel's link does), else the one
-// this browser last switched to, else the panel's language when the page was built. The switch
-// under Settings reloads the page in the other language; served by the app, it tells the app
-// first (POST api/lang), so the panel follows.
+// In the app the language is the app's one choice, and every address it opens carries it as
+// ?lang= (DESIGN.md §5b″); the switch under Settings tells the app (POST api/lang) and reloads.
+// Opened as a file, outside the app: ?lang=, else the one this copy last switched to, else the
+// language when the page was built.
 const STR = {};
 const LANG_DEFAULT = "";
 const LANGS = ["en", "zh"];
@@ -3546,9 +3546,6 @@ function renderCoast(target, annualSpend){
     const atLtc  = ltcA === null ? null : careAt(ltcAge, careAge, ltcA, ltc);
     let bill = 0;
     for(let a = careAge; a < LIFE_TO; a += 1/12) bill += careAt(a, careAge, ltcA, ltc);
-    // The section's one line (DESIGN.md §4): what care comes to, before the rows that make it up.
-    if($("sumCare")) $("sumCare").innerHTML = "<b>"+fmt(atHome)+"</b> a month from "+careAge
-      + (atLtc === null ? "" : " \u00b7 then "+fmt(atLtc)+" from "+ltcAge) + " \u00b7 whole bill <b>"+fmt(bill)+"</b>";
     const noCareEnd = runNoCare.dead === null ? null : Math.floor(runNoCare.dead);
     const stayEnd   = runStayHome.dead === null ? null : Math.floor(runStayHome.dead);
     const early = brokeBefore(run, careAge), extra = early ? null : extraNeeded(run, drawM, careAge, ltcA, ltc);
@@ -3575,12 +3572,6 @@ function renderCoast(target, annualSpend){
     + '<div class="cap" style="margin-top:6px">'+T("draw.inflation_cap", {amount: fmt(MONTHLY_CONTRIB)})+'</div>';
 
   const bt = backtest(atDraw, drawM, drawAge, careAge, ltcA, ltc);
-  if($("sumMoney")) $("sumMoney").innerHTML = empty ? "Nothing to draw from yet"
-    : (lasts ? "Lasts to <b>"+LIFE_TO+"</b>" : "Runs out at <b>"+Math.floor(run.dead)+"</b>"
-        + (run.short > 0 ? " \u00b7 shortfall <b>"+fmt(run.short)+"</b>" : ""))
-      + " \u00b7 pot at "+drawAge+" "+fmt(atDraw);
-  if($("sumLasted")) $("sumLasted").innerHTML = bt ? "Lasted to "+LIFE_TO+" in <b>"+bt.ok+" of "+bt.n+"</b> stretches since "+bt.from
-    : RET_HIST.years ? "Nothing to replay yet" : "No history on record yet";
   // The answer is two cards, side by side (2026-11-15, user 001): what a steady return gives,
   // and how often real history did as well. The sliders and the chart are the next card.
   const steady = lasts ? T("draw.lasts_to", {end: LIFE_TO}) : T("draw.runs_out_at", {age: Math.floor(run.dead)});
@@ -3848,7 +3839,7 @@ function renderAccounts(){
   // own, not an account, so it is on Home under Other assets, and here only in the reconciliation.
   const A = ACCT.accounts.filter(a => a.role !== "none"), OWN = ACCT.accounts.filter(a => a.role === "none"), G = ACCT.gaps;
   const known = A.filter(a => a.balance !== null);
-  const insts = [...new Set(A.map(a => a.inst))].filter(i => i !== "Unconfirmed bank");
+  const insts = [...new Set(A.map(a => a.inst))].filter(i => i !== "Unconfirmed bank");   // S11: a register value, never shown
   const stale = known.filter(a => acctAge(a) > 30);
   const bad = G.filter(g => g.sev === "bad").length;
   $("acctStats").innerHTML =
@@ -4012,25 +4003,6 @@ function renderTracker(){
 }
 function renderSources(){
   renderTracker();
-  const last = DOC_LATEST;   // per document, derived by rebuild.py from the files themselves
-  const age = d => Math.round((new Date(TODAY) - new Date(d))/864e5);
-  let ep = "";
-  if($("srcTable")) $("srcTable").innerHTML =
-    '<tr><th style="text-align:left">Source</th><th style="text-align:left">File</th><th style="padding-right:16px">Closes</th><th style="text-align:left">Feeds</th><th>Last received</th><th>Age</th></tr>'   // S10: a grouped table, kept until 2.0
-    + SOURCES.map(r => {
-        const d = last[r.src], a = d ? age(d) : null, ok = a === null || a <= 30;
-        const head = r.ep !== ep ? (ep = r.ep, '<tr class="grp"><td colspan="6" style="text-align:left;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:9px">'+r.ep+'</td></tr>') : "";
-        return head + '<tr><td style="text-align:left">'+r.nm+'</td>'
-          +'<td style="text-align:left"><span style="font-size:11.5px;color:var(--muted)">'+r.file+'</span></td>'
-          +'<td class="num" style="padding-right:16px">'+r.closes+'</td><td style="text-align:left;font-size:12.5px">'+r.feeds+'</td>'
-          +'<td class="num">'+(d ? dLong(d) : "—")+'</td>'
-          +'<td class="num">'+(a===null?"—":'<span class="sym '+(ok?"ok":"warn")+'" style="color:'+(ok?"#006300":"#c98500")+';font-weight:700">'+(ok?"✓":"⚠")+'</span> '+a+'d')+'</td></tr>';
-      }).join("");
-  const stale = SOURCES.filter(r => last[r.src] && age(last[r.src]) > 30).length;
-  if($("srcCap")) $("srcCap").innerHTML = metaList([
-    ["Import day", "The " + ordinal(IMPORT_DAY) + " of each month"],
-    ["Older than a month", stale ? String(stale) : "None"]
-  ]);
   // A statement gap (statements.py, 1.4.0): which account, the days missing, the balance on each
   // side and what moved between them with no rows; one the owner said cannot be had says so.
   const gapRow = g => g.kind === "statement"
