@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.4 — 2026-12-06
+
+- **FIRE Toad has its own window.** The Mac app shows the monthly panel, the setup and the
+  dashboard in one window of its own, not in a browser tab. Clicking FIRE Toad in the Dock again
+  brings that window forward instead of opening another tab, and closing the window quits the
+  app (⌘Q and Quit in the Dock still do). If an import, the setup or a save is still being
+  written, quitting asks first: quit when it finishes, or keep using FIRE Toad.
+- **What the browser did, the window does**: links to the website, GitHub or Privacy & Terms
+  open in your browser; choosing and dragging in statements, Print (⌘P), zoom (⌘+, ⌘−, ⌘0),
+  Back and Forward (⌘[, ⌘]) and copy and paste work as before; the window keeps its size, place
+  and zoom. The menu bar is in your Mac's language. `python3 app.py` keeps the browser.
+- **The dashboard counts from today again.** The app builds the page for today before showing
+  it, but since 1.2.0 it could miss the day the page was built on, so a page with more data
+  went on counting ages, the month and what is due from the day of the last import.
+- **A page left open past midnight brings itself to today** the next time you look at it. If the
+  app cannot bring it up to date yet, a line under the heading says so.
+
+Nothing that is sent has changed. Your data's shape is unchanged.
+
 ## 1.3.3 — 2026-12-06
 
 - **Several months of one account, dropped together, go in by their dates.** They were put in
