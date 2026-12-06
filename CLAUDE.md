@@ -192,7 +192,7 @@ report template are all in that file. **Do not work from memory.**
 
 **`python3 app.py` is FIRE Toad without Claude** (2026-11-06, ROADMAP 2.0.0 step 1b). It
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
-the system browser, and serves two things: the built dashboard, as the static file it is, and
+the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
 step at a time under a four-part bar, *get the files, import, categorize, done*, each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in

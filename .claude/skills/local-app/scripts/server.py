@@ -22,7 +22,9 @@ What it keeps:
   no back-edges   the page still reads nothing at runtime; the one interaction added is
                   write → rebuild → reload, and the rebuild is the core's, not the server's
   it goes quiet   the panel pings every 30 s; five minutes without one, and no verb running, and
-                  the server exits — closing the tab is how it is closed
+                  the server exits — closing the tab is how it is closed. Not in the packaged
+                  Mac app's own window (appwindow.py, idle_exit=None): closing the window is
+                  how that one is closed
 
 Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}):
 
@@ -664,12 +666,18 @@ class App:
         recs = recs.get("imports") if isinstance(recs, dict) else recs
         return recs[-1] if recs else None
 
-    def idle_watch(self):
+    def busy(self):
+        """The verb writing right now, or None: what the app's window asks about before it
+        quits (appwindow.py). A dry run writes nothing and is not counted."""
+        job = self.job
+        return job.verb if job is not None and job.write and not job.done.is_set() else None
+
+    def idle_watch(self, idle_exit=IDLE_EXIT):
         while True:
             time.sleep(PING_EVERY)
             busy = self.job is not None and not self.job.done.is_set()
-            if not busy and time.monotonic() - self.last_ping > IDLE_EXIT:
-                log.info("no ping for %ss; exiting", IDLE_EXIT)
+            if not busy and time.monotonic() - self.last_ping > idle_exit:
+                log.info("no ping for %ss; exiting", idle_exit)
                 threading.Thread(target=self.httpd.shutdown, daemon=True).start()
                 return
 
@@ -932,12 +940,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._json(500, False, {"type": type(e).__name__, "text": str(e)}, t0)
 
 
-def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None):
+def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None, idle_exit=IDLE_EXIT):
     """Start the server on 127.0.0.1:<port> (0 = a free one) and block until it exits. `ready`,
     when given, is called with (url, app) once the socket is bound: `url` is the panel's address,
     which a bare run prints; app.py opens the browser at app.open_url instead, the entry that
     goes to the panel or the dashboard. `tool` and `tool_hooks` are app.py's view of the folder's
-    tool copy (None when bare)."""
+    tool copy (None when bare). `idle_exit` is how long the server waits without a ping before it
+    exits; None when the app's own window is the client and closing it is how the app quits."""
     app = App(root, token, tool, tool_hooks)
     handler = type("Handler", (Handler,), {"app": app})
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
@@ -945,7 +954,8 @@ def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None):
     app.httpd, app.port = httpd, httpd.server_address[1]
     url = f"http://127.0.0.1:{app.port}{app.base}/panel"
     log.info("serving %s on %s", app.root, url)
-    threading.Thread(target=app.idle_watch, name="firetoad-idle", daemon=True).start()
+    if idle_exit:
+        threading.Thread(target=app.idle_watch, args=(idle_exit,), name="firetoad-idle", daemon=True).start()
     # the day's update check, when the owner turned it on: in the background, so a slow network
     # never holds the panel (updates.py)
     threading.Thread(target=app.check_updates, name="firetoad-updates", daemon=True).start()

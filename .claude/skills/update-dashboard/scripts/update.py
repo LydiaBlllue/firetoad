@@ -47,6 +47,7 @@ is missing; nothing can be parsed.
 import argparse
 import time
 import collections
+import copy
 import csv
 import datetime
 import hashlib
@@ -129,16 +130,57 @@ def stamp(d):
 
 
 def name_date(path):
-    """The statement date a filename carries ("…2026-09-25.pdf", "October 5, 2026.pdf"), so two
-    months of one account are filed oldest first; a name with no date sorts last."""
+    """The statement date a filename carries ("…2026-09-25.pdf", "October 5, 2026.pdf"); a name
+    with no date sorts last. Only a fallback for a file whose own period cannot be read
+    (`statement_order`). A name archive/ gave it starts with the day it was filed away
+    (`20260812_<tag>_April 2, 2026.pdf`), so the date after that comes first."""
     n = os.path.basename(path)
-    m = re.search(r"(\d{4})-?(\d{2})-?(\d{2})", n)
-    if m:
-        return "".join(m.groups())
-    m = re.search(r"([A-Z][a-z]+) (\d{1,2}), (\d{4})", n)
-    if m and m.group(1) in LONG:
-        return f"{m.group(3)}{LONG.index(m.group(1)) + 1:02d}{int(m.group(2)):02d}"
+    filed = re.match(r"(\d{8})_(.+)$", n)
+    for s in ((filed.group(2), n) if filed else (n,)):
+        m = re.search(r"((?:19|20)\d{2})-?(0[1-9]|1[0-2])-?(0[1-9]|[12]\d|3[01])", s)
+        if m:
+            return "".join(m.groups())
+        m = re.search(r"([A-Z][a-z]+) (\d{1,2}), (\d{4})", s)
+        if m and m.group(1) in LONG:
+            return f"{m.group(3)}{LONG.index(m.group(1)) + 1:02d}{int(m.group(2)):02d}"
     return "99999999"
+
+
+# One reading of each file a run: the batch is put in order by what the statements print, and the
+# same reading is then filed, so a PDF is not read twice. Keyed by size and time as well as path:
+# the app's server lives across runs, and a file put back under the same name may be another one.
+_PARSED = {}
+
+
+def parse_once(path, name, spec=None):
+    st = os.stat(path)
+    k = (os.path.abspath(path), st.st_size, st.st_mtime_ns, name, json.dumps(spec, sort_keys=True))
+    if k not in _PARSED:
+        _PARSED[k] = parse_file(path, name, spec)
+    return copy.deepcopy(_PARSED[k])
+
+
+def statement_order(plan, path, doc):
+    """Where a file goes in the batch: by the last day of the period the statement itself prints,
+    so the months of one account are filed oldest first whatever the files are called
+    (2026-12-04: seven statements of one chequing account, renamed by an earlier archive to
+    `20260812_<tag>_<Month D, YYYY>.pdf`, all carried the day they were filed away and went
+    in alphabetically — April first — and the run stopped on "a statement in between is
+    missing"). A file no parser reads falls back to its transcription, then to its name."""
+    name = os.path.basename(path)
+    end = None
+    if doc.get("parser"):
+        try:
+            res = parse_once(path, doc["parser"], doc.get("csv"))
+            end = (res.get("accounts") or [res])[0]["period"]["to"]
+        except Exception:                     # unreadable here is said where it is filed, not here
+            end = None
+    if end is None and name in plan.hand:
+        end = (plan.hand[name].get("period") or {}).get("to")
+    try:
+        return stamp(iso_to_date(end)), name_date(path)
+    except (TypeError, ValueError):
+        return name_date(path), name_date(path)
 
 
 def money(v):
@@ -576,7 +618,7 @@ def name_by_contents(ws, plan, path, quiet=False):
         if name in ("csv", "ofx"):
             continue                          # a download is named by its register entry, not read blind
         try:
-            res = parse_file(path, name)
+            res = parse_once(path, name)
         except ParseError:
             continue
         if not res["reconcile"]["ok"]:
@@ -603,7 +645,7 @@ def plan_statement(ws, plan, path, doc):
     res = None
     if doc.get("parser"):
         try:
-            res = parse_file(path, doc["parser"], doc.get("csv"))
+            res = parse_once(path, doc["parser"], doc.get("csv"))
         except ParserUnavailable:
             raise
         except ParseError as e:
@@ -1587,7 +1629,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         nonlocal t0
         now = time.monotonic(); secs[name] = round(now - t0, 1); t0 = now
 
-    named = sorted(classify_inbox(ws, plan), key=lambda pd: name_date(pd[0]))
+    _PARSED.clear()
+    named = sorted(classify_inbox(ws, plan), key=lambda pd: statement_order(plan, *pd))
     try:
         for path, doc in named:
             if doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
