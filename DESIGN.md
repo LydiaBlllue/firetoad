@@ -593,8 +593,11 @@ these jobs is deleted, not shortened.
 - Three marks, their meanings in one line below rather than beside the cells:
   - **Filled black dot** = filed for that month
   - **Hollow amber ring** = due, and never arrived
-  - **Small grey dot** = not owed yet — the account did not exist that month (`from`), or its
-    statement has not closed
+  - **Small grey dot** = not due yet: that month's statement has not closed. Nothing else
+  - **A mark has one meaning** (2026-12-06, the owner). A month the source has no statement for
+    at all — before its first (`from`), after its last (`until`), its accounts closed — is left
+    empty; until then those were grey dots too, and the line below the grid explained only one
+    of the three
 - **"Due" is judged by each source's own closing day** (`documents[]` in the register), not by
   the calendar month; a source with no statement uses `IMPORT_DAY`. The current month shows as
   missing only once its closing day has passed.
@@ -608,10 +611,10 @@ these jobs is deleted, not shortened.
 - **With no statement owed at all** — every account typed by hand at setup — the card is one
   sentence saying so: no year to pick, no empty grid, no key to its marks.
 - **A source whose accounts are all closed** (2026-12-06) keeps its row and what it filed, says
-  *Closed* after its name, and owes nothing: its unfiled months are grey dots, its date is never
+  *Closed* after its name, and owes nothing: its unfiled months are empty, its date is never
   amber, it is not in the sentence above the grid, and it does not hold back *Data as of* under
   the net worth. **A source with a last month** (`until`: a card replaced, its account still
-  there) is owed up to that month and not after: later months are grey dots, a missing earlier
+  there) is owed up to that month and not after: later months are empty, a missing earlier
   one is still an amber ring and still named above the grid, and once its last statement is in
   its date is never amber and it holds back nothing. It carries no word after its name. Where
   each source ends is `DOC_ENDED`, worked out by `live.py` through `rebuild.py`; the page does

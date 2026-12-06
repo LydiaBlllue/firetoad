@@ -4128,7 +4128,11 @@ function renderTracker(){
       const before = r.from && ym < r.from;
       const pending = ym > nowYM || (ym === nowYM && dayNow < closeDay);
       if(got.has(ym)){ cells += cell(ym,"done",nowYM); n++; continue; }
-      if(before || pending || !docOwes(r, ym))  cells += cell(ym,"na",nowYM);
+      // A grey dot says one thing: this month's statement is not out yet. A month the source has
+      // no statement for at all (before its first, after its last, its accounts closed) is left
+      // empty (the owner, 2026-12-06: one mark, one meaning).
+      if(before || !docOwes(r, ym))  cells += '<td class="'+(ym === nowYM ? "now" : "")+'"></td>';
+      else if(pending)       cells += cell(ym,"na",nowYM);
       else if(r.optional)    cells += cell(ym,"opt",nowYM);
       else { cells += cell(ym,"miss",nowYM); miss++; }
     }

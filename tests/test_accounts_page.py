@@ -100,6 +100,19 @@ class NothingToSay(unittest.TestCase):
         # typed by hand means no document at all, not documents whose accounts are all closed
         self.assertIn("const typed = !SOURCES.some(r => !r.optional);", trk)
 
+    def test_a_grey_dot_means_not_due_yet_and_nothing_else(self):
+        """A month the source has no statement for (before its first, after its last, its accounts
+        closed) is an empty cell: the line under the grid gives the grey dot one meaning."""
+        trk = fn("renderTracker")
+        self.assertEqual(trk.count('cell(ym,"na",nowYM)'), 1)
+        self.assertIn('else if(pending)       cells += cell(ym,"na",nowYM);', trk)
+        gone = trk.index("if(before || !docOwes(r, ym))")
+        self.assertLess(gone, trk.index("else if(pending)"))              # asked first: empty wins over "not due yet"
+        self.assertIn("""cells += '<td class="'+(ym === nowYM ? "now" : "")+'"></td>';""", trk[gone:])
+        for lang in ("en", "zh"):
+            said = WORDS["src.legend"][lang]
+            self.assertEqual(said.count("grey") + said.count("灰色"), 1, lang)
+
     def test_the_page_no_longer_asks_for_the_sentences_taken_out(self):
         for k in ("acct.gaps_empty", "acct.no_statement", "src.all_in"):
             self.assertNotIn('"' + k + '"', PAGE, k)
