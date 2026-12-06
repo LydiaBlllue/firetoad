@@ -22,7 +22,9 @@ What it keeps:
   no back-edges   the page still reads nothing at runtime; the one interaction added is
                   write → rebuild → reload, and the rebuild is the core's, not the server's
   it goes quiet   the panel pings every 30 s; five minutes without one, and no verb running, and
-                  the server exits — closing the tab is how it is closed
+                  the server exits — closing the tab is how it is closed. Not in the packaged
+                  Mac app's own window (appwindow.py, idle_exit=None): closing the window is
+                  how that one is closed
 
 Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}):
 
@@ -212,6 +214,7 @@ class App:
         # two calls that re-read it and refresh it; None when started bare (server.py <ws>)
         self.tool = tool
         self.tool_hooks = tool_hooks or {}
+        self.no_day = None   # the day a page with no readable day was last rebuilt (fresh)
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
@@ -270,21 +273,36 @@ class App:
         day, it would count ages, the month and what is due from that day (2026-11-16, user 001:
         "does the app know the date?"). So the page is rebuilt first when its day is not today's
         — a rebuild changes no data and is the same on any run of the same day. Skipped while
-        another writer holds the folder, or when the folder's data is newer than this app."""
+        another writer holds the folder, or when the folder's data is newer than this app.
+
+        Which day a page was built for is rebuild.py's to say (`built_for`), beside the code that
+        writes it. This used to look for it here, in the page's first 200,000 characters; since
+        1.2.0 the page's words in two languages sit before the day, about 230,000 characters in
+        (the owner's spending and chequing rows come before it too), so no day was found — and
+        "no day" was taken for "nothing to do", silently: from 1.2.0 to 1.3.0 a page was never
+        rebuilt for today (found 2026-12-04). A day that cannot be read now means rebuild, and
+        is logged; tried once a day, so a page a rebuild cannot give a day is not rebuilt at
+        every request."""
         try:
-            m = re.search(r'const TODAY = "(\d{4}-\d{2}-\d{2})"', open(page, encoding="utf-8").read(200000))
-            built, today = (m.group(1) if m else ""), clock(self.root)[0].isoformat()
+            built, today = rebuild.built_for(page), clock(self.root)[0].isoformat()
         except (OSError, ValueError):
             return
-        if not built or built >= today or (self.tool and self.tool.get("state") == "newer"):
+        if built and built >= today:
+            return
+        if not built and self.no_day == today:
+            return
+        if self.tool and self.tool.get("state") == "newer":
             return
         if self.job is not None and not self.job.done.is_set():
             return
         if self.lock.acquire("rebuild"):
             return
         try:
+            if not built:
+                self.no_day = today
+                log.warning("the page's day could not be read (%s): rebuilding for %s", os.path.basename(page), today)
             res = rebuild.run(self.root, write=True)
-            log.info("page built for %s, rebuilt for %s (%s)", built, today, "written" if res.get("written") else "unchanged")
+            log.info("page built for %s, rebuilt for %s (%s)", built or "an unknown day", today, "written" if res.get("written") else "unchanged")
         except Exception:  # an old page beats no page
             log.exception("rebuild for today failed")
         finally:
@@ -648,12 +666,18 @@ class App:
         recs = recs.get("imports") if isinstance(recs, dict) else recs
         return recs[-1] if recs else None
 
-    def idle_watch(self):
+    def busy(self):
+        """The verb writing right now, or None: what the app's window asks about before it
+        quits (appwindow.py). A dry run writes nothing and is not counted."""
+        job = self.job
+        return job.verb if job is not None and job.write and not job.done.is_set() else None
+
+    def idle_watch(self, idle_exit=IDLE_EXIT):
         while True:
             time.sleep(PING_EVERY)
             busy = self.job is not None and not self.job.done.is_set()
-            if not busy and time.monotonic() - self.last_ping > IDLE_EXIT:
-                log.info("no ping for %ss; exiting", IDLE_EXIT)
+            if not busy and time.monotonic() - self.last_ping > idle_exit:
+                log.info("no ping for %ss; exiting", idle_exit)
                 threading.Thread(target=self.httpd.shutdown, daemon=True).start()
                 return
 
@@ -916,12 +940,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._json(500, False, {"type": type(e).__name__, "text": str(e)}, t0)
 
 
-def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None):
+def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None, idle_exit=IDLE_EXIT):
     """Start the server on 127.0.0.1:<port> (0 = a free one) and block until it exits. `ready`,
     when given, is called with (url, app) once the socket is bound: `url` is the panel's address,
     which a bare run prints; app.py opens the browser at app.open_url instead, the entry that
     goes to the panel or the dashboard. `tool` and `tool_hooks` are app.py's view of the folder's
-    tool copy (None when bare)."""
+    tool copy (None when bare). `idle_exit` is how long the server waits without a ping before it
+    exits; None when the app's own window is the client and closing it is how the app quits."""
     app = App(root, token, tool, tool_hooks)
     handler = type("Handler", (Handler,), {"app": app})
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
@@ -929,7 +954,8 @@ def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None):
     app.httpd, app.port = httpd, httpd.server_address[1]
     url = f"http://127.0.0.1:{app.port}{app.base}/panel"
     log.info("serving %s on %s", app.root, url)
-    threading.Thread(target=app.idle_watch, name="firetoad-idle", daemon=True).start()
+    if idle_exit:
+        threading.Thread(target=app.idle_watch, args=(idle_exit,), name="firetoad-idle", daemon=True).start()
     # the day's update check, when the owner turned it on: in the background, so a slow network
     # never holds the panel (updates.py)
     threading.Thread(target=app.check_updates, name="firetoad-updates", daemon=True).start()

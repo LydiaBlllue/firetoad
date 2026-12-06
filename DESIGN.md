@@ -441,6 +441,20 @@
   freshness belongs to Statements and the sidebar dots.
 - **A number in the page header is not repeated in the page**: no page has a Net worth card.
 - **Checks never appear on the page.** A page whose checks fail is not built.
+- **The page's day is today's** (2026-12-04, user 001). Its "today" is the day it was built,
+  and the app builds it for today before serving it. A page left open past midnight would go on
+  counting ages, the month and what is due from yesterday, so — served by the app — it loads
+  itself again the next time it is looked at on a later day, once the app has answered, and
+  says nothing: what the app can do by itself is not asked of the owner (chosen over a line
+  with *Reload* on it, which an owner who keeps the tab open would have met every morning).
+  Only a page the app could not build for today — the folder's data is newer than the app, or
+  an import is running — says so, in one line under the heading: `This page still takes Dec 4
+  as today and cannot be updated to today yet. Your data is not affected. Reload it later.`
+  Such a page does not load itself again. The line names the day by what the page takes as
+  today, never as *data as of*: that phrase is the header's, for how far the statements reach.
+  The demo, the website and a page opened from disk never reload and never say it. Given up:
+  the place on the page when it reloads (the page and its switches are kept, the scroll is
+  not), and a reason in the line — a folder newer than the app is explained on the panel only.
 
 ## 5b. How copy is written
 
@@ -743,6 +757,16 @@ line that a newer version is out or downloaded at a launch that goes to the dash
 Settings → About FIRE Toad, and on the panel the next time something is to be done); and the
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
+
+**The packaged Mac app is one window, not tabs** (2026-12-06, `local-app/scripts/appwindow.py`):
+the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language.
+The Dock brings that window forward and never opens a second; closing it quits the app, and while
+an import, the setup or a save is writing it first asks *Quit when it finishes* or *Keep using*.
+A link that leaves the app (the site, GitHub, Privacy & Terms, *Download ↗*) opens in the default
+browser; everything the browser did for the page — choosing and dropping files, ⌘P, ⌘+ / ⌘− / ⌘0,
+⌘[ / ⌘], the window's size and place — the window does. So the tab notes (the newer tab, *the app
+has closed*) never show there, and the app does not quit after five idle minutes: the window is
+the app. `python3 app.py`, `--no-browser`, the online demo and the site keep the browser.
 
 **The Done screen is three lines** (1.0.7, the owner: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the

@@ -964,7 +964,10 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     var n = $('tabnote'); if (!n) { n = el('div', 'tabnote'); n.id = 'tabnote'; var w = document.querySelector('.wrap'); w.insertBefore(n, w.firstChild); }
     n.textContent = text;
   }
-  try {
+  // In the packaged app's own window (window.FIRETOAD_WINDOW, appwindow.py) there is one window
+  // and closing it quits: neither note applies there, and neither is shown (2026-12-06).
+  var inWindow = !!window.FIRETOAD_WINDOW;
+  if (!inWindow) try {
     var bc = new BroadcastChannel('firetoad-panel');
     bc.onmessage = function(e){ if (e.data === 'opened') tabNote(T.tab_newer); };
     bc.postMessage('opened');
@@ -976,7 +979,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   window.addEventListener('pageshow', function(e){ if (e.persisted) location.reload(); });
   var missed = 0;
   setInterval(function(){
-    api('GET', '/api/ping').then(function(){ missed = 0; }).catch(function(){ if (++missed >= 2) tabNote(T.tab_closed); });
+    api('GET', '/api/ping').then(function(){ missed = 0; }).catch(function(){ if (++missed >= 2 && !inWindow) tabNote(T.tab_closed); });
   }, 30000);
   // after an import the next thing is what it left to categorize, or Done — not the files again
   function goTo(tag){ location.hash = tag; location.reload(); }

@@ -1084,6 +1084,22 @@ def apply_one(src, name, want):
     return src[:a] + json.dumps(want, ensure_ascii=False) + src[b:], note
 
 
+def built_for(page):
+    """The day a built page was built for, as ISO text: its TODAY, found the way a build finds it
+    to write it (`span`), so the reader and the writer cannot drift apart. None when the file
+    cannot be read or carries no day (a template, where every constant is emptied). The local app
+    asks this before serving a page (server.py `fresh`): it used to look for the day itself, in
+    the page's first 200,000 characters, and from 1.2.0 to 1.3.0 never found it (2026-12-04)."""
+    try:
+        with open(page, encoding="utf-8") as fh:
+            src = fh.read()
+        a, b = span(src, "TODAY")
+        day = json.loads(src[a:b])
+        return datetime.date.fromisoformat(day).isoformat()
+    except (OSError, KeyError, ValueError, TypeError):
+        return None
+
+
 def finish(which, src, main_fn):
     """The non-constant touches a build makes. Today: the investment page's link back to the main
     dashboard names that file — an owner's copy may still be called ly_finance_dashboard.html while

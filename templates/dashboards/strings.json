@@ -4003,6 +4003,10 @@
   "en": "FIRE Toad",
   "zh": "FIRE蛙"
  },
+ "shell.day_behind": {
+  "en": "This page still takes {date} as today and cannot be updated to today yet. Your data is not affected. Reload it later.",
+  "zh": "本页仍以 {date} 为当日计算，暂时无法更新到今天。数据不受影响，请稍后重新加载。"
+ },
  "shell.doc_title": {
   "en": "FIRE Toad · {owner}",
   "zh": "FIRE蛙 · {owner}"
