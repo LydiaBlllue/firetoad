@@ -135,7 +135,7 @@ def freshness(root):
                 add(f"{a['inst']} {a['account']}", a["asof"])
     except Exception:
         pass
-    for name, key in (("foreign.json", "asof"), ("fx.json", "asof")):
+    for name, key in (("foreign.json", "asof"), ("rates.json", "asof")):
         try:
             add(name, json.load(open(fd(name), encoding="utf-8"))[key])
         except Exception:

@@ -305,7 +305,7 @@ def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines):
     jsave(filings_p, fj)
     # A new ledger starts as its header, exactly as setup writes one; so does a holdings export.
     for path, text in built.items():
-        if (path.endswith(".csv") and not path.endswith("spending.csv")) or path.endswith("fx.json"):
+        if (path.endswith(".csv") and not path.endswith("spending.csv")) or path.endswith("rates.json"):
             if not os.path.exists(os.path.join(root, path)):
                 os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
                 open(os.path.join(root, path), "w", encoding="utf-8").write(text)

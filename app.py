@@ -212,7 +212,7 @@ def make_workspace(dest):
         os.makedirs(os.path.dirname(prof), exist_ok=True)
         os.makedirs(os.path.join(dest, "dashboards"), exist_ok=True)
         with open(prof, "w", encoding="utf-8") as f:
-            json.dump({"schema": sync.tool_schema(), "demo": True, "blank": True}, f, indent=2)
+            json.dump({"schema": sync.tool_schema(), "demo": True, "blank": True, "home": "CAD"}, f, indent=2)
             f.write("\n")
     sync.main(["sync.py", dest])
     return dest

@@ -73,6 +73,9 @@ import verbs  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import loans  # noqa: E402  what a borrower still owes (loans.py)
 import statements  # noqa: E402  one row per statement, and the gaps between them (schema 20)
+import money as currency  # noqa: E402  money.py, the table of exchange rates (schema 22); money() below formats an amount
+import rates  # noqa: E402  the Bank of Canada's rates, fetched into that table
+from clock import clock  # noqa: E402
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the owner turned it on)
 sys.path.insert(0, CHECKS)
 from check_data import merchant_key, refund_pool  # noqa: E402  the one definition of "the same merchant"
@@ -1497,17 +1500,6 @@ def merge_activities(ws, src):
         w = csv.writer(fh)
         w.writerow(header or new_header)
         w.writerows(rows)
-    # fx.json from the newest 'FX Rate:' row — the broker's own rate, spread included
-    rates = [(r[0], float(m.group(1))) for r in rows for m in [re.search(r"FX Rate:\s*([\d.]+)", r[7] if len(r) > 7 else "")] if m]
-    if rates:
-        d, rate = max(rates)
-        fx = jload(ws.fd("fx.json"), {})
-        if fx.get("asof") != d or abs(float(fx.get("usd_cad") or 0) - rate) > 1e-9:
-            if fx.get("asof"):
-                fx.setdefault("history", []).append({"usd_cad": fx.get("usd_cad"), "asof": fx["asof"]})
-            fx.update(usd_cad=rate, asof=d, quality="broker-rate",
-                      source=f"Broker activities export {os.path.basename(src)}: the 'FX Rate:' rows on the latest date. It is the broker's rate, spread included.")
-            jsave(ws.fd("fx.json"), fx)
 
 
 def refresh_loan_copies(ws):
@@ -1528,18 +1520,7 @@ def refresh_loan_copies(ws):
 def refresh_holdings_copies(ws, asof):
     """The register's balance for every account the holdings export values — a copy D14 re-derives
     from the export every run."""
-    fx = jload(ws.fd("fx.json"), {}).get("usd_cad")
-    bal = collections.defaultdict(float)
-    for r in csv_rows(ws.fd("holdings_latest.csv")):
-        n, mv, cur = r.get("Account Number"), r.get("Market Value"), r.get("Market Value Currency")
-        if not n or not mv:
-            continue
-        v = float(mv)
-        if cur == "USD":
-            if fx is None:
-                continue
-            v *= fx
-        bal[n] += v
+    bal = currency.holdings_balances(ws.root, day=clock(ws.root)[0].isoformat())
     for a in ws.accounts:
         if a.get("src") == "holdings_latest.csv" and a.get("id") in bal:
             a["balance"], a["asof"] = round(bal[a["id"]], 2), asof
@@ -1571,7 +1552,11 @@ def write_history(ws, out):
                    and r.get("Account Number") in {a["id"] for a in ws.accounts if a.get("role") == "grow"}})
     snap = {"date": inv.get("asof") or ws.today.isoformat(), "cadInv": round(inv["investable"], 2),
             "dry": round(inv["dryCad"], 2), "dryPct": inv["dryPct"], "tickers": tickers,
-            "foreign": inv.get("foreignFunds") or None, "fx": inv.get("fx")}
+            "foreign": inv.get("foreignFunds") or None, "fx": inv.get("fx"),
+            # the day of the rates these figures were valued at: D11 compares the page with this
+            # snapshot only while the page is valued at the same rates (a rate fetched when the
+            # app opens moves the page and not the history, which is one point per update)
+            "ratesAsof": inv.get("ratesAsof")}
     snaps = hist.setdefault("snapshots", [])
     if snaps and snaps[-1].get("date") == snap["date"]:
         snaps[-1] = snap
@@ -1920,6 +1905,14 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         # failure is said and the import goes on — the last prices stay, and D27 says how old.
         prc, pout = run(os.path.join(HERE, "prices.py"), [".", "--write", "--if-needed"], root)
         say("  prices: " + (pout.strip().splitlines()[-1].strip() if pout.strip() else f"exit {prc}"))
+        # then the exchange rates (rates.py): after the prices, which say the benchmark's currency
+        # (in this process, so its own try: a rate that cannot be fetched or merged is said, and
+        # the import goes on with the last ones — D9 says how old they are)
+        try:
+            _, rout, _ = rates.refresh(root)
+        except Exception as e:  # noqa: BLE001
+            rout = f"✗ exchange rates not fetched ({type(e).__name__}: {e}); the last ones stay"
+        say("  rates: " + rout)
         lap("prices")
         after, sp_after = derive(root), spending_by_month(root)
         write_history(ws, after)

@@ -51,7 +51,9 @@
   - The average of up to twelve months, and adding fixed costs to it, have no outside source:
     they are this tool's calibration of the planning figure.
 - Net worth covers every account in every currency: the Canadian side plus foreign-currency
-  accounts at the reference rate in `foreign.json`.
+  accounts, each converted at the newest rate in `rates.json` (the Bank of Canada's daily rate;
+  one the owner typed for a currency the bank does not publish). A currency with no rate counts
+  as nothing and D9 fails.
 - The late-life care model (home care, then long-term care tiers) is data in `plan.json`
   `retirement`. Its `scenarios` and `horizon` drew the three-line trajectory until 1.0.6; nothing
   reads them now (the years to go are §1a's), and they stay in the file so its shape does not
