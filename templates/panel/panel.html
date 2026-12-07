@@ -238,6 +238,8 @@ body[data-first="1"] .bars{display:none}
 .bars a{flex:1;height:4px;border-radius:2px;background:var(--grid);display:block}
 .bars a.on{background:var(--ink)}
 .bars a.done{background:var(--ok)}
+/* while something runs the steps are off (setBusy): the bar and every button that leads to a step */
+body.running .bars a,body.running button[data-go]{pointer-events:none;opacity:.4}
 .lead{font-size:13.5px;color:var(--ink-2);margin-bottom:12px;background:none;border:0;padding:0}
 .card.view{display:none}
 .card.view.show{display:block}
@@ -333,15 +335,34 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   var at = parseInt(document.body.getAttribute('data-view'), 10) || 1, view = at;
   var FIRST = document.body.getAttribute('data-first') === '1';
   var stepOf = document.body.getAttribute('data-stepof') || '';
+  // The step changes only when the owner presses something (2026-12-06, user 001: files dropped
+  // on step 1 threw the page to step 2, files read threw it from step 3 back to step 2, and an
+  // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v4): the
+  // page loading again — files read, a balance saved, Back from the dashboard, another
+  // language chosen — comes back to the step it was on, and nothing can forget it. Only an address with
+  // no step, the panel just opened, lands on the first thing left to do (panel.py current_step).
   function show(v){
+    if (FIRST && v !== 3) { show(3); return; }
     view = v;
     document.querySelectorAll('.card.view').forEach(function(c){ c.classList.toggle('show', parseInt(c.getAttribute('data-view'), 10) === v); });
     document.querySelectorAll('#bars a').forEach(function(a){ var i = parseInt(a.getAttribute('data-go'), 10); a.className = i < v ? 'done' : (i === v ? 'on' : ''); });
     $('stepof').textContent = stepOf.replace('{i}', v);
-    if (FIRST && v !== 3) { show(3); return; }
+    try { history.replaceState(null, '', location.pathname + location.search + '#v' + v); } catch (e) {}
+    document.querySelectorAll('.langs-list a').forEach(function(a){ a.hash = 'v' + v; });
     if (v === 2) autoDry();
   }
-  document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); show(parseInt(a.getAttribute('data-go'), 10)); }; });
+  // A step asked for by name: the page loads again, there. 'after' is what follows an import —
+  // what it left to categorize, or Done; 'finish' is Done reached by the last answer saved.
+  function goTo(tag){ location.hash = tag; location.reload(); }
+  // What the page shows is older than the folder or the data (an import has written, files were
+  // read while the owner was on another step): the next press loads the page again, into the step
+  // pressed. Until then nothing moves.
+  // And while something is running — the look, the import, an undo, a save — no press changes the
+  // step (2026-12-06, user 001: do not let me go on while it imports): the page would be drawn
+  // from what the run is still changing. setBusy turns the bar and the step buttons off.
+  var stale = false;
+  function press(v){ if (running) return; if (stale) goTo('v' + v); else show(v); }
+  document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(parseInt(a.getAttribute('data-go'), 10)); }; });
 
   function api(method, path, body){
     return fetch(base + path, {method: method, headers: body instanceof FormData ? {} : {'Content-Type': 'application/json'},
@@ -350,6 +371,8 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   }
   function setBusy(on){
     running = on; [go, undo, $('save')].forEach(function(b){ if (b) b.disabled = on; });
+    document.body.classList.toggle('running', on);
+    document.querySelectorAll('#bars a, button[data-go]').forEach(function(a){ if (on) a.setAttribute('aria-disabled', 'true'); else a.removeAttribute('aria-disabled'); });
     if (go && go.getAttribute('data-busy')) {
       go.textContent = on ? go.getAttribute('data-busy') : go.getAttribute('data-idle');
       if (!on) go.removeAttribute('data-busy');
@@ -398,7 +421,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       var uk = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_unknown, {n: res.unknown.length})) + '</span><span class="v">' + res.unknown.map(function(u){ return esc(u[0]); }).join('<br>')
         + (written ? '' : '<br><button type="button" class="btn sm" data-go="1">' + esc(T.r_unknown_ask) + '</button>') + '</span>');
       rbox.appendChild(uk);
-      uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); show(1); }; });
+      uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(1); }; });
     }
     var day0 = new Date().toISOString().slice(0, 10);
     if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.comma)]);
@@ -505,9 +528,14 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // the look before the import runs by itself when this view opens: what will be added is shown
   // as rows, and the one button is Import (2026-11-12: "See what would happen" then "Import
   // now" was two presses and a paragraph for one decision)
+  // Not while a file is still being read in the background (2026-12-06): the preview would read
+  // the same files a second time, and Import would be offered at the moment the reading ends and
+  // the page loads again. The sentence already says the files are being checked; the page comes
+  // back here once they are read (the poll below), and the look runs then.
   var dried = false;
+  function reading(){ return !!document.querySelector('#infolder tr.wait'); }
   function autoDry(){
-    if (dried || running || !(parseInt(document.body.getAttribute('data-infolder'), 10) > 0)) return;
+    if (dried || running || stale || reading() || !(parseInt(document.body.getAttribute('data-infolder'), 10) > 0)) return;
     dried = true;
     start('/api/import', {write: false}, T.dry_hint, function(job){
       var res = job.result || {};
@@ -526,14 +554,22 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     start('/api/import', {write: true}, T.go_running, function(job){
       resultCard(job.result || {}, true, job.error);
       ihint.textContent = job.error ? T.go_failed : T.go_done;
-      if (!job.error) setTimeout(function(){ goTo('after'); }, 1800);
+      // The result stays until the owner has read it (it was on screen 1.8 s): the way on is a
+      // button under it, as it is after a statement is attached.
+      stale = true;
+      if (!job.error) {
+        var on = el('button', 'btn primary big', esc(T.attach_next)); on.type = 'button'; on.id = 'goon';
+        on.onclick = function(){ goTo('after'); };
+        go.parentNode.appendChild(on);
+      }
     });
   };
   if (undo) undo.onclick = function(){
     if (!confirm(T.undo_q)) return;
     start('/api/undo', {}, T.undo_running, function(job){
       ihint.textContent = job.error || (job.result && job.result.undone == null) ? T.undo_none : T.undo_done;
-      if (job.result && job.result.undone) setTimeout(function(){ location.reload(); }, 1500);
+      // the files are back in the folder: the press leads to the step that lists them
+      if (job.result && job.result.undone) goTo('v1');
     });
   };
   // ---- step 4: the open questions, drawn here from Q
@@ -870,7 +906,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     $('qerr').textContent = '';
     var go2 = function(){ start('/api/answers', {set: set, ok: true}, T.saving, function(job){
       if (job.error || (job.result && job.result.rc)) { $('qerr').textContent = T.not_saved; return; }
-      setTimeout(function(){ if (FIRST) location.href = base + '/'; else goTo('v4'); }, 1200);
+      if (FIRST) location.href = base + '/'; else goTo('finish');
     }); };
     var waitIdle = function(){ if (saving) setTimeout(waitIdle, 300); else go2(); }; waitIdle();
   };
@@ -967,11 +1003,19 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     };
   });
   // Files not read yet say "Reading…": the server reads them in the background, and the page
-  // comes back named once nothing is left to read.
-  if (document.querySelector('#infolder tr.wait')) (function poll(){
+  // comes back named once nothing is left to read — on the step it is on, and only on the two
+  // steps that show the files. On the other two nothing happens (the owner is answering, or
+  // reading what an import did): the page is marked older than the folder, and the next press
+  // loads it again. Never while something is running or being typed.
+  if (reading()) (function poll(){
+    var later = function(ms){ setTimeout(poll, ms); };
     api('GET', '/api/identified').then(function(r){
-      if (r.ok && r.data && !r.data.pending) location.reload(); else setTimeout(poll, 1500);
-    }).catch(function(){ setTimeout(poll, 3000); });
+      if (!(r.ok && r.data && !r.data.pending)) return later(1500);
+      if (stale) return;
+      var ae = document.activeElement, typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
+      if (running || typing) return later(1500);
+      if (view <= 2) location.reload(); else stale = true;
+    }).catch(function(){ later(3000); });
   })();
   document.querySelectorAll('.bf').forEach(function(f){
     var key = f.getAttribute('data-key'), amt = f.querySelector('.amt'), asof = f.querySelector('.asof');
@@ -1044,18 +1088,16 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   setInterval(function(){
     api('GET', '/api/ping').then(function(){ missed = 0; }).catch(function(){ if (++missed >= 2 && !inWindow) tabNote(T.tab_closed); });
   }, 30000);
-  // after an import the next thing is what it left to categorize, or Done — not the files again
-  function goTo(tag){ location.hash = tag; location.reload(); }
+  // Where the page lands: the step its address names, else the first thing left to do. show()
+  // then writes the step into the address, so 'after' and 'finish' are read once.
   var asked = location.hash.replace('#', '');
-  if (asked) history.replaceState(null, '', location.pathname + location.search);
-  var landed = asked === 'after' ? ((Q.items || []).length ? 3 : 4) : (/^v[1-4]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
+  var landed = asked === 'after' ? ((Q.items || []).length ? 3 : 4) : asked === 'finish' ? 4 : (/^v[1-4]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
   show(landed);
   // An import has just ended and this is Done: the toad hops once. Only then — not each time
-  // the panel is opened on Done — so the tag that brought the page here is dropped after it.
+  // the page loads on Done.
   (function(){
     var toad = document.querySelector('#step5 .donehd .toad');
-    if (!toad || landed !== 4 || (asked !== 'after' && asked !== 'v4')) return;
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (!toad || landed !== 4 || (asked !== 'after' && asked !== 'finish')) return;
     if (!toad.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     toad.animate([{transform: 'translateY(0) scale(1,1)'}, {transform: 'translateY(4px) scale(1.12,.86)', offset: .18},
       {transform: 'translateY(-18px) scale(.94,1.08)', offset: .5}, {transform: 'translateY(0) scale(1.08,.92)', offset: .82},

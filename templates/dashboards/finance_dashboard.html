@@ -802,21 +802,20 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
 // In the app the language is the app's one choice, and every address it opens carries it as
 // ?lang= (DESIGN.md §5b″); the switch under Settings tells the app (POST api/lang) and reloads.
 // Opened as a file, outside the app: ?lang=, else the one this copy last switched to, else the
-// owner's choice baked in (LANG_DEFAULT), else the browser's languages, else English.
+// browser's languages, else English. The choice is never built in, so switching never leaves the
+// built page stale (T1).
 // LANGS is languages.py's table: each language's own name, its <html lang>, how it writes numbers,
 // money and percentages, how it sorts, which counts it says in the singular, and whether it is
 // full (in the language list) or a draft (reached by ?lang= only). No code below asks which
 // language the page is in (check_design S11): it reads LANGS[LANG] and the strings.
 const STR = {};
-const LANG_DEFAULT = "";
 const LANGS = {};
 const hasLang = l => typeof l === "string" && Object.prototype.hasOwnProperty.call(LANGS, l);
-// languages.choose: the choice (?lang=, else the one this copy last switched to, else the app's at
-// build time), else the system's (the browser's preferred languages, the first full one), else English.
+// languages.choose: the choice (?lang=, else the one this copy last switched to), else the system's
+// (the browser's preferred languages, the first full one), else English.
 const LANG = (() => {
   try { const q = new URLSearchParams(location.search).get("lang"); if(hasLang(q)) return q; } catch(e) {}
   try { const s = localStorage.getItem("ftLang"); if(hasLang(s)) return s; } catch(e) {}
-  if(hasLang(LANG_DEFAULT)) return LANG_DEFAULT;
   const sys = (navigator.languages || [navigator.language]).map(t => (/^[a-z]{2,3}/i.exec(t || "") || [""])[0].toLowerCase())
     .find(l => hasLang(l) && LANGS[l].status === "full");
   return sys || "en";

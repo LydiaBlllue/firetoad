@@ -13,6 +13,14 @@
   shows, on hover, the rate it was valued at and that rate's date. The investing page's US-dollar
   card now covers every currency your broker holds, each with its own rate, and says so when a
   currency has no rate yet; the split by currency names each one.
+- **Changing the language no longer leaves the dashboard out of date.** In 1.6.0 the page kept the
+  language it was built in, so after a switch in the language menu the checks said the dashboard
+  was not what your data builds, though it showed the right language. The language is no longer
+  built into the page: the app opens the dashboard in the language you chose, and a page opened
+  as a file follows your browser, or the language you last chose in that copy.
+- **The monthly import stays on the step you are on.** It changes step only when you press
+  something: files dropped or read in the background no longer move the page, and an import's
+  result stays until you press Continue. While an import or an undo runs, the steps are off.
 
 ## 1.6.0 — 2026-12-07
 
