@@ -38,7 +38,9 @@ download each: [Supported banks and brokers](docs/banks.md).
 - **Every statement has to add up before it is let in.** A number that does not reconcile is not
   shown; the page says what is missing instead of guessing.
 - **What can reach the internet** (updates, an anonymous usage count and the optional AI assist)
-  has its own switch in Settings. What each sends is in [Privacy & Terms](PRIVACY.md).
+  has its own switch in Settings. Apart from them, FIRE Toad fetches public market data (exchange
+  rates and fund prices), which carries nothing about you. What each sends is in
+  [Privacy & Terms](PRIVACY.md).
 - **Open source** (MIT), made by one person and used on their own statements every month.
   Report a problem as in [CONTRIBUTING.md](CONTRIBUTING.md), a privacy problem as in
   [SECURITY.md](SECURITY.md).
