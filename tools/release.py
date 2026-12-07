@@ -379,7 +379,7 @@ def publish(a):
         if sha256(p) != h:
             die(f"dist/{name} changed since the build")
     ok(f"{len(stamp['files'])} files match dist/release.json: {ver}, built from {commit}")
-    notes = a.notes or "<notes.md>"
+    notes = os.path.abspath(a.notes) if a.notes else "<notes.md>"
     if a.notes:
         text = open(a.notes, encoding="utf-8").read()
         missing = sorted({h for h in stamp["files"].values() if h not in text})
@@ -390,10 +390,10 @@ def publish(a):
         note("no --notes: write the notes in the last release's format, SHA-256s at the end, then pass --notes")
     slug = repo_slug()
     order = [n for pair in dmg_names(ver) for n in pair]
-    cmd = ["gh", "release", "create", f"v{ver}", "--repo", slug, "--target", commit,
-           "--title", f"FIRE Toad {ver}", "--notes-file", notes] + [os.path.join(DIST, n) for n in order]
+    lines = [["gh", "release", "create", f"v{ver}", "--repo", slug, "--target", commit],
+             ["--title", f"FIRE Toad {ver}", "--notes-file", notes]] + [[os.path.join(DIST, n)] for n in order]
     print("\n  When the owner says to publish, run:\n")
-    print("    " + " \\\n      ".join(shlex.quote(c) for c in cmd))
+    print("    " + " \\\n      ".join(" ".join(shlex.quote(c) for c in ln) for ln in lines))
     print("\n  Afterwards, compare without downloading anything:")
     print(f"    gh api repos/{slug}/releases/tags/v{ver} --jq '.assets[] | [.name, .size, .digest] | @tsv'")
     return 0
