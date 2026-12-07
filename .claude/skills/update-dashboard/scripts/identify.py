@@ -465,11 +465,16 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
         res["key"] = kept.get("doc") if kept.get("doc") in docs else None
     elif not mine:
         res["pending"] = True
-    if mine and not res["key"]:
-        if mine.get("skip"):
-            res.update(skip=True, by="owner", pending=False)
-        elif mine.get("doc") in docs:
-            res.update(key=mine["doc"], by="owner", pending=False)
+    # "Not to be imported" is the owner's word about the file, so it holds whatever the file says
+    # of itself: a statement that names an account since closed is set aside this way. Until
+    # 2026-12-07 the answer was read only for a file nothing names, so for that statement it was
+    # kept and never followed, and the panel asked again. A file left alone is nobody's: it has
+    # no document, so nothing counts it as waiting to be filed. Which document a file is stays
+    # the file's to say first; the owner's "doc:" answers only where it says nothing.
+    if mine and mine.get("skip"):
+        res.update(skip=True, by="owner", pending=False, key=None)
+    elif mine and not res["key"] and mine.get("doc") in docs:
+        res.update(key=mine["doc"], by="owner", pending=False)
     if res["key"]:
         res["doc"] = docs[res["key"]]
         res["label"] = label(res["doc"])
@@ -526,9 +531,10 @@ def fill(root):
 
 
 def choose(root, name, choice):
-    """The owner's answer for one file in inbox/ that nothing names: "doc:<key>" — it is that
-    document's — or "skip" — not to be imported, and not asked about again. Kept under the
-    file's hash until the file leaves inbox/. Returns identify() of the file after it."""
+    """The owner's answer for one file in inbox/: "doc:<key>" — it is that document's, for a file
+    that nothing names — or "skip" — not to be imported, and not asked about again, for any file,
+    one that names its own account included. "ask" takes the answer back. Kept under the file's
+    hash until the file leaves inbox/. Returns identify() of the file after it."""
     inbox_dir = os.path.realpath(os.path.join(root, "inbox"))
     path = os.path.realpath(os.path.join(inbox_dir, name))
     if not path.startswith(inbox_dir + os.sep) or not os.path.isfile(path):

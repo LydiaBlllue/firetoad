@@ -274,6 +274,49 @@ class Asked(Base):
             identify.choose(self.root, "../findata/register/accounts.json", "skip")
 
 
+class NamedAndLeft(Base):
+    """"Not to be imported" is the owner's word about the file, so it holds for a file that names
+    its own account too. Until 2026-12-07 the answer was read only for a file nothing names: the
+    statement of an account since closed was set aside, the answer kept, and the file asked about
+    again at the next look."""
+
+    def setUp(self):
+        super().setUp()
+        reg = json.loads(json.dumps(REGISTER))
+        reg["documents"].append({"key": "BMO OFX", "ep": "BMO", "file": "<date>.ofx", "parser": "ofx",
+                                 "into": "chequing.csv", "covers": ["chq"], "tags": ["BMO_OFX"]})
+        self.write_register(reg)
+        self.put("anything.qfx", ofx("00012341234"))
+
+    def test_a_file_that_names_its_account_is_left_and_taken_back(self):
+        r = identify.inbox(self.root)[0]
+        self.assertEqual((r["key"], r["by"], r["skip"]), ("BMO OFX", "contents", False))
+        r = identify.choose(self.root, "anything.qfx", "skip")
+        self.assertEqual((r["skip"], r["key"], r["doc"], r["label"], r["by"]), (True, None, None, None, "owner"))
+        r = identify.inbox(self.root)[0]                                   # and when the file is read again
+        self.assertEqual((r["skip"], r["key"], r["pending"]), (True, None, False))
+        identify.choose(self.root, "anything.qfx", "ask")
+        r = identify.inbox(self.root)[0]
+        self.assertEqual((r["key"], r["by"], r["skip"]), ("BMO OFX", "contents", False))
+
+    def test_left_it_is_not_filed_and_not_counted_as_waiting(self):
+        import update
+        sys.path.insert(0, os.path.join(_paths.SKILLS, "fetch-statements", "scripts"))
+        import fetch
+        self.assertEqual(fetch.waiting(self.root), {"BMO OFX": ["anything.qfx"]})
+        identify.choose(self.root, "anything.qfx", "skip")
+        plan = update.Plan(); plan.hand = {}
+        named = update.classify_inbox(update.Workspace(self.root), plan)
+        self.assertEqual((named, plan.skipped, plan.unknown), ([], ["anything.qfx"], []))
+        self.assertEqual(fetch.waiting(self.root), {})
+
+    def test_which_document_it_is_stays_the_files_to_say(self):
+        h = identify.sha(os.path.join(self.root, "inbox", "anything.qfx"))
+        identify._update(self.root, lambda s: s["owner"].__setitem__(h, {"doc": "TD A"}))    # an answer left from before
+        r = identify.inbox(self.root)[0]
+        self.assertEqual((r["key"], r["by"]), ("BMO OFX", "contents"))
+
+
 class Import(Base):
     """The import files what is named, leaves what the owner left, and stops only on the rest."""
 
