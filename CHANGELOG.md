@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.0 — 2026-12-07
 
 - **Close an account you no longer use.** On the Accounts page, open an account and close it from
   a day you choose: it shows what closing does to net worth before anything is saved. A closed
@@ -23,6 +23,9 @@
 - **The monthly import stays on the step you are on.** It changes step only when you press
   something: files dropped or read in the background no longer move the page, and an import's
   result stays until you press Continue. While an import or an undo runs, the steps are off.
+- **The import says where it is.** Step 2 reads *Import 2 files*, then *Importing 2 files…*, then
+  *2 files imported*, and counts only the files that will be imported, not one kept back. With
+  nothing to import it says so once, and a step with nothing to do has a button to the next.
 
 ## 1.6.0 — 2026-12-07
 
