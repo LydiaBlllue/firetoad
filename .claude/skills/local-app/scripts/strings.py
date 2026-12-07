@@ -525,7 +525,7 @@ W = {
     "w_need_then": {"en": "Then reload this page.", "zh": "装好后刷新这一页。"},
     "w_nothing": {"en": "nothing to report", "zh": "没有要报告的"},
     # 2 files
-    "w_files_h": {"en": "Bring your last 1–3 months", "zh": "带上最近 1–3 个月的文件"},
+    "w_files_h": {"en": "Bring your last 1–3 months", "zh": "准备最近 1–3 个月的文件"},
     "w_how_long": {"en": "How long?", "zh": "要多久？"},
     "w_files_q": {"en": "Any file names will do: each file is recognised by what it contains.", "zh": "文件名可以任意，程序按文件内容识别。"},
     "w_files_1": {"en": "Bank and card statements (PDF or OFX)", "zh": "银行和信用卡对账单（PDF 或 OFX）"},
