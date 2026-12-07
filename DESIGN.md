@@ -797,7 +797,13 @@ three, and a language with no tense cannot tell them apart. The first is an inst
 every step's heading. The number is the files the import files away, never the files in the
 folder: one kept back is not counted, and with nothing to file the heading says so — once: no line
 under it, no *This will be added*, no Files row repeating it, only a file kept back with its
-reason and its buttons. A label
+reason and its buttons, and under them the way on as a button, by step 1's rule: what is
+waiting to be categorized, else the page. Step 3 with nothing to categorize has one too: *Finish*,
+to the Done view, or the page when no import is on record. These two buttons are for a screen
+reached anyway, by the bar or a reload: a button that already leads past a step with nothing to do
+still does (step 1's, *Continue* after an import), and nothing moves on by itself — the step changes
+only at a press (the maintainer, 2026-12-07, asked whether to go on by a button or automatically:
+the button, 「保留跳过」). A label
 shown both before and after carries no tense: *Kept in the inbox (1)*, 留在文件夹中的文件（1 个）,
 with each file's reason beneath it. In Chinese the folder is 文件夹 wherever it is named, the word on the button that opens it (打开文件夹).
 

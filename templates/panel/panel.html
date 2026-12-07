@@ -300,6 +300,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     <pre class="log" id="log"></pre>
     <div class="act">
       <button type="button" class="btn primary big" id="go" style="display:none">{{GO}}</button>
+      {{V2_NEXT}}
     </div>
     <div class="err" id="ierr"></div>
   </div>
@@ -542,7 +543,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // no tense, could not tell apart; and it counted every file in the folder, so a file held back
   // was promised an import the line beneath then denied. The number is the look's own: the files
   // that go to the archive (result.filed).
-  var v2h = $('v2h'), lookN = 0;
+  var v2h = $('v2h'), v2next = $('v2next'), lookN = 0;
   function head(stage, n){
     if (!v2h) return;
     if (n > 0) v2h.textContent = TN(stage === 'run' ? 'v2_run' : stage === 'done' ? 'v2_done' : 'v2_h', {n: n});
@@ -557,7 +558,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       resultCard(res, false, job.error);
       if (job.error) { ihint.textContent = T.failed_lines; return; }
       if ((res.stopped || []).length) { ihint.textContent = T.dry_stop; return; }
-      if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) { ihint.textContent = ''; head('none', 0); return; }
+      if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) { ihint.textContent = ''; head('none', 0); if (v2next) v2next.hidden = false; return; }
       lookN = res.filed || 0; head('idle', lookN);
       ihint.textContent = T.dry_plan; go.style.display = '';
     });

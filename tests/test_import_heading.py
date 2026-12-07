@@ -66,7 +66,33 @@ class TheHeading(unittest.TestCase):
         self.assertIn("if (!nothing) rbox.appendChild(el('div', 'qh'", page, "'This will be added' is drawn over nothing again")
         self.assertIn("if (!nothing) rbox.appendChild(el('div', 'kv', '<span class=\"k\">' + esc(T.r_files)", page,
                       "the Files row says 'nothing to import' under the heading that says it")
-        self.assertIn("{ ihint.textContent = ''; head('none', 0); return; }", page)
+        self.assertIn("{ ihint.textContent = ''; head('none', 0);", page, "the line under the heading is written again")
+
+    def test_with_nothing_to_import_the_way_on_is_a_button(self):
+        # the step had only the bar at the top to leave by (2026-12-07); step 1's rule, one function
+        import panel
+        asks = panel.way_on("zh", [{"id": 1}], "归类 1 项", "/t/x")
+        self.assertIn('data-go="3"', asks)
+        self.assertIn("归类 1 项", asks)
+        none = panel.way_on("zh", [], "没有要归类的", "/t/x")
+        self.assertIn('href="/t/x/"', none)
+        self.assertIn(strings.S["open_dash"]["zh"], none)
+        page = open(PANEL, encoding="utf-8").read()
+        self.assertIn("{{V2_NEXT}}", page)
+        self.assertIn("head('none', 0); if (v2next) v2next.hidden = false; return; }", page,
+                      "the look that finds nothing no longer shows the way on")
+
+    def test_with_nothing_to_categorize_the_way_on_is_a_button(self):
+        import panel
+        done = panel.step4("zh", {"items": []}, {"date": "2026-09-05"}, "/t/x")
+        self.assertIn('data-go="4"', done)
+        self.assertIn(">" + strings.S["save_answers"]["zh"] + "</button>", done)
+        never = panel.step4("zh", {"items": []}, None, "/t/x")      # the Done view would say only "no import yet"
+        self.assertNotIn("data-go", never)
+        self.assertIn('href="/t/x/"', never)
+        self.assertIn(strings.S["open_dash"]["zh"], never)
+        asks = panel.step4("zh", {"items": [{"id": 1}]}, None, "/t/x")
+        self.assertNotIn("v3next", asks, "the cards have their own button at the end")
 
     def test_the_label_of_held_files_says_nothing_of_the_others(self):
         # it is shown in the look too, before anything is written
