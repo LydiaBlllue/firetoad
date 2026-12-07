@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Home leads with your goal.** With a FIRE goal and planned spending, the first card is how
+  many years are left, as large as your net worth, with a bar for how far you have come; the next
+  shows what the newest import changed. Without a goal, Home is as before.
+- **Done says which month's import is done**, and from the second month in a row, how many months
+  you have kept it up to date.
+- **Setup asks your details first**: your name, and the year you were born if you like; then your
+  files and accounts on one screen.
+- **The Chinese setup's first screen says 准备** for the last 1–3 months' files, as the website does.
+- **The website** shows setup in four steps, the details screen first, and the Chinese page shows
+  AI assist's settings in Chinese.
+
 ## 1.5.0 — 2026-12-06
 
 - **A file is recognised by what it says, not by its name.** The panel used to go by the
