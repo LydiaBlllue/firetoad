@@ -66,7 +66,7 @@ publishes.
 1. On a branch from `origin/main`, write the CHANGELOG entry `## x.y.z — YYYY-MM-DD` (nothing
    left under *Unreleased*), then `python3 tools/release.py prepare x.y.z`: it sets
    `const VERSION`, rebuilds both dashboards, retakes the website's pictures when
-   `tools/demo.py` has `--shots-only`, runs `checks.py . --level release` (about 5 minutes) and
+   `tools/demo.py` has `--shots-only`, runs `checks.py . --level release` (5 to 8 minutes) and
    lists the files for the *Release x.y.z* PR. `--dry-run` runs only the checks it makes first.
 2. Squash-merge that PR. In a clean checkout of the merged *Release x.y.z* commit,
    `python3 tools/release.py build`: it refuses a commit that is not on `origin/main` or not the

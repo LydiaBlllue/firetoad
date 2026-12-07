@@ -224,7 +224,7 @@ def prepare(a):
     if a.dry_run:
         note(f"dry run: would set VERSION {was} → {ver}, run rebuild.py . --write"
              + (", demo.py . --shots-only" if shots else " (demo.py has no --shots-only: no pictures)")
-             + ", then checks.py . --level release (about 5 minutes)")
+             + ", then checks.py . --level release (5 to 8 minutes)")
         return 0
 
     path = os.path.join(TOOL, TEMPLATE)
