@@ -28,8 +28,9 @@
   added in one place. With no choice made, FIRE Toad speaks the first of your Mac's preferred
   languages it has in full, else English; the language in `profile.json` is no longer read.
 - **Numbers, money and dates are written the way each language writes them**: chart axes,
-  percentages, the import record's amounts and the panel's questions included. In Chinese,
-  Settings says 每月26日, and the panel joins months with 、 and says a day as 8 月 11 日（周二）.
+  percentages, the import record's amounts and the panel's questions included. In Chinese, a
+  date has no spaces inside it anywhere: Settings says 每月26日, the panel joins months with 、
+  and says a day as 8月11日（周二）, as the dashboard already did.
 - **French is written in full, as a draft**: every sentence of the dashboard, the panel, the setup
   and the banks' download tips, with numbers as 1 234,50 $. It opens with `?lang=fr` and joins the
   language menu once it has been read through.

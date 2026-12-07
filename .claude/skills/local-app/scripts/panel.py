@@ -409,7 +409,7 @@ def done_head(lang, rec, days):
     if not re.match(r"\d{4}-\d{2}-\d{2}$", d):
         return f'<h2>{e(t(lang, "v4_h"))}</h2>'
     m = int(d[5:7])
-    name = t(lang, "month_names").split(",")[m - 1]      # "September", "9 月", "septembre"
+    name = t(lang, "month_names").split(",")[m - 1]      # "September", "9月", "septembre"
     n = streak.months(days)
     run = f'<p class="q">{e(t(lang, "done_run", n=n))}</p>' if n >= 2 else ""
     toad = TOAD.replace("<svg ", '<svg class="toad" ', 1)      # the logo's toad (below); the class is what the page sizes and hops
