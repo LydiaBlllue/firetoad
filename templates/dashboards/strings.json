@@ -5261,7 +5261,7 @@
  },
  "set.lang.why": {
   "en": "The dashboard, the monthly import and the setup screens all use it.",
-  "zh": "看板、每月导入和设置向导都使用这一语言。",
+  "zh": "看板、月度导入和建账都使用这一语言。",
   "fr": "Le tableau de bord, l’importation mensuelle et les écrans de configuration l’utilisent tous."
  },
  "set.locked": {
