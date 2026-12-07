@@ -11,8 +11,10 @@
         15,
         25
       ],
-      "zh": {
-        "name": "债券"
+      "translations": {
+        "zh": {
+          "name": "债券"
+        }
       }
     },
     {
@@ -22,16 +24,20 @@
         "VEQT",
         "XAW"
       ],
-      "zh": {
-        "name": "股票"
+      "translations": {
+        "zh": {
+          "name": "股票"
+        }
       }
     },
     {
       "key": "other",
       "name": "Anything else",
       "catchAll": true,
-      "zh": {
-        "name": "其他"
+      "translations": {
+        "zh": {
+          "name": "其他"
+        }
       }
     }
   ],
@@ -66,8 +72,10 @@
     "symbol": "VT",
     "name": "Vanguard Total World Stock ETF",
     "why": "The whole world's stocks in one fund: what the same money would have earned with no choices at all.",
-    "zh": {
-      "why": "一只基金覆盖全球股票，代表不做任何选择时同样的资金可获得的回报。"
+    "translations": {
+      "zh": {
+        "why": "一只基金覆盖全球股票，代表不做任何选择时同样的资金可获得的回报。"
+      }
     },
     "asof": "2026-10-27"
   }

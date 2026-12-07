@@ -985,103 +985,283 @@
  },
  "common.a_month": {
   "en": "{amount} a month",
-  "zh": "每月 {amount}"
+  "zh": "每月 {amount}",
+  "fr": "{amount} par mois"
+ },
+ "common.age_alone": {
+  "en": "{age}",
+  "zh": "{age} 岁",
+  "fr": "{age} ans"
  },
  "common.beyond_25y": {
   "en": "beyond 25y",
-  "zh": "25 年以后"
+  "zh": "25 年以后",
+  "fr": "au-delà de 25 ans"
+ },
+ "common.comma": {
+  "en": ", ",
+  "zh": "，",
+  "fr": ", "
+ },
+ "common.date_day": {
+  "en": "{n}",
+  "zh": "{n}",
+  "fr": "{n}"
+ },
+ "common.date_day_1": {
+  "en": "{n}",
+  "zh": "{n}",
+  "fr": "{n}er"
+ },
+ "common.date_md": {
+  "en": "{mon} {d}",
+  "zh": "{mon}{d}日",
+  "fr": "{d} {mon}"
+ },
+ "common.date_mdy": {
+  "en": "{mon} {d}, {yyyy}",
+  "zh": "{yyyy}年{mon}{d}日",
+  "fr": "{d} {mon} {yyyy}"
  },
  "common.empty": {
   "en": "Nothing yet.",
-  "zh": "暂无数据。"
+  "zh": "暂无数据。",
+  "fr": "Rien pour l’instant."
  },
  "common.fold_count_account": {
   "en": "{n} accounts",
-  "zh": "{n} 个账户"
+  "zh": "{n} 个账户",
+  "fr": "{n} comptes"
  },
  "common.fold_count_account_one": {
   "en": "1 account",
-  "zh": "1 个账户"
+  "zh": "1 个账户",
+  "fr": "{n} compte"
  },
  "common.fold_count_holding": {
   "en": "{n} holdings",
-  "zh": "{n} 项持仓"
+  "zh": "{n} 项持仓",
+  "fr": "{n} placements"
  },
  "common.fold_count_holding_one": {
   "en": "1 holding",
-  "zh": "1 项持仓"
+  "zh": "1 项持仓",
+  "fr": "{n} placement"
+ },
+ "common.full_stop": {
+  "en": ". ",
+  "zh": "。",
+  "fr": ". "
+ },
+ "common.list_and": {
+  "en": "{a} and {b}",
+  "zh": "{a}和{b}",
+  "fr": "{a} et {b}"
+ },
+ "common.list_sep": {
+  "en": ", ",
+  "zh": "、",
+  "fr": ", "
  },
  "common.month_apr": {
   "en": "Apr",
-  "zh": "4月"
+  "zh": "4月",
+  "fr": "avr."
  },
  "common.month_aug": {
   "en": "Aug",
-  "zh": "8月"
+  "zh": "8月",
+  "fr": "août"
  },
  "common.month_dec": {
   "en": "Dec",
-  "zh": "12月"
+  "zh": "12月",
+  "fr": "déc."
  },
  "common.month_feb": {
   "en": "Feb",
-  "zh": "2月"
+  "zh": "2月",
+  "fr": "févr."
+ },
+ "common.month_initial_apr": {
+  "en": "A",
+  "zh": "4",
+  "fr": "A"
+ },
+ "common.month_initial_aug": {
+  "en": "A",
+  "zh": "8",
+  "fr": "A"
+ },
+ "common.month_initial_dec": {
+  "en": "D",
+  "zh": "12",
+  "fr": "D"
+ },
+ "common.month_initial_feb": {
+  "en": "F",
+  "zh": "2",
+  "fr": "F"
+ },
+ "common.month_initial_jan": {
+  "en": "J",
+  "zh": "1",
+  "fr": "J"
+ },
+ "common.month_initial_jul": {
+  "en": "J",
+  "zh": "7",
+  "fr": "J"
+ },
+ "common.month_initial_jun": {
+  "en": "J",
+  "zh": "6",
+  "fr": "J"
+ },
+ "common.month_initial_mar": {
+  "en": "M",
+  "zh": "3",
+  "fr": "M"
+ },
+ "common.month_initial_may": {
+  "en": "M",
+  "zh": "5",
+  "fr": "M"
+ },
+ "common.month_initial_nov": {
+  "en": "N",
+  "zh": "11",
+  "fr": "N"
+ },
+ "common.month_initial_oct": {
+  "en": "O",
+  "zh": "10",
+  "fr": "O"
+ },
+ "common.month_initial_sep": {
+  "en": "S",
+  "zh": "9",
+  "fr": "S"
  },
  "common.month_jan": {
   "en": "Jan",
-  "zh": "1月"
+  "zh": "1月",
+  "fr": "janv."
  },
  "common.month_jul": {
   "en": "Jul",
-  "zh": "7月"
+  "zh": "7月",
+  "fr": "juill."
  },
  "common.month_jun": {
   "en": "Jun",
-  "zh": "6月"
+  "zh": "6月",
+  "fr": "juin"
  },
  "common.month_mar": {
   "en": "Mar",
-  "zh": "3月"
+  "zh": "3月",
+  "fr": "mars"
  },
  "common.month_may": {
   "en": "May",
-  "zh": "5月"
+  "zh": "5月",
+  "fr": "mai"
  },
  "common.month_nov": {
   "en": "Nov",
-  "zh": "11月"
+  "zh": "11月",
+  "fr": "nov."
  },
  "common.month_oct": {
   "en": "Oct",
-  "zh": "10月"
+  "zh": "10月",
+  "fr": "oct."
  },
  "common.month_sep": {
   "en": "Sep",
-  "zh": "9月"
+  "zh": "9月",
+  "fr": "sept."
  },
  "common.month_span": {
   "en": "{mon1}–{mon2} {yyyy}",
-  "zh": "{yyyy}年{mon1}–{mon2}"
+  "zh": "{yyyy}年{mon1}–{mon2}",
+  "fr": "{mon1}–{mon2} {yyyy}"
  },
  "common.month_year": {
   "en": "{mon} {yyyy}",
-  "zh": "{yyyy}年{mon}"
+  "zh": "{yyyy}年{mon}",
+  "fr": "{mon} {yyyy}"
  },
  "common.month_year_short": {
   "en": "{mon} ’{yy}",
-  "zh": "{yy}年{mon}"
+  "zh": "{yy}年{mon}",
+  "fr": "{mon} {yy}"
  },
  "common.ordinal": {
-  "en": "{n}st / {n}nd / {n}rd / {n}th",
-  "zh": "{n}日"
+  "en": "{n}th",
+  "zh": "{n}日",
+  "fr": "{n}"
+ },
+ "common.ordinal_1": {
+  "en": "{n}st",
+  "zh": "{n}日",
+  "fr": "{n}er"
+ },
+ "common.ordinal_2": {
+  "en": "{n}nd",
+  "zh": "{n}日",
+  "fr": "{n}"
+ },
+ "common.ordinal_21": {
+  "en": "{n}st",
+  "zh": "{n}日",
+  "fr": "{n}"
+ },
+ "common.ordinal_22": {
+  "en": "{n}nd",
+  "zh": "{n}日",
+  "fr": "{n}"
+ },
+ "common.ordinal_23": {
+  "en": "{n}rd",
+  "zh": "{n}日",
+  "fr": "{n}"
+ },
+ "common.ordinal_3": {
+  "en": "{n}rd",
+  "zh": "{n}日",
+  "fr": "{n}"
+ },
+ "common.ordinal_31": {
+  "en": "{n}st",
+  "zh": "{n}日",
+  "fr": "{n}"
  },
  "common.pct_a_year": {
   "en": "{pct} a year",
-  "zh": "每年 {pct}"
+  "zh": "每年 {pct}",
+  "fr": "{pct} par an"
+ },
+ "common.semicolon": {
+  "en": "; ",
+  "zh": "；",
+  "fr": " ; "
+ },
+ "common.sentence_gap": {
+  "en": " ",
+  "zh": "",
+  "fr": " "
  },
  "common.total": {
   "en": "Total",
-  "zh": "合计"
+  "zh": "合计",
+  "fr": "Total"
+ },
+ "common.year": {
+  "en": "{yyyy}",
+  "zh": "{yyyy}年",
+  "fr": "{yyyy}"
  },
  "donut.empty_center": {
   "en": "—",
@@ -3233,99 +3413,123 @@
  },
  "nav.acct": {
   "en": "Accounts",
-  "zh": "账户"
+  "zh": "账户",
+  "fr": "Comptes"
  },
  "nav.base": {
   "en": "Monthly spending",
-  "zh": "每月支出"
+  "zh": "每月支出",
+  "fr": "Dépenses mensuelles"
  },
  "nav.budget": {
   "en": "Budget",
-  "zh": "月度计划"
+  "zh": "月度计划",
+  "fr": "Budget"
  },
  "nav.cat": {
   "en": "This month",
-  "zh": "本月"
+  "zh": "本月",
+  "fr": "Ce mois-ci"
  },
  "nav.coast": {
   "en": "Drawdown & care",
-  "zh": "退休提取与护理"
+  "zh": "退休提取与护理",
+  "fr": "Décaissement et soins"
  },
  "nav.coast_title": {
   "en": "Drawdown and care",
-  "zh": "退休提取与护理"
+  "zh": "退休提取与护理",
+  "fr": "Décaissement et soins"
  },
  "nav.fire": {
   "en": "FIRE",
-  "zh": "FIRE"
+  "zh": "FIRE",
+  "fr": "FIRE"
  },
  "nav.gloss": {
   "en": "Glossary",
-  "zh": "名词解释"
+  "zh": "名词解释",
+  "fr": "Glossaire"
  },
  "nav.group_after_fire": {
   "en": "After FIRE",
-  "zh": "自由以后"
+  "zh": "自由以后",
+  "fr": "Après FIRE"
  },
  "nav.group_get_started": {
   "en": "Get started",
-  "zh": "开始理财"
+  "zh": "开始理财",
+  "fr": "Pour commencer"
  },
  "nav.group_on_track": {
   "en": "Stay on track",
-  "zh": "执行"
+  "zh": "执行",
+  "fr": "Garder le cap"
  },
  "nav.group_set_goal": {
   "en": "Set a goal",
-  "zh": "定目标"
+  "zh": "定目标",
+  "fr": "Fixer un objectif"
  },
  "nav.hold": {
   "en": "Holdings",
-  "zh": "持仓"
+  "zh": "持仓",
+  "fr": "Placements"
  },
  "nav.home": {
   "en": "Home",
-  "zh": "首页"
+  "zh": "首页",
+  "fr": "Accueil"
  },
  "nav.income": {
   "en": "Income",
-  "zh": "收入"
+  "zh": "收入",
+  "fr": "Revenus"
  },
  "nav.perf": {
   "en": "Performance",
-  "zh": "回报"
+  "zh": "回报",
+  "fr": "Rendement"
  },
  "nav.port": {
   "en": "Portfolio",
-  "zh": "投资组合"
+  "zh": "投资组合",
+  "fr": "Portefeuille"
  },
  "nav.set": {
   "en": "Settings",
-  "zh": "设置"
+  "zh": "设置",
+  "fr": "Réglages"
  },
  "nav.src": {
   "en": "Statements",
-  "zh": "对账单"
+  "zh": "对账单",
+  "fr": "Relevés"
  },
  "nav.subs": {
   "en": "Subscriptions",
-  "zh": "订阅"
+  "zh": "订阅",
+  "fr": "Abonnements"
  },
  "nav.trends": {
   "en": "Year",
-  "zh": "全年"
+  "zh": "全年",
+  "fr": "Année"
  },
  "nav.trends_title": {
   "en": "The year",
-  "zh": "全年"
+  "zh": "全年",
+  "fr": "L’année"
  },
  "nav.upd": {
   "en": "Updates",
-  "zh": "导入记录"
+  "zh": "导入记录",
+  "fr": "Mises à jour"
  },
  "nav.wsinc": {
   "en": "Investment income",
-  "zh": "投资收入"
+  "zh": "投资收入",
+  "fr": "Revenus de placement"
  },
  "nw.accounts_at": {
   "en": "{accounts} at {institution}",
@@ -3899,6 +4103,11 @@
   "en": "Day {input}",
   "zh": "每月 {input} 日"
  },
+ "set.ctl_money": {
+  "en": "${input}",
+  "zh": "${input}",
+  "fr": "{input} $"
+ },
  "set.ctl_months": {
   "en": "{input_low} to {input_high} months",
   "zh": "{input_low} 到 {input_high} 个月"
@@ -3941,23 +4150,27 @@
  },
  "set.sec_about": {
   "en": "About FIRE Toad",
-  "zh": "关于 FIRE蛙"
+  "zh": "关于 FIRE蛙",
+  "fr": "À propos de FIRE Toad"
  },
  "set.sec_ai": {
   "en": "AI assist",
-  "zh": "AI 辅助"
+  "zh": "AI 辅助",
+  "fr": "Assistance IA"
  },
  "set.sec_numbers": {
   "en": "Your numbers",
-  "zh": "你定的数字"
+  "zh": "你定的数字",
+  "fr": "Vos chiffres"
  },
  "set.sec_update": {
   "en": "Software Update",
-  "zh": "软件更新"
+  "zh": "软件更新",
+  "fr": "Mise à jour du logiciel"
  },
  "set.show_day": {
   "en": "the {day}",
-  "zh": "每月 {day} 日"
+  "zh": "每月{day}"
  },
  "set.show_months": {
   "en": "{low} to {high} months",
@@ -4053,7 +4266,8 @@
  },
  "set.update.notes_en": {
   "en": "The release notes are in English.",
-  "zh": "更新说明暂仅提供英文。"
+  "zh": "更新说明暂仅提供英文。",
+  "fr": "Les notes de version sont en anglais."
  },
  "set.update.published": {
   "en": "Released {day}",
@@ -4085,155 +4299,193 @@
  },
  "shell.app_closed": {
   "en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on; this tab can be closed.",
-  "zh": "FIRE蛙 已经关闭，这个标签页不会再更新。要继续，就重新打开 FIRE蛙；这个标签页可以关掉。"
+  "zh": "FIRE蛙 已经关闭，这个标签页不会再更新。要继续，就重新打开 FIRE蛙；这个标签页可以关掉。",
+  "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer ; vous pouvez fermer cet onglet."
  },
  "shell.brand": {
   "en": "FIRE Toad",
-  "zh": "FIRE蛙"
+  "zh": "FIRE蛙",
+  "fr": "FIRE Toad"
  },
  "shell.day_behind": {
   "en": "This page still takes {date} as today and cannot be updated to today yet. Your data is not affected. Reload it later.",
-  "zh": "本页仍以 {date} 为当日计算，暂时无法更新到今天。数据不受影响，请稍后重新加载。"
+  "zh": "本页仍以 {date} 为当日计算，暂时无法更新到今天。数据不受影响，请稍后重新加载。",
+  "fr": "Cette page considère encore le {date} comme aujourd’hui et ne peut pas encore être mise à jour. Vos données ne sont pas touchées. Rechargez-la plus tard."
  },
  "shell.doc_title": {
   "en": "FIRE Toad · {owner}",
-  "zh": "FIRE蛙 · {owner}"
+  "zh": "FIRE蛙 · {owner}",
+  "fr": "FIRE Toad · {owner}"
  },
  "shell.hdr_net_worth": {
   "en": "Net worth",
-  "zh": "净值"
+  "zh": "净值",
+  "fr": "Valeur nette"
  },
  "shell.header_complete_to": {
   "en": "Data as of {date}",
-  "zh": "数据截至 {date}"
+  "zh": "数据截至 {date}",
+  "fr": "Données au {date}"
  },
  "shell.header_nothing_filed": {
   "en": "No statements have been imported yet. Import your first statements in the FIRE Toad app.",
-  "zh": "尚未导入对账单。请在 FIRE蛙 应用中导入第一批对账单。"
+  "zh": "尚未导入对账单。请在 FIRE蛙 应用中导入第一批对账单。",
+  "fr": "Aucun relevé n’a encore été importé. Importez vos premiers relevés dans l’application FIRE Toad."
  },
  "shell.header_typed": {
   "en": "From typed balances · no statement yet",
-  "zh": "手动填写的余额 · 尚无对账单"
+  "zh": "手动填写的余额 · 尚无对账单",
+  "fr": "Soldes saisis · aucun relevé pour l’instant"
  },
  "shell.header_updated": {
   "en": "Updated {date}",
-  "zh": "最近导入 {date}"
+  "zh": "最近导入 {date}",
+  "fr": "Mis à jour le {date}"
  },
  "shell.header_wait_file": {
   "en": "{n} to categorize — open FIRE Toad",
-  "zh": "{n} 笔待分类，请在 FIRE蛙 中处理"
+  "zh": "{n} 笔待分类，请在 FIRE蛙 中处理",
+  "fr": "{n} à classer — ouvrez FIRE Toad"
  },
  "shell.header_wait_link": {
   "en": "{n} to categorize →",
-  "zh": "{n} 笔待分类 →"
+  "zh": "{n} 笔待分类 →",
+  "fr": "{n} à classer →"
  },
  "shell.month_missing_item_none": {
   "en": "{account}: nothing yet",
-  "zh": "{account}：尚无对账单"
+  "zh": "{account}：尚无对账单",
+  "fr": "{account} : rien pour l’instant"
  },
  "shell.month_missing_item_to": {
   "en": "{account} to {date}",
-  "zh": "{account} 仅到 {date}"
+  "zh": "{account} 仅到 {date}",
+  "fr": "{account} jusqu’au {date}"
  },
  "shell.month_missing_list": {
   "en": "Some statements for {month} have not arrived yet: {list}. The month's totals will increase when they arrive.",
-  "zh": "{month}的对账单尚未收齐：{list}。收齐后，该月合计会增加。"
+  "zh": "{month}的对账单尚未收齐：{list}。收齐后，该月合计会增加。",
+  "fr": "Certains relevés de {month} ne sont pas encore arrivés : {list}. Les totaux du mois augmenteront à leur arrivée."
  },
  "shell.month_missing_nolist": {
   "en": "Not every statement for {month} is in yet. Its totals will rise.",
-  "zh": "{month}的对账单尚未收齐。收齐后，该月合计会增加。"
+  "zh": "{month}的对账单尚未收齐。收齐后，该月合计会增加。",
+  "fr": "Les relevés de {month} ne sont pas tous arrivés. Ses totaux augmenteront."
  },
  "shell.month_still_going": {
   "en": "{month} is still going, so its totals will rise.",
-  "zh": "{month}尚未结束，该月合计还会增加。"
+  "zh": "{month}尚未结束，该月合计还会增加。",
+  "fr": "{month} n’est pas terminé : ses totaux augmenteront."
  },
  "shell.nw_abroad_note": {
   "en": "{amount} of it is held abroad, converted at the {date} rate.",
-  "zh": "其中 {amount} 为境外资产，按 {date} 汇率换算。"
+  "zh": "其中 {amount} 为境外资产，按 {date} 汇率换算。",
+  "fr": "Dont {amount} détenus à l’étranger, convertis au taux du {date}."
  },
  "shell.nw_label": {
   "en": "Net worth",
-  "zh": "净值"
+  "zh": "净值",
+  "fr": "Valeur nette"
  },
  "shell.nw_you_owe": {
   "en": "You owe",
-  "zh": "负债"
+  "zh": "负债",
+  "fr": "Vous devez"
  },
  "shell.nw_you_own": {
   "en": "You own",
-  "zh": "资产"
+  "zh": "资产",
+  "fr": "Vous possédez"
  },
  "shell.pill_empty_title": {
   "en": "No transactions recorded this month",
-  "zh": "该月没有交易记录"
+  "zh": "该月没有交易记录",
+  "fr": "Aucune opération enregistrée ce mois-ci"
  },
  "shell.pill_partial_title": {
   "en": "Some statements for this month have not arrived yet",
-  "zh": "该月的对账单尚未收齐"
+  "zh": "该月的对账单尚未收齐",
+  "fr": "Certains relevés de ce mois ne sont pas encore arrivés"
  },
  "shell.sections_toggle": {
   "en": "Sections of this page",
-  "zh": "本页目录"
+  "zh": "本页目录",
+  "fr": "Sections de cette page"
  },
  "shell.term_example": {
   "en": "Example",
-  "zh": "示例"
+  "zh": "示例",
+  "fr": "Exemple"
  },
  "shell.term_here": {
   "en": "On this page",
-  "zh": "本页用法"
+  "zh": "本页用法",
+  "fr": "Sur cette page"
  },
  "shell.term_more": {
   "en": "In the Glossary →",
-  "zh": "查看名词解释 →"
+  "zh": "查看名词解释 →",
+  "fr": "Dans le glossaire →"
  },
  "shell.term_not": {
   "en": "Not to be confused with",
-  "zh": "易混淆"
+  "zh": "易混淆",
+  "fr": "À ne pas confondre avec"
  },
  "shell.term_own": {
   "en": "A word on this page",
-  "zh": "本页用词"
+  "zh": "本页用词",
+  "fr": "Un terme de cette page"
  },
  "shell.to_panel": {
   "en": "Monthly import →",
-  "zh": "月度导入 →"
+  "zh": "月度导入 →",
+  "fr": "Import mensuel →"
  },
  "shell.to_setup": {
   "en": "Set up →",
-  "zh": "开始建账 →"
+  "zh": "开始建账 →",
+  "fr": "Configurer →"
  },
  "shell.version": {
   "en": "v{version}",
-  "zh": "v{version}"
+  "zh": "v{version}",
+  "fr": "v{version}"
  },
  "shell.wait_broker_activity": {
   "en": "with a broker's transaction history",
-  "zh": "需要券商的交易记录"
+  "zh": "需要券商的交易记录",
+  "fr": "avec l’historique des opérations d’un courtier"
  },
  "shell.wait_broker_holdings": {
   "en": "with a broker's holdings",
-  "zh": "需要券商的持仓记录"
+  "zh": "需要券商的持仓记录",
+  "fr": "avec les placements d’un courtier"
  },
  "shell.wait_chequing": {
   "en": "with a chequing statement",
-  "zh": "需要支票账户对账单"
+  "zh": "需要支票账户对账单",
+  "fr": "avec un relevé de compte chèques"
  },
  "shell.wait_fire_goal": {
   "en": "with a FIRE goal",
-  "zh": "需要先设定 FIRE 目标"
+  "zh": "需要先设定 FIRE 目标",
+  "fr": "avec un objectif FIRE"
  },
  "shell.wait_invested": {
   "en": "with something invested",
-  "zh": "需要已有投资"
+  "zh": "需要已有投资",
+  "fr": "avec des placements"
  },
  "shell.wait_statement": {
   "en": "with a bank or card statement",
-  "zh": "需要银行或信用卡对账单"
+  "zh": "需要银行或信用卡对账单",
+  "fr": "avec un relevé bancaire ou de carte"
  },
  "shell.waiting_fold": {
   "en": "Waiting for data",
-  "zh": "等待数据"
+  "zh": "等待数据",
+  "fr": "En attente de données"
  },
  "spend.ins_card_interest": {
   "en": "<b>Card interest</b> cost {amount} in {year}.",

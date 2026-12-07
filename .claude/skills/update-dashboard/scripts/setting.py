@@ -67,7 +67,7 @@ def run(root, key=None, raw=None, reset=False, write=False, say=None):
         return verbs.result(res, 1, lines)
     res["before"] = settings.value(key, files)
     if settings.locked(key, files):
-        emit(f"  ✗ {row['en']} is the sum of several lines of the plan, so it cannot be changed as one number. "
+        emit(f"  ✗ {row['name']['en']} is the sum of several lines of the plan, so it cannot be changed as one number. "
              f"Change the line itself in funds.json.")
         return verbs.result(res, 1, lines)
     today = datetime.date.today().isoformat()
@@ -84,7 +84,7 @@ def run(root, key=None, raw=None, reset=False, write=False, say=None):
         emit(f"  ✗ {e}")
         return verbs.result(res, 1, lines)
     res["after"] = settings.value(key, files)
-    emit(f"=== setting — {row['en']} ===")
+    emit(f"=== setting — {row['name']['en']} ===")
     emit(f"  {show(res['before'], row['kind'])}  →  {show(res['after'], row['kind'])}")
     if not write:
         emit("\n  nothing written. Run with --write to apply.")

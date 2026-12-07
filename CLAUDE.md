@@ -211,7 +211,7 @@ the system browser (the packaged Mac app, its own window instead — below), and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
 step at a time under a four-part bar, *get the files, import, categorize, done*, each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
-English and Chinese (`?lang=`, remembered in `.firetoad/settings.json`, else profile.json `lang`),
+every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
 and each missing file's *how do I get it* read from `parsers/support.py` (2026-11-07, after the
 first version's four internal names left the owner not knowing what to do). Every question the
 import raises carries `facts` (kind, amount, date, sender, merchant) beside its English `what`:
@@ -246,7 +246,7 @@ rules) — the packaged app brings the copy up to its own version by itself, wit
 that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. Inside
 the app the binary doubles as the interpreter for the core's own subprocess calls. Released
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens** (step 2): while a folder is not set up (the demo's, or blank), `/panel` is the
-wizard — the setup skill's interview in six screens, in English or Chinese like the panel, drafted by `setup/scripts/wizard.py` from
+wizard — the setup skill's interview in six screens, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
 import. No file is needed (2026-11-29): with nothing in `inbox/` the owner types the accounts and
 today's balances, each one `stated` until a statement is attached to it in the monthly panel
@@ -294,9 +294,9 @@ build and signing.
 
 ## Nothing in a dashboard is typed by hand
 
-<!-- LINT:CONSTS n=57 -->
+<!-- LINT:CONSTS n=58 -->
 `rebuild.py` builds the dashboard from `templates/dashboards/` and `findata/`, deriving
-**57 constants**: ACCT, ANCHOR_Y, BOOKV, BORN, BROKER, CARD_INTEREST, CATS, CHEQUING, COAST_R, COMMITTED_KEEP, DATA, DEBT_ACCTS, DEBT_NOTE, DECISIONS, DOC_LATEST, DRAWDOWN, FGN, FIRE, FIRE_GOAL, FOREIGN, FUNDS, FX, GAPS, HIST, HOME_CARE, IMPORTS, IMPORT_DAY, INVEST, LANG_DEFAULT, LEDGER_THRU, LIFE_TO, LOANS, LTC_TIERS, MONTH_SKIP, NWPARTS, NW_DEBT, NW_HISTORY, PENSIONS, PERF, PLAN_BASE_DEFAULT, PORT_HISTORY, PROFILE, REACH, RET_HIST, RULES, SAVINGS, SETTINGS, SPENDING, STMT_END, STR, SUBMITTED, SUB_KEYS, TASKS, TODAY, USUAL, WSDEP, WSINC. It compares without writing by default; `--write`
+**58 constants**: ACCT, ANCHOR_Y, BOOKV, BORN, BROKER, CARD_INTEREST, CATS, CHEQUING, COAST_R, COMMITTED_KEEP, DATA, DEBT_ACCTS, DEBT_NOTE, DECISIONS, DOC_LATEST, DRAWDOWN, FGN, FIRE, FIRE_GOAL, FOREIGN, FUNDS, FX, GAPS, HIST, HOME_CARE, IMPORTS, IMPORT_DAY, INVEST, LANG_DEFAULT, LANGS, LEDGER_THRU, LIFE_TO, LOANS, LTC_TIERS, MONTH_SKIP, NWPARTS, NW_DEBT, NW_HISTORY, PENSIONS, PERF, PLAN_BASE_DEFAULT, PORT_HISTORY, PROFILE, REACH, RET_HIST, RULES, SAVINGS, SETTINGS, SPENDING, STMT_END, STR, SUBMITTED, SUB_KEYS, TASKS, TODAY, USUAL, WSDEP, WSINC. It compares without writing by default; `--write`
 applies, and it is idempotent. `--template DIR` writes the page with every constant emptied,
 which is what the template *is*: page code and nobody's numbers.
 

@@ -15,146 +15,144 @@ A CSV map's `verified` flag in csv_bank.PROFILES has to agree with its row here 
 import re
 
 FORMATS = {
-    "pdf": ("PDF statement", "PDF 对账单"),
-    "ofx": ("OFX / QFX download", "OFX / QFX 下载"),
-    "csv": ("CSV download", "CSV 下载"),
-    "holdings": ("Holdings export (CSV)", "持仓导出（CSV）"),
-    "activities": ("Activities export (CSV)", "交易记录导出（CSV）"),
+    "pdf": {"en": "PDF statement", "zh": "PDF 对账单"},
+    "ofx": {"en": "OFX / QFX download", "zh": "OFX / QFX 下载"},
+    "csv": {"en": "CSV download", "zh": "CSV 下载"},
+    "holdings": {"en": "Holdings export (CSV)", "zh": "持仓导出（CSV）"},
+    "activities": {"en": "Activities export (CSV)", "zh": "交易记录导出（CSV）"},
 }
 
 STATUS = {
-    "confirmed": ("✓ Confirmed on a real file", "✓ 已用真实文件确认"),
-    "expected": ("Expected to work (a standard format), not yet seen", "应该可用（标准格式），还没见过真实文件"),
-    "unconfirmed": ("Layout from others' descriptions, not yet seen", "格式来自他人描述，还没见过真实文件"),
-    "no": ("✗ Not read", "✗ 不读取"),
+    "confirmed": {"en": "✓ Confirmed on a real file", "zh": "✓ 已用真实文件确认"},
+    "expected": {"en": "Expected to work (a standard format), not yet seen", "zh": "应该可用（标准格式），还没见过真实文件"},
+    "unconfirmed": {"en": "Layout from others' descriptions, not yet seen", "zh": "格式来自他人描述，还没见过真实文件"},
+    "no": {"en": "✗ Not read", "zh": "✗ 不读取"},
 }
 
-# bank, accounts, format, status, csv profile (when a CSV map exists), how to get it, a note — each in en / zh
+# bank, accounts, format, status, csv profile (when a CSV map exists), how to get it, a note — each {language: text}
 SUPPORT = [
-    {"bank": "RBC", "accounts": ("Chequing, savings, Visa", "支票、储蓄、Visa"), "format": "pdf", "status": "confirmed",
-     "how": ("Online Banking → Statements, one PDF per account a month", "网银 → Statements，每个账户每月一份 PDF"),
-     "note": ("Reconciled to the totals each statement prints. The best choice for chequing: it names who sent an e-Transfer.",
-              "按每份对账单印的合计核对。支票账户最好用这个：它写着 e-Transfer 是谁转的。")},
-    {"bank": "RBC", "accounts": ("Chequing, savings, Visa", "支票、储蓄、Visa"), "format": "ofx", "status": "confirmed",
-     "how": ("Account Services → Download Transactions → Money, a date range, all accounts in one file",
-             "Account Services → Download Transactions → Money，选日期范围，所有账户一个文件"),
-     "note": ("Checks itself against the bank's balance. It does not name who sent an e-Transfer, so each one is asked.",
-              "按银行给的余额自己核对。不写 e-Transfer 是谁转的，所以每笔都要问。")},
-    {"bank": "RBC", "accounts": ("Chequing, savings, Visa", "支票、储蓄、Visa"), "format": "csv", "status": "confirmed", "profile": "rbc",
-     "how": ("Download Transactions → Comma Delimited", "Download Transactions → Comma Delimited"),
-     "note": ("No balance in the file: the balance your app shows is asked each month. Prefer OFX.",
-              "文件里没有余额：每月要报一次 app 上的余额。优先用 OFX。")},
-    {"bank": "BMO", "accounts": ("Chequing, savings, Mastercard", "支票、储蓄、Mastercard"), "format": "pdf", "status": "confirmed",
-     "how": ("Online Banking → Statements", "网银 → Statements"),
-     "note": ("From October 2026 chequing and savings come as one statement.", "2026 年 10 月起支票和储蓄合成一份对账单。")},
-    {"bank": "BMO", "accounts": ("Chequing, savings, US-dollar accounts", "支票、储蓄、美元账户"), "format": "ofx", "status": "confirmed",
-     "how": ("Account → Transactions → Download → .ofx format, between two dates (two months at most)",
-             "账户 → Transactions → Download → .ofx 格式，选两个日期之间（最多两个月）"),
-     "note": ("Checks itself against the bank's balance. The first time, setup asks which account each id in the file is.",
-              "按银行给的余额自己核对。第一次 setup 会问文件里每个编号对应哪个账户。")},
-    {"bank": "BMO", "accounts": ("Mastercard", "Mastercard"), "format": "ofx", "status": "expected",
-     "how": ("A separate download, from the card's own page → Download → .ofx format",
-             "单独下载：信用卡自己的页面 → Download → .ofx 格式"), "note": ("", "")},
-    {"bank": "BMO", "accounts": ("Chequing, savings, US-dollar accounts", "支票、储蓄、美元账户"), "format": "csv", "status": "confirmed",
+    {"bank": "RBC", "accounts": {"en": "Chequing, savings, Visa", "zh": "支票、储蓄、Visa"}, "format": "pdf", "status": "confirmed",
+     "how": {"en": "Online Banking → Statements, one PDF per account a month", "zh": "网银 → Statements，每个账户每月一份 PDF"},
+     "note": {"en": "Reconciled to the totals each statement prints. The best choice for chequing: it names who sent an e-Transfer.",
+              "zh": "按每份对账单印的合计核对。支票账户最好用这个：它写着 e-Transfer 是谁转的。"}},
+    {"bank": "RBC", "accounts": {"en": "Chequing, savings, Visa", "zh": "支票、储蓄、Visa"}, "format": "ofx", "status": "confirmed",
+     "how": {"en": "Account Services → Download Transactions → Money, a date range, all accounts in one file",
+             "zh": "Account Services → Download Transactions → Money，选日期范围，所有账户一个文件"},
+     "note": {"en": "Checks itself against the bank's balance. It does not name who sent an e-Transfer, so each one is asked.",
+              "zh": "按银行给的余额自己核对。不写 e-Transfer 是谁转的，所以每笔都要问。"}},
+    {"bank": "RBC", "accounts": {"en": "Chequing, savings, Visa", "zh": "支票、储蓄、Visa"}, "format": "csv", "status": "confirmed", "profile": "rbc",
+     "how": {"en": "Download Transactions → Comma Delimited", "zh": "Download Transactions → Comma Delimited"},
+     "note": {"en": "No balance in the file: the balance your app shows is asked each month. Prefer OFX.",
+              "zh": "文件里没有余额：每月要报一次 app 上的余额。优先用 OFX。"}},
+    {"bank": "BMO", "accounts": {"en": "Chequing, savings, Mastercard", "zh": "支票、储蓄、Mastercard"}, "format": "pdf", "status": "confirmed",
+     "how": {"en": "Online Banking → Statements", "zh": "网银 → Statements"},
+     "note": {"en": "From October 2026 chequing and savings come as one statement.", "zh": "2026 年 10 月起支票和储蓄合成一份对账单。"}},
+    {"bank": "BMO", "accounts": {"en": "Chequing, savings, US-dollar accounts", "zh": "支票、储蓄、美元账户"}, "format": "ofx", "status": "confirmed",
+     "how": {"en": "Account → Transactions → Download → .ofx format, between two dates (two months at most)",
+             "zh": "账户 → Transactions → Download → .ofx 格式，选两个日期之间（最多两个月）"},
+     "note": {"en": "Checks itself against the bank's balance. The first time, setup asks which account each id in the file is.",
+              "zh": "按银行给的余额自己核对。第一次 setup 会问文件里每个编号对应哪个账户。"}},
+    {"bank": "BMO", "accounts": {"en": "Mastercard", "zh": "Mastercard"}, "format": "ofx", "status": "expected",
+     "how": {"en": "A separate download, from the card's own page → Download → .ofx format",
+             "zh": "单独下载：信用卡自己的页面 → Download → .ofx 格式"}, "note": {"en": "", "zh": ""}},
+    {"bank": "BMO", "accounts": {"en": "Chequing, savings, US-dollar accounts", "zh": "支票、储蓄、美元账户"}, "format": "csv", "status": "confirmed",
      "profile": "bmo",
-     "how": ("Account → Transactions → Download → .csv format, one account at a time", "账户 → Transactions → Download → .csv 格式，一次只下一个账户"),
-     "note": ("The file has a section for every account and nothing saying which is which, so a file with rows for "
+     "how": {"en": "Account → Transactions → Download → .csv format, one account at a time", "zh": "账户 → Transactions → Download → .csv 格式，一次只下一个账户"},
+     "note": {"en": "The file has a section for every account and nothing saying which is which, so a file with rows for "
               "more than one is refused. No balance in it: the balance your app shows is asked. Prefer OFX.",
-              "文件里每个账户占一段，却没写哪段是哪个账户，所以有几个账户的文件会被拒。文件里也没有余额，"
-              "要报一次 app 上的余额。优先用 OFX。")},
-    {"bank": "BMO", "accounts": ("Mastercard", "Mastercard"), "format": "csv", "status": "confirmed", "profile": "bmo_card",
-     "how": ("A separate download, from the card's own page → Download → .csv format",
-             "单独下载：信用卡自己的页面 → Download → .csv 格式"),
-     "note": ("No balance in it: the balance your app shows is asked.", "文件里没有余额，要报一次 app 上的余额。")},
-    {"bank": "TD", "accounts": ("Chequing, US-dollar chequing", "支票、美元支票"), "format": "ofx", "status": "confirmed",
-     "how": ("EasyWeb → Download transactions → Quicken or Money", "EasyWeb → Download transactions → Quicken 或 Money"),
-     "note": ("Carries the account's currency and TD's own balance.", "文件里有币种和 TD 自己的余额。")},
-    {"bank": "TD", "accounts": ("Savings, Visa", "储蓄、Visa"), "format": "ofx", "status": "expected",
-     "how": ("EasyWeb → Download transactions → Quicken or Money", "EasyWeb → Download transactions → Quicken 或 Money"), "note": ("", "")},
-    {"bank": "TD", "accounts": ("Chequing", "支票"), "format": "csv", "status": "confirmed", "profile": "td",
-     "how": ("EasyWeb → Download transactions → Spreadsheet (accountactivity.csv)", "EasyWeb → Download transactions → Spreadsheet（accountactivity.csv）"),
-     "note": ("Has a balance column, checked row by row. No currency in it: a US-dollar account is asked. Prefer OFX.",
-              "有余额列，逐行核对。文件里没有币种：美元账户会问一次。优先用 OFX。")},
-    {"bank": "TD", "accounts": ("Visa", "Visa"), "format": "csv", "status": "unconfirmed",
-     "how": ("EasyWeb → the card → Download transactions → Spreadsheet", "EasyWeb → 信用卡 → Download transactions → Spreadsheet"),
-     "note": ("Same columns as chequing by report, dates MM/DD/YYYY; no real file read yet.", "据说和支票同样的列，日期是 MM/DD/YYYY；还没读过真实文件。")},
-    {"bank": "Scotiabank", "accounts": ("Chequing, savings, credit cards", "支票、储蓄、信用卡"), "format": "ofx", "status": "expected",
-     "how": ("Online banking → the account → Download → Quicken (QFX)", "网银 → 账户 → Download → Quicken（QFX）"), "note": ("", "")},
-    {"bank": "Scotiabank", "accounts": ("Chequing, savings, credit cards", "支票、储蓄、信用卡"), "format": "csv", "status": "unconfirmed", "profile": "scotia",
-     "how": ("Online banking → the account → Download → CSV", "网银 → 账户 → Download → CSV"),
-     "note": ("A download stops at 100 rows: get one statement period at a time.", "一次最多下载 100 行：按账单期分次下载。")},
-    {"bank": "CIBC", "accounts": ("Chequing, savings, credit cards", "支票、储蓄、信用卡"), "format": "ofx", "status": "expected",
-     "how": ("Online banking → Download Transactions → Quicken or Money", "网银 → Download Transactions → Quicken 或 Money"), "note": ("", "")},
-    {"bank": "CIBC", "accounts": ("Chequing, savings, credit cards", "支票、储蓄、信用卡"), "format": "csv", "status": "unconfirmed", "profile": "cibc",
-     "how": ("Online banking → Download Transactions → spreadsheet", "网银 → Download Transactions → spreadsheet"), "note": ("", "")},
-    {"bank": "Tangerine", "accounts": ("Chequing, savings, credit card", "支票、储蓄、信用卡"), "format": "ofx", "status": "expected",
-     "how": ("Website (not the app) → the account → Download → QFX or Money", "网页版（不是 app）→ 账户 → Download → QFX 或 Money"), "note": ("", "")},
-    {"bank": "Tangerine", "accounts": ("Chequing, savings, credit card", "支票、储蓄、信用卡"), "format": "csv", "status": "unconfirmed", "profile": "tangerine",
-     "how": ("Website → the account → Download → CSV", "网页版 → 账户 → Download → CSV"), "note": ("", "")},
-    {"bank": "Simplii", "accounts": ("Chequing, savings", "支票、储蓄"), "format": "csv", "status": "unconfirmed", "profile": "simplii",
-     "how": ("Online banking → Download → CSV", "网银 → Download → CSV"),
-     "note": ("Its QFX download has been reported not to open in other programs.", "有人反映它的 QFX 在别的软件里打不开。")},
-    {"bank": "EQ Bank", "accounts": ("Savings", "储蓄"), "format": "csv", "status": "unconfirmed",
-     "how": ("The account's transactions → the download arrow", "账户交易页 → 下载箭头"),
-     "note": ("Nothing describes its columns: setup reads the first lines with you and maps them.",
-              "查不到它的列格式：setup 会和你一起看前几行，再起草对应表。")},
-    {"bank": "Any other bank", "accounts": ("—", "—"), "format": "ofx", "status": "expected",
-     "how": ("The Money or Quicken choice in online banking", "网银下载里的 Money 或 Quicken"),
-     "note": ("OFX is one standard; a file that does not check itself against its balance is refused, never guessed.",
-              "OFX 是统一标准；对不上自己余额的文件会被拒，不会去猜。")},
-    {"bank": "Wealthsimple", "accounts": ("TFSA, RRSP, FHSA, non-registered, crypto", "TFSA、RRSP、FHSA、非注册、加密"), "format": "holdings", "status": "confirmed",
-     "how": ("In the app: the holdings report, as CSV", "在 App 里导出持仓报告（CSV）"),
-     "note": ("What each account holds today, at today's prices.", "每个账户现在持有什么、按今天的价格值多少。")},
-    {"bank": "Wealthsimple", "accounts": ("TFSA, RRSP, FHSA, non-registered, crypto", "TFSA、RRSP、FHSA、非注册、加密"), "format": "activities", "status": "confirmed",
-     "how": ("In the app: the activities export, as CSV, a date range", "在 App 里导出交易记录（CSV），选日期范围"),
-     "note": ("Deposits, buys, sells and dividends; the exchange rate is taken from it too.",
-              "存入、买入、卖出和分红；汇率也从这里取。")},
+              "zh": "文件里每个账户占一段，却没写哪段是哪个账户，所以有几个账户的文件会被拒。文件里也没有余额，"
+              "要报一次 app 上的余额。优先用 OFX。"}},
+    {"bank": "BMO", "accounts": {"en": "Mastercard", "zh": "Mastercard"}, "format": "csv", "status": "confirmed", "profile": "bmo_card",
+     "how": {"en": "A separate download, from the card's own page → Download → .csv format",
+             "zh": "单独下载：信用卡自己的页面 → Download → .csv 格式"},
+     "note": {"en": "No balance in it: the balance your app shows is asked.", "zh": "文件里没有余额，要报一次 app 上的余额。"}},
+    {"bank": "TD", "accounts": {"en": "Chequing, US-dollar chequing", "zh": "支票、美元支票"}, "format": "ofx", "status": "confirmed",
+     "how": {"en": "EasyWeb → Download transactions → Quicken or Money", "zh": "EasyWeb → Download transactions → Quicken 或 Money"},
+     "note": {"en": "Carries the account's currency and TD's own balance.", "zh": "文件里有币种和 TD 自己的余额。"}},
+    {"bank": "TD", "accounts": {"en": "Savings, Visa", "zh": "储蓄、Visa"}, "format": "ofx", "status": "expected",
+     "how": {"en": "EasyWeb → Download transactions → Quicken or Money", "zh": "EasyWeb → Download transactions → Quicken 或 Money"}, "note": {"en": "", "zh": ""}},
+    {"bank": "TD", "accounts": {"en": "Chequing", "zh": "支票"}, "format": "csv", "status": "confirmed", "profile": "td",
+     "how": {"en": "EasyWeb → Download transactions → Spreadsheet (accountactivity.csv)", "zh": "EasyWeb → Download transactions → Spreadsheet（accountactivity.csv）"},
+     "note": {"en": "Has a balance column, checked row by row. No currency in it: a US-dollar account is asked. Prefer OFX.",
+              "zh": "有余额列，逐行核对。文件里没有币种：美元账户会问一次。优先用 OFX。"}},
+    {"bank": "TD", "accounts": {"en": "Visa", "zh": "Visa"}, "format": "csv", "status": "unconfirmed",
+     "how": {"en": "EasyWeb → the card → Download transactions → Spreadsheet", "zh": "EasyWeb → 信用卡 → Download transactions → Spreadsheet"},
+     "note": {"en": "Same columns as chequing by report, dates MM/DD/YYYY; no real file read yet.", "zh": "据说和支票同样的列，日期是 MM/DD/YYYY；还没读过真实文件。"}},
+    {"bank": "Scotiabank", "accounts": {"en": "Chequing, savings, credit cards", "zh": "支票、储蓄、信用卡"}, "format": "ofx", "status": "expected",
+     "how": {"en": "Online banking → the account → Download → Quicken (QFX)", "zh": "网银 → 账户 → Download → Quicken（QFX）"}, "note": {"en": "", "zh": ""}},
+    {"bank": "Scotiabank", "accounts": {"en": "Chequing, savings, credit cards", "zh": "支票、储蓄、信用卡"}, "format": "csv", "status": "unconfirmed", "profile": "scotia",
+     "how": {"en": "Online banking → the account → Download → CSV", "zh": "网银 → 账户 → Download → CSV"},
+     "note": {"en": "A download stops at 100 rows: get one statement period at a time.", "zh": "一次最多下载 100 行：按账单期分次下载。"}},
+    {"bank": "CIBC", "accounts": {"en": "Chequing, savings, credit cards", "zh": "支票、储蓄、信用卡"}, "format": "ofx", "status": "expected",
+     "how": {"en": "Online banking → Download Transactions → Quicken or Money", "zh": "网银 → Download Transactions → Quicken 或 Money"}, "note": {"en": "", "zh": ""}},
+    {"bank": "CIBC", "accounts": {"en": "Chequing, savings, credit cards", "zh": "支票、储蓄、信用卡"}, "format": "csv", "status": "unconfirmed", "profile": "cibc",
+     "how": {"en": "Online banking → Download Transactions → spreadsheet", "zh": "网银 → Download Transactions → spreadsheet"}, "note": {"en": "", "zh": ""}},
+    {"bank": "Tangerine", "accounts": {"en": "Chequing, savings, credit card", "zh": "支票、储蓄、信用卡"}, "format": "ofx", "status": "expected",
+     "how": {"en": "Website (not the app) → the account → Download → QFX or Money", "zh": "网页版（不是 app）→ 账户 → Download → QFX 或 Money"}, "note": {"en": "", "zh": ""}},
+    {"bank": "Tangerine", "accounts": {"en": "Chequing, savings, credit card", "zh": "支票、储蓄、信用卡"}, "format": "csv", "status": "unconfirmed", "profile": "tangerine",
+     "how": {"en": "Website → the account → Download → CSV", "zh": "网页版 → 账户 → Download → CSV"}, "note": {"en": "", "zh": ""}},
+    {"bank": "Simplii", "accounts": {"en": "Chequing, savings", "zh": "支票、储蓄"}, "format": "csv", "status": "unconfirmed", "profile": "simplii",
+     "how": {"en": "Online banking → Download → CSV", "zh": "网银 → Download → CSV"},
+     "note": {"en": "Its QFX download has been reported not to open in other programs.", "zh": "有人反映它的 QFX 在别的软件里打不开。"}},
+    {"bank": "EQ Bank", "accounts": {"en": "Savings", "zh": "储蓄"}, "format": "csv", "status": "unconfirmed",
+     "how": {"en": "The account's transactions → the download arrow", "zh": "账户交易页 → 下载箭头"},
+     "note": {"en": "Nothing describes its columns: setup reads the first lines with you and maps them.",
+              "zh": "查不到它的列格式：setup 会和你一起看前几行，再起草对应表。"}},
+    {"bank": "Any other bank", "accounts": {"en": "—", "zh": "—"}, "format": "ofx", "status": "expected",
+     "how": {"en": "The Money or Quicken choice in online banking", "zh": "网银下载里的 Money 或 Quicken"},
+     "note": {"en": "OFX is one standard; a file that does not check itself against its balance is refused, never guessed.",
+              "zh": "OFX 是统一标准；对不上自己余额的文件会被拒，不会去猜。"}},
+    {"bank": "Wealthsimple", "accounts": {"en": "TFSA, RRSP, FHSA, non-registered, crypto", "zh": "TFSA、RRSP、FHSA、非注册、加密"}, "format": "holdings", "status": "confirmed",
+     "how": {"en": "In the app: the holdings report, as CSV", "zh": "在 App 里导出持仓报告（CSV）"},
+     "note": {"en": "What each account holds today, at today's prices.", "zh": "每个账户现在持有什么、按今天的价格值多少。"}},
+    {"bank": "Wealthsimple", "accounts": {"en": "TFSA, RRSP, FHSA, non-registered, crypto", "zh": "TFSA、RRSP、FHSA、非注册、加密"}, "format": "activities", "status": "confirmed",
+     "how": {"en": "In the app: the activities export, as CSV, a date range", "zh": "在 App 里导出交易记录（CSV），选日期范围"},
+     "note": {"en": "Deposits, buys, sells and dividends; the exchange rate is taken from it too.",
+              "zh": "存入、买入、卖出和分红；汇率也从这里取。"}},
 ]
 
 # Every bank and broker the page names, in its order, with the one way to start. A broker with no
 # row in SUPPORT has no reader yet; the page still names it, so a user can see that it was looked at.
 INSTITUTIONS = [
-    ("RBC", "bank", ("**OFX**: one download carries every account. If you receive many e-Transfers, use the PDF statement "
+    ("RBC", "bank", {"en": "**OFX**: one download carries every account. If you receive many e-Transfers, use the PDF statement "
                      "for chequing instead: it names who sent each one, so nothing has to be asked.",
-                     "**OFX**：一次下载包含所有账户。如果你常收 e-Transfer，支票账户改用 PDF 对账单："
-                     "它写着每笔是谁转的，就不用一笔笔回答。")),
-    ("BMO", "bank", ("**OFX** for chequing, savings and US-dollar accounts, in one download. The Mastercard is a separate "
+                     "zh": "**OFX**：一次下载包含所有账户。如果你常收 e-Transfer，支票账户改用 PDF 对账单："
+                     "它写着每笔是谁转的，就不用一笔笔回答。"}),
+    ("BMO", "bank", {"en": "**OFX** for chequing, savings and US-dollar accounts, in one download. The Mastercard is a separate "
                      "download from the card's own page: the **CSV** (it asks the balance your app shows) or the **PDF "
                      "statement** (it asks nothing).",
-                     "支票、储蓄、美元账户用 **OFX**，一次下完。Mastercard 要在信用卡自己的页面单独下载："
-                     "用 **CSV**（要报一次 app 上的余额）或 **PDF 对账单**（什么都不用报）。")),
-    ("TD", "bank", ("**OFX** first; the CSV if the OFX will not read.", "先用 **OFX**；读不了再用 CSV。")),
-    ("Scotiabank", "bank", ("**OFX** first; the CSV if the OFX will not read.", "先用 **OFX**；读不了再用 CSV。")),
-    ("CIBC", "bank", ("**OFX** first; the CSV if the OFX will not read.", "先用 **OFX**；读不了再用 CSV。")),
-    ("Tangerine", "bank", ("**OFX**, from the website rather than the app; the CSV if it will not read.",
-                           "用网页版下载 **OFX**（app 里没有）；读不了再用 CSV。")),
-    ("Simplii", "bank", ("**CSV**.", "**CSV**。")),
-    ("EQ Bank", "bank", ("**CSV**; the first time, setup reads its columns with you.", "**CSV**；第一次 setup 会和你一起认它的列。")),
-    ("Any other bank", "bank", ("**OFX**, if online banking offers a Money or Quicken download. If not, the **PDF statement**: "
+                     "zh": "支票、储蓄、美元账户用 **OFX**，一次下完。Mastercard 要在信用卡自己的页面单独下载："
+                     "用 **CSV**（要报一次 app 上的余额）或 **PDF 对账单**（什么都不用报）。"}),
+    ("TD", "bank", {"en": "**OFX** first; the CSV if the OFX will not read.", "zh": "先用 **OFX**；读不了再用 CSV。"}),
+    ("Scotiabank", "bank", {"en": "**OFX** first; the CSV if the OFX will not read.", "zh": "先用 **OFX**；读不了再用 CSV。"}),
+    ("CIBC", "bank", {"en": "**OFX** first; the CSV if the OFX will not read.", "zh": "先用 **OFX**；读不了再用 CSV。"}),
+    ("Tangerine", "bank", {"en": "**OFX**, from the website rather than the app; the CSV if it will not read.",
+                           "zh": "用网页版下载 **OFX**（app 里没有）；读不了再用 CSV。"}),
+    ("Simplii", "bank", {"en": "**CSV**.", "zh": "**CSV**。"}),
+    ("EQ Bank", "bank", {"en": "**CSV**; the first time, setup reads its columns with you.", "zh": "**CSV**；第一次 setup 会和你一起认它的列。"}),
+    ("Any other bank", "bank", {"en": "**OFX**, if online banking offers a Money or Quicken download. If not, the **PDF statement**: "
                                 "Claude reads it by hand.",
-                                "网银里有 Money 或 Quicken 下载，就用 **OFX**。没有的话用 **PDF 对账单**，由 Claude 手读。")),
-    ("Wealthsimple", "broker", ("**Both CSV exports** each month: holdings and activities. A cash account has no export: its "
+                                "zh": "网银里有 Money 或 Quicken 下载，就用 **OFX**。没有的话用 **PDF 对账单**，由 Claude 手读。"}),
+    ("Wealthsimple", "broker", {"en": "**Both CSV exports** each month: holdings and activities. A cash account has no export: its "
                                 "balance is read from the app.",
-                                "每月导出**两个 CSV**：持仓和交易记录。现金账户没有导出文件，余额从 App 里看。")),
+                                "zh": "每月导出**两个 CSV**：持仓和交易记录。现金账户没有导出文件，余额从 App 里看。"}),
 ]
 OTHER_BROKERS = ["Questrade", "Interactive Brokers", "RBC Direct Investing", "TD Direct Investing", "BMO InvestorLine",
                  "CIBC Investor's Edge", "Scotia iTRADE", "National Bank Direct Brokerage", "Qtrade", "Any other broker"]
-BALANCE_ONLY = ("No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. "
+BALANCE_ONLY = {"en": "No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. "
                 "It counts in net worth; the Investing pages do not show what it holds.",
-                "还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。"
-                "它算进净资产，但投资页面看不到它持有什么。")
+                "zh": "还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。"
+                "它算进净资产，但投资页面看不到它持有什么。"}
 INSTITUTIONS += [(b, "broker", BALANCE_ONLY) for b in OTHER_BROKERS]
 
-TITLE = ("Supported banks and brokers", "支持的银行和券商")
-INTRO = (
-    "Which files FIRE Toad reads, institution by institution. Every file has to reconcile before it is "
+TITLE = {"en": "Supported banks and brokers", "zh": "支持的银行和券商"}
+INTRO = {"en": "Which files FIRE Toad reads, institution by institution. Every file has to reconcile before it is "
     "let in: a statement to the totals it prints, an OFX download to the bank's own balance, a CSV to "
     "its balances or to the balance your app shows.",
-    "FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对通过才收进来：对账单要对上它印的合计，"
-    "OFX 要对上银行给的余额，CSV 要对上文件里的余额或 app 上的余额。")
-GUIDE_HEAD = ("Which to use", "用哪种")
-GUIDE = (
-    ["**OFX / QFX** — the first choice. One download carries every account at the bank, for the dates you pick, "
+    "zh": "FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对通过才收进来：对账单要对上它印的合计，"
+    "OFX 要对上银行给的余额，CSV 要对上文件里的余额或 app 上的余额。"}
+GUIDE_HEAD = {"en": "Which to use", "zh": "用哪种"}
+GUIDE = {"en": ["**OFX / QFX** — the first choice. One download carries every account at the bank, for the dates you pick, "
      "and it checks itself against the bank's balance.",
      "**PDF statement** — the most complete: it names who sent an e-Transfer and prints totals to check against. "
      "But it is one file per account a month.",
@@ -163,29 +161,31 @@ GUIDE = (
      "worth, with no transactions behind it.",
      "Whatever you download, pick a **date range**, never \"since last download\": the bank moves that mark every "
      "time you download."],
-    ["**OFX / QFX**：首选。一次下载包含这家银行所有账户，日期自己选，还会自己对上银行的余额。",
+    "zh": ["**OFX / QFX**：首选。一次下载包含这家银行所有账户，日期自己选，还会自己对上银行的余额。",
      "**PDF 对账单**：信息最全，写着 e-Transfer 是谁转的，印着合计可以核对。但每个账户每月一份。",
      "**CSV**：最后选。多数文件没有余额，每月要报一次 app 上的余额。",
      "**只记余额**：以上都读不了的时候，每月报一次 app 上的总数。算进净资产，但没有交易明细。",
-     "不管下载哪种，都选**日期范围**，不要选「上次下载以来」：每下载一次，银行都会改这个标记。"])
-NOTE = ("This page is written from the tool's own table (`parsers/support.py`); a status changes only "
+     "不管下载哪种，都选**日期范围**，不要选「上次下载以来」：每下载一次，银行都会改这个标记。"]}
+NOTE = {"en": "This page is written from the tool's own table (`parsers/support.py`); a status changes only "
         "when a real file has been read.",
-        "这一页由工具自己的表（`parsers/support.py`）生成；只有读过真实文件，状态才会改。")
+        "zh": "这一页由工具自己的表（`parsers/support.py`）生成；只有读过真实文件，状态才会改。"}
 
 
 MARK = {"confirmed": "✓", "expected": "○", "unconfirmed": "○", "no": "✗"}
-LEGEND = ("✓ read here from a real file and reconciled · ○ should work, not yet confirmed on a real "
+LEGEND = {"en": "✓ read here from a real file and reconciled · ○ should work, not yet confirmed on a real "
           "file · ✗ not read · — no reader here (a PDF statement can still be read by Claude, by hand)",
-          "✓ 已用真实文件读过并核对通过 · ○ 应该可用，还没用真实文件确认 · ✗ 不读取 · "
-          "— 没有现成的读取方式（PDF 对账单仍可由 Claude 手读）")
-NAME_ZH = {"Any other bank": "其他银行", "Any other broker": "其他券商"}
+          "zh": "✓ 已用真实文件读过并核对通过 · ○ 应该可用，还没用真实文件确认 · ✗ 不读取 · "
+          "— 没有现成的读取方式（PDF 对账单仍可由 Claude 手读）"}
+# an institution's name where a language calls it something else, and the punctuation each writes
+NAMES = {"zh": {"Any other bank": "其他银行", "Any other broker": "其他券商"}}
+PUNCT = {"en": (": ", " (", ")"), "zh": ("：", "（", "）")}
 TABLES = {
-    "bank": (("pdf", "ofx", "csv"), (("Bank", "PDF statement", "OFX / QFX", "CSV"), ("银行", "PDF 对账单", "OFX / QFX", "CSV")),
-             ("Banks", "银行"), ("Banks: how to download each", "银行：每种怎么下载")),
-    "broker": (("holdings", "activities"), (("Broker", "Holdings export", "Activities export"), ("券商", "持仓导出", "交易记录导出")),
-               ("Brokers", "券商"), ("Brokers: how to export", "券商：怎么导出")),
+    "bank": (("pdf", "ofx", "csv"), {"en": ("Bank", "PDF statement", "OFX / QFX", "CSV"), "zh": ("银行", "PDF 对账单", "OFX / QFX", "CSV")},
+             {"en": "Banks", "zh": "银行"}, {"en": "Banks: how to download each", "zh": "银行：每种怎么下载"}),
+    "broker": (("holdings", "activities"), {"en": ("Broker", "Holdings export", "Activities export"), "zh": ("券商", "持仓导出", "交易记录导出")},
+               {"en": "Brokers", "zh": "券商"}, {"en": "Brokers: how to export", "zh": "券商：怎么导出"}),
 }
-RECOMMEND = ("Recommended", "推荐")
+RECOMMEND = {"en": "Recommended", "zh": "推荐"}
 
 
 def slug(text):
@@ -196,9 +196,9 @@ def slug(text):
 def render(lang):
     """How to choose, then a grid per kind of institution (a mark per kind of file, each name a link to
     its own section), then each institution's recommendation and its files' how and why."""
-    i = 0 if lang == "en" else 1
-    colon, op, cl = ("：", "（", "）") if i else (": ", " (", ")")
-    name = lambda b: NAME_ZH.get(b, b) if i else b
+    i = lang if lang in TITLE else "en"
+    colon, op, cl = PUNCT.get(i, PUNCT["en"])
+    name = lambda b: NAMES.get(i, {}).get(b, b)
 
     def cell(rows):
         if not rows:

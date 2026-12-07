@@ -49,18 +49,24 @@ TABLE = [
 ]
 CATEGORIES = [k for k, *_ in TABLE]
 
-# What each category is called on a screen in the owner's language. The key stays English in the
-# data (merchants.json, spending.csv, the page's constants); only what is shown changes.
-LABEL_ZH = {"Grocery": "食品杂货", "Dining": "餐饮", "Housing": "住房", "Shopping": "购物", "Transport": "交通",
-            "Software": "软件工具", "Bills": "账单", "Travel": "旅行", "Entertainment": "娱乐", "Health": "健康",
-            "Family": "家人赠与", "Cash": "现金", "Fees": "手续费与利息", "Education": "教育", "Other": "其他"}
+# What each category is called on a screen in each language (languages.py). The key stays English
+# in the data (merchants.json, spending.csv, the page's constants); only what is shown changes.
+# English is the TABLE's own name.
+LABELS = {
+    "zh": {"Grocery": "食品杂货", "Dining": "餐饮", "Housing": "住房", "Shopping": "购物", "Transport": "交通",
+           "Software": "软件工具", "Bills": "账单", "Travel": "旅行", "Entertainment": "娱乐", "Health": "健康",
+           "Family": "家人赠与", "Cash": "现金", "Fees": "手续费与利息", "Education": "教育", "Other": "其他"},
+    "fr": {"Grocery": "Épicerie", "Dining": "Restaurants", "Housing": "Logement", "Shopping": "Achats",
+           "Transport": "Transport", "Software": "Logiciels et outils", "Bills": "Factures", "Travel": "Voyages",
+           "Entertainment": "Divertissement", "Health": "Santé", "Family": "Famille et cadeaux", "Cash": "Espèces",
+           "Fees": "Frais et intérêts", "Education": "Éducation", "Other": "Autre"},
+}
 
 
 def label(key, lang="en"):
-    """The category's name on screen: its English name, or the Chinese one for lang 'zh'."""
-    if lang == "zh" and key in LABEL_ZH:
-        return LABEL_ZH[key]
-    return next((n for k, n, *_ in TABLE if k == key), key)
+    """The category's name on screen in `lang`, else its English name."""
+    own = (LABELS.get(lang) or {}).get(key)
+    return own or next((n for k, n, *_ in TABLE if k == key), key)
 
 # The seven categories before 2026-10-29, and where a row of each lands. Subscription has no
 # single answer -- it was how a charge was paid, not what it bought -- so its rows are filed by
@@ -83,9 +89,10 @@ def not_in_fire(plan):
 
 def page_table(plan):
     """What the page draws from: one entry per category, in this order; `n` the English name on
-    screen, `nz` the Chinese one (the page picks by its language, catName)."""
+    screen and each other language's in `translations` (the page picks by its language, catName)."""
     g, off = groups(plan), not_in_fire(plan)
-    return [{"k": k, "n": n, "nz": LABEL_ZH.get(k, n), "g": g[k], "c": f"var({c})", **({"noFire": True} if k in off else {})}
+    tr = lambda k: {l: {"n": t[k]} for l, t in LABELS.items() if t.get(k)}
+    return [{"k": k, "n": n, "translations": tr(k), "g": g[k], "c": f"var({c})", **({"noFire": True} if k in off else {})}
             for k, n, _, c in TABLE]
 
 

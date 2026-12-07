@@ -1,41 +1,54 @@
-"""strings.py — every word the panel says, in one place, in English and Chinese.
+"""strings.py — every word the panel says, in one place, in every language (languages.py).
 
-The dashboard is English (DESIGN.md); the panel is instructions, and instructions are read in
-the owner's language. So each string lives here once per language, the page picks one at
-render time (`?lang=zh` on the panel, remembered in .firetoad/settings.json; before that, profile.json
-`lang`; before that, the system's language — `system_lang()`), and nothing in panel.py or the template carries a sentence of its
-own. A string says what to DO, in plain words: never a file name where a bank's name will do,
+The panel is instructions, and instructions are read in the owner's language. So each string
+lives here once per language, the page picks one at render time (`?lang=` on the panel,
+remembered in .firetoad/settings.json; before a choice is made, the system's language —
+`languages.choose`), and nothing in panel.py or the template carries a sentence of its own.
+A count is two rows, `key_one` and `key_many`, and `t(..., n=)` picks by the language's rule. A string says what to DO, in plain words: never a file name where a bank's name will do,
 never a tool's word (ledger, register, reconcile) where the owner's will do.
 
     t("zh", "s1")                      → "拿到这个月的文件"
     t("en", "missing", n=2, months="Oct, Nov")
 
-A key missing in one language falls back to English, so a half-translated table still renders.
+A key missing in one language falls back to English, so a draft language still renders; a full
+language has every key (check_design S11).
 """
 
-LANGS = ("en", "zh")
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                "update-dashboard", "scripts"))
+import languages  # noqa: E402  the languages, their plural rules and the one rule for which is spoken
+
+LANGS = languages.CODES
 
 S = {
     # — header
-    "subtitle": {"en": "This month's import", "zh": "本月导入"},
+    "subtitle": {"en": "This month's import", "zh": "本月导入", "fr": "L’import du mois"},
     "intro": {"en": "Once a month: get the files, put them here, import, categorize what is left. The highlighted step is where you are.", "zh": "每个月：拿到文件 → 放进来 → 导入 → 给剩下的归类。高亮的那一步就是你现在该做的。"},
     "open_dash": {"en": "Open the dashboard", "zh": "打开看板"},
-    "lang_other": {"en": "中文", "zh": "English"},
     "import_day": {"en": "your import day is the {day}", "zh": "你的导入日是每月 {day} 号"},
     # — the steps
-    "s1": {"en": "Get this month's files", "zh": "拿到这个月的文件"},
+    "s1": {"en": "Get this month's files", "zh": "拿到这个月的文件", "fr": "Obtenir les fichiers du mois"},
     "s2": {"en": "Put them here", "zh": "放进来"},
-    "s3": {"en": "Import", "zh": "导入"},
-    "s4": {"en": "Categorize what is left", "zh": "给剩下的归类"},
-    "s5": {"en": "Done", "zh": "完成"},
-    "lead_todo": {"en": "{n} thing(s) still to get — the rows marked “still missing” below say what and how.",
-                  "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。"},
-    "lead_unnamed": {"en": "{n} file(s) in inbox could not be recognised. Say which account each is, or that it is not to be imported — see step 1.",
-                     "zh": "inbox 中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。"},
+    "s3": {"en": "Import", "zh": "导入", "fr": "Importer"},
+    "s4": {"en": "Categorize what is left", "zh": "给剩下的归类", "fr": "Classer ce qui reste"},
+    "s5": {"en": "Done", "zh": "完成", "fr": "Terminé"},
+    "lead_todo_one": {"en": "{n} thing still to get — the rows marked “still missing” below say what and how.",
+                  "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。", "fr": "Il reste {n} élément à obtenir — les lignes « encore manquant » ci-dessous disent quoi et comment."},
+    "lead_todo_many": {"en": "{n} things still to get — the rows marked “still missing” below say what and how.",
+                  "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。", "fr": "Il reste {n} éléments à obtenir — les lignes « encore manquant » ci-dessous disent quoi et comment."},
+    "lead_unnamed_one": {"en": "{n} file in inbox could not be recognised. Say which account it is, or that it is not to be imported — see step 1.",
+                     "zh": "inbox 中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。", "fr": "{n} fichier du dossier inbox n’a pas été reconnu. Dites à quel compte il appartient, ou qu’il ne doit pas être importé — voir l’étape 1."},
+    "lead_unnamed_many": {"en": "{n} files in inbox could not be recognised. Say which account each is, or that it is not to be imported — see step 1.",
+                     "zh": "inbox 中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。", "fr": "{n} fichiers du dossier inbox n’ont pas été reconnus. Dites à quel compte chacun appartient, ou qu’il ne doit pas être importé — voir l’étape 1."},
     "lead_inbox": {"en": "Files are in. Next: step 3, press “See what would happen”.",
                    "zh": "文件已经放进来了。下一步：第 3 步，点「先看看会发生什么」。"},
-    "lead_questions": {"en": "The import is done. {n} question(s) wait for you in step 3.",
-                       "zh": "导入完成了。第 3 步有 {n} 个问题等你回答。"},
+    "lead_questions_one": {"en": "The import is done. {n} question waits for you in step 3.",
+                       "zh": "导入完成了。第 3 步有 {n} 个问题等你回答。", "fr": "L’import est terminé. {n} question vous attend à l’étape 3."},
+    "lead_questions_many": {"en": "The import is done. {n} questions wait for you in step 3.",
+                       "zh": "导入完成了。第 3 步有 {n} 个问题等你回答。", "fr": "L’import est terminé. {n} questions vous attendent à l’étape 3."},
     "lead_done": {"en": "Everything is up to date. Nothing to do until the next statements arrive.",
                   "zh": "都是最新的。等下一批对账单出来之前没有事要做。"},
     # — step 1 rows
@@ -54,7 +67,7 @@ S = {
     "how": {"en": "How do I download from {bank}?", "zh": "怎么从 {bank} 下载？"},
     "how_bank_generic": {"en": "Sign in to {bank} online banking → Statements → download last month's PDF, then drop it below. Any file name will do.",
                          "zh": "登录 {bank} 网银 → 对账单（Statements）→ 下载上个月的 PDF，然后放到下方。文件名可以任意。"},
-    "how_tail": {"en": "Then drop it below. Any file name will do.", "zh": "然后放到下方。文件名可以任意。"},
+    "how_tail": {"en": "Then drop it below. Any file name will do.", "zh": "然后放到下方。文件名可以任意。", "fr": "Puis déposez-le ci-dessous. Le nom du fichier n’a pas d’importance."},
     "how_shot": {"en": "Open {capture}. Take a screenshot, then press “Read a screenshot” below — or just type the amount and the date.",
                  "zh": "打开 {capture}，截图；然后点下面的「读截图」——或者直接填金额和日期。"},
     "how_typed": {"en": "Open the {inst} app, find {name}, and type the balance it shows today with the date.",
@@ -133,13 +146,18 @@ S = {
     "r_files": {"en": "Files", "zh": "文件"},
     "r_none_read": {"en": "nothing new in inbox", "zh": "inbox 里没有新文件"},
     "r_counts": {"en": "In them", "zh": "里面有"},
-    "c_statements": {"en": "{n} statement(s)", "zh": "{n} 份对账单"},
+    "c_statements_one": {"en": "{n} statement", "zh": "{n} 份对账单", "fr": "{n} relevé"},
+    "c_statements_many": {"en": "{n} statements", "zh": "{n} 份对账单", "fr": "{n} relevés"},
     "c_ledger rows": {"en": "{n} account rows", "zh": "{n} 行账户流水"},
     "c_purchases": {"en": "{n} purchases", "zh": "{n} 笔消费"},
-    "c_refunds": {"en": "{n} refund(s)", "zh": "{n} 笔退款"},
-    "r_asked": {"en": "{n} question(s) for you afterwards — step 3", "zh": "之后有 {n} 个问题要你答——第 3 步"},
-    "r_by_hand": {"en": "{n} file(s) no program can read: a person has to", "zh": "{n} 个文件程序读不了，得人来读"},
-    "r_untyped": {"en": "{n} row(s) nobody could type", "zh": "{n} 行没人认得出是什么"},
+    "c_refunds_one": {"en": "{n} refund", "zh": "{n} 笔退款", "fr": "{n} remboursement"},
+    "c_refunds_many": {"en": "{n} refunds", "zh": "{n} 笔退款", "fr": "{n} remboursements"},
+    "r_asked_one": {"en": "{n} question for you afterwards — step 3", "zh": "之后有 {n} 个问题要你答——第 3 步", "fr": "{n} question pour vous ensuite — étape 3"},
+    "r_asked_many": {"en": "{n} questions for you afterwards — step 3", "zh": "之后有 {n} 个问题要你答——第 3 步", "fr": "{n} questions pour vous ensuite — étape 3"},
+    "r_by_hand_one": {"en": "{n} file no program can read: a person has to", "zh": "{n} 个文件程序读不了，得人来读", "fr": "{n} fichier qu’aucun programme ne peut lire : une personne doit le faire"},
+    "r_by_hand_many": {"en": "{n} files no program can read: a person has to", "zh": "{n} 个文件程序读不了，得人来读", "fr": "{n} fichiers qu’aucun programme ne peut lire : une personne doit le faire"},
+    "r_untyped_one": {"en": "{n} row nobody could type", "zh": "{n} 行没人认得出是什么", "fr": "{n} ligne que personne n’a pu classer"},
+    "r_untyped_many": {"en": "{n} rows nobody could type", "zh": "{n} 行没人认得出是什么", "fr": "{n} lignes que personne n’a pu classer"},
     "r_unknown": {"en": "Left in the folder, not recognised ({n})", "zh": "留在文件夹里，没认出来（{n} 个）"},
     "r_unknown_ask": {"en": "Assign them in step 1", "zh": "在第 1 步指定所属账户"},
     "r_stopped": {"en": "Stopped", "zh": "停下了"},
@@ -148,7 +166,8 @@ S = {
     "gap_between": {"en": "{from} to {to} (missing in between)", "zh": "{from}至{to}（中间缺失）"},
     "list_sep": {"en": "; ", "zh": "；"},
     "r_held": {"en": "Kept in the inbox ({n}); everything else was written", "zh": "以下文件留在收件箱（{n} 个），其余文件已正常写入"},
-    "r_gaps": {"en": "{n} missing statement period(s) recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比"},
+    "r_gaps_one": {"en": "{n} missing statement period recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比", "fr": "{n} période de relevé manquante enregistrée ; ces mois sont exclus des comparaisons"},
+    "r_gaps_many": {"en": "{n} missing statement periods recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比", "fr": "{n} périodes de relevé manquantes enregistrées ; ces mois sont exclus des comparaisons"},
     "r_nothing_written": {"en": "Nothing was written.", "zh": "什么都没有写入。"},
     "r_changed": {"en": "What changed", "zh": "变了什么"},
     "r_noticed": {"en": "Noticed", "zh": "顺带发现"},
@@ -174,12 +193,14 @@ S = {
     "q_none": {"en": "Nothing to categorize. Anything the next import cannot file appears here.", "zh": "没有要归类的。下次导入归不了类的会出现在这里。"},
     "filed_as": {"en": "for now:", "zh": "现在记为："},
     "tab_newer": {"en": "FIRE Toad was opened again in another tab. This one can be closed.", "zh": "FIRE蛙 已在另一个标签页里重新打开，这个可以关掉。"},
-    "tab_closed": {"en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on; this tab can be closed.", "zh": "FIRE蛙 已经关闭，这个标签页不会再更新。要继续，就重新打开 FIRE蛙；这个标签页可以关掉。"},
+    "tab_closed": {"en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on; this tab can be closed.", "zh": "FIRE蛙 已经关闭，这个标签页不会再更新。要继续，就重新打开 FIRE蛙；这个标签页可以关掉。", "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer ; vous pouvez fermer cet onglet."},
     "q_for_now": {"en": "Until you answer, it counts as {cat}.", "zh": "回答之前，先算作「{cat}」。"},
     "q_paid1": {"en": "{amount} paid on {day} with your {acct}.", "zh": "{day}用 {acct} 付了 {amount}。"},
     "q_paid1_na": {"en": "{amount} paid on {day}.", "zh": "{day}付了 {amount}。"},
-    "q_paidn": {"en": "{amount} in {n} purchase(s) with your {acct}.", "zh": "用 {acct} 付了 {n} 笔，共 {amount}。"},
-    "q_paidn_na": {"en": "{amount} in {n} purchase(s).", "zh": "{n} 笔，共 {amount}。"},
+    "q_paidn_one": {"en": "{amount} in {n} purchase with your {acct}.", "zh": "用 {acct} 付了 {n} 笔，共 {amount}。", "fr": "{amount} en {n} achat avec votre {acct}."},
+    "q_paidn_many": {"en": "{amount} in {n} purchases with your {acct}.", "zh": "用 {acct} 付了 {n} 笔，共 {amount}。", "fr": "{amount} en {n} achats avec votre {acct}."},
+    "q_paidn_na_one": {"en": "{amount} in {n} purchase.", "zh": "{n} 笔，共 {amount}。", "fr": "{amount} en {n} achat."},
+    "q_paidn_na_many": {"en": "{amount} in {n} purchases.", "zh": "{n} 笔，共 {amount}。", "fr": "{amount} en {n} achats."},
     "q_into": {"en": "Into your {acct}.", "zh": "进了 {acct}。"},
     "q_out_of": {"en": "Out of your {acct}.", "zh": "从 {acct} 转出。"},
     "q_ask_buy": {"en": "What did you buy here?", "zh": "在这里买的是什么？"},
@@ -194,7 +215,8 @@ S = {
     "q_unknown_h": {"en": "Merchants nobody knows ({n}), biggest first", "zh": "没人认识的商户（{n}），按金额从大到小"},
     "q_unknown_intro": {"en": "One at a time. Tap a category, or skip — a skipped one stays Other and is asked again if it comes back.",
                         "zh": "一次一个。点一个类别，或者跳过——跳过的先记「其他」，下次再出现再问。"},
-    "q_meta": {"en": "{amount} in {n} purchase(s)", "zh": "{n} 笔，共 {amount}"},
+    "q_meta_one": {"en": "{amount} in {n} purchase", "zh": "{n} 笔，共 {amount}", "fr": "{amount} en {n} achat"},
+    "q_meta_many": {"en": "{amount} in {n} purchases", "zh": "{n} 笔，共 {amount}", "fr": "{amount} en {n} achats"},
     "q_skip": {"en": "Skip", "zh": "跳过"},
     "q_skip_all": {"en": "Leave the rest Other", "zh": "其余都先记「其他」"},
     "q_other_now": {"en": "Other is {pct}% of spending", "zh": "「其他」现在占支出 {pct}%"},
@@ -213,14 +235,16 @@ S = {
     "m_intro": {"en": "Every purchase of that merchant moves with it, past and future.", "zh": "改一个，这家商户过去和以后的每一笔都跟着变。"},
     "m_none": {"en": "none yet", "zh": "还没有"},
     "m_more": {"en": "show all {n}", "zh": "显示全部 {n} 个"},
-    "m_moved": {"en": "moved: {n} purchase(s)", "zh": "已改：{n} 笔"},
+    "m_moved_one": {"en": "moved: {n} purchase", "zh": "已改：{n} 笔", "fr": "déplacé : {n} achat"},
+    "m_moved_many": {"en": "moved: {n} purchases", "zh": "已改：{n} 笔", "fr": "déplacés : {n} achats"},
     "unanswered_keep": {"en": "Skipped ones stay as they are.", "zh": "跳过的保持现状。"},
     "saving": {"en": "saving answers…", "zh": "正在保存答案…"},
     "saved_rebuilt": {"en": "answers saved — the page is rebuilt", "zh": "答案已保存——页面已重建"},
     "not_saved": {"en": "not saved; the lines under step 3 say which answer was refused", "zh": "没保存；第 3 步下面的行说了哪条被拒绝"},
     # — step 5
     "done_read": {"en": "Read", "zh": "读了"},
-    "done_files": {"en": "{n} file(s)", "zh": "{n} 份文件"},
+    "done_files_one": {"en": "{n} file", "zh": "{n} 份文件", "fr": "{n} fichier"},
+    "done_files_many": {"en": "{n} files", "zh": "{n} 份文件", "fr": "{n} fichiers"},
     "done_reach": {"en": ", up to {date}", "zh": "，数据到 {date}"},
     "done_nw": {"en": "Net worth", "zh": "净值"},
     "last_import": {"en": "Last import: {date}", "zh": "上次导入：{date}"},
@@ -288,7 +312,8 @@ S = {
     "v1_none_h": {"en": "Nothing to get this month", "zh": "这个月没有要拿的"},
     "v1_none_s": {"en": "Every account is up to date.", "zh": "每个账户都是最新的。"},
     "v1_day": {"en": "Next import day", "zh": "下次导入日"},
-    "v2_h": {"en": "Import {n} file(s)", "zh": "导入 {n} 个文件"},
+    "v2_h_one": {"en": "Import {n} file", "zh": "导入 {n} 个文件", "fr": "Importer {n} fichier"},
+    "v2_h_many": {"en": "Import {n} files", "zh": "导入 {n} 个文件", "fr": "Importer {n} fichiers"},
     "v2_none_h": {"en": "Nothing to import", "zh": "没有可导入的"},
     "v3_h": {"en": "Categorize what is left", "zh": "给剩下的归类"},
     "v3_none_h": {"en": "Nothing to categorize", "zh": "没有要归类的"},
@@ -296,10 +321,12 @@ S = {
     "v4_h": {"en": "Done", "zh": "完成"},
     # Done after an import: said for the doing, and the run of months from the second on
     # (streak.py). Never a word about the numbers here (2026-12-02, user 001).
-    "done_h": {"en": "{month}'s import is done.", "zh": "{month} 月的导入完成了。"},
-    "done_run": {"en": "You have kept it up to date {n} months in a row.", "zh": "你已经连续 {n} 个月按时更新。"},
+    "done_h": {"en": "{month}'s import is done.", "zh": "{month}的导入完成了。", "fr": "{month} : importation terminée."},
+    "done_run": {"en": "You have kept it up to date {n} months in a row.", "zh": "你已经连续 {n} 个月按时更新。",
+                 "fr": "Vous l’avez tenu à jour {n} mois de suite."},
     "month_names": {"en": "January,February,March,April,May,June,July,August,September,October,November,December",
-                    "zh": "1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月"},
+                    "zh": "1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月",
+                    "fr": "Janvier,Février,Mars,Avril,Mai,Juin,Juillet,Août,Septembre,Octobre,Novembre,Décembre"},
     "col_account": {"en": "Account", "zh": "账户"}, "col_need": {"en": "Still needed", "zh": "还缺"},
     "col_file": {"en": "File", "zh": "文件"}, "col_is": {"en": "Read as", "zh": "认出为"},
     "up_to_date": {"en": "Up to date", "zh": "已是最新"}, "in_folder": {"en": "In the folder", "zh": "已放进来"},
@@ -326,14 +353,15 @@ S = {
     "q_about": {"en": "about {amount} each time", "zh": "每次大约 {amount}"},
     "q_month_start": {"en": "at the start of the month", "zh": "在月初"},
     "q_month_end": {"en": "at the end of the month", "zh": "在月底"},
-    "q_weekdays": {"en": "Mon,Tue,Wed,Thu,Fri,Sat,Sun", "zh": "周一,周二,周三,周四,周五,周六,周日"},
+    "q_weekdays": {"en": "Mon,Tue,Wed,Thu,Fri,Sat,Sun", "zh": "周一,周二,周三,周四,周五,周六,周日", "fr": "lun.,mar.,mer.,jeu.,ven.,sam.,dim."},
     "q_unsure": {"en": "Not sure", "zh": "不确定"},
     "q_one_answer": {"en": "One answer covers all {n}.", "zh": "答一次，{n} 笔都算。"},
     "q_group_out": {"en": "{amount} left the account {n} times, to someone with no name on it. What was it?", "zh": "{amount} 转出去了 {n} 次，对方没有名字。这是什么？"},
     "q_group_in": {"en": "{amount} came in {n} times, with no name on it. What was it?", "zh": "{amount} 进来了 {n} 次，没有名字。这是什么？"},
     "q_enough_h": {"en": "That is enough", "zh": "够了"},
     "q_enough_p": {"en": "{pct}% of your spending is sorted. The rest can wait.", "zh": "{pct}% 的支出已经归类。剩下的可以以后再说。"},
-    "q_left_small": {"en": "Left as Other: {n} small merchant(s), {amount}", "zh": "留在「其他」：{n} 个小商户，共 {amount}"},
+    "q_left_small_one": {"en": "Left as Other: {n} small merchant, {amount}", "zh": "留在「其他」：{n} 个小商户，共 {amount}", "fr": "Laissé dans Autre : {n} petit commerçant, {amount}"},
+    "q_left_small_many": {"en": "Left as Other: {n} small merchants, {amount}", "zh": "留在「其他」：{n} 个小商户，共 {amount}", "fr": "Laissés dans Autre : {n} petits commerçants, {amount}"},
     "q_left_unsure": {"en": "Not sure: {n}, {amount}", "zh": "不确定：{n} 个，共 {amount}"},
     "q_left_money": {"en": "Money in, and small amounts out, with no name: {n} to answer", "zh": "没写名字的进账和小额转出：{n} 个要回答"},
     "q_do_money": {"en": "Answer those {n}", "zh": "回答这 {n} 个"},
@@ -416,69 +444,105 @@ HOLD = {
     "h_hand_doc": {"en": "The transcription names a document that is not registered ({doc}).", "zh": "转录内容指向未登记的文件类型（{doc}）。"},
     "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
                         "zh": "{doc}下载文件没有{acct}的余额。请填写网上银行显示的当前余额。"},
-    "s_export_accounts": {"en": "{file} contains {n} account(s) that are not registered ({ids}). Add each one, or mark it as not yours.",
-                          "zh": "{file} 包含 {n} 个未登记的账户（{ids}）。请逐一添加，或标记为不属于你。"},
+    "s_export_accounts_one": {"en": "{file} contains {n} account that is not registered ({ids}). Add it, or mark it as not yours.",
+                          "zh": "{file} 包含 {n} 个未登记的账户（{ids}）。请逐一添加，或标记为不属于你。", "fr": "{file} contient {n} compte non enregistré ({ids}). Ajoutez-le, ou indiquez qu’il n’est pas à vous."},
+    "s_export_accounts_many": {"en": "{file} contains {n} accounts that are not registered ({ids}). Add each one, or mark it as not yours.",
+                          "zh": "{file} 包含 {n} 个未登记的账户（{ids}）。请逐一添加，或标记为不属于你。", "fr": "{file} contient {n} comptes non enregistrés ({ids}). Ajoutez chacun, ou indiquez qu’il n’est pas à vous."},
     "s_export_columns": {"en": "{file} has new column(s) ({cols}); importing it would lose them.",
                          "zh": "{file} 含有新的列（{cols}），直接导入会丢失这些列。"},
 }
+# Dates, lists and sentences as each language writes them: the panel's helpers read these, never
+# the language's name (strings.day, months, the page's TN and srcSay).
+S.update({
+    **{f"month_{i}": {"en": m, "zh": f"{i} 月", "fr": f} for i, (m, f) in enumerate(zip(
+        ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+        ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc.")), 1)},
+    "list_sep": {"en": ", ", "zh": "、", "fr": ", "},
+    "comma": {"en": ", ", "zh": "，", "fr": ", "},
+    "sentence_gap": {"en": " ", "zh": "", "fr": " "},
+    "full_stop": {"en": ". ", "zh": "。", "fr": ". "},
+    "date_md": {"en": "{mon} {d}", "zh": "{mon} {d} 日", "fr": "{d} {mon}"},
+    "date_mdy": {"en": "{mon} {d}, {yyyy}", "zh": "{yyyy} 年 {mon} {d} 日", "fr": "{d} {mon} {yyyy}"},
+    "date_wd": {"en": "{wd} {date}", "zh": "{date}（{wd}）", "fr": "{wd} {date}"},
+    "date_day_1": {"en": "{n}", "zh": "{n}", "fr": "{n}er"},
+    # where an import says a row came from ("Primary Chequing statement to Jul 5"), said again
+    "src_to": {"en": "{acct} statement to {date}", "zh": "{acct} 对账单（到 {date}）", "fr": "relevé {acct} jusqu’au {date}"},
+    "src_to2": {"en": "{acct} statement to {date}, {date2}", "zh": "{acct} 对账单（到 {date}），{date2}",
+                "fr": "relevé {acct} jusqu’au {date}, {date2}"},
+    # Finder's names for the home folders, as a notification says where the folder was made
+    "finder_Documents": {"en": "Documents", "zh": "文稿", "fr": "Documents"},
+    "finder_Desktop": {"en": "Desktop", "zh": "桌面", "fr": "Bureau"},
+    "finder_Downloads": {"en": "Downloads", "zh": "下载", "fr": "Téléchargements"},
+})
 S.update(HOLD)
 
 
-MONTHS = {"en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
-          "zh": tuple(f"{i} 月" for i in range(1, 13))}
-
-
-def system_lang():
-    """The system's own language, `zh` or `en`: what the first launch speaks before there is a
-    folder, and the panel's when nothing was chosen yet (2026-11-12, user 001: not both at
-    once). macOS keeps the order of preferred languages in AppleLanguages; elsewhere the locale."""
-    import re
-    import subprocess
-    import sys
-    first = ""
-    if sys.platform == "darwin":
-        try:
-            out = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True).stdout
-            m = re.search(r"[A-Za-z]{2}[\w-]*", out)   # ("zh-Hans-CA", "en-CA") → zh-Hans-CA
-            first = m.group(0) if m else ""
-        except OSError:
-            pass
-    if not first:
-        import locale
-        import os
-        first = os.environ.get("LC_ALL") or os.environ.get("LANG") or (locale.getlocale()[0] or "")
-    return "zh" if first.lower().startswith("zh") else "en"
+def _row(table, lang, key, kw):
+    """The row for `key`: with a count `n`, the form the language says it in (`key_one` /
+    `key_many`, languages.plural) when the table has the pair, else `key` itself."""
+    if "n" in kw:
+        r = table.get(f"{key}_{languages.plural(lang, kw['n'])}")
+        if r:
+            return r
+    return table.get(key)
 
 
 def t(lang, key, **kw):
     """The string for `key` in `lang` (English when the language has none), formatted. A
     placeholder may not be called `lang` or `key` (the panel crashed on `{key}` once a broker
     export was missing, 2026-11-07, found by the first full simulation). A count says its own
-    plural: with `n`, "{n} file(s)" reads "1 file" or "3 files", as the panel's fmtS does."""
-    row = S.get(key) or {}
-    text = row.get(lang) or row.get("en") or key
+    plural: with `n`, the row `key_one` or `key_many`, by the language's rule — "1 file", "3
+    files", 「0 fichier」."""
+    text = languages.text(_row(S, lang, key, kw), lang)
+    if text is None:
+        return key
     try:
-        text = text.format(**kw) if kw else text
+        return text.format(**kw) if kw else text
     except (KeyError, IndexError):
         return text
-    if "n" in kw:
-        try:
-            text = text.replace("(s)", "" if float(kw["n"]) == 1 else "s")
-        except (TypeError, ValueError):
-            pass
-    return text
 
 
 def month(lang, m):
-    """'2026-11' → 'Nov' / '11 月'; anything else as it is."""
+    """'2026-11' → 'Nov' / '11 月' / 'nov.'; anything else as it is."""
     m = str(m or "")
     if len(m) == 7 and m[4] == "-" and m[5:].isdigit():
-        return MONTHS.get(lang, MONTHS["en"])[int(m[5:]) - 1]
+        return t(lang, f"month_{int(m[5:])}")
     return m
 
 
 def months(lang, ms):
-    return ", ".join(month(lang, m) for m in (ms or []))
+    return t(lang, "list_sep").join(month(lang, m) for m in (ms or []))
+
+
+def day(lang, iso):
+    """A date as the panel says it: "Oct 23", 「10 月 23 日」, 「23 oct.」."""
+    y, m, d = iso.split("-")
+    return t(lang, "date_md", mon=month(lang, f"{y}-{m}"), d=date_day(lang, int(d)))
+
+
+def day_s(lang, iso):
+    """A date with its year: "Mar 6, 2026", 「2026 年 3 月 6 日」."""
+    if not iso:
+        return ""
+    y, m, d = iso.split("-")
+    return t(lang, "date_mdy", mon=month(lang, f"{y}-{m}"), d=date_day(lang, int(d)), yyyy=y)
+
+
+def date_day(lang, d):
+    """The day as a date writes it: "1" / 「1er」 (`date_day_<n>` where a language has one)."""
+    return t(lang, f"date_day_{d}", n=d) if f"date_day_{d}" in S else str(d)
+
+
+def wday(lang, iso):
+    """A date with its weekday: "Tue Aug 11", 「8 月 11 日（周二）」."""
+    import datetime as _dt
+    w = t(lang, "q_weekdays").split(",")[_dt.date.fromisoformat(iso).weekday()]
+    return t(lang, "date_wd", date=day(lang, iso), wd=w)
+
+
+def full_stop(lang):
+    """What ends a sentence before the next one: ". " / 「。」."""
+    return t(lang, "full_stop")
 
 
 def js_strings(lang):
@@ -504,7 +568,11 @@ def js_strings(lang):
             "err_try", "err_close", "err_show", "err_details",
             "attach_q", "attach_new", "attach_go", "ask_saving",
             "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next")
-    return {k: t(lang, k) for k in keys}
+    keys += ("list_sep", "comma", "sentence_gap", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
+             *(f"month_{i}" for i in range(1, 13)))
+    # a count's two forms travel together; the page picks one by the language's rule (TN)
+    forms = [f for k in keys for f in (k, k + "_one", k + "_many") if f in S]
+    return {k: languages.text(S[k], lang) for k in forms}
 
 
 # ---------------------------------------------------------------- the setup wizard
@@ -545,7 +613,8 @@ W = {
     "w_drop": {"en": "Drop files here", "zh": "把文件拖到这里"}, "w_or_choose": {"en": "or choose files", "zh": "或选择文件"},
     "w_none_yet": {"en": "nothing yet", "zh": "还没有文件"},
     "w_saving": {"en": "saving …", "zh": "正在保存…"}, "w_reading": {"en": "saved — reading the files …", "zh": "已保存——正在读文件…"},
-    "w_drafted": {"en": "✓ {n} account(s) drafted from these files", "zh": "✓ 从这些文件里起草了 {n} 个账户"},
+    "w_drafted_one": {"en": "✓ {n} account drafted from these files", "zh": "✓ 从这些文件里起草了 {n} 个账户", "fr": "✓ {n} compte préparé à partir de ces fichiers"},
+    "w_drafted_many": {"en": "✓ {n} accounts drafted from these files", "zh": "✓ 从这些文件里起草了 {n} 个账户", "fr": "✓ {n} comptes préparés à partir de ces fichiers"},
     # 3 accounts
     "w_name_l": {"en": "Your name", "zh": "你的名字"},
     "w_name_says": {"en": " (the statements say {who})", "zh": "（对账单上写的是 {who}）"},
@@ -612,7 +681,8 @@ W = {
     "w_build_h": {"en": "Build your page", "zh": "生成你的页面"},
     "w_build_q": {"en": "Check these, then build. Your files are read and your page is made.", "zh": "核对一下，然后生成。程序会读你的文件，做出你的页面。"},
     "w_born_is": {"en": ", born {y}", "zh": "，{y} 年生"},
-    "w_sum_acc": {"en": "{n} account(s) from the files", "zh": "文件里的 {n} 个账户"}, "w_sum_added": {"en": " + {n} added", "zh": " + 手加 {n} 个"},
+    "w_sum_acc_one": {"en": "{n} account from the files", "zh": "文件里的 {n} 个账户", "fr": "{n} compte tiré des fichiers"},
+    "w_sum_acc_many": {"en": "{n} accounts from the files", "zh": "文件里的 {n} 个账户", "fr": "{n} comptes tirés des fichiers"}, "w_sum_added": {"en": " + {n} added", "zh": " + 手加 {n} 个"},
     "w_not_set": {"en": "not set", "zh": "未设置"},
     "w_skipped": {"en": "Not now", "zh": "先不用"},
     "w_later": {"en": "You can add these later:", "zh": "这些可以以后再加："},
@@ -676,9 +746,11 @@ W = {
                "zh": "这个计划每月要 {ask}，收入是 {pay}。差的 {gap} 要从存款里出。"},
     "w_sort_n": {"en": "{what} to categorize first.", "zh": "先归类：{what}。"},
     "w_sort_go": {"en": "Categorize them", "zh": "去归类"},
-    "w_n_merchant": {"en": "{n} merchant(s)", "zh": "{n} 个商户"}, "w_n_transfer": {"en": "{n} transfer(s)", "zh": "{n} 笔转账"},
-    "w_n_other": {"en": "{n} question(s)", "zh": "{n} 个问题"}, "w_and": {"en": " and ", "zh": "、"},
-    "w_lang": {"en": "中文", "zh": "English"},
+    "w_n_merchant_one": {"en": "{n} merchant", "zh": "{n} 个商户", "fr": "{n} commerçant"},
+    "w_n_merchant_many": {"en": "{n} merchants", "zh": "{n} 个商户", "fr": "{n} commerçants"}, "w_n_transfer_one": {"en": "{n} transfer", "zh": "{n} 笔转账", "fr": "{n} virement"},
+    "w_n_transfer_many": {"en": "{n} transfers", "zh": "{n} 笔转账", "fr": "{n} virements"},
+    "w_n_other_one": {"en": "{n} question", "zh": "{n} 个问题", "fr": "{n} question"},
+    "w_n_other_many": {"en": "{n} questions", "zh": "{n} 个问题", "fr": "{n} questions"}, "w_and": {"en": " and ", "zh": "、"},
     # the setup's Skip (1.3.0, 2026-12-02): the empty dashboard, Settings and the version, without setting up
     "w_skip": {"en": "Skip", "zh": "跳过"},
     # beside a file on the first screen, when it is not an account's statement (2026-12-04)
@@ -694,7 +766,7 @@ W = {
 
 
 def wizard_strings(lang):
-    out = {k: HOLD[k].get(lang) or HOLD[k]["en"] for k in HOLD}
+    out = {k: languages.text(HOLD[k], lang) for k in HOLD}
     for k, row in W.items():
-        out[k] = row.get(lang) or row.get("en") or k
+        out[k] = languages.text(row, lang) or k
     return out
