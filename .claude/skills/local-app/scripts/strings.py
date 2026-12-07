@@ -28,7 +28,7 @@ S = {
     "subtitle": {"en": "This month's import", "zh": "本月导入", "fr": "L’import du mois"},
     "intro": {"en": "Once a month: get the files, put them here, import, categorize what is left. The highlighted step is where you are.", "zh": "每个月：拿到文件 → 放进来 → 导入 → 给剩下的归类。高亮的那一步就是你现在该做的。", "fr": "Chaque mois : obtenez les fichiers, déposez-les ici, importez-les, puis classez ce qui reste. L’étape en surbrillance est celle où vous en êtes."},
     "open_dash": {"en": "Open the dashboard", "zh": "打开看板", "fr": "Ouvrir le tableau de bord"},
-    "import_day": {"en": "your import day is the {day}", "zh": "你的导入日是每月 {day} 号", "fr": "votre jour d’importation est le {day}"},
+    "import_day": {"en": "your import day is the {day}", "zh": "你的导入日是每月{day}日", "fr": "votre jour d’importation est le {day}"},
     # — the steps
     "s1": {"en": "Get this month's files", "zh": "拿到这个月的文件", "fr": "Obtenir les fichiers du mois"},
     "s2": {"en": "Put them here", "zh": "放进来", "fr": "Déposez-les ici"},
@@ -325,7 +325,7 @@ S = {
     "done_run": {"en": "You have kept it up to date {n} months in a row.", "zh": "你已经连续 {n} 个月按时更新。",
                  "fr": "Vous l’avez tenu à jour {n} mois de suite."},
     "month_names": {"en": "January,February,March,April,May,June,July,August,September,October,November,December",
-                    "zh": "1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月",
+                    "zh": "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月",
                     "fr": "Janvier,Février,Mars,Avril,Mai,Juin,Juillet,Août,Septembre,Octobre,Novembre,Décembre"},
     "col_account": {"en": "Account", "zh": "账户", "fr": "Compte"}, "col_need": {"en": "Still needed", "zh": "还缺", "fr": "Encore requis"},
     "col_file": {"en": "File", "zh": "文件", "fr": "Fichier"}, "col_is": {"en": "Read as", "zh": "认出为", "fr": "Reconnu comme"},
@@ -459,15 +459,15 @@ HOLD = {
 # Dates, lists and sentences as each language writes them: the panel's helpers read these, never
 # the language's name (strings.day, months, the page's TN and srcSay).
 S.update({
-    **{f"month_{i}": {"en": m, "zh": f"{i} 月", "fr": f} for i, (m, f) in enumerate(zip(
+    **{f"month_{i}": {"en": m, "zh": f"{i}月", "fr": f} for i, (m, f) in enumerate(zip(
         ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
         ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc.")), 1)},
     "list_sep": {"en": ", ", "zh": "、", "fr": ", "},
     "comma": {"en": ", ", "zh": "，", "fr": ", "},
     "sentence_gap": {"en": " ", "zh": "", "fr": " "},
     "full_stop": {"en": ". ", "zh": "。", "fr": ". "},
-    "date_md": {"en": "{mon} {d}", "zh": "{mon} {d} 日", "fr": "{d} {mon}"},
-    "date_mdy": {"en": "{mon} {d}, {yyyy}", "zh": "{yyyy} 年 {mon} {d} 日", "fr": "{d} {mon} {yyyy}"},
+    "date_md": {"en": "{mon} {d}", "zh": "{mon}{d}日", "fr": "{d} {mon}"},
+    "date_mdy": {"en": "{mon} {d}, {yyyy}", "zh": "{yyyy}年{mon}{d}日", "fr": "{d} {mon} {yyyy}"},
     "date_wd": {"en": "{wd} {date}", "zh": "{date}（{wd}）", "fr": "{wd} {date}"},
     "date_day_1": {"en": "{n}", "zh": "{n}", "fr": "{n}er"},
     # where an import says a row came from ("Primary Chequing statement to Jul 5"), said again
@@ -508,7 +508,7 @@ def t(lang, key, **kw):
 
 
 def month(lang, m):
-    """'2026-11' → 'Nov' / '11 月' / 'nov.'; anything else as it is."""
+    """'2026-11' → 'Nov' / '11月' / 'nov.'; anything else as it is."""
     m = str(m or "")
     if len(m) == 7 and m[4] == "-" and m[5:].isdigit():
         return t(lang, f"month_{int(m[5:])}")
@@ -520,13 +520,13 @@ def months(lang, ms):
 
 
 def day(lang, iso):
-    """A date as the panel says it: "Oct 23", 「10 月 23 日」, 「23 oct.」."""
+    """A date as the panel says it: "Oct 23", 「10月23日」, 「23 oct.」."""
     y, m, d = iso.split("-")
     return t(lang, "date_md", mon=month(lang, f"{y}-{m}"), d=date_day(lang, int(d)))
 
 
 def day_s(lang, iso):
-    """A date with its year: "Mar 6, 2026", 「2026 年 3 月 6 日」."""
+    """A date with its year: "Mar 6, 2026", 「2026年3月6日」."""
     if not iso:
         return ""
     y, m, d = iso.split("-")
@@ -539,7 +539,7 @@ def date_day(lang, d):
 
 
 def wday(lang, iso):
-    """A date with its weekday: "Tue Aug 11", 「8 月 11 日（周二）」."""
+    """A date with its weekday: "Tue Aug 11", 「8月11日（周二）」."""
     import datetime as _dt
     w = t(lang, "q_weekdays").split(",")[_dt.date.fromisoformat(iso).weekday()]
     return t(lang, "date_wd", date=day(lang, iso), wd=w)

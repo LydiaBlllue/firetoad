@@ -437,7 +437,7 @@
  },
  "base.skip_partial_first": {
   "en": "Some statements begin after the first of the month ({accounts})",
-  "zh": "部分对账单并非从当月 1 日开始（{accounts}）",
+  "zh": "部分对账单并非从当月1日开始（{accounts}）",
   "fr": "Certains relevés commencent après le premier jour du mois ({accounts})"
  },
  "base.so_far_none": {
