@@ -129,7 +129,7 @@ def freshness(root):
             rows.append((label, "—", None)); return
         age = (today - datetime.strptime(d, "%Y-%m-%d").date()).days
         rows.append((label, d, age))
-    # an account the owner closed, or one whose statements have ended, is not a source that has
+    # an account the user closed, or one whose statements have ended, is not a source that has
     # gone stale (live.py): it is left out
     try:
         reg = json.load(open(fd("accounts.json"), encoding="utf-8"))
@@ -265,7 +265,7 @@ def main(argv):
             print(f"  {'':<{w}}     {identify.note(r['doc'])}\n")
     for r in named:
         if r["skip"]:
-            print(f"  · {r['name']}: not to be imported (the owner's answer) — left where it is")
+            print(f"  · {r['name']}: not to be imported (the user's answer) — left where it is")
 
     # Byte-identical files are the same bytes, so the same document: keep one.
     by_hash = {}
@@ -282,7 +282,7 @@ def main(argv):
         print("  --- STOP ---")
         for r in unknown:
             print(f"  ✗ {r['name']}\n      {r['why']}")
-        print("\n  Ask the owner which account each is, or that it is not to be imported "
+        print("\n  Ask the user which account each is, or that it is not to be imported "
               "(identify.choose; the panel asks the same). Do not guess: a guessed merchant became a "
               "subscription on 2026-09-06 and had to be walked back.\n")
 

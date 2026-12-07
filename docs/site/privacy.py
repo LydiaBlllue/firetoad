@@ -1,6 +1,6 @@
 """privacy.py — 隐私与条款 / Privacy & Terms on the site, drawn from PRIVACY.md and PRIVACY.zh.md.
 
-The owner, 2026-11-29: every user agreement in one document, and nothing technical on the pages.
+The maintainer, 2026-11-29: every user agreement in one document, and nothing technical on the pages.
 The two Markdown files at the repository's root are that document; the app's Settings, the FAQ and
 both READMEs say each point in one sentence and link here. This module only draws them, in the
 site's own layout, at /privacy/ and /zh/privacy/: the words are never repeated in code.

@@ -2,7 +2,7 @@
 """balance.py — one balance no file carries, written where it lives.
 
 Some accounts have no statement and no export: a broker's chequing account read off the app, a
-bank abroad read off a screenshot. Their balance is a fact the owner states, and until now the
+bank abroad read off a screenshot. Their balance is a fact the user states, and until now the
 model wrote it into banks.json or foreign.json by hand. This is that write as a verb, so the
 panel (local-app) and the skills do it the same way:
 

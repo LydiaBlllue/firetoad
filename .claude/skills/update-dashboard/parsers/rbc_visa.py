@@ -17,7 +17,7 @@ What the text looks like once pypdf has read it:
 A card paid past zero has no NEW BALANCE line; it prints "CREDIT BALANCE -$312.40" (and
 "Total Account Balance -$312.40") instead, and the closing balance is negative.
 
-A purchase is positive on the statement and money out of the owner's pocket, so it is written
+A purchase is positive on the statement and money out of the user's pocket, so it is written
 NEGATIVE the ledger's way; a payment or credit (-$) is positive. Reconciled against the two
 totals the statement prints: purchases & debits + fees + interest on one side, payments &
 credits on the other.

@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from flows import totals as flow_totals, KINDS as FLOW_KINDS, unset as flow_unset   # the plan's sums, read once, there
 import layout                                                   # where each findata file lives
 import loans                                                    # what a borrower still owes, read once, there
-import settings                                                 # the numbers that are the owner's to choose, one table
+import settings                                                 # the numbers that are the user's to choose, one table
 import languages                                                # the languages a label may carry beside it
 import debts                                                    # when a debt has to be paid: now, or over time
 import statements as stmts                                      # one row per statement, and the gaps between them
@@ -37,7 +37,7 @@ NOISE      = {"SP","SQ","WL","TST","PADDLE.NET","LS"}
 
 
 # ===== categories =====
-# The five questions these checks answer. Added 2026-09-08 after the owner pointed out that the
+# The five questions these checks answer. Added 2026-09-08 after the maintainer pointed out that the
 # script had stopped being a linter: a broken balance chain and a stale README link were coming
 # out through the same channel, with the same mark, at the same severity. The category rides on
 # each FINDING rather than on the rule, because one rule legitimately produces more than one kind
@@ -275,7 +275,7 @@ def check(root):
             err("D2", f"rewards.csv {r.get('date')}: a reward is money in, but this one is {r.get('amount')}")
 
     # -- D30 a ledger row typed as spending has to be in spending.csv ----------------------
-    # A first owner's bills and cash went missing with every other check clean (2026-11).
+    # A first user's bills and cash went missing with every other check clean (2026-11).
     p = load(root, "accounts.json")
     sp = load(root, "spending.csv")
     if p and sp:
@@ -317,7 +317,7 @@ def check(root):
             if not g.get("why"):
                 err("D29", f"plan.json brokerGifts {g.get('date')}: no reason beside the value")
 
-    # -- D31 a setting the owner changed stays inside the range its row allows ----
+    # -- D31 a setting the user changed stays inside the range its row allows ----
     # (settings.py, FINANCE.md §8e). setting.py refuses an illegal value; a file edited by hand
     # has no such guard, and a range with its ends swapped would read as "always below".
     sfiles = {}
@@ -464,7 +464,7 @@ def check(root):
     if bp:
         bj = json.load(open(bp, encoding="utf-8"))
         # banks.json names an account the way the register does; the ledger label is the same
-        # inst + name + id the D1 loop used. Was a map of three of one owner's accounts.
+        # inst + name + id the D1 loop used. Was a map of three of one user's accounts.
         with open(layout.path(root, "accounts.json"), encoding="utf-8") as fh:
             _accs = json.load(fh)["accounts"]
         pair = {a["name"]: " ".join(x for x in (a["inst"], a["name"], a.get("id")) if x and x != "\u2014")
@@ -508,7 +508,7 @@ def check(root):
             if p9 is None:
                 err("D9", f"no exchange rate for {cur} in rates.json: everything held in {cur} counts as "
                           f"nothing. Run .claude/skills/update-dashboard/scripts/rates.py . --write, or type "
-                          f"its rate (source owner) if the Bank of Canada does not publish it", "reconcile")
+                          f"its rate (source user) if the Bank of Canada does not publish it", "reconcile")
                 continue
             age = (now - datetime.date.fromisoformat(p9[1])).days
             if age > 45:
@@ -547,7 +547,7 @@ def check(root):
                                        f"typed {r.get('type') or 'nothing'!r}, not Repayment — it would count as income")
 
     # -- D11 the dashboard's baked-in numbers have to match findata ----------
-    # The main dashboard: an owner's copy may still carry the old `ly_` name; the template and any
+    # The main dashboard: a user's copy may still carry the old `ly_` name; the template and any
     # fresh workspace use `finance_dashboard.html`. A hardcoded name here made every page check
     # silently skip on the demo repository (2026-09-09, caught by the selftest).
     dash = next((os.path.join(root, "dashboards", n) for n in ("ly_finance_dashboard.html", "finance_dashboard.html")
@@ -637,7 +637,7 @@ def check(root):
 
     # -- T1 the dashboards are a build of templates/dashboards/ + findata/, and nothing else -----
     # 2026-09-09: the page used to carry about twenty constants nobody derived, which is why a
-    # public copy had to be scrubbed and a new owner inherited the previous one's holdings. Now
+    # public copy had to be scrubbed and a new user inherited the previous one's holdings. Now
     # the template holds no data at all, and the built page is exactly template + findata --
     # both of which this checks, so a constant typed straight into dashboards/ is caught.
     tdir = os.path.join(root, "templates", "dashboards")
@@ -770,7 +770,7 @@ def check(root):
         def walk(node, path):
             if isinstance(node, dict):
                 for k, v in node.items():
-                    # `translations` is an owner label's words in other languages ({"name": …,
+                    # `translations` is a user label's words in other languages ({"name": …,
                     # "translations": {"zh": {"name": …}}}), shown only in that language (DESIGN.md §5b″)
                     if languages.editor_only(k) or k in ("asof_note", "translations"):
                         continue
@@ -789,13 +789,13 @@ def check(root):
             if f_.get("kind") not in FLOW_KINDS:
                 err("D13", f"funds.json flow {f_.get('name') or f_.get('key')!r}: kind must be one of "
                            f"{', '.join(FLOW_KINDS)}, not {f_.get('kind')!r}")
-            # null is a number the owner has not given yet (flows.unset) -- the page says Not set.
+            # null is a number the user has not given yet (flows.unset) -- the page says Not set.
             # Anything else that is not a number, or a negative one, is a broken row.
             if f_.get("amount") is None and f_.get("kind") in ("income", "saving", "everyday"):
                 continue
             if not isinstance(f_.get("amount"), (int, float)) or f_["amount"] < 0:
                 err("D13", f"funds.json flow {f_.get('name') or f_.get('key')!r} has no amount")
-        # A plan larger than pay is not broken in itself: an owner between jobs, on leave or
+        # A plan larger than pay is not broken in itself: a user between jobs, on leave or
         # retired lives off savings, and the page says the gap comes from savings. With no pay at
         # all that is simply the plan; with some pay it may be a typo, so it is worth a look.
         ft = flow_totals(plan)
@@ -807,7 +807,7 @@ def check(root):
                 warn("D13", f"the monthly split asks for ${split:,} against income of "
                             f"${ft['income']:,}; the ${split - ft['income']:,} gap comes from savings")
 
-        # Funds (2026-11-03): the owner's own, each a label on money already in one account. A
+        # Funds (2026-11-03): the user's own, each a label on money already in one account. A
         # fund that names no account, or a set-aside figure larger than the account holds, would
         # show money that is not there; a saving flow sent to a name nothing knows is money that
         # leaves the plan for nowhere.
@@ -935,7 +935,7 @@ def check(root):
         for g in aj["gaps"]:
             if g["k"] not in owned and not g.get("standalone"):
                 err("D14", f"gap '{g['k']}' belongs to no account and is not marked standalone")
-        # 2026-09-08: accounts.json also became the registry of the DOCUMENTS the owner drops, which
+        # 2026-09-08: accounts.json also became the registry of the DOCUMENTS the user drops, which
         # until then lived in a second constant (SOURCES) and a third, dead one (IMPORTS) that
         # nothing rendered and that had already drifted. Three checks keep the join honest.
         docs = aj.get("documents", [])
@@ -1005,10 +1005,10 @@ def check(root):
                 note("D14", f"archive tags in use: {len(seen)} of {len(known)} declared", "hygiene")
 
         loose = sorted(akeys - {c for d in docs for c in d["covers"]})
-        # A balance the owner typed is waiting for its first statement, not missing one: said
+        # A balance the user typed is waiting for its first statement, not missing one: said
         # apart, so the line reads as the state it is (2026-11-29).
         typed_ = {a.get("key") for a in aj["accounts"] if a.get("value") == "stated"}
-        # A statement filed as a new account beside the one the owner typed for it counts the
+        # A statement filed as a new account beside the one the user typed for it counts the
         # same money twice: one bank, one kind, a typed row next to a statement's row is said
         # (2026-11-29; the way in is add_account.py --attach, which the panel offers). Two real
         # accounts of one kind at one bank read the same, so this is a question, not an error.
@@ -1052,7 +1052,7 @@ def check(root):
                 err("D19", f"{who}: value must be export, statement or stated, not {a.get('value')!r}")
             want_v = V_OF_SRC.get(a.get("src"), "stated")
             # A banks.json row is a statement's only when a document covers it; one no file
-            # covers is a balance the owner typed (setup with no statement, 2026-11-29), and
+            # covers is a balance the user typed (setup with no statement, 2026-11-29), and
             # calling it a statement would claim a source nothing can re-derive.
             if a.get("src") == "banks.json" and a.get("key") not in covered_:
                 want_v = "stated"
@@ -1098,7 +1098,7 @@ def check(root):
         if not any(f[0] == "ERROR" and f[1] == "D19" for f in F):
             note("D19", f"accounts.json: {n_ax} rows carry consistent axes")
 
-    # -- D20 a stated value is the owner's word, and a word has a date ----------------------
+    # -- D20 a stated value is the user's word, and a word has a date ----------------------
     # A home's value is the one number in the workspace nothing can re-derive (§8c). It gets a
     # date instead of a source, and a date that is a year old is a number that is a year old.
     if ap:
@@ -1142,7 +1142,7 @@ def check(root):
             # A bill can leave in parts: one insurer, two debits on the same day (2026-11, user 002).
             # So a payee's debits in one month are added up, and a plan figure is seen when one
             # payment or one payee's month matches it. When nothing does, the nearest payee-month
-            # is named, so the owner can restate the amount instead of hunting for it.
+            # is named, so the user can restate the amount instead of hunting for it.
             payee = lambda d: merchant_key(d.rsplit(", ", 1)[-1])   # "Pre-Authorized Payment, X" is X
             win = [(dt, -v, payee(d)) for dt, v, d in rows_all if lo <= dt < hi and v < 0]
             month_sum, month_n = collections.defaultdict(float), collections.Counter()
@@ -1204,7 +1204,7 @@ def check(root):
                 c = [x.strip() for x in line.strip("|").split("|")]
                 if len(c) >= 3 and re.fullmatch(r"[a-z][a-z0-9_]*", c[0]):
                     rows[c[0]] = (c[1], c[2])          # key -> (label shown, value)
-            # The sign is kept: a card-only owner's net worth is what the card owes, and the
+            # The sign is kept: a card-only user's net worth is what the card owes, and the
             # table writes it "$-170" (or "−$170") -- read as 170 it disagreed with the page
             # (2026-10-28, first user).
             n = lambda t: (-1 if re.search(r"[-−]", t) else 1) * float(re.sub(r"[^\d.]", "", t) or 0)
@@ -1331,7 +1331,7 @@ def check(root):
             note("D25", f"every one of {len(held)} holdings says what kind of asset it is")
 
     # -- D26 a principle names a check the page can run -------------------------------------
-    # rules.json `principles` are the owner's high-level rules, each naming a check the Investing
+    # rules.json `principles` are the user's high-level rules, each naming a check the Investing
     # overview runs on today's data. A name the page has no check for would just vanish from the
     # card, so the names are read from the page code itself (const CHECKS), not from a list here.
     rp26 = load(root, "rules.json")
@@ -1415,9 +1415,9 @@ def check(root):
     # -- D18 what an update leaves behind: the record and the queue ------------------------
     # alerts.json used to hold the sentences one import wrote, and the Portfolio page showed them
     # as "Rule status" for as long as they sat there. Since schema 3 (2026-09-10) an update
-    # appends a record to imports.json and puts everything the owner has to confirm in
-    # decisions.json; the page computes rule status itself. An item the owner is asked to
-    # confirm must say what it is, what was assumed meanwhile and when it appeared, or the owner
+    # appends a record to imports.json and puts everything the user has to confirm in
+    # decisions.json; the page computes rule status itself. An item the user is asked to
+    # confirm must say what it is, what was assumed meanwhile and when it appeared, or the user
     # cannot answer it from the page.
     if load(root, "alerts.json"):
         err("D18", "findata/alerts.json is retired: its sentences belong in imports.json as the story "
@@ -1427,7 +1427,7 @@ def check(root):
         for i, dd in enumerate(json.load(open(dq, encoding="utf-8")).get("decisions", []), 1):
             gone = [k for k in ("added", "kind", "what", "default", "status") if not dd.get(k)]
             if gone:
-                err("D18", f"decisions.json item {i}: no {', '.join(gone)} -- an item the owner is asked "
+                err("D18", f"decisions.json item {i}: no {', '.join(gone)} -- an item the user is asked "
                            "to confirm has to say what it is, what was assumed meanwhile and when it "
                            "appeared", "hygiene")
             elif dd["status"] not in ("open", "confirmed"):

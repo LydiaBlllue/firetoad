@@ -6,7 +6,7 @@ with the questions laid out as screens — Files · Accounts · Money in and out
 Day · Build — in the order the skill asks them, drawn from the draft propose.py makes of the
 first files, and written back into the draft's own shape, so the scaffold runs on exactly the
 answers file the skill would have produced. Nothing here invents a question: every screen is a
-field of `setup-answers.json`, and a question the owner skips stays unanswered (the key is left
+field of `setup-answers.json`, and a question the user skips stays unanswered (the key is left
 out, the page says *Not set*), the skill's rule.
 
     python3 .claude/skills/setup/scripts/wizard.py . --json        # the screens, from inbox/
@@ -14,7 +14,7 @@ out, the page says *Not set*), the skill's rule.
 
 state(root) reads; apply(root, answers, write) writes the answers file, runs the scaffold, the
 rebuild and the first import — the skill's step 4 — and returns what each said. No file is
-needed: with an empty inbox/ the owner types the accounts and today's balances, and there is no
+needed: with an empty inbox/ the user types the accounts and today's balances, and there is no
 first import. Both go through
 verbs.py like every other verb, so the app and this chat get the same result.
 """
@@ -113,7 +113,7 @@ def screens(draft, today):
                          "id": a.get("id"), "cur": a.get("cur"), "balance": a.get("balance"), "asof": a.get("asof"),
                          "role": a.get("role"), "seenAs": a.get("seenAs"),
                          "needsBalance": a.get("balance") is None,
-                         # A bank's CSV names no currency (an OFX does): the owner says which.
+                         # A bank's CSV names no currency (an OFX does): the user says which.
                          "askCur": (a.get("doc") or {}).get("parser") == "csv",
                          "doc": (a.get("doc") or {}).get("file"), "liability": a.get("kind") in scaffold.DEBT_KINDS,
                          # an account that came in on someone's export with no statement of its
@@ -131,9 +131,9 @@ def screens(draft, today):
               if isinstance((a.get("doc") or {}).get("closes"), int)]
     day = (max(closes) % 28) + 1 if closes else int(draft.get("importDay") or 1)
     return {
-        # the name the statements carry is the owner question's `suggest`, not the draft's `owner`
+        # the name the statements carry is the user question's `suggest`, not the draft's `user`
         # (which stays None until answered); the first simulation showed an empty name field
-        "owner": {"suggest": draft.get("owner") or (q.get("owner") or {}).get("suggest"), "ask": (q.get("owner") or {}).get("q")},
+        "user": {"suggest": draft.get("user") or (q.get("user") or {}).get("suggest"), "ask": (q.get("user") or {}).get("q")},
         "born": {"ask": (q.get("born") or {}).get("q")},
         "accounts": {"rows": accounts, "roles": [{"key": k, "label": l, "why": w} for k, l, w in ROLES],
                      "ask": (q.get("accounts") or {}).get("q"), "missing": (q.get("missing") or {}).get("q"),
@@ -158,7 +158,7 @@ def state(root, say=None):
     """What the wizard draws (verbs.py): `demo` (whether this folder still holds the demo and so
     the wizard shows at all), `ready` (rc, lines), `blocking` (what stops the first screen),
     `files` in inbox/, the `draft` and the `screens` built from it — with no file too: then the
-    owner types the accounts and today's balances (2026-11-29)."""
+    user types the accounts and today's balances (2026-11-29)."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
     today = datetime.date.today().isoformat()
@@ -189,13 +189,13 @@ def _num(v):
 
 def merge(draft, answers, today):
     """The wizard's answers into the draft, in the answers file's own shape. A field left blank
-    is left out (never 0, never a guess); the open questions are closed because the owner has
+    is left out (never 0, never a guess); the open questions are closed because the user has
     been through every screen — skipping is an answer the skill allows."""
     a = json.loads(json.dumps(draft))
     a.pop("_open", None)
-    own = (answers.get("owner") or "").strip()
+    own = (answers.get("user") or "").strip()
     if own:
-        a["owner"] = own
+        a["user"] = own
     born = _num(answers.get("born"))
     if born and 1900 < born < 2100:
         a["born"] = int(born)
@@ -214,7 +214,7 @@ def merge(draft, answers, today):
                 acc["inst"] = bank
                 if (acc.get("doc") or {}).get("file") == f:
                     acc["doc"]["ep"] = bank
-    # accounts: a role per row, a name an owner changes, a balance the exports do not carry
+    # accounts: a role per row, a name a user changes, a balance the exports do not carry
     not_mine = []
     for row in answers.get("accounts") or []:
         i = row.get("i")
@@ -242,8 +242,8 @@ def merge(draft, answers, today):
     for i in not_mine:
         acc = a["accounts"][i]
         a.setdefault("notOwned", []).append({"id": acc["id"], "name": acc.get("name"), "inst": acc.get("inst"),
-                                             "why": f"{today} setup: not the owner's money", "asof": today})
-    # accounts the files do not show: the owner's word, with the balance they read off the app.
+                                             "why": f"{today} setup: not the user's money", "asof": today})
+    # accounts the files do not show: the user's word, with the balance they read off the app.
     # No `src` here: the scaffold decides it from what covers the row (a bank account no file
     # covers is a typed banks.json row, a TFSA a typed register row, a home `src` none). A blank
     # balance stays unknown (2026-11-29): the monthly panel asks for it.
@@ -286,7 +286,7 @@ def merge(draft, answers, today):
     rent = _num(m.get("imputedRent"))
     if rent:
         # asked in general words — monthly costs that begin once work stops — not as one
-        # owner's rent (2026-11-12): the flow keeps its key, and is named for what it is
+        # user's rent (2026-11-12): the flow keeps its key, and is named for what it is
         plan["imputedRent"] = int(round(rent))
         plan["laterName"] = "Costs that start later"
     goal = (answers.get("goal") or "").lower()
@@ -318,7 +318,7 @@ def apply(root, answers, write=False, say=None):
         emit("  ✗ this folder is already somebody's (findata/ is not the demo); the setup does not run over it", loud_line=True)
         return verbs.result(res, 1, lines)
     # No file is needed (2026-11-29): an empty inbox/ drafts no account, and the accounts the
-    # owner types are the workspace until a statement is attached to them (add_account.py).
+    # user types are the workspace until a statement is attached to them (add_account.py).
     files = inbox_files(root)
     draft = draft_of(root)
     if not draft:
@@ -326,19 +326,19 @@ def apply(root, answers, write=False, say=None):
         return verbs.result(res, 1, lines)
     a = merge(draft, answers or {}, today)
     res["answers"] = a
-    # No account, typed or from the files: the scaffold would refuse with a sentence the owner
+    # No account, typed or from the files: the scaffold would refuse with a sentence the user
     # never sees (a screenshot alone in inbox/ ended on "the scaffold refused: 1", 2026-11-29).
-    # Said here, in the owner's words; `refused` lets the panel say it in their language
+    # Said here, in the user's words; `refused` lets the panel say it in their language
     # (strings.py w_refused_<key>).
     if not a.get("accounts"):
         res["refused"] = "no_accounts"
         emit("  ✗ no account yet: add one by hand with today's balance, or drop a bank or card statement "
              "(PDF or OFX) or a broker export (CSV), the kind FIRE Toad reads", loud_line=True)
         return verbs.result(res, 1, lines)
-    if not a.get("owner"):
+    if not a.get("user"):
         emit("  ✗ a name is needed: it is shown under the FIRE Toad wordmark", loud_line=True)
         return verbs.result(res, 1, lines)
-    emit(f"=== setup — {a['owner']}, {len(a.get('accounts') or [])} account(s), import day {a.get('importDay', 1)} ===")
+    emit(f"=== setup — {a['user']}, {len(a.get('accounts') or [])} account(s), import day {a.get('importDay', 1)} ===")
     if not write:
         emit("  nothing written. Run with --write to build the workspace.")
         return verbs.result(res, 0, lines)

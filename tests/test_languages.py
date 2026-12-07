@@ -1,5 +1,5 @@
 """languages.py — the one table of languages: which one a screen speaks, which count is singular,
-how an owner's typed label is read in a language, and what a translation must keep.
+how a user's typed label is read in a language, and what a translation must keep.
 """
 import unittest
 
@@ -31,7 +31,7 @@ class Table(unittest.TestCase):
 
 
 class Choose(unittest.TestCase):
-    def test_the_owners_choice_wins(self):
+    def test_the_users_choice_wins(self):
         self.assertEqual(languages.choose("zh"), "zh")
         self.assertEqual(languages.choose("fr"), "fr")   # a draft can be chosen by name
 

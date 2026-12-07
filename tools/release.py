@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""release.py — a release's machine steps, in order, stopping where the owner has to say yes.
+"""release.py — a release's machine steps, in order, stopping where the maintainer has to say yes.
 
     python3 tools/release.py prepare 1.7.0 [--dry-run]   # on the Release PR's branch
     python3 tools/release.py build [--identity TEXT] [--profile Firetoad] [--dry-run]
@@ -17,7 +17,7 @@ and log, copies the two dmgs to the fixed names the website links to, prints the
 writes dist/release.json (version, the commit's full SHA, the four files and their hashes).
 
 publish: checks dist/release.json against the files, then prints the exact `gh release create`
-command with the full 40-character SHA. Publishing stays a step the owner confirms.
+command with the full 40-character SHA. Publishing stays a step the maintainer confirms.
 
 The two builds run one after the other, not at once: both run PyInstaller with --clean, which
 empties PyInstaller's one shared cache (~/Library/Application Support/pyinstaller) under the
@@ -50,13 +50,13 @@ DIST = os.path.join(TOOL, "dist")
 LOGS = os.path.join(DIST, "release-logs")
 STAMP = os.path.join(DIST, "release.json")
 NAME = "FIRE Toad"
-PROFILE = "Firetoad"            # the notarytool keychain profile on the owner's Mac
+PROFILE = "Firetoad"            # the notarytool keychain profile on the maintainer's Mac
 VERSION_RE = re.compile(r'const VERSION = "([^"]+)"')
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(-beta\.\d+)?$")
 # what prepare writes or a release commit carries: anything else uncommitted stops prepare
 PREPARE_FILES = ("CHANGELOG.md", TEMPLATE, os.path.join("dashboards", "finance_dashboard.html"),
                  "docs/screens/", "docs/screens-made-from.json")
-# a personal address only: the global git default on the owner's Mac is a work address that
+# a personal address only: the global git default on the maintainer's Mac is a work address that
 # must never appear in this repository's history
 EMAIL_OK = ("@gmail.com", "@users.noreply.github.com")
 ARCHES = (("arm64", "", []), ("x86_64", "-Intel", ["--arch", "x86_64"]))   # chip, dmg suffix, build.py flag
@@ -135,7 +135,7 @@ def unreleased_left():
 def check_email():
     email = git("config", "user.email", check=False)
     if not email.endswith(EMAIL_OK):
-        die(f"git user.email here is {email or '(unset)'}: set the owner's personal address "
+        die(f"git user.email here is {email or '(unset)'}: set the maintainer's personal address "
             f"(git config user.email …) — this project never carries the work address")
 
 
@@ -398,7 +398,7 @@ def publish(a):
     order = [n for pair in dmg_names(ver) for n in pair]
     lines = [["gh", "release", "create", f"v{ver}", "--repo", slug, "--target", commit],
              ["--title", f"FIRE Toad {ver}", "--notes-file", notes]] + [[os.path.join(DIST, n)] for n in order]
-    print("\n  When the owner says to publish, run:\n")
+    print("\n  When the maintainer says to publish, run:\n")
     print("    " + " \\\n      ".join(" ".join(shlex.quote(c) for c in ln) for ln in lines))
     print("\n  Afterwards, compare without downloading anything:")
     print(f"    gh api repos/{slug}/releases/tags/v{ver} --jq '.assets[] | [.name, .size, .digest] | @tsv'")

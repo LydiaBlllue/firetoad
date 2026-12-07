@@ -8,7 +8,7 @@
 
 **Your money on one page, for working toward financial independence in Canada.**
 
-**[Open the live demo →](https://firetoad.app/dashboard.html)** A made-up owner's money. Nothing to install.
+**[Open the live demo →](https://firetoad.app/dashboard.html)** A made-up person's money. Nothing to install.
 
 Once a month you drop your bank statements into a folder. FIRE Toad checks that each one adds
 up, files every purchase and rebuilds one page: what you spent, what you own, how far you are

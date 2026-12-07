@@ -4,7 +4,7 @@
     python3 tools/migrate_9to10.py <workspace>
 
 What changed in 10 (2026-10-28, FINANCE.md §8a):
-  - Every balance is signed from the owner's side: what she has is positive, what she owes is
+  - Every balance is signed from the user's side: what they have is positive, what they owe is
     negative. The register already wrote it that way; `banks.json` `debts` wrote a card's balance
     as the amount owed, so a card paid past zero came out negative there and was read back as a
     debt. Each `debts` balance is negated.

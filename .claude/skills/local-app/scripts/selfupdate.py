@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""selfupdate.py — the packaged Mac app updating itself (the owner, 2026-11-28: 「我想要自动更新」,
+"""selfupdate.py — the packaged Mac app updating itself (the maintainer, 2026-11-28: 「我想要自动更新」,
 「全自动」).
 
-Only when the owner has said yes to automatic updates (updates.py: asked once, off by default),
+Only when the user has said yes to automatic updates (updates.py: asked once, off by default),
 and only for the packaged app installed in an Applications folder it may write to. Two halves:
 
   stage    after the day's check finds a newer version: download that release's disk image for

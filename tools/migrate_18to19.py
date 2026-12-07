@@ -4,7 +4,7 @@
     python3 tools/migrate_18to19.py <workspace>
 
 What changed in 19 (2026-11-29, setup with no statement): a banks.json row is valued `statement`
-only when a document covers it. A row no document covers is a balance the owner typed — the
+only when a document covers it. A row no document covers is a balance the user typed — the
 setup gave it `statement` all the same, and D19 now holds the difference — so it becomes
 `stated`. Nothing else moves: the balance and its date stay as they are. `profile.json` becomes
 "schema": 19.

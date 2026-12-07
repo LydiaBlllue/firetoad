@@ -1,6 +1,6 @@
 ---
 name: local-app
-description: Open FIRE Toad in the browser without Claude — start the local app (python3 app.py), which serves the built dashboard and the monthly panel (Bring · Import · Questions · Result) on 127.0.0.1 and runs the same scripts the import skills run. Use when the owner says "open the app", "start the local app", 打开本地应用, 不用 Claude 打开面板, or asks how someone without a Claude plan runs their workspace.
+description: Open FIRE Toad in the browser without Claude — start the local app (python3 app.py), which serves the built dashboard and the monthly panel (Bring · Import · Questions · Result) on 127.0.0.1 and runs the same scripts the import skills run. Use when the user says "open the app", "start the local app", 打开本地应用, 不用 Claude 打开面板, or asks how someone without a Claude plan runs their workspace.
 ---
 
 # The local app — the second door
@@ -30,7 +30,7 @@ the last tab is closed. `--no-browser` prints the address only; `--port N` fixes
 **Since 2026-11-12 the panel shows one step at a time, four views** (get the files, import,
 categorize, done — `panel.py`'s docstring and DESIGN.md 6a; the description below is the
 five-step page it replaced, and its states are still the ones `current_step` knows).
-**The panel was five numbered steps in the owner's language** (2026-11-07, after the owner could
+**The panel was five numbered steps in the user's language** (2026-11-07, after the user could
 not tell what the first version wanted): 1 get this month's files (one row per thing, a plain
 state — still missing · in inbox · up to date — and *How do I get it?* folded under each missing
 one: the bank's own download path from `parsers/support.py`, the app page for a screenshot, a
@@ -58,7 +58,7 @@ at once; type a balance no file carries (`balance.py` behind it — banks.json a
 rows with no ledger; the register's copy follows); read such a balance off a phone screenshot
 (`ocr.py`: Apple Vision on this computer, the amounts ranked by the account's `capture` line,
 offered as pills, never written until tapped; the image is kept under .firetoad/shots/); open the
-inbox folder; attach a file nobody can name to an account typed at setup, the owner choosing
+inbox folder; attach a file nobody can name to an account typed at setup, the user choosing
 which or a new account (`add_account.py`, 2026-11-29: `GET /api/account` lists the typed
 accounts it could be, `POST /api/account` does what was chosen and imports it, saying the
 statement's balance, the typed one and the difference); and show the last import's result. **A fresh folder gets the
@@ -70,21 +70,21 @@ and, on *Build it*, writes `setup-answers.json` in the skill's own shape, runs t
 rebuild and the first import. A question skipped stays unanswered (the skill's rule); what the
 screens do not cover (anything abroad, a counterparty, the buckets, a CSV or OFX nobody could
 name) is listed on the last screen as left for the chat. **AI assist** (AI 辅助, 1.1.0): off by default, turned on in the
-dashboard's Settings → AI assist — Claude, ChatGPT or DeepSeek with the owner's own API key, or
-Ollama when it runs on this computer; the owner never types an address or a model name. Off means
+dashboard's Settings → AI assist — Claude, ChatGPT or DeepSeek with the user's own API key, or
+Ollama when it runs on this computer; the user never types an address or a model name. Off means
 not one call. On, `ai.py` in the update-dashboard scripts is asked at exactly one place: a
 merchant that merchants.json, the earlier rows, the brand and the starter map all miss — once an
 import, all of them in one request (at most 50), with the merchant strings and the fifteen
 category names, nothing else. The answer has to be one of the fifteen or it is dropped; it
 becomes the question's *suggestion* (its button first, marked, with a line under the buttons) and
-never the filing — Other stays until the owner confirms. When it is off and merchants are
+never the filing — Other stays until the user confirms. When it is off and merchants are
 waiting, the panel asks once (*Turn on AI assist* / *Not now*). The key lives in the macOS
 Keychain (service "Jade Toad", the product's first name, kept so a key already saved is still
 found), never in the workspace, and is deleted when it is turned off; the choice in
 .firetoad/settings.json; every request in .firetoad/log/ai.jsonl, which Settings lists; a merchant
 answered once is not sent again (.firetoad/ai_cache.json). The same from this chat:
 `python3 .claude/skills/update-dashboard/scripts/ai.py . status | set claude|chatgpt|deepseek|ollama … | off | test "<merchant>"`.
-What it cannot yet: download a statement (the owner does that, or this chat does with
+What it cannot yet: download a statement (the user does that, or this chat does with
 `fetch-statements`). OCR needs `ocrmac`
 (`pip3 install --user ocrmac`; on the system Python 3.9, `pyobjc-core<11` first); without it the
 panel says so and the amount is typed.

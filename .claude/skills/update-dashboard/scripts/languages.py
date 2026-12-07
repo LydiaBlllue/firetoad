@@ -24,7 +24,7 @@ Each row:
              back to English) and it is only reached by ?lang=; the checks still draw every page
              in it, so a draft is never broken, only unfinished.
 
-The one rule for which language a screen speaks is `choose()`: the owner's choice, else the
+The one rule for which language a screen speaks is `choose()`: the user's choice, else the
 system's (the first of its preferred languages that is a full one here), else English.
 """
 import re
@@ -93,7 +93,7 @@ def system():
 
 
 def choose(chosen=None):
-    """The one rule: the owner's choice when it is a language here, else the system's."""
+    """The one rule: the user's choice when it is a language here, else the system's."""
     return chosen if known(chosen) else system()
 
 
@@ -137,7 +137,7 @@ def editor_only(field):
 
 
 def own(record, field, lang):
-    """A field the owner typed, in `lang` when the record carries it in its `translations`
+    """A field the user typed, in `lang` when the record carries it in its `translations`
     ({"name": "Bonds", "translations": {"zh": {"name": "债券"}}}), else as typed."""
     t = ((record or {}).get("translations") or {}).get(lang) or {}
     v = t.get(field) if isinstance(t, dict) else None

@@ -1,8 +1,8 @@
 """seen_accounts.py — accounts a statement shows money moving to or from, that nobody registered.
 
-A card-only owner's statements show every payment coming from a chequing account the tool has
+A card-only user's statements show every payment coming from a chequing account the tool has
 never heard of, and their net worth was the card's debt and nothing else; a chequing ledger
-showed other account numbers, and a large transfer could only be guessed as the owner's own
+showed other account numbers, and a large transfer could only be guessed as the user's own
 (2026-10-28, user 002). Setup asks about each one by its number, and
 the import says when a new one appears.
 
@@ -24,7 +24,7 @@ SHAPES = (
 def numbers_in(desc):
     """The accounts a row's description names, each as the digit groups that name it. Two groups
     joined are ONE reference: at one bank both ends of a transfer, at another a branch and an
-    account (`#1234-567`: account …567 at branch 1234) — so a reference is the owner's when any
+    account (`#1234-567`: account …567 at branch 1234) — so a reference is the user's when any
     of its groups is (2026-10-30)."""
     if not MOVES.search(desc or ""):
         return []

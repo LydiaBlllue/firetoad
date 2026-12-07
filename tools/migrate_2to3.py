@@ -9,9 +9,9 @@ What changed in 3 (2026-09-10):
     from one day, read as the state of things months later. They become the `noticed` list of
     one record in `imports.json`, dated by the newest investment snapshot (or today).
   - `imports.json` is new: one record per "update dashboards" — the files, what changed, what
-    was noticed, what was decided without asking, what the owner was asked. The report the
+    was noticed, what was decided without asking, what the user was asked. The report the
     import writes is a rendering of it, and Data → Updates lists them.
-  - `decisions.json` is new: the queue of things waiting for the owner to confirm (a merchant
+  - `decisions.json` is new: the queue of things waiting for the user to confirm (a merchant
     seen for the first time, an e-Transfer typed by default, a file nobody could name). Starts
     empty; the next import fills it.
   - `profile.json` gains `"schema": 3`, which rebuild.py and tools/sync.py check.
@@ -54,9 +54,9 @@ def main(argv):
         imports = json.load(open(fd("imports.json"), encoding="utf-8"))
     imports["note"] = ("One record per 'update dashboards', newest last: the files that came in, what "
                        "changed (label / from / to), what was noticed (sev ok / warn / bad + text), "
-                       "what was decided without asking (`judged`) and what the owner was asked "
+                       "what was decided without asking (`judged`) and what the user was asked "
                        "(`asked`). Data → Updates renders it; the import report IS this record. "
-                       "Every sentence here reaches the page: write it about the owner's money, "
+                       "Every sentence here reaches the page: write it about the user's money, "
                        "never about the tool — no 'I', no rule numbers, no file names.")
     if noticed and not any(r.get("date") == when and r.get("migrated") for r in imports["imports"]):
         imports["imports"].append({"date": when, "migrated": "from alerts.json", "files": [],
@@ -67,7 +67,7 @@ def main(argv):
           + (f", {len(noticed)} lines carried over from alerts.json" if noticed else "") + ")")
 
     if not os.path.exists(fd("decisions.json")):
-        json.dump({"note": ("What is waiting for the owner to confirm, written by the import: a merchant "
+        json.dump({"note": ("What is waiting for the user to confirm, written by the import: a merchant "
                             "seen for the first time, an e-Transfer typed by default, a transfer whose "
                             "other side is unknown, a file nobody could name. Each item: `added`, "
                             "`kind` (merchant / transfer / file / classification), `what` (one sentence, "
@@ -75,7 +75,7 @@ def main(argv):
                             "statement, which line), `status` open / confirmed, and once confirmed "
                             "`answer` and `resolved`. Data → Updates lists the open ones and the page "
                             "header counts them. Separate from tasks.json: these are produced by an "
-                            "import and disappear on a word; tasks are the owner's own."),
+                            "import and disappear on a word; tasks are the user's own."),
                    "decisions": []},
                   open(fd("decisions.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         open(fd("decisions.json"), "a", encoding="utf-8").write("\n")

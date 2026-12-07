@@ -1,6 +1,6 @@
-# OWNER.md — this workspace's notes
+# USER.md — this workspace's notes
 
-> **This file is one person's** — yours. `CLAUDE.md` loads it with `@OWNER.md`. Everything that is
+> **This file is one person's** — yours. `CLAUDE.md` loads it with `@USER.md`. Everything that is
 > about you rather than about the tool goes here: which bank does what, the traps your statements
 > have, the decisions you make out loud and the mistakes that taught them. The tool's own
 > instructions are in `CLAUDE.md`, `FINANCE.md` and `DESIGN.md`; nothing in those three is about

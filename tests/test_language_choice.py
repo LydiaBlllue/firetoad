@@ -1,7 +1,7 @@
 """Switching the language never leaves the built page stale (DESIGN.md §5b″; 2026-12-07).
 
 In 1.6.0 the page had the language menu's choice built in (`LANG_DEFAULT`, read from
-.firetoad/settings.json). An owner's app rebuilt the page while the choice was English; half a
+.firetoad/settings.json). A user's app rebuilt the page while the choice was English; half a
 minute later she chose Chinese in the menu, settings.json said zh, nothing rebuilt, and
 check_data's T1 said the page was not what templates/ and findata/ build. The choice is no longer
 built in: the app opens the dashboard with ?lang= that choice, and sends an address without it on

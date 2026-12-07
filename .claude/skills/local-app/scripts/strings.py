@@ -1,11 +1,11 @@
 """strings.py — every word the panel says, in one place, in every language (languages.py).
 
-The panel is instructions, and instructions are read in the owner's language. So each string
+The panel is instructions, and instructions are read in the user's language. So each string
 lives here once per language, the page picks one at render time (`?lang=` on the panel,
 remembered in .firetoad/settings.json; before a choice is made, the system's language —
 `languages.choose`), and nothing in panel.py or the template carries a sentence of its own.
 A count is two rows, `key_one` and `key_many`, and `t(..., n=)` picks by the language's rule. A string says what to DO, in plain words: never a file name where a bank's name will do,
-never a tool's word (ledger, register, reconcile) where the owner's will do.
+never a tool's word (ledger, register, reconcile) where the user's will do.
 
     t("zh", "s1")                      → "拿到这个月的文件"
     t("en", "missing", n=2, months="Oct, Nov")
@@ -92,7 +92,7 @@ S = {
     "waiting": {"en": "In the folder", "zh": "已放进来的文件", "fr": "Dans le dossier"},
     "none_waiting": {"en": "A PDF statement, a CSV or OFX export, or a screenshot.", "zh": "PDF 对账单、CSV 或 OFX 导出、截图都可以。", "fr": "Un relevé PDF, une exportation CSV ou OFX, ou une capture d’écran."},
     "none_waiting_files": {"en": "A PDF statement, or a CSV or OFX export.", "zh": "PDF 对账单，或 CSV、OFX 导出。", "fr": "Un relevé PDF, ou une exportation CSV ou OFX."},
-    # — a file nothing names (identify.py, 1.5.0): why, and the owner's answer, kept for that file
+    # — a file nothing names (identify.py, 1.5.0): why, and the user's answer, kept for that file
     "why_new_account": {"en": "A statement of an account not registered yet.", "zh": "这是尚未登记的账户的对账单。", "fr": "Le relevé d’un compte qui n’est pas encore enregistré."},
     "why_ambiguous": {"en": "It could be more than one of your accounts.", "zh": "可能属于多个账户，无法自动判断。", "fr": "Il pourrait correspondre à plus d’un de vos comptes."},
     "why_unread": {"en": "No statement FIRE Toad can read is in this file.", "zh": "文件中没有可读取的对账单。", "fr": "Ce fichier ne contient aucun relevé que FIRE Toad peut lire."},
@@ -161,7 +161,7 @@ S = {
     "r_unknown_ask": {"en": "Assign them in step 1", "zh": "在第 1 步指定所属账户", "fr": "Attribuez-les à l’étape 1"},
     "r_stopped": {"en": "Stopped", "zh": "停下了", "fr": "Arrêté"},
     # — a file kept in the inbox while everything else is written (1.4.0): the reason, in the
-    # owner's language, from the key and values the import recorded (update.py plan.hold)
+    # user's language, from the key and values the import recorded (update.py plan.hold)
     "gap_between": {"en": "{from} to {to} (missing in between)", "zh": "{from}至{to}（中间缺失）", "fr": "entre {from} et {to} (période manquante)"},
     "list_sep": {"en": "; ", "zh": "；"},
     "r_held": {"en": "Kept in the inbox ({n})", "zh": "留在文件夹中的文件（{n} 个）", "fr": "Conservés dans le dossier de dépôt ({n})"},
@@ -270,7 +270,7 @@ S = {
     "ai_nothing_sent": {"en": "Turned on, only these merchant names go to the service you choose. No amounts, dates or accounts.",
                         "zh": "打开后，只把这几个商户名发给你选的服务，不发金额、日期和账户。", "fr": "Une fois l’assistance activée, seuls ces noms de commerçants sont envoyés au service que vous choisissez. Aucun montant, aucune date, aucun compte."},
     "ai_asking": {"en": "Asking AI assist…", "zh": "正在问 AI 辅助…", "fr": "Interrogation de l’assistance IA…"},
-    # — Check for new versions (2026-11-28, the owner approved the mock): asked once on Done, off
+    # — Check for new versions (2026-11-28, the maintainer approved the mock): asked once on Done, off
     # by default; the line above the steps when a newer version is out (updates.py)
     "upd_new": {"en": "FIRE Toad {latest} is available.", "zh": "FIRE蛙 {latest} 现已推出。", "fr": "FIRE Toad {latest} est disponible."},
     "upd_get": {"en": "Download ↗", "zh": "下载 ↗", "fr": "Télécharger ↗"},
@@ -296,7 +296,7 @@ S = {
     "ai_fail_error": {"en": "{svc} did not answer.", "zh": "{svc} 没有回答。", "fr": "{svc} n’a pas répondu."},
     "ai_fail_cut": {"en": "{svc}'s answer reached its length limit before it got to every merchant. Ask again to send only the rest.",
                     "zh": "{svc} 的回答超过了长度上限，没写完，有些商户还没有建议。点「再问一次」，只问剩下的。", "fr": "La réponse de {svc} a atteint sa limite de longueur avant de couvrir tous les commerçants. Cliquez sur « Redemander » pour n’envoyer que le reste."},
-    # after the reason: putting it right comes first, choosing yourself is the way on (2026-11-20, the owner)
+    # after the reason: putting it right comes first, choosing yourself is the way on (2026-11-20, the maintainer)
     "ai_fail_go_on": {"en": "Once it is put right, press Ask again. If you'd rather not wait, you can choose the categories yourself and carry on.",
                       "zh": "修好以后点「再问一次」。不想等的话，也可以自己选类别，接着往下做。", "fr": "Une fois le problème réglé, cliquez sur « Redemander ». Si vous préférez ne pas attendre, vous pouvez choisir les catégories vous-même et continuer."},
     "ai_fail_go_on_cut": {"en": "If you'd rather not wait, you can choose the categories yourself and carry on.",
@@ -439,7 +439,7 @@ S = {
 }
 
 # Why the import kept a file back, or stopped (update.py plan.hold / plan.stop): one key each, said
-# in the owner's language on the panel and at the end of the setup (1.4.0, R8). The chat and the
+# in the user's language on the panel and at the end of the setup (1.4.0, R8). The chat and the
 # log keep the English sentence the import prints.
 HOLD = {
     "h_mismatch": {"en": "The {doc} statement to {upto} does not follow the statement beside it ({closed} on {closed_on}, then {opened} on {opened_on}). Check the file, then add it again.",
@@ -677,7 +677,7 @@ W = {
     "w_planbase": {"en": "Planning spend a month, for the FIRE target (the everyday figure is the usual start)", "zh": "算 FIRE 目标用的每月规划支出（通常从日常额度起步）", "fr": "Dépenses prévues par mois, pour la cible FIRE (on part habituellement du budget courant)"},
     # 5 goal
     # the heading names what is tracked ("track this" did not), and neither answer is chosen
-    # for the owner; under it, what reaching it means (2026-12-02, user 001)
+    # for the user; under it, what reaching it means (2026-12-02, user 001)
     "w_goal_h": {"en": "See when your investments could pay for your spending", "zh": "看看投资什么时候够你花", "fr": "Voyez quand vos placements pourraient couvrir vos dépenses"},
     "w_goal_show": {"en": "Show me", "zh": "要看", "fr": "Afficher"},
     # rent is asked, not looked for: the files seldom show it in a form a program can name
@@ -705,7 +705,7 @@ W = {
     "w_build_hint": {"en": "It takes about a minute.", "zh": "大约一分钟。", "fr": "Cela prend environ une minute."},
     "w_building": {"en": "Building your page…", "zh": "正在生成你的页面…", "fr": "Génération de votre page…"},
     "w_build_it": {"en": "Build it", "zh": "开始生成", "fr": "Générer"},
-    # a refusal wizard.apply names (`refused`), said in the owner's language: shown on the Build
+    # a refusal wizard.apply names (`refused`), said in the user's language: shown on the Build
     # screen before the button, and in the dialog if a run gets that far (2026-11-29)
     "w_refused_no_accounts": {"en": "No account yet. Go back to Files and accounts and add one by hand with today's balance, or add a bank or card statement (PDF or OFX) or a broker export (CSV) there.",
                               "zh": "尚未添加任何账户。请返回「文件和账户」手动添加账户及当前余额，或在那里添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV）。", "fr": "Aucun compte pour l’instant. Revenez à « Fichiers et comptes » et ajoutez-en un à la main avec le solde d’aujourd’hui, ou ajoutez-y un relevé bancaire ou de carte de crédit (PDF ou OFX) ou une exportation de courtier (CSV)."},

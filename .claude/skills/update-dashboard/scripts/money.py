@@ -1,7 +1,7 @@
 """money.py — the home currency, the table of exchange rates, and the one way an amount in
 another currency becomes the home currency's (schema 22).
 
-Every amount in findata/ carries its currency. The owner declares one home currency
+Every amount in findata/ carries its currency. The user declares one home currency
 (profile.json `home`), and every total the page adds across currencies is in it. What one unit
 of another currency is worth in the home currency, day by day, is one table:
 
@@ -13,7 +13,7 @@ of another currency is worth in the home currency, day by day, is one table:
 
 A rate is a fact about the world, so the table sits with the facts and is only added to:
 rates.py fetches the Bank of Canada's daily rate at each import and when the app opens; a
-currency the bank does not publish is typed by the owner (`owner`); a rate taken from the
+currency the bank does not publish is typed by the user (`user`); a rate taken from the
 broker's export at setup (`broker`) only stands in until the bank's arrive.
 
 Which day's rate an amount takes is the caller's to say: a balance its as-of day, a flow the day
@@ -32,10 +32,10 @@ import os
 
 import layout
 
-RANK = {"boc": 0, "owner": 1, "broker": 2}     # on one day, the bank's rate wins
+RANK = {"boc": 0, "user": 1, "broker": 2}     # on one day, the bank's rate wins
 SOURCES = {
     "boc": "Bank of Canada, daily average rate",
-    "owner": "Typed by the owner",
+    "user": "Typed by you",
     "broker": "The broker's own rate from its activities export, spread included — "
               "stands in until the Bank of Canada's rate is fetched",
 }
@@ -49,7 +49,7 @@ def home(profile):
 def empty(cur):
     return {"note": "One rate a day for each currency the workspace holds, in the home currency. "
                     "Added to by rates.py; never edited by hand except to type a rate the bank "
-                    "does not publish (source owner).",
+                    "does not publish (source user).",
             "per": cur, "asof": None, "sources": dict(SOURCES), "rates": {}}
 
 

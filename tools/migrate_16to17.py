@@ -5,7 +5,7 @@
 
 What changed in 17 (2026-11-02, FINANCE.md §3a): big buys are gone for now. From `funds.json`:
 `plan.bigThreshold` and its notes, the fund with `role: "big"`, and any saving flow that names it.
-What is removed is kept, whole, in `decisions/2026-11-02-big-buys-parked.json`, so the owner's fund
+What is removed is kept, whole, in `decisions/2026-11-02-big-buys-parked.json`, so the user's fund
 can come back with the feature. `profile.json` becomes "schema": 17.
 
 Safe to run twice: a workspace already at 17 is left alone.

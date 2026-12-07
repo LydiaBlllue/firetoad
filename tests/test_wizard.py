@@ -1,5 +1,5 @@
 """wizard.py — what the setup's answers become. One rule here: an early-retirement question the
-owner skips is "no for now" (PRODUCT.md), written down, so the page does not read "never asked"
+user skips is "no for now" (PRODUCT.md), written down, so the page does not read "never asked"
 and show FIRE to anyone with money invested, and the first import does not ask again. And a setup
 with no account stops before anything is written, saying why in words, never an exit code.
 """
@@ -65,7 +65,7 @@ class NoAccounts(unittest.TestCase):
              mock.patch.object(wizard.propose, "run", return_value={"draft": draft}), \
              mock.patch.object(wizard.scaffold, "run", side_effect=run or AssertionError("scaffold reached")), \
              contextlib.redirect_stdout(io.StringIO()):
-            return wizard.apply(root, {"owner": "Test Owner", "goal": "no"}, write=True)
+            return wizard.apply(root, {"user": "Test User", "goal": "no"}, write=True)
 
     def test_no_account_stops_before_writing_and_says_why(self):
         with tempfile.TemporaryDirectory() as root:
@@ -88,7 +88,7 @@ class NoAccounts(unittest.TestCase):
                  mock.patch.object(wizard, "inbox_files", return_value=["screenshot.png"]), \
                  mock.patch.object(wizard.propose, "run", return_value={"draft": {"accounts": []}}), \
                  mock.patch.object(wizard.scaffold, "run", side_effect=run):
-                r = wizard.apply(root, {"owner": "Test Owner", "goal": "no",
+                r = wizard.apply(root, {"user": "Test User", "goal": "no",
                                         "added": [{"inst": "Bank", "name": "Chequing", "kind": "Chequing", "balance": "10"}]},
                                  write=True)
             self.assertEqual(ran, [1])

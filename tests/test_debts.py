@@ -16,7 +16,7 @@ class WhenItIsDue(unittest.TestCase):
     def test_a_card_is_due_now_and_everything_else_later(self):
         self.assertEqual([debts.due(a) for a in (CARD, LOAN, LINE, MORTGAGE)], ["now", "later", "later", "later"])
 
-    def test_the_owners_word_on_the_row_wins(self):
+    def test_the_users_word_on_the_row_wins(self):
         self.assertEqual(debts.due(dict(LOAN, due="now")), "now")
         self.assertEqual(debts.due(dict(CARD, due="later")), "later")
 

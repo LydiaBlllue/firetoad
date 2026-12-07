@@ -1,8 +1,8 @@
 """live.py — is this account still in use (FINANCE.md §8a, closed accounts).
 
-An account the owner has closed carries `closed`, the day it stopped (accounts.json). The row
+An account the user has closed carries `closed`, the day it stopped (accounts.json). The row
 stays: its ledger, its filed statements and the transfers to it are history, and money moved to
-it is still money moved between the owner's own accounts. What changes from that day is one
+it is still money moved between the user's own accounts. What changes from that day is one
 thing, and every reader asks it here so no two of them answer differently: **the account is in
 no total, and nothing is asked of it** — not its next statement, not a fresher balance, and it
 does not hold back how far the data counts as complete.

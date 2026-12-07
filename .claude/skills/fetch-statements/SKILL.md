@@ -1,13 +1,13 @@
 ---
 name: fetch-statements
-description: Download the owner's monthly bank statements from their online banking in Chrome, once they have signed in themselves — work out from the register which statements are still missing, list them for the owner to approve, download them, and move them into inbox/ for the import. Use when the owner says "download my statements", "get my RBC statements", 下载对账单, or asks to fetch statements before an update. It never signs in, never types a password or a code, and never runs the import by itself.
+description: Download the user's monthly bank statements from their online banking in Chrome, once they have signed in themselves — work out from the register which statements are still missing, list them for the user to approve, download them, and move them into inbox/ for the import. Use when the user says "download my statements", "get my RBC statements", 下载对账单, or asks to fetch statements before an update. It never signs in, never types a password or a code, and never runs the import by itself.
 ---
 
 # Fetch statements
 
 What a program can do is in `scripts/fetch.py`: which statements are missing, and which freshly
 downloaded files are statements. What needs a browser — the bank's site — is the steps below.
-The owner signs in; everything after that is yours, except that **every download is approved
+The user signs in; everything after that is yours, except that **every download is approved
 first**.
 
 ## The order
@@ -23,7 +23,7 @@ first**.
    should have closed — plus anything already sitting in inbox/. Nothing about which accounts
    exist is written in this skill; the register says.
 
-2. **The owner signs in.** Use Claude in Chrome (their real Chrome, their own session). Open the
+2. **The user signs in.** Use Claude in Chrome (their real Chrome, their own session). Open the
    bank's sign-in page in a new tab and **stop**: they type the card number, the password and
    the one-time code. Never fill any of it, even when asked. If a cookie banner is in the way,
    choose the essential-only option or leave it to them.
@@ -45,14 +45,14 @@ first**.
    the downloads folder stays where it is.
 
 6. **Run `preflight.py`** (in the update-dashboard scripts) and report. A file it cannot name
-   stops here — ask, exactly as the import would. Then the owner says "update dashboards"; this
+   stops here — ask, exactly as the import would. Then the user says "update dashboards"; this
    skill never starts the import.
 
 ## When a filename stops matching
 
 A card that is reissued keeps its account and changes its number, so the statement prints a
 number the register does not have and nothing names the file (the panel says *a new account*).
-**Ask the owner** whether the card was replaced — never assume. If it was: change that account's
+**Ask the user** whether the card was replaced — never assume. If it was: change that account's
 `id` (and, if the bank renamed its file, the document's `file`) in the register, keep the `key`,
 the `spendTag` and the archive `tags` (keys never move, and the filing history stays one series),
 and write the date and the old number in both `note`s. Rebuild, and the file is named.
@@ -88,7 +88,7 @@ Each note is what the site actually did, not what it looks like it should do.
 ### BMO
 
 - Sign-in: `https://www1.bmo.com/banking/digital/login` (it redirects to the sign-in form; the
-  card number may already be remembered — the password and the code are still the owner's).
+  card number may already be remembered — the password and the code are still the user's).
 - Statements live **per account**: Accounts → the account → the **Statements** tab, a list of
   dated "PDF file" links for the year. Unlike RBC, a click by element reference downloads.
 - Files land as `<Month D, YYYY>.pdf`. Bank accounts that close the same day download under the

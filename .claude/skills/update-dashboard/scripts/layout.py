@@ -5,7 +5,7 @@ evidence in inbox/ and archive/, the derived pages in dashboards/ — and the mi
 together in one flat findata/. Now each has its folder, named by the layer, and the one rule
 that decides where a file goes is who writes it:
 
-    findata/register/   the owner's declarations — accounts, profile, funds, plan, rules,
+    findata/register/   the user's declarations — accounts, profile, funds, plan, rules,
                         merchants, tasks. Written by setup or out loud; edited with a reason.
     findata/ledgers/    the facts the import writes — every ledger CSV, spending.csv,
                         statements.csv (one row per statement or download, schema 20), the

@@ -6,7 +6,7 @@ read by eye today. This reads the image with Apple's Vision framework through `o
 device, nothing leaves the machine — and does what the skill tells the model to do by eye: take
 every currency amount on the image, prefer the large ones and the ones that sit near a word the
 `capture` line carries (余额, 市值, balance…), and offer the top few with any date the image
-shows. The owner taps one; balance.py writes it. This file writes nothing.
+shows. The user taps one; balance.py writes it. This file writes nothing.
 
     python3 .claude/skills/update-dashboard/scripts/ocr.py <image> [--capture "某银行 App · 账户页 — 余额"]
 

@@ -9,7 +9,7 @@
 What goes in: app.py as the entry, the tool's copy exactly as tools/sync.py copies it into a
 workspace (SYNCED — the skills, templates, tools, tests, the governing documents), and
 nothing else: *Create my folder* starts a folder holding only the tool and a profile.json that says
-it is not set up yet, and the setup writes the owner's own data. The interpreter is PyInstaller's
+it is not set up yet, and the setup writes the user's own data. The interpreter is PyInstaller's
 (one folder, not one file: the core runs its own scripts as subprocesses, and app.py doubles as
 the interpreter for them). pypdf and, on macOS, ocrmac, the Vision bindings and WebKit's (the
 app's own window, appwindow.py) come along.
@@ -62,7 +62,7 @@ NAME = "FIRE Toad"
 PYTHON = "3.12"     # uv's CPython for the app: one version, for both chips
 ARCH_UV = {"arm64": "aarch64", "x86_64": "x86_64"}
 DATA_EXTRA = ("LICENSE", "README.md")   # beside SYNCED: what a reader expects. No findata/: Create my folder
-# starts a folder with no one's data in it (2026-11-08), so the demo owner has no reason to ship
+# starts a folder with no one's data in it (2026-11-08), so the demo user has no reason to ship
 EXCLUDE_DIRS = {"__pycache__", ".DS_Store"}
 
 
@@ -71,7 +71,7 @@ def die(msg):
 
 
 def guard():
-    """Never built from an owner's folder: the checkout's findata/ has to be the demo's."""
+    """Never built from a user's folder: the checkout's findata/ has to be the demo's."""
     for p in ("findata/register/profile.json", "findata/profile.json"):
         fp = os.path.join(TOOL, p)
         if os.path.exists(fp):
@@ -100,7 +100,7 @@ def set_bundle_version(app, ver):
     127.0.0.1: App Transport Security is told that local addresses are allowed, and nothing
     else — the web still needs https, and every other address opens in the browser anyway.
     CFBundleLocalizations lists the languages the app speaks in full (languages.py), so macOS
-    names the app's menus and dialogs in the owner's language when it is one of them."""
+    names the app's menus and dialogs in the user's language when it is one of them."""
     import plistlib
     sys.path.insert(0, os.path.join(TOOL, ".claude", "skills", "update-dashboard", "scripts"))
     import languages

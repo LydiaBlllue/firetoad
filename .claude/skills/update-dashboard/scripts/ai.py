@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """ai.py — AI assist: a model, by choice, exactly where the programs stop.
 
-Off unless the owner turns it on (DESIGN.md Settings, "AI assist"). It is asked at one place the
+Off unless the user turns it on (DESIGN.md Settings, "AI assist"). It is asked at one place the
 core already marks as *for a person*: a merchant that merchants.json, the rows, the brand and the
 starter map all miss. The model's answer is written as the question's `suggest`, never as the
-answer — the owner still confirms, in the panel or in chat — and it has to be one of the fifteen
+answer — the user still confirms, in the panel or in chat — and it has to be one of the fifteen
 categories or it is dropped. What is sent is the merchant strings and the category names: no
 amount, no date, no account.
 
@@ -15,7 +15,7 @@ amount, no date, no account.
     python3 .claude/skills/update-dashboard/scripts/ai.py . off                     # and the key is deleted
     python3 .claude/skills/update-dashboard/scripts/ai.py . test "STARBUCKS 1234 TORONTO"
 
-The owner picks a service by name and pastes a key; the tool chooses the address and the model,
+The user picks a service by name and pastes a key; the tool chooses the address and the model,
 so they move with the tool's versions. Ollama is listed only when it is running on this
 computer, and a model of its that runs on Ollama's own servers (a name with "-cloud") is never
 listed: an address on this computer is not the same as nothing leaving it.
@@ -23,7 +23,7 @@ listed: an address on this computer is not the same as nothing leaving it.
 How often: only during an import, never while a page is read. A cloud service is asked once per
 import, every new merchant in one request; Ollama one merchant at a time, on this computer. At
 most MAX_PER_IMPORT merchants an import — a technical ceiling against a runaway bill, not a
-number the owner manages. A merchant answered once is cached and never sent again. A failure is
+number the user manages. A merchant answered once is cached and never sent again. A failure is
 never retried: the questions are asked as if it were off.
 
 Where things live: the choice in .firetoad/settings.json in the workspace, gitignored and never
@@ -51,7 +51,7 @@ from categories import CATEGORIES  # noqa: E402
 import layout  # noqa: E402  where the app's own files live in a workspace
 
 SERVICE = "Jade Toad"   # not renamed with the product (2026-11-12): saved keys live under it
-# The services the owner chooses from, by name. `kind` is the shape of the request; `cloud` says
+# The services the user chooses from, by name. `kind` is the shape of the request; `cloud` says
 # the merchants leave this computer, so they are asked in one request; `company` is who receives
 # them, as the Settings page says it.
 PROVIDERS = {
@@ -86,7 +86,7 @@ def budget(n=1):
 
 
 class Failed(RuntimeError):
-    """A request that did not get an answer, with the reason the owner can act on: `key` (the
+    """A request that did not get an answer, with the reason the user can act on: `key` (the
     service refused it), `credit` (the account has none), `busy` (rate limit, overload, a server
     error), `network` (no connection, a timeout), or `error`. The text is for the log and never
     carries the service's own message, which can quote part of the key."""
@@ -160,7 +160,7 @@ def _keychain():
     """Whether the macOS Keychain is used. Not when the key comes from the environment, and not
     when FIRETOAD_AI_NO_KEYCHAIN is set (the selftest and the unit tests): the Keychain is the
     whole computer's, not this folder's, so a test turning AI assist off must never delete the
-    owner's real key."""
+    user's real key."""
     return sys.platform == "darwin" and not any(os.environ.get(n) for n in ("FIRETOAD_AI_KEY", "JADE_AI_KEY", "FIRETOAD_AI_NO_KEYCHAIN"))
 
 
@@ -460,8 +460,8 @@ def parse_many(reply, n):
 ERRORS = (urllib.error.URLError, urllib.error.HTTPError, OSError, ValueError, RuntimeError)   # Failed is a RuntimeError
 
 
-# What a failure is called for the owner: what happened, then the one thing they can do about it.
-# The panel says the same in the owner's language (strings.py, ai_fail_*).
+# What a failure is called for the user: what happened, then the one thing they can do about it.
+# The panel says the same in the user's language (strings.py, ai_fail_*).
 WHY = {
     "key": "{svc} did not accept the key. Put in a new one in Settings, under AI assist.",
     "credit": "The {svc} account has no credit left. Add credit on its website.",
@@ -478,7 +478,7 @@ def why_text(why, label):
 
 
 def why_of(e):
-    """The reason to tell the owner (Failed's), or `error` for anything else that went wrong."""
+    """The reason to tell the user (Failed's), or `error` for anything else that went wrong."""
     return getattr(e, "why", None) or "error"
 
 
@@ -599,7 +599,7 @@ def suggest_open(root, say=None):
 # ---------------------------------------------------------------- what the Settings page shows
 def history(root):
     """Every request, newest first: the day, the service and who received it (`to`: the company,
-    since that is whose terms apply; for Ollama and a service of the owner's own, its name), the
+    since that is whose terms apply; for Ollama and a service of the user's own, its name), the
     merchants sent, whether it answered."""
     out = []
     try:
@@ -624,7 +624,7 @@ def history(root):
 
 def kept(root):
     """(suggested, kept): the merchants AI assist suggested a category for, and how many of those
-    the owner's answer agreed with — from decisions.json, where each answer already is."""
+    the user's answer agreed with — from decisions.json, where each answer already is."""
     try:
         with open(layout.path(root, "decisions.json"), encoding="utf-8") as fh:
             dec = json.load(fh).get("decisions", [])

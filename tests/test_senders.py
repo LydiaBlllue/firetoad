@@ -1,4 +1,4 @@
-"""senders.json — who sends money and what it is, answered once (2026-11-07). The rule the owner
+"""senders.json — who sends money and what it is, answered once (2026-11-07). The rule the user
 used to keep in prose for Claude, as data both doors read: the name read off the statement, the
 rule applied before the question, the answer written back as the rule.
 """
@@ -26,7 +26,7 @@ class Naming(unittest.TestCase):
 
 
 def ws_with(senders):
-    return types.SimpleNamespace(owner="EMMA ROY", broker="", cp=None, cp_rows=[], loans=[], rent=[], cards=[],
+    return types.SimpleNamespace(user="EMMA ROY", broker="", cp=None, cp_rows=[], loans=[], rent=[], cards=[],
                                  bank_accts=[], senders=senders)
 
 
@@ -50,7 +50,7 @@ class Typing(unittest.TestCase):
         t, label, ask = update.type_row(ws, {}, "INTERAC E-TRANSFER FROM SAM LEE 1234", 45.5, "2026-03-03")
         self.assertEqual((t, ask), ("Repayment", None))
 
-    def test_the_owners_own_name_still_wins(self):
+    def test_the_users_own_name_still_wins(self):
         ws = ws_with([{"match": "EMMA ROY", "type": "Gift"}])
         t, label, ask = update.type_row(ws, {}, "e-Transfer received EMMA ROY", 500.0, "2026-03-03")
         self.assertEqual(t, "Transfer")

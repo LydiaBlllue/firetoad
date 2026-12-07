@@ -13,7 +13,7 @@ data counted as complete. This is that word, as a verb both doors use:
 The account is named by its register key. Closing writes one thing, `closed` (the day), on its
 row in accounts.json; reopening takes it away. Nothing else is touched: the row, its ledger, its
 filed statements and its last balance stay, because they are history and because money moved to
-the account is still money moved between the owner's own accounts. From then on the account is in
+the account is still money moved between the user's own accounts. From then on the account is in
 no total and nothing is asked of it (live.py, FINANCE.md §8a).
 
 Before anything is written it says what closing does to net worth, from the same sums the page is

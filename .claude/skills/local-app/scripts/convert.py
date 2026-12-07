@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """convert.py — a folder whose data is an older shape, brought up to this app's by the app itself.
 
-The owner, 2026-11-28 ("照这样做"): someone who only uses the app cannot run
+The maintainer, 2026-11-28 ("照这样做"): someone who only uses the app cannot run
 `python3 tools/migrate.py`, so when a release changes the data's shape (rebuild.py SCHEMA) the
 panel used to say "has to be converted first" with nothing to press. Like the tool's own copy
-(app.py refresh_tool), the conversion is the app's job, not a question the owner can judge — but
+(app.py refresh_tool), the conversion is the app's job, not a question the user can judge — but
 it changes data, so it is done the safe way:
 
-  1  back up   findata/ and dashboards/, whole, to .firetoad/backup/schema<N>-<when>/
+  1  back up   findata/ and dashboards/, whole, and the files a step may rename or rewrite
+               outside them (OWNER.md, which becomes USER.md, and .firetoad/identified.json), to
+               .firetoad/backup/schema<N>-<when>/
   2  convert   tools/migrate.py from this app's copy: every step from the folder's schema to the
                app's, stopping at the first that fails
   3  refresh   the folder's copy of the tool (sync.py, when the app's copy is elsewhere), then
                rebuild the page
   4  check     check_data.py --money: if the money added up before, it has to add up after
-  5  restore   any step that fails puts both folders back as they were, byte for byte; the
+  5  restore   any step that fails puts all of it back as it was, byte for byte; the
                panel says so with an error code, and the same conversion is not tried again by
                this version of the app (a new version tries again)
 
@@ -36,6 +38,9 @@ import jlock  # noqa: E402
 import layout  # noqa: E402
 
 KEPT = ("findata", "dashboards")
+# Single files a step may rename or rewrite outside those folders, relative to the workspace.
+# Restored as they were: one that did not exist before is removed again.
+KEPT_FILES = ("OWNER.md", "USER.md", os.path.join(layout.STATE, "identified.json"))
 
 
 def schema_of_tool(tool):
@@ -97,6 +102,16 @@ def money_ok(ws, python=sys.executable):
     return subprocess.run([python, chk, ws, "--money"], capture_output=True, text=True).returncode == 0
 
 
+def _backup(ws, bdir):
+    for d in KEPT:
+        if os.path.isdir(os.path.join(ws, d)):
+            shutil.copytree(os.path.join(ws, d), os.path.join(bdir, d))
+    for f in KEPT_FILES:
+        if os.path.isfile(os.path.join(ws, f)):
+            os.makedirs(os.path.dirname(os.path.join(bdir, "files", f)), exist_ok=True)
+            shutil.copy2(os.path.join(ws, f), os.path.join(bdir, "files", f))
+
+
 def _restore(ws, bdir):
     for d in KEPT:
         src, dst = os.path.join(bdir, d), os.path.join(ws, d)
@@ -104,6 +119,13 @@ def _restore(ws, bdir):
             shutil.rmtree(dst)
         if os.path.isdir(src):
             shutil.copytree(src, dst)
+    for f in KEPT_FILES:
+        src, dst = os.path.join(bdir, "files", f), os.path.join(ws, f)
+        if os.path.isfile(src):
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
+        elif os.path.isfile(dst):
+            os.remove(dst)
 
 
 def last(ws):
@@ -148,11 +170,9 @@ def run(ws, tool, version=None, python=sys.executable, refresh=None, now=None, s
     try:
         bdir = os.path.join(layout.state_dir(ws), "backup", f"schema{have}-{now:%Y%m%d-%H%M%S}")
         os.makedirs(bdir, exist_ok=True)
-        for d in KEPT:
-            if os.path.isdir(os.path.join(ws, d)):
-                shutil.copytree(os.path.join(ws, d), os.path.join(bdir, d))
+        _backup(ws, bdir)
         res["backup"] = bdir
-        say(f"  backed up findata/ and dashboards/ to {bdir}")
+        say(f"  backed up findata/, dashboards/ and the notes file to {bdir}")
         before = money_ok(ws, python)
         steps = [("migrate", lambda: _run([python, os.path.join(tool, "tools", "migrate.py"), ws], lines))]
         def do_refresh():
@@ -184,7 +204,7 @@ def run(ws, tool, version=None, python=sys.executable, refresh=None, now=None, s
                 res["ok"] = True
         if not res["ok"]:
             _restore(ws, bdir)
-            say(f"  ✗ conversion failed at {res['step']}; findata/ and dashboards/ put back as they were")
+            say(f"  ✗ conversion failed at {res['step']}; findata/, dashboards/ and the notes file put back as they were")
         else:
             say(f"  ✓ converted from schema {have} to {want}")
     finally:

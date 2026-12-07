@@ -1,6 +1,6 @@
 ---
 name: workspace-checks
-description: Check the workspace at three levels — the money by itself after every edit, "check the page" (检查页面) and "check before a release" (发版前检查) when asked — across five questions — does the money reconcile, are the financial rules in FINANCE.md still held, is the dashboard current with findata/, is the data itself clean, and does the page still follow DESIGN.md. Use after ANY edit to a dashboard or to findata/, before reporting a change as done — and whenever the owner asks to review the UI, adds a page or chart, or says a number looks wrong. Findings are grouped by which of those five questions failed, because a balance chain that does not close and a stale README link are not the same kind of problem.
+description: Check the workspace at three levels — the money by itself after every edit, "check the page" (检查页面) and "check before a release" (发版前检查) when asked — across five questions — does the money reconcile, are the financial rules in FINANCE.md still held, is the dashboard current with findata/, is the data itself clean, and does the page still follow DESIGN.md. Use after ANY edit to a dashboard or to findata/, before reporting a change as done — and whenever the user asks to review the UI, adds a page or chart, or says a number looks wrong. Findings are grouped by which of those five questions failed, because a balance chain that does not close and a stale README link are not the same kind of problem.
 ---
 
 # Workspace checks
@@ -8,7 +8,7 @@ description: Check the workspace at three levels — the money by itself after e
 Every rule here was paid for in a mistake. The point of the skill is that each diagnosis only has
 to happen once.
 
-**These are not all lint.** The name was corrected on 2026-09-08 after the owner pointed out that
+**These are not all lint.** The name was corrected on 2026-09-08 after the maintainer pointed out that
 the script then called lint_findata.py had four jobs and none of them were linting. Findings now carry the question
 they answer, and the output is grouped by it:
 
@@ -50,7 +50,7 @@ It runs at level ② (below), never on an edit.
 
 Only whether the money is right runs by itself: `check_data.py . --money` after any edit to
 `findata/` and at the end of an import, silent when clean. The rest is run when asked
-(2026-11-05, the owner):
+(2026-11-05, the maintainer):
 
 - **检查页面 / "check the page"** — `checks.py . --level page`: check_data in full, check_design,
   check_render. Run it yourself before saying any change to the page, a template, DESIGN.md,
@@ -81,7 +81,7 @@ than assumed away.
 The `PostToolUse` hook in `.claude/settings.json` runs only the money checks, after any
 Edit/Write under `findata/`. The page is never checked on an edit: run level ② for it.
 
-Pass the dashboard by name. Do **not** glob `dashboards/*.html`: an owner's workspace may keep
+Pass the dashboard by name. Do **not** glob `dashboards/*.html`: a user's workspace may keep
 other HTML files there (mock-ups, decision records) that were never meant to follow the spec.
 
 Exit code is 1 if anything is an ERROR, 0 otherwise. Three levels:
@@ -152,4 +152,4 @@ which matters more — a merchant filed wrong moved the FIRE target by $33,000.
 | D11 | the dashboard's baked-in INVEST / NW_HISTORY match findata |
 
 Adding a rule means editing the relevant script and this table. Keep it to rules that are
-mechanically decidable; taste stays with the owner.
+mechanically decidable; taste stays with the maintainer.

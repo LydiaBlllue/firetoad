@@ -2,8 +2,8 @@
 
 > This file owns **the money logic**: how the target is computed, how each month is divided, what
 > counts as income. `CLAUDE.md` owns how the work is done, `DESIGN.md` owns how the dashboard
-> looks, and the owner's own decisions — why these numbers, which account does what — are in
-> `OWNER.md`. The figures table below is kept current by `rebuild.py` and checked by D15; the
+> looks, and the user's own decisions — why these numbers, which account does what — are in
+> `USER.md`. The figures table below is kept current by `rebuild.py` and checked by D15; the
 > prose refers to it and never restates a number.
 
 ## 1. The goal: FIRE
@@ -47,12 +47,12 @@
     journal; US data from 1871): a 50/50 portfolio at 4% succeeds 95% of the time over 30 years and
     65% over 60.
   - So 25 fits a retirement of about 30 years and has no margin for a much longer one. The target
-    stays × 25 until the owner chooses otherwise.
+    stays × 25 until the user chooses otherwise.
   - The average of up to twelve months, and adding fixed costs to it, have no outside source:
     they are this tool's calibration of the planning figure.
 - Net worth covers every account in every currency: the Canadian side plus foreign-currency
   accounts, each converted at the newest rate in `rates.json` (the Bank of Canada's daily rate;
-  one the owner typed for a currency the bank does not publish). A currency with no rate counts
+  one the user typed for a currency the bank does not publish). A currency with no rate counts
   as nothing and D9 fails.
 - The late-life care model (home care, then long-term care tiers) is data in `plan.json`
   `retirement`. Its `scenarios` and `horizon` drew the three-line trajectory until 1.0.6; nothing
@@ -70,7 +70,7 @@ the day work stops: past it, working is a choice.
   none set, of what is really spent — at the pace money **really reaches the broker**: the
   average of the last three full months of deposits (`WSDEP`), the plan's investing amount until
   any has been seen. What is invested today counts. n = ln((T + c/r) ÷ (P + c/r)) ÷ ln(1 + r).
-- **The return** is the owner's setting (§8e, `growth`): 5% a year after inflation unless
+- **The return** is the user's setting (§8e, `growth`): 5% a year after inflation unless
   changed — about a 60/40 portfolio's history in `returns.json` (5.2% since 1928; all stocks
   6.8%, 80/20 6.0%) and the figure the savings-rate literature assumes. The years are shown at it
   and one point either side, as a range, never one year. Coast and the drawdown read the same
@@ -100,9 +100,9 @@ the day work stops: past it, working is a choice.
   matching e-Transfer is typed Repayment); dividends and interest that stay with the broker.
 - **Money from family** (a parent paying toward tuition, support sent from abroad) and other
   gifts are income, on the **Gift** line and never pay. Money that went straight into the broker
-  shows in no ledger, and the export cannot say whose it was: the owner declares it in `plan.json`
+  shows in no ledger, and the export cannot say whose it was: the user declares it in `plan.json`
   `brokerGifts` (date, amount, currency, why, and `counted` when only part of the deposit was
-  for the owner), D29 holds each to a deposit in the export, and a US-dollar one counts at today's
+  for the user), D29 holds each to a deposit in the export, and a US-dollar one counts at today's
   rate. **Government** money (a tax refund, the
   GST/HST credit, a benefit) is counted with Other income. Rent, a bill, cash taken
   out and a bank's fee are money out, never income: they are spending (§3a).
@@ -138,7 +138,7 @@ repaid, a loan's principal.
   | bills | Housing, Bills | the spending FIRE is planned on; never the everyday amount |
   | everyday | Groceries, Dining, Transport, Shopping, Software & tools, Entertainment, Health, Travel, Family & gifts, Cash, Fees & interest, Other | the everyday amount, and the spending FIRE is planned on |
   
-  The owner may move a category to another group (`plan.json` `categoryGroups`).
+  The user may move a category to another group (`plan.json` `categoryGroups`).
 - **Spending that ends before FIRE** is a mark on a category, not a kind of spending: `plan.json`
   `notInFire`, Education (tuition, books, exams, credential assessments) by default. It counts like
   any other category today, and is left out of the FIRE target.
@@ -147,7 +147,7 @@ repaid, a loan's principal.
   that name a kind of business — DENTAL, MASSAGE, PHARMACY) or Other, and is asked. A pharmacy is
   Health, a phone or internet plan Bills. A workspace filed before the fifteen categories has
   every merchant held against the map once (schema 12): a better fit is asked as a suggestion and
-  nothing moves until the owner confirms it.
+  nothing moves until the user confirms it.
 - **A chequing row is filed by its type**: a till purchase and a payment by its payee, looked up
   like any merchant; a bill by its payee too, or Bills (a tax: Housing); rent Housing, cash Cash,
   a fee or charged interest Fees, a fee given back a negative Fees row.
@@ -158,14 +158,14 @@ repaid, a loan's principal.
   Rent, cash and fees are never marked.
 - **A bill paid once a year is spread when months are compared.** Insurance for the year, a
   card's annual fee: one large row in one month makes that month look unusual and the others
-  cheap. A merchant the owner says is paid once a year (`merchants.json` `every: "year"`), or
+  cheap. A merchant the user says is paid once a year (`merchants.json` `every: "year"`), or
   whose charges come back eleven to thirteen months apart within a tenth of the amount, has its
   rows marked at build time (`categories.yearly`), and every comparison between months — a
   usual month, a category's usual, the planning baseline — counts a twelfth of each in the twelve
   months from the one it was paid in. A month's own total and the year's keep it whole. Rent and
   cash are never spread.
-- **Money sent to someone nobody named** is a transfer until the owner says otherwise, because a
-  program cannot tell a parent from the owner's own account abroad; answered with a category
+- **Money sent to someone nobody named** is a transfer until the user says otherwise, because a
+  program cannot tell a parent from the user's own account abroad; answered with a category
   (`confirm.py --set N=Family`) it becomes spending.
 
 ### A month adds up
@@ -176,10 +176,10 @@ Every row of spending is in exactly one part, so the parts always sum to the mon
 
 | part | what is in it | measured against |
 |---|---|---|
-| committed | the payments the owner declared: each `committed` flow's payment that month (`fixed.py`) | the `committed` flows |
+| committed | the payments the user declared: each `committed` flow's payment that month (`fixed.py`) | the `committed` flows |
 | everyday | everything else spent, whatever its category — a phone bill included | the `everyday` flow |
 
-**Fixed costs are only what the owner declared** (1.0.7, feedback 110). A category says what a
+**Fixed costs are only what the user declared** (1.0.7, feedback 110). A category says what a
 thing is, not whether it was promised: the setup's everyday figure counted every bill while the
 page left the Bills category out, and a phone bill nobody declared sat in neither line of the
 plan. Now the parts of a month are the lines of the plan, one for one: a declared payment is
@@ -188,7 +188,7 @@ payee's rows that add up to it); a flow that is an estimate across several bills
 by the `bills` group's rows in its months. Anything else is everyday; to keep a bill out of
 everyday, declare it. The category groups now decide only that, and colour and order.
 
-Money that leaves and nobody has named is a transfer, outside the sum, until the owner answers.
+Money that leaves and nobody has named is a transfer, outside the sum, until the user answers.
 
 **A month as the page shows it** (1.0.7, feedback 103): each category is what was bought in it;
 what came back is one line, *Refunds*, and the month's total is said "after $X of refunds", so a
@@ -196,17 +196,17 @@ refund never makes another category look like most of the month. A month whose s
 not all reached its last day says which stop short and where. **A first month is a full month
 only if every source with spending in it covers its first day** — a statement is taken to open
 the day after the same date a month before its closing day — otherwise it is left out of every
-comparison, as an owner's own skipped month is, and says why (`MONTH_SKIP`).
+comparison, as a user's own skipped month is, and says why (`MONTH_SKIP`).
 
 **There is one word for each part**, and a part the month does not have is not shown.
 The same words are used in the page, this file, the code and the register. A reader is never asked to learn these rules first: the page shows their own
 month split, and the definitions wait behind the question mark.
 
-- **Not sure is an answer** (1.0.5). A merchant the owner cannot place is filed Other and marked
+- **Not sure is an answer** (1.0.5). A merchant the user cannot place is filed Other and marked
   `unsure` in `merchants.json`, so it is not asked again and can be counted apart from what was
-  never asked; money moved that the owner cannot place stays as the import typed it. Either way
+  never asked; money moved that the user cannot place stays as the import typed it. Either way
   the question in `decisions.json` is closed with the answer *Not sure*. Nothing is guessed in
-  its place: what helps the owner remember (`recall.py`) is the days, the rhythm and the day's
+  its place: what helps the user remember (`recall.py`) is the days, the rhythm and the day's
   other charges, read from the rows — a rhythm is a fact, not a category.
 
 ## 3b. Guilt-free spending
@@ -235,7 +235,7 @@ therefore after refunds without any of them knowing refunds exist.
   on that card and takes its category. D24 holds every negative row to this.
 - **What points at nothing is not a refund.** Cash back is a reward, income (§2). A credit for
   a purchase made before the books begin, or one that points at nothing on the card, the import
-  leaves out of spending and lists (`credit not filed`) for the owner. Counting it would lower
+  leaves out of spending and lists (`credit not filed`) for the user. Counting it would lower
   the spending baseline with money that was never spent.
 - **A refund lands in the month it posted**, not the month of the purchase, so a category can be
   negative in a month with a large refund and nothing else. The month's total is still exact; a
@@ -289,7 +289,7 @@ moved in it, with no rows. It is never stored: it is worked out from `statements
 (`statements.py`), so a statement that arrives late changes it everywhere at once.
 
 - **Months.** Every calendar month a gap touches is incomplete: it is left out of every
-  comparison and average, the way an owner's own skipped month is (`MONTH_SKIP`), and says which
+  comparison and average, the way a user's own skipped month is (`MONTH_SKIP`), and says which
   account is missing. A month's own total stays as it is.
 - **Net worth** is not affected: a balance is always the newest statement's.
 - **The Accounts page** lists each gap with its account, its days and the balances either side.
@@ -310,11 +310,11 @@ add up, or two identical files named as different documents: that file stays in 
 its reason, and every other file, every other account and the page are written. For its account
 the held statement is simply missing — the next one is filed after a gap — until it is fixed and
 dropped again. The setup does the same: it finishes, and lists what it held and why. What still
-stops a whole run is what would leave the books torn or needs the owner first: a file nobody can
+stops a whole run is what would leave the books torn or needs the user first: a file nobody can
 name (in the chat), a download that needs the balance the banking app shows, a broker export
 with an account or a column nobody has seen.
 
-**Every reason is said in the owner's language.** The import records each reason as a key and
+**Every reason is said in the user's language.** The import records each reason as a key and
 its values (`local-app/scripts/strings.py`); the panel and the setup say it in English or
 Chinese, and the chat and the log keep the English sentence.
 
@@ -353,11 +353,11 @@ and needs no special case.
 | `side` | asset · liability | net worth = Σ assets − Σ liabilities, every currency |
 | `role` | grow · set-aside · buffer · owed · none | Portfolio, the number FIRE is measured on, is `grow`; net worth by purpose is one slice per role (For FIRE, Set aside, Cash — split into home and abroad —, Owed to you, Other assets); §7's earmarked accounts are `set-aside`; money lent is `owed`; `none` is only for what is not money (a home, a car) |
 | `reach` | today · costs · spoken · lent · locked · abroad | the reach table: no gate; taxed on the way out; reachable but spoken for; back only as it is repaid; not liquid; across a border |
-| `value` | export · statement · stated | how the balance is known: `export` from a file the broker produced, `statement` from any evidence the owner dropped in — a bank statement, a screenshot of an app, a balance read off it and typed into `banks.json` or `foreign.json` — for an account a document covers, and `stated` typed by hand with an `asof`, the one value nothing can re-derive: a home, and since schema 19 any account no document covers yet — a bank account's typed balance in `banks.json`, an investment account's in the register itself (`src` none). A balance left blank is null, never 0, and is in no total until it is typed or a statement brings it |
+| `value` | export · statement · stated | how the balance is known: `export` from a file the broker produced, `statement` from any evidence the user dropped in — a bank statement, a screenshot of an app, a balance read off it and typed into `banks.json` or `foreign.json` — for an account a document covers, and `stated` typed by hand with an `asof`, the one value nothing can re-derive: a home, and since schema 19 any account no document covers yet — a bank account's typed balance in `banks.json`, an investment account's in the register itself (`src` none). A balance left blank is null, never 0, and is in no total until it is typed or a statement brings it |
 | `against` | the asset a liability sits on | the reach table shows equity: a home less its mortgage, on the `locked` row |
 
-- **Every balance is signed from the owner's side**, in every file: what she has is positive,
-  what she owes is negative. A credit card owing $500 is −500; one paid $90 past zero is +90,
+- **Every balance is signed from the user's side**, in every file: what they have is positive,
+  what they owe is negative. A credit card owing $500 is −500; one paid $90 past zero is +90,
   and counts as spendable cash, because the bank owes her the difference. A statement prints a
   card's balance as the amount owed; the import turns it once, when it writes the file, and
   nothing downstream turns it again.
@@ -365,7 +365,7 @@ and needs no special case.
   dry powder. On the reach cut it is "In property", net of what is secured against it;
   on the by-purpose card it is "Other assets".
 - A mortgage is `liability` with `against: home`. A credit card is `liability` with no `against`.
-- **Money lent** is `asset · owed · lent · stated`, kind `Lent`, one row per borrower. The owner
+- **Money lent** is `asset · owed · lent · stated`, kind `Lent`, one row per borrower. The user
   declares `agreed` — what the borrower owed on a date, in the loan's currency (`cur`) — and
   `names`, the names the borrower appears under on a statement. What is owed today is derived:
   the agreed amount, less every ledger row typed `Repayment` that names the borrower after that
@@ -373,16 +373,16 @@ and needs no special case.
   import writes and D23 re-derives. It counts in net worth ("Owed to you", "Lent out"), not in
   Portfolio, not in dry powder, and a repayment is never income nor a loan spending. Settling
   a new amount with the borrower means a new `agreed`; nothing before it is counted again.
-- An account a broker export shows that is not the owner's money — opened in their login for
+- An account a broker export shows that is not the user's money — opened in their login for
   someone else — is not a row. It goes in the register's `notOwned` list (`id`, `whose`, `why`,
   `asof`), and every read of a broker export drops it, so it reaches no total, position or
-  income figure. An export carrying an account in neither list stops the import until the owner
+  income figure. An export carrying an account in neither list stops the import until the user
   says which it is.
-- **An account the owner has closed** carries `closed`, the day it stopped (written by
+- **An account the user has closed** carries `closed`, the day it stopped (written by
   `close_account.py`, and taken away again by its `--reopen`). The row is never deleted, and that
-  is the difference from `notOwned`: the money was the owner's, so the ledger, the filed
+  is the difference from `notOwned`: the money was the user's, so the ledger, the filed
   statements, the earlier points of the net-worth history and every transfer to or from the
-  account stay what they were — a transfer to it is still money moved between the owner's own
+  account stay what they were — a transfer to it is still money moved between the user's own
   accounts. From that day one thing changes, asked in one place (`live.py`): **the account is in
   no total, and nothing is asked of it.** Its last balance stays on the row as the record of what
   it held and counts as 0 (a known 0, unlike a balance left blank, which is unknown); its
@@ -395,7 +395,7 @@ and needs no special case.
   total, and closing the only account abroad stopped the rebuild). A document that carries
   several accounts ends only when every one of them is closed. **A document can also stop while its account goes on** — a card replaced by another
   product keeps its balance and prints no more statements: that is the document's `until`, the
-  last month it printed one. **It is a month, not a day** (the owner, 2026-12-06, asked why and
+  last month it printed one. **It is a month, not a day** (the maintainer, 2026-12-06, asked why and
   kept it): statements come one a month, so the question is which one is the last, and the last
   statement on hand says so; a day does not — a card cancelled on the 5th may or may not print
   that month's statement, and a wrong guess asks for one that never comes, for good. `closed`
@@ -405,7 +405,7 @@ and needs no special case.
   in every total. `live.py` answers for both (`doc_end`, and `doc_done`: its last month is filed), so the list of
   files to fetch, the page's filing grid, *Data as of* and the stale-statement note cannot
   disagree (until 2026-12-06 only the list of files read `until`). A statement or a bank's
-  download that runs past the closing day is held in the inbox, alone, until the owner says
+  download that runs past the closing day is held in the inbox, alone, until the user says
   which it is, reopened or left out; one that ends on or before it is the last statement
   arriving late, and is read. A broker's export dated after the closing day that still shows the
   account at work, a position with a value or an activity after that day, is held the same way. Not allowed, and refused with the reason: a closing day earlier than the
@@ -428,7 +428,7 @@ order.
 |---|---|---|
 | `kind` | income · committed · saving · everyday | the waterfall, top down; §3's pay-yourself-first is `saving` placed before `everyday` |
 | `amount` | per month, or `null` when never given | the waterfall; `null` counts as nothing and reads *Not set* |
-| `starts` | absent, or `fire` | a flow that begins only after FIRE — rent an owner will pay but does not yet — is out of this month's split and inside the planning figure |
+| `starts` | absent, or `fire` | a flow that begins only after FIRE — rent a user will pay but does not yet — is out of this month's split and inside the planning figure |
 | `until` | a date, or open | the FIRE projection drops a flow after its end — a loan paid off |
 | `afterFire` | keep · drop | rent keeps, a mortgage payment drops, property tax keeps |
 | `pays` | the liability it repays | the principal part is saving, not spending |
@@ -450,13 +450,13 @@ order.
 - **The calibration is an average, not a median.** It covers up to the last twelve usable months, so
   the big months count, which a lifetime of spending also has to pay for. It needs three months,
   and the drift warning reads it. It sets nothing.
-- **A fund is the owner's own** (2026-11-03). `funds.json` `funds` is a list, empty or absent
+- **A fund is the user's own** (2026-11-03). `funds.json` `funds` is a list, empty or absent
   when there are none. Each has a `key`, a `name`, the `account` (a register key, an asset) whose
   money it is a label on, and optionally a `goal`, a `by` month, a `why`, and `saved` — an amount
-  and its `asof`, as the owner says it. What the plan adds is a `saving` flow with `to` naming the
+  and its `asof`, as the user says it. What the plan adds is a `saving` flow with `to` naming the
   fund, so it is a line of the split like any other. Nothing is moved into a fund and no
   statement can say what is in one, so `saved` is never advanced by the page: *At this pace* is
-  `saved` plus that flow from `asof`, and the owner restates `saved` when it changes. A month's
+  `saved` plus that flow from `asof`, and the user restates `saved` when it changes. A month's
   leftover goes to no fund by itself. D13 fails a fund on an account the register does not have
   or on a liability, and a saving flow whose `to` is no fund and no account, and warns when what
   is set aside on one account is more than it holds.
@@ -474,7 +474,7 @@ order.
 - **A `stated` value has no evidence behind it.** It is the only number in the workspace nothing
   can re-derive, so it gets its own staleness rule — a home is not stale at thirty days, a car
   is — and FIRE progress stays on Portfolio, which never contains one.
-- **`role` is this tool's own vocabulary.** An owner who does not earmark money uses `grow`,
+- **`role` is this tool's own vocabulary.** A user who does not earmark money uses `grow`,
   `buffer` and `none`, and the by-purpose card simply has fewer slices.
 
 Mapping today's `feeds` onto the axes: Portfolio → asset · grow · today (registered retirement
@@ -500,8 +500,8 @@ Debts → liability; a foreign-currency account → asset · abroad, role per ac
   stands out*, and an amber dot on Year while the newest statement of any card charged interest.
   No rate is read, and the page never says what to do.
 - **Government pensions** in the drawdown: `plan.json` `retirement.pensions`, each
-  `{name, monthly, from, asof, source}` — CPP and OAS as the owner's own My Service Canada
-  statement estimates them, in today's dollars, said by the owner and never estimated here. From
+  `{name, monthly, from, asof, source}` — CPP and OAS as the user's own My Service Canada
+  statement estimates them, in today's dollars, said by the user and never estimated here. From
   the age each starts they pay part of what is taken out (spending and care), so the portfolio
   takes only the rest; a pension that starts before the drawdown does not add to the pot. The FIRE
   target is unchanged: it still has to carry the years before the pensions start.
@@ -512,7 +512,7 @@ Debts → liability; a foreign-currency account → asset · abroad, role per ac
   would come from. If the money runs out before care begins there is no "extra needed for care"
   to state, only the age it ran out; the shortfall carries the rest.
 
-### 8e. The owner's settings (1.0.5)
+### 8e. The user's settings (1.0.5)
 
 Some numbers are no statement's to state: what a
 month is planned to cost, what goes to the broker, the day of the import. They are declarations,
@@ -529,7 +529,7 @@ and `settings.py` is the one table of them — each row a key, where the value a
 - **Read-only without the app.** A page opened as a file has nothing to write for it, so it
   shows the values and says to open it with the app. It never keeps a change it cannot save.
 - **A sum is not one number.** A plan figure made of several flows (two paycheques) is shown and
-  not editable as one: which line a new total would change is the owner's to say.
+  not editable as one: which line a new total would change is the user's to say.
 - D31 holds every stored value to the table's range.
 - The rows: the import day, planning spend, the return after inflation
   (`growth`, §1a), take-home pay, what goes to the broker, the everyday amount.

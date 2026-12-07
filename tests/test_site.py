@@ -3,7 +3,7 @@
 
 checks.py --level release did not build the site, so a top bar that read a word the privacy
 page's table lacked stopped the build after the English page (2026-11-29). This builds it into a
-temporary folder. A workspace without the site's code (an owner's folder) skips it.
+temporary folder. A workspace without the site's code (a user's folder) skips it.
 """
 import os
 import re

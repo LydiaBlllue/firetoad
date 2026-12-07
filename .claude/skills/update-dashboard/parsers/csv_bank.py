@@ -4,7 +4,7 @@ Most Canadian banks let you download an account's recent transactions as a sprea
 Scotiabank, CIBC, Tangerine and Simplii among them (2026-11-03, user 001: lower the barrier
 for people whose bank has no PDF parser here). The layouts differ and change, so nothing here is
 guessed per bank. The register's document carries a `csv` map, written at setup from the file
-the owner actually dropped, and this module only follows it:
+the user actually dropped, and this module only follows it:
 
     {"header": true,                       # the first line names the columns
      "date": "Date", "dateFormat": "%m/%d/%Y",
@@ -34,7 +34,7 @@ from .ofx import spell
 
 DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y", "%Y/%m/%d", "%b %d, %Y", "%d %b %Y", "%m/%d/%y")
 
-# Starting points only: setup shows the owner the map it drafted and the first rows read with it.
+# Starting points only: setup shows the user the map it drafted and the first rows read with it.
 # Each comes from open-source importers' configs and fixtures (2025-26), not from a bank: no bank
 # documents its columns. `verified` stays False until a real file from that bank has been read and
 # reconciled here. Order matters for files with no header: the first map that reads every row
@@ -81,7 +81,7 @@ PROFILES = {
             "kindCol": "Account Type", "match": {"Account Type", "Account Number", "Transaction Date", "Description 1", "CAD$"},
             "verified": True},
     # BMO banking: a line saying when the data is valid, then a header and one section per account
-    # the owner banks with, each under its own copy of the header, with nothing in a row saying which
+    # the user banks with, each under its own copy of the header, with nothing in a row saying which
     # account it is (the first column is the bank card's number). Read only when one account was
     # downloaded, so exactly one section has rows; its description codes are spelled the way the PDF
     # statement spells them. Confirmed on a real chequing download (2026-11-04, user 001).

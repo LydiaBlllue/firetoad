@@ -2,7 +2,7 @@
 """Check the LY Finance dashboards against the rules in DESIGN.md.
 
 Only the mechanical rules live here. Anything needing judgement (is this page
-worth its own entry? does this grouping match how the owner thinks?) stays with the
+worth its own entry? does this grouping match how the user thinks?) stays with the
 human -- a linter that guesses at taste just trains you to ignore it.
 
 Usage:  python3 check_design.py <file.html> [more.html ...] [--release]
@@ -98,7 +98,7 @@ def english_words(s):
 
 # ---------------------------------------------------------------- rules
 def _data_file(root, tok):
-    """A findata file this owner may simply not have -- a workspace with no broker has no
+    """A findata file this user may simply not have -- a workspace with no broker has no
     holdings export, and S4 called the pointers to it broken on a first import (2026-10-28,
     first user). It counts when it is named where layout puts it (or bare) and a script of the
     tool reads it by that name, so a typo or a path into the wrong folder still fails."""
@@ -125,7 +125,7 @@ def _exists_somewhere(root, filename):
 
 
 # ===== categories =====
-# The five questions these checks answer. Added 2026-09-08 after the owner pointed out that the
+# The five questions these checks answer. Added 2026-09-08 after the maintainer pointed out that the
 # script had stopped being a linter: a broken balance chain and a stale README link were coming
 # out through the same channel, with the same mark, at the same severity. The category rides on
 # each FINDING rather than on the rule, because one rule legitimately produces more than one kind
@@ -521,8 +521,8 @@ def check(path):
             cand = tok.rstrip("/")
             if any(g.rstrip("/") == cand or os.path.basename(g.rstrip("/")) == os.path.basename(cand)
                    for g in ignored):
-                continue                       # written by an owner, deliberately not shipped
-            # An owner's copy may still carry the `ly_` name (CLAUDE.md, first paragraph); the
+                continue                       # written by a user, deliberately not shipped
+            # A user's copy may still carry the `ly_` name (CLAUDE.md, first paragraph); the
             # tool's skills name the page as the template does.
             alias = os.path.join(root, "dashboards", "ly_" + os.path.basename(cand)) \
                 if cand.startswith("dashboards/") else ""
@@ -579,11 +579,11 @@ def check(path):
     for m in re.finditer(r'<(?:script|link)\b[^>]*(?:src|href)="(https?:)?//[^"]+"', src):
         err("X1", f"external resource {m.group(0)[:70]}… — dashboards must be self-contained (§4)")
 
-    # -- §5b the page talks about the owner's money, never about itself (S8) -------------
-    # 2026-09-10, the owner: "the UI language has too much AI in it." The tells: the page saying
+    # -- §5b the page talks about the user's money, never about itself (S8) -------------
+    # 2026-09-10, the maintainer: "the UI language has too much AI in it." The tells: the page saying
     # "I", explaining how it knows ("worked out from your data"), rule numbers, file names and
     # checker vocabulary on screen. Scanned on the page CODE -- the template when there is one --
-    # because the prose in tasks.json or rules.json is the owner's own and is theirs to write.
+    # because the prose in tasks.json or rules.json is the user's own and is theirs to write.
     is_main = bool(re.search(r'^const NAV = \[', src, re.M))
     tpl = os.path.join(root, "templates", "dashboards",
                        "finance_dashboard.html" if is_main else os.path.basename(path))
@@ -750,7 +750,7 @@ def check(path):
                         f"(some are reached by a computed name): {', '.join(unused[:8])}" + (" …" if len(unused) > 8 else ""))
 
         # -- S12 nothing technical in Settings; every agreement in PRIVACY.md (2026-11-29) ----
-        # The owner: 「把所有的 user agreement 都放在一个文件里。不要说任何 technical 的东西在页面里。」
+        # The maintainer: 「把所有的 user agreement 都放在一个文件里。不要说任何 technical 的东西在页面里。」
         # A switch says what it does in one plain sentence; who receives a request, the internet
         # address and the counting schedule are written only in PRIVACY.md / PRIVACY.zh.md, which
         # About FIRE Toad, Software Update and AI assist link to. AI assist may name the companies: choosing one is
@@ -792,7 +792,7 @@ def check(path):
 
     # -- S14 the pictures of the app are taken from the page as it is (2026-12-07) --------
     # The website's top picture went unretaken from 1.2.0 to 1.6.0 because nothing asked for it.
-    # Only in the tool's own repository: an owner's workspace gets tools/demo.py from the sync but
+    # Only in the tool's own repository: a user's workspace gets tools/demo.py from the sync but
     # never docs/screens/, and its page is built from its own data. A note at the page level, since
     # a page change between releases is normal, and an error before a release.
     if (is_main and os.path.isdir(os.path.join(root, "docs", "screens"))

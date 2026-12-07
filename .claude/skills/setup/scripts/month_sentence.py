@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""month_sentence.py — the owner's last full month in one sentence, the way setup ends.
+"""month_sentence.py — the user's last full month in one sentence, the way setup ends.
 
     python3 .claude/skills/setup/scripts/month_sentence.py .
 

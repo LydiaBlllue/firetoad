@@ -1,6 +1,6 @@
 """scaffold.py — what the setup's answers become in findata/. One rule here (2026-11-29, setup
 with no statement): a balance is a statement's only when a file covers the account. What no file
-covers is the owner's word — `value` stated — and a balance left blank is unknown (null), never 0.
+covers is the user's word — `value` stated — and a balance left blank is unknown (null), never 0.
 """
 import json
 import unittest
@@ -13,7 +13,7 @@ TODAY = "2026-11-29"
 
 
 def build(accounts):
-    out = scaffold.build({"owner": "Test Owner", "accounts": accounts}, TODAY)
+    out = scaffold.build({"user": "Test User", "accounts": accounts}, TODAY)
     reg = json.loads(out[layout.rel("accounts.json")])
     banks = json.loads(out[layout.rel("banks.json")])
     return out, {a["key"]: a for a in reg["accounts"]}, reg, banks

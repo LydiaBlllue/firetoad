@@ -5490,9 +5490,9 @@
   "fr": "Cette page considère encore le {date} comme aujourd’hui et ne peut pas encore être mise à jour. Vos données ne sont pas touchées. Rechargez-la plus tard."
  },
  "shell.doc_title": {
-  "en": "FIRE Toad · {owner}",
-  "zh": "FIRE蛙 · {owner}",
-  "fr": "FIRE Toad · {owner}"
+  "en": "FIRE Toad · {user}",
+  "zh": "FIRE蛙 · {user}",
+  "fr": "FIRE Toad · {user}"
  },
  "shell.hdr_net_worth": {
   "en": "Net worth",

@@ -1,4 +1,4 @@
-"""applog.py — the code and the report an owner copies when a run stops: the code names the verb
+"""applog.py — the code and the report a user copies when a run stops: the code names the verb
 and what stopped it, the report carries the run's own ✗ lines and nothing else of what it printed.
 """
 import datetime

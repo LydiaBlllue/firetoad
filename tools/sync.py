@@ -2,7 +2,7 @@
 """sync.py — push the tool into a workspace, and never anything else.
 
 The tool is this repository. A workspace is a folder somewhere else (an iCloud folder, say) that
-holds one person's findata/, their inbox/ and archive/, their OWNER.md — and a copy of the tool.
+holds one person's findata/, their inbox/ and archive/, their USER.md — and a copy of the tool.
 This script refreshes that copy:
 
     python3 tools/sync.py <workspace>              # copy the tool in, then rebuild the dashboards
@@ -14,8 +14,8 @@ This script refreshes that copy:
 
 What it copies: `.claude/` (the skills and the hook settings), `templates/dashboards/`, the three
 governing documents, and `docs/` minus the demo screenshots. What it never touches: `findata/`,
-`inbox/`, `archive/`, `dashboards/` (rebuild.py writes those), `OWNER.md`, `decisions/` (the
-owner's dated history), `.private/`.
+`inbox/`, `archive/`, `dashboards/` (rebuild.py writes those), `USER.md`, `decisions/` (the
+user's dated history), `.private/`.
 
 FINANCE.md is the one file with a seam: the prose is the tool's, the figures table is the
 workspace's. The table is carried across from the workspace's own copy and the rebuild keeps it
@@ -58,21 +58,22 @@ SYNCED = [
     "docs/install.md",    # README links it; the Chinese one is in docs/zh
     "docs/logo.svg",
     "docs/zh",            # the Chinese guide is the tool's, like README; screens/ stays the demo's
-    ".gitignore",         # not for git: check_design's S4 reads it to skip files an owner writes
+    ".gitignore",         # not for git: check_design's S4 reads it to skip files a user writes
                           # (setup-answers.json), and without it a workspace failed on them
 ]
 # A tool file that was renamed leaves its old copy in every folder synced before, and a stale
 # copy is read as current. The old name goes when the new one has arrived (2026-11-13).
-RENAMED = {"ROADMAP.md": "RELEASE-ROADMAP.md"}
+RENAMED = {"ROADMAP.md": "RELEASE-ROADMAP.md",
+           ".claude/skills/setup/data/owner_stub.md": ".claude/skills/setup/data/user_stub.md"}
 
-NEVER = ("findata", "inbox", "archive", "dashboards", "OWNER.md", "decisions", ".private", "feedback", "product")
+NEVER = ("findata", "inbox", "archive", "dashboards", "USER.md", "decisions", ".private", "feedback", "product")
 
-# The empty OWNER.md a new owner starts from; setup writes the same file over the demo's.
-OWNER_STUB = os.path.join(TOOL, ".claude", "skills", "setup", "data", "owner_stub.md")
+# The empty USER.md a new user starts from; setup writes the same file over the demo's.
+USER_STUB = os.path.join(TOOL, ".claude", "skills", "setup", "data", "user_stub.md")
 
 GUARD = """#!/bin/sh
 # Installed by tools/sync.py --install-guard. Refuses a commit whose staged files contain any
-# identifier from the owner's private deny list, which lives OUTSIDE this repository.
+# identifier from the maintainer's private deny list, which lives OUTSIDE this repository.
 # It also runs the setup's data guard: real findata/ is refused when this checkout has a remote.
 python3 "$(git rev-parse --show-toplevel)/.claude/skills/setup/scripts/guard.py" || exit 1
 DENY="__DENY__"
@@ -132,7 +133,7 @@ OWN_LINES = "# Your own data from here on"     # scaffold.py keep_private writes
 def seam_text(rel, src, dst):
     """The two files with a seam, as the sync would write them, or None for any other file.
     FINANCE.md: the tool's prose around the workspace's own figures table. .gitignore: the tool's
-    lines, then the block the setup added to keep the owner's data out of a remote — a sync used
+    lines, then the block the setup added to keep the user's data out of a remote — a sync used
     to copy the tool's file over it and drop that block, and the app, comparing whole files,
     said a folder it had just set up "differs" (2026-11-12)."""
     if not os.path.exists(dst):
@@ -185,11 +186,11 @@ def figures_block(text):
 
 
 def markers(ws, name):
-    """An owner's README is theirs and never copied over, but it carries the tool's own numbers in
+    """A user's README is theirs and never copied over, but it carries the tool's own numbers in
     markers that check_design reads: how many pages and sections, the sidebar's list, how many
-    faults the selftest plants. A sync that changed the page left every owner's README failing
+    faults the selftest plants. A sync that changed the page left every user's README failing
     S4 and S6 until someone edited it by hand (2026-11-05, user 002). So the numbers, and only
-    the numbers and the sidebar line, follow the tool; every other word stays the owner's."""
+    the numbers and the sidebar line, follow the tool; every other word stays the user's."""
     import re as _re
     p, src = os.path.join(ws, name), os.path.join(TOOL, "README.md")
     if not os.path.exists(p):
@@ -276,10 +277,10 @@ def main(argv):
     for rel in NEVER:
         pass  # listed for the reader: nothing here is written by this script
 
-    owner = os.path.join(ws, "OWNER.md")
-    if not os.path.exists(owner) and not check:
-        shutil.copyfile(OWNER_STUB, owner)
-        print("  → OWNER.md (empty stub — it is yours to fill)")
+    notes = os.path.join(ws, "USER.md")
+    if not os.path.exists(notes) and not check:
+        shutil.copyfile(USER_STUB, notes)
+        print("  → USER.md (empty stub — it is yours to fill)")
     for d in ("inbox", "archive"):
         if not check:
             os.makedirs(os.path.join(ws, d), exist_ok=True)

@@ -1,4 +1,4 @@
-# The live demo: the demo owner's page, published as it is committed, behind a front page in
+# The live demo: the demo user's page, published as it is committed, behind a front page in
 # English and Chinese that says what the tool is, so a search can find it, with the demo one click
 # away. docs/site/make.py builds the site; dashboards/ is what the template and findata/ build (T1),
 # so nothing is rebuilt here. The site's own address goes into the pages and sitemap.xml, so a fork

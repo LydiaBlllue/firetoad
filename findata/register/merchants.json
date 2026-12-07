@@ -3,8 +3,8 @@
   "why": "A merchant string is an abbreviation, not a sentence: a shop with PUBLICATION in its name sold a notebook, not a subscription.",
   "rules": [
     "Subscription is not a category: a charge that repeats is marked by the page, whatever it bought. File a merchant by what it sells.",
-    "An entry with confirmed_by is not re-judged; changing it needs the owner and a new confirmed_on.",
-    "Every merchant seen for the first time goes on the report for the owner to confirm."
+    "An entry with confirmed_by is not re-judged; changing it needs the user and a new confirmed_on.",
+    "Every merchant seen for the first time goes on the report for the user to confirm."
   ],
   "merchants": [
     {

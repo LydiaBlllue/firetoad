@@ -1,6 +1,6 @@
 ---
 name: update-dashboard
-description: Run the monthly data import for this workspace — one local command (update.py) reads inbox/, parses the bank and broker statements, updates findata/, rebuilds the dashboard, archives the originals and appends the update record; you read its summary and settle only what a program cannot. Use whenever the owner says "update dashboards" (or 更新看板, or the older 更新仪表盘), drops new statements in inbox/, or asks what changed this month; also on their import day (profile.json `importDay`). Carries the order the steps have to happen in and the mistakes each one has already caused — a "-2" suffix that is a second account at one bank and a duplicate at another, a merchant guessed into the wrong category, a half-covered month dragging the baseline down, and nine statements that finished syncing after the inbox had already been read.
+description: Run the monthly data import for this workspace — one local command (update.py) reads inbox/, parses the bank and broker statements, updates findata/, rebuilds the dashboard, archives the originals and appends the update record; you read its summary and settle only what a program cannot. Use whenever the user says "update dashboards" (or 更新看板, or the older 更新仪表盘), drops new statements in inbox/, or asks what changed this month; also on their import day (profile.json `importDay`). Carries the order the steps have to happen in and the mistakes each one has already caused — a "-2" suffix that is a second account at one bank and a duplicate at another, a merchant guessed into the wrong category, a half-covered month dragging the baseline down, and nine statements that finished syncing after the inbox had already been read.
 ---
 
 # Update the dashboard
@@ -27,7 +27,7 @@ copies (3), rebuilds the page (4), runs the checkers (5), archives the originals
 the update record and the queue of decisions (7). It prints a summary and nothing else — not the
 rows. **Read the summary, not the statements.** What it hands back is the whole of your job:
 
-- **A file it stopped on.** A name it could not match to the register: ask the owner, never
+- **A file it stopped on.** A name it could not match to the register: ask the user, never
   guess. (A PDF whose name says nothing — an RBC download arrives as `20260819.pdf` — is first
   offered to every parser, and the one that reads it and reconciles names it by the account the
   statement itself prints; only a file no parser can place stops the run.)
@@ -37,17 +37,17 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   written. Say which and why; once it is fixed, drop it again and it goes into its place.
 - **A gap** (`gap:` lines, 1.4.0): two statements of one account whose balances differ with more
   than 7 days between them. Both are filed, the months between are left out of comparisons, and
-  the owner is asked once whether the missing statement can be downloaded (`confirm.py --set
+  the user is asked once whether the missing statement can be downloaded (`confirm.py --set
   id:N=Download` or `=Unavailable`). Do not bridge a gap by hand: a statement uploaded later,
   in any order, closes it (FINANCE.md §4a).
 - **An OFX or QFX download** is named by the account ids inside it (the register's `ofxId`), never
   by its name: every bank's arrives as `statement.ofx`. It carries the bank's balance, so it is
   held to it on its own: a ledger's rows have to join its last balance, a card or balance-only
   account has to land on the bank's figure. A file whose ids the register does not know yet stops
-  the run: setup (or `ofxId` on the account) adds them. Ask the owner to download a **date range**,
+  the run: setup (or `ofxId` on the account) adds them. Ask the user to download a **date range**,
   not "since last download": the bank moves that mark with every download, a CSV included.
 - **A bank's own download (CSV) with no running balance** (`--balance` in a STOP line): ask the
-  owner for the balance their banking app shows for that account today, then run again with
+  user for the balance their banking app shows for that account today, then run again with
   `--balance "<account key>=<amount>"` (a card's balance as the app shows it, a positive number).
   The last balance known plus every new row has to land on it, or nothing is written. A download
   that repeats rows already in the books is fine: those rows are left out by themselves.
@@ -73,26 +73,26 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   earlier purchase on the same card — or a fee or interest credit, which gives back a charge
   the card made — is filed by itself as a negative row in that purchase's category (FINANCE.md
   §3c) and named in `judged`. What is left points at nothing the books hold: cash back, a refund
-  of a purchase made before the books begin. Ask the owner; if it is a refund, add the negative
+  of a purchase made before the books begin. Ask the user; if it is a refund, add the negative
   row by hand the same way — D24 refuses one that gives back nothing.
 - **What it asked** (`?` lines): a merchant seen for the first time, filed as Other meanwhile —
   or, for a common chain, as the starter map suggests (`setup/data/starter_merchants.json`; the
   workspace's own `merchants.json` always wins over it); an e-Transfer with no name on the other side. Each is already a row in `decisions.json`.
-  **Put them to the owner as one table, not one question each:**
+  **Put them to the user as one table, not one question each:**
   `python3 .claude/skills/update-dashboard/scripts/confirm.py .` prints them numbered, with what
-  each was filed as. The owner answers in one breath — "all fine", or "3 is Shopping, the rest
+  each was filed as. The user answers in one breath — "all fine", or "3 is Shopping, the rest
   are fine" — and `confirm.py . --write --ok --set 3=Shopping` applies it: `merchants.json`, every
   `spending.csv` row of that merchant, the item closed in `decisions.json`, the page rebuilt. A
   transfer is confirmed there only as it was assumed; changing one is the ledger's `type` column.
 - **The record.** It has appended one to `imports.json` — `files`, `changed`, `noticed`,
-  `judged`, `asked` — and the report to the owner is that record read out. Add to it what you
+  `judged`, `asked` — and the report to the user is that record read out. Add to it what you
   decided by hand; never write the report in the chat first.
 
 One step goes online: after the write, `prices.py` fetches the benchmark `rules.json` names
 (its adjusted close) into `findata/ledgers/prices.json`, for the Performance page — only when the
 prices stop short of the newest snapshot — and then `rates.py` brings `findata/ledgers/rates.json`
 up to today: the Bank of Canada's daily rate for every currency the workspace holds, and the
-benchmark's (the app does the same once a day when it opens). Nothing about the owner is sent,
+benchmark's (the app does the same once a day when it opens). Nothing about the user is sent,
 only a ticker, currency codes and dates. A failed fetch is said in the summary and the import goes
 on; D27 then says how far the prices fall short. The same script keeps
 `findata/ledgers/returns.json` — a year a row of returns since 1928 and US inflation, for the
@@ -128,11 +128,11 @@ column gone is left blank, a new one stops the import until the ledger has a pla
 PDF needs no such line: its parser reconciles against the totals it prints, and a layout it
 does not know fails that check.
 
-**Anything it cannot name stops the run.** Ask the owner, and keep the answer:
+**Anything it cannot name stops the run.** Ask the user, and keep the answer:
 `identify.py . --choose "<file>" doc:<KEY>` (or `skip` to leave it in the folder) — the panel
 asks the same question and keeps it the same way. A file nobody can name may be the first
-statement of an account the owner typed at setup (2026-11-29): `add_account.py .` lists the typed
-accounts it could be, the owner says which — or that it is a new account — and
+statement of an account the user typed at setup (2026-11-29): `add_account.py .` lists the typed
+accounts it could be, the user says which — or that it is a new account — and
 `add_account.py . --attach KEY --write` (or `--new --write`) does it; never choose for them. An
 attached statement's balance replaces the typed one, older or not, and the difference is said.
 Do not infer an account from a filename
@@ -202,7 +202,7 @@ when an account nothing delivers is left unexplained.
   hashing, never by trusting the name: an identical pair that classifies as two documents means
   one of them never arrived; a pair that classifies as one is a copy.
 
-The owner's own banks, and what each one does, are in `OWNER.md`.
+The user's own banks, and what each one does, are in `USER.md`.
 
 **Two more that have already caused a wrong number:**
 
@@ -222,7 +222,7 @@ The owner's own banks, and what each one does, are in `OWNER.md`.
 ## Step 2 — Categorise
 
 1. **Look up `merchants.json` first.** A hit is reused, not re-judged.
-2. A miss is a **new merchant** — it must appear in the report for the owner to confirm.
+2. A miss is a **new merchant** — it must appear in the report for the user to confirm.
 3. **Subscription is not a category** (2026-10-29). File a merchant by what it sells; whether
    its charge repeats is measured by the build (FINANCE.md §3a). A chequing row that is spending (rent, a bill, a payment, cash, a fee) is written to
    spending.csv by the import itself.
@@ -275,9 +275,9 @@ DESIGN.md §4 forbids. That invariant is asserted inside the script.
 | `filings.json` | the month each archived document covers, keyed by `documents[].key` — written in Step 6, checked against `archive/` by lint **T2** |
 | `networth_history.json` | one point when the holdings export reaches a new month |
 | `investment_history.json` | one snapshot per import |
-| `imports.json` | this update's record: the files, what changed, what was noticed, what was decided without asking, what the owner was asked — the report in Step 7 is this record |
-| `decisions.json` | every item the owner still has to confirm (a new merchant, a defaulted e-Transfer, an unnamed file) with the default applied meanwhile, and the answers to earlier ones |
-| `plan.json` `skipMonths` · `tasks.json` · `accounts.json` `gaps` / `missing` | reasons and decisions the owner gives out loud |
+| `imports.json` | this update's record: the files, what changed, what was noticed, what was decided without asking, what the user was asked — the report in Step 7 is this record |
+| `decisions.json` | every item the user still has to confirm (a new merchant, a defaulted e-Transfer, an unnamed file) with the default applied meanwhile, and the answers to earlier ones |
+| `plan.json` `skipMonths` · `tasks.json` · `accounts.json` `gaps` / `missing` | reasons and decisions the user gives out loud |
 
 Then `--reseed`.
 
@@ -294,7 +294,7 @@ python3 .claude/skills/workspace-checks/scripts/checks.py . --level page
 
 That is check_data in full, check_design, and check_render, which drives headless Chromium
 (Playwright): each page at 800 / 1120 / 1440 / 1760 px, the sidebar in a short window, and the
-page drawn for every kind of owner. About 20 seconds.
+page drawn for every kind of user. About 20 seconds.
 
 One thing worth knowing before trusting it: **it measures the chart's painted width, not its
 element box.** With a fixed height and `preserveAspectRatio`, the `<svg>` still stretches to full
@@ -323,15 +323,15 @@ Keep the original filename after the tag — it carries the statement date.
 
 The report is not written in the chat first. It is **one record appended to
 `findata/history/imports.json`** — `update.py` appends it, with what it filed, changed, noticed, judged
-and asked; you add what you settled by hand — and the message to the owner is that record read
+and asked; you add what you settled by hand — and the message to the user is that record read
 out. Five parts, in this order — the same five keys of the record:
 
 1. **`changed`** — net worth, FIRE progress, spending, dry powder: label, from, to.
-2. **`asked`** — new merchants and anything else that needs the owner's word. With a fund in
+2. **`asked`** — new merchants and anything else that needs the user's word. With a fund in
    `funds.json` `funds`, ask once whether what is set aside in it changed; an answer restates
    `saved` (amount and `asof`), and no answer leaves it as it was. Each one is ALSO a
    row in `findata/history/decisions.json` (`status: open`, the `default` applied meanwhile, the `source`
-   statement and line it came from); the page header counts them until the owner answers.
+   statement and line it came from); the page header counts them until the user answers.
 3. **`noticed`** — rules kept or broken (pay-yourself-first, the band, the holding count, the
    everyday, fund claims) and what is still missing (from `GAPS` and the tracker grid), each
    with `sev` ok / warn / bad. This is the story of the update; the Investing page computes
@@ -340,16 +340,16 @@ out. Five parts, in this order — the same five keys of the record:
 5. **`seconds`** — written by the run itself: how long reading, writing, prices and the history
    took, so one import can be compared with another. The summary also prints rebuild and the
    checks. Tokens are not the script's to count; the app's usage view has them.
-6. **`files`** — what came in, named the way the owner knows them ("MasterCard statement to
+6. **`files`** — what came in, named the way the user knows them ("MasterCard statement to
    Aug 20"), not by filename.
 
 **Every sentence in the record reaches the page.** Write it the way DESIGN.md §5b says: about the
-owner's money, never about the tool — no "I", no rule numbers, no file names, no checker names;
-a warning ends with what the owner can do. When the owner answers an item, write `answer` and
+user's money, never about the tool — no "I", no rule numbers, no file names, no checker names;
+a warning ends with what the user can do. When the user answers an item, write `answer` and
 `resolved` on its row in `decisions.json` and apply the answer where it belongs
 (`merchants.json`, the ledger's `type` column).
 
-Then update the register's `documents[]` if what the owner is expected to drop has changed;
+Then update the register's `documents[]` if what the user is expected to drop has changed;
 the Statements page reads what arrives each month from there.
 
 ---

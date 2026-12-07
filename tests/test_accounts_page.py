@@ -3,7 +3,7 @@ and the two places the monthly panel leads there from (DESIGN.md 6a).
 
 No browser here, so these hold the parts in place: the page asks the app before it writes, every
 reader of "what is still owed" passes a document whose accounts are all closed, the words are the
-ones the owner agreed (2026-12-06), and the panel's link names the account by its key. What the
+ones the maintainer agreed (2026-12-06), and the panel's link names the account by its key. What the
 screens look like is walked by hand in a browser; what the rule does is tests/test_live.py and
 tests/test_close_account.py.
 """
@@ -74,8 +74,8 @@ class ThePage(unittest.TestCase):
 
 
 class NothingToSay(unittest.TestCase):
-    """What takes a place and says nothing is not drawn (the owner, 2026-12-06; DESIGN.md §4, 5c).
-    How each of these looks for an owner with no bank statement, with typed balances only and with
+    """What takes a place and says nothing is not drawn (the maintainer, 2026-12-06; DESIGN.md §4, 5c).
+    How each of these looks for a user with no bank statement, with typed balances only and with
     everything in is walked in a browser; here the parts are held in place."""
 
     def test_the_bank_rows_are_there_only_when_there_is_a_row(self):
@@ -97,7 +97,7 @@ class NothingToSay(unittest.TestCase):
         said, grid = trk.index('T("src.none_typed"); return;'), trk.index('<table class="trk">')
         self.assertLess(said, grid)                                       # said, and nothing drawn after it
         self.assertIn('["srcYears", "tracker", "trackCap"].forEach(id => { $(id).hidden = typed; })', trk)
-        # the sentence stands alone, so it names no table (the owner, 2026-12-06)
+        # the sentence stands alone, so it names no table (the maintainer, 2026-12-06)
         self.assertNotIn("table", WORDS["src.none_typed"]["en"])
         self.assertNotIn("此表", WORDS["src.none_typed"]["zh"])
         # typed by hand means no document at all, not documents whose accounts are all closed

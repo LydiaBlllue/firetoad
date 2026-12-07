@@ -35,7 +35,7 @@ def stage(root, dst):
     # S4 errors, which nobody saw because the baseline guard was broken (2026-09-09).
     # templates/ too: T1 rebuilds the pages from it and compares.
     # tools/ too: README hands the reader `tools/sync.py`, and S4 resolves every such path.
-    # .private/ too, when it exists: an owner's README may name its deny list and S4 resolves it.
+    # .private/ too, when it exists: a user's README may name its deny list and S4 resolves it.
     # build/ too (2026-11-06): the local-app skill hands the reader build/build.py, and S4 resolves it;
     # its work/ and the dist/ beside it are not copied (they are not the tool).
     for d in ("findata", "dashboards", "docs", "templates", "tools", ".private", "build"):
@@ -45,13 +45,13 @@ def stage(root, dst):
     # .claude/ has to come too: S4 resolves the script paths README points at, and without it
     # every baseline run failed on paths that are perfectly fine in the real workspace.
     shutil.copytree(os.path.join(root, ".claude"), os.path.join(dst, ".claude"))
-    # OWNER.md is optional (a workspace may not have written one yet); README names it.
-    # .gitignore too: S4 exempts the files an owner writes and the tool deliberately does not ship
+    # USER.md is optional (a workspace may not have written one yet); README names it.
+    # .gitignore too: S4 exempts the files a user writes and the tool deliberately does not ship
     # (setup-answers.json), and it learns which those are from there (2026-09-13).
     # LICENSE, CHANGELOG.md, RELEASE-ROADMAP.md, CONTRIBUTING.md, SECURITY.md and PRIVACY(.zh).md: README links to them,
     # and S4 resolves every link.
     # app.py too (2026-11-06): the local-app skill hands the reader `python3 app.py`, and S4 resolves it.
-    for f in ("CLAUDE.md", "DESIGN.md", "FINANCE.md", "README.md", "OWNER.md", ".gitignore", "LICENSE", "CHANGELOG.md", "RELEASE-ROADMAP.md",
+    for f in ("CLAUDE.md", "DESIGN.md", "FINANCE.md", "README.md", "USER.md", ".gitignore", "LICENSE", "CHANGELOG.md", "RELEASE-ROADMAP.md",
               "CONTRIBUTING.md", "SECURITY.md", "PRIVACY.md", "PRIVACY.zh.md", "app.py"):
         if os.path.exists(os.path.join(root, f)):
             shutil.copy2(os.path.join(root, f), dst)
@@ -195,7 +195,7 @@ def m_brand_half_renamed(r):
     # The real 2026-09-09 fault: profile.json was renamed and only the main dashboard followed;
     # the investment page kept the old brand. Since the two pages became one (2026-09-10) the
     # same disease is the page not following profile.json at all.
-    edit_json(r, layout.rel("profile.json"), lambda d: d.__setitem__("owner", "Renamed Owner"))
+    edit_json(r, layout.rel("profile.json"), lambda d: d.__setitem__("user", "Renamed User"))
 
 
 def m_readme_image_gone(r):
@@ -214,7 +214,7 @@ def m_readme_image_gone(r):
 # on 2026-09-13 the import skill still named `dashboards/ly_finance_dashboard.html` three days
 # after the rename, and the checks skill said "fifteen" faults when the table held 42.
 def m_skill_path(r):
-    # Not the `ly_` name itself: an owner's workspace may still have that page, and S4 accepts it.
+    # Not the `ly_` name itself: a user's workspace may still have that page, and S4 accepts it.
     edit(r, ".claude/skills/setup/SKILL.md",
          lambda s: s.replace("dashboards/finance_dashboard.html", "dashboards/spending_dashboard.html", 1))
 
@@ -263,7 +263,7 @@ def m_typed_beside_statement(r):
     edit_json(r, layout.rel("banks.json"), lambda d: d["assets"].append(
         {"inst": twin["inst"], "account": "Typed account", "balance": 100.0, "currency": "CAD", "asof": "2026-11-01"}))
 def with_loan(d):
-    """The money-lent faults need a loan to break. A workspace with none (the demo owner lends
+    """The money-lent faults need a loan to break. A workspace with none (the demo user lends
     nobody anything since 2026-11-03) gets one that checks clean first: agreed $500 on a date,
     nothing back since, so what is owed is $500."""
     if not any(a.get("role") == "owed" for a in d["accounts"]):
@@ -319,14 +319,14 @@ def m_fx_stale(r):
     # newest data rather than the calendar (so a clone checks clean), and that clock must still
     # see a rate that rotted inside it.
     _hold_euros(r)
-    edit_json(r, layout.rel("rates.json"), lambda d: d["rates"].__setitem__("EUR", [["2026-06-01", 1.5, "owner"]]))
+    edit_json(r, layout.rel("rates.json"), lambda d: d["rates"].__setitem__("EUR", [["2026-06-01", 1.5, "user"]]))
 def m_rate_missing(r):
     # A currency held with no rate at all counts as nothing in every total: never 1, and said.
     _hold_euros(r)
 # The setup's data guard (setup/scripts/guard.py). Runner kind "guard": the mutation makes the
 # staged copy a git checkout with a remote, the way a clone of the public repository is, lets the
 # setup's own step write .gitignore and the hook, and then tries to commit. The demo's profile has
-# to go through (a guard that refuses everything would also "fire"); the owner's has to be refused.
+# to go through (a guard that refuses everything would also "fire"); the user's has to be refused.
 def m_guard_data(r):
     g = lambda *a: subprocess.run(["git", "-C", r, "-c", "user.name=Emma Roy", "-c", "user.email=emma@example.com", *a],
                                   capture_output=True, text=True)
@@ -349,7 +349,7 @@ def m_guard_data(r):
     g("add", "-f", prof)
     c = g("commit", "-q", "-m", "mine")
     return c.stdout + c.stderr + ("" if c.returncode else "\n(committed — nothing refused it)")
-# The parsers (update-dashboard/parsers). A fixture is one of the demo owner's own statements
+# The parsers (update-dashboard/parsers). A fixture is one of the demo user's own statements
 # rendered back into the text shape the real one has (tools/fixtures.py); the fault is a
 # statement whose printed total disagrees with its rows — the parser has to say so, not
 # "reconciled". Runner kind "parse": it generates the fixtures into the staged copy and runs
@@ -364,7 +364,7 @@ def m_class_unknown(r):
     # A kind of asset the page has no slice for.
     edit_json(r, layout.rel("rules.json"), lambda d: d["assetClass"].__setitem__(next(iter(d["assetClass"])), "property"))
 def m_bench_other(r):
-    # The owner names another fund and the prices on file are still the old one's: the
+    # The user names another fund and the prices on file are still the old one's: the
     # Performance page would compare against a fund nobody chose any more.
     edit_json(r, layout.rel("rules.json"), lambda d: d["benchmark"].__setitem__("symbol", "XEQT"))
 def m_prices_stale(r):
@@ -546,7 +546,7 @@ def m_until_not_a_month(r):
         next(x for x in d["documents"] if (x.get("file") or "").lower().endswith(".pdf"))["until"] = "2026-08-20"
     edit_json(r, layout.rel("accounts.json"), f)
 def m_decision_no_default(r):
-    # An empty queue (an owner with nothing waiting) gets one item planted without its default;
+    # An empty queue (a user with nothing waiting) gets one item planted without its default;
     # this used to index [0] and crash the whole selftest in such a workspace (2026-09-10).
     def f(d):
         if d["decisions"]:
@@ -557,7 +557,7 @@ def m_decision_no_default(r):
     edit_json(r, layout.rel("decisions.json"), f)
 
 # S8 reads the template when there is one, so the fault is planted there. The old label is the
-# real sentence the owner rejected on 2026-09-10.
+# real sentence the maintainer rejected on 2026-09-10.
 def m_first_person(r):
     edit(r, "templates/dashboards/finance_dashboard.html",
          lambda s: s.replace('<div class="lab" data-t="src.filed_each_month">Filed each month</div>',
@@ -591,7 +591,7 @@ def m_render_empty_card(r):
     edit(r, main_dash(r), lambda s: s.replace("    const html = C[k]();\n    if(html) shown.push({k, html});",
                                               '    const html = C[k]() || StatCard("Empty", null);\n    shown.push({k, html});', 1))
 def m_render_spending_shown(r):
-    # the Categories page no longer waits for a statement: an owner with balances only opens an empty frame
+    # the Categories page no longer waits for a statement: a user with balances only opens an empty frame
     edit(r, main_dash(r), lambda s: s.replace('  cat:    () => SPENDING.length ? "" : "shell.wait_statement",\n', "", 1))
 def m_render_one_plural(r):
     # the Accounts card counts without looking: one account is "1 accounts"
@@ -607,7 +607,7 @@ def m_render_chart_capped(r):
 
 
 def main_dash(r):
-    """The main dashboard's path inside a workspace: an owner's copy may still carry the old
+    """The main dashboard's path inside a workspace: a user's copy may still carry the old
     `ly_` name, the template and any fresh workspace use `finance_dashboard.html`."""
     for n in ("ly_finance_dashboard.html", "finance_dashboard.html"):
         if os.path.exists(os.path.join(r, "dashboards", n)):
@@ -769,7 +769,7 @@ def parse_fault(ws, parser, rule):
 
 
 def every_parser_check(ws, man):
-    """Every parser reads an ordinary month, whatever banks the demo owner happens to use. The
+    """Every parser reads an ordinary month, whatever banks the demo user happens to use. The
     round trip above covers the demo's own documents; since 2026-11-03 she banks at one bank, so
     a parser her register does not name is held here to a month rendered from rows written below."""
     if not os.path.exists(os.path.join(ws, "tools", "fixtures.py")):
@@ -808,7 +808,7 @@ def every_parser_check(ws, man):
         else:
             out.append(f"  ✗ parsers: an ordinary {parser} month: {detail} — expected {want} rows")
     if done:
-        out.append(f"  ✓ parsers the demo owner does not use ({', '.join(done)}): an ordinary month each, read and reconciled")
+        out.append(f"  ✓ parsers the demo user does not use ({', '.join(done)}): an ordinary month each, read and reconciled")
     return out
 
 
@@ -897,7 +897,7 @@ def wrap_check(ws):
 
 def first_import_quiet_check(root, base):
     """What a first import is allowed to look like without an alarm (2026-10-28, first user):
-    two identical charges on one statement are two purchases, and an owner with no broker has
+    two identical charges on one statement are two purchases, and a user with no broker has
     no holdings export for README to point at."""
     ws = os.path.join(base, "quiet")
     os.makedirs(ws); stage(root, ws)
@@ -911,7 +911,7 @@ def first_import_quiet_check(root, base):
     s4 = fired(run("check_design.py", dash_args(ws), ws), "S4")
     if d4 or s4:
         return [f"  ✗ a first import raised a false alarm: {'D4 on two identical purchases on one statement' if d4 else ''}"
-                f"{'; ' if d4 and s4 else ''}{'S4 on a holdings export the owner does not have' if s4 else ''}"]
+                f"{'; ' if d4 and s4 else ''}{'S4 on a holdings export the user does not have' if s4 else ''}"]
     return ["  ✓ first import, quiet: two identical purchases on one statement and no holdings export raise nothing"]
 
 
@@ -966,7 +966,7 @@ def types_check(root, base):
     sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard", "scripts"))
     import importlib, types
     upd = importlib.import_module("update")
-    ws = types.SimpleNamespace(owner="Nobody Here", broker="Somebroker", cp=None, loans=[], cp_rows=[],
+    ws = types.SimpleNamespace(user="Nobody Here", broker="Somebroker", cp=None, loans=[], cp_rows=[],
                                cards=[], bank_accts=[], rent=[1500.0])
     # a bill is named by its payee; a pre-authorized debit to anyone else is a payment (spending,
     # filed by its payee); rent sent by e-Transfer is rent (2026-10-29, FINANCE.md §3a)
@@ -988,7 +988,7 @@ def spending_check(root, base):
     which charges repeat (a plan does, at one price or after one rise; a coffee once a month does
     not; rent never is a subscription), what the calibration adds on top of measured spending
     (rent that starts at FIRE and a repayment, not rent already paid from chequing), and which
-    group a category counts in, the owner's moves applied."""
+    group a category counts in, the user's moves applied."""
     sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard", "scripts"))
     import importlib
     cats, fl = importlib.import_module("categories"), importlib.import_module("flows")
@@ -1013,7 +1013,7 @@ def spending_check(root, base):
     if bad:
         return ["  ✗ spending: " + "; ".join(bad)]
     return ["  ✓ spending: a plan repeats (and after a price rise), a coffee and rent do not; rent paid "
-            "today is not added twice; a category moved by the owner keeps its move"]
+            "today is not added twice; a category moved by the user keeps its move"]
 
 
 def confirm_check(root, base):
@@ -1052,7 +1052,7 @@ def confirm_check(root, base):
 
 def refile_check(root, base):
     """The move to fifteen categories re-filed only what had been Subscription, so a pharmacy
-    stayed in Shopping and a dentist in Other (2026-10-30, the first owner's workspace). Put a
+    stayed in Shopping and a dentist in Other (2026-10-30, the first user's workspace). Put a
     copy back at schema 11 with a merchant the starter map files elsewhere: migrate_11to12 has to
     ask it with the better category as the suggestion and move nothing, and confirm.py --ok has
     to take the suggestion into merchants.json and every spending row."""
@@ -1099,7 +1099,7 @@ def refile_check(root, base):
 
 def chequing_setup_check(root, base):
     """A chequing account set up from its statements: a bill and a cash withdrawal are spending.
-    A first owner's whole year of them went missing with every checker clean (2026-11): setup gave
+    A first user's whole year of them went missing with every checker clean (2026-11): setup gave
     the account no spendTag, and the demo's register, written by hand, always had one."""
     if not demo_like(root) or not os.path.exists(os.path.join(root, "tools", "fixtures.py")):
         return []
@@ -1125,7 +1125,7 @@ def chequing_setup_check(root, base):
     if r.returncode or not os.path.exists(ans_p):
         return [f"  ✗ chequing setup: the draft failed ({(r.stdout + r.stderr).strip().splitlines()[-1:]})"]
     a = json.load(open(ans_p, encoding="utf-8"))
-    a["owner"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
+    a["user"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
     json.dump(a, open(ans_p, "w", encoding="utf-8"), indent=2)
     for script, args in (("setup/scripts/scaffold.py", ("--answers", ans_p, "--write")),
                          ("update-dashboard/scripts/rebuild.py", ("--write",)),
@@ -1140,8 +1140,8 @@ def chequing_setup_check(root, base):
 
 
 def no_pay_check(root, base):
-    """An owner with no pay: income $0 and a plan above it is living off savings, not a broken
-    plan. A first owner between jobs failed D13 on every import (2026-11), so every run exited 2
+    """A user with no pay: income $0 and a plan above it is living off savings, not a broken
+    plan. A first user between jobs failed D13 on every import (2026-11), so every run exited 2
     and the selftest counted it nine more times."""
     ws = os.path.join(base, "nopay")
     os.makedirs(ws); stage(root, ws)
@@ -1170,7 +1170,7 @@ def no_pay_check(root, base):
 
 def named_by_contents_check(root, base):
     """A file is named by what it says, whatever it is called (identify.py, 1.5.0). On 2026-12-06
-    the panel listed an owner's 68 files as not recognised: an earlier archive had renamed them,
+    the panel listed a user's 68 files as not recognised: an earlier archive had renamed them,
     and the names matched no pattern. A chequing statement under a browser's copy number, an
     archive's name, a bare date and no name at all; a card statement under the chequing
     statement's own pattern; and a broker export renamed — each has to come back as its document."""
@@ -1465,7 +1465,7 @@ def month_parts_check(root, base):
 
 
 def card_only_setup_check(root, base):
-    """Setup end to end for the smallest owner there is: one credit card, two statements, every
+    """Setup end to end for the smallest user there is: one credit card, two statements, every
     question the files cannot answer skipped (2026-10-28, the first person to set this up had
     exactly that). Draft, scaffold, rebuild, first import: every step has to succeed, the
     checkers have to be clean, the birth year has to stay null and the merchants have to wait
@@ -1494,7 +1494,7 @@ def card_only_setup_check(root, base):
     if r.returncode or not os.path.exists(ans_p):
         return [f"  ✗ card-only setup: the draft failed ({(r.stdout + r.stderr).strip().splitlines()[-1:]})"]
     a = json.load(open(ans_p, encoding="utf-8"))
-    a["owner"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
+    a["user"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
     json.dump(a, open(ans_p, "w", encoding="utf-8"), indent=2)
     for script, args in (("setup/scripts/scaffold.py", ("--answers", ans_p, "--write")),
                          ("update-dashboard/scripts/rebuild.py", ("--write",)),
@@ -1553,13 +1553,13 @@ def starter_check(root, base):
 
 
 def demo_clear_check(root, base):
-    """Setup on a fresh clone leaves nothing of the demo owner behind (2026-10: their statements
-    stayed in archive/ and their OWNER.md stayed loaded). Run the scaffold on a demo copy, with a
-    file of the new owner's already in archive/ and one with no tag at all: every file carrying a
-    demo tag goes, those two stay, and OWNER.md is the empty stub. A setup refused for bad answers
+    """Setup on a fresh clone leaves nothing of the demo user behind (2026-10: their statements
+    stayed in archive/ and their USER.md stayed loaded). Run the scaffold on a demo copy, with a
+    file of the new user's already in archive/ and one with no tag at all: every file carrying a
+    demo tag goes, those two stay, and USER.md is the empty stub. A setup refused for bad answers
     first has to leave archive/ exactly as it was."""
     sc = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "scaffold.py"))
-    stub = os.path.join(os.path.dirname(os.path.dirname(sc)), "data", "owner_stub.md")
+    stub = os.path.join(os.path.dirname(os.path.dirname(sc)), "data", "user_stub.md")
     if not (os.path.exists(sc) and os.path.exists(stub)):
         return []
     ws = os.path.join(base, "democlear"); os.makedirs(ws); stage(root, ws)
@@ -1573,7 +1573,7 @@ def demo_clear_check(root, base):
     demo = lambda: [f for f in os.listdir(arc) if re.match(r"\d{8}_", f) and any(f[9:].startswith(t + "_") for t in tags)]
     before = len(demo())
     ans = os.path.join(base, "democlear-answers.json")
-    answers = {"owner": "Alex Chen", "born": 1993, "currency": "CAD", "importDay": 26, "accounts": []}
+    answers = {"user": "Alex Chen", "born": 1993, "currency": "CAD", "importDay": 26, "accounts": []}
     json.dump(answers, open(ans, "w", encoding="utf-8"))
     refused = subprocess.run([sys.executable, sc, ws, "--answers", ans, "--write"], capture_output=True, text=True)
     after_refusal = len(demo())
@@ -1588,22 +1588,22 @@ def demo_clear_check(root, base):
     json.dump(answers, open(ans, "w", encoding="utf-8"))
     r = subprocess.run([sys.executable, sc, ws, "--answers", ans, "--write"], capture_output=True, text=True)
     left, kept = demo(), [f for f in keep if os.path.exists(os.path.join(arc, f))]
-    op = os.path.join(ws, "OWNER.md")
+    op = os.path.join(ws, "USER.md")
     is_stub = os.path.exists(op) and open(op, encoding="utf-8").read() == open(stub, encoding="utf-8").read()
     if before and refused.returncode != 0 and after_refusal == before and r.returncode == 0 and not left and kept == keep and is_stub:
-        return [f"  ✓ setup on the demo: {before} demo statement(s) cleared from archive/, the owner's own and an untagged file kept, OWNER.md the empty stub; a refused setup cleared nothing"]
+        return [f"  ✓ setup on the demo: {before} demo statement(s) cleared from archive/, the user's own and an untagged file kept, USER.md the empty stub; a refused setup cleared nothing"]
     tail = (r.stdout + r.stderr).strip().splitlines()[-1:]
     return [f"  ✗ setup on the demo: {before} demo file(s), {after_refusal} after a refused run (exit {refused.returncode}), "
             f"{len(left)} left after setup (exit {r.returncode}{': ' + tail[0] if r.returncode and tail else ''}), "
-            f"kept {kept}, OWNER.md {'the stub' if is_stub else 'not the stub'}"]
+            f"kept {kept}, USER.md {'the stub' if is_stub else 'not the stub'}"]
 
 
 def propose_check(ws, man):
     """The setup's first step drafts the register from the first files dropped (propose.py). Given
-    the demo owner's statements (the fixtures) and broker exports, the draft has to find every
+    the demo user's statements (the fixtures) and broker exports, the draft has to find every
     account the demo register reads a statement for, with the right kind and closing day, and
     every account the holdings export lists — and it has to leave the questions open, because a
-    file cannot say who the owner is."""
+    file cannot say who the user is."""
     prop = os.path.normpath(PROPOSE)
     if not os.path.exists(prop):
         return []
@@ -1646,10 +1646,10 @@ def propose_check(ws, man):
     if seen:
         miss.append(f"asked about account(s) {', '.join(seen)} that every statement already covers")
     out = []
-    ok = not miss and got_h == want_h and {"owner", "born"} <= ids
+    ok = not miss and got_h == want_h and {"user", "born"} <= ids
     detail = (f"{len(got)} statement account(s), {got_h} of {want_h} broker account(s), {len(ids)} question(s) left open"
               + (f"; missed {', '.join(miss)}" if miss else "")
-              + ("" if {"owner", "born"} <= ids else "; the owner's name or birth year was not asked"))
+              + ("" if {"user", "born"} <= ids else "; the user's name or birth year was not asked"))
     out.append(f"  {'✓' if ok else '✗'} setup draft: {detail}")
     return out
 
@@ -2035,12 +2035,12 @@ def update_batch_check(root, base):
             did.append(f"an export missing a column merged by name")
 
     # 2. a broker account the register does not know stops the run; once it is listed as not the
-    # owner's, the run files the export and no position of it reaches the page
+    # user's, the run files the export and no position of it reaches the page
     hold = fd("holdings_latest.csv")
     if os.path.exists(hold) and docs.get("Holdings"):
         rows = list(csv.DictReader(open(hold, encoding="utf-8")))
         alien = dict(rows[0], **{"Account Name": "someone else", "Account Number": "ZZ0000000CAD",
-                                 "Symbol": "ZZZQ", "Name": "Not the owner's fund"})
+                                 "Symbol": "ZZZQ", "Name": "Not the user's fund"})
         src = os.path.join(ws, "inbox", "holdings-report-2099-01-01.csv")
         with open(src, "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), quoting=csv.QUOTE_ALL); w.writeheader(); w.writerows(rows + [alien])
@@ -2054,9 +2054,9 @@ def update_batch_check(root, base):
         page = open(os.path.join(ws, dash_args(ws)[0]), encoding="utf-8").read()   # relative to the copy, not to here
         filed = "ZZZQ" in open(hold, encoding="utf-8").read()
         if rc not in (0, 2) or not filed or "ZZZQ" in page:
-            bad.append(f"an account listed as not the owner's: exit {rc}, in the export {filed}, on the page {'ZZZQ' in page}")
+            bad.append(f"an account listed as not the user's: exit {rc}, in the export {filed}, on the page {'ZZZQ' in page}")
         else:
-            did.append("an unknown broker account stopped the run, and one not the owner's stayed off the page")
+            did.append("an unknown broker account stopped the run, and one not the user's stayed off the page")
 
     if bad:
         return ["  ✗ update.py batch: " + b for b in bad]
@@ -2122,15 +2122,15 @@ def _bmo_pdf(ws, out, acc, start, end, opening, rows):
     import importlib.util
     sp = importlib.util.spec_from_file_location("fx_ms", os.path.join(ws, "tools", "fixtures.py"))
     fx = importlib.util.module_from_spec(sp); sp.loader.exec_module(fx)
-    owner = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8")).get("owner", "Owner")
+    holder = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8")).get("user", "User")
     digits = re.sub(r"\D", "", acc.get("id") or "") or "0000"
-    fx.write_pdf(out, fx.bmo_banking(acc["name"], digits, start, end, opening, rows, owner))
+    fx.write_pdf(out, fx.bmo_banking(acc["name"], digits, start, end, opening, rows, holder))
     return out
 
 
 def missing_statements_check(root, base):
     """A missing month is a state, not an error (1.4.0; requirements section 五, every case an
-    automatic test). On 2026-12-04 an owner's first import stopped on "a statement in between is
+    automatic test). On 2026-12-04 a user's first import stopped on "a statement in between is
     missing" with nothing missing; and the design behind it stopped every account on one gap, had
     no way past a month that can never be had, and never noticed a card's missing month. Each case
     is a staged copy of the demo with statements taken out of the books and dropped back as the
@@ -2639,9 +2639,9 @@ def drift_check(root, base):
 
 
 def own_name_check(root, base):
-    """An e-Transfer between the owner's own banks names them — by the legal name the bank
+    """An e-Transfer between the user's own banks names them — by the legal name the bank
     holds, which need not be the name in profile.json (2026-10: the two differed, and $1,000 of
-    the owner's own money was counted as income). Render the
+    the user's own money was counted as income). Render the
     statements, give the profile a different everyday name, import a statement that carries an
     own-name e-Transfer, and expect it typed Transfer with nothing asked about it."""
     upd = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "update.py"))
@@ -2651,7 +2651,7 @@ def own_name_check(root, base):
         return []
     fd = lambda n: layout.path(ws, n)
     prof = json.load(open(fd("profile.json"), encoding="utf-8"))
-    legal = re.sub(r"[^A-Z0-9]", "", prof["owner"].upper())
+    legal = re.sub(r"[^A-Z0-9]", "", prof["user"].upper())
     reg = json.load(open(fd("accounts.json"), encoding="utf-8"))
     docs = {d["key"]: d for d in reg["documents"]}; by_key = {a["key"]: a for a in reg["accounts"]}
     pick = None
@@ -2668,7 +2668,7 @@ def own_name_check(root, base):
     if not pick:
         return []
     strip_statement(ws, pick)
-    prof["owner"] = "Em " + prof["owner"].split()[-1]          # the name she goes by, not the bank's
+    prof["user"] = "Em " + prof["user"].split()[-1]          # the name she goes by, not the bank's
     json.dump(prof, open(fd("profile.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
     n_dec = len(json.load(open(fd("decisions.json"), encoding="utf-8")).get("decisions", []))
@@ -2678,7 +2678,7 @@ def own_name_check(root, base):
              if x.get("kind") == "transfer" and "no sender" in x["what"]]
     wrong = [(k, got.get(k)) for k in want if got.get(k) != "Transfer"]
     if r.returncode in (0, 2) and not wrong and not asked:
-        return [f"  ✓ update.py: an e-Transfer naming the owner by the bank's name, not the profile's, filed as their own money ({len(want)} row(s))"]
+        return [f"  ✓ update.py: an e-Transfer naming the user by the bank's name, not the profile's, filed as their own money ({len(want)} row(s))"]
     return [f"  ✗ update.py: own-name e-Transfer under a different profile name: exit {r.returncode}, typed {wrong}, asked {asked[:2]}"]
 
 
@@ -2725,7 +2725,7 @@ def pay_etransfer_check(root, base):
 
 def seen_account_check(root, base):
     """An account the statements move money to or from, that nobody registered (2026-10-28, user
-    002: a card-only owner's chequing account, three other numbers in a chequing ledger). Point one
+    002: a card-only user's chequing account, three other numbers in a chequing ledger). Point one
     transfer in the newest chequing statement at an account the register does not have, import it,
     and expect the update to name that account; the demo's own transfers, all between registered
     accounts, must name none."""
@@ -2836,7 +2836,7 @@ def reward_check(root, base):
 
 
 def broker_gift_check(root, base):
-    """A deposit straight into the broker that the owner says was family money (2026-10-30). Declare
+    """A deposit straight into the broker that the user says was family money (2026-10-30). Declare
     one of the demo's real deposits and expect it on the month's Gift line, with the checkers clean."""
     rb = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py"))
     ws = os.path.join(base, "brokergift"); os.makedirs(ws); stage(root, ws)
@@ -3011,7 +3011,7 @@ def local_app_check(root, base):
                            capture_output=True, text=True, timeout=120)
         if r.returncode not in (0, 2):
             bad.append(f"balance.py exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:]))
-    # one of the owner's numbers, changed the same on both sides (FINANCE.md §8e)
+    # one of the user's numbers, changed the same on both sides (FINANCE.md §8e)
     stg = os.path.join(os.path.dirname(upd), "setting.py")
     if os.path.exists(stg):
         r = subprocess.run([sys.executable, stg, ".", "growth", "6", "--write"], cwd=copies["cli"],
@@ -3124,8 +3124,8 @@ def local_app_check(root, base):
         if os.path.exists(lock):
             bad.append("the lock was left behind after the import")
         st, body = req("GET", tok + "/panel")
-        # a demo folder (this staged copy) gets the setup wizard on /panel; an owner's gets the panel
-        # a demo folder (this staged copy) gets the setup wizard on /panel; an owner's gets the five steps
+        # a demo folder (this staged copy) gets the setup wizard on /panel; a user's gets the panel
+        # a demo folder (this staged copy) gets the setup wizard on /panel; a user's gets the five steps
         if st != 200 or not any(x in body for x in (b'id="step4"', b'data-page="setup"')):
             bad.append(f"GET /panel answered {st}")
     finally:
@@ -3149,10 +3149,10 @@ def local_app_setup_check(root, base):
     them (a name, the everyday figure confirmed, everything else skipped), the workspace built and
     the first month imported — and findata/ identical to the same answers applied through
     wizard.py on the command line. The wizard shows instead of the panel while the folder is not
-    set up, and the panel once it is. The app's door starts where a new owner starts, in a folder
+    set up, and the panel once it is. The app's door starts where a new user starts, in a folder
     *Create my folder* made (2026-11-08: the tool and a blank profile.json, no demo data); the command
     line's starts from the demo, as a clone does — so the two starting points have to end the same,
-    and the demo owner may not survive into the made folder anywhere."""
+    and the demo user may not survive into the made folder anywhere."""
     import contextlib, importlib.util, io, uuid, urllib.request, urllib.error
     if not demo_like(root):
         return []
@@ -3182,7 +3182,7 @@ def local_app_setup_check(root, base):
     made = sorted(os.path.relpath(os.path.join(d, f), ws) for d, _, fs in os.walk(os.path.join(ws, "findata")) for f in fs)
     if made != [os.path.join("findata", "register", "profile.json")]:
         bad.append("Create my folder left more than a profile.json in findata/: " + ", ".join(made[:4]))
-    demo_owner = json.load(open(layout.path(copies["api"][0], "profile.json"), encoding="utf-8")).get("owner") or ""
+    demo_user = json.load(open(layout.path(copies["api"][0], "profile.json"), encoding="utf-8")).get("user") or ""
     proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     answers = None
     try:
@@ -3230,7 +3230,7 @@ def local_app_setup_check(root, base):
         if not sc or not sc["accounts"]["rows"]:
             bad.append(f"GET /api/setup drafted no accounts from two statements ({st})")
             sc = {"day": {"suggest": 1}, "money": {"everyday": {}}}
-        answers = {"owner": "Sam Lee", "born": "", "importDay": sc["day"]["suggest"], "accounts": [], "added": [],
+        answers = {"user": "Sam Lee", "born": "", "importDay": sc["day"]["suggest"], "accounts": [], "added": [],
                    "money": {"takeHome": "", "invest": "", "everyday": sc["money"]["everyday"].get("suggest") or "",
                              "planBase": "", "committed": [], "pensions": []}, "goal": ""}
         def wait_job():
@@ -3251,7 +3251,7 @@ def local_app_setup_check(root, base):
         if st != 200 or b'id="step3"' not in body or b'data-page="setup"' in body:
             bad.append("after the build the panel did not take over from the wizard")
         pre_digest = findata_digest(ws)   # the two doors are compared as built, before any answer
-        # step 4 as the owner works it (2026-11-07): one card answered is written at once, the
+        # step 4 as the user works it (2026-11-07): one card answered is written at once, the
         # Save confirms the rest, a filed merchant can be refiled — driven in a real browser when
         # the page checker's Playwright is here, otherwise through the same API the page calls
         st, qq = req("GET", tok + "/api/questions")
@@ -3307,17 +3307,17 @@ def local_app_setup_check(root, base):
     finally:
         proc.kill(); proc.wait()
     prof = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8"))
-    if prof.get("owner") != "Sam Lee" or prof.get("born") is not None or prof.get("demo"):
-        bad.append(f"profile.json after the wizard: {prof.get('owner')!r}, born {prof.get('born')!r}, demo {prof.get('demo')!r}")
+    if prof.get("user") != "Sam Lee" or prof.get("born") is not None or prof.get("demo"):
+        bad.append(f"profile.json after the wizard: {prof.get('user')!r}, born {prof.get('born')!r}, demo {prof.get('demo')!r}")
     out = run("check_data.py", ["."], ws)
     bad += [l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
-    if demo_owner:
+    if demo_user:
         # findata/ and the page; archive/ holds the uploaded originals, whoever's name is printed on them
         held = [os.path.relpath(os.path.join(d, f), ws) for top in ("findata", "dashboards")
                 for d, _, fs in os.walk(os.path.join(ws, top)) for f in fs
-                if demo_owner.encode() in open(os.path.join(d, f), "rb").read()]
+                if demo_user.encode() in open(os.path.join(d, f), "rb").read()]
         if held:
-            bad.append("the demo owner reached the made folder: " + ", ".join(held[:3]))
+            bad.append("the demo user reached the made folder: " + ", ".join(held[:3]))
     # the same answers through the verb on the command line
     ws2, two2 = copies["cli"]
     for mm in two2:
@@ -3344,7 +3344,7 @@ NOFILES_ADDED = [{"inst": "BMO", "name": "Everyday chequing", "kind": "Chequing"
 
 
 def nofiles_answers():
-    return {"owner": "Sam Lee", "born": "", "importDay": 1, "accounts": [], "added": [dict(x) for x in NOFILES_ADDED],
+    return {"user": "Sam Lee", "born": "", "importDay": 1, "accounts": [], "added": [dict(x) for x in NOFILES_ADDED],
             "money": {"takeHome": "4000", "invest": "", "everyday": "1500", "planBase": "", "committed": [], "pensions": []},
             "goal": ""}
 
@@ -3520,9 +3520,9 @@ def local_app_nofiles_check(root, base):
 
 
 def panel_stays_check(root, base):
-    """In the panel the step changes only when the owner presses something (DESIGN.md 6a,
+    """In the panel the step changes only when the user presses something (DESIGN.md 6a,
     2026-12-06). Until then the page loaded again on the first thing left to do: files dropped on
-    step 1 threw it to step 2, files read in the background threw the owner from step 3 back to
+    step 1 threw it to step 2, files read in the background threw the user from step 3 back to
     step 2, and an import's result was on screen 1.8 s. Driven in a real browser on a staged copy
     whose newest statements are held out of inbox/ and dropped on the page, with the copy's reader
     slowed (the demo's statements are read in milliseconds; a bank's PDF is not), so the page is
@@ -3542,7 +3542,7 @@ def panel_stays_check(root, base):
         newest[m["doc"]] = max(newest.get(m["doc"], m), m, key=lambda x: os.path.basename(x["file"]))
     for m in newest.values():
         strip_statement(ws, m)
-    # the demo's folder is shown the setup, not the panel: this copy is an owner's
+    # the demo's folder is shown the setup, not the panel: this copy is a user's
     pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["demo"] = False
     json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     subprocess.run([sys.executable, os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py")), ".", "--write"],
@@ -3611,7 +3611,7 @@ def panel_stays_check(root, base):
                     pg.wait_for_timeout(500)
                 pg.wait_for_timeout(3500)                  # two turns of the page's own poll
                 if shown() != 3 or loads[0] != n3:
-                    bad.append(f"the reading ended while the owner was on step 3: the page is on step {shown()}"
+                    bad.append(f"the reading ended while the user was on step 3: the page is on step {shown()}"
                                + (", loaded again" if loads[0] != n3 else ""))
                 # 4. back to step 2 by the bar: the page loads again there, looks, and offers Import
                 pg.locator('#bars a[data-go="2"]').click()
@@ -3678,7 +3678,7 @@ def panel_stays_check(root, base):
     if bad:
         return ["  ✗ panel stays put: " + "; ".join(bad)]
     return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
-            "the reading ending moved nothing under an owner on step 3; the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
+            "the reading ending moved nothing under a user on step 3; the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
             "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
 
 
@@ -3688,7 +3688,7 @@ def ai_sidecar_check(root, base):
     like the models that think before they answer, spends 300 tokens thinking and 30 on each answer,
     so a request with less room than that comes back empty (with the 40 tokens ai.py used to give). With no
     service set the import must not call it at all; with it set, the import asks once for all its
-    new merchants, they carry the suggestion and are STILL filed Other until the owner says, the
+    new merchants, they carry the suggestion and are STILL filed Other until the user says, the
     mock saw only merchant strings and category names, the exchange is in .firetoad/log/ai.jsonl,
     and turning it off deletes the key. Every run here keeps away from the Keychain, which is the
     whole computer's (FIRETOAD_AI_NO_KEYCHAIN)."""
@@ -3723,7 +3723,7 @@ def ai_sidecar_check(root, base):
     try:
         for mode in ("off", "on"):
             # a fresh workspace, the card-only setup's way: every merchant is new there, so the
-            # question is asked and — on — the model is consulted (an owner's months already
+            # question is asked and — on — the model is consulted (a user's months already
             # know their merchants, which is exactly why a model is for the first sightings)
             ws = os.path.join(base, "ai_" + mode); os.makedirs(ws); stage(root, ws)
             man = fixtures_for(ws) or []
@@ -3741,7 +3741,7 @@ def ai_sidecar_check(root, base):
                                                       cwd=ws, capture_output=True, text=True, timeout=300)
             step("setup/scripts/propose.py", "--write")
             ans_p = layout.path(ws, "setup-answers.json")
-            a = json.load(open(ans_p, encoding="utf-8")); a["owner"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
+            a = json.load(open(ans_p, encoding="utf-8")); a["user"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
             json.dump(a, open(ans_p, "w", encoding="utf-8"), indent=2)
             step("setup/scripts/scaffold.py", "--answers", ans_p, "--write")
             step("update-dashboard/scripts/rebuild.py", "--write")
@@ -3780,7 +3780,7 @@ def ai_sidecar_check(root, base):
             sp = [r_ for r_ in csv.DictReader(open(layout.path(ws, "spending.csv"), encoding="utf-8"))
                   if any(merchant_key_of(r_["note"]) == d.get("match") for d in with_model)]
             if any(r_["category"] != "Other" for r_ in sp):
-                bad.append("on: spending.csv took the model's word before the owner confirmed")
+                bad.append("on: spending.csv took the model's word before the user confirmed")
             for c in calls:
                 text = json.dumps(c["body"])
                 if "$" in text or re.search(r"\b20\d\d-\d\d-\d\d\b", text) or re.search(r"\d+\.\d\d\b", text):
@@ -3863,7 +3863,7 @@ def main(argv):
             if "✗" in out:
                 fails.append(f"baseline: {s} already reports errors on an untouched copy\n{out}")
         print(f"=== selftest — {len(CASES)} planted faults ===")
-        # A fault that cannot be planted here is one this workspace has nothing for -- an owner
+        # A fault that cannot be planted here is one this workspace has nothing for -- a user
         # with no fund has no fund to overclaim. It used to crash the whole run with an
         # IndexError and no verdict on anything (2026-10-28, first user); now it is reported as
         # not exercised. In the demo, which carries one of everything, it is still a failure:
@@ -3911,8 +3911,8 @@ def main(argv):
             if not ok:
                 fails.append(f"[{rule}] {what} — planted the fault, {rule} stayed quiet")
 
-        # the parsers, on statements: the demo owner's, rendered back into PDFs (tools/fixtures.py),
-        # and in an owner's workspace every real statement in archive/ that names a parser.
+        # the parsers, on statements: the demo user's, rendered back into PDFs (tools/fixtures.py),
+        # and in a user's workspace every real statement in archive/ that names a parser.
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, undo_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,

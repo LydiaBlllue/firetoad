@@ -1,5 +1,5 @@
 """A transfer to or from an account outside the register is known by the number the statement
-prints for the other side; once the owner says that account is their own, it is not asked again.
+prints for the other side; once the user says that account is their own, it is not asked again.
 """
 import unittest
 

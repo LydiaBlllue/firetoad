@@ -123,7 +123,7 @@ The folder is called `findata/` because iCloud for Windows refuses to sync any f
 | `CLAUDE.md` | how Claude works here: the information model, the import, the checkers |
 | `FINANCE.md` | the money logic: the FIRE target, pay-yourself-first, what counts as income |
 | `DESIGN.md` | how the page looks and talks: palette, navigation, copy |
-| `OWNER.md` | **yours** — your banks, your traps, your decisions; the other three name nobody |
+| `USER.md` | **yours** — your banks, your traps, your decisions; the other three name nobody |
 
 They are rules, not notes: each line was written after something went wrong, and they are read
 before every change. Anything agreed out loud has to land in one of them or it does not survive
@@ -134,7 +134,7 @@ the next session.
 <summary>The tool and your workspace</summary>
 
 This repository is the tool. Your workspace — the folder with your `findata/`, your
-`inbox/`, your `OWNER.md` — is an instance of it. `tools/sync.py <workspace>` copies the skills,
+`inbox/`, your `USER.md` — is an instance of it. `tools/sync.py <workspace>` copies the skills,
 the templates and the governing documents into it and touches nothing that is yours; when the
 tool's data shape moves ahead of your folder, `tools/migrate.py <workspace>` brings the folder
 up one step at a time.

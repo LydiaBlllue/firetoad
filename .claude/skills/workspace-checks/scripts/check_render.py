@@ -153,7 +153,7 @@ REACH = r"""
 }
 """
 
-# R7: the page is one page for every kind of owner (1.0.1): what it shows depends on two signals,
+# R7: the page is one page for every kind of user (1.0.1): what it shows depends on two signals,
 # something invested and a FIRE goal, and on whether chequing — or any statement — has arrived. A workspace shows only
 # its own state, so the others are made from it by emptying what the signal reads.
 STATE = r"""
@@ -163,7 +163,7 @@ async () => {
   const main = [...document.querySelectorAll('#sideNav > .grp button')].map(b => b.dataset.k);
   const fold = [...document.querySelectorAll('#sideNav details.wait button')].map(b => b.dataset.k);
   const bad = [], said = [];
-  // What a sentence gets wrong when it was written with one owner's data in mind: a count of one
+  // What a sentence gets wrong when it was written with one user's data in mind: a count of one
   // with a plural after it, a year printed twice, an earlier year called "this year".
   const ONE = /(?:^|[^\d.,$%\u2019'-])1 ([a-z]{2,}s)\b/g, NOT_PLURAL = new Set(['was', 'has', 'its', 'yes', 'less', 'plus', 'this', 'does', 'always', 'times', 'pass', 'across', 'unless', 'perhaps']);
   // What is on the screen, and what each number says when it is opened (its data-calc note).
@@ -250,7 +250,7 @@ def probe_lang(path, lang):
 
 
 def states(src):
-    """Each kind of owner this page can be made to show, as (name, html, what must wait)."""
+    """Each kind of user this page can be made to show, as (name, html, what must wait)."""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                                     "update-dashboard", "scripts"))
     import json as _j
@@ -286,8 +286,8 @@ def states(src):
     out.append(("a goal, nothing invested", put(base, "FIRE_GOAL", True), {"port", "perf", "hold", "coast"}))
     out.append(("no goal, nothing invested", put(base, "FIRE_GOAL", False), {"port", "perf", "hold", "coast"} | fire_waits))
     # cards only: no income, nothing reaching a broker — no years, so no FIRE page without a goal
-    # Owners a sentence forgets (1.1.0): one of a thing, and an update made yesterday. The page was
-    # written looking at one owner's data, where every count was more than one.
+    # Users a sentence forgets (1.1.0): one of a thing, and an update made yesterday. The page was
+    # written looking at one user's data, where every count was more than one.
     acct = get(src, "ACCT")
     if len(acct.get("accounts") or []) > 1:
         out.append(("one account", put(src, "ACCT", dict(acct, accounts=acct["accounts"][:1])), None))
@@ -312,7 +312,7 @@ def states(src):
 
 
 def probe_more(path):
-    """R6 and R7, in their own browser: the sidebar in short windows, then each kind of owner."""
+    """R6 and R7, in their own browser: the sidebar in short windows, then each kind of user."""
     import tempfile
     from playwright.sync_api import sync_playwright
     src = open(path, encoding="utf-8").read()
@@ -416,7 +416,7 @@ def check(path):
 
     # -- R3 charts must actually get bigger on a bigger screen -----------------
     # DESIGN.md §4: a fixed pixel height plus preserveAspectRatio means the chart is scaled to
-    # its height and centred, so a wider window only adds white space. Found on the owner's 32"
+    # its height and centred, so a wider window only adds white space. Found on the maintainer's 32"
     # screen 2026-09-06; the CSS check alone cannot see it because the cap can come from an
     # inline style, a parent, or the viewBox.
     narrow = {p["k"]: p["charts"] for p in res[WIDTHS[0]]["pages"]}
@@ -451,7 +451,7 @@ def check(path):
             err("R6", f"1120×{h}: the sidebar entry '{k}' cannot be scrolled into the window", "conform")
     if not any(reach.values()):
         note("R6", f"every sidebar entry reachable at {' and '.join(map(str, SHORT))}px tall")
-    # -- R7 every kind of owner gets a page that draws, cards with numbers, and the right pages ---
+    # -- R7 every kind of user gets a page that draws, cards with numbers, and the right pages ---
     told = set()
     for name, waits, r in made:
         for e in r["errs"]:
@@ -459,21 +459,21 @@ def check(path):
         for b_ in r["bad"]:
             err("R7", f"{name}: {b_}")
         for w_ in r.get("said", []):
-            if w_ not in told:          # the same sentence is wrong for every owner: say it once
+            if w_ not in told:          # the same sentence is wrong for every user: say it once
                 told.add(w_)
                 err("R7", f"{name}: {w_}", "conform")
-        if waits is None:       # made to test the words only: its pages and cards are not this owner's
+        if waits is None:       # made to test the words only: its pages and cards are not this user's
             continue
         shown = [k for k in r["main"] if k in waits]
         if shown:
-            err("R7", f"{name}: {', '.join(shown)} shown in the sidebar, but this owner has nothing for them yet", "conform")
+            err("R7", f"{name}: {', '.join(shown)} shown in the sidebar, but this user has nothing for them yet", "conform")
         if not 1 <= len(r["cards"]) <= 4:
             err("R7", f"{name}: Home shows {len(r['cards'])} cards, not one to four", "conform")
         empty = [c for c in r["cards"] if c.strip() in ("", "\u2014", "—")]
         if empty:
             err("R7", f"{name}: Home shows {len(empty)} card(s) with no number", "conform")
     if made:
-        note("R7", f"drawn for {len(made)} kinds of owner: " + "; ".join(n for n, _, _ in made))
+        note("R7", f"drawn for {len(made)} kinds of user: " + "; ".join(n for n, _, _ in made))
 
     # -- R10 the page in every other language draws as fully as the English one ---------------
     # Every language in languages.py, a draft too: a draft may show English where a row is not

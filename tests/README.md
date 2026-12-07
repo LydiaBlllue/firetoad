@@ -9,7 +9,7 @@ fourth, and the smallest:
 | a migration step on a user's data | **golden chain, here** — the demo as each release shipped it (`tests/fixtures/schema<N>/`) is copied, migrated to the tool's schema, reconciled and built | `tests/test_migrate.py` |
 | a parser against a real statement shape | fixtures: the demo ledgers rendered back into statements and parsed again | `tools/fixtures.py`, run by the selftest |
 | a checker still checks | the selftest plants a fault in a copy and asserts the rule fires | `selftest.py` |
-| the page draws for every owner | headless Chromium at four widths | `check_render.py` |
+| the page draws for every user | headless Chromium at four widths | `check_render.py` |
 
 ## What a test here is for
 
@@ -39,7 +39,7 @@ A test that only proves "the function runs" is not worth its line.
 
 ## The migration fixtures
 
-`tests/fixtures/schema<N>/findata/` is the demo owner's data as a release left it — never anyone's
+`tests/fixtures/schema<N>/findata/` is the demo user's data as a release left it — never anyone's
 real data. One per schema a release shipped, because that is the only schema a real user can be at:
 `schema9` (the first public commit) and `schema18` (release 1.0.0). When `SCHEMA` goes up, the
 tests need nothing: the chain runs the new step over every fixture, and `CurrentDemo` fails until

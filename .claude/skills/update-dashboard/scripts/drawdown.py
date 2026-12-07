@@ -1,6 +1,6 @@
 """drawdown.py — living on the portfolio, year by year, and late-life care (FINANCE.md §1, §8d).
 
-The Drawdown page lets the owner move four ages and a care tier and redraws as they move, so
+The Drawdown page lets the user move four ages and a care tier and redraws as they move, so
 the page keeps these sums. But what the plan comes to at the ages it starts from was known only
 inside the browser. It is computed here, once, at those ages (the DRAWDOWN constant): how long
 the money lasts, what is short once it has run out, what is there the day the drawing starts, how much more care would need, and
@@ -11,7 +11,7 @@ differ, so the page's sums and these cannot drift apart.
 
 Pure: numbers in, numbers out. Every amount is in today's money a month; every return is real.
 """
-# The ages the page starts from, until the owner moves them. They were literals in the page.
+# The ages the page starts from, until the user moves them. They were literals in the page.
 DRAW_AGE, CARE_AGE, LTC_AGE, LTC_TIER = 55, 80, 88, 0
 
 

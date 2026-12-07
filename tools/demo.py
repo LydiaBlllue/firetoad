@@ -20,8 +20,8 @@ is copied from a real account.
 """
 import csv, json, os, random, datetime as dt, math
 
-NOTE_IMPORTS = "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the owner was asked (`asked`). Data → Updates renders it; the import report IS this record. Every sentence here reaches the page: write it about the owner's money, never about the tool — no 'I', no rule numbers, no file names."
-NOTE_DEC = "What is waiting for the owner to confirm, written by the import: a merchant seen for the first time, an e-Transfer typed by default, a transfer whose other side is unknown, a file nobody could name. Each item: `added`, `kind` (merchant / transfer / file / classification), `what` (one sentence, about the money), `default` (what was assumed meanwhile), `source` (which statement, which line), `status` open / confirmed, and once confirmed `answer` and `resolved`. Data → Updates lists the open ones and the page header counts them. Separate from tasks.json: these are produced by an import and disappear on a word; tasks are the owner's own."
+NOTE_IMPORTS = "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the user was asked (`asked`). Data → Updates renders it; the import report IS this record. Every sentence here reaches the page: write it about the user's money, never about the tool — no 'I', no rule numbers, no file names."
+NOTE_DEC = "What is waiting for the user to confirm, written by the import: a merchant seen for the first time, an e-Transfer typed by default, a transfer whose other side is unknown, a file nobody could name. Each item: `added`, `kind` (merchant / transfer / file / classification), `what` (one sentence, about the money), `default` (what was assumed meanwhile), `source` (which statement, which line), `status` open / confirmed, and once confirmed `answer` and `resolved`. Data → Updates lists the open ones and the page header counts them. Separate from tasks.json: these are produced by an import and disappear on a word; tasks are the user's own."
 
 from collections import defaultdict, OrderedDict
 import sys as _sys
@@ -283,7 +283,7 @@ def gen_activities(rng, pos):
 
 # ------------------------------------------------------------------ everything
 def build(out):
-    """Write the demo owner's whole findata/ (and OWNER.md). The dashboards are then built from
+    """Write the demo user's whole findata/ (and USER.md). The dashboards are then built from
     templates/dashboards/ by rebuild.py, like any other workspace -- this script writes data
     only, never a line of page code."""
     rng = random.Random(SEED)
@@ -313,8 +313,8 @@ def build(out):
         ("note", "Merchant -> spending category, the only place a category is decided. Look a new statement's merchants up here first; reuse a hit, judge only a miss, and append the miss."),
         ("why", "A merchant string is an abbreviation, not a sentence: a shop with PUBLICATION in its name sold a notebook, not a subscription."),
         ("rules", ["Subscription is not a category: a charge that repeats is marked by the page, whatever it bought. File a merchant by what it sells.",
-                   "An entry with confirmed_by is not re-judged; changing it needs the owner and a new confirmed_on.",
-                   "Every merchant seen for the first time goes on the report for the owner to confirm."]),
+                   "An entry with confirmed_by is not re-judged; changing it needs the user and a new confirmed_on.",
+                   "Every merchant seen for the first time goes on the report for the user to confirm."]),
         ("merchants", sorted(seen.values(), key=lambda x: x["match"]))]))
 
     # The ledgers carry their classification: `type` is what the page shows, `label` overrides
@@ -458,7 +458,7 @@ def build(out):
     J("profile.json", OrderedDict([
         ("note", "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                  "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting."),
-        ("schema", 24), ("demo", True), ("owner", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
+        ("schema", 24), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
     J("plan.json", OrderedDict([
         ("note", "Your planning assumptions. `planBase` is the monthly planning spend the FIRE target is built on (× 12 × 25); `skipMonths` are months excluded from every comparison, each with the reason the page shows. `retirement` holds the projection scenarios and the late-life care model; `descriptions` are your own one-liners under the net-worth parts (leave them out and the page describes each part from the register)."),
         ("planBase", int(P["rent"] + P["everyday"])),
@@ -495,7 +495,7 @@ def build(out):
             (f"Chequing {ID['bmo_chq']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in bmo})),
             (f"Savings {ID['bmo_sav']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in sav})),
             ("Holdings", ["2026-06", "2026-07", "2026-08", "2026-09"]), ("Activities", ["2026-06", "2026-07", "2026-08", "2026-09"])]))]))
-    # The record of the last update and the queue of what it left for the owner to confirm.
+    # The record of the last update and the queue of what it left for the user to confirm.
     # Every sentence reaches the page (Updates), so it is written about the money, not about the
     # tool: no "I", no rule numbers, no file names.
     aug = sum(r["amount"] for r in allspend if iso(r["date"]).startswith("2026-08"))
@@ -530,7 +530,7 @@ def build(out):
         ("note", NOTE_DEC),
         ("decisions", [
             # written the way update.py writes one, `facts` and `credit` included: the panel says the
-            # question in the owner's language from the facts, and answering it types the ledger row
+            # question in the user's language from the facts, and answering it types the ledger row
             # (2026-11-16: without them the Chinese panel showed this card in English)
             dict(added="2026-09-06", kind="transfer",
                  what="A $200 e-Transfer received on Aug 11 carries no sender you have named.",
@@ -543,7 +543,7 @@ def build(out):
                  answer="Entertainment", resolved="2026-08-12"),
         ])]))
     J("tasks.json", OrderedDict([
-        ("note", "Open tasks, shown on Data → Tasks. Added and closed out loud by the owner; `due` is optional and sorts to the top; `status: done` moves a task to the closed list."),
+        ("note", "Open tasks, shown on Data → Tasks. Added and closed out loud by the user; `due` is optional and sorts to the top; `status: done` moves a task to the closed list."),
         ("tasks", [
             dict(added="2026-09-07", due="2027-03-01", tag="Money", text="RRSP contribution before the March 1 deadline — decide the amount once the year's pay slips are in.", status="open"),
             dict(added="2026-09-06", due="2027-01-15", tag="Money", text="Rebalance in January: new money to whichever side is under its target.", status="open")])]))
@@ -563,11 +563,11 @@ def build(out):
         prev, prev_to = r2(mc_tot[t]), to
     statements.save(out, recs)
 
-    open(os.path.join(out, "OWNER.md"), "w", encoding="utf-8").write(f"""# OWNER.md — {P['name']}'s workspace notes
+    open(os.path.join(out, "USER.md"), "w", encoding="utf-8").write(f"""# USER.md — {P['name']}'s workspace notes
 
 > **This file is one person's** — and this person does not exist. {P['name']}, {P['age']}, works in an
-> office in {P['city']} and is the demo owner whose data ships with the tool so that every page has
-> something on it. `CLAUDE.md` loads this file with `@OWNER.md`; the `setup` skill replaces it
+> office in {P['city']} and is the demo user whose data ships with the tool so that every page has
+> something on it. `CLAUDE.md` loads this file with `@USER.md`; the `setup` skill replaces it
 > with yours.
 
 - Bank: BMO (chequing, savings, MasterCard). The chequing and savings statements arrive as
@@ -587,12 +587,12 @@ def build(out):
     return dict(P=P, net_worth=net_worth, invested=r2(invested), dry_pct=dry_pct, tickers=tickers, n_acts=len(acts))
 
 
-# Where her CPP and OAS estimates come from, in Chinese (an owner label's optional zh, DESIGN.md §5b″).
+# Where her CPP and OAS estimates come from, in Chinese (a user label's optional zh, DESIGN.md §5b″).
 PENSION_SRC_ZH = "加拿大服务局 My Service Canada 账户中的估算"
 PENSION_SRC_FR = "Estimation de Mon dossier Service Canada"
 
 # The late-life care model and the projection scenarios a new workspace starts with. These are
-# published Canadian figures, not anybody's decision; the owner changes them in plan.json.
+# published Canadian figures, not anybody's decision; the user changes them in plan.json.
 RETIREMENT_DEFAULTS = OrderedDict([
     ("scenarios", [dict(r=0.03, c="#9ec5f4", n="3% real"), dict(r=0.05, c="#2a78d6", n="5% real"), dict(r=0.07, c="#104281", n="7% real")]),
     ("horizon", 25), ("anchorYear", 2026), ("lifeTo", 95), ("coastR", 0.05),
@@ -613,7 +613,7 @@ RETIREMENT_DEFAULTS = OrderedDict([
 ])
 
 
-# README and the live demo's front page (docs/site/) show these. They are of the demo owner, so they are generated here; S4 checks every
+# README and the live demo's front page (docs/site/) show these. They are of the demo user, so they are generated here; S4 checks every
 # image README shows resolves, so a missing shot fails the checks rather than leaving a broken image.
 SHOTS = [("home.png", "main", "home"), ("spending.png", "main", "trends"), ("plan.png", "main", "budget"),
          ("sources.png", "main", "src"), ("portfolio.png", "main", "port"),
@@ -860,7 +860,7 @@ if __name__ == "__main__":
     if "--shots-only" in sys.argv:
         screenshots(out); sys.exit(0)
     c = build(out)
-    print(f"demo owner {c['P']['name']}: net worth ${c['net_worth']:,} · portfolio ${c['invested']:,.0f} · bonds {c['dry_pct']}% · {len(c['tickers'])} holdings · {c['n_acts']} activity rows")
+    print(f"demo user {c['P']['name']}: net worth ${c['net_worth']:,} · portfolio ${c['invested']:,.0f} · bonds {c['dry_pct']}% · {len(c['tickers'])} holdings · {c['n_acts']} activity rows")
     rb = os.path.join(out, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
     if os.path.exists(rb) and "--no-build" not in sys.argv:
         subprocess.run([sys.executable, rb, out, "--write"], check=True)

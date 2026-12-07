@@ -6,7 +6,7 @@ mortgage, a loan), what is moved out to be saved (`saving`), and what is free (`
 The page, rebuild.py and check_data.py all read the same sums from here, so a flow added to the
 file changes every one of them and none of them carries a hand-copied number.
 
-A flow may carry `starts: "fire"` — it begins only after FIRE (rent an owner will pay but does
+A flow may carry `starts: "fire"` — it begins only after FIRE (rent a user will pay but does
 not yet) — and is then left out of this month's split but kept in the planning figure. A
 committed flow may carry `until` (the month a loan ends), `afterFire` (`keep`, the default, or
 `drop`: a mortgage payment stops, property tax does not) and `pays` (the liability it repays).
@@ -56,7 +56,7 @@ def totals(plan):
 
 
 def unset(plan):
-    """The plan's numbers the owner never gave: a flow whose amount is null, not 0 (2026-10-28,
+    """The plan's numbers the user never gave: a flow whose amount is null, not 0 (2026-10-28,
     first user -- a skipped question used to land as $0 and read as a fact). The sums above count
     it as nothing; the page and the figures table say Not set."""
     flows = plan.get("flows") or []

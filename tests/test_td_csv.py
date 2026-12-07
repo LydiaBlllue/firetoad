@@ -1,4 +1,4 @@
-"""A TD chequing download (CSV): read by the `td` map, and its currency said by the owner.
+"""A TD chequing download (CSV): read by the `td` map, and its currency said by the user.
 
 The CSV names no currency, the way an OFX does, so setup asks: the wizard's answer lands on the
 account only when its file is a CSV. Values here are invented.

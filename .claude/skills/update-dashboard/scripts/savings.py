@@ -7,7 +7,7 @@ once; the FIRE page and Home read the tables and do no sums of their own.
 
 The pace is what reached the broker over the last three full months (WSDEP), the plan's amount
 until anything has been seen arriving. Years: target T, invested P now, c a year, a real return
-r:  n = ln((T + c/r) / (P + c/r)) / ln(1 + r) — at the owner's return setting (`growth`, 5%
+r:  n = ln((T + c/r) / (P + c/r)) / ln(1 + r) — at the user's return setting (`growth`, 5%
 unless changed) and one point either side, because one number would say more than the formula
 knows; zero when P already reaches T; None when nothing is added.
 

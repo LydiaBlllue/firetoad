@@ -12,8 +12,8 @@ workspace needs (money.needed) is filled from the day it is first needed to toda
 nothing, is not asked again.
 
 The bank publishes 27 currencies (FX<CUR>CAD on its Valet service, one value a business day,
-around 16:30 Eastern). A currency it does not publish is said and left to the owner, who types
-its rate (source `owner`). Only the currency codes and a date range leave the machine, never an
+around 16:30 Eastern). A currency it does not publish is said and left to the user, who types
+its rate (source `user`). Only the currency codes and a date range leave the machine, never an
 amount. FIRETOAD_OFFLINE set means nothing is fetched. A failure leaves the table as it was; the
 page goes on with the newest rate it has, and D9 says how old that is.
 
@@ -102,9 +102,9 @@ def _sha(p):
 def _keeping_undo(root, write):
     """Run `write()` — rates.json and the register's copies — without taking Undo away from the
     last import. update.py's undo refuses when findata/ changed since the import, and a rate
-    fetched when the app opens the next day is not an edit of the owner's: so when both files are
+    fetched when the app opens the next day is not an edit of the user's: so when both files are
     still what the import left, the import's record of them follows the new rates. A file the
-    owner did edit since is left out of that, and Undo still refuses."""
+    user did edit since is left out of that, and Undo still refuses."""
     entry = None
     top = os.path.join(root, ".undo")
     for d in sorted(os.listdir(top), reverse=True) if os.path.isdir(top) else []:
@@ -147,7 +147,7 @@ def refresh(root, write=True, timeout=30, today=None, budget=None, keep_undo=Fal
     today = today or clock(root)[0]
     todo = plan(root, today)
     if not todo:
-        if write:   # a rate the owner typed: the register's copies follow it too (D14)
+        if write:   # a rate the user typed: the register's copies follow it too (D14)
             _keeping_undo(root, lambda: copy_holdings(root, today.isoformat())) if keep_undo \
                 else copy_holdings(root, today.isoformat())
         return 0, "exchange rates up to date", 0

@@ -1,8 +1,8 @@
 {
- "note": "One rate a day for each currency the workspace holds, in the home currency. Added to by rates.py; never edited by hand except to type a rate the bank does not publish (source owner).",
+ "note": "One rate a day for each currency the workspace holds, in the home currency. Added to by rates.py; never edited by hand except to type a rate the bank does not publish (source user).",
  "per": "CAD",
  "asof": "2026-09-06",
- "sources": {"boc": "Bank of Canada, daily average rate", "owner": "Typed by the owner", "broker": "The broker's own rate from its activities export, spread included — stands in until the Bank of Canada's rate is fetched"},
+ "sources": {"boc": "Bank of Canada, daily average rate", "user": "Typed by you", "broker": "The broker's own rate from its activities export, spread included — stands in until the Bank of Canada's rate is fetched"},
  "rates": {
   "USD": [
    ["2026-06-08", 1.3947, "boc"],

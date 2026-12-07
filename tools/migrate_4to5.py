@@ -9,7 +9,7 @@ What changed in 5 (2026-09-10, FINANCE.md §8b):
     `saving` (the transfer to the broker) and `allowance` (the guilt-free line). The scalars
     `takeHome`, `invest` and `everyday` are sums of them now and are removed from the file; the
     page, rebuild.py and check_data.py read the sums from the flows.
-  - `plan.json` `imputedRent` becomes a committed flow with `starts: "fire"`: rent the owner will
+  - `plan.json` `imputedRent` becomes a committed flow with `starts: "fire"`: rent the user will
     pay after FIRE but does not pay today. It stays out of this month's split and inside the
     planning figure, which is exactly what the scalar did — as a row anyone can read.
   - `profile.json` becomes `"schema": 5`.

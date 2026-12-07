@@ -7,7 +7,7 @@ the monthly payment, so a student loan was charged twice and "months covered" re
 anyone who owed more than they held in cash.
 
 `due` is the register's word for it: `now` or `later`. It defaults from the account's kind and
-the owner may say otherwise on the row (a loan called in, a card on a payment plan).
+the user may say otherwise on the row (a loan called in, a card on a payment plan).
 
 Pure: register rows in, lists out.
 """

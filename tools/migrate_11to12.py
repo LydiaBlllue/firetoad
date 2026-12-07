@@ -9,7 +9,7 @@ What changed in 12 (2026-10-30, FINANCE.md §3a):
     dentist sat in Other, a pharmacy in Shopping and a phone plan in Other, and the new categories
     stayed empty. Each merchant in merchants.json is now held against the starter map; where the
     map names a different category, the merchant is put in the To confirm queue (decisions.json)
-    with that category as `suggest`. Nothing is re-filed until the owner confirms: `confirm.py`
+    with that category as `suggest`. Nothing is re-filed until the user confirms: `confirm.py`
     shows the suggestion beside what it is filed as, and `--ok` takes it.
   - An item already open for the same merchant takes the suggestion instead of a second row.
   - `profile.json` becomes "schema": 12.

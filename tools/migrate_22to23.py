@@ -3,7 +3,7 @@
 
     python3 tools/migrate_22to23.py <workspace>
 
-What changed in 23 (the interface holds any number of languages, 2026-12-06): a label the owner
+What changed in 23 (the interface holds any number of languages, 2026-12-06): a label the user
 typed carried its Chinese in a `zh` object beside it — {"name": "Bonds", "zh": {"name": "债券"}},
 and in a map such as plan.json `skipMonths` a `zh` key keyed like the map. A second language
 would have needed a second such key, and every reader a second branch. Each `zh` object now sits

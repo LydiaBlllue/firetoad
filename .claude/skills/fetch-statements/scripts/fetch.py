@@ -8,7 +8,7 @@
 `missing` reads the register (accounts.json documents[]) and the filing history (filings.json):
 for every monthly document with a closing day, it says the last month filed and every month
 since that should have closed by today — and, since 1.4.0, every gap between two statements
-already filed (statements.py), unless the owner said that statement cannot be had. Nothing is listed by hand — a new document in the register
+already filed (statements.py), unless the user said that statement cannot be had. Nothing is listed by hand — a new document in the register
 shows up here the day it is registered.
 
 `collect` moves files out of a downloads folder into inbox/, but only those modified in the last
