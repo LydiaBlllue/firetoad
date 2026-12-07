@@ -5,8 +5,10 @@ Only the mechanical rules live here. Anything needing judgement (is this page
 worth its own entry? does this grouping match how the owner thinks?) stays with the
 human -- a linter that guesses at taste just trains you to ignore it.
 
-Usage:  python3 check_design.py <file.html> [more.html ...]
+Usage:  python3 check_design.py <file.html> [more.html ...] [--release]
 Exit:   0 clean or notes only, 1 if any ERROR
+
+--release (checks.py --level release) turns S14 from a note into an error.
 """
 import re, sys, os, json
 
@@ -14,7 +16,26 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import layout                                                   # where each findata file lives
 import languages                                                # the languages every string table holds
 
+RELEASE = False     # set by --release: S14 is an error only before a release
+
 # ---------------------------------------------------------------- helpers
+# S14: what the pictures of the app on the website and in README are taken from (2026-12-07). The
+# demo's built page draws the page shots, the crops and the top video; the panel's template and
+# its two scripts draw the panel views. tools/demo.py writes this fingerprint beside the pictures
+# when it has taken all of them, and S14 compares it with the files as they are now.
+SCREEN_SOURCES = ("dashboards/finance_dashboard.html", "templates/panel/panel.html",
+                  ".claude/skills/local-app/scripts/panel.py", ".claude/skills/local-app/scripts/strings.py")
+SCREEN_STAMP = "docs/screens-made-from.json"   # beside docs/screens/; the sync copies neither into a workspace
+
+def screens_fingerprint(root):
+    import hashlib
+    h = hashlib.sha256()
+    for rel in SCREEN_SOURCES:
+        h.update(rel.encode() + b"\0")
+        with open(os.path.join(root, rel), "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()
+
 def luminance(hex_):
     c = [int(hex_[i:i+2], 16) / 255 for i in (1, 3, 5)]
     c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
@@ -769,6 +790,22 @@ def check(path):
             err("S13", f'{where} line {no}: "CAD" typed into the code — the home currency is HOME on the page and '
                        'd["rates"].home in rebuild.py (profile.json `home`, money.py)')
 
+    # -- S14 the pictures of the app are taken from the page as it is (2026-12-07) --------
+    # The website's top picture went unretaken from 1.2.0 to 1.6.0 because nothing asked for it.
+    # Only in the tool's own repository: an owner's workspace gets tools/demo.py from the sync but
+    # never docs/screens/, and its page is built from its own data. A note at the page level, since
+    # a page change between releases is normal, and an error before a release.
+    if (is_main and os.path.isdir(os.path.join(root, "docs", "screens"))
+            and os.path.exists(os.path.join(root, "tools", "demo.py"))):
+        stamp = os.path.join(root, SCREEN_STAMP)
+        try:
+            made = json.load(open(stamp, encoding="utf-8")).get("fingerprint")
+        except (OSError, ValueError):
+            made = None
+        if made != screens_fingerprint(root):
+            (err if RELEASE else note)("S14", "the pictures in docs/screens/ were taken from an older page — "
+                                       "retake them: python3 tools/demo.py . --shots-only")
+
     # -- §5b one fact per line, no "·" chains -------------------------------
     for line, s in js_strings(src):
         if re.search(r'<[a-z/]', s) or "class=" in s:
@@ -788,7 +825,9 @@ TECH = (r"GitHub|GoatCounter|internet address|adresse internet|\bIP\b|网络地�
 
 # ---------------------------------------------------------------- output
 def main(argv):
+    global RELEASE
     v = "-v" in argv or "--verbose" in argv
+    RELEASE = "--release" in argv
     argv = [a for a in argv if not a.startswith("-")]
     if not argv:
         print(__doc__); return 2

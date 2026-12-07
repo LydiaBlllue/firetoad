@@ -511,6 +511,14 @@ def m_home_typed(r):
     # workspace, silently wrong for any other (S13).
     edit(r, "templates/dashboards/finance_dashboard.html",
          lambda s: s.replace('money2(g.v, HOME)', 'money2(g.v, "CAD")', 1))
+def m_screens_stale(r):
+    # The pictures of the app taken, then the page changed and the release went out with the old
+    # pictures on the website (S14, an error only at --release; 2026-12-07).
+    sys.path.insert(0, HERE)
+    from check_design import screens_fingerprint, SCREEN_STAMP
+    with open(os.path.join(r, SCREEN_STAMP), "w", encoding="utf-8") as fh:
+        json.dump({"fingerprint": screens_fingerprint(r)}, fh)
+    edit(r, "templates/panel/panel.html", lambda s: s + "\n<!-- changed after the pictures -->\n")
 def m_statement_edited(r):
     # a statement's opening typed over in statements.csv: it no longer meets the one before it,
     # nor its own rows — and the gaps, and the months they leave out, would follow it (1.4.0)
@@ -686,6 +694,7 @@ CASES = [
     ("S11", "a sentence typed into the page code",          m_typed_english,      "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
     ("S13", "the home currency typed into the page code",   m_home_typed,         "dash"),
+    ("S14", "the app changed after its pictures were taken", m_screens_stale,     "release"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),
@@ -3876,9 +3885,10 @@ def main(argv):
                     fails.append(line.strip())
                 continue
             if which not in ("parse", "guard"):
-                script = {"dash": "check_design.py", "find": "check_data.py",
+                script = {"dash": "check_design.py", "release": "check_design.py", "find": "check_data.py",
                           "render": "check_render.py"}[which]
-                out = run(script, dash_args(d) if which in ("dash", "render") else ["."], d)
+                out = run(script, dash_args(d) + ["--release"] if which == "release"
+                          else dash_args(d) if which in ("dash", "render") else ["."], d)
                 # The page checker is optional. Not run is said as not run: never a pass, never a failure.
                 if which == "render" and "check_render needs Playwright" in out:
                     print(f"  · [{rule}] {what} — not run: playwright is not installed")

@@ -10,7 +10,8 @@ at the end of an import — and is not here. Everything else is one of two level
 
     python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
         "check before a release" / 发版前检查 — the unit tests (tests/), the page level, then the selftest, which plants
-        faults in a copy and fails if any checker misses its fault.
+        faults in a copy and fails if any checker misses its fault. The design rules are read with
+        --release here, so pictures of the app taken from an older page fail it (S14).
 
 Exit 0 when every check passed, 1 when one failed, 2 when the browser is missing.
 """
@@ -70,7 +71,7 @@ def main(argv):
     root = find_root(next((a for a in argv if not a.startswith("-") and a not in ("page", "release")), "."))
     dash = main_dash(root)
     steps = [("data", "check_data.py", ["."]),
-             ("design", "check_design.py", [dash]),
+             ("design", "check_design.py", [dash] + (["--release"] if level == "release" else [])),
              ("render", "check_render.py", [dash])]
     if level == "release":
         steps.append(("selftest", "selftest.py", ["."]))

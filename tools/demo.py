@@ -14,6 +14,9 @@ is copied from a real account.
 
     build(out_dir) -> ctx        writes <out_dir>/findata/* and returns what the release
                                  build needs to splice into the two dashboards
+
+    python3 tools/demo.py .                 the data, the page, then every picture in docs/screens/
+    python3 tools/demo.py . --shots-only    only the pictures, from the page as it is (at a release)
 """
 import csv, json, os, random, datetime as dt, math
 
@@ -665,7 +668,7 @@ def hero_videos(browser, url, dst):
     import shutil, subprocess, tempfile
     swift = shutil.which("swift")
     if not swift:
-        print("  hero video: SKIPPED (no swift) — the front page shows fire.png alone"); return
+        print("  hero video: SKIPPED (no swift) — the front page shows fire.png alone"); return False
     enc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frames2mp4.swift")
     ease = lambda t: 4 * t ** 3 if t < .5 else 1 - (-2 * t + 2) ** 3 / 2
     for fn, q in HERO_VIDEOS:
@@ -709,9 +712,12 @@ def hero_videos(browser, url, dst):
             subprocess.run([swift, enc, tmp, os.path.join(dst, fn), str(HERO_FPS), str(HERO_BPS)],
                            check=True, stdout=subprocess.DEVNULL)
     print(f"  hero video: {len(HERO_VIDEOS)} written to docs/screens/")
+    return True
 
 
 def screenshots(out):
+    # The panel views start the local app: it must never count a launch or ask GitHub for a version.
+    os.environ["FIRETOAD_OFFLINE"] = "1"
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -734,11 +740,20 @@ def screenshots(out):
             pg.eval_on_selector(f'[data-k="{key}"]', "el => el.click()"); pg.wait_for_timeout(400)
             pg.screenshot(path=os.path.join(dst, fn)); pg.close()
         crops(b, url, dst)
-        hero_videos(b, url, dst)
+        video = hero_videos(b, url, dst)
         srv.shutdown()
         n = panel_shots(out, dst, b)
         b.close()
     print(f"  screenshots: {len(SHOTS)} pages, {len(CROPS) * len(CROP_LANGS)} crops and {n} panel views written to docs/screens/")
+    # What they were taken from, for check_design's S14 (2026-12-07): written only once every
+    # picture and the video are new, so a run that skipped one leaves the release check failing.
+    if video:
+        from check_design import screens_fingerprint, SCREEN_STAMP
+        with open(os.path.join(out, SCREEN_STAMP), "w", encoding="utf-8") as f:
+            json.dump({"fingerprint": screens_fingerprint(out),
+                       "note": "Written by tools/demo.py when it has retaken every picture in docs/screens/; "
+                               "check_design S14 fails a release when the page has changed since."}, f, indent=2)
+            f.write("\n")
 
 
 # The monthly panel's four views, in English and Chinese, for the front page's "Once a month,
@@ -815,7 +830,15 @@ def panel_shots(out, dst, browser):
                 view(pg, 1); shot(pg, f"{stem}-1.png")
                 pages[lang] = pg
             pg = pages["en"]; view(pg, 2); pg.wait_for_timeout(500)
-            pg.click("#go"); pg.wait_for_selector("#step4.show", timeout=300000)
+            # the result stays until Continue is pressed (#81, 2026-12-07); before it, the page moved on by itself
+            pg.click("#go"); pg.wait_for_selector("#goon", state="visible", timeout=300000)
+            pg.click("#goon"); pg.wait_for_selector("#step4.show", timeout=60000)
+            # The import dated its record with the real today; the Done view names that month
+            # ("December's import is done" beside data to September). The demo's day is pinned.
+            ij = json.load(open(fd("imports.json"), encoding="utf-8"))
+            recs = ij.get("imports") if isinstance(ij, dict) else ij
+            recs[-1]["date"] = pin
+            json.dump(ij, open(fd("imports.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
             for lang, stem in PANEL_LANGS:             # after it: what it asks, what changed
                 pg = pages[lang]; pg.goto(f"{url}?lang={lang}"); pg.wait_for_selector("#step4.show", timeout=60000)
                 shot(pg, f"{stem}-3.png")
@@ -831,7 +854,11 @@ def panel_shots(out, dst, browser):
 
 if __name__ == "__main__":
     import sys, subprocess
-    out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+    out = os.path.abspath(next((a for a in sys.argv[1:] if not a.startswith("-")), "."))
+    # --shots-only (2026-12-07): retake the pictures from the page as it is, at a release, without
+    # writing the demo's data again (check_design S14 asks for this).
+    if "--shots-only" in sys.argv:
+        screenshots(out); sys.exit(0)
     c = build(out)
     print(f"demo owner {c['P']['name']}: net worth ${c['net_worth']:,} · portfolio ${c['invested']:,.0f} · bonds {c['dry_pct']}% · {len(c['tickers'])} holdings · {c['n_acts']} activity rows")
     rb = os.path.join(out, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
