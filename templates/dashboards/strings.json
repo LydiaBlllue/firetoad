@@ -56,12 +56,12 @@
  },
  "acct.close_after": {
   "en": "Earlier months stay as they are. Its statements are no longer asked for.",
-  "zh": "以前各月的记录不变。以后不再要它的对账单。",
+  "zh": "此前各月的记录保持不变。此后不再需要该账户的对账单。",
   "fr": "Les mois précédents restent tels quels. Ses relevés ne sont plus demandés."
  },
  "acct.close_btn": {
   "en": "Close this account",
-  "zh": "停用这个账户",
+  "zh": "停用该账户",
   "fr": "Fermer ce compte"
  },
  "acct.close_cancel": {
@@ -76,27 +76,27 @@
  },
  "acct.close_from": {
   "en": "From",
-  "zh": "从哪天起",
+  "zh": "停用日期",
   "fr": "À partir du"
  },
  "acct.close_has": {
   "en": "This account's last balance is {amount}. Closed, it counts as 0, and net worth goes down by {change}.",
-  "zh": "这个账户最后的余额是 {amount}。停用后按 0 计，净值会减少 {change}。",
+  "zh": "该账户最终余额为 {amount}。停用后按 0 计，净值将减少 {change}。",
   "fr": "Le dernier solde de ce compte est de {amount}. Une fois fermé, il compte pour 0 et la valeur nette baisse de {change}."
  },
  "acct.close_owes": {
   "en": "This account still owed {amount}. Closed, it counts as 0, and net worth goes up by {change}.",
-  "zh": "这个账户最后还欠 {amount}。停用后按 0 计，净值会增加 {change}。",
+  "zh": "该账户最终欠款为 {amount}。停用后按 0 计，净值将增加 {change}。",
   "fr": "Ce compte devait encore {amount}. Une fois fermé, il compte pour 0 et la valeur nette augmente de {change}."
  },
  "acct.close_range": {
   "en": "The day must be between {from} and today",
-  "zh": "停用日要在 {from} 到今天之间",
+  "zh": "停用日期须在 {from} 至今天之间",
   "fr": "Le jour doit se situer entre le {from} et aujourd’hui"
  },
  "acct.close_tied": {
   "en": "This account is still tied to {what}. Point that to another account first, then close this one.",
-  "zh": "这个账户还连着{what}。先在那里换一个账户，再停用。",
+  "zh": "该账户仍关联{what}。请先将这些项目改为其他账户，再停用。",
   "fr": "Ce compte est encore lié à {what}. Rattachez d’abord cet élément à un autre compte, puis fermez celui-ci."
  },
  "acct.close_title": {
@@ -106,7 +106,7 @@
  },
  "acct.close_zero": {
   "en": "This account's balance is 0. Closing it does not change net worth.",
-  "zh": "这个账户的余额是 0，停用后净值不变。",
+  "zh": "该账户余额为 0，停用后净值不变。",
   "fr": "Le solde de ce compte est de 0. Le fermer ne change pas la valeur nette."
  },
  "acct.closed_before": {
@@ -121,7 +121,7 @@
  },
  "acct.closed_on": {
   "en": "Closed on",
-  "zh": "停用日",
+  "zh": "停用日期",
   "fr": "Fermé le"
  },
  "acct.col_account": {
@@ -266,7 +266,7 @@
  },
  "acct.reopen_btn": {
   "en": "Reopen this account",
-  "zh": "恢复这个账户",
+  "zh": "重新启用该账户",
   "fr": "Rouvrir ce compte"
  },
  "acct.rows_label": {
@@ -341,7 +341,7 @@
  },
  "acct.tied_flow": {
   "en": "the Budget line “{name}”",
-  "zh": "月度计划里的「{name}」",
+  "zh": "月度计划中的「{name}」",
   "fr": "la ligne du budget « {name} »"
  },
  "acct.tied_fund": {
@@ -5721,7 +5721,7 @@
  },
  "src.none_typed": {
   "en": "No statement is owed yet: every account is typed by hand. Once a statement is added in the monthly import, each month’s arrival is recorded here.",
-  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，这里按月记录是否收到。",
+  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，此处按月记录是否收到。",
   "fr": "Aucun relevé n’est attendu pour l’instant : tous les comptes sont saisis à la main. Dès qu’un relevé est ajouté lors de l’importation mensuelle, l’arrivée de chaque mois est notée ici."
  },
  "src.still_to_bring": {

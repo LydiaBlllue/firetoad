@@ -123,38 +123,42 @@ class NothingToSay(unittest.TestCase):
 
 class TheWords(unittest.TestCase):
     AGREED = {
-        "acct.close_btn": ("Close this account", "停用这个账户"),
+        "acct.close_btn": ("Close this account", "停用该账户"),
         "acct.close_title": ("Close {account}", "停用 {account}"),
-        "acct.close_from": ("From", "从哪天起"),
+        "acct.close_from": ("From", "停用日期"),
         "acct.close_has": ("This account's last balance is {amount}. Closed, it counts as 0, and net worth goes down by {change}.",
-                           "这个账户最后的余额是 {amount}。停用后按 0 计，净值会减少 {change}。"),
+                           "该账户最终余额为 {amount}。停用后按 0 计，净值将减少 {change}。"),
         "acct.close_owes": ("This account still owed {amount}. Closed, it counts as 0, and net worth goes up by {change}.",
-                            "这个账户最后还欠 {amount}。停用后按 0 计，净值会增加 {change}。"),
-        "acct.close_zero": ("This account's balance is 0. Closing it does not change net worth.", "这个账户的余额是 0，停用后净值不变。"),
-        "acct.close_after": ("Earlier months stay as they are. Its statements are no longer asked for.", "以前各月的记录不变。以后不再要它的对账单。"),
+                            "该账户最终欠款为 {amount}。停用后按 0 计，净值将增加 {change}。"),
+        "acct.close_zero": ("This account's balance is 0. Closing it does not change net worth.", "该账户余额为 0，停用后净值不变。"),
+        "acct.close_after": ("Earlier months stay as they are. Its statements are no longer asked for.", "此前各月的记录保持不变。此后不再需要该账户的对账单。"),
         "acct.close_cancel": ("Cancel", "取消"),
         "acct.close_do": ("Close", "停用"),
         "acct.closed_group": ("Closed", "已停用"),
-        "acct.closed_on": ("Closed on", "停用日"),
+        "acct.closed_on": ("Closed on", "停用日期"),
         "acct.closed_before": ("Balance before", "停用前的余额"),
         "acct.statements": ("Statements", "对账单"),
-        "acct.reopen_btn": ("Reopen this account", "恢复这个账户"),
+        "acct.reopen_btn": ("Reopen this account", "重新启用该账户"),
         "acct.close_tied": ("This account is still tied to {what}. Point that to another account first, then close this one.",
-                            "这个账户还连着{what}。先在那里换一个账户，再停用。"),
+                            "该账户仍关联{what}。请先将这些项目改为其他账户，再停用。"),
+        "acct.close_range": ("The day must be between {from} and today", "停用日期须在 {from} 至今天之间"),
     }
 
     def test_the_page_says_what_was_agreed(self):
         for k, (en, zh) in self.AGREED.items():
             self.assertEqual((WORDS[k]["en"], WORDS[k]["zh"]), (en, zh), k)
             self.assertIn('"' + k + '"', PAGE, k)
+        # named by the page as "acct.tied_" + kind, so the key itself is not in the page code
+        self.assertEqual((WORDS["acct.tied_flow"]["en"], WORDS["acct.tied_flow"]["zh"]), ("the Budget line “{name}”", "月度计划中的「{name}」"))
+        self.assertIn('"acct.tied_" + ', PAGE)
 
     def test_the_panel_says_what_was_agreed(self):
         said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # French is a draft, agreed by nobody yet
-        self.assertEqual(said("no_longer"), {"en": "No longer use this account?", "zh": "不再用这个账户？"})
+        self.assertEqual(said("no_longer"), {"en": "No longer use this account?", "zh": "不再使用该账户？"})
         self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for it was dropped in.",
-                                            "zh": "{acct} 已停用，但又放进了它的对账单。"})
-        self.assertEqual(said("held_reopen"), {"en": "Reopen this account", "zh": "恢复这个账户"})
-        self.assertEqual(said("held_aside"), {"en": "Set this file aside", "zh": "把这份文件放到一边"})
+                                            "zh": "{acct} 已停用，但收到了该账户的对账单。"})
+        self.assertEqual(said("held_reopen"), {"en": "Reopen this account", "zh": "重新启用该账户"})
+        self.assertEqual(said("held_aside"), {"en": "Set this file aside", "zh": "不导入此文件"})
         for k in ("h_closed", "held_reopen", "held_aside"):
             self.assertIn(k, strings.js_strings("zh"), k)
 
@@ -171,7 +175,7 @@ class ThePanel(unittest.TestCase):
     def test_a_row_that_asks_leads_to_its_account(self):
         html, need, _ = panel.need_table("zh", self.ST, "/t/abc")
         self.assertEqual(need, 2)
-        self.assertIn('<a href="/t/abc/?lang=zh#p=acct&amp;ak=bmo-mc-5518">不再用这个账户？</a>', html)
+        self.assertIn('<a href="/t/abc/?lang=zh#p=acct&amp;ak=bmo-mc-5518">不再使用该账户？</a>', html)
         self.assertIn("ak=ws%20tfsa%2F1", html)                    # a typed balance asked for each month, too
         self.assertNotIn("bmo-chq-4471", html)                     # a row that asks for nothing has no link
 

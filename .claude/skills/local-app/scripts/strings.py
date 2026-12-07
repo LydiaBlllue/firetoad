@@ -329,9 +329,9 @@ S = {
                     "fr": "Janvier,Février,Mars,Avril,Mai,Juin,Juillet,Août,Septembre,Octobre,Novembre,Décembre"},
     "col_account": {"en": "Account", "zh": "账户", "fr": "Compte"}, "col_need": {"en": "Still needed", "zh": "还缺", "fr": "Encore requis"},
     "col_file": {"en": "File", "zh": "文件", "fr": "Fichier"}, "col_is": {"en": "Read as", "zh": "认出为", "fr": "Reconnu comme"},
-    "no_longer": {"en": "No longer use this account?", "zh": "不再用这个账户？", "fr": "Vous n’utilisez plus ce compte\u00a0?"},
-    "held_reopen": {"en": "Reopen this account", "zh": "恢复这个账户", "fr": "Rouvrir ce compte"},
-    "held_aside": {"en": "Set this file aside", "zh": "把这份文件放到一边", "fr": "Mettre ce fichier de côté"},
+    "no_longer": {"en": "No longer use this account?", "zh": "不再使用该账户？", "fr": "Vous n’utilisez plus ce compte\u00a0?"},
+    "held_reopen": {"en": "Reopen this account", "zh": "重新启用该账户", "fr": "Rouvrir ce compte"},
+    "held_aside": {"en": "Set this file aside", "zh": "不导入此文件", "fr": "Mettre ce fichier de côté"},
     "up_to_date": {"en": "Up to date", "zh": "已是最新", "fr": "À jour"}, "in_folder": {"en": "In the folder", "zh": "已放进来", "fr": "Dans le dossier"},
     "need_newer": {"en": "A newer one", "zh": "更新的一份", "fr": "Un plus récent"}, "need_balance": {"en": "Today's balance", "zh": "今天的余额", "fr": "Le solde d’aujourd’hui"},
     "not_read": {"en": "Not recognised", "zh": "没认出来", "fr": "Non reconnu"},
@@ -447,7 +447,7 @@ HOLD = {
     "h_hand_doc": {"en": "The transcription names a document that is not registered ({doc}).", "zh": "转录内容指向未登记的文件类型（{doc}）。", "fr": "La transcription désigne un document qui n’est pas répertorié ({doc})."},
     # a statement that runs past the day its account was closed (live.py): the panel puts the two
     # ways on beside it, held_reopen and held_aside
-    "h_closed": {"en": "{acct} is closed, but a statement for it was dropped in.", "zh": "{acct} 已停用，但又放进了它的对账单。",
+    "h_closed": {"en": "{acct} is closed, but a statement for it was dropped in.", "zh": "{acct} 已停用，但收到了该账户的对账单。",
                  "fr": "{acct} est fermé, mais un relevé de ce compte a été déposé."},
     "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
                         "zh": "{doc}下载文件没有{acct}的余额。请填写网上银行显示的当前余额。", "fr": "Le téléchargement {doc} ne contient pas de solde progressif pour {acct}. Entrez le solde qu’affiche votre application bancaire."},
