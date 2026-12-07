@@ -315,7 +315,7 @@ S = {
     "v2_h_one": {"en": "Import {n} file", "zh": "导入 {n} 个文件", "fr": "Importer {n} fichier"},
     "v2_h_many": {"en": "Import {n} files", "zh": "导入 {n} 个文件", "fr": "Importer {n} fichiers"},
     "v2_none_h": {"en": "Nothing to import", "zh": "没有可导入的文件", "fr": "Rien à importer"},
-    # the same heading while the import runs and once it has ended (2026-12-07, the owner: Chinese has no
+    # the same heading while the import runs and once it has ended (2026-12-07, the maintainer: Chinese has no
     # tense, so one sentence for before, during and after could not be told apart)
     "v2_run_one": {"en": "Importing {n} file…", "zh": "正在导入 {n} 个文件…", "fr": "Importation de {n} fichier…"},
     "v2_run_many": {"en": "Importing {n} files…", "zh": "正在导入 {n} 个文件…", "fr": "Importation de {n} fichiers…"},

@@ -8,7 +8,7 @@ file held back it said "Import 1 file" over "There is nothing new to import." An
 the files held back said "everything else was written" in the look, before anything was.
 
 What the page shows in a browser is walked by the selftest (panel_stays_check). This holds the
-words the owner chose, and that the page still has the three places that set the heading.
+words the maintainer chose, and that the page still has the three places that set the heading.
 """
 import os
 import sys
@@ -23,7 +23,7 @@ PANEL = os.path.join(_paths.ROOT, "templates", "panel", "panel.html")
 
 
 class TheHeading(unittest.TestCase):
-    AGREED = {                                   # the owner, 2026-12-07: imperative before, then the stage
+    AGREED = {                                   # the maintainer, 2026-12-07: imperative before, then the stage
         "v2_h_one": ("Import {n} file", "导入 {n} 个文件"),
         "v2_h_many": ("Import {n} files", "导入 {n} 个文件"),
         "v2_run_one": ("Importing {n} file…", "正在导入 {n} 个文件…"),
@@ -65,7 +65,7 @@ class TheHeading(unittest.TestCase):
 
 class OneNameForTheFolder(unittest.TestCase):
     """The Chinese panel called the folder "inbox" in three sentences and 收件箱 in two. It is 文件夹,
-    the word on the button that opens it (the owner, 2026-12-07)."""
+    the word on the button that opens it (the maintainer, 2026-12-07)."""
 
     def test_the_button_that_opens_it_says_the_word(self):
         self.assertEqual(strings.S["open_inbox"]["zh"], "打开文件夹")
