@@ -388,8 +388,12 @@ and needs no special case.
   it held and counts as 0 (a known 0, unlike a balance left blank, which is unknown); its
   statement is not listed as still to get; it is not "data gone stale"; and it does not hold back
   how far the cards count as complete, so the usual month, the baseline and the savings rate go
-  on advancing. A document that carries several accounts ends only when every one of them is
-  closed. **A document can also stop while its account goes on** — a card replaced by another
+  on advancing. What a closed account held at the broker or abroad is taken out once, before
+  any sum, where the totals are worked out (`live.holdings_in_use`, `live.foreign_in_use`): the
+  files keep the rows, no total reads them, and the money abroad that net worth adds is
+  `foreign.json`'s total less what closed accounts held (until 2026-12-07 it was the file's whole
+  total, and closing the only account abroad stopped the rebuild). A document that carries
+  several accounts ends only when every one of them is closed. **A document can also stop while its account goes on** — a card replaced by another
   product keeps its balance and prints no more statements: that is the document's `until`, the
   last month it printed one. **It is a month, not a day** (the owner, 2026-12-06, asked why and
   kept it): statements come one a month, so the question is which one is the last, and the last
@@ -398,11 +402,13 @@ and needs no special case.
   is a day because the balance counts as nothing from that day on. What is given up: the two
   ends are written in two units. The months up to it are still owed, none after; once its last
   statement is in it is not "gone stale" and holds nothing back either, and the account stays
-  in every total. `live.py` answers for both (`doc_end`), so the list of files to fetch, the
-  page's filing grid, *Data as of* and the stale-statement note cannot disagree (until
-  2026-12-06 only the list of files read `until`). A statement that runs past the closing day is held in the inbox, alone, until the
-  owner says which it is, reopened or left out; one that ends on or before it is the last
-  statement arriving late, and is read. Not allowed, and refused with the reason: a closing day earlier than the
+  in every total. `live.py` answers for both (`doc_end`, and `doc_done`: its last month is filed), so the list of
+  files to fetch, the page's filing grid, *Data as of* and the stale-statement note cannot
+  disagree (until 2026-12-06 only the list of files read `until`). A statement or a bank's
+  download that runs past the closing day is held in the inbox, alone, until the owner says
+  which it is, reopened or left out; one that ends on or before it is the last statement
+  arriving late, and is read. A broker's export dated after the closing day that still shows the
+  account at work, a position with a value or an activity after that day, is held the same way. Not allowed, and refused with the reason: a closing day earlier than the
   account's own newest data, an account a fund sits on, a plan line pays or saves into, or a
   debt is secured against, and money lent (settle the loan). D33 holds a register edited by hand
   to the same, and an `until` to being a month with nothing filed after it. What is given up: a card closed with charges after its last statement never

@@ -741,6 +741,16 @@ def plan_gaps(ws, plan):
             "facts": {"kind": "statement", "doc": name, "from": g["from"], "to": g["to"], "diff": g["diff"]}})
 
 
+def held_closed(plan, name, acc, upto, what="statement"):
+    """A file that shows a closed account at work after its closing day is not history: it says
+    the account is in use after all. The file is held and the owner is asked: reopen the account,
+    or leave the file out (live.py, FINANCE.md §8a). Nothing is reopened without a word, and
+    nothing is dropped without one."""
+    plan.hold(name, f"{acc['name']} was closed on {acc['closed']}, and this {what} runs to "
+                    f"{str(upto)[:10]}. Reopen the account (close_account.py --reopen), or leave the file out.",
+              "h_closed", acct=acc["name"], key=acc["key"], closed_on=acc["closed"], upto=str(upto)[:10])
+
+
 def plan_statement(ws, plan, path, doc):
     name = os.path.basename(path)
     res = None
@@ -780,14 +790,11 @@ def plan_statement(ws, plan, path, doc):
     recs = {}
     for part in parts:
         acc = ws.account_for(doc, part.get("account"))
-        # A statement that runs past the day its account was closed is not history: it says the
-        # account is in use after all. The file is held and the owner is asked: reopen the account,
-        # or leave the file out (live.py, FINANCE.md §8a). One that ends on or before that day is
-        # the account's last statement arriving late, and is read as any other.
+        # A statement that runs past the day its account was closed is held (held_closed). One
+        # that ends on or before that day is the account's last statement arriving late, and is
+        # read as any other.
         if acc and live.after_close(acc, part["period"]["to"]):
-            plan.hold(name, f"{acc['name']} was closed on {acc['closed']}, and this statement runs to "
-                            f"{part['period']['to']}. Reopen the account (close_account.py --reopen), or leave the file out.",
-                      "h_closed", acct=acc["name"], key=acc["key"], closed_on=acc["closed"], upto=str(part["period"]["to"])[:10])
+            held_closed(plan, name, acc, part["period"]["to"])
             return
         rec = statement_record(ws, acc, doc, part) if acc else None
         if rec is None:
@@ -914,6 +921,13 @@ def csv_fit(ws, plan, doc, res, name):
         if not acc:
             plan.by_hand.append((name, f"the {ws.doc_name(doc)} download has rows for …{part.get('account') or '?'}, "
                                        f"which matches no account in the register; say which"))
+            return None
+        # A download that runs past its account's closing day is held here, before anything is
+        # asked of it: fitting a card's download stops the run for the balance the banking app
+        # shows, and a closed account was asked for one first (2026-12-07).
+        last = max((str(r.get("date") or "") for r in part.get("rows") or []), default="")
+        if live.after_close(acc, last):
+            held_closed(plan, name, acc, last, "download")
             return None
         fitted.append(csv_fit_part(ws, plan, doc, acc, part))
     if any(f_ is None for f_ in fitted):          # every balance still needed is asked at once
@@ -1280,6 +1294,30 @@ def plan_export(ws, plan, path, doc):
                       + ", ".join(f"{n} ({what})" for n, what in seen.items())
                       + " — add each to accounts.json, or to notOwned if it is not the owner's money",
                       "s_export_accounts", file=name, n=len(seen), ids=", ".join(seen))
+            return
+        # An export dated after an account was closed that still shows it at work — a position
+        # with a value, an activity after the closing day — is held like a statement that runs
+        # past that day. Until 2026-12-07 such positions were left out of every total without a
+        # word, and the activities were filed.
+        shut = {a["id"]: a for a in ws.accounts if live.is_closed(a) and a.get("id")}
+        late = {}
+        for r in csv.DictReader(open(path, encoding="utf-8")) if shut else []:
+            acc = shut.get(r.get(col))
+            if acc is None:
+                continue
+            if into == "holdings_latest.csv":
+                try:
+                    worth = abs(float(str(r.get("Market Value") or 0).replace(",", "")))
+                except ValueError:
+                    worth = 0.0
+                day = asof if worth > 0.005 else ""
+            else:
+                day = str(r.get("effective_date") or "")[:10]
+            if live.after_close(acc, day):
+                late[acc["key"]] = (acc, max(day, late.get(acc["key"], (acc, ""))[1]))
+        if late:
+            acc, day = sorted(late.values(), key=lambda x: x[0]["key"])[0]
+            held_closed(plan, name, acc, day, "export")
             return
     plan.archive.append((path, dst))
     plan.filed[doc["key"]].add(asof[:7])

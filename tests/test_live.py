@@ -96,12 +96,20 @@ class Asked(unittest.TestCase):
 
     def test_it_reports_nothing_further_once_its_last_statement_is_in(self):
         old = self.BY["old"]
-        self.assertFalse(live.acct_reached(old, self.DOCS, self.BY, "2026-07-20"))     # August is still missing
-        self.assertTrue(live.acct_reached(old, self.DOCS, self.BY, "2026-08-20"))
+        self.assertFalse(live.acct_reached(old, self.DOCS, self.BY, {"Old card": ["2026-06", "2026-07"]}))   # August is still missing
+        self.assertTrue(live.acct_reached(old, self.DOCS, self.BY, {"Old card": ["2026-07", "2026-08"]}))
+        self.assertFalse(live.acct_reached(old, self.DOCS, self.BY, {"Chequing": ["2026-08"]}))             # another document's August
         self.assertFalse(live.acct_reached(old, self.DOCS, self.BY, None))
         self.assertTrue(live.acct_reached(SHUT, self.DOCS, self.BY, None))             # closed: at once
-        self.assertFalse(live.acct_reached(OPEN, self.DOCS, self.BY, "2026-12-05"))    # it goes on
-        self.assertFalse(live.acct_reached({"key": "tfsa"}, self.DOCS, self.BY, "2026-12-05"))
+        self.assertFalse(live.acct_reached(OPEN, self.DOCS, self.BY, {"Chequing": ["2026-12"]}))    # it goes on
+        self.assertFalse(live.acct_reached({"key": "tfsa"}, self.DOCS, self.BY, {"Chequing": ["2026-12"]}))
+
+    def test_a_document_is_done_by_the_same_two_facts_the_page_reads(self):
+        card = self.DOCS[1]
+        self.assertTrue(live.doc_done(card, self.BY, {"Old card": ["2026-08"]}))       # its last month is filed
+        self.assertFalse(live.doc_done(card, self.BY, {"Old card": ["2026-09"]}))      # a later one is not that month
+        self.assertFalse(live.doc_done(self.DOCS[0], self.BY, {"Chequing": ["2026-08"]}))   # it goes on
+        self.assertTrue(live.doc_done({"key": "Savings", "covers": ["sav"]}, self.BY, {}))  # every account closed
 
 
 class Statements(unittest.TestCase):
@@ -146,3 +154,40 @@ class Coverage(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InUse(unittest.TestCase):
+    """What a closed account held is out of the files every total reads, and stays in the files."""
+    FJ = {"asof": "2026-09-05", "currency": "USD", "total": 3500.0,
+          "accounts": [{"inst": "Bank A", "name": "Cash A", "type": "cash", "value": 1000.0},
+                       {"inst": "Bank B", "name": "Fund B", "type": "equity_fund", "value": 2000.0},
+                       {"inst": "Bank B", "name": "Cash B", "type": "cash", "value": 500.0}],
+          "summary": {"cash": 1500.0, "invested": 2000.0, "cash_share_pct": 42.9}}
+    A = {"key": "a", "inst": "Bank A", "src": "foreign.json"}
+    B = {"key": "b", "inst": "Bank B", "src": "foreign.json"}
+
+    def test_nothing_closed_is_the_file_itself(self):
+        self.assertIs(live.foreign_in_use(self.FJ, [self.A, self.B]), self.FJ)
+        self.assertIs(live.foreign_in_use(self.FJ, [dict(OPEN, closed="2026-09-05")]), self.FJ)    # a closed account at home
+
+    def test_a_closed_account_abroad_leaves_the_total_and_the_summary(self):
+        got = live.foreign_in_use(self.FJ, [dict(self.A, closed="2026-09-05"), self.B])
+        self.assertEqual(got["total"], 2500.0)
+        self.assertEqual([x["name"] for x in got["accounts"]], ["Fund B", "Cash B"])
+        self.assertEqual(got["summary"], {"cash": 500.0, "invested": 2000.0, "cash_share_pct": 20.0})
+        self.assertEqual(self.FJ["total"], 3500.0)                                                 # the file is not changed
+        self.assertEqual(len(self.FJ["accounts"]), 3)
+
+    def test_every_account_abroad_closed_leaves_nothing(self):
+        got = live.foreign_in_use(self.FJ, [dict(self.A, closed="2026-09-05"), dict(self.B, closed="2026-09-05")])
+        self.assertEqual((got["total"], got["accounts"], got["summary"]["cash"]), (0.0, [], 0.0))
+
+    def test_an_institution_goes_only_when_every_row_that_names_it_is_closed(self):
+        two = [dict(self.B, closed="2026-09-05"), dict(self.B, key="b2")]
+        self.assertIs(live.foreign_in_use(self.FJ, two), self.FJ)
+
+    def test_a_closed_broker_account_loses_its_positions_and_no_other(self):
+        rows = [{"Account Number": "T1", "Symbol": "X"}, {"Account Number": "R1", "Symbol": "Y"}]
+        accts = [{"id": "T1", "src": "holdings_latest.csv", "closed": "2026-09-05"}, {"id": "R1", "src": "holdings_latest.csv"}]
+        self.assertEqual(live.holdings_in_use(rows, accts), rows[1:])
+        self.assertIs(live.holdings_in_use(rows, accts[1:]), rows)

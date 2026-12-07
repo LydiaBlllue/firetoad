@@ -17,7 +17,8 @@ A document can stop while its account goes on: a card replaced by another produc
 balance and its history, and prints no more statements. That is the document's `until`, the last
 month it printed one (1.5.0, where only the list of files still to fetch read it, so the page went
 on showing its months as missing and it went on holding back "complete to"). Both ends are
-answered here, by `doc_end`, and nothing else reads `closed` or `until` to decide what is asked.
+answered here, by `doc_end` and `doc_done`, and nothing else reads `closed` or `until` to decide
+what is asked.
 
 Pure: dicts in, answers out. No file is read here.
 """
@@ -36,6 +37,41 @@ def is_closed(acct):
 
 def open_accounts(accts):
     return [a for a in accts or [] if not is_closed(a)]
+
+
+def holdings_in_use(rows, accts):
+    """The broker's positions with those of closed accounts out of them. An export on file from
+    before the account was closed still lists it, and would go on showing what it held. Its
+    activities are not touched: what was deposited and earned is history."""
+    gone = {a.get("id") for a in accts or [] if is_closed(a) and a.get("src") == "holdings_latest.csv"}
+    return [r for r in rows or [] if r.get("Account Number") not in gone] if gone else rows
+
+
+def foreign_in_use(fj, accts, fund_types=("bond_fund", "equity_fund")):
+    """foreign.json as every total reads it: the rows of closed accounts out of it, and its
+    `total` and `summary` less what those rows held. The file itself keeps them, as the register
+    keeps a closed account's last balance: that is the record.
+
+    A register row stands for every row of foreign.json at its institution (rebuild.py and D14
+    match them by `inst`), so an institution is out when every register row that names it is
+    closed. Until 2026-12-07 a closed account abroad left the items it is counted from and stayed
+    in the file's total, which net worth adds whole: the two cuts of net worth stopped agreeing
+    and the rebuild refused, or, with another account abroad beside it, went on counting it."""
+    mine = [a for a in accts or [] if a.get("src") == "foreign.json"]
+    shut = {a.get("inst") for a in mine if is_closed(a)} - {a.get("inst") for a in mine if not is_closed(a)}
+    rows = (fj or {}).get("accounts") or []
+    out = [x for x in rows if x.get("inst") in shut]
+    if not out:
+        return fj
+    less = sum(x.get("value") or 0 for x in out)
+    cash_less = sum(x.get("value") or 0 for x in out if x.get("type") not in fund_types)
+    total = round((fj.get("total") or 0) - less, 2)
+    res = dict(fj, accounts=[x for x in rows if x.get("inst") not in shut], total=total)
+    if isinstance(fj.get("summary"), dict):
+        cash = round((fj["summary"].get("cash") or 0) - cash_less, 2)
+        res["summary"] = dict(fj["summary"], cash=cash, invested=round(total - cash, 2),
+                              cash_share_pct=round(cash / total * 100, 1) if total else 0)
+    return res
 
 
 def valid_month(s):
@@ -83,18 +119,27 @@ def acct_asked(acct, docs, by_key, month):
     return not mine or any(doc_live(d, by_key, month) for d in mine)
 
 
-def acct_reached(acct, docs, by_key, last_day):
+def doc_done(doc, by_key, filed):
+    """True when this document reports nothing further: every account it covers is closed, or it
+    has an `until` and that month's statement is filed. `filed` is filings.json's {document key:
+    [months]}. The page asks the same of the same two facts (docDone: DOC_ENDED and SUBMITTED),
+    so the rebuild and the page cannot answer differently; until 2026-12-07 the rebuild went by
+    the day the account's newest statement closes instead."""
+    end = doc_end(doc, by_key)
+    if end is None:
+        return False
+    return end == "" or end in ((filed or {}).get((doc or {}).get("key")) or [])
+
+
+def acct_reached(acct, docs, by_key, filed):
     """True when this account reports nothing further: it is closed, or every document that
-    carries it has an end and `last_day`, the day its newest statement closes, is in or past the
-    last month owed. Such an account holds back nothing — not how far the data counts as
-    complete. One whose last statement is still missing goes on holding it back: that month's
-    spending is not all in."""
+    carries it is done (doc_done). Such an account holds back nothing — not how far the data
+    counts as complete. One whose last statement is still missing goes on holding it back: that
+    month's spending is not all in. An account no document carries goes on."""
     if is_closed(acct):
         return True
-    ends = [doc_end(d, by_key) for d in carried_by(acct, docs)]
-    if not ends or any(e is None for e in ends):
-        return False
-    return bool(last_day) and str(last_day)[:7] >= max(ends)
+    mine = carried_by(acct, docs)
+    return bool(mine) and all(doc_done(d, by_key, filed) for d in mine)
 
 
 def tied(key, accounts, funds):

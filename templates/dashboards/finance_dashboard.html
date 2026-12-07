@@ -3941,7 +3941,7 @@ function renderSubStats(){
 // them from banks.json / holdings_latest.csv / foreign.json and errors when they drift.
 const ACCT = {};
 // The ledger payroll lands in -- where pay-yourself-first is judged. Read off feeds, not named here.
-const PAY_LEDGER = ((ACCT.accounts||[]).find(a => /Income/.test(a.feeds||"")) || {}).key;
+const PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.closed && /Income/.test(a.feeds||"")) || {}).key;
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
 const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), curSign(cur || HOME));
 // A balance under a dollar keeps its decimals: "US$0" reads like an empty account rather than
@@ -4084,6 +4084,11 @@ function acctLook(){
   const ask = acctAsk;
   acctCall({key: ask.key, date: ask.day || undefined}).then(res => {
     if(acctAsk !== ask) return;
+    // refused for a reason this screen has no words of its own for (the page's sums would not
+    // add up with it closed): said the way a change that was not saved is, and the screen is left
+    if(res.refused && !["tied", "date", "future", "early"].includes(res.refused)){
+      acctAsk = null; renderAccounts(); acctToast({text: res.why || res.refused}); return;
+    }
     ask.res = res; if(!ask.day) ask.day = res.closed || res.today || TODAY;
     renderAccounts();
   }).catch(e => { if(acctAsk === ask){ acctAsk = null; renderAccounts(); } acctToast(e); });
@@ -4111,8 +4116,11 @@ function renderAcctSide(byKey, roleOf){
     const r = ask.res, cur = a.cur || HOME;
     const tiedSay = t => T("acct.tied_" + (["fund", "flow", "debt"].includes(t.kind) ? t.kind : "flow"), {name: esc(t.name)});
     const range = r && ["date", "future", "early"].includes(r.refused);
+    // A balance the register does not have is unknown, not 0 (FINANCE.md §8a: a bank balance left
+    // blank is in no total): nothing is said about it, only what closing does from then on.
+    const unknown = r && (r.balance === null || r.balance === undefined) && !r.delta;
     const say = !r ? "" : r.refused === "tied" ? T("acct.close_tied", {what: listJoin(r.tied.map(tiedSay))})
-      : range ? ""
+      : range || unknown ? ""
       : r.delta > 0 ? T("acct.close_owes", {amount: money2(Math.abs(r.balance || 0), cur), change: fmt(r.delta)})
       : !r.delta && !r.balance ? T("acct.close_zero")
       : T("acct.close_has", {amount: money2(r.balance || 0, cur), change: fmt(Math.abs(r.delta || 0))});
@@ -4121,7 +4129,7 @@ function renderAcctSide(byKey, roleOf){
       + (tied ? "" : '<label class="from">' + T("acct.close_from") + '<input type="date" class="set-in" data-day value="' + esc(ask.day || "") + '"'
           + (r && r.earliest ? ' min="' + r.earliest + '"' : "") + (r && r.today ? ' max="' + r.today + '"' : "") + (ask.busy ? " disabled" : "") + '></label>')
       + (say ? '<p class="say">' + say + '</p>' : "")
-      + (tied || !say ? "" : '<p class="fine">' + T("acct.close_after") + '</p>')
+      + (!r || tied || range ? "" : '<p class="fine">' + T("acct.close_after") + '</p>')
       + '<div class="act"><button class="pill" data-cancel' + (ask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
       + (tied ? "" : '<button class="pill go" data-do' + (!r || r.refused || ask.busy ? " disabled" : "") + '>' + T("acct.close_do") + '</button>') + '</div>'
       + (range ? '<p class="why">' + T("acct.close_range", {from: r.earliest ? dFull(r.earliest) : ""}) + '</p>' : "");

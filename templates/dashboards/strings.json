@@ -56,59 +56,73 @@
  },
  "acct.close_after": {
   "en": "Earlier months stay as they are. Its statements are no longer asked for.",
-  "zh": "以前各月的记录不变。以后不再要它的对账单。"
+  "zh": "以前各月的记录不变。以后不再要它的对账单。",
+  "fr": "Les mois précédents restent tels quels. Ses relevés ne sont plus demandés."
  },
  "acct.close_btn": {
   "en": "Close this account",
-  "zh": "停用这个账户"
+  "zh": "停用这个账户",
+  "fr": "Fermer ce compte"
  },
  "acct.close_cancel": {
   "en": "Cancel",
-  "zh": "取消"
+  "zh": "取消",
+  "fr": "Annuler"
  },
  "acct.close_do": {
   "en": "Close",
-  "zh": "停用"
+  "zh": "停用",
+  "fr": "Fermer"
  },
  "acct.close_from": {
   "en": "From",
-  "zh": "从哪天起"
+  "zh": "从哪天起",
+  "fr": "À partir du"
  },
  "acct.close_has": {
   "en": "This account's last balance is {amount}. Closed, it counts as 0, and net worth goes down by {change}.",
-  "zh": "这个账户最后的余额是 {amount}。停用后按 0 计，净值会减少 {change}。"
+  "zh": "这个账户最后的余额是 {amount}。停用后按 0 计，净值会减少 {change}。",
+  "fr": "Le dernier solde de ce compte est de {amount}. Une fois fermé, il compte pour 0 et la valeur nette baisse de {change}."
  },
  "acct.close_owes": {
   "en": "This account still owed {amount}. Closed, it counts as 0, and net worth goes up by {change}.",
-  "zh": "这个账户最后还欠 {amount}。停用后按 0 计，净值会增加 {change}。"
+  "zh": "这个账户最后还欠 {amount}。停用后按 0 计，净值会增加 {change}。",
+  "fr": "Ce compte devait encore {amount}. Une fois fermé, il compte pour 0 et la valeur nette augmente de {change}."
  },
  "acct.close_range": {
   "en": "The day must be between {from} and today",
-  "zh": "停用日要在 {from} 到今天之间"
+  "zh": "停用日要在 {from} 到今天之间",
+  "fr": "Le jour doit se situer entre le {from} et aujourd’hui"
  },
  "acct.close_tied": {
   "en": "This account is still tied to {what}. Point that to another account first, then close this one.",
-  "zh": "这个账户还连着{what}。先在那里换一个账户，再停用。"
+  "zh": "这个账户还连着{what}。先在那里换一个账户，再停用。",
+  "fr": "Ce compte est encore lié à {what}. Rattachez d’abord cet élément à un autre compte, puis fermez celui-ci."
  },
  "acct.close_title": {
   "en": "Close {account}",
-  "zh": "停用 {account}"
+  "zh": "停用 {account}",
+  "fr": "Fermer {account}"
  },
  "acct.close_zero": {
   "en": "This account's balance is 0. Closing it does not change net worth.",
-  "zh": "这个账户的余额是 0，停用后净值不变。"
+  "zh": "这个账户的余额是 0，停用后净值不变。",
+  "fr": "Le solde de ce compte est de 0. Le fermer ne change pas la valeur nette."
  },
  "acct.closed_before": {
   "en": "Balance before",
-  "zh": "停用前的余额"
+  "zh": "停用前的余额",
+  "fr": "Solde avant la fermeture"
  },
  "acct.closed_group": {
   "en": "Closed",
-  "zh": "已停用"
+  "zh": "已停用",
+  "fr": "Fermés"
  },
  "acct.closed_on": {
   "en": "Closed on",
-  "zh": "停用日"
+  "zh": "停用日",
+  "fr": "Fermé le"
  },
  "acct.col_account": {
   "en": "Account",
@@ -252,7 +266,8 @@
  },
  "acct.reopen_btn": {
   "en": "Reopen this account",
-  "zh": "恢复这个账户"
+  "zh": "恢复这个账户",
+  "fr": "Rouvrir ce compte"
  },
  "acct.rows_label": {
   "en": "All bank account transactions",
@@ -276,7 +291,8 @@
  },
  "acct.statements": {
   "en": "Statements",
-  "zh": "对账单"
+  "zh": "对账单",
+  "fr": "Relevés"
  },
  "acct.stmt_gap": {
   "en": "{acct} — no statement from {from} to {to}",
@@ -320,15 +336,18 @@
  },
  "acct.tied_debt": {
   "en": "the debt “{name}”",
-  "zh": "负债「{name}」"
+  "zh": "负债「{name}」",
+  "fr": "la dette « {name} »"
  },
  "acct.tied_flow": {
   "en": "the Budget line “{name}”",
-  "zh": "月度计划里的「{name}」"
+  "zh": "月度计划里的「{name}」",
+  "fr": "la ligne du budget « {name} »"
  },
  "acct.tied_fund": {
   "en": "the savings goal “{name}”",
-  "zh": "专项储蓄「{name}」"
+  "zh": "专项储蓄「{name}」",
+  "fr": "l’objectif d’épargne « {name} »"
  },
  "acct.tot_all": {
   "en": "All accounts",
@@ -5702,7 +5721,8 @@
  },
  "src.none_typed": {
   "en": "No statement is owed yet: every account is typed by hand. Once a statement is added in the monthly import, each month’s arrival is recorded here.",
-  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，这里按月记录是否收到。"
+  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，这里按月记录是否收到。",
+  "fr": "Aucun relevé n’est attendu pour l’instant : tous les comptes sont saisis à la main. Dès qu’un relevé est ajouté lors de l’importation mensuelle, l’arrivée de chaque mois est notée ici."
  },
  "src.still_to_bring": {
   "en": "Still to bring for {year}: {sources}.",

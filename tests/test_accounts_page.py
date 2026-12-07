@@ -149,11 +149,12 @@ class TheWords(unittest.TestCase):
             self.assertIn('"' + k + '"', PAGE, k)
 
     def test_the_panel_says_what_was_agreed(self):
-        self.assertEqual(strings.S["no_longer"], {"en": "No longer use this account?", "zh": "不再用这个账户？"})
-        self.assertEqual(strings.S["h_closed"], {"en": "{acct} is closed, but a statement for it was dropped in.",
-                                                 "zh": "{acct} 已停用，但又放进了它的对账单。"})
-        self.assertEqual(strings.S["held_reopen"], {"en": "Reopen this account", "zh": "恢复这个账户"})
-        self.assertEqual(strings.S["held_aside"], {"en": "Set this file aside", "zh": "把这份文件放到一边"})
+        said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # French is a draft, agreed by nobody yet
+        self.assertEqual(said("no_longer"), {"en": "No longer use this account?", "zh": "不再用这个账户？"})
+        self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for it was dropped in.",
+                                            "zh": "{acct} 已停用，但又放进了它的对账单。"})
+        self.assertEqual(said("held_reopen"), {"en": "Reopen this account", "zh": "恢复这个账户"})
+        self.assertEqual(said("held_aside"), {"en": "Set this file aside", "zh": "把这份文件放到一边"})
         for k in ("h_closed", "held_reopen", "held_aside"):
             self.assertIn(k, strings.js_strings("zh"), k)
 
@@ -182,6 +183,31 @@ class ThePanel(unittest.TestCase):
         self.assertIn("o.t === 'h_closed' && o.key", PANEL)
         self.assertIn("'/api/account/close', {key: b.getAttribute('data-reopen'), reopen: true, write: true}", PANEL)
         self.assertIn("'/api/identify', {file: b.getAttribute('data-aside'), choice: 'skip'}", PANEL)
+
+
+class TheCloseScreen(unittest.TestCase):
+    """What the screen before a closing says, where the review of 2026-12-07 found it wrong."""
+
+    def test_a_balance_the_register_does_not_have_is_not_called_zero(self):
+        self.assertIn("const unknown = r && (r.balance === null || r.balance === undefined) && !r.delta;", PAGE)
+        self.assertIn(': range || unknown ? ""', PAGE)                    # nothing is said about a balance nobody knows
+        zero = PAGE.index('T("acct.close_zero")')
+        self.assertLess(PAGE.index(': range || unknown ? ""'), zero)       # asked before "its balance is 0"
+        # what closing does from then on is still said
+        self.assertIn("""(!r || tied || range ? "" : '<p class="fine">' + T("acct.close_after") + '</p>')""", PAGE)
+
+    def test_a_refusal_the_screen_has_no_words_for_is_said_and_the_screen_left(self):
+        look = PAGE[PAGE.index("function acctLook(){"):PAGE.index("function acctWrite(")]
+        self.assertIn('if(res.refused && !["tied", "date", "future", "early"].includes(res.refused)){', look)
+        self.assertIn("acctToast({text: res.why || res.refused})", look)
+
+    def test_the_account_pay_lands_in_is_one_still_in_use(self):
+        self.assertIn('find(a => !a.closed && /Income/.test(a.feeds||""))', PAGE)
+
+    def test_the_closed_rows_name_no_currency_of_their_own(self):
+        closed = PAGE[PAGE.index("if(SHUT.length){"):PAGE.index("function acctWrite(")]
+        self.assertNotIn('"CAD"', closed)
+        self.assertIn("money2(0, HOME)", closed)
 
 
 class TheRoute(unittest.TestCase):

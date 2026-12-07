@@ -118,7 +118,10 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # in place of fx.json, foreign.json's cadPerUnit and prices.json's usdcad (2026-12-06).
 # 23 = what an owner typed carries its words in other languages under `translations`, keyed by
 # language ({"translations": {"zh": {"name": …}}}), not in a `zh` object (2026-12-06).
-SCHEMA = 23
+# 24 = an account's row may carry `closed`, the day it stopped being used (live.py): no file
+# changes shape, and a tool at 23, which would count a closed account again, refuses the folder
+# (2026-12-07).
+SCHEMA = 24
 
 
 def same(a, b):
@@ -208,11 +211,6 @@ def load(root):
     others = {x["id"] for x in accounts.get("notOwned", [])}
     d["hold"] = [r for r in d["hold"] if r.get("Account Number") not in others]
     d["acts"] = [r for r in d["acts"] if r.get("account_id") not in others]
-    # An account the owner closed is in no total from then on (live.py, FINANCE.md §8a). A broker
-    # account still listed in an old export would otherwise go on showing its positions: they are
-    # dropped here, once. Its activities stay: what was deposited and earned is history.
-    gone = {a.get("id") for a in accounts.get("accounts", []) if live.is_closed(a) and a.get("src") == "holdings_latest.csv"}
-    d["hold"] = [r for r in d["hold"] if r.get("Account Number") not in gone]
     have = int(d["profile"].get("schema", 2))
     if have < SCHEMA:
         raise SystemExit(f"findata/ is schema {have} and this tool builds schema {SCHEMA} — run "
@@ -424,6 +422,12 @@ def derive(d):
     out["STR"], out["LANG_DEFAULT"] = d["strings"]
     out["LANGS"] = languages.page_table()
     accs = d["accounts"]["accounts"]
+    # An account the owner closed is in no total from then on (live.py, FINANCE.md §8a): what it
+    # held at the broker and abroad is taken out here, once, before any sum. Here and not where the
+    # files are read, so that close_account.py can ask this function, on the same files, what net
+    # worth is with one account closed or open again (until 2026-12-07 the positions were dropped
+    # on reading, and opening a closed broker account again was said to change nothing).
+    d = dict(d, hold=live.holdings_in_use(d["hold"], accs), foreign=live.foreign_in_use(d["foreign"], accs, FUND_TYPES))
     port, earm, dry = account_sets(d)
     mv, bv, sym = holdings_by_account(d)
     fj, bank, plan, prof = d["foreign"], d["banks"], d["plan"], d["profile"]
@@ -616,7 +620,7 @@ def derive(d):
             stmt[a["stmtLabel"]] = iso(newest(d["spending"], "note", a["spendTag"]))
         # its last statement is in (a document's `until`, live.py): it reports nothing further
         # either, and holds nothing back from then on
-        if live.acct_reached(a, d["accounts"].get("documents", []), {x.get("key"): x for x in accs}, stmt.get(a["stmtLabel"])):
+        if live.acct_reached(a, d["accounts"].get("documents", []), {x.get("key"): x for x in accs}, d["filings"].get("filed")):
             stmt.pop(a["stmtLabel"], None)
     out["STMT_END"] = stmt
     out["LEDGER_THRU"] = thru
@@ -960,7 +964,9 @@ def derive(d):
                                            for r in out["WSINC"] if r["ym"].startswith(today[:4])))}
 
     hold_asof = max((a.get("asof") or "" for a in accs if a.get("src") == "holdings_latest.csv"), default=None) or None
-    pay = next((a for a in accs if "Income" in (a.get("feeds") or "")), None)
+    # the account pay lands in, among those still in use: a closed one reports nothing further,
+    # and its last date would say the bank side is stale for good (live.py)
+    pay = next((a for a in live.open_accounts(accs) if "Income" in (a.get("feeds") or "")), None)
     out["INVEST"] = {
         "netWorth": net_worth,
         "assets": R_inv + R_earm + R_cash,
