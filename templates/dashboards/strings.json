@@ -5085,9 +5085,9 @@
   "fr": "Ces chiffres peuvent être consultés ici, mais pas modifiés. Ouvrez cette page avec l’application FIRE Toad pour les modifier."
  },
  "set.privacy.line": {
-  "en": "What can leave your computer, and how to turn each off, is all in {link}.",
-  "zh": "哪些内容会离开你的电脑、如何关闭，都写在{link}里。",
-  "fr": "Ce qui peut quitter votre ordinateur, et comment désactiver chaque élément, est expliqué dans {link}."
+  "en": "What FIRE Toad keeps on your Mac, the three features that can reach the internet and how to turn each off, and the public market data it fetches are all in {link}.",
+  "zh": "FIRE蛙在你 Mac 上保存什么、有哪三项功能会连接互联网以及如何关闭、会获取哪些公开的市场数据，都写在{link}里。",
+  "fr": "Ce que FIRE Toad garde sur votre Mac, les trois fonctions qui peuvent accéder à Internet et comment désactiver chacune, et les données de marché publiques qu'il récupère : tout est expliqué dans {link}."
  },
  "set.privacy.name": {
   "en": "Privacy & Terms",
