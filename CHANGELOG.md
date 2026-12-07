@@ -18,6 +18,10 @@
   in one table, `rates.json`, and your home currency is written down (Canadian dollars).
   Your data is converted the first time this version opens it. Privacy & Terms now lists the
   market data FIRE Toad fetches; none of it carries anything about you.
+- **Every currency is shown with the rate it was valued at.** An account in another currency
+  shows, on hover, the rate it was valued at and that rate's date. The investing page's US-dollar
+  card now covers every currency your broker holds, each with its own rate, and says so when a
+  currency has no rate yet; the split by currency names each one.
 - **The website** shows setup in four steps, the details screen first, and the Chinese page shows
   AI assist's settings in Chinese.
 - **Every word on the dashboard comes from its string table.** Four pieces of old page code that
