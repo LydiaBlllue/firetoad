@@ -137,7 +137,6 @@ def check_email():
     if not email.endswith(EMAIL_OK):
         die(f"git user.email here is {email or '(unset)'}: set the owner's personal address "
             f"(git config user.email …) — this project never carries the work address")
-    return email
 
 
 def repo_slug():
@@ -195,7 +194,7 @@ def prepare(a):
     ver = a.version
     if not SEMVER.match(ver):
         die(f"{ver} is not MAJOR.MINOR.PATCH (or -beta.N): see RELEASE-ROADMAP.md › Version numbers")
-    email = check_email()
+    check_email()
     fetch()
     if not is_ancestor("origin/main", "HEAD"):
         die("this branch does not contain origin/main: start the Release PR's branch from origin/main")
@@ -216,8 +215,9 @@ def prepare(a):
         die(f"CHANGELOG.md's `## {ver}` heading has no date: `## {ver} — YYYY-MM-DD`")
     if unreleased_left():
         die("CHANGELOG.md still has lines under `## Unreleased`: they go into the release's entry")
-    ok(f"checkout: branch {git('rev-parse', '--abbrev-ref', 'HEAD')} on origin/main, {email}, "
-       f"no tag v{ver}, CHANGELOG has {ver} ({m.group(1)})")
+    branch = git("rev-parse", "--abbrev-ref", "HEAD")
+    ok(f"checkout: {'detached HEAD' if branch == 'HEAD' else 'branch ' + branch} contains origin/main, "
+       f"personal git email, no tag v{ver}, CHANGELOG has {ver} ({m.group(1)})")
     if m.group(1) != datetime.date.today().isoformat():
         note(f"the CHANGELOG's date is {m.group(1)}, not today: fine if that is the day it ships")
     shots = "--shots-only" in open(os.path.join(TOOL, DEMO), encoding="utf-8").read()
