@@ -153,7 +153,7 @@ class TheWords(unittest.TestCase):
         self.assertIn('"acct.tied_" + ', PAGE)
 
     def test_the_panel_says_what_was_agreed(self):
-        said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # French is a draft, agreed by nobody yet
+        said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # the wording agreed for these lines
         self.assertEqual(said("no_longer"), {"en": "No longer use this account?", "zh": "不再使用该账户？"})
         self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for it was dropped in.",
                                             "zh": "{acct} 已停用，但收到了该账户的对账单。"})

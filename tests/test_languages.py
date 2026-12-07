@@ -21,9 +21,15 @@ class Table(unittest.TestCase):
         self.assertEqual(languages.full()[0], "en")
         self.assertIn("zh", languages.full())
 
+    def test_french_is_full(self):
+        self.assertIn("fr", languages.full())
+
     def test_a_draft_is_known_but_not_in_the_list(self):
-        self.assertTrue(languages.known("fr"))
-        self.assertNotIn("fr", languages.full())
+        from unittest import mock
+        with mock.patch.dict(languages.LANGS["fr"], {"status": "draft"}):
+            self.assertTrue(languages.known("fr"))
+            self.assertNotIn("fr", languages.full())
+            self.assertIsNone(languages.match("fr-CA"))
         self.assertFalse(languages.known("de"))
 
     def test_the_page_is_not_handed_the_mac_name(self):
@@ -33,7 +39,7 @@ class Table(unittest.TestCase):
 class Choose(unittest.TestCase):
     def test_the_users_choice_wins(self):
         self.assertEqual(languages.choose("zh"), "zh")
-        self.assertEqual(languages.choose("fr"), "fr")   # a draft can be chosen by name
+        self.assertEqual(languages.choose("fr"), "fr")
 
     def test_no_choice_is_the_systems(self):
         from unittest import mock
@@ -44,7 +50,8 @@ class Choose(unittest.TestCase):
     def test_a_system_tag_names_a_full_language_only(self):
         self.assertEqual(languages.match("zh-Hans-CA"), "zh")
         self.assertEqual(languages.match("en_CA.UTF-8"), "en")
-        self.assertIsNone(languages.match("fr-CA"))
+        self.assertEqual(languages.match("fr_CA.UTF-8"), "fr")
+        self.assertIsNone(languages.match("de-DE"))
         self.assertIsNone(languages.match(""))
 
     def test_a_page_tag_names_any_known_language(self):
