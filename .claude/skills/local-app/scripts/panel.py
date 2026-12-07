@@ -363,10 +363,15 @@ def qdata(q, lang="en", names=None, root=None):
             "ai": {"on": ai.enabled(root) if root else False, "declined": bool(ai.settings(root).get("declined")) if root else False}}
 
 
-def step4(lang, q):
+def step4(lang, q, rec=None, base=""):
     items = (q or {}).get("items") or []
     if not items:
-        return f'<p class="foot">{e(t(lang, "q_none"))}</p>'
+        # the way on is a button here too (2026-12-07; the step had only the bar at the top): the
+        # button the step ends on when there was something to categorize, to the Done view; with
+        # no import on record that view has nothing to say, so the page
+        on = (f'<button type="button" class="btn primary" data-go="4">{e(t(lang, "save_answers"))}</button>' if rec
+              else way_on(lang, [], "", base))
+        return f'<p class="foot">{e(t(lang, "q_none"))}</p><div class="act" id="v3next">{on}</div>'
     # one item at a time, drawn by the page from {{QDATA}}; this is the frame it fills
     return (f'<p class="q-of" id="qof"></p><div id="qdeck"></div>'
             f'<div class="act" id="qend" style="display:none">'
@@ -582,6 +587,15 @@ def setup_rail(lang):
             f'<ol class="steps">{li}</ol><div class="mascot">{TOAD}<span>{e(t_w(lang, "w_long_sumv"))}</span></div></div>')
 
 
+def way_on(lang, items, v3_h, base):
+    """The way on when there is nothing to import: what is waiting to be categorized, else the
+    page. One rule for step 1 and for step 2 with nothing to import (2026-12-07: step 2 had no
+    button there, only the bar at the top)."""
+    if items:
+        return f'<button type="button" class="btn primary" data-go="3">{e(v3_h)}</button>'
+    return f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
+
+
 def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, upd=None):
     """The monthly panel, one step at a time (2026-11-12, user 001: four cards in two columns
     showed every step at once, each with a paragraph). Four views — get the files, import,
@@ -612,12 +626,11 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     v3_h = t(lang, "v3_h_n", what=what) if items else t(lang, "v3_none_h")
     # the way on is always a button under the view, never only the bar at the top: the files
     # that can be read, else what is waiting to be categorized, else the page
-    if ready:
-        v1_next = f'<button type="button" class="btn primary" data-go="2">{e(v2_h)}</button>'
-    elif items:
-        v1_next = f'<button type="button" class="btn primary" data-go="3">{e(v3_h)}</button>'
-    else:
-        v1_next = f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
+    on = way_on(lang, items, v3_h, base)
+    v1_next = f'<button type="button" class="btn primary" data-go="2">{e(v2_h)}</button>' if ready else on
+    # step 2 carries the same way on, shown when there is nothing to import: from the start when
+    # nothing in the folder can be read, else by the page once its look finds nothing
+    v2_next = f'<span id="v2next"{" hidden" if ready else ""}>{on}</span>'
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)), "{{TITLE}}": "FIRE Toad",
             "{{SUBTITLE}}": e(t_w(lang, "w_title") if first else t(lang, "subtitle")),
             # As the setup's last step the view has one way out, Finish, which goes to the dashboard
@@ -634,10 +647,10 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_H}}": e(v3_h), "{{V4_HEAD}}": done_head(lang, rec, import_days(root)),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come
-            "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>',
-            "{{STEP4}}": step4(lang, q), "{{FILED}}": merchants_list(lang, root),
+            "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>', "{{V2_NEXT}}": v2_next,
+            "{{STEP4}}": step4(lang, q, rec, base), "{{FILED}}": merchants_list(lang, root),
             "{{STEP5}}": step5(lang, rec, base),
-            "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint") if ready else t(lang, "dry_none")),
+            "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint")) if ready else "",
             "{{BUSY}}": busy,
             "{{SETTINGS}}": e(t(lang, "settings")), "{{MORE}}": e(t(lang, "more_h")),
             "{{JS}}": json.dumps(js_strings(lang), ensure_ascii=False).replace("</", "<\\/"),
