@@ -119,6 +119,7 @@ import layout  # noqa: E402  where the app's own files live in a workspace
 import ocr  # noqa: E402
 import panel  # noqa: E402
 import identify  # noqa: E402  which document a file in inbox/ is, by what it says
+import rates  # noqa: E402  the Bank of Canada's exchange rates, at most once a day
 import rebuild  # noqa: E402  MAIN_NAMES
 import setting  # noqa: E402  one of the owner's numbers, changed
 import status  # noqa: E402
@@ -133,6 +134,7 @@ IDLE_EXIT = 300          # seconds without a ping before the server exits
 MAX_BODY = 1 << 20       # a JSON body larger than this is refused
 MAX_UPLOAD = 64 << 20    # and a multipart one larger than this (a month of statements is a few MB)
 IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
+RATES_WAIT = 5           # seconds the exchange rates may take, all requests together, before the page goes on without
 
 import applog  # noqa: E402  the system log and the error an owner can copy
 log = logging.getLogger("firetoad.app")
@@ -222,6 +224,7 @@ class App:
         self.tool = tool
         self.tool_hooks = tool_hooks or {}
         self.no_day = None   # the day a page with no readable day was last rebuilt (fresh)
+        self.rates_day = None  # the day exchange rates were last asked for (fresh), once a day
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
@@ -289,14 +292,22 @@ class App:
         "no day" was taken for "nothing to do", silently: from 1.2.0 to 1.3.0 a page was never
         rebuilt for today (found 2026-12-04). A day that cannot be read now means rebuild, and
         is logged; tried once a day, so a page a rebuild cannot give a day is not rebuilt at
-        every request."""
+        every request.
+
+        Since schema 22 the first page of the day also asks for the day's exchange rates
+        (rates.py, at most RATES_WAIT seconds in all), which writes rates.json and the
+        register's copy of a balance held in another currency; nothing else. The history stays
+        the last update's: the page's net worth moves with the rate, the update's record does not."""
         try:
             built, today = rebuild.built_for(page), clock(self.root)[0].isoformat()
         except (OSError, ValueError):
             return
-        if built and built >= today:
+        # The exchange rates are asked for once a day the app is opened (rates.py; the owner,
+        # 2026-12-06): a rate that moved rebuilds the page even when it is already today's.
+        ask = self.rates_day != today
+        if built and built >= today and not ask:
             return
-        if not built and self.no_day == today:
+        if not built and self.no_day == today and not ask:
             return
         if self.tool and self.tool.get("state") == "newer":
             return
@@ -305,6 +316,16 @@ class App:
         if self.lock.acquire("rebuild"):
             return
         try:
+            moved = 0
+            if ask:
+                self.rates_day = today
+                try:
+                    _, line, moved = rates.refresh(self.root, timeout=RATES_WAIT, budget=RATES_WAIT, keep_undo=True)
+                    log.info("exchange rates: %s", line)
+                except Exception:  # an old rate beats no page
+                    log.exception("exchange rates not fetched")
+            if built and built >= today and not moved:
+                return
             if not built:
                 self.no_day = today
                 log.warning("the page's day could not be read (%s): rebuilding for %s", os.path.basename(page), today)

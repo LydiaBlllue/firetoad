@@ -450,7 +450,7 @@ def build(out):
     J("profile.json", OrderedDict([
         ("note", "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                  "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting."),
-        ("schema", 21), ("demo", True), ("owner", P["name"]), ("born", 1994), ("importDay", 1)]))
+        ("schema", 22), ("demo", True), ("owner", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
     J("plan.json", OrderedDict([
         ("note", "Your planning assumptions. `planBase` is the monthly planning spend the FIRE target is built on (× 12 × 25); `skipMonths` are months excluded from every comparison, each with the reason the page shows. `retirement` holds the projection scenarios and the late-life care model; `descriptions` are your own one-liners under the net-worth parts (leave them out and the page describes each part from the register)."),
         ("planBase", int(P["rent"] + P["everyday"])),
@@ -465,11 +465,9 @@ def build(out):
                          ("zh", {"source": PENSION_SRC_ZH})])])])),
     ]))
     J("foreign.json", OrderedDict([("asof", TODAY), ("currency", None), ("symbol", ""), ("label", "Foreign"),
-                                   ("cadPerUnit", 0), ("total", 0),
+                                   ("total", 0),
                                    ("source", "No foreign-currency accounts in this build. The file exists because the tool reads it; an empty list is the supported way to say 'none'."),
                                    ("accounts", []), ("summary", dict(cash=0, invested=0, cash_share_pct=0))]))
-    fxp = layout.path(out, "fx.json")
-    if os.path.exists(fxp): os.remove(fxp)      # no US dollars held: absent means none
     hist = []
     for d, b in BACK.items():
         inv_then, dry_then = invested - b["port"], round(dry * (1 - b["bonds"]))

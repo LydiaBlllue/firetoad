@@ -10,6 +10,14 @@
 - **Setup asks your details first**: your name, and the year you were born if you like; then your
   files and accounts on one screen.
 - **The Chinese setup's first screen says 准备** for the last 1–3 months' files, as the website does.
+- **Exchange rates come from the Bank of Canada, and are kept by day.** Money in US dollars was
+  valued at your broker's own rate, spread included, and money in another currency at the rate
+  you typed at setup. Now every currency you hold is valued at the Bank of Canada's daily rate,
+  fetched at each import and once a day when the app opens, so your net worth can move a little
+  between imports. A currency the bank does not publish keeps the rate you typed. All rates live
+  in one table, `rates.json`, and your home currency is written down (Canadian dollars).
+  Your data is converted the first time this version opens it. Privacy & Terms now lists the
+  market data FIRE Toad fetches; none of it carries anything about you.
 - **The website** shows setup in four steps, the details screen first, and the Chinese page shows
   AI assist's settings in Chinese.
 

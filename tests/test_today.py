@@ -186,6 +186,40 @@ class TheRule(unittest.TestCase):
         self.app.fresh(page_at(self.d, self.yesterday))
         self.assertIsNone(self.app.lock.holder())
 
+    def asking_rates(self, moved):
+        asked, real = [], server.rates.refresh
+        def fake(root, timeout=30, **kw):
+            asked.append(timeout)
+            return 0, "stand-in", moved
+        server.rates.refresh = fake
+        self.addCleanup(setattr, server.rates, "refresh", real)
+        return asked
+
+    def test_the_days_exchange_rates_are_asked_for_once_and_a_rate_that_moved_rebuilds_todays_page(self):
+        # the owner, 2026-12-06: the rates follow when the app opens, not only at an import
+        asked = self.asking_rates(moved=3)
+        p = page_at(self.d, self.today.isoformat())
+        self.app.fresh(p)
+        self.app.fresh(p)
+        self.assertEqual(asked, [server.RATES_WAIT])          # once a day, and never for long
+        self.assertEqual(self.calls, [(self.d, True)])
+
+    def test_rates_that_did_not_move_leave_todays_page_alone(self):
+        asked = self.asking_rates(moved=0)
+        self.app.fresh(page_at(self.d, self.today.isoformat()))
+        self.assertEqual((len(asked), self.calls), (1, []))
+
+    def test_no_rates_are_asked_for_while_another_writer_holds_the_folder(self):
+        asked = self.asking_rates(moved=3)
+        self.assertIsNone(self.app.lock.acquire("import"))
+        try:
+            self.app.fresh(page_at(self.d, self.yesterday))
+        finally:
+            self.app.lock.release()
+        self.assertEqual((asked, self.calls), ([], []))
+        self.app.fresh(page_at(self.d, self.yesterday))       # asked once the folder is free
+        self.assertEqual((len(asked), self.calls), (1, [(self.d, True)]))
+
     def test_a_rebuild_that_fails_leaves_the_old_page_and_the_lock_free(self):
         def boom(root, write=False, **kw):
             raise RuntimeError("the build broke")

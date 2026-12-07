@@ -35,6 +35,7 @@ import fire                                # the FIRE target, progress and month
 import savings                             # the savings rate and the years it takes -- computed once, here
 import drawdown                            # living on the portfolio and late-life care, at the plan's own ages
 import statements                          # one row per statement, and the gaps between them -- worked out there
+import money                               # the home currency and the table of exchange rates -- one place
 
 MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # an owner's copy, or the template's
 INV_NAME = "investment_dashboard.html"
@@ -110,8 +111,10 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # 11 = spending is what it is, not how it was paid: fifteen categories in three groups, no
 # Subscription category, and chequing rent, bills, cash and fees in spending.csv (2026-10-29);
 # 12 = every merchant held against the fifteen categories, a better fit asked (2026-10-30);
-# 13 = a card's cash back is income in rewards.csv, filed again from the archive (2026-10-30).
-SCHEMA = 21
+# 13 = a card's cash back is income in rewards.csv, filed again from the archive (2026-10-30);
+# 22 = a home currency in profile.json and one table of exchange rates, rates.json (money.py),
+# in place of fx.json, foreign.json's cadPerUnit and prices.json's usdcad (2026-12-06).
+SCHEMA = 22
 
 
 def same(a, b):
@@ -190,15 +193,11 @@ def load(root):
          "nw_hist": jd("networth_history.json", {"snapshots": []}),
          # The ledgers this workspace actually has, keyed by account key.
          "ledgers": {a["key"]: rd(a["ledger"]) for a in accounts["accounts"] if a.get("ledger")},
-         # A workspace with no investments has no foreign-currency holdings to convert, so it has
-         # no exchange rate — and should not be made to invent one. 1.0 converts nothing.
-         "fx": jd("fx.json", {"usd_cad": 1.0, "asof": None, "quality": "none"}),
          "hist": jd("investment_history.json", {"snapshots": []}),
          # the benchmark's daily prices (prices.py); absent until the first fetch
          "prices": jd("prices.json", {}),
          "returns": jd("returns.json", {}),
          "merchants": jd("merchants.json")}
-    d["rate"] = d["fx"]["usd_cad"]
     # A broker's export covers every account the login can see, including one held there that is
     # not the owner's money (`notOwned` in the register). Those rows are dropped here, once, so no
     # total, position or income figure can count them.
@@ -213,11 +212,21 @@ def load(root):
         raise SystemExit(f"findata/ is schema {have}, newer than this tool ({SCHEMA}) — sync a newer tool")
     d["card_interest"] = rd("card_interest.csv")   # absent until the first import after 1.0.1
     d["clock"] = clock(root)[0].isoformat()     # the date age is measured from (clock.py)
+    # Exchange rates (money.py, schema 22): one table, the Bank of Canada's rate by day. A balance
+    # in US dollars is valued at the newest rate on or before today; a currency with no rate yet
+    # counts as nothing and D9 says so, never as 1. (Flows taking their own day's rate is the
+    # next step of the multi-currency plan; until then they take today's too, as before.)
+    d["rates"] = money.Rates(jd("rates.json", money.empty(money.home(d["profile"]))), money.home(d["profile"]))
+    d["held"] = sorted(money.held(root))          # the currencies other than home it holds
+    d["usd"] = d["rates"].at("USD", d["clock"])
+    d["rate"] = d["usd"][0] if d["usd"] else 0.0
+    # an amount in any currency in the home one, at today's rate; no rate yet → nothing (D9)
+    d["home"] = lambda amt, cur: d["rates"].to_home(float(amt), cur or d["rates"].home, d["clock"]) or 0.0
     d["strings"] = page_strings(root)            # the page's sentences, both languages, and its language
     return d
 
 
-def cashflow_rows(d, accs, rate, half, wsinc):
+def cashflow_rows(d, accs, half, wsinc):
     """The monthly cash-flow rows, from the typed ledgers (schema 9; they used to be copied into
     cashflow.json by the import, and nothing checked the copy). One row per month from the first
     ledger row to the newest: what payroll delivered, what came in typed Gift / Other /
@@ -248,11 +257,11 @@ def cashflow_rows(d, accs, rate, half, wsinc):
     # a deposit straight into the broker that the owner says was a gift (plan.json `brokerGifts`):
     # no ledger ever shows it, and the export cannot say where it came from. D29 holds each to it.
     for g in (d.get("plan") or {}).get("brokerGifts", []):
-        rows[g["date"][:7]]["gift"] += float(g.get("counted", g["amount"])) * (rate if g.get("currency") == "USD" else 1)
+        rows[g["date"][:7]]["gift"] += d["home"](g.get("counted", g["amount"]), g.get("currency"))
     # a card's cash back (rewards.csv): income, on its own line, never pay -- like the broker's
     # income, it never reaches chequing
     for r in d.get("rewards", []):
-        rows[r["date"][:7]]["rewards"] += float(r["amount"]) * (rate if r.get("currency") == "USD" else 1)
+        rows[r["date"][:7]]["rewards"] += d["home"](r["amount"], r.get("currency"))
     return [dict(ym=ym, **{k: (round(v, 2) if isinstance(v, float) else v) for k, v in m.items()})
             for ym, m in sorted(rows.items())]
 
@@ -277,7 +286,7 @@ def holdings_by_account(d):
         n, v, cur = r.get("Account Number"), r.get("Market Value"), r.get("Market Value Currency")
         if not n or not v:
             continue
-        cad = float(v) * (d["rate"] if cur == "USD" else 1)
+        cad = d["home"](v, cur)
         mv[n] += cad
         sym[n][r.get("Symbol")] += cad
         if r.get("Book Value (CAD)"):
@@ -337,8 +346,7 @@ def benchmark_run(d):
     if len(snaps) < 2:
         return {}
     px = pr["benchmark"]["series"]
-    usd = pr["benchmark"].get("currency", "USD") == "USD"
-    fx = pr.get("usdcad") or []
+    bcur = pr["benchmark"].get("currency", "USD")
     def at(series, day, default=None):
         v = default
         for dd, x in series:
@@ -346,18 +354,19 @@ def benchmark_run(d):
                 break
             v = x
         return v
-    rate = lambda day: at(fx, day, d["rate"]) if fx else d["rate"]
-    cad = lambda day: at(px, day) * (rate(day) if usd else 1)
+    # the rate of the day; before the table's first one, the earliest it has
+    first = d["rates"].series.get(bcur, [[None, None]])[0][1]
+    rate = lambda cur, day: d["rates"].rate(cur, day) or (first if cur == bcur else d["rates"].rate(cur)) or 0.0
+    cad = lambda day: at(px, day) * rate(bcur, day)
     t0, t1 = snaps[0]["date"], snaps[-1]["date"]
-    if at(px, t0) is None:
+    if at(px, t0) is None or not rate(bcur, t0):   # no price, or no rate for its currency yet (D9)
         return {}
     grow = {a["id"] for a in d["accounts"]["accounts"] if a.get("role") == "grow" and a.get("id")}
     flows = []
     for r in d["acts"]:
         if r.get("account_id") in grow and r.get("activity_type") == "MoneyMovement" and t0 < r["effective_date"] <= t1:
             amt = float(r.get("net_cash_amount") or 0)
-            if r.get("currency") == "USD":
-                amt *= rate(r["effective_date"])
+            amt *= rate(r.get("currency") or d["rates"].home, r["effective_date"])
             if amt:
                 flows.append([r["effective_date"], round(amt, 2)])
     flows.sort()
@@ -371,13 +380,17 @@ def benchmark_run(d):
     while fi < len(flows):
         units += flows[fi][1] / cad(flows[fi][0]); fi += 1
     shadow = round(units * cad(t1))
+    source = dict(pr.get("source", {}))
+    if bcur != d["rates"].home:          # and where the rate of each day came from
+        used = sorted({p[2] for p in d["rates"].series.get(bcur, [])}, key=lambda x: money.RANK.get(x, 9))
+        source["rates"] = "; ".join(money.SOURCES.get(x, x) for x in used)
     zh = {k: v for k, v in (bench.get("zh") or {}).items() if k in ("name", "why") and v}   # DESIGN.md §5b″
     return {"symbol": sym, "name": bench.get("name", sym), "why": bench.get("why", ""), **({"zh": zh} if zh else {}),
             "from": t0, "to": t1, "start": round(snaps[0]["cadInv"]), "end": round(snaps[-1]["cadInv"]),
             "put": round(sum(f[1] for f in flows)), "flows": flows, "shadow": shadow,
             "benchRet": round(cad(t1) / cad(t0) - 1, 4), "path": path,
             "actual": [[h["date"], round(h["cadInv"])] for h in snaps],
-            "pricesAsof": pr.get("asof"), "source": pr.get("source", {})}
+            "pricesAsof": pr.get("asof"), "source": source}
 
 
 def clean(obj):
@@ -524,7 +537,7 @@ def derive(d):
     by = collections.defaultdict(lambda: collections.defaultdict(float))
     for r in d["acts"]:
         ym = r["effective_date"][:7]
-        a = float(r["net_cash_amount"] or 0) * (rate if r["currency"] == "USD" else 1)
+        a = d["home"](r["net_cash_amount"] or 0, r["currency"])
         t, desc = r["activity_type"], r["description"].lower()
         if t == "Dividend":
             inc[ym]["div"] += a
@@ -545,7 +558,7 @@ def derive(d):
     doorway = any(r["account_type"] == "Chequing" for r in d["acts"])
     for r in d["acts"]:
         if (r["activity_type"] == "MoneyMovement" and r["activity_sub_type"] == "EFT"
-                and (r["account_type"] == "Chequing" or not doorway) and r["currency"] == "CAD"):
+                and (r["account_type"] == "Chequing" or not doorway) and r["currency"] == d["rates"].home):
             a = float(r["net_cash_amount"] or 0)
             if a > 0:
                 ym = r["effective_date"][:7]
@@ -649,8 +662,8 @@ def derive(d):
     # `role`, the reach table reads `reach` and nets a liability against the asset it names, and
     # dry powder is rules.json's symbols inside `grow`. Until 2026-09-10 net worth was five feed
     # words added up here, so a home had nowhere to go and a mortgage made net worth negative.
-    rate_f = fj.get("cadPerUnit", 0)
     fgn_cur = fj.get("currency")
+    rate_f = (d["rates"].rate(fgn_cur, d["clock"]) or 0) if fgn_cur else 0
     fgn_cad = round(fj["total"] * rate_f)
     fgn_fund_rows = [a for a in fj["accounts"] if a["type"] in FUND_TYPES]
     fgn_funds = round(sum(a["value"] for a in fgn_fund_rows) * rate_f)
@@ -668,13 +681,13 @@ def derive(d):
         only a `stated` item (a home) is read from the register. A loan is what was agreed less
         what the ledgers show coming back since (loans.py) — its balance is a copy D23 verifies."""
         src = a.get("src")
-        if loans.is_loan(a): v, cur = loans.outstanding(a, all_rows)["owed"], a.get("cur", "CAD")
-        elif src == "holdings_latest.csv": v, cur = mv.get(a["id"], 0.0), "CAD"
-        elif src == "banks.json": v, cur = bank_bal.get(a["name"], 0.0), a.get("cur", "CAD")
+        if loans.is_loan(a): v, cur = loans.outstanding(a, all_rows)["owed"], (a.get("cur") or d["rates"].home)
+        elif src == "holdings_latest.csv": v, cur = mv.get(a["id"], 0.0), d["rates"].home   # valued above
+        elif src == "banks.json": v, cur = bank_bal.get(a["name"], 0.0), (a.get("cur") or d["rates"].home)
         elif src == "foreign.json": v, cur = fgn_inst.get(a["inst"], 0.0), fgn_cur
-        else: v, cur = (a.get("balance") or 0.0), a.get("cur", "CAD")
-        if cur == "USD": v *= rate
-        elif cur and cur != "CAD" and cur == fgn_cur: v *= rate_f
+        else: v, cur = (a.get("balance") or 0.0), (a.get("cur") or d["rates"].home)
+        # any currency at today's rate (money.py); one with no rate yet counts as nothing (D9)
+        v = d["rates"].to_home(v, cur or d["rates"].home, d["clock"]) or 0.0
         # Signed from the owner's side everywhere, so a liability's amount owed is -v.
         return -v if a.get("side") == "liability" else v
 
@@ -798,7 +811,7 @@ def derive(d):
         o = loans.outstanding(a, all_rows)
         ref = o["last"] or o["since"]
         days = (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(ref)).days if ref else 0
-        out["LOANS"].append({"name": a["name"], "cur": a.get("cur", "CAD"), "owed": o["owed"],
+        out["LOANS"].append({"name": a["name"], "cur": (a.get("cur") or d["rates"].home), "owed": o["owed"],
                              "agreed": (a.get("agreed") or {}).get("amount"), "since": o["since"],
                              "back": o["back"], "out": o["out"], "last": o["last"],
                              "quiet": days if days > loans.STALE_DAYS and o["owed"] > 0 else 0,
@@ -839,10 +852,10 @@ def derive(d):
             t[big] += total - sum(t.values())
         return [[reach_lab[r][0], v, reach_lab[r][1], r] for r, v in t.items() if v]
     def one_account(a, v):
-        cur = a.get("cur", "CAD")
+        cur = (a.get("cur") or d["rates"].home)
         # a card paid past zero is listed as money with why (1.0.7: "a credit card counted as money")
         return {"n": a.get("label") or a["name"], "i": "" if a.get("role") == "owed" else a.get("inst", ""),
-                "v": round(v), "asof": a.get("asof") or "", "cur": cur if cur != "CAD" else "",
+                "v": round(v), "asof": a.get("asof") or "", "cur": cur if cur != d["rates"].home else "",
                 **({"nt": "nw.credit_note"} if a.get("credit") else {})}
     def part_accounts(role, where, total):
         """The accounts behind a row, largest first. Rounded per account, the dollar that can
@@ -914,9 +927,10 @@ def derive(d):
         # Liabilities that sit on an asset are netted on the reach table, not listed under it.
         "debtsSecured": secured,
         "holdings": len(tickers) + len(fgn_fund_rows),
-        "asof": hold_asof, "fxAsof": d["fx"].get("asof"), "fx": rate,
+        "asof": hold_asof, "fxAsof": d["usd"][1] if d["usd"] else None, "fx": rate,
+        "ratesAsof": money.rates_day(d["rates"], d["held"], d["clock"]),
         "banksAsof": (pay or {}).get("asof"),
-        "cashflow": cashflow_rows(d, accs, rate, half, out["WSINC"]),
+        "cashflow": cashflow_rows(d, accs, half, out["WSINC"]),
         "portfolio": R_inv + fgn_funds, "foreignFunds": fgn_funds,
         # Who pays money back (a friend, a family member): the register's document that carries
         # `counterparty` (schema 9), never a name in the page code.
@@ -964,7 +978,7 @@ def derive(d):
         usd = r.get("Market Value Currency") == "USD"
         p = {"account": label_of(n), "sym": r["Symbol"], "name": r.get("Name"),
              "qty": float(r["Quantity"]),
-             "mv": round(float(r["Market Value"]) * (rate if usd else 1), 2),
+             "mv": round(d["home"](r["Market Value"], r.get("Market Value Currency")), 2),
              "bv": round(float(r.get("Book Value (CAD)") or 0), 2)}
         if usd: p["usd"] = 1
         if r.get("Security Type") == "CURRENCY": p["cash"] = 1
@@ -991,7 +1005,7 @@ def derive(d):
                                        (out["SAVINGS"].get("years") or [None, None])[1])
     for p in positions:
         del p["_id"]
-    out["FX"] = {"rate": rate, "asof": d["fx"].get("asof"), "quality": d["fx"].get("quality")}
+    out["FX"] = {"rate": rate, "asof": d["usd"][1] if d["usd"] else None, "quality": d["usd"][2] if d["usd"] else "none"}
     out["HIST"] = [{"date": h["date"], "cadInv": h["cadInv"], "dry": h["dry"], "dryPct": h["dryPct"],
                     "tickers": h["tickers"], "fgn": h.get("foreign")} for h in d["hist"]["snapshots"]]
     out["FGN"] = {"asof": max((a.get("asof") or "" for a in fgn_fund_rows), default=fj["asof"]) or fj["asof"],

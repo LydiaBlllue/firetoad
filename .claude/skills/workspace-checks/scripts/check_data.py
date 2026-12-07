@@ -17,6 +17,7 @@ import loans                                                    # what a borrowe
 import settings                                                 # the numbers that are the owner's to choose, one table
 import debts                                                    # when a debt has to be paid: now, or over time
 import statements as stmts                                      # one row per statement, and the gaps between them
+import money                                                    # the home currency and the table of exchange rates
 
 from categories import CATEGORIES as _CATS                       # the categories, defined once
 CATEGORIES = set(_CATS)
@@ -420,22 +421,28 @@ def check(root):
                 warn("D8", f"foreign.json: {a['name'][:30]} has no confirmed institution "
                            f"({sym}{a['value']:,.0f})")
 
-    # -- D9 a carried-forward rate quietly rots ------------------------------
-    fp = load(root, "fx.json")
-    if fp:
-        fj = json.load(open(fp, encoding="utf-8"))
-        age = (now - datetime.date(*map(int, fj["asof"].split("-")))).days
-        # A rate carried forward for a day or two is not stale; it is simply the newest one
-        # anybody has. The complaint is that it has been carried for a WHILE (rule 9's
-        # 30 days), which is also why a workspace set up today should not be scolded.
-        if fj.get("quality") == "carried-forward" and age > 30:
-            err("D9", f"fx.json is carried-forward from {fj['asof']} ({age}d). The Wealthsimple "
-                      "activities export carries the broker's own rate — take it from there.")
-        elif age > 45:
-            warn("D9", f"fx.json is {age} days old ({fj['asof']}, {fj.get('quality')})")
-        else:
-            note("D9", f"fx.json {fj['usd_cad']} @ {fj['asof']} ({fj.get('quality')}), {age}d old"
-                       + (f" against {now_is} ({now})" if now_is else ""))
+    # -- D9 every currency held has a rate, and not an old one -----------------
+    # rates.json (money.py, schema 22) is one table for every currency. A currency the workspace
+    # holds with no rate at all counts as nothing in every total, so that is an error; a rate is
+    # only the newest anybody has for a while (a weekend, a day offline), and old past 45 days.
+    prof9 = json.load(open(load(root, "profile.json"), encoding="utf-8"))
+    if "home" not in prof9:
+        err("D9", "profile.json names no home currency (`home`) — run tools/migrate.py")
+    else:
+        rt9 = money.load(root, prof9)
+        for cur in sorted(money.held(root)):
+            p9 = rt9.at(cur, now.isoformat())
+            if p9 is None:
+                err("D9", f"no exchange rate for {cur} in rates.json: everything held in {cur} counts as "
+                          f"nothing. Run .claude/skills/update-dashboard/scripts/rates.py . --write, or type "
+                          f"its rate (source owner) if the Bank of Canada does not publish it", "reconcile")
+                continue
+            age = (now - datetime.date.fromisoformat(p9[1])).days
+            if age > 45:
+                warn("D9", f"the newest {cur} rate is {age} days old ({p9[1]}, {p9[2]})")
+            else:
+                note("D9", f"{cur} {p9[0]} @ {p9[1]} ({p9[2]}), {age}d old"
+                           + (f" against {now_is} ({now})" if now_is else ""))
 
     # -- D10 money back from a counterparty is a repayment, never income ---------
     # The register's document that carries `counterparty` names the person and, through `into`,
@@ -480,13 +487,20 @@ def check(root):
         # No snapshots yet means no import has happened; there is nothing to disagree with.
         snaps = json.load(open(hp, encoding="utf-8"))["snapshots"]
         snap = snaps[-1] if snaps else None
+        # A rate fetched when the app opens moves the page's figures and not the history, which is
+        # one point per update: the two are compared only while the page is valued at the rates
+        # the update was (schema 22). No currency to convert is None on both sides.
+        if snap and snap.get("ratesAsof") != inv.get("ratesAsof"):
+            note("D11", f"the page is valued at the rates of {inv.get('ratesAsof')}, the last update at "
+                        f"{snap.get('ratesAsof') or 'older ones'}: its figures are compared at the next update")
+            snap = None
         if snap and abs(inv["investable"] - snap["cadInv"]) > 1:
             err("D11", f"dashboard INVEST.investable {inv['investable']:,} != "
                        f"investment_history latest cadInv {snap['cadInv']:,}")
         if snap and abs(inv["dryPct"] - snap["dryPct"]) > 0.05:
             err("D11", f"dashboard dryPct {inv['dryPct']} != history {snap['dryPct']}")
         nw = re.findall(r'\{ym:"(\d{4}-\d{2})",\s*v:(\d+)\}', src)
-        if nw:
+        if nw and (not snaps or snaps[-1].get("ratesAsof") == inv.get("ratesAsof")):
             ym, v = nw[-1]
             f_tot = const_field(src, "FOREIGN", "total")
             f_rate = const_field(src, "FOREIGN", "cadPerUnit")
@@ -805,21 +819,9 @@ def check(root):
                     bank_bal[x["account"]] = x["balance"]
             for x in bj2["debts"]:
                 bank_bal[x["account"]] = x["balance"]
-        hp3 = load(root, "holdings_latest.csv")
-        if hp3:
-            fxp2 = load(root, "fx.json")
-            fx2 = json.load(open(fxp2, encoding="utf-8"))["usd_cad"] if fxp2 else None
-            with open(hp3, encoding="utf-8") as fh:
-                for r in csv.DictReader(fh):
-                    n, mv, cur = r.get("Account Number"), r.get("Market Value"), r.get("Market Value Currency")
-                    if not n or not mv:
-                        continue
-                    v = float(mv)
-                    if cur == "USD":
-                        if fx2 is None:
-                            continue
-                        v *= fx2
-                    hold_bal[n] = hold_bal.get(n, 0) + v
+        if load(root, "holdings_latest.csv"):
+            # each position at today's rate, the way update.py and rates.py write the copy
+            hold_bal.update(money.holdings_balances(root, day=now.isoformat()))
         cp2 = load(root, "foreign.json")
         if cp2:
             for x in json.load(open(cp2, encoding="utf-8"))["accounts"]:
