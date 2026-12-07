@@ -72,7 +72,7 @@ OWNER_STUB = os.path.join(TOOL, ".claude", "skills", "setup", "data", "owner_stu
 
 GUARD = """#!/bin/sh
 # Installed by tools/sync.py --install-guard. Refuses a commit whose staged files contain any
-# identifier from the owner's private deny list, which lives OUTSIDE this repository.
+# identifier from the maintainer's private deny list, which lives OUTSIDE this repository.
 # It also runs the setup's data guard: real findata/ is refused when this checkout has a remote.
 python3 "$(git rev-parse --show-toplevel)/.claude/skills/setup/scripts/guard.py" || exit 1
 DENY="__DENY__"

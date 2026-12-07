@@ -13,7 +13,7 @@ archive/*
 __pycache__/
 .claude/settings.local.json
 
-# the owner's private deny list, if a workspace is ever opened here
+# the maintainer's private deny list, if a workspace is ever opened here
 .private/
 findata/register/setup-answers.json
 
