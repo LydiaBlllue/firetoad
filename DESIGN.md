@@ -10,15 +10,18 @@
 - Title: **FIRE Toad · `<owner>`**, the owner from `findata/register/profile.json`, never typed
   into the markup. In the sidebar it is the product name, **FIRE Toad**, with the owner's name in
   small type beneath it.
-- Interface language: **English throughout** — labels, buttons, hints, empty states, every page.
-- Fifteen fixed spending categories in two groups, in English (FINANCE.md §3a,
+- Interface language: **English or Chinese, as the owner switches** — labels, buttons, hints,
+  empty states, every page. Every sentence comes from the string table, never from the page
+  code (§5b″).
+- Fifteen fixed spending categories in two groups, keyed in English (FINANCE.md §3a,
   `categories.py`): Housing, Bills · Groceries, Dining, Transport, Shopping, Software & tools, Entertainment,
-  Health, Travel, Family & gifts, Cash, Fees & interest, Other · Education. The category name
-  *is* the definition; never mix languages in it. Subscription is a mark on a repeating charge,
+  Health, Travel, Family & gifts, Cash, Fees & interest, Other · Education. The English key
+  *is* the definition and is what `findata/` stores; each language shows its own name for it
+  (`categories.label`), never a mix of the two. Subscription is a mark on a repeating charge,
   not a category.
-- **Every word that reaches the page is English.** A field in `findata/` that gets rendered is
-  written in English; reasoning in another language goes in a `zh_`-prefixed field the page never
-  reads.
+- **A field in `findata/` that gets rendered is written in English**; its Chinese, when it has
+  one, goes in the record's `zh` object (§5b″). Reasoning in another language goes in a
+  `zh_`-prefixed field the page never reads.
 
 ## 2. Visual style
 
@@ -121,8 +124,8 @@
 - **Components** (1.0.1): every stat card is drawn by `StatCard(label, value, line, options)` and
   every plain table by `DataTable(columns, rows, options)`, where one column spec sets a column's
   heading and cells together (text left, numbers right). **Lint rule S10** fails a stat card or a
-  hand-aligned table heading written outside them; the two grouped tables not yet moved (Accounts,
-  Statements) say so on their line. In 2.0 the two become the component library's Card and Table.
+  hand-aligned table heading written outside them; the one grouped table not yet moved (Accounts)
+  says so on its line. In 2.0 the two become the component library's Card and Table.
 
 <!-- LINT:PAGES pages=18 sections=4 -->
 - **The pages**: 18 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13, user 001: grouped by how far along the owner is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
@@ -526,17 +529,24 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
 - Every sentence the page shows is a key in `templates/dashboards/strings.json` with `en` and `zh`
   side by side, read through `T(key, vars)` / `TN(key, n, vars)` (plurals: `_one` / `_many`) or a
   `data-t` attribute on static markup. Nothing on screen is typed into the page code. **S11** holds
-  it: every key the page reads exists, both languages are there, both fill the same placeholders.
+  it: every key the page reads exists, both languages are there, both fill the same placeholders,
+  and no English is typed into a script string or into markup without `data-t` (a string that is
+  data, never shown, says `S11:` on its line).
 - Never build a Chinese sentence from English pieces: the whole sentence is one key, values go in
   as `{placeholders}`. Dates and lists go through the helpers (`dLong`, `ymFull`, `listJoin`…),
   never `MN + " " + year`.
 - Chinese is written the way a bank or brokerage app writes it, not spoken (the owner,
   2026-11-25): 支出 not 开销, 尚未 not 还没, 看板 never 仪表盘. A finance term a newcomer may not know
   is used and given a Glossary entry, not paraphrased.
-- The page opens in `?lang=`, else the language this browser last switched to, else the panel's
-  language at build time (`LANG_DEFAULT`). Switching reloads the page; served by the app it first
-  POSTs `api/lang`, so the panel follows. **R10** draws every page in Chinese at the narrowest and
-  widest widths: no key names on screen, no undefined, no sideways scroll.
+- **The app holds the one choice of language**: `.firetoad/settings.json` `lang`, set by the
+  switch in Settings or on a setup screen; until one is made, profile.json `lang`, else the
+  system's (`server.py` `lang`, `strings.system_lang`). The app opens every page with `?lang=`
+  that choice, so the dashboard, the panel, the setup and the window's title always agree;
+  switching POSTs `api/lang` and reloads the page. The menu bar follows the system's language,
+  as every Mac app's does. Only a page opened as a file, outside the app, falls back on its own:
+  `?lang=`, else the language that copy last switched to, else the one at build time
+  (`LANG_DEFAULT`). **R10** draws every page in Chinese at the narrowest and widest widths: no
+  key names on screen, no undefined, no sideways scroll.
 - What the owner typed (account names, plan lines, holding groups, care tiers) is shown as typed,
   in either language — unless the record carries its own Chinese beside it, an optional
   `"zh": {"<field>": "<中文>"}` (`{"name": "Emergency fund", "zh": {"name": "应急金"}}`; in a map

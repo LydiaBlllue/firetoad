@@ -20,6 +20,9 @@
   market data FIRE Toad fetches; none of it carries anything about you.
 - **The website** shows setup in four steps, the details screen first, and the Chinese page shows
   AI assist's settings in Chinese.
+- **Every word on the dashboard comes from its string table.** Four pieces of old page code that
+  wrote English straight onto the page are gone, and a check now fails any English typed into the
+  page code, so the Chinese page cannot show an English line.
 
 ## 1.5.0 — 2026-12-06
 
