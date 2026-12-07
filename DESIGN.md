@@ -555,8 +555,8 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
   2026-11-25): 支出 not 开销, 尚未 not 还没, 看板 never 仪表盘. A finance term a newcomer may not know
   is used and given a Glossary entry, not paraphrased. French follows the same rule.
 - **One rule says which language a screen speaks** (`languages.choose`): the owner's choice,
-  `.firetoad/settings.json` `lang`, set by the language menu in Settings, the sidebar or a setup
-  screen; else the first of the system's preferred languages that is a full one here; else
+  `.firetoad/settings.json` `lang`, set by the language menu in the dashboard's sidebar, the panel or a
+  setup screen; else the first of the system's preferred languages that is a full one here; else
   English. The app opens every page with `?lang=` that choice, so the dashboard, the panel, the
   setup and the window's title always agree; switching POSTs `api/lang` and reloads the page. The
   menu bar follows the system's language, as every Mac app's does. A page opened as a file,
