@@ -947,9 +947,8 @@ const WSINC = [];
 const WSDEP = [];
 // Import day: the day of the month the user drops everything into inbox/. Sources that have no
 // statement cycle (the broker exports, the foreign-account screenshots) become "owed" on this day.
-// the owner moved it from the 21st to the 26th on 2026-09-08. It is a constant because it used to
-// be three separate literals — two magic numbers and one English sentence — and the sentence
-// could drift away from the numbers silently.
+// It is a constant because it used to be three separate literals — two magic numbers and one
+// English sentence — and the sentence could drift away from the numbers silently.
 const IMPORT_DAY = 0;
 // A day of the month: "26th", 「26日」, 「1er」 (common.ordinal, with its exceptions common.ordinal_<n>).
 const ordinal = d => TX("common.ordinal", d);
