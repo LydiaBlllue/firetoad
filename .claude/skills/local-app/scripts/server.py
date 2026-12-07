@@ -903,6 +903,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 p = app.dashboard()
                 if not p:   # nothing built yet: the setup is the way in
                     return self._send(302, b"", extra=(("Location", app.base + "/panel"),))
+                # The page is opened in the app's one choice of language: an address without it
+                # (a link from the panel, a bookmark) is sent on with it, the #section kept by the
+                # browser. The page never has the choice built in (DESIGN.md §5b″).
+                if not languages.known(q.get("lang", [None])[0]):
+                    return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
                 return self._send(200, open(p, "rb").read())
             if path == "/open":
                 return self._send(302, b"", extra=(("Location", app.base + app.opens_on(q)),))

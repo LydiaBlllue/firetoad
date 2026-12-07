@@ -557,13 +557,14 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
 - **One rule says which language a screen speaks** (`languages.choose`): the owner's choice,
   `.firetoad/settings.json` `lang`, set by the language menu in the dashboard's sidebar, the panel or a
   setup screen; else the first of the system's preferred languages that is a full one here; else
-  English. The app opens every page with `?lang=` that choice, so the dashboard, the panel, the
-  setup and the window's title always agree; switching POSTs `api/lang` and reloads the page. The
-  menu bar follows the system's language, as every Mac app's does. A page opened as a file,
-  outside the app, applies the same rule itself: `?lang=`, else the language that copy last
-  switched to, else the owner's choice baked in at build time (`LANG_DEFAULT`, empty when none
-  was made), else the browser's languages, else English. The built page never depends on the
-  language of the machine that built it. **R10** draws every page in every language but
+  English. The app opens every page with `?lang=` that choice, and sends an address without it
+  on with it, so the dashboard, the panel, the setup and the window's title always agree;
+  switching POSTs `api/lang` and reloads the page. The menu bar follows the system's language, as
+  every Mac app's does. A page opened as a file, outside the app, applies the same rule itself:
+  `?lang=`, else the language that copy last switched to, else the browser's languages, else
+  English. The choice is never built into the page: the built page depends on `templates/` and
+  `findata/` alone, never on the menu or on the language of the machine that built it, so
+  switching never leaves it stale (T1). **R10** draws every page in every language but
   English, drafts included, at the narrowest and widest widths: no key names on screen, no
   undefined, no sideways scroll, and `<html lang>` is the row's tag.
 - What the owner typed (account names, plan lines, holding groups, care tiers) is shown as typed,

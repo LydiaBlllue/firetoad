@@ -223,7 +223,7 @@ def load(root):
     d["held"] = sorted(money.held(root))          # the currencies other than home it holds
     # an amount in any currency in the home one, at today's rate; no rate yet → nothing (D9)
     d["home"] = lambda amt, cur: d["rates"].to_home(float(amt), cur or d["rates"].home, d["clock"]) or 0.0
-    d["strings"] = page_strings(root)            # the page's sentences, every language, and the owner's choice
+    d["strings"] = page_strings(root)            # the page's sentences, every language
     return d
 
 
@@ -415,7 +415,7 @@ def tr_as(o, names):
 # ---------------------------------------------------------------- derivations
 def derive(d):
     out = {}
-    out["STR"], out["LANG_DEFAULT"] = d["strings"]
+    out["STR"] = d["strings"]
     out["LANGS"] = languages.page_table()
     accs = d["accounts"]["accounts"]
     port, earm, dry = account_sets(d)
@@ -1043,21 +1043,16 @@ def derive(d):
 
 def page_strings(root):
     """Every sentence the page shows, in every language (templates/dashboards/strings.json, one
-    row per key: {"en": ..., "zh": ..., "fr": ...}), and the owner's choice of language
-    (.firetoad/settings.json `lang`), or "" when none was made. The page opens in the language
-    `languages.choose` names (DESIGN.md §5b″): ?lang= on its address (the app always gives one),
-    else the choice, else the system's, which a page reads from the browser — never from the
-    computer that built it, so the built page is the same on every computer."""
+    row per key: {"en": ..., "zh": ..., "fr": ...}). Which language the page opens in is not
+    built in (DESIGN.md §5b″): the app gives every address its choice as ?lang=, and a page opened
+    as a file asks the browser. So the page is what templates/ and findata/ build, whatever the
+    language menu says (1.6.0 baked the menu's choice in as LANG_DEFAULT, and switching left the
+    page stale under T1, 2026-12-07)."""
     sp = os.path.join(root, "templates", "dashboards", "strings.json")
     try:
-        table = json.load(open(sp, encoding="utf-8"))
+        return json.load(open(sp, encoding="utf-8"))
     except (OSError, ValueError):
-        table = {}
-    try:
-        v = json.load(open(os.path.join(layout.state_dir(root), "settings.json"), encoding="utf-8")).get("lang")
-    except (OSError, ValueError, AttributeError):
-        v = None
-    return table, v if languages.known(v) else ""
+        return {}
 
 
 # Which file each constant lives in. Everything not listed is the main dashboard's.
