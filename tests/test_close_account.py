@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(_paths.SKILLS, "fetch-statements", "scripts"))
 sys.path.insert(0, os.path.join(_paths.SKILLS, "monthly-import", "scripts"))
 import check_data
 import close_account as C
+import identify
 import layout
 import money
 import status
@@ -318,6 +319,20 @@ class Exports(Demo):
         _, said = self.held()
         self.assertIn(f"TFSA was closed on {tfsa['asof']}, and this export runs to 2026-09-20", said)
         self.assertIn("held in inbox/", said)
+
+    def test_set_aside_the_held_export_is_left_and_not_asked_about_again(self):
+        # the panel's second button on the held file (POST /api/identify, "skip"): until 2026-12-07
+        # the answer was kept and not followed, because the file names its own document
+        tfsa = self.row("ws-tfsa")
+        self.shut("ws-tfsa", tfsa["asof"])
+        self.drop("holdings-report-2026-09-20.csv")
+        self.assertEqual([h[0] for h in self.held()[0]], ["holdings-report-2026-09-20.csv"])
+        self.assertTrue(identify.choose(self.tmp, "holdings-report-2026-09-20.csv", "skip")["skip"])
+        r = update.run(self.tmp)
+        self.assertEqual((r.get("held") or [], r.get("skipped")), ([], ["holdings-report-2026-09-20.csv"]))
+        self.assertTrue(os.path.exists(os.path.join(self.tmp, "inbox", "holdings-report-2026-09-20.csv")))
+        identify.choose(self.tmp, "holdings-report-2026-09-20.csv", "ask")              # taken back, it is asked about again
+        self.assertEqual([h[0] for h in self.held()[0]], ["holdings-report-2026-09-20.csv"])
 
     def test_an_export_that_no_longer_lists_the_closed_account_goes_in(self):
         tfsa = self.row("ws-tfsa")

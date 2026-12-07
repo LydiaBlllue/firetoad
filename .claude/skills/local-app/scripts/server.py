@@ -46,7 +46,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         (identify.py), in the background when not yet read
   GET  /api/identified     identify.inbox(read=False)   how many files in inbox/ are still being read
   POST /api/identify       identify.choose(file, choice) {"file", "choice": "doc:<key>" | "skip" | "ask"}: the
-                                                        owner's answer for a file nothing names
+                                                        owner's answer for a file nothing names; skip is
+                                                        for any file (a closed account's statement)
   POST /api/balance        balance.run(key, amount, asof, write) a balance no file carries; rebuilds
   GET  /api/account        add_account.run()            the statements in inbox/ no account has, each with the
                                                         accounts typed at setup it could be — nothing written
@@ -396,7 +397,7 @@ class App:
         return {"pending": len(pending)}
 
     def do_identify(self, file, choice):
-        """The owner's answer for one file nothing names: doc:<key>, skip, or ask (take it back)."""
+        """The owner's answer for one file: doc:<key> where nothing names it, skip for any, or ask (take it back)."""
         if not file or not isinstance(choice, str):
             raise ValueError("file and a choice (doc:<key>, skip or ask) are needed")
         r = identify.choose(self.root, str(file), choice)
