@@ -1,9 +1,8 @@
 """identify.py — a file is named by what it says, never by its name alone (1.5.0).
 
-On 2026-12-06 the panel listed all 68 files of an owner's inbox as "not recognised, will not be
-imported": an earlier archive had renamed them, and the names matched no pattern. The import
-would have named 47 of them by their contents; nothing at all named the broker's exports. These
-pin the rules that replaced the name: the contents decide, the name only breaks a tie, what
+A file's name proved unreliable (browsers, archives and people rename files), so a file is
+named by its contents. These pin the rules that replaced the name: the contents decide, the
+name only breaks a tie, what
 nothing names is asked once and the answer kept, and a file is read once.
 
 Every account number here is made up.

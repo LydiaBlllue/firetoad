@@ -15,7 +15,7 @@ import warnings
 
 # pypdf and, where it is installed, fontTools under it log a warning for every odd font in a bank's
 # PDF. A parser that reconciles does not need them, and 306 of one draft's 356 lines were these
-# (2026-11, user 002). Errors still come through.
+# (2026-11). Errors still come through.
 for _name in ("pypdf", "fontTools"):
     logging.getLogger(_name).setLevel(logging.ERROR)
 

@@ -1131,9 +1131,9 @@ def no_pay_check(root, base):
 
 
 def named_by_contents_check(root, base):
-    """A file is named by what it says, whatever it is called (identify.py, 1.5.0). On 2026-12-06
-    the panel listed an owner's 68 files as not recognised: an earlier archive had renamed them,
-    and the names matched no pattern. A chequing statement under a browser's copy number, an
+    """A file is named by what it says, whatever it is called (identify.py, 1.5.0). A file's name
+    proved unreliable (browsers, archives and people rename files), so a file is named by its
+    contents. A chequing statement under a browser's copy number, an
     archive's name, a bare date and no name at all; a card statement under the chequing
     statement's own pattern; and a broker export renamed — each has to come back as its document."""
     if not demo_like(root) or not os.path.exists(os.path.join(root, "tools", "fixtures.py")):
@@ -2534,7 +2534,7 @@ def undo_check(root, base):
     bad = []
     # The last step is moving the statements into archive/; a FILE where the folder should be
     # makes it fail. A read-only folder did too, except for root, which writes anyway: in a cloud
-    # session the run went through and this case failed (2026-10-28, user 002).
+    # session the run went through and this case failed (2026-10-28).
     arc = os.path.join(ws, "archive")
     os.makedirs(arc, exist_ok=True)
     os.rename(arc, arc + ".aside")
@@ -2645,8 +2645,8 @@ def own_name_check(root, base):
 
 
 def pay_etransfer_check(root, base):
-    """Pay that arrives by e-Transfer from no named sender (2026-10-28, user 002: pay stopped in
-    May, and a same-size e-Transfer every month since waited as Other income). Put one into each
+    """Pay that arrives by e-Transfer from no named sender (2026-10-28): pay by e-Transfer from
+    an unnamed sender repeats at the same size. Put one into each
     of the last three statements of a chequing ledger, import the newest, and expect the question
     to suggest Pay; confirm it as suggested and expect the ledger row retyped Payroll."""
     upd = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "update.py"))
@@ -2756,7 +2756,7 @@ def yearly_check(root, base):
 
 
 def reward_check(root, base):
-    """A card's cash back is income, on its own line, never pay (2026-10-30, user 002: a
+    """A card's cash back is income, on its own line, never pay (2026-10-30: a
     redemption sat as a credit nobody claimed). Put a cash-back credit on the newest statement of
     a card, import it, and expect it in rewards.csv, not in spending.csv, and on the page as the
     month's Rewards."""
@@ -2941,7 +2941,7 @@ def local_app_check(root, base):
     POST /api/import on one staged copy and through update.py --write on another has to leave
     the same findata/ and the same archive — the proof that the app contains no financial logic
     of its own. Also: a request without the token is 404, not 401; an import started while the
-    lock is held by a live process is 409. Since 1c (2026-11-06): one statement reaches the app
+    lock is held by a live process is 409. Since 2026-11-06: one statement reaches the app
     copy as an upload (POST /api/inbox) instead of a copy into inbox/, a typed balance goes through
     POST /api/balance on one copy and balance.py on the other, and a screenshot that is not an
     image is answered with a reason, not a crash."""

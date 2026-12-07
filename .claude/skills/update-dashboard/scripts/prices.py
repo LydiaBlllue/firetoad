@@ -95,7 +95,7 @@ def fetch_returns():
         series = (j.get("Results") or {}).get("series")
         if not series:
             # unregistered, BLS answers 25 requests a day and then sends a message instead of
-            # data: three setups in one afternoon used them up (2026-11-12, user 001)
+            # data: three setups in one afternoon used them up (2026-11-12)
             raise RuntimeError("the inflation source has answered its limit for today")
         for o in series[0]["data"]:
             if o["period"] == "M12":

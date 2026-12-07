@@ -1,29 +1,19 @@
 #!/usr/bin/env python3
 """updates.py — automatic updates and counting this copy: two switches, both on unless the owner
-turns them off, in Settings → About FIRE Toad.
-
-The owner, 2026-11-28: first "都做" (an update check that also counts, asked once, off by
-default), then 「我想要自动更新」「全自动」, then 「默认打开自动更新，可以关掉」, and last
-「计入使用人数 默认打开，可以关掉」. The switches are named 自动安装新版本 / "Install new versions
-automatically" and 匿名使用统计 / "Anonymous usage count" (her choice, the same day). So:
+turns them off. Neither is announced: both are shown, and turned off, only in Settings (Software
+Update and About FIRE Toad).
 
   automatic updates  Once a day, at start: GET the newest release's version from api.github.com
                      (this repository); when it is newer, the packaged app downloads it
                      (selfupdate.py) and switches at the next launch. Nothing about the owner
-                     goes with it, and nothing comes to us.
+                     goes with it.
   counting           One GET a day on the site's own counter (firetoad.goatcounter.com): an event
                      app-open-<version>, and the first-of-a-week, -month and -ever counts below —
                      no amount, merchant, account or file, and no id of this copy.
 
-Neither is announced: both are shown, and turned off, only in Settings → About FIRE Toad (the
-owner, 2026-11-28: 「只放在设置里」). (Quebec's Law 25, s. 9.1, asks for the most private setting by
-default; counting on by default was the owner's call after that was put to her, 2026-11-28 —
-PRIVACY-usage-data.md in the product notes.)
-
 A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
-opened on five days is five. The owner asked for all four figures (2026-11-28: copies in use by
-day, by week and by month, and copies newly counted), so the day's count goes with up to three
-more, each the first time only, the same kind of message with no version in its name:
+opened on five days is five. So the day's count goes with up to three more, each the first time
+only, the same kind of message with no version in its name:
 
      app-week    the first count of an ISO week       (copies in use that week)
      app-month   the first count of a calendar month  (copies in use that month — the figure that
@@ -35,24 +25,22 @@ only once the count went through: one that fails goes again with the next day's 
 lost one would leave this copy out of the whole week or month. Turning counting off keeps the
 three, so off and on again is not a second new copy.
 
-Both see the computer's internet address with the request, as any request does; GoatCounter
-says it does not store it (goatcounter.com/privacy, read 2026-11-28). The User-Agent is
+Both see the computer's internet address with the request, as any request does. The User-Agent is
 "FIRE-Toad/<version> (<system>)": GoatCounter files a hit whose User-Agent has no space as a
-bot and leaves it out of the counts (zgo.at/isbot UserAgent, read 2026-11-28), and Python's own
-("Python-urllib/3.x") is one.
+bot and leaves it out of the counts, and Python's own ("Python-urllib/3.x") is one.
 
 Every request is written to .firetoad/log/updates.jsonl, for support; Settings shows no list of
-them (2026-12-01, the owner: 「删掉这个」), only what the last check found. The choices live in .firetoad/settings.json under "updates".
+them, only what the last check found. The choices live in .firetoad/settings.json under "updates".
 A request that fails is not retried until the next day; it never stops the app.
 
-Checking by hand (2026-12-06, the owner: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」):
-Settings → Software Update has a "Check for Updates" button, as on an iPhone. check_now() asks
-GitHub for the newest release and nothing else — no count, whichever switch is on — and is not
-the day's check: the once-a-day requests still go the next time they are due. What any check
-found is kept with the time it ran (`checkedAt`), and the release's own notes (`notes`, one text
-per language: English is the part before "The full list is in" and the install lines, and each
-other language its <!-- zh --> … <!-- /zh --> block when a release carries one), so the page can say "Up to date, last checked today 14:32",
-"FIRE Toad 1.4.1 is available" with what changed, or that GitHub could not be reached.
+Checking by hand: Settings → Software Update has a "Check for Updates" button, as on an iPhone.
+check_now() asks GitHub for the newest release and nothing else — no count, whichever switch is
+on — and is not the day's check: the once-a-day requests still go the next time they are due.
+What any check found is kept with the time it ran (`checkedAt`), and the release's own notes
+(`notes`, one text per language: English is the part before "The full list is in" and the install
+lines, and each other language its <!-- zh --> … <!-- /zh --> block when a release carries one),
+so the page can say "Up to date, last checked today 14:32", "FIRE Toad 1.4.1 is available" with
+what changed, or that GitHub could not be reached.
 
     python3 .claude/skills/local-app/scripts/updates.py <workspace> status
     python3 .claude/skills/local-app/scripts/updates.py <workspace> check
@@ -78,7 +66,7 @@ LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 COUNT = "https://firetoad.goatcounter.com/count"
 # the site's home in each language it has pages in (languages.py `site`); the downloads are on each
 SITE = {c: "https://firetoad.app/" + r["site"] for c, r in languages.LANGS.items() if r["site"] is not None}
-TELL = "hello@firetoad.app"     # "Contact us" (2026-11-28): forwarded to the owner
+TELL = "hello@firetoad.app"     # "Contact us" (2026-11-28)
 TIMEOUT = 6
 
 
@@ -117,7 +105,7 @@ def waiting(root):
     """A folder whose owner said no in 1.2.1 and has not chosen since. 1.2.1 had one switch,
     "Check for new versions", stored as `on` (False with `declined` or `off` when the owner said
     no); 1.3.0 reads `auto` and `count`, and a missing one counts as on. So an owner who said no
-    would have had both turned on by the upgrade. The owner, 2026-12-02: 「再问一次」 — both stay
+    would have had both turned on by the upgrade. So both stay
     off, no request of either kind, until the owner chooses in Settings → About FIRE Toad (only
     there: no card on the panel); one answer settles it. A 1.2.1 folder never asked, and a new
     one, keep the default on."""
@@ -361,7 +349,7 @@ def history(root):
 
 def status(root, version=None):
     """What the Settings page and the panel need. Every result of the day's check is said, not
-    only a newer version (2026-12-01, the owner: 「app 做了事情，用户没看到」): `checked` is the day
+    only a newer version: `checked` is the day
     it ran and `reached` whether GitHub answered (None before a check), so "up to date, checked
     Dec 1" and "GitHub could not be reached" can be said too; `stageFailed`, that the download
     of the newest version did not go through."""

@@ -71,14 +71,14 @@ def _file_merchant(k, ans, table, merchants, spend):
 
 
 OWN = "Transfer"     # the answer "my own money, moved" to a transfer out: it stays a transfer
-# "I do not know what this was" is an answer (2026-11-15, user 001: "I cannot remember where this
+# "I do not know what this was" is an answer (2026-11-15: "I cannot remember where this
 # money went"). A merchant is filed Other and marked so in merchants.json, so it is not asked
 # again and can be counted; a transfer or money in stays as the import typed it. Either way the
 # question is closed.
 # Money sent with no name on it is asked before the page says "that is enough" when it is big
 # or when it repeats: a rent paid by e-Transfer left as a transfer is spending that is not
 # counted, month after month, and that matters more than every small merchant together
-# (2026-11-15, user 001). Small and seen once, it waits with the small merchants.
+# (2026-11-15). Small and seen once, it waits with the small merchants.
 ASK_FIRST = 500
 UNSURE = "Not sure"
 UNSURE_SAID = ("not sure", "unsure", "i don't know", "i do not know", "不确定", "不知道")
@@ -302,8 +302,8 @@ def run(root, write=False, ok=False, sets=(), say=None):
         if "=" not in s:
             bad.append(f"--set {s!r}: write it as N=Category or MERCHANT=Category"); continue
         who, said = (x.strip() for x in s.rsplit("=", 1))
-        # "Bills|Fido": a category, and who a bank's bill payment went to (1.0.7, feedback 104:
-        # "TELEPHONE PMT" never matched the Fido charges on the card, so no subscription was seen)
+        # "Bills|Fido": a category, and who a bank's bill payment went to (1.0.7:
+        # "TELEPHONE PMT" never matched the phone company's charges on the card, so no subscription was seen)
         said, _, paid_to = said.partition("|")
         said, paid_to = said.strip(), paid_to.strip()
         cat = next((k for k, n, *_ in categories.TABLE if said.lower() in (k.lower(), n.lower())), None)
@@ -374,8 +374,8 @@ def run(root, write=False, ok=False, sets=(), say=None):
     today = datetime.date.today().isoformat()
     changed, closed = 0, 0
     # "my own account", said of one transfer, answers every open one to or from the same
-    # account, in or out, and is remembered for the imports to come: asked once (2026-11-12,
-    # user 001 — three transfers to her own accounts were three questions)
+    # account, in or out, and is remembered for the imports to come: asked once (2026-11-12:
+    # transfers to the owner's own accounts were each a question)
     own_said = {(d.get("facts") or {}).get("other") for i, d in enumerate(items)
                 if want.get(i) == OWN and d.get("kind") == "transfer" and (d.get("facts") or {}).get("other")}
     for other in own_said:

@@ -104,7 +104,7 @@ def _exists_somewhere(root, filename):
 
 
 # ===== categories =====
-# The five questions these checks answer. Added 2026-09-08 after the owner pointed out that the
+# The five questions these checks answer. Added 2026-09-08, when the
 # script had stopped being a linter: a broken balance chain and a stale README link were coming
 # out through the same channel, with the same mark, at the same severity. The category rides on
 # each FINDING rather than on the rule, because one rule legitimately produces more than one kind
@@ -559,7 +559,7 @@ def check(path):
         err("X1", f"external resource {m.group(0)[:70]}… — dashboards must be self-contained (§4)")
 
     # -- §5b the page talks about the owner's money, never about itself (S8) -------------
-    # 2026-09-10, the owner: "the UI language has too much AI in it." The tells: the page saying
+    # 2026-09-10: the UI language read as machine-written. The tells: the page saying
     # "I", explaining how it knows ("worked out from your data"), rule numbers, file names and
     # checker vocabulary on screen. Scanned on the page CODE -- the template when there is one --
     # because the prose in tasks.json or rules.json is the owner's own and is theirs to write.
@@ -729,7 +729,6 @@ def check(path):
                         f"(some are reached by a computed name): {', '.join(unused[:8])}" + (" …" if len(unused) > 8 else ""))
 
         # -- S12 nothing technical in Settings; every agreement in PRIVACY.md (2026-11-29) ----
-        # The owner: 「把所有的 user agreement 都放在一个文件里。不要说任何 technical 的东西在页面里。」
         # A switch says what it does in one plain sentence; who receives a request, the internet
         # address and the counting schedule are written only in PRIVACY.md / PRIVACY.zh.md, which
         # About FIRE Toad, Software Update and AI assist link to. AI assist may name the companies: choosing one is

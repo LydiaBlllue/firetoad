@@ -179,7 +179,7 @@ Every row of spending is in exactly one part, so the parts always sum to the mon
 | committed | the payments the owner declared: each `committed` flow's payment that month (`fixed.py`) | the `committed` flows |
 | everyday | everything else spent, whatever its category — a phone bill included | the `everyday` flow |
 
-**Fixed costs are only what the owner declared** (1.0.7, feedback 110). A category says what a
+**Fixed costs are only what the owner declared** (1.0.7). A category says what a
 thing is, not whether it was promised: the setup's everyday figure counted every bill while the
 page left the Bills category out, and a phone bill nobody declared sat in neither line of the
 plan. Now the parts of a month are the lines of the plan, one for one: a declared payment is
@@ -190,7 +190,7 @@ everyday, declare it. The category groups now decide only that, and colour and o
 
 Money that leaves and nobody has named is a transfer, outside the sum, until the owner answers.
 
-**A month as the page shows it** (1.0.7, feedback 103): each category is what was bought in it;
+**A month as the page shows it** (1.0.7): each category is what was bought in it;
 what came back is one line, *Refunds*, and the month's total is said "after $X of refunds", so a
 refund never makes another category look like most of the month. A month whose statements have
 not all reached its last day says which stop short and where. **A first month is a full month

@@ -236,7 +236,7 @@ def merge(draft, answers, today):
             acc["balance"] = bal
             acc["asof"] = row.get("asof") or acc.get("asof") or today
     # "not mine": named in notOwned, so no figure counts it and the export that carries it is
-    # still read (2026-11-12, user 001: an account held for someone else was in net worth because
+    # still read (2026-11-12: an account held for someone else was in net worth because
     # the setup had no way to say so). The row stays in the draft — it may be the one that carries
     # the export's document — and scaffold.py leaves it out of the register.
     for i in not_mine:
@@ -295,7 +295,7 @@ def merge(draft, answers, today):
     else:
         # skipped on the screen is "no for now", as the screen says and PRODUCT.md decides. Left
         # out, the page read "never asked" and showed FIRE to anyone with money invested, and the
-        # first import asked the same question again (2026-11-12, user 001)
+        # first import asked the same question again (2026-11-12)
         plan["fire"] = {"goal": False, "asked": today, "skipped": True}
     pens = []
     for p in m.get("pensions") or []:

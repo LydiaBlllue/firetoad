@@ -8,7 +8,8 @@ anything. The import, the panel and fetch.py name each file by its contents
 (update-dashboard/scripts/identify.py); the pattern is only what the panel's "how do I get it"
 says the bank calls the file. A setup that read files an archive had already renamed recorded
 the archive's name as the pattern — `<date>_BMO_CHQ123_<Month D, YYYY>.pdf` — and the panel then
-listed every file in that owner's inbox as not recognised (2026-12-06). Each such pattern loses
+recognised none of them. A file's name proved unreliable (browsers, archives and people rename
+files), so a file is named by its contents. Each such pattern loses
 the archive's part, the filing day and the tag: `<Month D, YYYY>.pdf`.
 
 Nothing else moves. `profile.json` becomes "schema": 21. Safe to run twice: a workspace already

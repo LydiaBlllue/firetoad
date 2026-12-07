@@ -13,7 +13,7 @@ Canada's, by day). Now:
   - findata/ledgers/rates.json holds every rate, by currency and day, with its source
     (money.py): prices.json's `usdcad` as the bank's (`boc`); fx.json's rate and its history as
     the broker's (`broker`), only for a workspace the bank's series does not reach, since the
-    bank's rate is the one that values (the owner, 2026-12-06); foreign.json's `cadPerUnit` as
+    bank's rate is the one that values (2026-12-06); foreign.json's `cadPerUnit` as
     the owner's (`owner`), dated by foreign.json's `asof`;
   - fx.json is removed, prices.json loses `usdcad`, foreign.json loses `cadPerUnit`;
   - a broker activities document's `reconcile` no longer says to refresh fx.json;

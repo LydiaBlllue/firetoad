@@ -118,7 +118,7 @@ h1{font-size:21px;font-weight:700;letter-spacing:-.2px}
 /* --- Motion (2026-09-06). Two rules only: a page change should be felt, and anyone who has
    asked their system for less motion gets none. Nothing loops, nothing runs past 120ms. --- */
 /* A page slides in; it never fades. A fade from opacity 0 is held when the browser throttles a
-   background tab or a screenshot tool, and the page read as blank for a second (user 002, #32). */
+   background tab or a screenshot tool, and the page read as blank for a second (#32). */
 @keyframes pageIn{from{transform:translateY(4px)}to{transform:none}}
 section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 @media (prefers-reduced-motion: reduce){
@@ -152,7 +152,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .set-in.w-m{width:62px}.set-in.w-c{width:112px}
 .set-meta{font-size:11.5px;color:var(--muted);margin-top:4px}
 .set-meta button{font:inherit;color:var(--bar);background:none;border:0;cursor:pointer;padding:0}
-/* Settings in sections (1.1.0, the owner: "like the Claude app"): the list on the left, on a
+/* Settings in sections (1.1.0): the list on the left, on a
    narrow window a row of tabs on top; each section a title and rows. Your numbers, AI assist. */
 .set-wrap{display:flex;gap:32px;align-items:flex-start}
 .set-nav{width:184px;flex:none;display:flex;flex-direction:column;gap:2px;position:sticky;top:16px}
@@ -427,8 +427,7 @@ tr.grp.foldable{cursor:pointer}
 tr.grp.foldable:hover td{filter:brightness(.97)}
 .fold-c{display:inline-block;width:14px;color:var(--muted);font-weight:400}
 .fold-n{color:var(--muted);font-weight:400;font-size:11.5px;margin-left:6px}
-/* Narrower than 1120px (2026-11-03, the owner: "if a card runs past the page, collapse part of
-   it"): side-by-side cards stack, and a table drops its .opt columns -- secondary detail that the
+/* Narrower than 1120px (2026-11-03): side-by-side cards stack, and a table drops its .opt columns -- secondary detail that the
    row's hover or another page still carries. Below 800px the page scrolls. */
 @media (max-width:1119px){
   .cat-split,.yr-split,.grid-2,.split3{grid-template-columns:minmax(0,1fr)}
@@ -961,8 +960,7 @@ const fmt = n => { const r = Math.round(n) + 0; return (r < 0 ? "\u2212" : "") +
 // ===== Components (1.0.1): every stat card and table is drawn by one of these, never by hand =====
 // A card was nine slightly different helpers and two dozen pieces of hand-written markup, and a
 // table set its own alignment column by column, so each new page was written from scratch and
-// each one could get it wrong (2026-11-05, the owner: "why does every UI change break
-// something?"). check_design's S10 fails markup for a card or a table written outside them.
+// each one could get it wrong (2026-11-05). check_design's S10 fails markup for a card or a table written outside them.
 // StatCard: a label, one number (or "\u2014" when there is none), at most one line under it.
 //   o.color  the number's colour · o.text  a word, not a number (smaller) · o.capCls  the line's
 //   class · o.raw  the line is already markup (a delta line)
@@ -1019,7 +1017,7 @@ const dLong = d => T("common.date_md", dParts(d));
 const dFull = d => T("common.date_mdy", dParts(d));
 const dShort = d => String(d).slice(0,4) !== TODAY.slice(0,4) ? dFull(d) : dLong(d);
 // What a year's figures cover, said as the months they come from: two months of a year are
-// "Aug–Sep 2026", not "2026" (2026-11-12, user 001: "Income in 2026" over two months read as a
+// "Aug–Sep 2026", not "2026" (2026-11-12: "Income in 2026" over two months read as a
 // year's). A whole year is the year.
 const yrSpan = (yr, months) => {
   const ms = [...new Set(months)].filter(m => m.startsWith(yr)).sort();
@@ -1031,7 +1029,7 @@ const yrSpan = (yr, months) => {
 // calendar has not finished it, or it has and a statement for it has not come yet.
 const notInYet = ym => {
   if(ym >= TODAY.slice(0,7)) return T("shell.month_still_going", {month: ymFull(ym)});
-  // a month that has ended: which statements stop short of its last day, and where (feedback 103)
+  // a month that has ended: which statements stop short of its last day, and where
   const last = ym + "-" + String(new Date(Number(ym.slice(0,4)), Number(ym.slice(5,7)), 0).getDate()).padStart(2, "0");
   const short = Object.entries(STMT_END).filter(([k, e]) => e && e < last).map(([k, e]) => e >= ym + "-01"
     ? T("shell.month_missing_item_to", {account: k, date: dLong(e)}) : T("shell.month_missing_item_none", {account: k}));
@@ -1081,7 +1079,7 @@ const CP = INVEST.counterparty || null;   // who pays money back, from cashflow.
 const VERSION = "1.5.0";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The page's "today" is the day it was built (TODAY), and the app builds it for today before it
 // serves it. Left open past midnight it would go on counting ages, the month and what is due
-// from yesterday (2026-12-04, user 001). So, served by the app, the page loads itself again
+// from yesterday (2026-12-04). So, served by the app, the page loads itself again
 // the next time it is looked at on a later day — once the app has answered, since a reload from
 // an app that has quit would put an error where the page was — and says nothing: what the app
 // can do by itself is not asked of the owner. A page that arrives already behind is one the app
@@ -1110,7 +1108,7 @@ addEventListener("DOMContentLoaded", () => {
 // The brand is data, not markup: it used to be typed into the <title>, the sidebar and the link
 // between the two dashboards, which is three places to miss when someone makes this theirs.
 // FIRE Toad is the product; the owner's name is the instance. Both are shown, neither typed
-// into markup: the name comes from findata/profile.json (the owner, 2026-09-10).
+// into markup: the name comes from findata/profile.json (2026-09-10).
 const PRODUCT = T("shell.brand");
 document.title = PROFILE.owner ? T("shell.doc_title", {owner: PROFILE.owner}) : PRODUCT;
 addEventListener("DOMContentLoaded", () => {
@@ -1151,7 +1149,7 @@ addEventListener("DOMContentLoaded", () => {
 });
 
 const NAV = [
-  // Grouped by how far along the owner is, not by topic (2026-11-13, user 001): getting started,
+  // Grouped by how far along the owner is, not by topic (2026-11-13): getting started,
   // setting a goal, staying on track, and after FIRE. Until then the groups were topics (money in
   // and out, plan, investing, monthly import), while setup, the import and the knowledge path each
   // sorted the product another way. Page keys never change, so an old link or a saved state
@@ -1245,7 +1243,7 @@ const WAITS = {
   // nothing invested yet still has a target to read. Drawdown also waits for something invested,
   // so nobody with nothing invested reads that the money runs out.
   // and, since 1.0.5, for anyone it has a number for: three months of income and spending give
-  // the years to financial independence without a goal (2026-11-15, user 001)
+  // the years to financial independence without a goal (2026-11-15)
   fire:   () => GOAL() || (SAVINGS.years && SAVINGS.years[1] !== null) ? "" : "shell.wait_fire_goal",
   coast:  () => !GOAL() ? "shell.wait_fire_goal" : INVESTED() ? "" : "shell.wait_invested",
 };
@@ -1337,7 +1335,7 @@ function setPage(p){
 
 // A grouped table (Accounts by institution, Holdings by role or account) that is taller than the
 // window folds to its group rows, each with how many rows it holds; a click opens or closes one
-// (the owner, 2026-11-03: "if a card runs past the page, collapse part of it"). Decided once,
+// (2026-11-03). Decided once,
 // the first time the table is seen, because a hidden page has no height to measure.
 function foldGroups(tbl, noun){
   if(!tbl) return;
@@ -1566,8 +1564,8 @@ function moveTip(ev){
 }
 function hideTip(){ tip.style.opacity = 0; tip.classList.remove("sticky"); }
 // A number shows its working on hover. A word shows its meaning only when clicked, in a box that
-// stays, and the Glossary is one more click from there (1.0.7, the owner: an explanation should
-// not open by itself, and the page should not be left by one click). Esc or a click elsewhere
+// stays, and the Glossary is one more click from there (1.0.7): an explanation should
+// not open by itself, and the page should not be left by one click. Esc or a click elsewhere
 // closes it.
 const calcOf = el => [calcHtml(JSON.parse(el.dataset.calc), el.textContent.split(" of ")[0]), "raw"];
 function openWord(ev, el){
@@ -1784,14 +1782,14 @@ function renderNwChart(){
   $("nwCap").textContent = sentences([T(d >= 0 ? "home.nw_up_since" : "home.nw_down_since", {amount: fmt(Math.abs(d)), month: ymFull(pts[0].ym)}),
     missTxt, !dense && pts.some(p => p.cadOnly) ? T("home.nw_hollow") : ""]);
 }
-// The share the owner holds a band on is named after their bucket: "Dry powder" is one owner's
-// word for her safe end, and an owner with a bond band reads "Bonds" (2026-11-03).
+// The share the owner holds a band on is named after the owner's own bucket: an owner with a
+// bond band reads "Bonds" (2026-11-03).
 function bandLab(){
   const b = (RULES.buckets || []).find(x => x.target);
   return !b || b.key === "dry" ? term("dry_powder", T("port.dry_powder")) : own(b, "name");
 }
 // The band is the owner's own rule: with no bucket set there is no rule to measure against, and
-// "Dry powder 0.0%" beside the cash at the broker read as a contradiction (2026-11-12, user 001).
+// "Dry powder 0.0%" beside the cash at the broker read as a contradiction (2026-11-12).
 const hasBand = () => (RULES.buckets || []).some(x => Array.isArray(x.target));
 function renderHome(){
   // a folder not set up yet, opened by the setup's Skip (1.3.0, 2026-12-02): one line, and the way
@@ -1886,7 +1884,7 @@ function renderHome(){
   // a bar, what the years assume and the way to the FIRE page. It is what the tool is for, and
   // it used to be one of four cards the same size; its card leaves the row when it is drawn
   // here. Then what the newest update changed, which the page said only under Updates, so the
-  // owner back from an import sees what moved without looking for it (2026-12-02, user 001).
+  // owner back from an import sees what moved without looking for it (2026-12-02).
   const heroYrs = GOAL() && !unset("planBase") && SAVINGS.years ? yrsTxt(SAVINGS.years) : null;
   const HF = heroYrs ? fireNow() : null;
   $("homeHero").innerHTML = !heroYrs ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.yrs_label")+'</div>'
@@ -1917,7 +1915,7 @@ function renderHome(){
 
   // Net worth, both cuts in one card: a row per purpose, its bar as long as its share and
   // coloured by reach; the row's number opens the accounts in it. Then total assets and what is
-  // owed (the owner, 2026-10-26), and the reach totals, each a term and a number.
+  // owed (2026-10-26), and the reach totals, each a term and a number.
   const widest = Math.max(1, ...NWPARTS.map(r => r.v));
   $("bothLab").innerHTML = term("net_worth", T("home.net_worth_card"));
   $("bothBig").innerHTML = numx(fmt(NW_GLOBAL), [[T("home.you_own"), fmt(gross)], [T("home.you_owe"), "\u2212"+fmt(NW_DEBT)]], "", true);
@@ -1949,7 +1947,7 @@ function renderHome(){
 }
 
 
-// ===== Monthly plan (2026-09-07: the owner: guilt-free, replaces the category caps) =====
+// ===== Monthly plan (2026-09-07: guilt-free, replaces the category caps) =====
 // The old page put a cap on Dining, Shopping and Subscription and turned them red. That was
 // always at odds with FINANCE.md §3, which says the opposite: pay yourself first, and then the
 // rest of the money is yours without being audited line by line. This page does that literally.
@@ -2425,7 +2423,7 @@ function catMedian(cat, ym){ const u = catUsual(ym); return u ? (u.cats[cat] || 
 // A usual month, whole: the median of the monthly totals over the same window. Until
 // 2026-10-26 the card added up only the categories that ran over and let the ones that ran under
 // count for nothing, so it showed a gap no two figures on the page could produce.
-// A usual month (2026-11-05, the owner: one name, one sum): everything spent, a yearly charge
+// A usual month (2026-11-05: one name, one sum): everything spent, a yearly charge
 // spread over its twelve months, averaged over the full months before `ym` — up to twelve, the
 // months set aside as unusual left out. Big months are in it, because they happen. Unlike the
 // planning figure's calibration it keeps the categories that end before FIRE: today they are
@@ -2454,7 +2452,7 @@ function renderCatPage(){
     .filter(v => Math.abs(v) > 0.005);
   const rows = CATS.map(c => {
     const items = es.filter(e => e.category === c.k).sort((a,b) => b.amount - a.amount);
-    // a category is what was bought in it; what came back is one line of its own (1.0.7, feedback 103)
+    // a category is what was bought in it; what came back is one line of its own (1.0.7)
     return {k:c.k, col:c.c, items, v:items.reduce((s,e) => s + Math.max(e.amount, 0), 0), med:catMedian(c.k, viewYM)};
   }).filter(r => r.v > 0.005).sort((a,b) => b.v - a.v);   // a category with only money back is in Refunds
   // Compared in dollars, not ratios. Two categories typically sit at zero (Transport, Other),
@@ -2630,9 +2628,8 @@ function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct,
 
 
 // Months that exist but do not describe a normal month of your life. A month can be unusable
-// for reasons the data cannot see -- The owner, 2026-09-07: "I wasn't in Canada in January or
-// February, that average is meaningless." The cards agree: Dec through Feb carry nothing but subscriptions renewing themselves,
-// and the first grocery/petrol/restaurant charge is 2026-03-08. A single start-of-data cutoff
+// for reasons the data cannot see -- an owner away for two months, say, whose cards carry
+// nothing but subscriptions renewing themselves. A single start-of-data cutoff
 // could not express that, so the exclusions are a named list with reasons, and the reasons are
 // shown on the page rather than buried here.
 // These months still count in totals -- they happened. They are left out of COMPARISONS only:
@@ -2644,7 +2641,7 @@ const skipReason = m => { const v = MONTH_SKIP[m]; return v && v.t ? T(v.t, {acc
 // Closed, and worth comparing against.
 const usableMonths = () => MONTHS.filter(m => m <= covEnd && !skipped(m));
 // What a card that needs three full months says until then: how many are still to come, so a
-// first month reads as on its way, not as broken (2026-11-12, user 001: "Needs three full
+// first month reads as on its way, not as broken (2026-11-12: "Needs three full
 // months" on four cards after a one-month setup).
 const moreMonths = () => {
   const k = Math.max(1, 3 - usableMonths().length);
@@ -2828,15 +2825,14 @@ function renderSettings(){
 // so the page asks the app (api/updates) when the section is opened. "Contact us" is an email the
 // owner writes and sends from their own mail app; it works from a page opened as a file too.
 const TELL = "hello@firetoad.app";
-// 隐私与条款 / Privacy & Terms (2026-11-29, the owner: every user agreement in one document, nothing
-// technical on the page): Settings says each switch in one plain sentence and links here.
+// 隐私与条款 / Privacy & Terms (2026-11-29): every user agreement in one document, nothing
+// technical on the page. Settings says each switch in one plain sentence and links here.
 // The site has the pages of a language once LANGS[LANG].site says where; until then, the English ones.
 const PRIVACY = "https://firetoad.app/" + (L.site || "") + "privacy/";
 const privacyH = () => '<p class="fine">' + T("set.privacy.line", {link: '<a href="' + PRIVACY + '" target="_blank" rel="noopener noreferrer">' + T("set.privacy.name") + ' ↗</a>'}) + '</p>';
 let UPD_ST = null, updBusy = false, updPoll = null, updChecking = false;
 // What a switch did is said at once, in a toast, and stays on the Version row: up to date, being
-// downloaded, downloaded, not downloaded, GitHub not reached (2026-12-01, the owner: 「app 做了事情，
-// 用户没看到」). While a download runs, the section asks the app again every few seconds.
+// downloaded, downloaded, not downloaded, GitHub not reached (2026-12-01). While a download runs, the section asks the app again every few seconds.
 function updSaid(body, st){
   if(body.check) return st.reached === false ? T("set.update.unreached") : st.newer ? T("set.update.available", {latest: st.latest}) : T("set.update.uptodate", {version: VERSION});
   if(body.install) return st.staged ? T("set.update.restarting", {latest: st.latest}) : T("set.update.downloading", {latest: st.latest});
@@ -2900,7 +2896,7 @@ window.addEventListener("hashchange", () => {
 });
 
 // ===== Software Update (2026-12-06) =====
-// The owner: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」 So, as in an iPhone's
+// As in an iPhone's
 // Settings › General › Software Update: this version, what the last check found and when, a
 // Check for Updates button, and for a newer version what it changes and Update Now (download,
 // check the signature, quit and open the new version: app.py relaunch_later). Install new
@@ -2974,7 +2970,7 @@ function renderUpdate(){
   }
   h += '</div>';
   // Install new versions automatically, as Automatic Updates sits on an iPhone's Software Update.
-  // An owner who said no in 1.2.1 is asked once more, here only (2026-12-02, 「再问一次」): both
+  // An owner who said no in 1.2.1 is asked once more, here only (2026-12-02): both
   // switches are off until they choose; Keep off answers it too (updates.waiting)
   h += (app && st.ask ? '<div class="set-ask">' + T("set.about.ask") + ' <button class="pill" data-upd="keep"' + (updBusy ? " disabled" : "") + '>' + T("set.about.keep_off") + '</button></div>' : "")
     + '<div style="margin-top:18px">' + setRowH(T("set.about.check"), T("set.about.check_why"), updSwitch("auto", autoOn, T("set.about.check"), app), "") + '</div>';
@@ -3002,7 +2998,7 @@ function renderAbout(){
     + setRowH(T("set.about.count"), T("set.about.count_why"), updSwitch("count", countOn, T("set.about.count"), app), "");
   if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
   h += privacyH();
-  // no "What was sent" list (2026-12-01, the owner: 「删掉这个」); the requests are still logged in
+  // no "What was sent" list (2026-12-01); the requests are still logged in
   // .firetoad/log/updates.jsonl, and the line under Version says what the last check found
   const mail = 'mailto:' + TELL + '?subject=' + encodeURIComponent(T("set.about.subject", {version: VERSION}));
   h += '<div style="margin-top:22px">' + setRowH(T("set.about.tell"), T("set.about.tell_why") + '<div class="tell-to">' + TELL + '</div>',
@@ -3162,7 +3158,7 @@ function renderSubs(){
     '<div class="leg-row'+(s.active?"":" off")+'"><span class="nm">'+s.name+(s.active?' <span class="sub-badge">'+T("subs.active_badge")+'</span>':"")+'</span><span class="meta num">'+TN("subs.charges", s.n, {date: dLong(s.last.date)})+'</span><span class="v num">'+fmt2(s.last.amount)+'</span></div>').join("")
     : '<div class="empty">'+T("subs.empty")+'</div>';
   // a charge is a subscription once it comes back three months running: fewer months than that
-  // and none can be seen yet, which is said, not left to look like "none" (feedback 104)
+  // and none can be seen yet, which is said, not left to look like "none"
   const span = MONTHS.length;
   if(span < 3) $("subs").innerHTML += '<div class="cap" style="margin-top:8px">'
     + TN("subs.too_few_months", span) + '</div>';
@@ -3180,8 +3176,8 @@ function renderInv(){
 const FOREIGN = {};
 const FOREIGN_CAD = Math.round(FOREIGN.total * FOREIGN.cadPerUnit);   // indicative CAD value of foreign-currency assets
 // FIRE is measured on the PORTFOLIO — the money that will actually be drawn down — not on net
-// worth, which also holds a first-home fund, a chequing buffer and money abroad (the owner,
-// 2026-09-10). Net worth stays as the standard reference line in the header and the tables.
+// worth, which can also hold a first-home fund, a chequing buffer and money abroad
+// (2026-09-10). Net worth stays as the standard reference line in the header and the tables.
 const PORTFOLIO = INVEST.portfolio;
 const PERF = {};   // the benchmark comparison, from prices.json and the snapshots (rebuild.py benchmark_run)
 const PORT_HISTORY = [];   // one portfolio value per month, from investment_history.json
@@ -3190,12 +3186,8 @@ const NW_GLOBAL = INVEST.netWorth + FOREIGN_CAD;             // net worth  (2026
 // ===== Line chart: cumulative net transfers to the broker (wsOut − wsIn from chequing) =====
 
 // ===== FIRE tab — target = the planning figure you set, × 12 × 25 =====
-// The owner, 2026-09-07: "the FIRE baseline should be set by hand. The computed one should only
-// calibrate it." The target is built on a
-// number she chooses, not on whatever the last three months happened to look like. The measured
-// median is still computed — it just moved from driver to check, and shows up beside her figure
-// with the gap spelled out. Seeded at 2790 = the value the old formula produced, so nothing
-// jumped on the day it changed.
+// The target is built on a planning figure the owner sets; the measured median is shown beside
+// it as a check.
 const COMMITTED_KEEP = 0;
 // The owner's buckets (findata/rules.json): which symbols are dry powder, and how holdings group.
 // No band or cap is judged on the page since 2026-10-28.
@@ -3391,14 +3383,13 @@ const RET_HIST = {};
 const PH = {grow:"#2a78d6", coast:"#1baf7a", draw:"#eda100", care:"#4a3aa7", ltc:"#a8324f"};
 
 // ===== Care at home =====
-// The owner, 2026-09-07: "I want to grow old at home." Worth being blunt about: in Canada, ageing at home is
+// For an owner who wants to grow old at home. Worth being blunt about: in Canada, ageing at home is
 // the EXPENSIVE option once care gets heavy. Provincial health insurance pays for medicine, not
 // for someone to be in the house. Publicly funded home care exists but is measured in a few
 // hours a week; everything past that is bought by the hour. A public long-term-care bed is
 // means-tested and capped; a live-in caregiver is not.
 // Costs below are 2026 Ontario, in today's money, per month.
-// The owner, 2026-09-07: "I'd only stay at home for light care. Anything heavier and I'd go into a
-// facility." That is a decision rule, not a
+// Light care at home, anything heavier in a facility: that is a decision rule, not a
 // menu, so the model encodes the rule: light care at home for a while, then a facility. It is
 // also the financially sane rule — past light care, staying home costs several times a bed.
 // Care is labour, and labour outruns the general price level (Baumol). Everything else here is
@@ -3564,7 +3555,7 @@ function renderCoast(target, annualSpend){
   }
   const lasts = run.dead === null;
   // An empty pot is not a plan that fails: there is nothing to draw from yet, and "runs out at
-  // <today's age>" reads as a contradiction beside a drawdown age decades away (2026-11, user 002).
+  // <today's age>" reads as a contradiction beside a drawdown age decades away (2026-11).
   const empty = atDraw <= 0;
 
   // Coast is a FIRE question (when do you get there), so it is answered on the FIRE page.
@@ -3623,7 +3614,7 @@ function renderCoast(target, annualSpend){
     + '<div class="cap" style="margin-top:6px">'+T("draw.inflation_cap", {amount: fmt(MONTHLY_CONTRIB)})+'</div>';
 
   const bt = backtest(atDraw, drawM, drawAge, careAge, ltcA, ltc);
-  // The answer is two cards, side by side (2026-11-15, user 001): what a steady return gives,
+  // The answer is two cards, side by side (2026-11-15): what a steady return gives,
   // and how often real history did as well. The sliders and the chart are the next card.
   const steady = lasts ? T("draw.lasts_to", {end: LIFE_TO}) : T("draw.runs_out_at", {age: Math.floor(run.dead)});
   const okShare = bt ? bt.ok / bt.n : null;
@@ -3854,7 +3845,7 @@ function renderSubStats(){
   const ytd = subs.reduce((a,e) => a + e.amount, 0);
   const closed = MONTHS.filter(m => m <= covEnd && m.startsWith(yr)).length || 1;   // this year's full months only
   const perMo = ytd/closed;
-  // The biggest single subscription. This card used to name one owner's vendors ("AI tools").
+  // The biggest single subscription.
   const byBrand = SUB_KEYS.map(b => ({name:b.name, v: subs.filter(e => e.sub === b.name).reduce((a,e)=>a+e.amount,0)}))
                           .sort((a,b)=>b.v-a.v)[0];
   const base = PLAN_BASE;
@@ -3903,8 +3894,8 @@ function renderAccounts(){
     + StatCard(term("portfolio", T("acct.card_invested")), fmt(PORTFOLIO))
     + StatCard(T("acct.card_you_owe"), fmt(NW_DEBT), bad ? TN("acct.card_gaps", bad) : "");
 
-  // Grouped by institution, biggest first, and inside each the biggest account first (2026-11-03,
-  // the owner asked for a table that reads at a glance). Four columns: the account, with its type
+  // Grouped by institution, biggest first, and inside each the biggest account first (2026-11-03),
+  // a table that reads at a glance. Four columns: the account, with its type
   // and number beneath; what it is for, in one line; the date; the balance. A group row gives the
   // institution's net position in each currency it holds and, for another currency, roughly what
   // that is in dollars. Currencies are never added together inside a row (§7).
@@ -3916,8 +3907,8 @@ function renderAccounts(){
       : [ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : "", REACH_TERM[a.reach] && a.reach !== "today" ? term(REACH_TERM[a.reach]) : ""]
           .filter(Boolean).join(" \u00b7 ") || T("acct.for_none");
   const loanOf = a => LOANS.find(l => l.key === a.key || l.name === a.name);
-  // What is still unaccounted for sits on the row it is about (2026-11-03, the owner: not a card
-  // at the foot): a mark beside the balance, the story and the fix on hover. A gap that belongs to
+  // What is still unaccounted for sits on the row it is about (2026-11-03), not a card
+  // at the foot: a mark beside the balance, the story and the fix on hover. A gap that belongs to
   // no account is one line above the table; with none, nothing is said.
   const SYM = {bad:['\u2717','#d03b3b'], warn:['\u26a0','#c98500']};
   // the sentence carries its own full stops, so one already at the end of a part is dropped
@@ -3933,8 +3924,7 @@ function renderAccounts(){
     .map(g => Object.assign(g, {v:g.rows.reduce((t,a) => t + cad(a), 0)}))
     .sort((x,y) => y.v - x.v);
   groups.forEach((g, gi) => {
-    // One figure per institution, in dollars (2026-11-03, the owner: "so many currencies, it is a
-    // mess"). An account in another currency shows its own amount beneath its dollar figure.
+    // One figure per institution, in dollars (2026-11-03). An account in another currency shows its own amount beneath its dollar figure.
     const sums = g.rows.some(a => a.balance !== null) ? money2(g.v, "CAD") : T("acct.group_no_balance");
     out += (gi ? '<tr class="gap"><td colspan="4"></td></tr>' : '')
          + '<tr class="grp' + (gi ? "" : " first") + '"><td>' + g.inst + '</td><td class="opt"></td><td></td><td class="num">' + sums + '</td></tr>';
@@ -3963,7 +3953,7 @@ function renderAccounts(){
                + '<div class="as">' + money2(a.balance, a.cur) + '</div>') + '</td></tr>';
     });
   });
-  // The owner, 2026-09-08: "add a CAD total to the accounts page". This is the one place the page crosses
+  // A CAD total for the accounts page. This is the one place the page crosses
   // currencies, so it shows the rate it used and what it had to leave out. It is a check, not a
   // new number -- it has to land on the same figure as the header's net worth.
   const totCad  = known.reduce((t,a) => t + a.balance * RATE[a.cur], 0);
@@ -3990,7 +3980,7 @@ function renderAccounts(){
 
 // ===== Data sources: one row per file the owner drops in, one list of what is still missing =====
 // Replaces the old Coverage / Freshness / Import day pages, which each enumerated the same
-// sources from a different angle (2026-09-06: the owner: "some of this repeats and could be brought together").
+// sources from a different angle (2026-09-06).
 // Which months each source has actually been handed in. Derived at build time from the
 // statement ids in the ledgers, the [TAG] in spending.csv, and the archive filenames.
 const SUBMITTED = {};
@@ -4163,7 +4153,7 @@ function overdueSources(){
 
 // Two dates under the net worth, nothing else: the day every account's numbers are complete
 // to (the oldest of the newest statements, optional ones left out), and the day of the last
-// update. What is missing or waiting is the To do page's to say (the owner, 2026-10-27).
+// update. What is missing or waiting is the To do page's to say (2026-10-27).
 function headerLine(){
   const req = SOURCES.filter(r => !r.optional).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
@@ -4172,7 +4162,7 @@ function headerLine(){
   // this page (its address carries /t/<token>/, and "panel" beside it is the panel), the app or
   // the chat when the file was opened from disk (2026-11-07)
   // the count says what is to be done with it: "27 to confirm" left the owner asking 27 of
-  // what (2026-11-12, user 001). One short line, as before: what each one is, is the panel's to say
+  // what (2026-11-12). One short line, as before: what each one is, is the panel's to say
   // On the web (the live demo) there is no app and nobody to answer them, so the line says nothing
   // (2026-11-16: "open FIRE Toad" read as a broken promise to a visitor).
   const open = (DECISIONS || []).filter(d => d.status === "open").length;
@@ -4375,10 +4365,10 @@ const IV = (function(){
 
   // ----- structure: three cuts of the whole portfolio
   function renderBarbell(){
-    // Three cuts of the same portfolio (the owner, 2026-10-26): by the currency it is held in, by
+    // Three cuts of the same portfolio (2026-10-26): by the currency it is held in, by
     // what kind of asset it is, and by the account it sits in — each account as the broker names
-    // it, a fund abroad by the institution that holds it (2026-11-17, the owner: "by account /
-    // broker", in place of the buckets, which are a rule of one owner's and not where money is).
+    // it, a fund abroad by the institution that holds it (2026-11-17), in place of
+    // the buckets, which are a rule of one owner's and not where money is).
     const port = positions.filter(p => !EARMARK.includes(p.account));
     const cut = (keyOf, order) => {
       const m = {};

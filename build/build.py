@@ -16,7 +16,7 @@ app's own window, appwindow.py) come along.
 
 What never goes in: a workspace. The build refuses to run from a checkout whose findata/ is not
 the demo (profile.json `demo: true`), a sign it is someone's folder, and it adds no inbox/,
-archive/, .private/, product/ or feedback/: the same lines the privacy guard draws for a commit.
+archive/ and no folder the privacy guard excludes.
 
 Signing: a release is built with --sign and --notarize, so any Mac opens it with a double-click.
 Without --sign the app is ad-hoc signed: a local build that runs on this Mac only. With --sign (a Developer ID Application identity) every library is signed inside out with
@@ -24,14 +24,8 @@ the hardened runtime, then the app with build/entitlements.plist; --sign - does 
 a local test that the app still runs hardened. With --notarize (a notarytool keychain profile)
 the app is sent to Apple and stapled, then the disk image: what a public download needs.
 
-Signing for real, once per Mac:
-  1. An Apple Developer Program membership (developer.apple.com/programs, as an individual).
-  2. Xcode → Settings → Accounts → the Apple ID → Manage Certificates → + → Developer ID
-     Application. `security find-identity -v -p codesigning` then lists it.
-  3. An app-specific password (account.apple.com → Sign-In and Security), then
-     xcrun notarytool store-credentials firetoad --apple-id <the Apple ID> --team-id <team>
-     which asks for that password and keeps it in the Keychain under the profile "firetoad".
-  4. python3 build/build.py --sign "Developer ID Application: <name> (<team>)" --notarize firetoad
+--sign takes an identity as `security find-identity -v -p codesigning` lists it; --notarize, a
+profile saved by `xcrun notarytool store-credentials`.
 
 Python: with uv installed, PyInstaller runs on uv's own CPython (PYTHON, for the --arch chip),
 never whatever python3 the Mac has: the interpreter goes into the app, and the oldest macOS the

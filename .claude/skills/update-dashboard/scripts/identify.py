@@ -9,12 +9,10 @@
 WHY. Until 1.5.0 a file was named twice, two ways. The setup read every file (a PDF by the
 parsers, a CSV by its columns, an OFX by its account ids); the monthly import, the panel and
 fetch.py named a file by its NAME — documents[].file, a pattern taken from the name the first
-file had — and the import alone fell back on the contents of a PDF. A name is the least
-reliable thing a file carries: a bank names it one way, a browser adds "(1)", an earlier archive
-adds "20260812_BMO_CHQ123_", a person renames it. On 2026-12-06 the panel listed all 68 files of
-an owner's inbox as "not recognised, will not be imported"; the import would have named 47 of
-them, and nothing at all could name the Wealthsimple exports. Each rule the name needed had been
-added as a patch (the close day, "-2", "(1)", "two documents under one name").
+file had — and the import alone fell back on the contents of a PDF. A file's name proved
+unreliable (browsers, archives and people rename files), so a file is named by its contents.
+Each rule the name needed had been added as a patch (the close day, "-2", "(1)", "two
+documents under one name").
 
 So, one way, for every door: a file is named by what it says.
 
@@ -73,7 +71,7 @@ NOTES = {
                     "Interac sender against the friend ledger before typing anything as income.",
     "rbc_chequing.csv": "Contactless Interac purchases ALSO go to spending.csv, tagged with this "
                         "account's spendTag. An e-Transfer received from the owner's own name is a "
-                        "move between her banks, not income.",
+                        "move between the owner's own banks, not income.",
     "holdings_latest.csv": "Replaces the file wholesale. Also refresh accounts.json balances.",
     "ws_activities.csv": "WSDEP / WSINC come from it; the exchange rates come from rates.py, not its 'FX Rate:' rows.",
     "foreign.json": "Read the balances off the image; each account carries its own as-of.",

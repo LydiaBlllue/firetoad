@@ -176,8 +176,7 @@ report template are all in that file. **Do not work from memory.**
   for two accounts) or names a document nothing can read (a counterparty's ledger). Every door
   uses it — the import, preflight, the panel, `fetch.py`, the setup's reading — and each answer
   is kept in `.firetoad/identified.json` under the file's hash, so a file is read once and the
-  panel never reads a PDF itself (until 1.5.0 the panel went by the name alone, and listed an
-  owner's 68 renamed files as not recognised while the import could name 47 of them). It also
+  panel never reads a PDF itself. It also
   fingerprints `inbox/` **and** `findata/` by content hash, because two different things move
   under a long run: a file *arrives* in inbox, or a file you already *read* changes behind you.
   The second cannot be grepped for — the file is right, the write is right, and the only thing
@@ -205,15 +204,14 @@ report template are all in that file. **Do not work from memory.**
 
 ## The second door: the local app
 
-**`python3 app.py` is FIRE Toad without Claude** (2026-11-06, ROADMAP 2.0.0 step 1b). It
+**`python3 app.py` is FIRE Toad without Claude**. It
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
 the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
 step at a time under a four-part bar, *get the files, import, categorize, done*, each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
-and each missing file's *how do I get it* read from `parsers/support.py` (2026-11-07, after the
-first version's four internal names left the owner not knowing what to do). Every question the
+and each missing file's *how do I get it* read from `parsers/support.py`. Every question the
 import raises carries `facts` (kind, amount, date, sender, merchant) beside its English `what`:
 the panel says the question in the owner's language from the facts (`panel.say`), the chat
 reads `what`; the categories keep English keys and get a screen name per language
@@ -228,7 +226,7 @@ counts the answers waiting and links to `/panel` when the app serves the page. T
 check imports the same month through `update.py --write` and through `POST /api/import` and
 expects identical `findata/` and `archive/`, with one statement uploaded and one balance typed
 through the app. Both doors are the same code, so a change to the import is made once, in the
-script, and the panel follows. Two verbs came with the panel and serve this chat too (1c):
+script, and the panel follows. Two verbs came with the panel and serve this chat too:
 **`balance.py`** writes a balance no file carries — a banks.json or foreign.json row with no
 ledger, by register key, the register's copy following (D14, D20), refused for an account with
 a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
@@ -238,21 +236,20 @@ at setup to that account, on the owner's word, or adds it as a new one (`GET`/`P
 the panel asks it beside the file, in the same question it asks of any file nothing names —
 which registered account it is, or not to be imported (`POST /api/identify`, 1.5.0).
 **`setting.py`** (1.0.5) changes one of the numbers that are the owner's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
-**Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
+**Packaged** (`build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the
 folder or makes one — a made one holds the tool and a profile.json marked `blank`, no demo data (remembered in the system's application-support folder, outside the
 workspace), and every launch compares the folder's tool copy with the app's (`sync.pending`, the sync's own
 rules) — the packaged app brings the copy up to its own version by itself, without a word, since
 that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. Inside
-the app the binary doubles as the interpreter for the core's own subprocess calls. Released
-builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens** (step 2): while a folder is not set up (the demo's, or blank), `/panel` is the
+the app the binary doubles as the interpreter for the core's own subprocess calls. **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
 wizard — the setup skill's interview in six screens, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
 import. No file is needed (2026-11-29): with nothing in `inbox/` the owner types the accounts and
 today's balances, each one `stated` until a statement is attached to it in the monthly panel
 (`add_account.py`), and there is no first import. The selftest's *local app setup* check builds
 the same workspace through the app and through `wizard.py --apply` and expects identical
-`findata/`; its *setup with no file* check does the same with nothing in `inbox/`. **AI assist** (AI 辅助, 1.1.0; steps 3–4): `ai.py` in the
+`findata/`; its *setup with no file* check does the same with nothing in `inbox/`. **AI assist** (AI 辅助, 1.1.0): `ai.py` in the
 update-dashboard scripts, off unless the owner turns it on in the dashboard's Settings (or
 `ai.py . set` in the chat): Claude, ChatGPT or DeepSeek by name with the owner's own API key —
 the address and the model are the tool's — or Ollama when it runs on this computer (its
@@ -279,18 +276,16 @@ check_now`); **Update Now** downloads and checks it the same way, then the app q
 again as the new version (`server.py install_now`, `app.py relaunch_later`). At most once a day at
 start: with updates on, it asks GitHub for the newest release's version, and the packaged app
 downloads a newer one, keeps it only if its signature, Team ID, notarisation and version check out
-(`selfupdate.py`) and swaps it in at the next launch; with counting on, it sends counts to the
-site's own GoatCounter: `app-open-<version>` each day, and the first time only `app-week` (ISO week),
-`app-month` and `app-first` — the event name and the version, no id of the copy. A folder whose data
+(`selfupdate.py`) and swaps it in at the next launch; with counting on, it sends the anonymous
+count `updates.py` describes, with no id of the copy. A folder whose data
 is an older shape is backed up and converted at launch (`convert.py`), and put back if any step
 fails. The choices and what was already counted in `.firetoad/settings.json` under `updates`, every
 request in `.firetoad/log/updates.jsonl` (Settings shows no list of them; Software Update says what the last check found and when); a failure waits for
 the next day and never stops the app. **What is sent, to whom and on what terms is written only in
-`PRIVACY.md` / `PRIVACY.zh.md`** (隐私与条款 / Privacy & Terms, on the site at /privacy/): Settings, the
+`PRIVACY.md` / `PRIVACY.zh.md`** (隐私与条款 / Privacy & Terms): Settings, the
 FAQ and both READMEs say it in a line and link there, and check_design S12 fails a Settings string
 that names a service, the internet address or the counting schedule. A change to what is sent
-changes PRIVACY.md in the same commit. The second door is complete; what follows is a Windows
-build and signing.
+changes PRIVACY.md in the same commit.
 
 ## Nothing in a dashboard is typed by hand
 
@@ -328,7 +323,7 @@ Contracts that let the prose be reworded or translated without silencing a check
 
 ## The checkers
 
-Three levels (2026-11-05, the owner: most checks are run when asked, not after every edit):
+Three levels; most checks are run when asked, not after every edit:
 
 | level | when | what |
 |---|---|---|
@@ -389,17 +384,6 @@ deeper, it linted a directory with no data in it, reported three ledgers "missin
 and went on saying it had passed.** That is why `selftest.py` exists, why it plants faults instead
 of asserting a clean run, and why finding the workspace is done by looking for `findata/` and
 `dashboards/` rather than by counting parents. When you change a checker, run the selftest.
-
-## When a fix needs a new shape
-
-The owner's rule (2026-12-06): **do not lean on the old structure.** When a problem shows that a
-structure is wrong — two ways of doing one thing, a rule that keeps needing patches — change the
-structure: merge the two, delete what it replaces without a compatibility shell, and, when the
-data's shape changes, raise `SCHEMA` and write the migration. A fix that adds one more patch to
-the old shape is the wrong fix. The plan still comes first, in plain words, for the owner to
-approve. (The case that set it: naming a file by its name had grown a close-day rule, a "-2"
-rule, a "(1)" rule and a contents fallback, and still named none of an owner's 68 files;
-`identify.py` replaced all of it.)
 
 ## Style
 

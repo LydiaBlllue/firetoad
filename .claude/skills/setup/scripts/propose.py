@@ -356,7 +356,7 @@ def propose(root, inbox):
     if "invest" not in plan:
         questions.append({"id": "invest", "q": "How much do you move to your broker each month?"})
     # The everyday figure is a month of card purchases, averaged over every month brought: three
-    # months of statements draft from three, not from the newest one (2026-11-12, user 001). A PDF
+    # months of statements draft from three, not from the newest one (2026-11-12). A PDF
     # statement is one month; an OFX or CSV download can span many, so it is split into calendar
     # months and its first and last, usually partial, are left out when there are three or more
     # (nine months of purchases were once offered as the monthly amount, 2026-11-07).
@@ -414,7 +414,7 @@ def propose(root, inbox):
     grow_ids = {a["id"] for a in accounts if a.get("role") == "grow"}
     tickers = sorted({r["Symbol"] for r in (holdings[1] if holdings else [])
                       if r.get("Symbol") and r.get("Security Type") != "CURRENCY" and r.get("Account Number") in grow_ids})
-    # no cap on how many holdings (2026-11-16, user 001): an owner who never set one was told
+    # no cap on how many holdings (2026-11-16): an owner who never set one was told
     # "inside your limit of 16", the count of the day written in as a rule
     rules = {"buckets": [{"key": "rest", "name": "Holdings", "catchAll": True}]}
     if tickers:
@@ -431,7 +431,7 @@ def propose(root, inbox):
     questions.insert(2, {"id": "accounts", "q": f"Is the accounts table right? Change a name, a kind, what an account is for, "
                                                 f"or which ones keep a line-by-line ledger."})
     # Accounts the statements show money moving to or from, with no statement of their own: a
-    # card-only owner's chequing account is one (2026-10-28, user 002). Asked by number.
+    # card-only owner's chequing account is one (2026-10-28). Asked by number.
     named = seen_accounts.unregistered(moves, [d for (_i, d) in stmts])
     if named:
         seen_q = "; ".join(f"…{n} ({c} time{'s' if c > 1 else ''}"
@@ -557,7 +557,7 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    # How long the draft took, so one setup can be compared with another (2026-11, user 002).
+    # How long the draft took, so one setup can be compared with another (2026-11).
     import time
     _t = time.monotonic()
     _rc = main(sys.argv)

@@ -42,7 +42,7 @@ SYNCED = [
     "templates/panel",    # the panel's markup, read from the workspace like templates/dashboards/
     "tests",              # the unit tests; checks.py --level release runs them where they exist
     "tools",              # what the tests and the selftest import (migrate.py, fixtures.py); without it
-                          # tests/test_migrate.py failed in every workspace (2026-11-06, user 001)
+                          # tests/test_migrate.py failed in every workspace (2026-11-06)
     ".claude/settings.json",
     "templates/dashboards",
     "CLAUDE.md",
@@ -188,7 +188,7 @@ def markers(ws, name):
     """An owner's README is theirs and never copied over, but it carries the tool's own numbers in
     markers that check_design reads: how many pages and sections, the sidebar's list, how many
     faults the selftest plants. A sync that changed the page left every owner's README failing
-    S4 and S6 until someone edited it by hand (2026-11-05, user 002). So the numbers, and only
+    S4 and S6 until someone edited it by hand (2026-11-05). So the numbers, and only
     the numbers and the sidebar line, follow the tool; every other word stays the owner's."""
     import re as _re
     p, src = os.path.join(ws, name), os.path.join(TOOL, "README.md")

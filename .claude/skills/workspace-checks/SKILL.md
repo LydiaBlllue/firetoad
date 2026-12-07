@@ -8,9 +8,8 @@ description: Check the workspace at three levels — the money by itself after e
 Every rule here was paid for in a mistake. The point of the skill is that each diagnosis only has
 to happen once.
 
-**These are not all lint.** The name was corrected on 2026-09-08 after the owner pointed out that
-the script then called lint_findata.py had four jobs and none of them were linting. Findings now carry the question
-they answer, and the output is grouped by it:
+**These are not all lint.** The script once called lint_findata.py had four jobs and none of
+them were linting. Findings carry the question they answer, and the output is grouped by it:
 
 | Group | The question it answers |
 |---|---|
@@ -49,8 +48,7 @@ It runs at level ② (below), never on an edit.
 ## Three levels
 
 Only whether the money is right runs by itself: `check_data.py . --money` after any edit to
-`findata/` and at the end of an import, silent when clean. The rest is run when asked
-(2026-11-05, the owner):
+`findata/` and at the end of an import, silent when clean. The rest is run when asked:
 
 - **检查页面 / "check the page"** — `checks.py . --level page`: check_data in full, check_design,
   check_render. Run it yourself before saying any change to the page, a template, DESIGN.md,

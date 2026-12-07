@@ -69,7 +69,7 @@ def asset_class(sym, sec_type, declared):
 # the page says, the colour is design (DESIGN.md palette), and both are keyed by the axis value
 # so a row keeps its colour whatever else is present.
 ROLES = ("grow", "set-aside", "buffer", "owed", "none")
-# The by-purpose card (the owner, 2026-10-27: "each card has to say clearly what it means"): one
+# The by-purpose card (2026-10-27): one
 # row per purpose, read off `role`; cash is split by where it is, because cash abroad is spent
 # through a border. The label says what the money is for, the definition behind its ? says
 # exactly what counts, and the line under it names the accounts. `where`: all / home / abroad.
@@ -141,8 +141,8 @@ def trailing_digits(s):
 # ---------------------------------------------------------------- source data
 def blank(root):
     """A folder made by the app and not set up yet: profile.json says `blank`, and there is no
-    register. Since 1.3.0 the setup has a Skip (2026-12-02, the owner: 「不想每次测试都进建账页面加一个
-    跳过吧」), which opens the dashboard of such a folder; it is built from the register the setup
+    register. Since 1.3.0 the setup has a Skip (2026-12-02), which opens the
+    dashboard of such a folder; it is built from the register the setup
     would write for no account at all, held in memory — nothing is written to findata/."""
     if os.path.exists(layout.path(root, "accounts.json")):
         return False
@@ -605,7 +605,7 @@ def derive(d):
     out["STMT_END"] = stmt
     out["LEDGER_THRU"] = thru
     # A first month is a full month only if every source with spending in it covers its first day
-    # (1.0.7, feedback 103: eleven days of one card were counted as one of three full months and
+    # (1.0.7: eleven days of one card were counted as one of three full months and
     # pulled a usual month down). A statement carries its closing day; the first one is taken to
     # open the day after the same date a month before. Such a month is left out of comparisons
     # the way an owner's own skipped month is, and says why; its totals stay whole.

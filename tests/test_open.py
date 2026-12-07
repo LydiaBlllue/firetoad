@@ -1,4 +1,4 @@
-"""Where the app opens (server.py /open; 2026-12-04, user 001): on the panel when something is
+"""Where the app opens (server.py /open; 2026-12-04): on the panel when something is
 left to do, on the dashboard when nothing is — and the panel and the dashboard go back and forth
 in one tab.
 

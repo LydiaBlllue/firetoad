@@ -36,7 +36,7 @@ NOISE      = {"SP","SQ","WL","TST","PADDLE.NET","LS"}
 
 
 # ===== categories =====
-# The five questions these checks answer. Added 2026-09-08 after the owner pointed out that the
+# The five questions these checks answer. Added 2026-09-08, when the
 # script had stopped being a linter: a broken balance chain and a stale README link were coming
 # out through the same channel, with the same mark, at the same severity. The category rides on
 # each FINDING rather than on the rule, because one rule legitimately produces more than one kind
@@ -1063,7 +1063,7 @@ def check(root):
             lo = f"{y - (1 if m <= 2 else 0):04d}-{((m - 3) % 12) + 1:02d}-01"
             hi = newest[:7] + "-01"
             unseen = 0
-            # A bill can leave in parts: one insurer, two debits on the same day (2026-11, user 002).
+            # A bill can leave in parts: one insurer, two debits on the same day (2026-11).
             # So a payee's debits in one month are added up, and a plan figure is seen when one
             # payment or one payee's month matches it. When nothing does, the nearest payee-month
             # is named, so the owner can restate the amount instead of hunting for it.
@@ -1075,8 +1075,7 @@ def check(root):
             for f_ in ft3["committedNow"]:
                 amt = float(f_["amount"])
                 # One figure for several bills (`estimate: true`) can never match one payment, so
-                # it is said once and not warned about every run (2026-11, user 002: "$500 for
-                # utilities and subscriptions").
+                # it is said once and not warned about every run (2026-11).
                 if f_.get("estimate"):
                     note("D21", f"{f_.get('name') or f_.get('key')}: ${amt:,.0f} is an estimate across several bills; not matched")
                     continue

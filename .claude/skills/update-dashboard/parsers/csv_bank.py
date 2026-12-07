@@ -1,7 +1,7 @@
 """csv_bank — a bank's own transaction download (CSV), read by the column map the register keeps.
 
 Most Canadian banks let you download an account's recent transactions as a spreadsheet: TD,
-Scotiabank, CIBC, Tangerine and Simplii among them (2026-11-03, user 001: lower the barrier
+Scotiabank, CIBC, Tangerine and Simplii among them (2026-11-03: lower the barrier
 for people whose bank has no PDF parser here). The layouts differ and change, so nothing here is
 guessed per bank. The register's document carries a `csv` map, written at setup from the file
 the owner actually dropped, and this module only follows it:
@@ -74,8 +74,7 @@ PROFILES = {
                 "description": "Transaction Details", "out": "Funds Out", "in": "Funds In",
                 "match": {"Date", "Transaction Details", "Funds Out", "Funds In"}, "verified": False},
     # RBC: one file for every account, a header, M/D/YYYY, one signed amount in CAD$, no balance;
-    # each row names its account. Confirmed on a real download (2026-11-03, user 001): 28 chequing
-    # rows matched the ledger read from the PDFs one for one, and the Visa's purchases matched too.
+    # each row names its account. Confirmed on a real download.
     "rbc": {"label": "RBC", "header": True, "date": "Transaction Date", "dateFormat": "%m/%d/%Y",
             "description": ["Description 1", "Description 2"], "amount": "CAD$", "account": "Account Number",
             "kindCol": "Account Type", "match": {"Account Type", "Account Number", "Transaction Date", "Description 1", "CAD$"},
@@ -84,7 +83,7 @@ PROFILES = {
     # the owner banks with, each under its own copy of the header, with nothing in a row saying which
     # account it is (the first column is the bank card's number). Read only when one account was
     # downloaded, so exactly one section has rows; its description codes are spelled the way the PDF
-    # statement spells them. Confirmed on a real chequing download (2026-11-04, user 001).
+    # statement spells them. Confirmed on a real download.
     "bmo": {"label": "BMO", "header": True, "date": "Date Posted", "dateFormat": "%Y%m%d", "description": "Description",
             "amount": "Transaction Amount", "codes": "bmo", "oneAccount": True,
             "match": {"First Bank Card", "Transaction Type", "Date Posted", "Transaction Amount", "Description"},

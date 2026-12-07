@@ -29,7 +29,7 @@ NOT_IN_FIRE = ("Education",)
 # and it is the colour order: the first eight are the validated slots in their validated order
 # (blue, orange, aqua, yellow, magenta, green, violet, red), so no two of them that touch in a
 # stack are hard to tell apart; the six after them are further hues, told apart by the name that
-# is always beside them; Other is grey and last (2026-10-29, user 001 chose fourteen colours).
+# is always beside them; Other is grey and last (2026-10-29).
 TABLE = [
     ("Grocery",       "Groceries",        "everyday", "--c-grocery"),
     ("Dining",        "Dining",           "everyday", "--c-dining"),

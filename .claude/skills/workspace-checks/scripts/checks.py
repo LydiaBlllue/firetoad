@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The checks, by level (2026-11-05, the owner: most checks are run when asked, not after every
+"""The checks, by level (2026-11-05: most checks are run when asked, not after every
 edit). Whether the money is right runs by itself — after every edit to findata/ (the hook) and
 at the end of an import — and is not here. Everything else is one of two levels:
 

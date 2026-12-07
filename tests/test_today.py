@@ -1,4 +1,4 @@
-"""The dashboard the app serves is built for today (server.py App.fresh; 2026-11-16, user 001:
+"""The dashboard the app serves is built for today (server.py App.fresh; 2026-11-16:
 "does the app know the date?").
 
 The page reads nothing at runtime, so its "today" is the day it was built; the app rebuilds it
@@ -196,7 +196,7 @@ class TheRule(unittest.TestCase):
         return asked
 
     def test_the_days_exchange_rates_are_asked_for_once_and_a_rate_that_moved_rebuilds_todays_page(self):
-        # the owner, 2026-12-06: the rates follow when the app opens, not only at an import
+        # the rates follow when the app opens, not only at an import (2026-12-06)
         asked = self.asking_rates(moved=3)
         p = page_at(self.d, self.today.isoformat())
         self.app.fresh(p)

@@ -1,4 +1,4 @@
-"""A dashboard left open past midnight brings itself to today (2026-12-04, user 001).
+"""A dashboard left open past midnight brings itself to today (2026-12-04).
 
 The page's "today" is the day it was built, and the app builds it for today before serving it
 (tests/test_today.py). A tab that stays open is not served again, so the page loads itself again
