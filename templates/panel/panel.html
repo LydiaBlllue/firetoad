@@ -238,6 +238,8 @@ body[data-first="1"] .bars{display:none}
 .bars a{flex:1;height:4px;border-radius:2px;background:var(--grid);display:block}
 .bars a.on{background:var(--ink)}
 .bars a.done{background:var(--ok)}
+/* while something runs the steps are off (setBusy): the bar and every button that leads to a step */
+body.running .bars a,body.running button[data-go]{pointer-events:none;opacity:.4}
 .lead{font-size:13.5px;color:var(--ink-2);margin-bottom:12px;background:none;border:0;padding:0}
 .card.view{display:none}
 .card.view.show{display:block}
@@ -343,8 +345,11 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   // What the page shows is older than the folder or the data (an import has written, files were
   // read while the owner was on another step): the next press loads the page again, into the step
   // pressed. Until then nothing moves.
+  // And while something is running — the look, the import, an undo, a save — no press changes the
+  // step (2026-12-06, user 001: do not let me go on while it imports): the page would be drawn
+  // from what the run is still changing. setBusy turns the bar and the step buttons off.
   var stale = false;
-  function press(v){ if (stale) goTo('v' + v); else show(v); }
+  function press(v){ if (running) return; if (stale) goTo('v' + v); else show(v); }
   document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(parseInt(a.getAttribute('data-go'), 10)); }; });
 
   function api(method, path, body){
@@ -354,6 +359,8 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   }
   function setBusy(on){
     running = on; [go, undo, $('save')].forEach(function(b){ if (b) b.disabled = on; });
+    document.body.classList.toggle('running', on);
+    document.querySelectorAll('#bars a, button[data-go]').forEach(function(a){ if (on) a.setAttribute('aria-disabled', 'true'); else a.removeAttribute('aria-disabled'); });
     if (go && go.getAttribute('data-busy')) {
       go.textContent = on ? go.getAttribute('data-busy') : go.getAttribute('data-idle');
       if (!on) go.removeAttribute('data-busy');

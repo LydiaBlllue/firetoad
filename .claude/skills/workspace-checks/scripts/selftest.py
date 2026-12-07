@@ -3488,7 +3488,7 @@ def panel_stays_check(root, base):
     step 2, and an import's result was on screen 1.8 s. Driven in a real browser on a staged copy
     whose newest statements are held out of inbox/ and dropped on the page, with the copy's reader
     slowed (the demo's statements are read in milliseconds; a bank's PDF is not), so the page is
-    watched while files are still being read."""
+    watched while files are still being read. And while an import runs no press changes the step."""
     if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
         return []
     try:
@@ -3584,8 +3584,13 @@ def panel_stays_check(root, base):
             if not bad:
                 if shown() != 2 or waiting():
                     bad.append(f"after the reading, step 2 by the bar shows step {shown()} with {waiting()} file(s) still marked as being read")
-                # 5. the import: its result stays, with the way on under it, until that is pressed
-                pg.click("#go")
+                # 5. the import: while it runs no press changes the step (Import and the bar pressed in
+                #    one breath, so the run cannot have ended in between); then its result stays,
+                #    with the way on under it, until that is pressed
+                during = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"3\"]').click();"
+                                     " return +document.querySelector('.card.view.show').getAttribute('data-view'); }")
+                if during != 2:
+                    bad.append(f"the bar pressed while the import ran led to step {during}")
                 try:
                     pg.wait_for_selector("#goon", state="visible", timeout=300000)
                 except Exception:
@@ -3622,7 +3627,7 @@ def panel_stays_check(root, base):
     if bad:
         return ["  ✗ panel stays put: " + "; ".join(bad)]
     return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
-            "the reading ending moved nothing under an owner on step 3; an import's result stayed until Continue; "
+            "the reading ending moved nothing under an owner on step 3; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
             "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
 
 

@@ -825,6 +825,9 @@ next press loads the page again. The look before an import waits until the files
 Import is never offered over a page about to load again. An import's result stays until
 *Continue* is pressed, as the sentence after a statement is attached always did. An import undone
 leads to step 1, where the files it put back are listed. *Finish* moves at once: it is a press.
+**While something runs the steps are off** (the same day, user 001: do not let me go on while
+it imports): the bar and every button that leads to a step, as the setup's rail is off while it
+builds. The look before an import counts too; it is a few seconds.
 Given up: two presses fewer a month (the page went on from the files to the import, and from the
 import to the questions, by itself); and *Continue* does not say where it leads — what is left
 to categorize is known only once the page has loaded again.

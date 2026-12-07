@@ -41,6 +41,12 @@ class Steps(unittest.TestCase):
         for h in handlers:
             self.assertTrue(h.startswith("press("), "a step link shows a step without asking whether the page is stale: " + h)
 
+    def test_no_press_changes_the_step_while_something_runs(self):
+        m = re.search(r"function press\(v\)\{ ([^\n]+)", self.page)
+        self.assertIsNotNone(m, "press(v) is gone")
+        self.assertTrue(m.group(1).startswith("if (running) return;"),
+                        "a step can be pressed while an import runs: the page would be drawn from what the run is changing")
+
     def test_the_look_before_an_import_waits_for_the_reading(self):
         m = re.search(r"function autoDry\(\)\{\n\s*if \(([^\n]+)\) return;", self.page)
         self.assertIsNotNone(m, "autoDry's first line is not where this test reads it")
