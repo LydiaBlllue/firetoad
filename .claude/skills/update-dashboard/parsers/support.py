@@ -46,7 +46,7 @@ SUPPORT = [
               "zh": "文件里没有余额：每月要报一次 app 上的余额。优先用 OFX。", "fr": "Aucun solde dans le fichier : le solde affiché dans votre application est demandé chaque mois. Préférez l’OFX."}},
     {"bank": "BMO", "accounts": {"en": "Chequing, savings, Mastercard", "zh": "支票、储蓄、Mastercard", "fr": "Chèques, épargne, Mastercard"}, "format": "pdf", "status": "confirmed",
      "how": {"en": "Online Banking → Statements", "zh": "网银 → Statements", "fr": "Services bancaires en ligne → Statements"},
-     "note": {"en": "From October 2026 chequing and savings come as one statement.", "zh": "2026 年 10 月起支票和储蓄合成一份对账单。", "fr": "À partir d’octobre 2026, le compte chèques et le compte d’épargne sont réunis dans un seul relevé."}},
+     "note": {"en": "From October 2026 chequing and savings come as one statement.", "zh": "2026年10月起支票和储蓄合成一份对账单。", "fr": "À partir d’octobre 2026, le compte chèques et le compte d’épargne sont réunis dans un seul relevé."}},
     {"bank": "BMO", "accounts": {"en": "Chequing, savings, US-dollar accounts", "zh": "支票、储蓄、美元账户", "fr": "Chèques, épargne, comptes en dollars américains"}, "format": "ofx", "status": "confirmed",
      "how": {"en": "Account → Transactions → Download → .ofx format, between two dates (two months at most)",
              "zh": "账户 → Transactions → Download → .ofx 格式，选两个日期之间（最多两个月）", "fr": "Compte → Transactions → Download → format .ofx, entre deux dates (deux mois au plus)"},
