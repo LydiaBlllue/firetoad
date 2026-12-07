@@ -795,7 +795,9 @@ panel reads *Import 2 files* before the import, *Importing 2 files…* while it 
 imported* after — 导入 2 个文件, 正在导入 2 个文件…, 已导入 2 个文件. It was one sentence for all
 three, and a language with no tense cannot tell them apart. The first is an instruction, like
 every step's heading. The number is the files the import files away, never the files in the
-folder: one kept back is not counted, and with nothing to file the heading says so. A label
+folder: one kept back is not counted, and with nothing to file the heading says so — once: no line
+under it, no *This will be added*, no Files row repeating it, only a file kept back with its
+reason and its buttons. A label
 shown both before and after carries no tense: *Kept in the inbox (1)*, 留在文件夹中的文件（1 个）,
 with each file's reason beneath it. In Chinese the folder is 文件夹 wherever it is named, the word on the button that opens it (打开文件夹).
 

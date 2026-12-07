@@ -57,6 +57,17 @@ class TheHeading(unittest.TestCase):
             self.assertIn(call, page, "the heading is no longer set here: " + call)
         self.assertIn("lookN = res.filed || 0", page, "the number is no longer the files that go to the archive")
 
+    def test_nothing_to_import_is_said_once(self):
+        # the heading says it; the line under it and the Files row said it twice more (2026-12-07)
+        page = open(PANEL, encoding="utf-8").read()
+        self.assertNotIn("dry_none", strings.S)
+        self.assertNotIn("dry_none", page)
+        self.assertIn("var nothing = !written && !files.length && !Object.keys(counts).length;", page)
+        self.assertIn("if (!nothing) rbox.appendChild(el('div', 'qh'", page, "'This will be added' is drawn over nothing again")
+        self.assertIn("if (!nothing) rbox.appendChild(el('div', 'kv', '<span class=\"k\">' + esc(T.r_files)", page,
+                      "the Files row says 'nothing to import' under the heading that says it")
+        self.assertIn("{ ihint.textContent = ''; head('none', 0); return; }", page)
+
     def test_the_label_of_held_files_says_nothing_of_the_others(self):
         # it is shown in the look too, before anything is written
         for lang, text in strings.S["r_held"].items():

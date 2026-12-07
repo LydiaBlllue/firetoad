@@ -409,10 +409,14 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   function resultCard(res, written, err){
     rbox.innerHTML = '';
     if (!res) return;
-    var h = el('div', 'qh', esc(written ? T.r_done_h : T.r_dry_h)); rbox.appendChild(h);
-    var files = res.files || [];
-    rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_files) + '</span><span class="v">' + (files.length ? files.map(function(f){ return esc(srcSay(f)); }).join('<br>') : esc(T.r_none_read)) + '</span>'));
-    var counts = res.counts || {}, cs = [];
+    var files = res.files || [], counts = res.counts || {};
+    // A look that finds nothing to import says so once, in the step's heading (2026-12-07): no
+    // "This will be added" over nothing, no Files row saying it again. What is left is what the
+    // user can act on: a file kept in the folder, with its reason and its buttons.
+    var nothing = !written && !files.length && !Object.keys(counts).length;
+    if (!nothing) rbox.appendChild(el('div', 'qh', esc(written ? T.r_done_h : T.r_dry_h)));
+    if (!nothing) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_files) + '</span><span class="v">' + (files.length ? files.map(function(f){ return esc(srcSay(f)); }).join('<br>') : esc(T.r_none_read)) + '</span>'));
+    var cs = [];
     Object.keys(counts).forEach(function(k){ var key = 'c_' + k; cs.push(pickForm(T, key, counts[k]) ? TN(key, {n: counts[k]}) : counts[k] + ' ' + k); });
     if (cs.length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_counts) + '</span><span class="v">' + cs.map(esc).join('<br>') + '</span>'));
     var notes = [];
@@ -553,7 +557,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       resultCard(res, false, job.error);
       if (job.error) { ihint.textContent = T.failed_lines; return; }
       if ((res.stopped || []).length) { ihint.textContent = T.dry_stop; return; }
-      if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) { ihint.textContent = T.dry_none; head('none', 0); return; }
+      if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) { ihint.textContent = ''; head('none', 0); return; }
       lookN = res.filed || 0; head('idle', lookN);
       ihint.textContent = T.dry_plan; go.style.display = '';
     });
