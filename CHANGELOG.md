@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Every currency is shown with the rate it was valued at.** An account in another currency
+  shows, on hover, the rate it was valued at and that rate's date. The investing page's US-dollar
+  card now covers every currency your broker holds, each with its own rate, and says so when a
+  currency has no rate yet; the split by currency names each one.
+
+## 1.6.0 — 2026-12-07
+
 - **Home leads with your goal.** With a FIRE goal and planned spending, the first card is how
   many years are left, as large as your net worth, with a bar for how far you have come; the next
   shows what the newest import changed. Without a goal, Home is as before.
@@ -18,12 +25,8 @@
   in one table, `rates.json`, and your home currency is written down (Canadian dollars).
   Your data is converted the first time this version opens it. Privacy & Terms now lists the
   market data FIRE Toad fetches; none of it carries anything about you.
-- **Every currency is shown with the rate it was valued at.** An account in another currency
-  shows, on hover, the rate it was valued at and that rate's date. The investing page's US-dollar
-  card now covers every currency your broker holds, each with its own rate, and says so when a
-  currency has no rate yet; the split by currency names each one.
 - **The website** shows setup in four steps, the details screen first, and the Chinese page shows
-  AI assist's settings in Chinese.
+  AI assist's settings in Chinese. The download button for the Mac you are on says "Your Mac".
 - **Every word on the dashboard comes from its string table.** Four pieces of old page code that
   wrote English straight onto the page are gone, and a check now fails any English typed into the
   page code, so the Chinese page cannot show an English line.
