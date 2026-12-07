@@ -1562,7 +1562,7 @@ def write_history(ws, out):
                    and r.get("Account Number") in {a["id"] for a in ws.accounts if a.get("role") == "grow"}})
     snap = {"date": inv.get("asof") or ws.today.isoformat(), "cadInv": round(inv["investable"], 2),
             "dry": round(inv["dryCad"], 2), "dryPct": inv["dryPct"], "tickers": tickers,
-            "foreign": inv.get("foreignFunds") or None, "fx": inv.get("fx"),
+            "foreign": inv.get("foreignFunds") or None,
             # the day of the rates these figures were valued at: D11 compares the page with this
             # snapshot only while the page is valued at the same rates (a rate fetched when the
             # app opens moves the page and not the history, which is one point per update)
@@ -1575,9 +1575,7 @@ def write_history(ws, out):
     jsave(hp, hist)
     np_ = ws.fd("networth_history.json")
     nw = jload(np_, {"note": "One net-worth point per month.", "snapshots": []})
-    total = fgn.get("total") or 0
-    per = fgn.get("cadPerUnit") or 0
-    v = inv["netWorth"] + (round(total * per) if total and per else 0)
+    v = inv["netWorth"] + (fgn.get("inHome") or 0)   # the money abroad, as the page adds it
     ym = snap["date"][:7]
     pts = nw.setdefault("snapshots", [])
     if pts and pts[-1].get("ym") == ym:

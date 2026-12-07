@@ -171,6 +171,13 @@ def m_chain_break(r):
     open(p, "w", encoding="utf-8").writelines(lines)
 def m_foreign_internal(r):
     edit_json(r, layout.rel("foreign.json"), lambda d: d.__setitem__("total", 1.0))
+def m_foreign_no_currency(r):
+    # Money abroad that does not say its currency: the rebuild valued it at nothing and the
+    # accounts at face value (the multi-currency review, 2026-12-07). Its total still adds up.
+    def f(d):
+        d.update(currency=None, total=100.0)
+        d["accounts"] = [{"inst": "Planted bank", "name": "Cash abroad", "type": "cash", "value": 100.0}]
+    edit_json(r, layout.rel("foreign.json"), f)
 def m_foreign_vs_dash(r):
     # "foreign.json moved but the dashboard did not" -- planted whether or not the workspace has any
     # foreign account. With none (the public build), a row the dashboard has never seen is the
@@ -499,6 +506,11 @@ def m_settings_technical(r):
         d = json.loads(t); d["set.about.count_why"]["en"] += " It goes to GoatCounter once a day."
         return json.dumps(d, ensure_ascii=False, indent=1)
     edit(r, "templates/dashboards/strings.json", f)
+def m_home_typed(r):
+    # The home currency typed into the page code instead of read from HOME: right for a Canadian
+    # workspace, silently wrong for any other (S13).
+    edit(r, "templates/dashboards/finance_dashboard.html",
+         lambda s: s.replace('money2(g.v, HOME)', 'money2(g.v, "CAD")', 1))
 def m_statement_edited(r):
     # a statement's opening typed over in statements.csv: it no longer meets the one before it,
     # nor its own rows — and the gaps, and the months they leave out, would follow it (1.4.0)
@@ -638,6 +650,7 @@ CASES = [
     ("D15", "a figure restated in prose, as it was before", m_finance_restate, "find"),
     ("D1",  "a broken balance chain",                       m_chain_break,     "find"),
     ("D8",  "foreign.json total no longer sums to its accounts", m_foreign_internal,    "find"),
+    ("D8",  "money abroad with no currency",                m_foreign_no_currency, "find"),
     ("D11", "foreign.json moved but the dashboard did not",     m_foreign_vs_dash,     "find"),
     ("S4", "DESIGN.md LINT:PAGES count is wrong",           m_pages_marker_wrong, "dash"),
     ("S4", "DESIGN.md LINT:PAGES marker deleted",           m_pages_marker_gone,  "dash"),
@@ -672,6 +685,7 @@ CASES = [
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
     ("S11", "a sentence typed into the page code",          m_typed_english,      "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
+    ("S13", "the home currency typed into the page code",   m_home_typed,         "dash"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),

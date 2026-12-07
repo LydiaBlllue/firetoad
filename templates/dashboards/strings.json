@@ -190,10 +190,20 @@
   "zh": "{name} 的负债",
   "fr": "Montant dû sur {name}"
  },
- "acct.fx_rate_row": {
-  "en": "Exchange rate | 1 {cur} = {rate} CAD",
-  "zh": "汇率 | 1 {cur} = {rate} 加元",
-  "fr": "Taux de change | 1 {cur} = {rate} CAD"
+ "acct.fx_rate_label": {
+  "en": "Exchange rate",
+  "zh": "汇率",
+  "fr": "Taux de change"
+ },
+ "acct.fx_rate_none": {
+  "en": "No rate yet",
+  "zh": "暂无汇率",
+  "fr": "Pas encore de taux"
+ },
+ "acct.fx_rate_value": {
+  "en": "{rate}, {date}",
+  "zh": "{rate}（{date}）",
+  "fr": "{rate}, {date}"
  },
  "acct.gap_item": {
   "en": "{source} — {what}",
@@ -354,11 +364,6 @@
   "en": "+ {amount} in non-financial assets = net worth ✓",
   "zh": "+ 非金融资产 {amount} = 净值 ✓",
   "fr": "+ {amount} en actifs non financiers = valeur nette ✓"
- },
- "acct.tot_rate_item": {
-  "en": "1 {cur} = {rate} CAD",
-  "zh": "1 {cur} = {rate} 加元",
-  "fr": "1 {cur} = {rate} CAD"
  },
  "base.chart_axis_month": {
   "en": "{month}",
@@ -1584,6 +1589,126 @@
   "en": "{yyyy}",
   "zh": "{yyyy}年",
   "fr": "{yyyy}"
+ },
+ "cur.AUD": {
+  "en": "AUD",
+  "zh": "澳元",
+  "fr": "AUD"
+ },
+ "cur.BRL": {
+  "en": "BRL",
+  "zh": "巴西雷亚尔",
+  "fr": "BRL"
+ },
+ "cur.CAD": {
+  "en": "CAD",
+  "zh": "加元",
+  "fr": "CAD"
+ },
+ "cur.CHF": {
+  "en": "CHF",
+  "zh": "瑞士法郎",
+  "fr": "CHF"
+ },
+ "cur.CNY": {
+  "en": "CNY",
+  "zh": "人民币",
+  "fr": "CNY"
+ },
+ "cur.EUR": {
+  "en": "EUR",
+  "zh": "欧元",
+  "fr": "EUR"
+ },
+ "cur.GBP": {
+  "en": "GBP",
+  "zh": "英镑",
+  "fr": "GBP"
+ },
+ "cur.HKD": {
+  "en": "HKD",
+  "zh": "港元",
+  "fr": "HKD"
+ },
+ "cur.IDR": {
+  "en": "IDR",
+  "zh": "印尼盾",
+  "fr": "IDR"
+ },
+ "cur.INR": {
+  "en": "INR",
+  "zh": "印度卢比",
+  "fr": "INR"
+ },
+ "cur.JPY": {
+  "en": "JPY",
+  "zh": "日元",
+  "fr": "JPY"
+ },
+ "cur.KRW": {
+  "en": "KRW",
+  "zh": "韩元",
+  "fr": "KRW"
+ },
+ "cur.MXN": {
+  "en": "MXN",
+  "zh": "墨西哥比索",
+  "fr": "MXN"
+ },
+ "cur.NOK": {
+  "en": "NOK",
+  "zh": "挪威克朗",
+  "fr": "NOK"
+ },
+ "cur.NZD": {
+  "en": "NZD",
+  "zh": "新西兰元",
+  "fr": "NZD"
+ },
+ "cur.PEN": {
+  "en": "PEN",
+  "zh": "秘鲁索尔",
+  "fr": "PEN"
+ },
+ "cur.SAR": {
+  "en": "SAR",
+  "zh": "沙特里亚尔",
+  "fr": "SAR"
+ },
+ "cur.SEK": {
+  "en": "SEK",
+  "zh": "瑞典克朗",
+  "fr": "SEK"
+ },
+ "cur.SGD": {
+  "en": "SGD",
+  "zh": "新加坡元",
+  "fr": "SGD"
+ },
+ "cur.TRY": {
+  "en": "TRY",
+  "zh": "土耳其里拉",
+  "fr": "TRY"
+ },
+ "cur.TWD": {
+  "en": "TWD",
+  "zh": "新台币",
+  "fr": "TWD"
+ },
+ "cur.USD": {
+  "en": "USD",
+  "zh": "美元",
+  "fr": "USD"
+ },
+ "cur.ZAR": {
+  "en": "ZAR",
+  "zh": "南非兰特",
+  "fr": "ZAR"
+ },
+ "cur.rate_item": {
+  "en": "1 {cur} = {rate} {home}",
+  "zh": "1 {cur} = {rate} {home}",
+  "fr": "1 {cur} = {rate} {home}"
  },
  "donut.empty_center": {
   "en": "—",
@@ -3960,20 +4085,35 @@
   "zh": "价值（加元）",
   "fr": "Valeur ($ CA)"
  },
- "inv.cur_cad": {
-  "en": "CAD",
-  "zh": "加元",
-  "fr": "CAD"
+ "inv.cur_foot": {
+  "en": "Converted at {rates}.",
+  "zh": "按 {rates} 换算。",
+  "fr": "Convertis au taux de {rates}."
  },
- "inv.cur_foreign": {
-  "en": "Foreign",
-  "zh": "外币",
-  "fr": "Autres devises"
+ "inv.cur_held": {
+  "en": "Held in {cur}",
+  "zh": "以{cur}持有",
+  "fr": "Détenu en {cur}"
  },
- "inv.cur_usd": {
-  "en": "USD",
-  "zh": "美元",
-  "fr": "USD"
+ "inv.cur_if_off": {
+  "en": "If the rate is 1% off",
+  "zh": "汇率偏差 1% 时",
+  "fr": "Si le taux s’écarte de 1 %"
+ },
+ "inv.cur_if_off_value": {
+  "en": "±{amount}",
+  "zh": "±{amount}",
+  "fr": "±{amount}"
+ },
+ "inv.cur_no_rate_foot": {
+  "en": "No rate yet for {cur}: counted as 0.",
+  "zh": "{cur}暂无汇率，按 0 计入。",
+  "fr": "Pas encore de taux pour {cur} : compté pour 0."
+ },
+ "inv.cur_share_note": {
+  "en": "{pct} of what is held at {broker}.",
+  "zh": "占 {broker} 持仓的 {pct}。",
+  "fr": "{pct} des avoirs détenus chez {broker}."
  },
  "inv.cut_account": {
   "en": "By account",
@@ -4109,31 +4249,6 @@
   "en": "{symbols} has no asset class yet, so it is shown under Not classified. Once its asset class is recorded, it moves to that class.",
   "zh": "{symbols} 尚未设定资产类别，因此暂列于“未分类”。记录资产类别后，将归入相应类别。",
   "fr": "{symbols} n’a pas encore de catégorie d’actif ; il figure donc sous « Non classé ». Une fois sa catégorie d’actif enregistrée, il passera dans cette catégorie."
- },
- "inv.usd_foot": {
-  "en": "US dollars at {rate}.",
-  "zh": "美元按 {rate} 换算。",
-  "fr": "Dollars américains convertis au taux de {rate}."
- },
- "inv.usd_held": {
-  "en": "Held in US dollars",
-  "zh": "以美元持有",
-  "fr": "Détenu en dollars américains"
- },
- "inv.usd_if_off": {
-  "en": "If the rate is 1% off",
-  "zh": "汇率偏差 1% 时",
-  "fr": "Si le taux s’écarte de 1 %"
- },
- "inv.usd_if_off_value": {
-  "en": "±{amount}",
-  "zh": "±{amount}",
-  "fr": "±{amount}"
- },
- "inv.usd_share_note": {
-  "en": "{pct} of what is held at {broker}.",
-  "zh": "占 {broker} 持仓的 {pct}。",
-  "fr": "{pct} des avoirs détenus chez {broker}."
  },
  "key.care_home": {
   "en": "In a care home",
@@ -4640,6 +4755,11 @@
   "zh": "待投现金",
   "fr": "Liquidités à investir"
  },
+ "port.other_cur": {
+  "en": "Other currencies",
+  "zh": "其他货币",
+  "fr": "Autres devises"
+ },
  "port.split": {
   "en": "How the portfolio splits",
   "zh": "投资组合分布",
@@ -4649,11 +4769,6 @@
   "en": "Holdings are as of {date}, {n} days ago. To update them, export your holdings from {broker} again.",
   "zh": "持仓数据截至 {date}，已有 {n} 天未更新。如需更新，请从 {broker} 重新导出持仓。",
   "fr": "Les placements datent du {date}, il y a {n} jours. Pour les mettre à jour, exportez de nouveau vos placements depuis {broker}."
- },
- "port.usd": {
-  "en": "US dollars",
-  "zh": "美元",
-  "fr": "Dollars américains"
  },
  "reach.abroad": {
   "en": "Assets abroad",
@@ -6285,8 +6400,8 @@
   "fr": "Retenue d’impôt"
  },
  "wsinc.year_fx_note": {
-  "en": "US dollars converted at US$1 = ${rate}.",
-  "zh": "美元金额按 1 美元 = ${rate} 换算。",
-  "fr": "Montants en dollars américains convertis au taux de 1 $ US = {rate} $."
+  "en": "Other currencies converted at {rates}.",
+  "zh": "外币金额按 {rates} 换算。",
+  "fr": "Autres devises converties au taux de {rates}."
  }
 }
