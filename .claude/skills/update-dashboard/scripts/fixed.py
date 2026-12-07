@@ -1,10 +1,10 @@
 """fixed.py — which spending rows are a declared committed payment (FINANCE.md §3b).
 
-Fixed costs are only what the owner declared: the committed flows of the plan (rent, a mortgage,
+Fixed costs are only what the user declared: the committed flows of the plan (rent, a mortgage,
 a loan). Everything else spent is everyday, a phone bill included (1.0.7, user 001, feedback
 110: the setup's everyday figure counted every bill, the page left the Bills category out, and a
 phone bill nobody had declared sat in neither line of the plan). A category says what a thing is,
-not whether it was promised; only the owner knows that.
+not whether it was promised; only the user knows that.
 
 A declared payment is found the way D21 proves it was made: in each month, the row whose amount
 is within a dollar (or one per cent) of the flow's, the closest one; failing that, one payee's

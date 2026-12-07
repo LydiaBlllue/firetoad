@@ -1,4 +1,4 @@
-"""settings.py — the numbers that are the owner's to choose, as one table (FINANCE.md §8e).
+"""settings.py — the numbers that are the user's to choose, as one table (FINANCE.md §8e).
 
 What a month is planned to cost, what goes to the broker, the day the statements are all out: none of these is a fact a statement carries. They are declarations, and until
 1.0.5 each one lived its own way — some asked once by the setup and editable only by hand, some
@@ -37,9 +37,9 @@ TABLE = [
      "why": {"en": "What a month costs, for the FIRE target.",
              "zh": "计算 FIRE 目标时采用的每月支出。",
              "fr": "Ce que coûte un mois, pour l’objectif FIRE."}},
-    # 5% unless the owner says otherwise: about a 60/40 portfolio's century after inflation
+    # 5% unless the user says otherwise: about a 60/40 portfolio's century after inflation
     # (returns.json: 5.2%), and the figure KNOWLEDGE 0.6's source assumes; drawn 1 point either side
-    # (2026-11-15, user 001: "回报可以高一点", then a setting so an all-stocks owner can say 7)
+    # (2026-11-15, user 001: "回报可以高一点", then a setting so an all-stocks user can say 7)
     {"key": "growth", "kind": "percent", "stage": "goal", "default": 5, "min": 1, "max": 10,
      "name": {"en": "Return after inflation", "zh": "扣通胀后的年回报", "fr": "Rendement après inflation"},
      "why": {"en": "What your investments grow a year after inflation, in the years-to-go figures.",
@@ -91,14 +91,14 @@ def _flow_rows(files, key):
 def locked(key, files):
     """Why this number cannot be changed as one number, or None. A plan figure made of several
     flows (two paycheques, two transfers to the broker) is a sum: which line a new total would
-    change is the owner's to say, line by line."""
+    change is the user's to say, line by line."""
     if key in _FLOW and len(_flow_rows(files, key)) > 1:
         return "several"
     return None
 
 
 def stored(key, files):
-    """The value the files carry, or None when the owner never gave one."""
+    """The value the files carry, or None when the user never gave one."""
     if key == "importDay":
         return (files.get("profile.json") or {}).get("importDay")
     if key in ("planBase", "growth"):
@@ -111,7 +111,7 @@ def stored(key, files):
 
 def value(key, files):
     """What every consumer reads: the stored value, else the table's default (which may be None:
-    a plan figure has no default, it is Not set until the owner gives it)."""
+    a plan figure has no default, it is Not set until the user gives it)."""
     v = stored(key, files)
     return BY_KEY[key]["default"] if v is None else v
 

@@ -1,4 +1,4 @@
-"""fixed.py — fixed costs are only what the owner declared (FINANCE.md §3a). One test per rule."""
+"""fixed.py — fixed costs are only what the user declared (FINANCE.md §3a). One test per rule."""
 import unittest
 import _paths
 import fixed

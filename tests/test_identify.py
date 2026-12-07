@@ -1,6 +1,6 @@
 """identify.py — a file is named by what it says, never by its name alone (1.5.0).
 
-On 2026-12-06 the panel listed all 68 files of an owner's inbox as "not recognised, will not be
+On 2026-12-06 the panel listed all 68 files of a user's inbox as "not recognised, will not be
 imported": an earlier archive had renamed them, and the names matched no pattern. The import
 would have named 47 of them by their contents; nothing at all named the broker's exports. These
 pin the rules that replaced the name: the contents decide, the name only breaks a tie, what
@@ -46,7 +46,7 @@ REGISTER = {
         {"key": "typed", "inst": "Tangerine", "name": "Savings", "kind": "Savings", "id": "—", "value": "stated", "src": "banks.json"},
     ],
     "documents": [
-        # the pattern an archive's name left (the 2026-12-06 owner's): it names nothing now
+        # the pattern an archive's name left (the 2026-12-06 user's): it names nothing now
         {"key": "Chequing 1234", "ep": "BMO", "file": "<date>_BMO_CHQ1234_<Month D, YYYY>.pdf", "closes": "5th",
          "parser": "bmo_banking", "into": "chequing.csv", "covers": ["chq"], "tags": ["BMO_CHQ1234"]},
         {"key": "Card 5678", "ep": "BMO", "file": "<Month D, YYYY>.pdf", "closes": "5th",
@@ -198,7 +198,7 @@ def ofx(*accts):
 class Ofx(Base):
     """An OFX download goes to the register's OFX document by the account ids in it; for accounts
     registered with other files it says so, and is never pointed at a document that cannot read it
-    (2026-12-06: it was called "no account in it", and the owner was offered the PDF documents)."""
+    (2026-12-06: it was called "no account in it", and the user was offered the PDF documents)."""
 
     def test_accounts_registered_with_pdfs_say_so(self):
         r = self.named(self.put("download.ofx", ofx("00012341234")))
@@ -232,7 +232,7 @@ class Ofx(Base):
 
 
 class Asked(Base):
-    """What nothing names is the owner's to say, once, for that file."""
+    """What nothing names is the user's to say, once, for that file."""
 
     def setUp(self):
         super().setUp()
@@ -318,7 +318,7 @@ class NamedAndLeft(Base):
 
 
 class Import(Base):
-    """The import files what is named, leaves what the owner left, and stops only on the rest."""
+    """The import files what is named, leaves what the user left, and stops only on the rest."""
 
     def test_left_files_stop_nothing_and_unnamed_ones_do(self):
         import update

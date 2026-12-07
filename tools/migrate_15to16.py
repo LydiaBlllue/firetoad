@@ -5,7 +5,7 @@
 
 What changed in 16 (2026-11-02, FINANCE.md §3a): Education is an ordinary category. The group
 `education` is gone; `plan.json` `notInFire` lists the categories that stay out of the FIRE target,
-Education by default. An owner who had moved a category in or out keeps the same target.
+Education by default. A user who had moved a category in or out keeps the same target.
   - `profile.json` becomes "schema": 16.
 
 Safe to run twice: a workspace already at 16 is left alone.

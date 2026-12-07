@@ -46,16 +46,16 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         (identify.py), in the background when not yet read
   GET  /api/identified     identify.inbox(read=False)   how many files in inbox/ are still being read
   POST /api/identify       identify.choose(file, choice) {"file", "choice": "doc:<key>" | "skip" | "ask"}: the
-                                                        owner's answer for a file nothing names; skip is
+                                                        user's answer for a file nothing names; skip is
                                                         for any file (a closed account's statement)
   POST /api/balance        balance.run(key, amount, asof, write) a balance no file carries; rebuilds
   GET  /api/account        add_account.run()            the statements in inbox/ no account has, each with the
                                                         accounts typed at setup it could be — nothing written
   POST /api/account        add_account.run(file, choice, write) {"file", "choice": "attach:<key>" | "new"}: the
-                                                        owner's choice for one statement, then its import (a job)
+                                                        user's choice for one statement, then its import (a job)
   POST /api/account/close  close_account.run(key, date, reopen, write) {"key", "date"?, "reopen"?, "write"?}: an account
                            closed or opened again, from the dashboard's Accounts page; without "write" a look only
-  POST /api/setting        setting.run(key, value, reset, write) one of the owner's numbers (settings.py), from the
+  POST /api/setting        setting.run(key, value, reset, write) one of the user's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh" | "fr"…}         the dashboard's language switch: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
@@ -88,7 +88,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /api/ping           keeps the server alive
 
 Errors from the core are returned whole (the exception's name and text) and logged to
-.firetoad/log/app.log in the workspace, so the owner can send that file.
+.firetoad/log/app.log in the workspace, so the user can send that file.
 """
 import argparse
 import datetime as dt
@@ -126,11 +126,11 @@ import panel  # noqa: E402
 import identify  # noqa: E402  which document a file in inbox/ is, by what it says
 import rates  # noqa: E402  the Bank of Canada's exchange rates, at most once a day
 import rebuild  # noqa: E402  MAIN_NAMES
-import setting  # noqa: E402  one of the owner's numbers, changed
+import setting  # noqa: E402  one of the user's numbers, changed
 import status  # noqa: E402
 from clock import clock  # noqa: E402  the date a page is built for
 import update  # noqa: E402
-import updates  # noqa: E402  Check for new versions: off unless the owner turns it on
+import updates  # noqa: E402  Check for new versions: off unless the user turns it on
 import verbs  # noqa: E402
 import wizard  # noqa: E402  the setup as screens
 
@@ -141,7 +141,7 @@ MAX_UPLOAD = 64 << 20    # and a multipart one larger than this (a month of stat
 IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
 RATES_WAIT = 5           # seconds the exchange rates may take, all requests together, before the page goes on without
 
-import applog  # noqa: E402  the system log and the error an owner can copy
+import applog  # noqa: E402  the system log and the error a user can copy
 log = logging.getLogger("firetoad.app")
 
 
@@ -257,7 +257,7 @@ class App:
         return f"http://127.0.0.1:{self.port}{self.base}/open"
 
     def opens_on(self, q=None):
-        """Where the app opens, as a path under the token (2026-12-04, user 001: an owner with
+        """Where the app opens, as a path under the token (2026-12-04, user 001: a user with
         nothing to do was shown the panel's Done view, last month's import, at every launch).
         The panel when something is left to do, the dashboard when nothing is — and "something
         to do" is the panel's own judgement, panel.current_step on the same status and questions
@@ -293,7 +293,7 @@ class App:
         Which day a page was built for is rebuild.py's to say (`built_for`), beside the code that
         writes it. This used to look for it here, in the page's first 200,000 characters; since
         1.2.0 the page's words in two languages sit before the day, about 230,000 characters in
-        (the owner's spending and chequing rows come before it too), so no day was found — and
+        (the user's spending and chequing rows come before it too), so no day was found — and
         "no day" was taken for "nothing to do", silently: from 1.2.0 to 1.3.0 a page was never
         rebuilt for today (found 2026-12-04). A day that cannot be read now means rebuild, and
         is logged; tried once a day, so a page a rebuild cannot give a day is not rebuilt at
@@ -307,7 +307,7 @@ class App:
             built, today = rebuild.built_for(page), clock(self.root)[0].isoformat()
         except (OSError, ValueError):
             return
-        # The exchange rates are asked for once a day the app is opened (rates.py; the owner,
+        # The exchange rates are asked for once a day the app is opened (rates.py; the maintainer,
         # 2026-12-06): a rate that moved rebuilds the page even when it is already today's.
         ask = self.rates_day != today
         if built and built >= today and not ask:
@@ -361,7 +361,7 @@ class App:
             log.info("%s started (%s)%s", verb, job.id, "" if write else ", a look only")
             try:
                 result = fn(job.say)
-                # a setup that ended by itself without building is a failure the owner has to be
+                # a setup that ended by itself without building is a failure the user has to be
                 # able to report: a code, and the line that says why. (An import that writes
                 # nothing is often right — nothing new, or a file to name first — and says so.)
                 if verb == "setup" and write and isinstance(result, dict) and (
@@ -397,7 +397,7 @@ class App:
         return {"pending": len(pending)}
 
     def do_identify(self, file, choice):
-        """The owner's answer for one file: doc:<key> where nothing names it, skip for any, or ask (take it back)."""
+        """The user's answer for one file: doc:<key> where nothing names it, skip for any, or ask (take it back)."""
         if not file or not isinstance(choice, str):
             raise ValueError("file and a choice (doc:<key>, skip or ask) are needed")
         r = identify.choose(self.root, str(file), choice)
@@ -442,8 +442,8 @@ class App:
         return verbs.public(add_account.run(self.root))
 
     def do_account(self, file, choice):
-        """The owner's choice for a statement no account has: attach it to a typed account, or a
-        new account. Never chosen here (2026-11-29: the owner confirms every match)."""
+        """The user's choice for a statement no account has: attach it to a typed account, or a
+        new account. Never chosen here (2026-11-29: the user confirms every match)."""
         if not file or not isinstance(choice, str) or not (choice == "new" or choice.startswith("attach:")):
             raise ValueError("file and a choice (attach:<key> or new) are needed")
         return self.start_job("account", True,
@@ -451,7 +451,7 @@ class App:
                                                                        write=True, say=say)))
 
     def do_setting(self, key, value, reset=False):
-        """One of the owner's numbers, changed from the dashboard (FINANCE.md §8e). Unlike the
+        """One of the user's numbers, changed from the dashboard (FINANCE.md §8e). Unlike the
         other writes it answers only when the value is written and the page rebuilt — a second or
         two — because the page that asked has already shown the new number and needs to know
         whether to keep it. Returns (result, busy): busy names what holds the lock."""
@@ -524,7 +524,7 @@ class App:
 
     def do_ocr(self, key, name, data):
         """A screenshot for one account: kept under .firetoad/shots/, read, the candidates returned.
-        Writes nothing to findata/; the owner picks, and /api/balance writes."""
+        Writes nothing to findata/; the user picks, and /api/balance writes."""
         reg = json.load(open(os.path.join(self.root, "findata", "register", "accounts.json"), encoding="utf-8")) \
             if os.path.exists(os.path.join(self.root, "findata", "register", "accounts.json")) else {}
         acc = next((a for a in reg.get("accounts", []) if a.get("key") == key), None)
@@ -663,7 +663,7 @@ class App:
                 "installing": bool(getattr(self, "_install_after", False))}
 
     def install_now(self):
-        """Update Now (2026-12-06, the owner: like an iPhone): the newest version, downloaded and
+        """Update Now (2026-12-06, the maintainer: like an iPhone): the newest version, downloaded and
         checked (selfupdate.stage) unless it already is, then this app quits and opens again, and
         the launch installs it (app.py install_waiting). An import or a save that is writing is
         let finish first. Only the packaged app in a folder it may write to."""
@@ -721,7 +721,7 @@ class App:
 
     def lang(self, q=None):
         """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json as
-        the owner's choice), then the one rule, `languages.choose`: the choice, else the
+        the user's choice), then the one rule, `languages.choose`: the choice, else the
         system's."""
         want = (q or {}).get("lang", [None])[0]
         sp = os.path.join(layout.state_dir(self.root), "settings.json")
@@ -741,7 +741,7 @@ class App:
     def do_setup_state(self):
         return verbs.public(wizard.state(self.root))
 
-    # The setup's Skip (1.3.0; 2026-12-02, the owner: 「不想每次测试都进建账页面加一个跳过吧」): the
+    # The setup's Skip (1.3.0; 2026-12-02, the maintainer: 「不想每次测试都进建账页面加一个跳过吧」): the
     # dashboard of a folder not set up yet — empty, with Settings and the version — and the app
     # opens on it from then on, until "Set up" on the dashboard (/panel?setup=1) brings the setup
     # back. Remembered in .firetoad/settings.json under "setup"; findata/ is not touched.
@@ -922,7 +922,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         t0 = time.monotonic()
         try:
             if path == "/":
-                # a folder just made: the setup is the way in, unless the owner skipped it (1.3.0) —
+                # a folder just made: the setup is the way in, unless the user skipped it (1.3.0) —
                 # its empty dashboard is built since then (rebuild.blank), so "nothing built" alone
                 # no longer says the folder is not set up
                 if rebuild.blank(app.root) and not app.setup_skipped():
@@ -1114,7 +1114,7 @@ def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None, idle
     log.info("serving %s on %s", app.root, url)
     if idle_exit:
         threading.Thread(target=app.idle_watch, args=(idle_exit,), name="firetoad-idle", daemon=True).start()
-    # the day's update check, when the owner turned it on: in the background, so a slow network
+    # the day's update check, when the user turned it on: in the background, so a slow network
     # never holds the panel (updates.py)
     threading.Thread(target=app.check_updates, name="firetoad-updates", daemon=True).start()
     # the files already in inbox/ are read now, in the background, so the panel finds them named

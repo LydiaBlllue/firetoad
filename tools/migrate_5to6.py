@@ -6,7 +6,7 @@
 What changed in 6 (2026-09-10, CLAUDE.md "How information is stored and reached"):
   - findata/ is three folders, one per layer of the information model, and the rule that
     decides where a file goes is who writes it:
-        findata/register/   the owner's declarations (accounts, profile, funds, plan, rules,
+        findata/register/   the user's declarations (accounts, profile, funds, plan, rules,
                             merchants, tasks) — written by setup or out loud
         findata/ledgers/    the facts the import writes (every ledger CSV, spending, the broker
                             exports, banks, fx, foreign, cashflow)

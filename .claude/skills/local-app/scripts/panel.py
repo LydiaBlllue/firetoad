@@ -1,4 +1,4 @@
-"""panel.py — the monthly panel as a page: one step at a time, in the owner's language.
+"""panel.py — the monthly panel as a page: one step at a time, in the user's language.
 
 Server-rendered from what the scripts return (status.run() for the rows, confirm.run() for the
 open questions, the newest imports.json record for the result), in the dashboard's own tokens so
@@ -8,7 +8,7 @@ the choices the scripts already attach (PRODUCT.md §6.11). Every sentence comes
 strings.py, in English or Chinese; the markup is templates/panel/panel.html.
 
 The first version (2026-11-06) was four cards named after the skill's internals — Bring,
-Import, Questions, Result — and the owner could not tell what to do first (2026-11-07). The
+Import, Questions, Result — and the user could not tell what to do first (2026-11-07). The
 second showed the month's five steps, all at once in two columns, each with a paragraph. Since
 2026-11-12 it is one step at a time (user 001, DESIGN.md 6a), four views under the setup's bar:
 
@@ -92,7 +92,7 @@ def _support_how(lang, inst, fmt):
 
 
 def bank_how(lang, bank, parser):
-    """The bank's own download path from parsers/support.py, in the owner's language; a generic
+    """The bank's own download path from parsers/support.py, in the user's language; a generic
     sentence when the table has no row for it."""
     fmt = "ofx" if parser == "ofx" else ("csv" if parser == "csv" else "pdf")
     h = _support_how(lang, bank, fmt)
@@ -229,7 +229,7 @@ def drop_zone(lang, st, root):
     was read as right. No folder path on screen: nobody types it, and *Open the folder* shows it.
     Each file is named by what it says (identify.py, 1.5.0), from what is kept: the page never
     reads a PDF, and a file not read yet says so until the server has read it. A file nothing
-    names asks which account it is, or whether to leave it; a file the owner left goes below."""
+    names asks which account it is, or whether to leave it; a file the user left goes below."""
     files = identify.inbox(root, read=False)
     reg = identify.load_register(root)
     items, left, ready = [], [], 0
@@ -283,7 +283,7 @@ def money_s(v, lang=languages.BASE):
 
 
 def say(lang, it):
-    """The question in the owner's language, from the facts the import recorded; the stored
+    """The question in the user's language, from the facts the import recorded; the stored
     English sentence when there are none (items from before the facts, or kinds without them)."""
     f = it.get("facts") or {}
     k = f.get("kind")
@@ -322,7 +322,7 @@ def option_label(lang, c):
 def doc_names(root):
     """The import names a statement by its document without the number ("Chequing statement to
     Sep 5"); the panel names it the way step 1 does, number and all ("Chequing 4471"), so a card
-    says which account, not which kind (2026-11-17, the owner: "a specific account or a type?")."""
+    says which account, not which kind (2026-11-17, the maintainer: "a specific account or a type?")."""
     try:
         reg = json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))
     except (OSError, ValueError):
@@ -353,7 +353,7 @@ def qdata(q, lang="en", names=None, root=None):
         d["labels"].update({x: option_label(lang, x) for x in (d.get("default"), d.get("suggest")) if x})
         items.append(d)
     return {"items": items, "spendTotal": (q or {}).get("spendTotal") or 0, "otherTotal": (q or {}).get("otherTotal") or 0,
-            # for the cards: the owner's own use of each category (the order of the buttons), what
+            # for the cards: the user's own use of each category (the order of the buttons), what
             # the open merchants come to (the share still to sort) and what was answered "not sure"
             "catUse": (q or {}).get("catUse") or {}, "openOther": (q or {}).get("openOther") or 0,
             "unsure": (q or {}).get("unsure") or {"n": 0, "total": 0},
@@ -433,7 +433,7 @@ def done_head(lang, rec, days):
 def step5(lang, rec, base):
     if not rec:
         return f'<p class="foot">{e(t(lang, "no_import"))}</p>'
-    # Three lines, said from facts in the panel's language (1.0.7, feedback 89, the owner: the
+    # Three lines, said from facts in the panel's language (1.0.7, feedback 89, the maintainer: the
     # record is the tool's — for undo, a report, the chat, the Updates page — not the Done screen's):
     # what was read and how far it reaches, what net worth did, and the way to the page.
     f = rec.get("facts") or {}
@@ -452,7 +452,7 @@ def step5(lang, rec, base):
 
 
 def rec_strings(lang, root):
-    """What the panel needs to say an import's changed and noticed lines in the owner's language
+    """What the panel needs to say an import's changed and noticed lines in the user's language
     the way the dashboard does: the record carries each line's key (`t`) and values (update.py
     `keyed`), and the words are the dashboard's own, read from templates/dashboards/strings.json —
     `upd.rec.*`, the month names and the date forms — with the categories' names. {} in English,
@@ -500,13 +500,13 @@ def _tool_notice(lang, tool):
 
 
 def current_step(st, q):
-    """Which of the five the owner is at: the first thing left to do, in order."""
+    """Which of the five the user is at: the first thing left to do, in order."""
     todo = sum(1 for k in ("statements", "exports", "screenshots", "balances") for r in st.get(k) or [] if r.get("state") == "todo")
     unnamed = len(st.get("unnamed") or [])
     nq = len((q or {}).get("items") or [])
     inbox = (st.get("inbox") or 0) - len(st.get("skipped") or [])
     # A file nobody can name stays in the folder and stops nothing (2026-11-12), so it must not
-    # hold the owner on the first view either (2026-11-13, user 001: six screenshots kept the
+    # hold the user on the first view either (2026-11-13, user 001: six screenshots kept the
     # panel on "get the files" with an "Import 6 files" button that had nothing to import).
     # What can be done now comes first: files that can be read, then what is waiting to be
     # categorized, then what is still to download.
@@ -521,7 +521,7 @@ def current_step(st, q):
     return 5, "lead_done", {}
 
 
-VIEW_OF = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4}     # the five states the owner can be in → the four views
+VIEW_OF = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4}     # the five states the user can be in → the four views
 
 
 def bars(view):
@@ -578,7 +578,7 @@ TOAD = ('<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-lin
 
 def setup_rail(lang):
     """The setup's six steps, on the view that is its sixth (2026-12-04, user 001: categorizing is
-    a step of the setup the owner can see). Five ticked, Categorize the one they are on; nothing
+    a step of the setup the user can see). Five ticked, Categorize the one they are on; nothing
     in it is a link, because the folder is built and there is no going back into the screens."""
     names = [t_w(lang, k) for k in ("w_s1", "w_s2", "w_s4", "w_s5", "w_s7", "w_s8")]
     li = "".join(f'<li class="done"><span><i>\u2713</i>{e(n)}</span></li>' for n in names[:-1])
@@ -600,7 +600,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     """The monthly panel, one step at a time (2026-11-12, user 001: four cards in two columns
     showed every step at once, each with a paragraph). Four views — get the files, import,
     categorize, done — each with a heading that says the one thing to do, one sentence at most,
-    and its content as a table. The page shows the view the owner is at; the bar goes to the others.
+    and its content as a table. The page shows the view the user is at; the bar goes to the others.
 
     `first` is the last step of the setup (2026-11-15, roadmap 1.0.5): the setup has just imported
     and what it could not file is asked here, in the same window, without the monthly bar or the
@@ -635,7 +635,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{SUBTITLE}}": e(t_w(lang, "w_title") if first else t(lang, "subtitle")),
             # As the setup's last step the view has one way out, Finish, which goes to the dashboard
             # (2026-12-04, user 001): the header's link to the dashboard was a second one beside
-            # it. And the other language keeps the owner on this step: the link dropped first=1
+            # it. And the other language keeps the user on this step: the link dropped first=1
             # and showed the monthly panel.
             "{{DASH_LINK}}": "" if first else f'<a href="{e(base)}/?lang={e(lang)}">{e(t(lang, "open_dash"))}</a>',
             "{{FIRST_Q}}": "first=1&amp;" if first else "",

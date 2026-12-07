@@ -4,12 +4,12 @@
     python3 status.py            # readable summary
     python3 status.py --json     # what the panel is drawn from
 
-One row per thing the owner has to bring, grouped by what bringing it takes:
+One row per thing the user has to bring, grouped by what bringing it takes:
 
-  statements   a bank's monthly PDFs           → the owner signs in, fetch-statements downloads
-  exports      a broker's CSV exports          → the owner signs in (or exports them by hand)
-  screenshots  accounts read off a phone app   → the owner takes the screenshots
-  balances     accounts no file covers         → the owner reads a number off the app
+  statements   a bank's monthly PDFs           → the user signs in, fetch-statements downloads
+  exports      a broker's CSV exports          → the user signs in (or exports them by hand)
+  screenshots  accounts read off a phone app   → the user takes the screenshots
+  balances     accounts no file covers         → the user reads a number off the app
   people       a counterparty's ledger         → only in a month something changed
   questions    decisions.json items still open → one tap each
 
@@ -89,7 +89,7 @@ def categories(root):
 def still_missing(months, gaps, have):
     """What is still to fetch once the files waiting in inbox/ are counted. A statement read by its
     contents says the last day of its period (identify.py `end`): it is that month's statement, and
-    fills a gap it ends in. A file whose period is not known yet — not read, or named by the owner —
+    fills a gap it ends in. A file whose period is not known yet — not read, or named by the user —
     is taken for the earliest month still open, the way it will most often turn out; the import
     then says what it really is. Until 1.5.0 the panel compared counts: four files against five
     months said all five were missing, and twelve files (three of them copies) against twelve
@@ -266,7 +266,7 @@ def run(root, today=None, say=None, read=True):
     for n in s["unnamed"]:
         emit(f"  ✗ unnamed     {n} — nothing in it names an account; ask which it is, or whether to leave it")
     for n in s["skipped"]:
-        emit(f"  · left        {n} — not to be imported (the owner's answer)")
+        emit(f"  · left        {n} — not to be imported (the user's answer)")
     return verbs.result(s, 0, lines)
 
 

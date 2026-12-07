@@ -2,7 +2,7 @@
 """prices.py — the benchmark's prices, written into findata/ so the page never fetches anything.
 
 The Performance page asks one question of the portfolio: had the same money gone into one fund
-the owner names, on the days it actually went in, what would it be worth now? That needs a daily
+the user names, on the days it actually went in, what would it be worth now? That needs a daily
 series the broker's exports do not carry:
 
     the benchmark   rules.json `benchmark.symbol` (an exchange-traded fund), its adjusted close —
@@ -10,7 +10,7 @@ series the broker's exports do not carry:
 
 When the benchmark trades in another currency, the rate of each day comes from rates.json
 (rates.py, which update.py runs right after this; until schema 22 this file fetched its own
-USD/CAD). The prices are a fact about the world, not about the owner, so they sit in the facts
+USD/CAD). The prices are a fact about the world, not about the user, so they sit in the facts
 layer as one snapshot, findata/ledgers/prices.json, replaced whole and dated by `asof`. The series start a week
 before the first portfolio snapshot in investment_history.json, which is as far back as the
 comparison can reach.
@@ -24,7 +24,7 @@ The Drawdown page asks a second question of history: in how many of the real str
 
 Both are nominal as published; rebuild.py turns them into real returns. They change once a year.
 
-Nothing about the owner leaves the machine: the requests carry a ticker and a date range.
+Nothing about the user leaves the machine: the requests carry a ticker and a date range.
 
     python3 prices.py <workspace>            what would be fetched
     python3 prices.py <workspace> --write    fetch and write

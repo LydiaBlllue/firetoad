@@ -82,7 +82,7 @@ LEGACY_NAMES = ("Jade Toad",)   # what the app was called before; its settings c
 
 def settings_path():
     """settings.json in this app's folder. The first launch under a new name finds the old
-    folder's settings and copies them over (the old ones stay), so the folder the owner chose
+    folder's settings and copies them over (the old ones stay), so the folder the user chose
     is still the one that opens."""
     p = os.path.join(support_dir(), "settings.json")
     if not os.path.exists(p):
@@ -156,7 +156,7 @@ def ask_choice(text, buttons):
 def new_folder(parent=None):
     """Where *Create my folder* puts the folder: Documents/FIRE Toad. A name already taken by
     something else becomes FIRE Toad 2, 3, … — never someone's own folder written into. An
-    existing FIRE Toad folder or an empty one is used as it is. The owner picks no folder, so
+    existing FIRE Toad folder or an empty one is used as it is. The user picks no folder, so
     there is no wrong one to pick (2026-11-12, user 001: a picker let her choose Documents)."""
     parent = parent or os.path.join(os.path.expanduser("~"), "Documents")
     base = os.path.join(parent, APP_NAME)
@@ -171,8 +171,8 @@ FINDER = ("Documents", "Desktop", "Downloads")
 
 
 def shown_path(path, lang, home=None):
-    """A folder as the owner sees it in Finder: the home folder as ~, and the home folders by the
-    name Finder gives them in the owner's language (strings.py finder_*: the notification said
+    """A folder as the user sees it in Finder: the home folder as ~, and the home folders by the
+    name Finder gives them in the user's language (strings.py finder_*: the notification said
     ~/Documents while Finder and the Chinese README say 文稿, 2026-11-29)."""
     home = home or os.path.expanduser("~")
     if path != home and not path.startswith(home + os.sep):
@@ -186,7 +186,7 @@ def shown_path(path, lang, home=None):
 
 
 def tell(text):
-    """A line the owner sees without having to click it: a notification on macOS, stdout
+    """A line the user sees without having to click it: a notification on macOS, stdout
     elsewhere."""
     print("  " + text, flush=True)
     if sys.platform == "darwin":
@@ -199,7 +199,7 @@ def make_workspace(dest):
     """A new workspace in an empty (or new) folder: the tool's copy and no one's data. findata/
     holds one file, profile.json, saying which shape the data will take and that the folder is
     not set up yet (`blank`, with `demo` — the word every gate already reads as "nobody's");
-    the setup writes the rest from the owner's own files. The demo owner stays in the app and
+    the setup writes the rest from the user's own files. The demo user stays in the app and
     on the website, never in somebody's folder (decided 2026-11-08, user 001). sync.py does the
     copying; it never touches a folder that already has findata/ data in it. A folder that
     holds other things gets a FIRE Toad folder inside it instead of an error."""
@@ -322,7 +322,7 @@ def install_from_disk_image(app=None, apps_dir=None, volumes="/Volumes"):
     macOS may run an app opened from a downloaded disk image from a random read-only place (App
     Translocation), so the original is looked for on the mounted disk by name. Applications when
     this user may write there, else ~/Applications (a Standard account). The copy's quarantine
-    flag is cleared: macOS has just checked this notarised app and the owner said Open, and the
+    flag is cleared: macOS has just checked this notarised app and the user said Open, and the
     copy is the same signed bundle. Returns the copy's path, or None when there is nothing to do
     or the copy failed (the app then simply runs from where it is)."""
     app = app or bundle_path()
@@ -458,7 +458,7 @@ def main(argv):
     converted = None
     if tool["state"] == "migrate":
         # the folder's data is an older shape than this app builds: the app converts it itself,
-        # backed up first and put back if any step fails (convert.py; 2026-11-28, the owner)
+        # backed up first and put back if any step fails (convert.py; 2026-11-28, the maintainer)
         import convert
         if convert.needed(root, TOOL, tool_version()):
             slog.info("the folder's data is schema %s, the app's %s: converting", tool["schema"]["workspace"], tool["schema"]["app"])
@@ -476,7 +476,7 @@ def main(argv):
             converted = convert.last(root)   # tried by this version and failed: said again, not retried
     if FROZEN and tool["state"] == "differs":
         # the packaged app brings the folder's copy of the tool up to its own version by itself:
-        # it never touches data, and the owner of an app has no way to judge "refresh the copy"
+        # it never touches data, and the user of an app has no way to judge "refresh the copy"
         # (2026-11-12, user 001: a folder made by the build before showed "differs in 6 places").
         # A newer or older data shape is still said on the panel, and nothing is written.
         slog.info("the folder's copy of the tool is behind (%d places): updating it", len(tool["changed"]))

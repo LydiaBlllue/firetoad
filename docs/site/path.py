@@ -210,7 +210,7 @@ def stops(repo):
                     body=f"""<h2>Work it out</h2>
 <div class="calc"><label>Spending a month <input id="m" inputmode="decimal" value="$2,950"></label>
 <div class="rows"><div><span>A year</span><span id="y"></span></div><div><span>Times 25: your number</span><b id="t"></b></div></div>
-<p class="formula">Your number = spending a month × 12 × 25. The amount filled in is FIRE Toad’s sample owner’s; change it to yours. Nothing you type leaves this page.</p></div>""",
+<p class="formula">Your number = spending a month × 12 × 25. The amount filled in is FIRE Toad’s sample user’s; change it to yours. Nothing you type leaves this page.</p></div>""",
                     limits=[("The 25 is measured on US history and 30 years.", f"Retiring at 40 can mean 50 years, and most countries did worse. In the same history, 4% lasted 50 years from {t50:.0f}% of the starting years. The next stop has more.")],
                     sources=[("Bengen, Journal of Financial Planning, October 1994.", "US data from 1926, half stocks and half intermediate Treasuries, withdrawals raised with inflation. At 4% the money never ran out in less than 33 years."),
                              ("Cooley, Hubbard and Walz (the Trinity study), AAII Journal, February 1998.", "US data from 1926 to 1995, the same kind of test over more mixes of stocks and bonds.")]),

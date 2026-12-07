@@ -1,11 +1,11 @@
 ---
 name: setup
-description: Turn a fresh clone into this person's own workspace. Reads the first statements the owner dropped into inbox/ (if any — with none, the owner types the accounts and today's balances), drafts their accounts, monthly files and plan from them, asks only what the files cannot say, then generates the whole of findata/ and rebuilds the dashboard. Use when someone says "set this up", "make it mine", "I just cloned this", or when findata/ still holds the demo data.
+description: Turn a fresh clone into this person's own workspace. Reads the first statements the user dropped into inbox/ (if any — with none, the user types the accounts and today's balances), drafts their accounts, monthly files and plan from them, asks only what the files cannot say, then generates the whole of findata/ and rebuilds the dashboard. Use when someone says "set this up", "make it mine", "I just cloned this", or when findata/ still holds the demo data.
 ---
 
 # setup — make this workspace yours
 
-The demo data belongs to a person who does not exist. This replaces it with the new owner's, in
+The demo data belongs to a person who does not exist. This replaces it with the new user's, in
 one sitting of about twenty minutes, and proves the result with the same four checkers everything
 else here is held to.
 
@@ -18,12 +18,12 @@ a correct state, and every page is built to say so rather than to look broken.
 
 ## Five steps, said up front
 
-Before the first question, tell the owner how long this takes and what the steps are, and then
+Before the first question, tell the user how long this takes and what the steps are, and then
 start every message of the setup with where it is — *Step 2 of 5 · a draft from your files* (in
 their language). The first person to set this up could not tell how far along it was and thought
 it had stalled (2026-10-28, first user).
 
-| step | what happens | the owner does |
+| step | what happens | the user does |
 |---|---|---|
 | 1 · the tools | `ready.py` checks Python and the PDF reader | installs what it names, if anything |
 | 2 · a draft from your files | `propose.py` reads `inbox/` | looks at the tables |
@@ -44,7 +44,7 @@ It says what is installed and the one command for anything missing, and what is 
 PDF reader stops it only when a PDF is waiting in `inbox/` (the app's wizard says the same,
 `wizard.blocking`); a setup with no statement needs none. If `python3`
 itself is not found, say so plainly — on a Mac, `xcode-select --install` installs it; elsewhere,
-python.org — and wait. Installing is the owner's to approve.
+python.org — and wait. Installing is the user's to approve.
 
 ## The order: files first, then the questions — and the files are optional
 
@@ -54,12 +54,12 @@ banks' own filenames. The files already answer most of the interview: a statemen
 bank, which account, what kind, what it closed at and on which day; a holdings export lists every
 account at the broker. The same files are then the first import, so nothing is dropped twice.
 
-Someone who has no files at hand is set up all the same (2026-11-29, the owner: setup must not
+Someone who has no files at hand is set up all the same (2026-11-29, the maintainer: setup must not
 need a statement): skip to **The interview**, take each account with today's balance, and build.
-There is no first import. Every account is `stated` — the owner's word — until its first real
+There is no first import. Every account is `stated` — the user's word — until its first real
 statement arrives; the monthly import asks for each typed balance every month (a home's once a
 year), and that statement is **attached** to the typed account, never added beside it: `add_account.py`
-lists the typed accounts it could be, the owner chooses, and `--attach KEY` makes the row the
+lists the typed accounts it could be, the user chooses, and `--attach KEY` makes the row the
 statement's. Its balance replaces the typed one, and the difference is said.
 
 ## Step 2 · Draft from the files
@@ -81,12 +81,12 @@ recognises the broker exports by their columns, and drafts the answers file with
 - **`_proposed`** — where every drafted value came from;
 - **`_open`** — the questions the files cannot answer.
 
-Show the owner the draft **as the tables it prints**, then work through `_open` in order, a few
+Show the user the draft **as the tables it prints**, then work through `_open` in order, a few
 at a time. Each answer goes into the file and its question comes off the list. **The scaffold
 refuses to run while `_open` has anything in it** — a draft is not an answer.
 
 What the files typically cannot say, and so `_open` asks: the name to show (the statements carry
-the legal name, which may not be the one the owner uses), the birth year, whether the table is
+the legal name, which may not be the one the user uses), the birth year, whether the table is
 right, accounts that sent no file this month, balances the broker's exports do not carry, how
 often pay arrives, whether last month's transfers are the standing rule, the everyday amount, fixed
 payments and rent after FIRE, the planning spend, the investing buckets, a counterparty
@@ -95,7 +95,7 @@ who repays a loan, and anything held abroad.
 **A bank's OFX or QFX download** (2026-11-04) is the way in for a bank with no PDF parser:
 one standard for every bank, the bank's own balance in it, so it reconciles without asking. The
 draft reads every account in the file, its type, currency and balance, and keeps the bank's id for
-each as `ofxId`; its `_open` question asks which bank it is and which of the owner's accounts each
+each as `ofxId`; its `_open` question asks which bank it is and which of the user's accounts each
 id is. One file is one document, covering all its accounts. Prefer it to a CSV wherever the bank
 offers it (the *Money* or *Quicken* choice).
 
@@ -104,7 +104,7 @@ download: TD, Scotiabank, CIBC, Tangerine and Simplii have starting maps; any ot
 known layout and writes a `csv` map on the document (which column is the date, the description,
 the money out and in, the balance); its `_open` question asks the kind of account and the
 balance the app shows. A layout it does not recognise is listed as not recognised: show the
-owner its first two lines with the numbers changed, draft the map, and try it before it goes in
+user its first two lines with the numbers changed, draft the map, and try it before it goes in
 the register —
 
 ```bash
@@ -112,7 +112,7 @@ python3 .claude/skills/update-dashboard/scripts/parse.py inbox/<file>.csv --pars
 ```
 
 — until it reads every row. Never guess a column from its position alone: the first rows have to
-read as the owner sees them in the banking app.
+read as the user sees them in the banking app.
 
 ## Before you write anything
 
@@ -134,7 +134,7 @@ python3 .claude/skills/update-dashboard/scripts/update.py . --write
 ```
 
 When the statement may be an account typed at setup, the draft names it (`could be the typed …`)
-and `--write` alone refuses: ask the owner, then `--attach KEY --write` (the typed row becomes the
+and `--write` alone refuses: ask the user, then `--attach KEY --write` (the typed row becomes the
 statement's, and the import runs and says the difference) or `--new --write`.
 
 The row is drafted by the same code the scaffold uses; show it, fix a name, a kind or what it
@@ -156,12 +156,12 @@ chat). A question with two to four answers to pick from — which account a file
 account set aside — goes in the question form, several at once. A question whose answer is a
 number or a name — take-home pay, the everyday amount, the year of birth — is asked in chat, a few
 at a time, because a form cannot take a typed amount. A question with one possible answer is not a
-question: say what was assumed instead. If the owner interrupts the form, ask what is left in chat
+question: say what was assumed instead. If the user interrupts the form, ask what is left in chat
 and do not open the form again in that session.
 
 **A question they skip stays unanswered.** Leave the key out of `setup-answers.json` — never
 fill in $0, a typical figure or a birth year to get past it. The scaffold writes it as `null`
-and the page says *Not set* wherever it would be shown, so the owner sees what is missing
+and the page says *Not set* wherever it would be shown, so the user sees what is missing
 instead of a number that looks like theirs. A value the files suggest (the everyday amount from what
 the cards spend) is a draft to confirm, and stays only if they confirm it or say go ahead with
 the drafts. When you hand over, name what is still Not set and that saying the number sets it.
@@ -177,7 +177,7 @@ the drafts. When you hand over, name what is still Not set and that saying the n
 For each one: **institution · what they call it · what kind · last few digits · currency ·
 today's balance · what it feeds.** An investment account a holdings export covers takes its
 balance from that export alone — so **the Investing pages wait for that import**, and you should
-say so when handing over. One no export covers is typed: `src` none, its balance the owner's
+say so when handing over. One no export covers is typed: `src` none, its balance the user's
 word, counted in net worth and asked for each month. A balance not known yet is left blank — null,
 never 0 — and the monthly import asks for it.
 
@@ -196,7 +196,7 @@ kind, so you only have to ask where the default would be wrong:
 - `reach` — how easily it can be touched: `today`, `costs` (RRSP: taxed on the way out),
   `spoken` (set aside), `locked` (property), `abroad` (a foreign account).
 - `value` — where the balance comes from, and the scaffold sets it: `export` (a broker file),
-  `statement` (a bank statement), `stated` (the owner's word — a home, a car, or any account no
+  `statement` (a bank statement), `stated` (the user's word — a home, a car, or any account no
   file covers yet). **A stated item needs a date**: ask "what is it worth today, and when did you last look?"
 - `against` — a mortgage or a car loan sits on an asset: ask which one. The reach table then
   shows the equity, not the gross.
@@ -208,7 +208,7 @@ whose charges go to spending.csv), `Cash flow`, `Repayments` (a counterparty's l
 Ask for **every** account, including the ones they think are boring. "Where is the money" is one
 of the two questions this tool exists to answer, and an account nobody listed is invisible.
 When the statements move money to or from an account none of them is for, the `missing`
-question names it by number (`seen` lists them): a card-only owner's chequing account, a USD
+question names it by number (`seen` lists them): a card-only user's chequing account, a USD
 account a transfer went to. Each one they say is theirs is an account row like any other, with
 the balance they read off the app as its stated balance; one that is not theirs is left out.
 
@@ -232,7 +232,7 @@ the page shows is a sum of them.
   student loan. For each: the name, the amount, **when it ends** if it does (a loan), whether it
   **continues after FIRE** (rent does; a mortgage payment does not; property tax does), and for
   a loan **which liability it repays** (an account from step 2). These go into the interview
-  answers as `plan.committed`. An owner who pays no rent today but will after FIRE gives the
+  answers as `plan.committed`. A user who pays no rent today but will after FIRE gives the
   figure as `imputedRent`; it becomes a flow that starts at FIRE. D21 looks for each committed
   payment in the ledgers afterwards, so a number nobody actually pays is caught. **One figure
   for several bills** ("about $500 for utilities and subscriptions") is written with
@@ -241,7 +241,7 @@ the page shows is a sum of them.
 - Their everyday amount — the guilt-free line. **No category caps**; that is the point of it.
 - **Whether retiring early is something they are working toward** — asked once, in plain words.
   Yes or no goes in as `plan.fire` `{"goal": true|false, "asked": "<today>"}`; skipped is left
-  out. The FIRE pages show only for yes (for an owner already investing, unanswered reads as yes).
+  out. The FIRE pages show only for yes (for a user already investing, unanswered reads as yes).
 - **CPP and OAS, if they know them** — the monthly estimates their My Service Canada account
   shows, and the age each starts. They go in as top-level `pensions`:
   `[{"name":"CPP","monthly":850,"from":65,"asof":"<today>","source":"My Service Canada estimate"}]`.
@@ -274,7 +274,7 @@ the portfolio entirely? There is no limit on how many holdings: do not ask for o
 
 **Do not ask about their strategy beyond this.** Do not ask about tiers, tax placement, or
 triggers. Those exist on the page for whoever wants to write them, and pushing a stranger's
-framework onto a new owner is exactly what this file is supposed to prevent.
+framework onto a new user is exactly what this file is supposed to prevent.
 
 ### 6 · Foreign assets
 
@@ -295,10 +295,10 @@ python3 .claude/skills/update-dashboard/scripts/rebuild.py . --write
 
 Two steps: the scaffold writes `findata/`, the rebuild builds the dashboard from
 `templates/dashboards/` and that data — and keeps FINANCE.md's figures table in step. On a fresh
-clone the scaffold also clears out the demo owner: their ledgers, the statements in `archive/` that
+clone the scaffold also clears out the demo user: their ledgers, the statements in `archive/` that
 carry one of the demo register's tags (anything else there stays), and their `OWNER.md`, which
 becomes an empty one to fill. The template holds nobody's numbers (lint T1 says so), so the new
-owner's first view is their own empty workspace.
+user's first view is their own empty workspace.
 
 From this write on the data is theirs, so the scaffold also keeps it off the internet when the
 workspace is a git clone: it adds `findata/`, `dashboards/` and `decisions/` to `.gitignore`, and
@@ -329,7 +329,7 @@ python3 .claude/skills/workspace-checks/scripts/check_render.py \
 ```
 
 `check_render.py` needs playwright and a browser, a large download nothing else uses. Without
-them it says so: tell the owner that one check was not run, and do not offer the download unless
+them it says so: tell the user that one check was not run, and do not offer the download unless
 they ask. Setup is not incomplete for it.
 
 `⚠ page does not fill a screen` is expected while the workspace is empty — there genuinely is

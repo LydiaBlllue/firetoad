@@ -38,7 +38,7 @@ import layout
 
 FILE = "statements.csv"
 COLS = ["account", "statement", "from", "to", "opening", "closing"]
-HOLE = 7          # days: a bank's closing day moves a day or two around a weekend (2026-12-06, the owner)
+HOLE = 7          # days: a bank's closing day moves a day or two around a weekend (2026-12-06, the maintainer)
 CENT = 0.005
 
 

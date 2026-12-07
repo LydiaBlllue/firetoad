@@ -4,7 +4,7 @@
     python3 .claude/skills/update-dashboard/scripts/identify.py .            # every file in inbox/
     python3 .claude/skills/update-dashboard/scripts/identify.py . FILE       # one file, anywhere
     python3 .claude/skills/update-dashboard/scripts/identify.py . --choose "FILE" doc:KEY|skip|ask
-                                    # the owner's answer for a file in inbox/ nothing names
+                                    # the user's answer for a file in inbox/ nothing names
 
 WHY. Until 1.5.0 a file was named twice, two ways. The setup read every file (a PDF by the
 parsers, a CSV by its columns, an OFX by its account ids); the monthly import, the panel and
@@ -12,7 +12,7 @@ fetch.py named a file by its NAME — documents[].file, a pattern taken from the
 file had — and the import alone fell back on the contents of a PDF. A name is the least
 reliable thing a file carries: a bank names it one way, a browser adds "(1)", an earlier archive
 adds "20260812_BMO_CHQ123_", a person renames it. On 2026-12-06 the panel listed all 68 files of
-an owner's inbox as "not recognised, will not be imported"; the import would have named 47 of
+a user's inbox as "not recognised, will not be imported"; the import would have named 47 of
 them, and nothing at all could name the Wealthsimple exports. Each rule the name needed had been
 added as a patch (the close day, "-2", "(1)", "two documents under one name").
 
@@ -27,13 +27,13 @@ So, one way, for every door: a file is named by what it says.
 
 The name is a hint only where the contents cannot decide: two documents read the same way (a
 bank's CSV layout used for two accounts, with no number in it), or a document with nothing to
-read it by (a counterparty's ledger). What nothing names is asked: the owner says which account
+read it by (a counterparty's ledger). What nothing names is asked: the user says which account
 it is, or that it is not to be imported (`choose`), and that answer is kept for that file.
 
 Every answer is kept in .firetoad/identified.json under the file's content hash, so a file is
 read once — renamed, it is not read again — and the panel draws from what is kept, never reading
 a PDF itself (a first inbox of 48 statements took 8.6 s to read). An answer from the contents is
-dropped when accounts.json changes; the owner's own answer is kept until the file leaves inbox/.
+dropped when accounts.json changes; the user's own answer is kept until the file leaves inbox/.
 """
 import copy
 import csv
@@ -72,13 +72,13 @@ NOTES = {
     "chequing.csv": "Payroll and broker transfers are typed on the ledger rows. Check every "
                     "Interac sender against the friend ledger before typing anything as income.",
     "rbc_chequing.csv": "Contactless Interac purchases ALSO go to spending.csv, tagged with this "
-                        "account's spendTag. An e-Transfer received from the owner's own name is a "
-                        "move between her banks, not income.",
+                        "account's spendTag. An e-Transfer received from the user's own name is a "
+                        "move between their banks, not income.",
     "holdings_latest.csv": "Replaces the file wholesale. Also refresh accounts.json balances.",
     "ws_activities.csv": "WSDEP / WSINC come from it; the exchange rates come from rates.py, not its 'FX Rate:' rows.",
     "foreign.json": "Read the balances off the image; each account carries its own as-of.",
 }
-# Why a file was not named, as a code the panel says in the owner's language (strings.py
+# Why a file was not named, as a code the panel says in the user's language (strings.py
 # `why_<code>`); `why` beside it is the English for the chat.
 WHY = ("new_account", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc")
 
@@ -96,9 +96,9 @@ def _family(parser):
 
 
 def fits(doc, name):
-    """Whether this document's reader could read a file of this kind. The owner is never offered,
+    """Whether this document's reader could read a file of this kind. The user is never offered,
     and choose() refuses, a document whose reader cannot (2026-12-06: an OFX download pointed at a
-    PDF statement's document would fail at the import, after the owner had answered). Only what
+    PDF statement's document would fail at the import, after the user had answered). Only what
     can never work is ruled out: an OFX is read by the OFX reader alone, a PDF reader reads only a
     PDF, a CSV reader no PDF, OFX or picture."""
     low = name.lower()
@@ -499,7 +499,7 @@ def files_in(root):
 
 def inbox(root, read=True):
     """identify() for every file in inbox/, in name order; what is kept for a file no longer
-    there is let go (an imported statement's entry, an owner's answer about a deleted file)."""
+    there is let go (an imported statement's entry, a user's answer about a deleted file)."""
     reg = load_register(root)
     paths = files_in(root)
     hashes = {p: sha(p) for _n, p in paths}
@@ -531,7 +531,7 @@ def fill(root):
 
 
 def choose(root, name, choice):
-    """The owner's answer for one file in inbox/: "doc:<key>" — it is that document's, for a file
+    """The user's answer for one file in inbox/: "doc:<key>" — it is that document's, for a file
     that nothing names — or "skip" — not to be imported, and not asked about again, for any file,
     one that names its own account included. "ask" takes the answer back. Kept under the file's
     hash until the file leaves inbox/. Returns identify() of the file after it."""
@@ -581,7 +581,7 @@ def main(argv):
     w = max(len(r["name"]) for r in rows)
     for r in rows:
         if r["skip"]:
-            print(f"  {r['name']:<{w}}  ·  not to be imported (the owner's answer)")
+            print(f"  {r['name']:<{w}}  ·  not to be imported (the user's answer)")
         elif r["key"]:
             print(f"  {r['name']:<{w}}  →  {r['label']}  (by {r['by']})")
         else:

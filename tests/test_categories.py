@@ -108,7 +108,7 @@ class Recurring(unittest.TestCase):
 
     def test_owner_brand_map_joins_two_spellings(self):
         # "NETFLIX.COM" and "NETFLIX INC" already read as one brand (web suffix, INC dropped);
-        # a spelling the rules cannot join needs the owner's map.
+        # a spelling the rules cannot join needs the user's map.
         xs = rows("NETFLIX.COM", ("2026-01", 16.49), ("2026-02", 16.49)) + rows("NFLX DIGITAL", ("2026-03", 16.49))
         self.assertEqual(C.recurring(xs), {})                                  # two names, neither three months
         r = C.recurring(xs, brands={"NFLX DIGITAL": "NETFLIX"})

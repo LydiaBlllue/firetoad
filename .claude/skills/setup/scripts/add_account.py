@@ -1,5 +1,5 @@
 """add_account.py — an account added after setup, from its own statements; or a statement for an
-account the owner typed at setup, attached to it.
+account the user typed at setup, attached to it.
 
 Setup runs once. The first person to add an account afterwards had to edit accounts.json by
 hand, and its first import then left net worth where it was (2026-10-28, first user). This reads
@@ -7,11 +7,11 @@ the statements in inbox/ the way setup's draft does (propose.py), keeps every ac
 register does not have yet, and drafts its register row and its monthly document with the same
 code the scaffold uses — so a row added later is exactly the row setup would have written.
 
-Since 2026-11-29 a workspace can be set up with no statement: the owner types the accounts and
+Since 2026-11-29 a workspace can be set up with no statement: the user types the accounts and
 today's balances. The first real statement of such an account is not a new account. Each one
 the register does not know is offered the typed accounts it could be (`candidates`: no file
 covers them, the same side and the same kind of account, the same bank, and the same number
-when the typed row has one), and the owner chooses — never this script:
+when the typed row has one), and the user chooses — never this script:
 
   attach KEY   the typed row becomes the statement's: its number, ledger, tags, `src` and
                `value` from the row the scaffold would have written; its key, name, role and
@@ -172,7 +172,7 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
         cands = candidates(x, reg)
         res["found"].append({"file": os.path.basename(file) if file else file_of(draft, x),
                              "account": brief(x), "candidates": [brief(r) for r in cands],
-                             # the owner's other typed accounts of the same kind, at another bank
+                             # the user's other typed accounts of the same kind, at another bank
                              "others": [brief(r) for r in typed_rows(reg) if r not in cands
                                         and (r.get("kind") in S.DEBT_KINDS) == (x.get("kind") in S.DEBT_KINDS)
                                         and family(r.get("kind")) == family(x.get("kind"))]})
@@ -186,13 +186,13 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
         for c in f_["candidates"]:
             emit(f"      could be the typed {c['inst']} {c['name']} (key {c['key']}, {c['balance']} as of {c['asof']}): --attach {c['key']}")
     if not choice:
-        # never decided here: a statement that could be a typed account waits for the owner's word
+        # never decided here: a statement that could be a typed account waits for the user's word
         if any(f_["candidates"] for f_ in res["found"]):
-            emit("\n  a statement may belong to an account typed at setup: ask the owner, then --attach KEY or --new.",
+            emit("\n  a statement may belong to an account typed at setup: ask the user, then --attach KEY or --new.",
                  loud_line=write)
             return verbs.result(res, 1 if write else 0, lines)
         if not write:
-            emit("\n  nothing written. Check the row with the owner, then --write; the import after it is the account's first.")
+            emit("\n  nothing written. Check the row with the user, then --write; the import after it is the account's first.")
             return verbs.result(res, 0, lines)
         choice = "new"
     if len(new) > 1 and (choice != "new" or name or kind or feeds):
@@ -249,7 +249,7 @@ def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines):
             return verbs.result(res, 1, lines)
     if target:
         built_row = rows["accounts"][0]
-        # the document is named the way the owner named the account, not the statement's product
+        # the document is named the way the user named the account, not the statement's product
         # name ("Primary Chequing 471"): the panel and the Statements page say it that way
         for d in rows["documents"]:
             dkeys.discard(d["key"])

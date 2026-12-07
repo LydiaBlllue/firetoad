@@ -2,13 +2,13 @@
 remember where this money went").
 
 A question about a merchant used to show the bank's string, a total and a count, and ask the
-owner to recall the purchase. A person does not remember a merchant's legal name; they remember
+user to recall the purchase. A person does not remember a merchant's legal name; they remember
 the Saturday, what else they did that day, and that it happens every month. All of that is
 already in the rows. This module reads it out of them and states it as facts — when, in what
 rhythm, alongside what — and never guesses what the charge was: a rhythm is not a category, and
 a merchant's name is still not a sentence.
 
-Pure: rows in, small dicts out. The words are the panel's, in the owner's language.
+Pure: rows in, small dicts out. The words are the panel's, in the user's language.
 """
 import datetime
 import statistics
@@ -28,7 +28,7 @@ def weekday(d):
 
 
 def charges(rows, mine):
-    """The owner's charges among `rows` ({date, amount, note}), oldest first, as {d, a, w}:
+    """The user's charges among `rows` ({date, amount, note}), oldest first, as {d, a, w}:
     the day, the amount and the weekday. `mine(row)` says which rows are the ones asked about.
     Refunds are left out: the question is what was bought."""
     out = [{"d": r["date"], "a": round(float(r["amount"]), 2), "w": weekday(r["date"])}
@@ -97,7 +97,7 @@ def ledger_day(rows, d, skip=None, each=3):
 
 
 def counterpart(ledgers, d, amount, own, within=3):
-    """A row in another of the owner's ledgers that looks like the other end of this one: the
+    """A row in another of the user's ledgers that looks like the other end of this one: the
     opposite amount within a few days. {ledger, d} or None. `ledgers` is {name: rows}."""
     for name, rows in ledgers.items():
         if name == own:

@@ -97,7 +97,7 @@ class ToolState(unittest.TestCase):
         self.assertEqual(app.tool_state(self.ws)["changed"], ["FINANCE.md"])
 
     def test_the_setups_lines_in_gitignore_are_the_owners(self):
-        # setup adds a block that keeps the owner's data out of a remote: not a difference, and a
+        # setup adds a block that keeps the user's data out of a remote: not a difference, and a
         # sync keeps it (it used to copy the tool's file over it)
         self.copy_in()
         open(os.path.join(self.tool, ".gitignore"), "w").write(".DS_Store\n# findata/\n")
@@ -119,7 +119,7 @@ class Remembering(unittest.TestCase):
         self.assertNotIn("findata", p)
 
     def test_settings_under_the_old_name_come_along(self):
-        # renamed from Jade Toad (2026-11-12): the folder an owner chose has to keep opening
+        # renamed from Jade Toad (2026-11-12): the folder a user chose has to keep opening
         home = tempfile.mkdtemp(prefix="jt_home_")
         try:
             env = {"HOME": home, "XDG_CONFIG_HOME": os.path.join(home, ".config"), "APPDATA": os.path.join(home, "AppData")}
@@ -147,7 +147,7 @@ class Remembering(unittest.TestCase):
 
 
 class CreateMyFolder(unittest.TestCase):
-    """*Create my folder* picks no folder from the owner, so it can never pick a wrong one."""
+    """*Create my folder* picks no folder from the user, so it can never pick a wrong one."""
     def setUp(self):
         self.docs = tempfile.mkdtemp(prefix="jt_docs_")
 

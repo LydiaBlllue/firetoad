@@ -9,9 +9,9 @@ What changed in 3 (2026-09-10):
     from one day, read as the state of things months later. They become the `noticed` list of
     one record in `imports.json`, dated by the newest investment snapshot (or today).
   - `imports.json` is new: one record per "update dashboards" — the files, what changed, what
-    was noticed, what was decided without asking, what the owner was asked. The report the
+    was noticed, what was decided without asking, what the user was asked. The report the
     import writes is a rendering of it, and Data → Updates lists them.
-  - `decisions.json` is new: the queue of things waiting for the owner to confirm (a merchant
+  - `decisions.json` is new: the queue of things waiting for the user to confirm (a merchant
     seen for the first time, an e-Transfer typed by default, a file nobody could name). Starts
     empty; the next import fills it.
   - `profile.json` gains `"schema": 3`, which rebuild.py and tools/sync.py check.

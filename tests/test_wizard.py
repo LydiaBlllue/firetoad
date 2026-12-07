@@ -1,5 +1,5 @@
 """wizard.py — what the setup's answers become. One rule here: an early-retirement question the
-owner skips is "no for now" (PRODUCT.md), written down, so the page does not read "never asked"
+user skips is "no for now" (PRODUCT.md), written down, so the page does not read "never asked"
 and show FIRE to anyone with money invested, and the first import does not ask again. And a setup
 with no account stops before anything is written, saying why in words, never an exit code.
 """

@@ -198,7 +198,7 @@ details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-a
 .prog .pb i{display:block;height:100%;background:var(--ink);border-radius:3px}
 .cq .pl.big{padding:7px 14px;font-size:14px}
 /* the card's foot: Back on the left, Skip on the right, as quiet text under a hairline — never a
-   box beside the answers, where it read as one more answer (2026-11-20, the owner) */
+   box beside the answers, where it read as one more answer (2026-11-20, the maintainer) */
 .cq .foot2{display:flex;align-items:center;margin-top:14px;padding-top:8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);flex-wrap:wrap;gap:10px}
 .cq .foot2 .nav{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer}
 .cq .foot2 .nav:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
@@ -212,7 +212,7 @@ details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-a
 .wrap{max-width:760px}
 body[data-first="1"] .bars{display:none}
 /* The setup's sixth step (2026-12-04, user 001): this view after the setup carries the setup's
-   rail, five steps ticked and Categorize the one the owner is on, so it reads as the same
+   rail, five steps ticked and Categorize the one the user is on, so it reads as the same
    place. From 860px, as on the setup; narrower, the one line that says this is the last step. */
 .rail{display:none}
 @media (min-width:860px){
@@ -332,11 +332,11 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   var log = $('log'), go = $('go'), undo = $('undo'), ihint = $('ihint'), ierr = $('ierr');
   var running = false;
   var cur = parseInt(document.body.getAttribute('data-cur'), 10) || 1;
-  // one view at a time: the one the owner is at, or the one the bar was asked for
+  // one view at a time: the one the user is at, or the one the bar was asked for
   var at = parseInt(document.body.getAttribute('data-view'), 10) || 1, view = at;
   var FIRST = document.body.getAttribute('data-first') === '1';
   var stepOf = document.body.getAttribute('data-stepof') || '';
-  // The step changes only when the owner presses something (2026-12-06, user 001: files dropped
+  // The step changes only when the user presses something (2026-12-06, user 001: files dropped
   // on step 1 threw the page to step 2, files read threw it from step 3 back to step 2, and an
   // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v4): the
   // page loading again — files read, a balance saved, Back from the dashboard, another
@@ -356,7 +356,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // what it left to categorize, or Done; 'finish' is Done reached by the last answer saved.
   function goTo(tag){ location.hash = tag; location.reload(); }
   // What the page shows is older than the folder or the data (an import has written, files were
-  // read while the owner was on another step): the next press loads the page again, into the step
+  // read while the user was on another step): the next press loads the page again, into the step
   // pressed. Until then nothing moves.
   // And while something is running — the look, the import, an undo, a save — no press changes the
   // step (2026-12-06, user 001: do not let me go on while it imports): the page would be drawn
@@ -430,7 +430,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     }
     var day0 = new Date().toISOString().slice(0, 10);
     if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.comma)]);
-    // a file kept in the inbox, each with its reason in the owner's language (1.4.0)
+    // a file kept in the inbox, each with its reason in the user's language (1.4.0)
     if ((res.held || []).length) {
       var hb = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: res.held.length})) + '</span><span class="v">'
         + res.held.map(function(h, i){
@@ -476,7 +476,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   }
   // A run that stopped, in a dialog over the page so nothing on the page moves. Two kinds
   // (applog.report): the program stopped on purpose and its own sentence says why (amber: the
-  // owner can usually put it right and try again), or it broke (red: try again, or copy the
+  // user can usually put it right and try again), or it broke (red: try again, or copy the
   // report). One fact a line: what happened, then the code, the run and the log as rows.
   function errDialog(rep, L, lines, retry){
     var old = document.getElementById('errdlg'); if (old) old.remove();
@@ -572,7 +572,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       resultCard(job.result || {}, true, job.error);
       ihint.textContent = job.error ? T.go_failed : T.go_done;
       if (job.error) head('idle', lookN); else head('done', (job.result || {}).filed || 0);
-      // The result stays until the owner has read it (it was on screen 1.8 s): the way on is a
+      // The result stays until the user has read it (it was on screen 1.8 s): the way on is a
       // button under it, as it is after a statement is attached.
       stale = true;
       if (!job.error) {
@@ -642,7 +642,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     // the likeliest first: the brand's earlier answer, a suggestion, the current filing — but on a
     // card "Other" is never the first choice (it is what skipping means), it goes last
     [it.brand, it.suggest, it.default].forEach(function(c){ if (c && c !== (big ? 'Other' : null) && order.indexOf(c) >= 0 && first.indexOf(c) < 0) first.push(c); });
-    // then the categories the owner uses most — their own habit, never a guess from the merchant's name
+    // then the categories the user uses most — their own habit, never a guess from the merchant's name
     var use = Q.catUse || {};
     var rest = order.filter(function(c){ return first.indexOf(c) < 0 && !(big && c === 'Other'); });
     if (big) rest = rest.map(function(c, i){ return [c, i]; }).sort(function(a, b){ return ((use[b[0]] || 0) - (use[a[0]] || 0)) || (a[1] - b[1]); }).map(function(x){ return x[0]; });
@@ -670,7 +670,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // "Not sure" is an answer; Skip leaves the item as it is filed and it is asked again.
   if (Q.items && Q.items.length) {
     var LINE = 0.95, WD = String(T.q_weekdays).split(',');
-    // facts are joined the way the language joins them, with a comma; never a middle dot (the owner)
+    // facts are joined the way the language joins them, with a comma; never a middle dot (the maintainer)
     var SEP = T.comma;
     var dayS = function(d, w){ var x = new Date(d + 'T12:00:00'); return fmtS(T.date_wd, {wd: WD[w == null ? (x.getDay() + 6) % 7 : w], date: mdSay(x.getMonth() + 1, x.getDate())}); };
     var merch = Q.items.filter(function(i){ return i.kind === 'merchant'; }).sort(function(a, b){ return (b.amount || 0) - (a.amount || 0); });
@@ -863,7 +863,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
         if (it.kind === 'merchant' || it.kind === 'transfer') ps.appendChild(notSure());
         c.appendChild(ps);
         // AI assist's answer is a suggestion: its button first and marked, and said under the
-        // buttons; it is never chosen for the owner, and there is no "accept all" (DESIGN.md 6a)
+        // buttons; it is never chosen for the user, and there is no "accept all" (DESIGN.md 6a)
         if (it.kind === 'merchant' && it.suggestBy === 'model' && it.suggest) {
           var sb2 = ps.querySelector('[data-c="' + it.suggest + '"]');
           if (sb2) sb2.classList.add('ai');
@@ -972,7 +972,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   if (pick) pick.onchange = function(){ upload(pick.files); pick.value = ''; };
   var oi = $('openinbox');
   if (oi) oi.onclick = function(){ api('POST', '/api/open-inbox', {}).catch(function(){}); };
-  // A file nothing names (identify.py, 1.5.0): the owner says which account it is, or that it is
+  // A file nothing names (identify.py, 1.5.0): the user says which account it is, or that it is
   // not to be imported, and the answer is kept for that file. A statement of an account the
   // register does not have is attached to an account typed at setup or added as a new one
   // (add_account.py behind /api/account, 2026-11-29): its balance then replaces the typed one, and
@@ -1007,7 +1007,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
               ? fmtS(T.attach_done, {name: name, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
               : fmtS(T.attach_done_none, {name: name, after: af.balance != null ? money2(af.balance) : '', date: af.asof || ''});
           }
-          // the sentence stays until the owner has read it; the page then moves on
+          // the sentence stays until the user has read it; the page then moves on
           var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };
           sel.remove(); go.remove(); box.appendChild(on);
         });
@@ -1022,7 +1022,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   });
   // Files not read yet say "Reading…": the server reads them in the background, and the page
   // comes back named once nothing is left to read — on the step it is on, and only on the two
-  // steps that show the files. On the other two nothing happens (the owner is answering, or
+  // steps that show the files. On the other two nothing happens (the user is answering, or
   // reading what an import did): the page is marked older than the folder, and the next press
   // loads it again. Never while something is running or being typed.
   if (reading()) (function poll(){

@@ -107,7 +107,7 @@ class TheRule(unittest.TestCase):
         self.assertEqual(self.calls, [(self.d, True)])
 
     def test_the_day_is_found_wherever_it_sits_in_the_page(self):
-        # 1.3.0's page carries it about 230,000 characters in, and an owner's rows push it further
+        # 1.3.0's page carries it about 230,000 characters in, and a user's rows push it further
         for before in (230_000, 1_000_000):
             self.calls.clear()
             self.app.fresh(page_at(self.d, self.yesterday, before))
@@ -196,7 +196,7 @@ class TheRule(unittest.TestCase):
         return asked
 
     def test_the_days_exchange_rates_are_asked_for_once_and_a_rate_that_moved_rebuilds_todays_page(self):
-        # the owner, 2026-12-06: the rates follow when the app opens, not only at an import
+        # the maintainer, 2026-12-06: the rates follow when the app opens, not only at an import
         asked = self.asking_rates(moved=3)
         p = page_at(self.d, self.today.isoformat())
         self.app.fresh(p)

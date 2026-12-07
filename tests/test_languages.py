@@ -1,5 +1,5 @@
 """languages.py — the one table of languages: which one a screen speaks, which count is singular,
-how an owner's typed label is read in a language, and what a translation must keep.
+how a user's typed label is read in a language, and what a translation must keep.
 """
 import unittest
 

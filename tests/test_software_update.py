@@ -1,5 +1,5 @@
 """Settings › Software Update through the app (server.py do_updates, app.py relaunch_later,
-appwindow.py's Check for Updates…; 2026-12-06, the owner: 「更新能不能手动看有没有新版本。学习苹果
+appwindow.py's Check for Updates…; 2026-12-06, the maintainer: 「更新能不能手动看有没有新版本。学习苹果
 手机更新的方法。」).
 
 Check for Updates says up to date, a new version, or not reached; Update Now downloads and checks

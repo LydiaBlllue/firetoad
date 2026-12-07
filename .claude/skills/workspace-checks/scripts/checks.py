@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The checks, by level (2026-11-05, the owner: most checks are run when asked, not after every
+"""The checks, by level (2026-11-05, the maintainer: most checks are run when asked, not after every
 edit). Whether the money is right runs by itself — after every edit to findata/ (the hook) and
 at the end of an import — and is not here. Everything else is one of two levels:
 
     python3 .claude/skills/workspace-checks/scripts/checks.py . --level page
         "check the page" / 检查页面 — after changing the page, its documents or the data's shape:
         the data in full (is the page current, is the data tidy), the design rules, and the page
-        drawn in a browser: four widths, a short window, and every kind of owner.
+        drawn in a browser: four widths, a short window, and every kind of user.
 
     python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
         "check before a release" / 发版前检查 — the unit tests (tests/), the page level, then the selftest, which plants

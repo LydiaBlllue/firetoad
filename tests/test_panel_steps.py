@@ -1,6 +1,6 @@
-"""In the monthly panel the step changes only when the owner presses something (DESIGN.md 6a).
+"""In the monthly panel the step changes only when the user presses something (DESIGN.md 6a).
 
-Until 2026-12-06 the page forgot which step the owner was on: nine things made it load again and
+Until 2026-12-06 the page forgot which step the user was on: nine things made it load again and
 each time it came back on the first thing left to do, and two timers moved it on without a press.
 What the page then does in a browser is walked by the selftest (panel_stays_check). This only
 fails if the page loses the three things that walk depends on: the step in the address, no step

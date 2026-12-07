@@ -2,7 +2,7 @@
 tool's, and the money still adds up when it gets there.
 
 A migration runs once, on a user's real data, with no way back. Nothing else tests the chain
-end to end. Each folder under tests/fixtures/ is the demo owner's findata/ as a release left it
+end to end. Each folder under tests/fixtures/ is the demo user's findata/ as a release left it
 (`schema9/`: the first public commit; `schema18/`: release 1.0.0), and every test here copies
 one to a temporary folder — the fixtures themselves are never written.
 

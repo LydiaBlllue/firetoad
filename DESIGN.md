@@ -1,16 +1,16 @@
 # DESIGN.md — the dashboard design rules
 
 > This file owns **how the page looks and talks**. It states the rules that hold today; where an
-> old habit conflicts with it, this file wins. A rule changes only once the owner has confirmed
+> old habit conflicts with it, this file wins. A rule changes only once the user has confirmed
 > it, and the story of how each one came about — the dates, the measurements, what was there
 > before — is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## 1. Brand and language
 
-- Title: **FIRE Toad · `<owner>`**, the owner from `findata/register/profile.json`, never typed
-  into the markup. In the sidebar it is the product name, **FIRE Toad**, with the owner's name in
+- Title: **FIRE Toad · `<owner>`**, the user's name from `findata/register/profile.json`, never typed
+  into the markup. In the sidebar it is the product name, **FIRE Toad**, with the user's name in
   small type beneath it.
-- Interface language: **any language in `languages.py`, as the owner switches** (English and
+- Interface language: **any language in `languages.py`, as the user switches** (English and
   Chinese today; French is a draft) — labels, buttons, hints, empty states, every page. Every
   sentence comes from the string table, never from the page code (§5b″).
 - Fifteen fixed spending categories in two groups, keyed in English (FINANCE.md §3a,
@@ -64,7 +64,7 @@
 
 - **One self-contained HTML file**, no external dependencies.
 - **Desktop, down to 800px**: `body` is `min-width:800px; max-width:1760px`. Below 1120px one
-  `@media` block collapses what would run past the page (2026-11-03, the owner): cards that sit
+  `@media` block collapses what would run past the page (2026-11-03, the maintainer): cards that sit
   side by side stack, a table drops its `.opt` columns (secondary detail the row's hover or another
   page still carries — Accounts' *For*, Holdings' *Accounts* and *Qty*), and a long value in a
   `.meta` row wraps. A new wide table marks its secondary columns `.opt`. **What widens is the charts and the wide tables, not everything**:
@@ -101,14 +101,14 @@
     bank accounts*) — each name is that card's own heading on the page, never a second vocabulary.
   - **Past a screen and a half, a page says what is further down** (R9): its sections are listed
     under it in the sidebar. Its first screen answers the page's question. **Nothing is folded
-    away** (1.0.6, the owner, after a round of folds that made pages shorter and served nobody):
+    away** (1.0.6, the maintainer, after a round of folds that made pages shorter and served nobody):
     what does not serve the page's question moves to the page that asks it, or goes; a long
     table starts with its newest rows and offers the rest. A reference page (the Glossary) is
     exempt and marked `ref`.
   - **Updates, Statements and the Glossary sit at the foot**, under no heading: what each update
     changed, which statements are in, and a reference for reading the page. **Settings is the
     last row of the sidebar**, on its own with a gear, below the way to the monthly import and
-    above the version (1.1.0, the owner: "like the Claude app"): what is the owner's to choose is
+    above the version (1.1.0, the maintainer: "like the Claude app"): what is the user's to choose is
     not a page to read. None of them belongs to a stage.
   - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
     it — amber `#c98500` = look at this, red `#d03b3b` = a rule is broken or something is due.
@@ -128,7 +128,7 @@
   says so on its line. In 2.0 the two become the component library's Card and Table.
 
 <!-- LINT:PAGES pages=18 sections=4 -->
-- **The pages**: 18 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13, user 001: grouped by how far along the owner is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
+- **The pages**: 18 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13, user 001: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
   `NAV`**, so changing the navigation means changing this table too — and the page count, the
   sidebar list and the minimum width stated in `README.md`, and every path the README hands the
   reader:
@@ -151,7 +151,7 @@
 
 - **Follows no time**: in neither `PILL_PAGES` nor `YEAR_PAGES`. Home answers *where do I stand
   now*; everything by month lives in Spending and Income.
-- **No list of things to do on Home** (taken off 2026-10-28 with Rules): what waits for the owner
+- **No list of things to do on Home** (taken off 2026-10-28 with Rules): what waits for the user
   is asked in the conversation with Claude at each import, and a page that needs attention
   carries its dot in the sidebar.
 - **Each net-worth row opens in place** to the accounts behind it, largest first, each with its
@@ -176,7 +176,7 @@
 - **Then what the newest update changed**: *Since the last update (Sep 6)* — up to three changed
   rows and two noticed lines from the newest record, in the words Updates uses, and the way to
   Updates. A change from $0 shows only where it got to. Nothing new is worked out: Home shows
-  what Updates already held, so the owner back from an import sees what moved without looking
+  what Updates already held, so the user back from an import sees what moved without looking
   for it. Not a list of things to do (below): it says what happened, and asks for nothing.
 - **Four stat cards**, chosen by two signals, something invested and a FIRE goal (1.0.1). Invested
   with a goal: **Portfolio** (with its dry-powder share), **Years to financial independence** (at
@@ -187,7 +187,7 @@
   month's to say, 2026-11-03). Invested, no goal: Portfolio · Years · Invested. Nothing invested:
   Years, when there is a number for it. The rest fill from one list, in order, taking only a card with a
   number: Card interest (only when a statement charged some) · Total spent in \<month\> ·
-  Kept this year · A year of subscriptions · Biggest category. So no owner sees an empty card.
+  Kept this year · A year of subscriptions · Biggest category. So no user sees an empty card.
 - **Net worth in one card, cut both ways at once**: one row per `role`, cash split by where it
   is — For FIRE / Set aside / Cash / Cash in \<abroad\> / Owed to you / Other assets (only for
   things that are not money). Each row's bar is as long as its share and coloured by `reach`
@@ -202,7 +202,7 @@
 ### Spending
 
 - **Every page answers one question, and what serves another question lives where that one is
-  asked** (1.0.6, after a round of folding that only made pages shorter: the owner, "not serving
+  asked** (1.0.6, after a round of folding that only made pages shorter: the maintainer, "not serving
   any purpose"). Nothing is folded away; what is not needed for the page's question is moved or
   removed.
 - **This month** — *how much can I still spend this month?* The month on the cursor: **Everyday**
@@ -267,7 +267,7 @@
   take-home; the everyday amount fanning out into that month's categories — refunds a source
   coming in, an overspend a second source from savings, so every band is its real size and the
   total is Everyday's). No category caps. Below the split, a Funds card appears
-  only when the owner has a fund: each one's set-aside amount against its goal, what the plan adds,
+  only when the user has a fund: each one's set-aside amount against its goal, what the plan adds,
   and when that pace reaches the goal.
   - **How each month's income is split**: one stacked bar cutting take-home into the committed
     payments (one segment each) / Invest / Everyday / Unallocated, with one
@@ -287,7 +287,7 @@
 - **Drawdown & care** answers *will the money last as long as I do?* First the answer, two
   cards side by side: what a steady return gives (*Lasts to 95* or *Runs out at 88*, at the
   return setting) and how often real history did as well (*Lasted in 11 of 46*, in amber under
-  nine in ten) — one without the other is the friendly half (1.0.6, the owner). Then the ages
+  nine in ten) — one without the other is the friendly half (1.0.6, the maintainer). Then the ages
   that move it: stop adding, start taking, light care at home, a care home, which home, and an
   **age** chart to 95 (blue adding, green growing alone, amber taking out, then care). The ages
   start where the FIRE page ends — adding until the year the money reaches the target, taking
@@ -300,7 +300,7 @@
   year (green up = what is left, red down = how early it ran out), and a note that this is
   American history and the stretches overlap. Only the years of taking money out are replayed;
   the first day's pot is the steady path's.
-- **One name for a month's spending** (2026-11-05, the owner): **A usual month** is the average of
+- **One name for a month's spending** (2026-11-05, the maintainer): **A usual month** is the average of
   up to twelve full months, unusual ones left out — on Monthly spending, Investment
   income and This month's comparison. *Spent a month in <year>* (Year) is only that year's
   average and says so; the **Planning figure** is the one the FIRE target is built on.
@@ -327,7 +327,7 @@
   today.**
 - **Accounts**: one row per place money sits — a bank or broker account, a card, a loan, money
   lent. **A home, a car or anything else that is not money (`role: none`) is not an account**: it
-  is on Home under Other assets, and here only in the reconciliation (2026-11-03, the owner).
+  is on Home under Other assets, and here only in the reconciliation (2026-11-03, the maintainer).
   Grouped by institution, the biggest first and the biggest account first inside it; each
   institution a band in ink with a gap above it. Four columns: the account (its type and number
   beneath, a long number cut to its last four), what it is for in one line, the date (with the
@@ -343,21 +343,21 @@
   when they do not); its explanation states each rate. Money lent is a row like any other; its
   balance opens what was agreed and what has come back. No card for money abroad and none for
   money lent: the table already says both. **What is still unaccounted for sits on its row**
-  (2026-11-03, the owner): a ⚠ beside the balance of the account a gap belongs to (`gap` in the
+  (2026-11-03, the maintainer): a ⚠ beside the balance of the account a gap belongs to (`gap` in the
   register), or of a borrower gone quiet, with what, why and how to close it on hover; a gap that
   belongs to no account (`standalone`) is one small line above the table. With none, nothing is
   shown — no card saying all is well. The source is `findata/register/accounts.json`, **a
   register, not a second set of books**. Under the table, **What no file shows yet** (`GAPS`, from
   Statements in 1.0.6) — **only when there is something in it**: with nothing missing the card is
-  not on the page and its name is not in the sidebar (2026-12-06, the owner, of a card that said
+  not on the page and its name is not in the sidebar (2026-12-06, the maintainer, of a card that said
   only *Nothing missing*: 「没用删了，浪费位置」) — and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6;
-  like the card above it, there only when there is a row, so an owner with no bank statement
+  like the card above it, there only when there is a row, so a user with no bank statement
   sees no search box over an empty table; with one section left on the page the sidebar lists
   none, a list of one being no list):
   each typed ledger row — transfers, fees and e-Transfers one row each, newest first, sixty at a
   time, the year beside a date that is not this year's — with a search that reads the label and
   the bank's own words, and one pill per account when there is more than one.
-- **One account opens beside the list** (the owner, 2026-12-06: *where a thing is seen is
+- **One account opens beside the list** (the maintainer, 2026-12-06: *where a thing is seen is
   where it is changed*; the window's structure is hers too, a list with the opened thing beside
   it). A click on a row puts that account in a card to the right of the table — its balance, the
   balance's date, its newest statement, what it is for — and the table stays. Under 1120px there
@@ -389,20 +389,20 @@
 - The last row of the sidebar, with a gear (1.1.0). **Three sections, listed on the left the way
   the Claude app lists its settings** — below 1120px, a row of tabs on top —
   each a title and rows: a name, one line of what it is, the control on the right.
-- **Your numbers** (1.0.5, FINANCE.md §8e): the numbers that are the owner's to choose, one row
+- **Your numbers** (1.0.5, FINANCE.md §8e): the numbers that are the user's to choose, one row
   each, under the four stage names as small headings. The rows are `settings.py`'s table; the
   page lists nothing itself.
 - **AI assist** (1.1.0): a switch, and — on — a *Service* menu (Claude (Anthropic), ChatGPT (OpenAI), DeepSeek, and
   *Ollama on this computer* only when it is running here, without its cloud models), the *API
   key* (pasted, then shown as *Saved* with *Replace*; for Ollama a *Model* menu instead),
   *Usage* (asked this month, on since, merchants it suggested, suggestions you kept) and *What
-  was sent* (each request: the day, the service, the merchants). The owner chooses a name and
+  was sent* (each request: the day, the service, the merchants). The user chooses a name and
   pastes a key, never an address or a model name. Before a key is saved, two grey lines say
   that unknown merchants go to that company by name and that a key is paid for in advance.
   Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; opened as a file or as the demo, it says it works with the app.
-- **Software Update** (2026-12-06, the owner: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」),
+- **Software Update** (2026-12-06, the maintainer: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」),
   between AI assist and About, as an iPhone's Settings › General › Software Update: one card with
   `FIRE Toad 1.4.0`, what the last check found — `FIRE Toad 1.4.0 is up to date.`, `FIRE Toad 1.4.1
   is available.`, `Unable to check for updates: the update server could not be reached. Check your
@@ -415,7 +415,7 @@
   app quits and opens again as it (after an import or a save that is writing has finished; `FIRE
   Toad 1.4.1 is downloaded and verified. FIRE Toad will quit and open again…`). A copy that cannot
   update itself (run from Python, or not in Applications) shows *Download from the website ↗*
-  instead. Below the card, *Install new versions automatically*, the switch, on unless the owner
+  instead. Below the card, *Install new versions automatically*, the switch, on unless the user
   turns it off — moved here from About the same day, as Automatic Updates sits in an iPhone's
   Software Update. Checking by hand works with the switch off, asks only for the newest version
   and counts nothing (`updates.check_now`). The app menu's *Check for Updates…* (检查更新…), after
@@ -423,22 +423,22 @@
   (*View update ›*). Opened as a file or as the demo, one line says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*, with *Software Update ›* under it (and that a newer
   version is out, when one is);
-  *Anonymous usage count*, a switch, on unless the owner turns it off; the *Privacy & Terms* line.
-  An owner who said no to 1.2.1's *Check for new versions* finds both switches
-  off and one shaded line above them saying so (in About and in Software Update, beside the switch each keeps), with *Keep both off* (2026-12-02, the owner:
+  *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms* line.
+  A user who said no to 1.2.1's *Check for new versions* finds both switches
+  off and one shaded line above them saying so (in About and in Software Update, beside the switch each keeps), with *Keep both off* (2026-12-02, the maintainer:
   「再问一次」, here only, never a card on the panel); turning either switch on, or *Keep both off*,
   answers it, and nothing is sent until then (`updates.waiting`). Last, *Contact us*,
-  a button that opens the owner's own mail app on hello@firetoad.app with the version in the
+  a button that opens the user's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,
-  and *Contact us* still works. **What a switch did is said** (2026-12-01, the owner: 「app 做了
+  and *Contact us* still works. **What a switch did is said** (2026-12-01, the maintainer: 「app 做了
   事情，用户没看到」): turning one runs the day's check at once, a toast says what came of it
   (`Automatic updates are on. FIRE Toad 1.2.1 is the newest version.`, a version being
   downloaded, a check that got no answer, or that a switch is off), and Software Update's card
   keeps the last result (the section asks the app again every few seconds while a download runs,
-  and a toast says how it ended). There is no list of the requests (the owner, 2026-12-01: 「删掉
+  and a toast says how it ended). There is no list of the requests (the maintainer, 2026-12-01: 「删掉
   这个」); they are logged in `.firetoad/log/updates.jsonl` for support.
-- **Nothing technical, and every agreement in one place** (2026-11-29, the owner: 「把所有的 user
+- **Nothing technical, and every agreement in one place** (2026-11-29, the maintainer: 「把所有的 user
   agreement 都放在一个文件里。不要说任何 technical 的东西在页面里」). A switch says what it does in
   one plain sentence. What is sent, to whom, how often and on what terms is written only in
   `PRIVACY.md` / `PRIVACY.zh.md` (隐私与条款 / Privacy & Terms, on the site at /privacy/), and
@@ -463,7 +463,7 @@
   finance terms first, grouped by letter.
 - A concept entry may carry a second layer, **Why it works**: folded under the entry on this
   page only, never in the hover. A few short paragraphs on the reason behind the concept, then
-  *What people get wrong*. Like the entry it is the same for anyone — no owner's numbers, no
+  *What people get wrong*. Like the entry it is the same for anyone — no user's numbers, no
   advice ("you should"), and no figure that changes by year (a yearly contribution limit), since
   the page would carry it stale. Entries that share one reason share one text.
 
@@ -477,7 +477,7 @@
 - Legends isolate a single category on click: the selection is highlighted and the rest dim.
 - **Explanations** (§5b′): a term with a dotted underline shows its dictionary entry when it is
   clicked (or Enter on it), in a card that stays until a click elsewhere or Esc, with *In the
-  Glossary →* at its foot — the Glossary is one more click, never the first (1.0.7, the owner:
+  Glossary →* at its foot — the Glossary is one more click, never the first (1.0.7, the maintainer:
   nothing opens by itself, and one click does not take the reader off the page). A tappable
   number shows its sum on hover. Both use one floating light card, clamped to the viewport.
 - **There is no `?` mark.** Every explanation is a term or a sum.
@@ -496,7 +496,7 @@
   - **The two rules line up**: the sidebar wordmark and `.pghead` share `--headh:92px` and are
     both fixed-height with a bottom border, so both rules land on the same y on every page.
     Change the variable, never one side of it.
-- The top of the sidebar holds only the coin mark and **FIRE Toad** with the owner's name
+- The top of the sidebar holds only the coin mark and **FIRE Toad** with the user's name
   beneath (it clicks back to Home): flat colour, no gradients or shadows. No data date there —
   freshness belongs to Statements and the sidebar dots.
 - **A number in the page header is not repeated in the page**: no page has a Net worth card.
@@ -505,8 +505,8 @@
   and the app builds it for today before serving it. A page left open past midnight would go on
   counting ages, the month and what is due from yesterday, so — served by the app — it loads
   itself again the next time it is looked at on a later day, once the app has answered, and
-  says nothing: what the app can do by itself is not asked of the owner (chosen over a line
-  with *Reload* on it, which an owner who keeps the tab open would have met every morning).
+  says nothing: what the app can do by itself is not asked of the user (chosen over a line
+  with *Reload* on it, which a user who keeps the tab open would have met every morning).
   Only a page the app could not build for today — the folder's data is newer than the app, or
   an import is running — says so, in one line under the heading: `This page still takes Dec 4
   as today and cannot be updated to today yet. Your data is not affected. Reload it later.`
@@ -531,7 +531,7 @@
   Glossary entry.
 
 **The page talks about your money, never about itself.** Lint **S8** scans the page code, not
-the owner's own prose in the data:
+the user's own prose in the data:
 
 1. **No first person.** The page never says "I": `Last received`, not `Newest I have`.
 2. **Conclusions and actions, not provenance.** How a number was made goes in its sum or on
@@ -577,10 +577,10 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
   `common.full_stop`), dates (`common.date_md`, `common.date_mdy`) and ordinals. Dates, money,
   percentages and lists go through the helpers (`dLong`, `cash`, `pctTxt`, `listJoin`…), never
   `MN + " " + year` or `"$" + n`.
-- Chinese is written the way a bank or brokerage app writes it, not spoken (the owner,
+- Chinese is written the way a bank or brokerage app writes it, not spoken (the maintainer,
   2026-11-25): 支出 not 开销, 尚未 not 还没, 看板 never 仪表盘. A finance term a newcomer may not know
   is used and given a Glossary entry, not paraphrased. French follows the same rule.
-- **One rule says which language a screen speaks** (`languages.choose`): the owner's choice,
+- **One rule says which language a screen speaks** (`languages.choose`): the user's choice,
   `.firetoad/settings.json` `lang`, set by the language menu in the dashboard's sidebar, the panel or a
   setup screen; else the first of the system's preferred languages that is a full one here; else
   English. The app opens every page with `?lang=` that choice, and sends an address without it
@@ -593,12 +593,12 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
   switching never leaves it stale (T1). **R10** draws every page in every language but
   English, drafts included, at the narrowest and widest widths: no key names on screen, no
   undefined, no sideways scroll, and `<html lang>` is the row's tag.
-- What the owner typed (account names, plan lines, holding groups, care tiers) is shown as typed,
+- What the user typed (account names, plan lines, holding groups, care tiers) is shown as typed,
   in every language — unless the record carries its own translation beside it, an optional
   `"translations": {"<code>": {"<field>": "<text>"}}` (`{"name": "Emergency fund", "translations":
   {"zh": {"name": "应急金"}}}`; in a map such as `skipMonths` each language's object is keyed
   like the map). The page's `own(o, field)` shows it in the page's language; without it nothing
-  changes. The demo owner's labels carry Chinese (`tools/demo.py`). Schema 23 moved the old `zh`
+  changes. The demo user's labels carry Chinese (`tools/demo.py`). Schema 23 moved the old `zh`
   objects here (`tools/migrate_22to23.py`).
 
 ## 5b′. Words on a card
@@ -617,11 +617,11 @@ these jobs is deleted, not shortened.
   hover or tap it for how yours is worked out.
 - **A term's entry is a dictionary entry**, the same for anyone: the word, its part of speech,
   one sentence, a formula where there is one, an example in round numbers, *see also*. Never the
-  owner's numbers, never a name in another language. Words the page coined (`Set aside`, `Held
+  user's numbers, never a name in another language. Words the page coined (`Set aside`, `Held
   abroad`) get an entry too, saying what they mean on this page — and it does not look like a
   dictionary entry: no part of speech, a gold rule down its side, headed *A word on this page*.
 - **A number's explanation is a sum**: the parts as label / value rows, a total line only when
-  they add up, then one line of what is in it or left out. It is where the owner's own
+  they add up, then one line of what is in it or left out. It is where the user's own
   descriptions in `plan.json` appear.
 - **One name per thing, everywhere.** The Glossary is the authority: a word that is in it is
   spelled that way on every page (`Set aside`, never `Earmarked`).
@@ -640,7 +640,7 @@ these jobs is deleted, not shortened.
   - **Filled black dot** = filed for that month
   - **Hollow amber ring** = due, and never arrived
   - **Small grey dot** = not due yet: that month's statement has not closed. Nothing else
-  - **A mark has one meaning** (2026-12-06, the owner). A month the source has no statement for
+  - **A mark has one meaning** (2026-12-06, the maintainer). A month the source has no statement for
     at all — before its first (`from`), after its last (`until`), its accounts closed — is left
     empty; until then those were grey dots too, and the line below the grid explained only one
     of the three
@@ -652,7 +652,7 @@ these jobs is deleted, not shortened.
 - The last column, **Last in**, is the date the newest file of that source came, in amber with
   its age past 30 days. Which months are missing the dots already say; the sentence above the
   grid names what is still to bring, **and is not there when everything is in** (2026-12-06, the
-  owner: what takes a place and says nothing goes; until then it said *Everything due in 2026 is
+  maintainer: what takes a place and says nothing goes; until then it said *Everything due in 2026 is
   in* over a grid of filled dots).
 - **With no statement owed at all** — every account typed by hand at setup — the card is one
   sentence saying so: no year to pick, no empty grid, no key to its marks.
@@ -687,7 +687,7 @@ Each of these is checked by `check_design.py`.
 **The old limit is retired (2026-12-02, user 001).** Until that day this section read "two
 things only": a page fade, reduced motion, nothing over 500ms, and motion that "never performs
 an entrance". It was written when FIRE Toad was a page opened as a file. It is an app now, and
-the owner wants it to feel modern, so the limit no longer holds. What replaces it is hers to
+the maintainer wants it to feel modern, so the limit no longer holds. What replaces it is hers to
 design and is not written yet; until it is, each new motion is shown to her as a drawn candidate
 before it is built.
 
@@ -699,10 +699,10 @@ What moves today:
   by itself, once per page change — never on a month switch or a slider drag, which a class
   added in JS would also trigger.
 - **The end of the setup**: when the page is built, the toad of the logo hops once (620ms) and
-  28 pieces of paper fall once; it is over in 1.75s and does not repeat. The owner chose it from
+  28 pieces of paper fall once; it is over in 1.75s and does not repeat. The maintainer chose it from
   three drawn candidates (a hop alone, a hop with paper, a hop and then the net worth). The
   reason is the peak-end rule — an experience is remembered by its strongest moment and by its
-  end — and the setup is the longest thing an owner does here. A judgement, not a measurement:
+  end — and the setup is the longest thing a user does here. A judgement, not a measurement:
   nobody has been timed or asked with and without it. What it costs: the move to sorting, which
   used to follow after 1.5s, now waits until the paper has fallen (measured 2.2s).
 
@@ -711,7 +711,7 @@ What still holds, each for its own reason and not for restraint:
 - **`prefers-reduced-motion: reduce` turns motion off.** An accessibility floor, not an option;
   at the end of the setup the toad stands still. (Lint L2 forbids only width-based `@media`.)
 - **A number does not count up to its value.** The eye reads the false values on the way, and
-  this page is read for its numbers. Open to the owner like everything else here; it is kept
+  this page is read for its numbers. Open to the maintainer like everything else here; it is kept
   because its reason is about being right, not about being quiet.
 
 ## 5f. Accumulating years
@@ -737,7 +737,7 @@ What breaks is **how much fits on one screen**.
 - **No footer disclaimer**, and no long redundant explanatory sentences.
 - Explanatory text appears only where it is needed, within one line, in small grey type.
 
-## 6a. Screens the owner acts on
+## 6a. Screens the user acts on
 
 The panel, the setup and the first-launch dialogs are instructions, and 5b and 6 hold there too.
 Nine rules (2026-11-12, user 001: the setup's first screen ran a question, its answer, a list
@@ -753,8 +753,8 @@ and an instruction together in two paragraphs, and could not be read; the ninth 
    inside a sentence.
 5. **Numbers are written as numbers**: `5–10 min`, not `five to ten minutes`.
 6. **No reasons, no background, no word of the tool's own** on screen: draft, import record,
-   copy of the tool, register, schema. What the owner cannot use is cut.
-7. **A message appears only when the owner can do something about it**, and is always the same
+   copy of the tool, register, schema. What the user cannot use is cut.
+7. **A message appears only when the user can do something about it**, and is always the same
    three parts: what happened, in one sentence; the one thing to do, as one button; what will
    not happen (`Your data stays as it is`), in one sentence.
 8. **Blocks of text stand apart**: at most two sentences in a block, space between blocks, small
@@ -772,7 +772,7 @@ What a run printed is never the screen: it is folded under *Details* and opened 
 did not finish. **Nothing a screen says may move what is already on it**: a run that
 did not finish is said in a dialog over the page, never in a box pushed into it. The dialog has
 two kinds (`applog.py`): *the program stopped here* (amber), with the program's own sentence for
-why — something the owner can usually put right — and *that did not finish* (red), when it broke.
+why — something the user can usually put right — and *that did not finish* (red), when it broke.
 Both carry: one line that the files are still there, *Try again*, *Copy report*, *Close*, then
 the error code, the run and the log as rows (`FT-SETUP-KeyError`, `3fa9c1d2`), *Show log*, and
 the run's lines under *Details*. One fact a line; nothing joined with a dot, here or on any
@@ -807,7 +807,7 @@ the button, 「保留跳过」). A label
 shown both before and after carries no tense: *Kept in the inbox (1)*, 留在文件夹中的文件（1 个）,
 with each file's reason beneath it. In Chinese the folder is 文件夹 wherever it is named, the word on the button that opens it (打开文件夹).
 
-**The setup has a Skip** (1.3.0, 2026-12-02, the owner: 「不想每次测试都进建账页面加一个跳过吧」):
+**The setup has a Skip** (1.3.0, 2026-12-02, the maintainer: 「不想每次测试都进建账页面加一个跳过吧」):
 beside the language switch on every setup screen. It opens the dashboard of the folder as it is —
 not set up, no data, Settings and the version there — and the app opens on that dashboard from
 then on. Home says in one line that the folder is not set up, and the sidebar's way to the panel
@@ -821,7 +821,7 @@ and accounts, Money in and out, Goal, Build, Categorize (the first two were File
 until later the same day; see the two entries below marked *second pass*). What changed, and why:
 
 - **The import day is not asked.** It had a screen to itself; for a few hours it was a row on
-  the Build screen; then the owner asked what it is for (2026-12-04: "nothing reminds anyone to
+  the Build screen; then the maintainer asked what it is for (2026-12-04: "nothing reminds anyone to
   import. Does it need to be in the setup?"). It is in no figure. It dates the "next import"
   card, is said once on Statements and once in the panel, and for a source with no closing day
   (a broker export) it is the day from which the month counts as due. The panel decides what is
@@ -830,18 +830,18 @@ until later the same day; see the two entries below marked *second pass*). What 
   can be changed. Given up: nobody sees the day unless they look for it. She has said a
   reminder on that day (a system notification) can come later; when it does, that is the moment
   to ask for the day.
-- **Categorizing is the sixth step and the owner presses it.** The Build screen ended on two
+- **Categorizing is the sixth step and the user presses it.** The Build screen ended on two
   buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
   only way on because the setup once ended on the dashboard with 27 answers waiting,
   2026-11-12). Now there is one button: *Categorize them* when something waits, *Open the
   dashboard* when nothing does, and then every step in the rail is ticked. Nothing moves the
-  owner along without a press. The dashboard opens in the same tab.
+  user along without a press. The dashboard opens in the same tab.
   The categorizing view that follows carries the same rail from 860px, five steps ticked and
-  Categorize the one the owner is on, in place of its line "Last step"; nothing in that rail is
+  Categorize the one the user is on, in place of its line "Last step"; nothing in that rail is
   a link, because the folder is built. The monthly panel is as it was.
   That view has one way out, *Finish*, which goes to the dashboard: the header's *Open the
   dashboard* is not shown there (it was a second exit beside it), and the language link keeps
-  the owner on the step.
+  the user on the step.
 - **Who this is comes first, as a step of its own** (*second pass*, user 001: "the name and the
   like are a step by themselves", and asked whether after the files or first, she chose first).
   The name, which must be given, and the year of birth, which need not. Given up: with no file
@@ -854,7 +854,7 @@ until later the same day; see the two entries below marked *second pass*). What 
   between; with no file the accounts are typed there. The files become one line, how many
   accounts came out of them, with each file under it for whoever asks; the line stays open
   when a file is one nothing reads. What the uses mean is folded under its question. How long
-  the setup takes is said until the first file is in. What the owner changes on an account is
+  the setup takes is said until the first file is in. What the user changes on an account is
   kept by the account, not by its row: a file dropped after a change draws the rows again, and
   by row the change landed on another account.
 - **Rent is not offered as the example of a later cost** to someone who has just said they pay
@@ -879,7 +879,7 @@ the day its statement ends, or that nothing reads it (the monthly panel always d
 the day is not the month the mock-up showed — a statement ending 5 September is mostly August,
 so the day is said as the accounts screen says it. A judgement, not a measurement.
 
-**The app opens where there is something to do** (2026-12-04, user 001: an owner with nothing
+**The app opens where there is something to do** (2026-12-04, user 001: a user with nothing
 to do was shown *Done* and last month's import at every launch). Opened — at launch, from the
 Dock, by a second double-click — the app asks the panel's own judgement (`panel.current_step`,
 through `/open`): a file in the folder that can be read, a question waiting, a statement or a
@@ -899,12 +899,12 @@ Settings → Software Update, and on the panel the next time something is to be 
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
 
-**In the panel the step changes only when the owner presses something** (2026-12-06, user 001: in
-real use steps 2 and 3 moved by themselves). The page forgot which step the owner was on: nine
+**In the panel the step changes only when the user presses something** (2026-12-06, user 001: in
+real use steps 2 and 3 moved by themselves). The page forgot which step the user was on: nine
 things made it load again — files read in the background, files dropped, a balance saved, a
 statement attached, AI assist's suggestions back, an import undone, the tool's copy refreshed,
 Back from the dashboard — and each time it came back on the first thing left to do. Files dropped
-on step 1 threw the page to step 2; files read threw the owner from step 3 back to step 2; Import
+on step 1 threw the page to step 2; files read threw the user from step 3 back to step 2; Import
 pressed as the reading ended ran, and its result was never shown; and an import's result was on
 screen 1.8 seconds before the page moved on. Now the step is in the page's address, so a page
 that loads again is on the step it was on, whatever made it load; only the panel just opened,
@@ -931,25 +931,25 @@ browser; everything the browser did for the page — choosing and dropping files
 has closed*) never show there, and the app does not quit after five idle minutes: the window is
 the app. `python3 app.py`, `--no-browser`, the online demo and the site keep the browser.
 
-**The Done screen is three lines** (1.0.7, the owner: "does the user need to see the record?"):
+**The Done screen is three lines** (1.0.7, the maintainer: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the
 dashboard (with *Undo the last import*). The import's full record — what was noticed, decided,
 asked — is the tool's: for undo, a report, the chat and the Updates page. The three lines are
 said from facts the record keeps (`facts`), so they read the same in either language; a
 question card's source line is said from its parts in Chinese too.
 
-**A question about a charge helps the owner remember it** (1.0.5, user 001: "I cannot remember
+**A question about a charge helps the user remember it** (1.0.5, user 001: "I cannot remember
 where this money went"). One card at a time, and on it, from the rows and nothing else
 (`recall.py`): each charge's day with its weekday and amount; a rhythm when there is one, in one
 line (*every other week · on a Sat · about $140 each time*); what else was paid on those days;
 for money moved, what else moved in that account that day and whether another account shows the
 other end. *Look it up* searches the web for the merchant's words — only when pressed, only
 those words. The buttons are the brand's earlier answer and a suggestion first, then the
-categories the owner uses most, four shown and the rest under *More*: the order is the owner's
+categories the user uses most, four shown and the rest under *More*: the order is the user's
 habit, never read off the merchant's name. **Not sure is an answer**: it closes the question,
 is counted, and is not asked again. The same amount moved several times with no name on it is
 one card, and one answer covers them. **The bar is the road to enough**: how many of the cards before *That is enough* are
-behind the owner, with *3 more, then that is enough* beside it and the share of spending sorted
+behind the user, with *3 more, then that is enough* beside it and the share of spending sorted
 said as a fact. Which merchants are on that road is decided by money: the biggest, until 95% of
 spending is sorted. Money sent that is big or repeats (`confirm.py` `ASK_FIRST`) is
 asked before the line is called reached, since it may be spending nobody counted; then the page shows *That is enough*, what is left — the small
@@ -964,11 +964,11 @@ and one grey line that says what turning it on would send: `Turned on, only thes
 categorizing, the service is asked once for the open merchants when the panel loads again. On a
 card its answer is a suggestion: its button comes first, edged in the purple the panel uses for
 a suggestion, and one line under the buttons says `AI assist's suggestion: Grocery`. It is never
-chosen for the owner, and there is no *Accept all*.
+chosen for the user, and there is no *Accept all*.
 
 **Automatic updates on the panel** (2026-11-28). Automatic updates and counting this copy are
 both on by default and are announced nowhere: they are shown, and turned off, only in Settings
-(Software Update and About FIRE Toad; the owner: 「只放在设置里」). When a newer
+(Software Update and About FIRE Toad; the maintainer: 「只放在设置里」). When a newer
 version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
 steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
 next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once. A copy that cannot update
@@ -987,7 +987,7 @@ candidates). After an import the Done view's heading says which month's import i
 calendar month in a row with an import, one line under the heading says the run: `You have kept
 it up to date 3 months in a row.` (`streak.py`: any day of the month counts, so late is not
 lost.) A run of one says nothing, and a broken run is never mentioned. The reason: net worth
-falls in some months, and a reward tied to a rise would stay away in exactly the months the owner
+falls in some months, and a reward tied to a rise would stay away in exactly the months the user
 is least willing to open the page — so net worth stays a row below, the same size whether it
 rose or fell, and no bar of progress towards the goal is drawn here (it would run backwards in
 those months; given up for that). No paper falls here: that is the setup's, which happens once.
@@ -995,12 +995,12 @@ A judgement, not a measurement.
 
 ## 7. Principles for presenting data
 
-- **The view starts at a year the owner chooses**; earlier history stays in `findata/` but does
+- **The view starts at a year the user chooses**; earlier history stays in `findata/` but does
   not enter it.
 - Every source is labelled with its own as-of date. Amounts are kept per currency, home
   currency first, and never mixed into a total. **Two exceptions, both explicit conversions
   carrying their rate**: the header Net worth (`NW_GLOBAL`) and the Accounts table, which shows
-  every balance, institution and total in the home currency (2026-11-03, the owner: several
+  every balance, institution and total in the home currency (2026-11-03, the maintainer: several
   currencies in one column read as a mess), an account held in another currency carrying its own
   amount beneath and its rate on hover. Adding currencies anywhere else is a bug.
 - Refunds and negative amounts are shown as green negatives.

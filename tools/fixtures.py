@@ -5,11 +5,11 @@ own ledgers.
     python3 tools/fixtures.py <workspace> <outdir>        # writes the PDFs, prints a manifest
 
 A parser is only worth trusting if something exercises it, and the real statements can never
-enter the repository. So the demo owner's ledgers are rendered back into statements — one PDF
+enter the repository. So the demo user's ledgers are rendered back into statements — one PDF
 per statement tag, laid out line for line the way pypdf reads the real ones — and the parsers
 have to read them and reconcile. The manifest says, per file, which parser, how many rows and
 what the closing figure is, so the selftest can hold the parser to it. Real PDFs regress only
-inside an owner's workspace (selftest runs the parsers over archive/ there).
+inside a user's workspace (selftest runs the parsers over archive/ there).
 
 Every layout here is the text a real statement of that kind produces, minus the boilerplate:
 a fixture that drifted from the real shape would prove nothing, so change one only against a
@@ -243,7 +243,7 @@ def build(ws, outdir):
                           "amount": float(r["amount"])} for r in sel]
                 # A real statement can carry a credit the books never filed (a fee rebate), so
                 # its printed balance is less than its purchases. Where banks.json says what this
-                # statement closed at, the credit is put back, or the round trip of an owner's
+                # statement closed at, the credit is put back, or the round trip of a user's
                 # own card disagrees with their register by exactly that credit (2026-10-29).
                 owed = next((-float(b["balance"]) for b in banks.get("debts", []) + banks.get("assets", [])
                              if b.get("account") == acc["name"] and b.get("asof") == end.isoformat()), None)

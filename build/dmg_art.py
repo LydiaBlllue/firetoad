@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """dmg_art.py — the picture behind the disk image's window: the app in the middle, the
 instruction under it in English (the image cannot know the system's language), and a pointer to the note at the foot. No
-Applications folder and no arrow since 2026-11-12: a drag runs nothing, so it left the owner one
+Applications folder and no arrow since 2026-11-12: a drag runs nothing, so it left the user one
 more double-click in Applications; a double-click here installs the app and opens it (app.py).
 
 The window's geometry lives here, once: build.py reads WINDOW, ICONS and TITLE_BAR and tells

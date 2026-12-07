@@ -46,7 +46,7 @@ def main():
     path = path.replace("\\", "/")
 
     jobs = []
-    # Only whether the money is right runs by itself (2026-11-05, the owner: most checks are
+    # Only whether the money is right runs by itself (2026-11-05, the maintainer: most checks are
     # run when asked, not after every edit). The page, its documents and the data's tidiness are
     # checked by "check the page" (checks.py --level page); see the workspace-checks skill.
     if "/findata/" in path:

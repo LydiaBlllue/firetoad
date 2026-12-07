@@ -1,4 +1,4 @@
-"""applog.py — the app's own log, and the error an owner can copy.
+"""applog.py — the app's own log, and the error a user can copy.
 
 Two things the first full run on a fresh account showed missing (2026-11-12, user 001):
 
@@ -17,7 +17,7 @@ stay in the workspace. One megabyte, three files kept.
 
 **An error with a code.** A run that stops is said as `FT-<VERB>-<WHAT>` with the run's id:
 `FT-SETUP-KeyError`, run `3fa9c1d2`. The code names where and what, the run's id finds it in
-the log. `report()` builds the block the panel shows and the owner copies:
+the log. `report()` builds the block the panel shows and the user copies:
 the version, the system, the time, the code, one line of what happened, the run's own ✗ lines
 and where the log is.
 """
@@ -47,7 +47,7 @@ def log_path():
 
 
 def shown_path():
-    """The log's place as an owner reads it: ~ for the home folder."""
+    """The log's place as a user reads it: ~ for the home folder."""
     return log_path().replace(os.path.expanduser("~"), "~", 1)
 
 
@@ -83,7 +83,7 @@ def code(verb, what):
 
 
 def report(verb, run_id, what, message, lines=(), version=None, now=None):
-    """What a failed run shows and what the owner copies. `lines` are the run's own lines; only
+    """What a failed run shows and what the user copies. `lines` are the run's own lines; only
     the ones marked ✗ go in, at most ten, each cut to 300 characters."""
     c = code(verb, what)
     now = now or datetime.datetime.now()
@@ -95,6 +95,6 @@ def report(verb, run_id, what, message, lines=(), version=None, now=None):
                      + [f"Log: {shown_path()}"])
     log.error("%s (%s): %s", c, run_id, message.strip()[:300])
     # two kinds, and the screen treats them apart: the program stopped on purpose and its own
-    # sentence says why (`stopped` — something the owner can usually put right), or it broke
+    # sentence says why (`stopped` — something the user can usually put right), or it broke
     return {"code": c, "id": run_id, "message": message.strip().lstrip("✗ ").strip()[:300], "text": text, "log": shown_path(),
             "kind": "stopped" if what == "STOPPED" else "broke"}

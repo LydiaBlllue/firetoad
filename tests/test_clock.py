@@ -1,4 +1,4 @@
-"""clock.py — the date staleness is measured from: today for an owner, its own newest fact for the demo."""
+"""clock.py — the date staleness is measured from: today for a user, its own newest fact for the demo."""
 import csv, datetime, json, os, tempfile, unittest, warnings
 import _paths
 import clock, layout

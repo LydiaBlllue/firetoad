@@ -13,7 +13,7 @@ category sits in one of two groups, and the group is what decides what it counts
 Separately, a category can be spending that ends before FIRE (`NOT_IN_FIRE`, tuition by default):
 it is counted like any other today and left out of the FIRE target.
 
-The owner may move a category to another group in `plan.json` `categoryGroups`; the page, the
+The user may move a category to another group in `plan.json` `categoryGroups`; the page, the
 import, the checkers and the setup all read the list from here. A subscription is not a category:
 a charge that repeats is marked as such, whatever it bought (`recurring` below).
 
@@ -76,13 +76,13 @@ OLD = {"Grocery": "Grocery", "Dining": "Dining", "Shopping": "Shopping", "Transp
 
 
 def groups(plan):
-    """{category: group}, the defaults with the owner's own moves applied."""
+    """{category: group}, the defaults with the user's own moves applied."""
     own = (plan or {}).get("categoryGroups") or {}
     return {k: (own.get(k) if own.get(k) in GROUPS else g) for k, _, g, _ in TABLE}
 
 
 def not_in_fire(plan):
-    """The categories that end before FIRE: the owner's list in `plan.json`, or the default."""
+    """The categories that end before FIRE: the user's list in `plan.json`, or the default."""
     own = (plan or {}).get("notInFire")
     return list(NOT_IN_FIRE if own is None else own)
 
@@ -129,7 +129,7 @@ def _monthly(ms, months):
 
 
 def yearly(rows, brands=None, declared=()):
-    """The merchants paid once a year: the ones the owner said so of (merchants.json
+    """The merchants paid once a year: the ones the user said so of (merchants.json
     `every: "year"`, as `declared` brand names), and the ones whose charges come back eleven to
     thirteen months apart within a tenth of the amount, with nothing in between. A year's
     insurance or a card's annual fee is one large row in one month, which makes that month look
@@ -159,7 +159,7 @@ def recurring(rows, brands=None, tolerance=0.03, months=3):
     holds from one month to the next at least seven times in ten, within `tolerance` or fifty
     cents (a plan whose price went up once). A coffee bought once a month is neither: its amount
     moves.
-    `brands` maps a merchant's name (as `brand_of` gives it) to the one the owner gave several
+    `brands` maps a merchant's name (as `brand_of` gives it) to the one the user gave several
     spellings of it, merchants.json `brand`.
     Returns {name: {"amount": the latest, "months": n, "last": date}}."""
     brands = brands or {}

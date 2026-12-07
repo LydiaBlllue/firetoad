@@ -1,6 +1,6 @@
 """add_account.py — a statement for an account the register does not know (2026-11-29, setup with
 no statement). An account typed at setup is offered as the statement's account and becomes it in
-place, on the owner's word: one row, one banks.json line, the document covering its key, the tags
+place, on the user's word: one row, one banks.json line, the document covering its key, the tags
 the import files by. A statement that prints no number is no longer a new account every time,
 and a new account never takes a key already in use.
 """

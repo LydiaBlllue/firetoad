@@ -13,7 +13,7 @@ The Pages workflow runs it; run it locally to look at the site before a release.
 
 The front page is the page a search finds, so everything on it is plain HTML, never written by a
 script. One layout, two tables of words: the two languages say the same things in the same order.
-The screenshots are the demo owner's, retaken at every release by tools/demo.py (the panel's from
+The screenshots are the demo user's, retaken at every release by tools/demo.py (the panel's from
 the app itself, on a copy of the demo set one month back). Facts only: nothing here that the tool does not do today — no phone app, no
 bank connection, no Windows download.
 """
@@ -29,12 +29,12 @@ from urllib.parse import urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 GH = "https://github.com/lydiablllue/firetoad"
-TELL = "hello@firetoad.app"     # "Contact us": forwarded by the registrar to the owner (2026-11-28)
+TELL = "hello@firetoad.app"     # "Contact us": forwarded by the registrar to the maintainer (2026-11-28)
 # Every Release carries the dmg twice: FIRE-Toad-X.Y.Z.dmg and FIRE-Toad.dmg, the same bytes under a
 # name that never changes (since 1.0.7), so the button downloads the newest one directly.
 DOWNLOAD = GH + "/releases/latest/download/FIRE-Toad.dmg"
 DOWNLOAD_INTEL = GH + "/releases/latest/download/FIRE-Toad-Intel.dmg"   # from 1.0.9 on
-# Visits are counted, on the site only (2026-11-25, the owner): GoatCounter, no cookies and nothing
+# Visits are counted, on the site only (2026-11-25, the maintainer): GoatCounter, no cookies and nothing
 # that tells one visitor from another, so no consent banner. The app and its demo page count
 # nothing; a click on Download or on the demo is counted here, as an event. Empty turns it off.
 COUNTER = "firetoad"
@@ -151,7 +151,7 @@ EN = dict(
            ("Via an OFX or QFX download", ["TD", "Scotiabank", "CIBC", "Tangerine", "most other banks"]),
            ("Anything else", "Type in the balance once a month, from your bank's app.")],
     banks_more="See every bank and broker →", banks_doc="docs/banks.md",
-    # "Contact us" (2026-11-28, the owner; "Tell us" until the same day): an email to hello@firetoad.app, which forwards to her; the
+    # "Contact us" (2026-11-28, the maintainer; "Tell us" until the same day): an email to hello@firetoad.app, which forwards to her; the
     # line under the banks, and the first link in the footer. Nothing is collected.
     banks_tell=("Your bank isn't listed, or FIRE Toad can't read your file? ", "Contact us", " and say which bank."),
     foot_tell="Contact us: " + TELL,
@@ -634,10 +634,10 @@ def page(t, base):
   </div>
   <ul class="points">{''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in t['points'])}</ul>
 
-  <!-- In the order a visitor decides (2026-11-25, the owner): what it tells you, then the work it
+  <!-- In the order a visitor decides (2026-11-25, the maintainer): what it tells you, then the work it
        asks (setting up, a month), the banks it reads, the optional AI, the FIRE questions, the rest.
        The bar follows the same order but keeps only four: what a visitor checks before installing —
-       how much work, their bank, the FIRE questions, the FAQ (2026-11-28, the owner). -->
+       how much work, their bank, the FIRE questions, the FAQ (2026-11-28, the maintainer). -->
   <section id="tells">
     <p class="lab">{e(t['q_lab'])}</p>
     <div class="qs">{''.join(f'<div class="q"><div class="qt"><h3>{e(h)}</h3><p>{e(p)}</p></div><figure class="shot">{img(f, alt)}</figure></div>' for h, p, f, alt in t['qs'])}</div>
@@ -708,7 +708,7 @@ def downloads(t):
     One button for each kind of Mac (2026-11-27, user 001). Apple silicon is the dark one, because most
     Macs sold since 2020 have it; Intel is a full button beside it, lighter, and not small print.
     Where the browser can say which chip this Mac has, MINE_JS tags that button "Your Mac" and makes
-    it the dark one (2026-12-06, the owner); Safari cannot say, so
+    it the dark one (2026-12-06, the maintainer); Safari cannot say, so
     there both stay as they are. Both buttons are always there."""
     e = html.escape
     arrow = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v8.5M4.2 7.2 8 11l3.8-3.8'
@@ -753,7 +753,7 @@ def build(dst, base):
 # questions, in the usual shape — a name, a summary, facts, lists of links. English, with the two
 # Chinese entrances at the end. Written only at a domain's root, like robots.txt. No service has
 # said it reads the file, so this is cheap, not proven. Every fact is one the front page states;
-# the privacy line is the owner's own sentence and must stay word for word the one in the FAQ,
+# the privacy line is the user's own sentence and must stay word for word the one in the FAQ,
 # so the build stops if the two part. The question pages are listed from the published stops.
 PROMISE = ("FIRE Toad never sends your financial data to anyone. The only exception is if you turn on "
            "AI assist and choose an online AI. Then your shop names are sent to it. If the AI runs on "

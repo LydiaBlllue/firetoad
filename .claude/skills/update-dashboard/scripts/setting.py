@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""setting.py — change one of the numbers that are the owner's to choose (FINANCE.md §8e).
+"""setting.py — change one of the numbers that are the user's to choose (FINANCE.md §8e).
 
 settings.py is the table of them; this is the write, as a verb, so the Settings page (through
 the local app) and a chat change a number the same way:

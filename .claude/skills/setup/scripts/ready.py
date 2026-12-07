@@ -3,7 +3,7 @@
 The first person to set this up from scratch had no PDF reader installed and found out halfway,
 when every statement came back unread (2026-10-28, first user). This says, before anything is
 asked or written, what is missing and the one command that installs it, and what the files in
-inbox/ are — so the owner knows up front whether the twenty minutes can start.
+inbox/ are — so the user knows up front whether the twenty minutes can start.
 
     python3 .claude/skills/setup/scripts/ready.py .
 

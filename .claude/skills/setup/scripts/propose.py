@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""propose.py — draft the setup answers from the first files the owner dropped.
+"""propose.py — draft the setup answers from the first files the user dropped.
 
     python3 .claude/skills/setup/scripts/propose.py .              # read inbox/, show the draft
     python3 .claude/skills/setup/scripts/propose.py . --write      # ... and write it
@@ -11,7 +11,7 @@ month's files already hold most of the answers: a statement says which bank, whi
 kind, what it closed at and on which day; a holdings export lists every account at the broker.
 This reads them and drafts `findata/register/setup-answers.json` in the scaffold's shape, with
 
-  - `_proposed`: where every drafted value came from (statement, export, default), so the owner
+  - `_proposed`: where every drafted value came from (statement, export, default), so the user
     confirms a table instead of typing it; and
   - `_open`: the questions the files cannot answer (who you are, how often you are paid, what an
     account is for when the default would be wrong, anything held abroad). The scaffold refuses
@@ -20,7 +20,7 @@ This reads them and drafts `findata/register/setup-answers.json` in the scaffold
 Files are identified by their CONTENT, never their name: every PDF is offered to every parser and
 the one that reads it wins; a CSV is recognised by its columns. Nothing is written without
 --write, and even then only the answers file: findata/ itself is still written by the scaffold,
-after the owner has confirmed.
+after the user has confirmed.
 """
 import argparse
 import collections
@@ -62,7 +62,7 @@ def pattern_of(name):
     What the panel's "how do I get it" says the bank calls the file; nothing is named by it
     (identify.py names a file by what it says). A name an archive gave it ('20260812_BMO_CHQ123_…',
     the day it was filed and the document's tag) is taken off first: the setup once recorded
-    those, and the owner was told the bank's file would be called that (2026-12-06)."""
+    those, and the user was told the bank's file would be called that (2026-12-06)."""
     stem, ext = os.path.splitext(strip_archive(name))
     s = re.sub(MONTH + r" \d{1,2}, \d{4}", "<Month D, YYYY>", stem)
     s = re.sub(r"\d{4}-\d{2}-\d{2}", "<date>", s)
@@ -141,7 +141,7 @@ def propose(root, inbox):
                 seen.append((f, "broker activities export", f"{len(activities[1])} rows"))
             else:
                 # A bank's own transaction download (2026-11-03): its layout is recognised, never
-                # guessed, and the map that reads it goes into the register for the owner to check.
+                # guessed, and the map that reads it goes into the register for the user to check.
                 prof = csv_bank.detect(p)
                 spec = csv_bank.spec_of(prof) if prof else None
                 try:
@@ -172,7 +172,7 @@ def propose(root, inbox):
                              + ("" if csv_bank.PROFILES[prof]["verified"] else " — layout not yet confirmed on a real file")))
         elif low.endswith((".ofx", ".qfx")):
             # A bank's OFX/QFX download (2026-11-04): one standard, the bank's own balance, every
-            # account in it named by the bank's id. Which bank, and which of the owner's accounts
+            # account in it named by the bank's id. Which bank, and which of the user's accounts
             # each id is, the file cannot say in words: _open asks.
             try:
                 res = parse(p, "ofx")
@@ -219,7 +219,7 @@ def propose(root, inbox):
     # --- accounts from the statements
     holders = collections.Counter()
     payroll_key, pay_amounts = None, []
-    # Within a bank: chequing, then savings, then cards — the order an owner thinks of them in.
+    # Within a bank: chequing, then savings, then cards — the order a user thinks of them in.
     KORDER = {"Chequing": 0, "Savings": 1, "Credit card": 2}
     for (inst, digits), s in sorted(stmts.items(), key=lambda kv: (kv[0][0], KORDER.get(kv[1].get("kind"), 3), kv[0][1])):
         kind = s.get("kind") or "Chequing"
@@ -280,7 +280,7 @@ def propose(root, inbox):
             acc = {"inst": EXPORTS["holdings"]["inst"], "name": name, "kind": kind, "id": n, "cur": "CAD",
                    "balance": round(v, 2), "asof": date_in_name(f), "feeds": ""}
             if nick and nick != name:
-                acc["seenAs"] = nick            # the owner's own nickname, shown so they recognise it
+                acc["seenAs"] = nick            # the user's own nickname, shown so they recognise it
             ax = scaffold.default_axes({**acc, "src": "holdings_latest.csv"})
             acc.update({k: ax[k] for k in ("role", "reach")})
             if "saving" in (nick or "").lower() and acc["role"] == "grow":
@@ -338,7 +338,7 @@ def propose(root, inbox):
         dep = collections.defaultdict(list)
         for r in activities[1]:
             # money reaching the broker from a bank: an EFT into any of its accounts — the chequing
-            # doorway some owners use, or straight into a TFSA or RRSP (the first full simulation
+            # doorway some users use, or straight into a TFSA or RRSP (the first full simulation
             # on the demo, 2026-11-07, drafted no investing figure because the demo deposits there)
             if (r.get("activity_type") == "MoneyMovement" and r.get("activity_sub_type") == "EFT"
                     and r.get("currency") == "CAD"):
@@ -414,7 +414,7 @@ def propose(root, inbox):
     grow_ids = {a["id"] for a in accounts if a.get("role") == "grow"}
     tickers = sorted({r["Symbol"] for r in (holdings[1] if holdings else [])
                       if r.get("Symbol") and r.get("Security Type") != "CURRENCY" and r.get("Account Number") in grow_ids})
-    # no cap on how many holdings (2026-11-16, user 001): an owner who never set one was told
+    # no cap on how many holdings (2026-11-16, user 001): a user who never set one was told
     # "inside your limit of 16", the count of the day written in as a rule
     rules = {"buckets": [{"key": "rest", "name": "Holdings", "catchAll": True}]}
     if tickers:
@@ -431,7 +431,7 @@ def propose(root, inbox):
     questions.insert(2, {"id": "accounts", "q": f"Is the accounts table right? Change a name, a kind, what an account is for, "
                                                 f"or which ones keep a line-by-line ledger."})
     # Accounts the statements show money moving to or from, with no statement of their own: a
-    # card-only owner's chequing account is one (2026-10-28, user 002). Asked by number.
+    # card-only user's chequing account is one (2026-10-28, user 002). Asked by number.
     named = seen_accounts.unregistered(moves, [d for (_i, d) in stmts])
     if named:
         seen_q = "; ".join(f"…{n} ({c} time{'s' if c > 1 else ''}"
@@ -484,7 +484,7 @@ def propose(root, inbox):
                "_proposed": proposed, "_open": questions,
                "_files": [{"file": f, "read_as": w, "detail": d} for f, w, d in seen],
                # what the first screen says beside each file (2026-12-04): the accounts it was read
-               # as, in fields the page words in the owner's language; "" when nothing read it
+               # as, in fields the page words in the user's language; "" when nothing read it
                "_told": [{"file": f, "accounts": told.get(f, []), "what": what.get(f, "")} for f in files]}
     src("importDay", "default: the 1st")
     if fx:

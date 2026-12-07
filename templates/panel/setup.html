@@ -226,7 +226,7 @@ table.cm input{width:100%}
   // the flow first, then the look). `locked` while the build runs: no way back and no Skip under
   // a run. `ended` once it is built: 5 when there is something to categorize, 6 when nothing is.
   var NAMES = [W.w_s1, W.w_s2, W.w_s4, W.w_s5, W.w_s7, W.w_s8];
-  // What the owner changed on an account is kept by the account, not by its row: on one screen
+  // What the user changed on an account is kept by the account, not by its row: on one screen
   // with the files, a file dropped after a change draws the rows again in another order, and by
   // row the change landed on another account (2026-12-04).
   function keyOf(r){ return [r.inst, r.kind, r.id, r.doc, r.name].join('|'); }
@@ -239,7 +239,7 @@ table.cm input{width:100%}
   function cash(v, dp){ return (Number(v) < 0 ? '\u2212' : '') + (LROW.money || '{sym}{n}').replace('{sym}', '$')
     .replace('{n}', Math.abs(Number(v)).toLocaleString(LROW.locale || 'en-CA', {minimumFractionDigits: dp, maximumFractionDigits: dp})); }
   function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
-  // The setup is the longest thing the owner does here, and its end is what is remembered of it
+  // The setup is the longest thing the user does here, and its end is what is remembered of it
   // (2026-12-02, user 001: a reward when it is done). The toad of the logo hops once and paper
   // falls once; never a loop, and nothing moves when the system asks for reduced motion. Returns
   // how long it runs, in ms, so what follows can wait for it.
@@ -327,7 +327,7 @@ table.cm input{width:100%}
   }
   // A run that stopped, in a dialog over the page so nothing on the page moves. Two kinds
   // (applog.report): the program stopped on purpose and its own sentence says why (amber: the
-  // owner can usually put it right and try again), or it broke (red: try again, or copy the
+  // user can usually put it right and try again), or it broke (red: try again, or copy the
   // report). One fact a line: what happened, then the code, the run and the log as rows.
   function errDialog(rep, L, lines, retry){
     var old = document.getElementById('errdlg'); if (old) old.remove();
@@ -364,7 +364,7 @@ table.cm input{width:100%}
   }
   function field(card, label, input){ var f = el('div', 'field'); f.appendChild(el('label', null, label)); f.appendChild(input); card.appendChild(f); return input; }
   function text(val, ph, cls){ var i = el('input', cls || null); i.type = 'text'; i.value = val == null ? '' : val; if (ph) i.placeholder = ph; return i; }
-  // the draft's suggestions come with numbers; the sentences are ours, in the owner's language
+  // the draft's suggestions come with numbers; the sentences are ours, in the user's language
   function draw(){
     steps();
     var sc = $('screen'); sc.innerHTML = '';
@@ -473,7 +473,7 @@ table.cm input{width:100%}
         var inp = field(card, esc(fmt(W.w_ofx_q, {file: o.file})), text(A.ofx[o.file] || '', W.w_ofx_ph));
         inp.oninput = function(){ A.ofx[o.file] = inp.value; (ofxSaid[o.file] || []).forEach(function(x){ x[0].innerHTML = ofxLine(x[1]); }); };
       });
-      // one table, one account a row, every answer already filled in: the owner changes only
+      // one table, one account a row, every answer already filled in: the user changes only
       // what is wrong (2026-11-12, user 001: eighteen accounts each showed four choices, as if
       // each had to be answered). What the choices mean is a question of its own, under the table.
       var typedOnly = !scr.accounts.rows.length;
@@ -499,7 +499,7 @@ table.cm input{width:100%}
           c2.appendChild(el('small', null, esc(r.asof || '')));
         }
         if (r.askCur) {
-          // a bank's CSV names no currency (an OFX does): the owner says which
+          // a bank's CSV names no currency (an OFX does): the user says which
           var cs = el('select'), cc = (A.accounts[r.i] || {}).cur || r.cur || 'CAD';
           ['CAD', 'USD'].forEach(function(k){ var o = el('option', null, esc(W['w_cur_' + k])); o.value = k; if (k === cc) o.selected = true; cs.appendChild(o); });
           cs.onchange = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).cur = cs.value; };
@@ -579,9 +579,9 @@ table.cm input{width:100%}
       } : null, null, ok ? '' : W.w_need_h);
     } else if (step === 2) {
       // Three amounts, each filled in from the files, and what is left for everyday worked out:
-      // the owner does no sums (2026-11-12, user 001 — take-home, investing and everyday were
+      // the user does no sums (2026-11-12, user 001 — take-home, investing and everyday were
       // three boxes that had to add up, with a warning when they did not). Nothing here is one
-      // owner's case: what starts after work stops is asked on the next screen, of those who
+      // user's case: what starts after work stops is asked on the next screen, of those who
       // want that tracked.
       var m = scr.money;
       card.appendChild(el('h2', null, esc(W.w_money_h)));
@@ -632,7 +632,7 @@ table.cm input{width:100%}
         }
         tr.appendChild(c1); tr.appendChild(c2); tb.insertBefore(tr, before);
       }
-      // What is kept and its share of the pay: the same two lines whether the owner moves money
+      // What is kept and its share of the pay: the same two lines whether the user moves money
       // out first or spends first and keeps the rest, so nobody is asked which they are
       // (2026-11-13, user 001). Everyday spending is what the cards spent; the transfer to the
       // broker is a row only when the files show one, and it is a part of what is kept.
@@ -706,7 +706,7 @@ table.cm input{width:100%}
         });
         qa.appendChild(tb); extra.appendChild(qa);
       }
-      // Neither answer is chosen for the owner, and the next step waits for one: this is the
+      // Neither answer is chosen for the user, and the next step waits for one: this is the
       // question the tool is named for, and with "Not now" already lit it was passed without
       // being read (2026-12-02, user 001). '' is not answered yet, 'skip' is "Not now".
       var goNext = null;
@@ -756,7 +756,7 @@ table.cm input{width:100%}
         card.appendChild(lt);
       }
       var hint = el('p', 'hint', esc(W.w_build_hint)); card.appendChild(hint);
-      // what the run printed is for whoever has to find out why it stopped, not for the owner:
+      // what the run printed is for whoever has to find out why it stopped, not for the user:
       // folded, and opened only when it did not finish (2026-11-12, user 001)
       var more = el('details', 'more', '<summary>' + esc(W.w_details) + '</summary>'); more.style.display = 'none';
       var log = el('pre', 'log'); more.appendChild(log); card.appendChild(more);
@@ -795,12 +795,12 @@ table.cm input{width:100%}
             var res = j.result || {};
             if (j.error || !res.written) {
               hint.textContent = W.w_not_finished; idle();
-              // a refusal the wizard names is said in the owner's language, not the run's English line
+              // a refusal the wizard names is said in the user's language, not the run's English line
               if (j.report && res.refused && W['w_refused_' + res.refused]) j.report.message = W['w_refused_' + res.refused];
               if (j.report) errDialog(j.report, DL, j.lines, function(){ go.click(); });
               return;
             }
-            // why the first import stopped, in the owner's language (update.py plan.stop, 1.4.0)
+            // why the first import stopped, in the user's language (update.py plan.stop, 1.4.0)
             var st0 = ((res['import'] || {}).stopped_t || [])[0];
             if (j.report && st0 && W[st0.t]) j.report.message = fmt(W[st0.t], st0);
             if (res.imported === false) {
@@ -814,7 +814,7 @@ table.cm input{width:100%}
               return;
             }
             // Built: say so, then the one next thing, as the one button (2026-12-04, user 001).
-            // With something to categorize, that is the sixth step and the owner presses it: two
+            // With something to categorize, that is the sixth step and the user presses it: two
             // buttons stood here and a timer pressed the second (it had been made the only way
             // on because the setup once ended on the dashboard with 27 answers waiting,
             // 2026-11-12). With nothing to categorize every step is done and the button is the

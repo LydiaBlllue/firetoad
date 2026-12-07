@@ -1,6 +1,6 @@
-"""loans.py — money the owner has lent, and what is still owed on it (FINANCE.md §8a).
+"""loans.py — money the user has lent, and what is still owed on it (FINANCE.md §8a).
 
-A loan is a register row with `role: owed` and `reach: lent`. What the owner declares is
+A loan is a register row with `role: owed` and `reach: lent`. What the user declares is
 `agreed`: the amount the borrower owes as of a date, in the loan's currency — the one figure
 nothing can re-derive, because a loan made in one currency and repaid in another has no
 arithmetic answer until the two sides agree on one. Everything after that date is read from

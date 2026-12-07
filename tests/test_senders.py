@@ -1,4 +1,4 @@
-"""senders.json — who sends money and what it is, answered once (2026-11-07). The rule the owner
+"""senders.json — who sends money and what it is, answered once (2026-11-07). The rule the user
 used to keep in prose for Claude, as data both doors read: the name read off the statement, the
 rule applied before the question, the answer written back as the rule.
 """

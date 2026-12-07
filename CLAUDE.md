@@ -9,12 +9,12 @@ thing that writes to `dashboards/`. (Until 2026-09-10 the investing pages were a
 
 **Read `FINANCE.md` before touching a number, `DESIGN.md` before touching the page, and
 `OWNER.md` before assuming anything about whose workspace this is.** The first two are the
-specification; the third is the owner's — their accounts, their banks, their decisions and the
+specification; the third is the user's — their accounts, their banks, their decisions and the
 mistakes that taught them. Anything agreed out loud has to land in one of the three or it does not
 survive the next session.
 
 Three kinds of writing, three lifetimes: **the spec** (these documents — what is true today, no
-history), **dated records** (the tool's are `CHANGELOG.md`; an owner's are the files in their
+history), **dated records** (the tool's are `CHANGELOG.md`; a user's are the files in their
 `decisions/` folder, which the sync never touches — read when the question is *why*), and
 **data** (`findata/`). `OWNER.md` stays short by keeping only the first kind: a replaced decision
 moves, dated, into `decisions/` with a one-line pointer left behind.
@@ -27,7 +27,7 @@ a second place is how one of them goes stale.
 
 `inbox/` is where statements are dropped. `findata/` is the only source of truth, and it is
 three folders, one per layer of the information model below, split by **who writes the file**:
-`register/` (the owner's declarations), `ledgers/` (the facts the import writes) and
+`register/` (the user's declarations), `ledgers/` (the facts the import writes) and
 `history/` (what each update leaves behind). Every script resolves a bare filename through
 `layout.py` in the update-dashboard scripts, so the register names files without folders.
 Every place money sits and every file that arrives is registered in
@@ -40,7 +40,7 @@ Every place money sits and every file that arrives is registered in
   on the page ("Income" for the ledger payroll lands in, "Spending", "Cash flow", "Repayments"
   for a counterparty's ledger); `ledger` names its CSV; `label` is what the Investing pages call
   it; `capture`, on an account read off a phone screenshot, says which app and page carries its
-  balance — the monthly import panel shows that line, so the owner can take it without asking.
+  balance — the monthly import panel shows that line, so the user can take it without asking.
 - `documents[]` — one row per file dropped each month, with the bank's filename pattern (what the
   panel says the bank calls the file — nothing is named by it: `identify.py` names a file by what
   it says, below), the closing day, `from` and `until` (the first and the last month a statement is
@@ -67,17 +67,17 @@ The rest of `findata/`, and what each carries:
 | each account's ledger CSV | date, description, amount, balance, statement, **`type`**, `label` — the balance chain must close (D1), and `type` is the classification the page shows |
 | `holdings_latest.csv`, `ws_activities.csv` | the broker's exports |
 | `banks.json` | one balance and one as-of date per bank account |
-| `profile.json` | the owner (shown under the FIRE Toad wordmark and in the tab), the year of birth, the import day, the home currency (`home`, schema 22) |
-| `funds.json` | the monthly plan as **flows** — `income`, `committed` (rent, a mortgage, a loan), `saving` (to the broker), `everyday`, each with an amount and, where it applies, `until`, `afterFire`, `pays`, `starts`, `to`; and `funds`, the owner's own funds, each a label on money in one account |
-| `plan.json` | planning spend, months excluded from comparisons, deposits into the broker that were gifts (`brokerGifts`), the retirement assumptions, the owner's one-line descriptions of the net-worth parts; and, since 1.0.5, the owner's settings that live nowhere else: `changed` (the day each setting was last changed); an `emergency` `{low, high}` left from before 2026-11-24 is kept and read by nothing |
-| `rules.json` | the investing buckets and their target bands, the owner's theses (`notes`) and `checkpoints`, `assetClass` — what each ETF holds (stocks / bonds / cash / gold / crypto), the one thing the broker's export cannot say — and `principles`, the owner's high-level rules, each naming a check the Investing overview runs today (with `placement`, which account each holding belongs in) |
+| `profile.json` | the user's name (shown under the FIRE Toad wordmark and in the tab), the year of birth, the import day, the home currency (`home`, schema 22) |
+| `funds.json` | the monthly plan as **flows** — `income`, `committed` (rent, a mortgage, a loan), `saving` (to the broker), `everyday`, each with an amount and, where it applies, `until`, `afterFire`, `pays`, `starts`, `to`; and `funds`, the user's own funds, each a label on money in one account |
+| `plan.json` | planning spend, months excluded from comparisons, deposits into the broker that were gifts (`brokerGifts`), the retirement assumptions, the user's one-line descriptions of the net-worth parts; and, since 1.0.5, the user's settings that live nowhere else: `changed` (the day each setting was last changed); an `emergency` `{low, high}` left from before 2026-11-24 is kept and read by nothing |
+| `rules.json` | the investing buckets and their target bands, the user's theses (`notes`) and `checkpoints`, `assetClass` — what each ETF holds (stocks / bonds / cash / gold / crypto), the one thing the broker's export cannot say — and `principles`, the user's high-level rules, each naming a check the Investing overview runs today (with `placement`, which account each holding belongs in) |
 | `merchants.json` | merchant → category |
-| `senders.json` | who sends money by e-Transfer → what it is (Payroll / Gift / Other / Transfer / Repayment), answered once; the import types the next one by it and does not ask — the rule an owner used to keep in prose, as data both doors read (2026-11-07) |
-| `rates.json` | one exchange rate a day for every currency the workspace holds or needs, in the home currency, each with its source — the Bank of Canada's (`boc`), fetched by `rates.py` at each import and once a day when the app opens; one the owner typed (`owner`); the broker's from setup (`broker`), standing in until the bank's arrive. `money.py` in the update-dashboard scripts is the one lookup: a day takes the newest rate on or before it, and a currency with no rate is None, never 1 (D9). Schema 22 folded fx.json, foreign.json's `cadPerUnit` and prices.json's `usdcad` into it. The page converts only through its `toHome()`, over the `HOME` and `RATES` constants rebuild.py writes from this table; no page code names a currency as home (S13) |
-| `prices.json` | the benchmark's daily prices (dividends included), fetched by `prices.py` at each import for the fund `rules.json` `benchmark` names — with `rates.json` and `returns.json`, the files in `findata/` that come from outside the owner's statements; absent until the first fetch |
+| `senders.json` | who sends money by e-Transfer → what it is (Payroll / Gift / Other / Transfer / Repayment), answered once; the import types the next one by it and does not ask — the rule a user used to keep in prose, as data both doors read (2026-11-07) |
+| `rates.json` | one exchange rate a day for every currency the workspace holds or needs, in the home currency, each with its source — the Bank of Canada's (`boc`), fetched by `rates.py` at each import and once a day when the app opens; one the user typed (`owner`); the broker's from setup (`broker`), standing in until the bank's arrive. `money.py` in the update-dashboard scripts is the one lookup: a day takes the newest rate on or before it, and a currency with no rate is None, never 1 (D9). Schema 22 folded fx.json, foreign.json's `cadPerUnit` and prices.json's `usdcad` into it. The page converts only through its `toHome()`, over the `HOME` and `RATES` constants rebuild.py writes from this table; no page code names a currency as home (S13) |
+| `prices.json` | the benchmark's daily prices (dividends included), fetched by `prices.py` at each import for the fund `rules.json` `benchmark` names — with `rates.json` and `returns.json`, the files in `findata/` that come from outside the user's statements; absent until the first fetch |
 | `returns.json` | a year a row since 1928: US stocks, T-bills, 10-year Treasuries and gold (Damodaran, NYU Stern) and US inflation (BLS CPI-U), fetched by the same `prices.py`; the Drawdown page replays the plan through it |
 | `foreign.json` | foreign-currency accounts; an empty list is the supported way to say there are none |
-| `imports.json`, `decisions.json` | one record per update — the files, what changed, what was noticed, what was decided without asking, what the owner was asked; and the queue of items still waiting for the owner to confirm, each with the default applied meanwhile |
+| `imports.json`, `decisions.json` | one record per update — the files, what changed, what was noticed, what was decided without asking, what the user was asked; and the queue of items still waiting for the user to confirm, each with the default applied meanwhile |
 | `investment_history.json`, `networth_history.json` | one snapshot per import / one net-worth point per month |
 | `tasks.json`, `filings.json` | open tasks; which month each document was filed (checked against `archive/` by T2) |
 
@@ -93,8 +93,8 @@ checker guards it, and whether the page may read it:
 |---|---|---|---|
 | **evidence** — `inbox/` → `archive/` | where is the original | the import (rename and move) | append only |
 | **facts** — `findata/ledgers/`: the ledgers, `spending.csv`, `rewards.csv`, `statements.csv`, the broker exports, `banks.json`, `foreign.json`, `rates.json` | what actually happened to the money | the import's parse step | a ledger is append only — a statement uploaded late goes in where its dates put it — and every row carries its statement tag; a snapshot (`holdings_latest.csv`, `banks.json`, `foreign.json`) is replaced whole and dated by `asof`, its previous state living in `archive/` and in `history/`; `rates.json` is only added to, by the import and by the app once a day |
-| **history** — `findata/history/`: `imports.json`, `decisions.json`, `filings.json`, the two `*_history.json` | what the world looked like at each update | the import's last step | one record per update, never rewritten — except a `decisions.json` item, which is closed in place (`answer`, `resolved`) when the owner answers |
-| **declarations** — `findata/register/`: `accounts.json`, `funds.json`, `plan.json`, `rules.json`, `merchants.json`, `senders.json`, `profile.json`, `tasks.json` | how the owner chooses to see the money | the owner, through `setup` or out loud | edited, with a dated reason beside the value |
+| **history** — `findata/history/`: `imports.json`, `decisions.json`, `filings.json`, the two `*_history.json` | what the world looked like at each update | the import's last step | one record per update, never rewritten — except a `decisions.json` item, which is closed in place (`answer`, `resolved`) when the user answers |
+| **declarations** — `findata/register/`: `accounts.json`, `funds.json`, `plan.json`, `rules.json`, `merchants.json`, `senders.json`, `profile.json`, `tasks.json` | how the user chooses to see the money | the user, through `setup` or out loud | edited, with a dated reason beside the value |
 | **derived** — `dashboards/`, the figures table in `FINANCE.md` | what the page shows | `rebuild.py` | overwritten whole, idempotent |
 
 The rules that follow, each with the checker that holds it:
@@ -123,7 +123,7 @@ strategy word and a label in one tag.
 2026-09-10; `tools/migrate_3to4.py` and `tools/migrate_4to5.py` move a workspace).**
 
 Net worth used to be five words in `feeds` added up in `rebuild.py`, so every new kind of thing
-— a home, a mortgage, a pension — needed a new word and a new line of code, and an owner with a
+— a home, a mortgage, a pension — needed a new word and a new line of code, and a user with a
 mortgage got a net worth with the loan in it and the house nowhere. Each account row is now a
 **balance item with five orthogonal axes**, and each derived total reads exactly one of them:
 
@@ -136,7 +136,7 @@ mortgage got a net worth with the loan in it and the house nowhere. Each account
 - `against` — a liability names the asset it sits on → the reach table shows equity, not gross
 
 The defaults come from the kind (`scaffold.py` `default_axes`, which the migration and the demo
-share), so a fresh row and a migrated one agree; the owner overrides any axis in the register.
+share), so a fresh row and a migrated one agree; the user overrides any axis in the register.
 D19 rejects an illegal pair (a liability with a role, an asset with an `against`, a `value` that
 contradicts the source file) and fails a `rules.json` that still carries the old `exclude`
 list — the Investing pages read the set-aside role from the register (schema 7). D20
@@ -147,7 +147,7 @@ that and fails a borrower who has paid back more than was owed. Selftest plants 
 
 Each line of the monthly plan is a **flow** with `kind` (income / committed / saving /
 everyday), `amount` and, where it applies, `until`, `afterFire` (keep / drop), `pays` (the
-liability it repays) and `starts: "fire"` (rent an owner will pay but does not yet) — FINANCE.md
+liability it repays) and `starts: "fire"` (rent a user will pay but does not yet) — FINANCE.md
 §8b. The sums every consumer reads come from one module, `flows.py` in the update-dashboard
 scripts: the page derives take-home, invest and the everyday amount from `FUNDS.plan.flows` at load,
 `rebuild.py` reads the pay-yourself-first amount and `COMMITTED_KEEP` (the fixed part of the
@@ -177,14 +177,14 @@ report template are all in that file. **Do not work from memory.**
   for two accounts) or names a document nothing can read (a counterparty's ledger). Every door
   uses it — the import, preflight, the panel, `fetch.py`, the setup's reading — and each answer
   is kept in `.firetoad/identified.json` under the file's hash, so a file is read once and the
-  panel never reads a PDF itself (until 1.5.0 the panel went by the name alone, and listed an
-  owner's 68 renamed files as not recognised while the import could name 47 of them). It also
+  panel never reads a PDF itself (until 1.5.0 the panel went by the name alone, and listed a
+  user's 68 renamed files as not recognised while the import could name 47 of them). It also
   fingerprints `inbox/` **and** `findata/` by content hash, because two different things move
   under a long run: a file *arrives* in inbox, or a file you already *read* changes behind you.
   The second cannot be grepped for — the file is right, the write is right, and the only thing
   out of date is the copy in your head. So: **`--verify` before every write, `--reseed` after
   every write of your own.**
-- **Anything nothing can name stops the chat's run.** Ask the owner which account it is, or
+- **Anything nothing can name stops the chat's run.** Ask the user which account it is, or
   whether to leave it in the folder, and keep the answer with `identify.choose` (the panel asks
   the same question beside the file and keeps it the same way); never infer an account from a
   filename.
@@ -195,9 +195,9 @@ report template are all in that file. **Do not work from memory.**
   the way the document's `reconcile` says. The parser takes the account from the statement's
   own text, never from the filename. They need `pypdf` (`pip3 install --user pypdf cryptography`); without it
   the import reads by hand, as it always could. A parser that reconciles is trusted over a
-  reading by eye. The proof: `tools/fixtures.py` renders the demo owner's ledgers back into
+  reading by eye. The proof: `tools/fixtures.py` renders the demo user's ledgers back into
   statements in the exact text shape the real ones have, and the selftest holds every parser to
-  them (plus one tampered total that has to be refused); in an owner's workspace the selftest
+  them (plus one tampered total that has to be refused); in a user's workspace the selftest
   also runs the parsers over every real statement in `archive/`. The setup reads the same way:
   `setup/scripts/propose.py` drafts the register from the first files dropped, and asks only
   what they cannot say.
@@ -214,9 +214,9 @@ step at a time under a four-part bar, *get the files, import, categorize, done*,
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
 and each missing file's *how do I get it* read from `parsers/support.py` (2026-11-07, after the
-first version's four internal names left the owner not knowing what to do). Every question the
+first version's four internal names left the user not knowing what to do). Every question the
 import raises carries `facts` (kind, amount, date, sender, merchant) beside its English `what`:
-the panel says the question in the owner's language from the facts (`panel.say`), the chat
+the panel says the question in the user's language from the facts (`panel.say`), the chat
 reads `what`; the categories keep English keys and get a screen name per language
 (`categories.label`); step 3 draws the import's returned summary as a card, the lines folded. The server
 (`local-app/scripts/server.py`) holds **no financial logic**: each route is one call into a
@@ -235,12 +235,12 @@ ledger, by register key, the register's copy following (D14, D20), refused for a
 a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
 this computer and ranks its amounts by the account's `capture` line; it offers, never writes.
 **`add_account.py`** (setup scripts, 2026-11-29) attaches the first statement of an account typed
-at setup to that account, on the owner's word, or adds it as a new one (`GET`/`POST /api/account`);
+at setup to that account, on the user's word, or adds it as a new one (`GET`/`POST /api/account`);
 the panel asks it beside the file, in the same question it asks of any file nothing names —
 which registered account it is, or not to be imported (`POST /api/identify`, 1.5.0). "Not to be
 imported" holds for any file, one that names its own account included (a closed account's
 statement, set aside from the panel); which document a file is stays the file's to say first.
-**`setting.py`** (1.0.5) changes one of the numbers that are the owner's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
+**`setting.py`** (1.0.5) changes one of the numbers that are the user's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
 **`close_account.py`** (2026-12-06) says an account is no longer used, or is used again: it writes one thing, `closed` (the day), on the account's row, and from that day the account is in no total and nothing is asked of it — `live.py` is the one place every reader asks (FINANCE.md §8a), and it answers for a document's `until` too. The dashboard's Accounts page opens an account beside the list and posts to it through the app (`POST /api/account/close`: a look first, what net worth would do, then the write); a chat calls the same script. D33 holds a register edited by hand to the same. The look is `rebuild.derive` on the same files with the one row changed, which is why what a closed account held is taken out in `derive` and not as the files are read; a rebuild or a check that does not finish after the write is said (`rebuilt` false, exit 2), never "the page is rebuilt". `closed` is why the data is schema 24: no file changes shape, and a tool at 23 would count a closed account again (`tools/migrate_23to24.py`).
 **Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the
@@ -252,13 +252,13 @@ the app the binary doubles as the interpreter for the core's own subprocess call
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens** (step 2): while a folder is not set up (the demo's, or blank), `/panel` is the
 wizard — the setup skill's interview in six screens, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
-import. No file is needed (2026-11-29): with nothing in `inbox/` the owner types the accounts and
+import. No file is needed (2026-11-29): with nothing in `inbox/` the user types the accounts and
 today's balances, each one `stated` until a statement is attached to it in the monthly panel
 (`add_account.py`), and there is no first import. The selftest's *local app setup* check builds
 the same workspace through the app and through `wizard.py --apply` and expects identical
 `findata/`; its *setup with no file* check does the same with nothing in `inbox/`. **AI assist** (AI 辅助, 1.1.0; steps 3–4): `ai.py` in the
-update-dashboard scripts, off unless the owner turns it on in the dashboard's Settings (or
-`ai.py . set` in the chat): Claude, ChatGPT or DeepSeek by name with the owner's own API key —
+update-dashboard scripts, off unless the user turns it on in the dashboard's Settings (or
+`ai.py . set` in the chat): Claude, ChatGPT or DeepSeek by name with the user's own API key —
 the address and the model are the tool's — or Ollama when it runs on this computer (its
 `-cloud` models never listed); any other OpenAI-compatible service from the chat only. Asked at
 one place — a merchant every map misses — only when an import writes: every such merchant in
@@ -267,7 +267,7 @@ import, a cached answer never sent again, a failure never retried; with the merc
 and the fifteen category names and nothing else. Room for an answer is 2,000 tokens and 60 more a merchant (models
 that think first came back empty with 40); the gpt-5 family gets `max_completion_tokens` and no
 temperature. Its answer is validated against the fifteen, written as the question's `suggest`
-with `suggestBy: model`, never as the category (Other stays until the owner confirms); it never
+with `suggestBy: model`, never as the category (Other stays until the user confirms); it never
 joins an "accept all". The key in the Keychain (never touched when `FIRETOAD_AI_NO_KEYCHAIN` or
 a key in the environment is set — the Keychain is the whole computer's), the choice in
 `.firetoad/settings.json`, every request in `.firetoad/log/ai.jsonl`, which Settings shows with
@@ -275,7 +275,7 @@ how many suggestions were kept (from `decisions.json`); turning it off deletes t
 selftest's *model side-car* check runs an import against a loopback mock that thinks before it
 answers: off means no call, on means one request, suggestions and still Other, only merchant
 strings and category names on the wire, and off deletes the key. **Automatic updates and the anonymous usage count** (自动安装新版本 / 匿名使用统计, 1.3.0): `updates.py` in the
-local-app scripts, two switches, both on unless the owner turns them off, shown and changed only in
+local-app scripts, two switches, both on unless the user turns them off, shown and changed only in
 Settings › Software Update and Settings › About FIRE Toad (or `updates.py <workspace> auto|count on|off`).
 **Check for Updates** (检查更新, 2026-12-06), in Settings › Software Update and the app menu, asks
 GitHub for the newest release now, whatever the switches say, and counts nothing (`updates.py
@@ -308,7 +308,7 @@ Two checkers hold that line. **T1**: every one of those constants is empty in th
 `dashboards/` is exactly what the template and `findata/` build — a page edited in place fails.
 **T2**: `filings.json` and `archive/` agree about what has ever been filed. So the things an
 import has to *write* are all in `findata/`: the `type` column of each ledger, `filings.json`,
-the two history files, `imports.json` and `decisions.json`, and the owner's reasons in `plan.json`,
+the two history files, `imports.json` and `decisions.json`, and the user's reasons in `plan.json`,
 `tasks.json` and `accounts.json`.
 
 **No account number, institution name or person's name appears in the page code.** The broker
@@ -332,15 +332,15 @@ Contracts that let the prose be reworded or translated without silencing a check
 
 ## The checkers
 
-Three levels (2026-11-05, the owner: most checks are run when asked, not after every edit):
+Three levels (2026-11-05, the maintainer: most checks are run when asked, not after every edit):
 
 | level | when | what |
 |---|---|---|
 | **① the money** — by itself | after any edit to `findata/` (the `PostToolUse` hook) and at the end of an import | `check_data.py . --money`: the `reconcile` and `rules` findings only. Under a second, **silent when clean** |
-| **② check the page** — 检查页面 | when the owner says so, and **before saying a change to the page, a template, DESIGN.md, README or the data's shape is done** | `checks.py . --level page`: check_data in full, check_design, check_render (widths, a short window, every kind of owner). About 20 seconds |
-| **③ check before a release** — 发版前检查 | when the owner says so, and before a release PR | `checks.py . --level release`: the unit tests in `tests/` (one per rule in a pure module — `flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`; standard-library `unittest`, see `tests/README.md`), level ② and the selftest; and check_design's S14 becomes an error: the pictures of the app in `docs/screens/` (the website's) must have been taken from the page as it is — `tools/demo.py` writes `docs/screens-made-from.json` when it has retaken them all, and a page, panel or string changed since fails the release until `python3 tools/demo.py . --shots-only` is run |
+| **② check the page** — 检查页面 | when the user says so, and **before saying a change to the page, a template, DESIGN.md, README or the data's shape is done** | `checks.py . --level page`: check_data in full, check_design, check_render (widths, a short window, every kind of user). About 20 seconds |
+| **③ check before a release** — 发版前检查 | when the maintainer says so, and before a release PR | `checks.py . --level release`: the unit tests in `tests/` (one per rule in a pure module — `flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`; standard-library `unittest`, see `tests/README.md`), level ② and the selftest; and check_design's S14 becomes an error: the pictures of the app in `docs/screens/` (the website's) must have been taken from the page as it is — `tools/demo.py` writes `docs/screens-made-from.json` when it has retaken them all, and a page, panel or string changed since fails the release until `python3 tools/demo.py . --shots-only` is run |
 
-⚠ Level ② is manual for the owner, **not optional for you**: a change to the page is not done
+⚠ Level ② is manual for the user, **not optional for you**: a change to the page is not done
 until it has run, and the reply says what it found.
 
 ```bash
@@ -360,9 +360,9 @@ python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
 - `check_render.py` — headless Chromium at 800 / 1120 / 1440 / 1760px: every page draws, nothing scrolls
   sideways, a chart's **painted** width really grows with the window, and no `undefined` reaches
   the screen; in a 700 and 800px-tall window every sidebar entry can be reached (R6); and the
-  page drawn for every kind of owner — invested or not, a FIRE goal or not, cards only — with
-  each page drawing, Home's cards all carrying a number, and nothing in the sidebar that owner
-  has no data for; and the words read back for owners a sentence forgets — one account, an
+  page drawn for every kind of user — invested or not, a FIRE goal or not, cards only — with
+  each page drawing, Home's cards all carrying a number, and nothing in the sidebar that user
+  has no data for; and the words read back for users a sentence forgets — one account, an
   update made yesterday, an earlier year — with no "1 accounts", no year printed twice, and no
   earlier year called "this year" (R7). And the page's own FIRE sums — it keeps them to redraw while a number
   is being changed — and its drawdown at the ages it starts from are the ones `fire.py` and `drawdown.py` computed
@@ -372,7 +372,7 @@ python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
 - `selftest.py` — the checker of the checkers. It plants specific faults in a copy of the
   workspace and asserts the matching rule fires for each; the count is in README's `LINT:FAULTS`.
 
-**Pass the dashboard by name, never `dashboards/*.html`** — an owner's workspace may keep other
+**Pass the dashboard by name, never `dashboards/*.html`** — a user's workspace may keep other
 HTML files there (mock-ups, decision records) that were never meant to follow the spec.
 
 ## Two things that have already gone wrong
@@ -381,9 +381,9 @@ HTML files there (mock-ups, decision records) that were never meant to follow th
 Subscription because of the word "PUBLICATION" in it. It was a shop, and the charge was a
 notebook. Merchant strings are abbreviated and truncated; they cannot be read for meaning. So:
 look the merchant up in `merchants.json` first and reuse a hit — only a miss is a judgement, and
-every miss goes in the report for the owner to confirm. A question about a miss shows what the rows
+every miss goes in the report for the user to confirm. A question about a miss shows what the rows
 say — the days, a rhythm, the day's other charges (`recall.py`) — and orders its buttons by the
-owner's own habit, never by the name; *Not sure* is an answer, and closes it. And **a subscription is a charge that
+user's own habit, never by the name; *Not sure* is an answer, and closes it. And **a subscription is a charge that
 repeats**: since 2026-10-29 it is measured from the rows, not filed as a category, so a brand
 seen once can never be one, whatever the name suggests and whatever it cost.
 
@@ -396,13 +396,13 @@ of asserting a clean run, and why finding the workspace is done by looking for `
 
 ## When a fix needs a new shape
 
-The owner's rule (2026-12-06): **do not lean on the old structure.** When a problem shows that a
+The maintainer's rule (2026-12-06): **do not lean on the old structure.** When a problem shows that a
 structure is wrong — two ways of doing one thing, a rule that keeps needing patches — change the
 structure: merge the two, delete what it replaces without a compatibility shell, and, when the
 data's shape changes, raise `SCHEMA` and write the migration. A fix that adds one more patch to
-the old shape is the wrong fix. The plan still comes first, in plain words, for the owner to
+the old shape is the wrong fix. The plan still comes first, in plain words, for the maintainer to
 approve. (The case that set it: naming a file by its name had grown a close-day rule, a "-2"
-rule, a "(1)" rule and a contents fallback, and still named none of an owner's 68 files;
+rule, a "(1)" rule and a contents fallback, and still named none of a user's 68 files;
 `identify.py` replaced all of it.)
 
 ## Style
@@ -412,6 +412,6 @@ rule, a "(1)" rule and a contents fallback, and still named none of an owner's 6
 - Explain a technical term in one plain sentence the first time it appears.
 - One disclaimer per reply, never repeated.
 - Do not read anything outside this folder unprompted.
-- The owner's language, banks and decisions are in `OWNER.md`, loaded below.
+- The user's language, banks and decisions are in `OWNER.md`, loaded below.
 
 @OWNER.md

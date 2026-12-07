@@ -28,7 +28,7 @@ cannot decide. Those — and only those — are what the model reads:
     way it files a parser's. A transcription that does not add up is refused, not written.
 
 What it never does: infer an account from a filename (identify.py names each file by what it
-says, and anything it cannot name stops the run or waits for the owner's word), write a row that does not reconcile, or type a repayment as income
+says, and anything it cannot name stops the run or waits for the user's word), write a row that does not reconcile, or type a repayment as income
 (the counterparty ledger is checked first, the way D10 checks it afterwards).
 
 A write is all or nothing. Before the first byte, findata/ is copied to .undo/<time>/ with the
@@ -77,7 +77,7 @@ import live  # noqa: E402  whether an account is still in use (live.py)
 import money as currency  # noqa: E402  money.py, the table of exchange rates (schema 22); money() below formats an amount
 import rates  # noqa: E402  the Bank of Canada's rates, fetched into that table
 from clock import clock  # noqa: E402
-import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the owner turned it on)
+import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the user turned it on)
 sys.path.insert(0, CHECKS)
 from check_data import merchant_key, refund_pool  # noqa: E402  the one definition of "the same merchant"
 
@@ -94,14 +94,14 @@ CARD_PDF_PARSERS = ("rbc_visa", "bmo_mastercard")
 # A card's cash back or points turned into money (2026-10-28, user 002: a redemption sat as a
 # credit nobody claimed). Income, shown on its own line, never pay (FINANCE.md §2).
 REWARD = re.compile(r"CASH\s*BACK|REWARDS?\b|REDEMPTION|REDEEM|POINTS\s+(?:CREDIT|CONVERSION)", re.I)
-NEW_MERCHANT_CATEGORY = "Other"      # a merchant nobody has decided, until the owner does
+NEW_MERCHANT_CATEGORY = "Other"      # a merchant nobody has decided, until the user does
 # Common Canadian chains, shipped with the setup and owned by nobody: a first sighting the starter
 # map knows is filed under its category instead of Other, and is still asked (a first user's
 # first import put every purchase in Other, 2026-10).
 STARTER = os.path.join(os.path.dirname(SKILL), "setup", "data", "starter_merchants.json")
 
 
-TECH_MAX_HOLDINGS = 500   # a page limit, not an owner's: no limit is set on how many they hold
+TECH_MAX_HOLDINGS = 500   # a page limit, not a user's: no limit is set on how many they hold
 
 
 def _words(s):
@@ -228,10 +228,10 @@ class Workspace:
         self.cp_rows = csv_rows(fd(cp_doc["into"])) if cp_doc and cp_doc.get("into") else []
         self.loans = [a for a in self.accounts if loans.is_loan(a)]
         # who sends money and what it is, answered once (register/senders.json): the rule the
-        # owner used to keep in prose, as data both doors read (2026-11-07)
+        # user used to keep in prose, as data both doors read (2026-11-07)
         self.senders = [s for s in (jload(fd("senders.json"), {}) or {}).get("senders", [])
                         if s.get("match") and s.get("type") in SENDER_LABEL]
-        # accounts elsewhere the owner has said are their own, by the number a statement prints
+        # accounts elsewhere the user has said are their own, by the number a statement prints
         # for them: a transfer to or from one is typed and not asked again (2026-11-12)
         self.own_elsewhere = {str(x.get("match")) for x in (jload(fd("senders.json"), {}) or {}).get("ownAccounts", [])
                               if x.get("match")}
@@ -303,7 +303,7 @@ def sender_key(name):
 
 
 # how a sender's rule types the row (senders.json `type` → the ledger's type and label; the same
-# words confirm.py writes when the owner answers the question)
+# words confirm.py writes when the user answers the question)
 SENDER_LABEL = {"Payroll": "Pay (e-Transfer)", "Gift": "e-Transfer received (family or gift)", "Other": "e-Transfer received",
                 "Transfer": "e-Transfer between your own accounts", "Repayment": "Paid back (e-Transfer)"}
 
@@ -359,10 +359,10 @@ def type_row(ws, acc, desc, amt, when, holder=None):
     typed by default rather than by evidence; None otherwise. Blank type means: a program cannot
     tell, the model will.
 
-    `holder` is the account holder the statement itself prints. The owner's name in profile.json
+    `holder` is the account holder the statement itself prints. The user's name in profile.json
     is the one they go by, and a bank shows the legal one (2026-10: the two differed, and every
-    e-Transfer between the owner's own banks was typed as income), so an e-Transfer naming
-    either is the owner's own money moving."""
+    e-Transfer between the user's own banks was typed as income), so an e-Transfer naming
+    either is the user's own money moving."""
     d = desc.upper()
     dn = re.sub(r"[^A-Z0-9]", "", d)
     owns = {n for n in (re.sub(r"[^A-Z0-9]", "", x.upper()) for x in (ws.owner, holder or "")) if n}
@@ -377,7 +377,7 @@ def type_row(ws, acc, desc, amt, when, holder=None):
         received = amt > 0
         if any(n in dn for n in owns):
             return "Transfer", "e-Transfer between your own accounts", None
-        # Someone the owner has lent to, under any name the register knows them by: money back
+        # Someone the user has lent to, under any name the register knows them by: money back
         # is a repayment, money out is more lending — neither is income or spending (loans.py).
         for ln in ws.loans:
             if any(n in dn for n in loans.names_of(ln)):
@@ -393,7 +393,7 @@ def type_row(ws, acc, desc, amt, when, holder=None):
                 else ("Lent", f"e-Transfer to {ws.cp} (loan)", None)
         if not received and any(abs(-amt - r) < 0.01 for r in ws.rent):
             return "Rent", "Rent (e-Transfer)", None
-        # a sender the owner has answered for before: the rule, not the question
+        # a sender the user has answered for before: the rule, not the question
         if received:
             for s_ in getattr(ws, "senders", []):
                 if sender_key(s_["match"]) and sender_key(s_["match"]) in dn:
@@ -437,12 +437,12 @@ def type_row(ws, acc, desc, amt, when, holder=None):
     if amt < 0 and BILL.search(d):
         return "Bill", "Bill — " + payee_of(desc).title(), None
     if OTHER_ACCOUNT.search(d) and not (("INTEREST" in dn or "FEE" in dn)):
-        # Money to or from an account the register does not have: the owner's own elsewhere,
+        # Money to or from an account the register does not have: the user's own elsewhere,
         # most likely, but only they can say -- a large one could as well be pay or a gift.
         way = "to" if amt < 0 else "from"
         other = other_account(desc, acc)
         if other and other in getattr(ws, "own_elsewhere", ()):
-            # an account the owner has already said is their own: the rule, not the question
+            # an account the user has already said is their own: the rule, not the question
             return "Transfer", f"Transfer {way} your own account …{other[-4:]}", None
         return "Transfer", f"Transfer {way} an account you haven't added", {
             "kind": "transfer",
@@ -511,12 +511,12 @@ class Plan:
         self.gaps = []                                  # the gaps as the books will stand
         self.gaps_closed = []                           # open gap questions a late statement answered
         self.unknown = []
-        self.skipped = []                               # files the owner said are not to be imported
+        self.skipped = []                               # files the user said are not to be imported
         self.untyped = []
         self.credits = []
         self.rewards = []                               # rewards.csv rows: cash back a card paid
         self.interest = []                              # card_interest.csv rows: what a statement charged
-        self.files = []                                 # sentences, the way the owner knows them
+        self.files = []                                 # sentences, the way the user knows them
         # The same sentences as a key and its values, by position in judged / files, so the
         # dashboard can say them in either language (2026-11-25); the English stays for the chat
         # and for every older reader.
@@ -547,7 +547,7 @@ class Plan:
         self.held.append((name, text))
 
     def file(self, text, t, **v):
-        """A file that came in, the way the owner knows it, and its key with the values."""
+        """A file that came in, the way the user knows it, and its key with the values."""
         self.files_t[len(self.files)] = dict(t=t, **v)
         self.files.append(text)
 
@@ -562,7 +562,7 @@ def keyed(line, t, **v):
 def classify_inbox(ws, plan):
     """[(path, document)]: every file in inbox/ to be filed, named by what it says (identify.py,
     1.5.0 — never by its name alone). A byte-identical copy of another is deleted. What nothing
-    names stops the chat's run (plan.unknown); a file the owner said is not to be imported stays
+    names stops the chat's run (plan.unknown); a file the user said is not to be imported stays
     where it is and stops nothing (plan.skipped). A screenshot is read by hand."""
     named, seen, no_pdf = [], set(), None
     for r in identify.inbox(ws.root):
@@ -587,7 +587,7 @@ def classify_inbox(ws, plan):
                 no_pdf = no_pdf or r["why"]
             why = r["why"] or "nothing in it names an account"
             # an account typed at setup has no document yet, so its first statement is a file
-            # nothing can name: said here, and attached only on the owner's word (add_account.py,
+            # nothing can name: said here, and attached only on the user's word (add_account.py,
             # the monthly panel) — never here (2026-11-29)
             if r["code"] == "new_account" and typed_waiting(ws):
                 why += "; it may be the first statement of an account typed by hand — the monthly panel (or add_account.py) attaches it"
@@ -743,7 +743,7 @@ def plan_gaps(ws, plan):
 
 def held_closed(plan, name, acc, upto, what="statement"):
     """A file that shows a closed account at work after its closing day is not history: it says
-    the account is in use after all. The file is held and the owner is asked: reopen the account,
+    the account is in use after all. The file is held and the user is asked: reopen the account,
     or leave the file out (live.py, FINANCE.md §8a). Nothing is reopened without a word, and
     nothing is dropped without one."""
     plan.hold(name, f"{acc['name']} was closed on {acc['closed']}, and this {what} runs to "
@@ -911,7 +911,7 @@ def csv_fit(ws, plan, doc, res, name):
     """A bank's download covers the last 30 or 90 days, so it overlaps what is already in the
     books; and it prints no totals. Rows already filed are dropped (a ledger: up to the row the
     ledger ends on; a card: a purchase already in spending.csv). A file with no running balance is
-    checked against the balance the owner reads off the banking app (--balance): the last balance
+    checked against the balance the user reads off the banking app (--balance): the last balance
     known plus every new row has to land on it. Nothing is guessed: without it the run stops.
     One download can carry several accounts (RBC's does); each is fitted on its own."""
     parts = res.get("accounts") or [res]
@@ -1100,7 +1100,7 @@ def plan_ledger(ws, plan, acc, doc, part, end):
         if ask:
             ask.update(source=f"{src}, {short(iso_to_date(r['date']))}")
             if ask.get("kind") == "transfer" and amt < 0 and acc.get("spendTag"):
-                # where the answer lands if the owner says it was spent (money to family, say)
+                # where the answer lands if the user says it was spent (money to family, say)
                 ask["row"] = {"date": r["date"], "amount": -amt, "cur": acc.get("cur", "CAD"),
                               "note": f"{r['description'].strip()} (chequing) [{acc['spendTag']}/{stamp(end)}]",
                               "ledger": ledger, "statement": tag}
@@ -1221,7 +1221,7 @@ def note_merchant(plan, key, cat, how, when, src, root=None):
     if how == "starter" and key not in plan.new_merchants:
         # a chain the starter map knows is filed, said once, and not asked: a first setup that
         # ended with 27 questions had 13 of these in it, each already answered (2026-11-12, user
-        # 001). The owner changes one from the merchant list, like any other.
+        # 001). The user changes one from the merchant list, like any other.
         plan.new_merchants[key] = (cat, src)
         plan.judge(f"Filed {key} as {cat}, a common chain.", "upd.rec.j_chain", merchant=key, cat=cat)
     elif how == "new" and key not in plan.new_merchants:
@@ -1243,9 +1243,9 @@ def note_merchant(plan, key, cat, how, when, src, root=None):
 
 
 def ask_ai(root, plan, say):
-    """AI assist, when the owner turned it on: every merchant this import asks about, in one
+    """AI assist, when the user turned it on: every merchant this import asks about, in one
     request (ai.suggest_many). Its answer is the question's suggestion, never the category — Other
-    stays until the owner says. Returns what happened, for the panel; None when it is off."""
+    stays until the user says. Returns what happened, for the panel; None when it is off."""
     if not plan.ai_ask or not ai.enabled(root):
         return None
     found, info = ai.suggest_many(root, [k for k, _item, _cat in plan.ai_ask])
@@ -1258,7 +1258,7 @@ def ask_ai(root, plan, say):
             say(f"  ? {key}: AI assist suggests {sug}")
             n += 1
     if info.get("error"):
-        # why, and what the owner can do about it (a refused key, no credit, no connection)
+        # why, and what the user can do about it (a refused key, no credit, no connection)
         say(f"  AI assist: {ai.why_text(info['error'], info['label'])} The merchants are asked without a suggestion.")
     else:
         say(f"  AI assist: {info['sent']} merchant(s) sent to {info['label']} in {info['requests']} request(s); {n} suggestion(s).")
@@ -1280,7 +1280,7 @@ def plan_export(ws, plan, path, doc):
         base, ext = os.path.splitext(dst)
         dst = f"{base} (redrop){ext}"
     if into in ("holdings_latest.csv", "ws_activities.csv"):
-        # An account the register has never heard of would be counted as the owner's (or not at
+        # An account the register has never heard of would be counted as the user's (or not at
         # all) without anyone deciding which. Ask, the way an unnamed file is asked about.
         col = "Account Number" if into == "holdings_latest.csv" else "account_id"
         known = {a.get("id") for a in ws.accounts} | {x["id"] for x in ws.reg.get("notOwned", [])}
@@ -1292,7 +1292,7 @@ def plan_export(ws, plan, path, doc):
         if seen:
             plan.stop(f"{name} carries {len(seen)} account(s) the register does not know: "
                       + ", ".join(f"{n} ({what})" for n, what in seen.items())
-                      + " — add each to accounts.json, or to notOwned if it is not the owner's money",
+                      + " — add each to accounts.json, or to notOwned if it is not the user's money",
                       "s_export_accounts", file=name, n=len(seen), ids=", ".join(seen))
             return
         # An export dated after an account was closed that still shows it at work — a position
@@ -1415,7 +1415,7 @@ def write_plan(ws, plan):
         jsave(fd("merchants.json"), ws.merchants)
     # banks.json and the register's copies of it
     # A statement prints a card's balance as what is owed; every file stores it signed from the
-    # owner's side (owed is negative, a card in credit positive), so it is turned once, here.
+    # user's side (owed is negative, a card in credit positive), so it is turned once, here.
     for name, (bal, asof, is_debt) in plan.bank.items():
         signed = -bal if is_debt else bal
         # An account added after setup has no line in banks.json yet: its first statement makes
@@ -1651,7 +1651,7 @@ def noticed_lines(ws, out, plan):
                                 "text": f"Cash to invest is {inv['dryPct']}% of the portfolio, {'inside' if ok else 'outside'} your {lo}–{hi}% band."
                                         + ("" if ok else " Rebalance when you next add money.")},
                                "upd.rec.dry_inside" if ok else "upd.rec.dry_outside", pct=inv['dryPct'], lo=lo, hi=hi))
-    # No limit on how many holdings is the owner's (2026-10-26, again 2026-11-16): the page says
+    # No limit on how many holdings is the maintainer's (2026-10-26, again 2026-11-16): the page says
     # how many and judges nothing. Only a count no page was built for is said, as a fact about
     # the page, never as a rule about the portfolio.
     if inv["holdings"] > TECH_MAX_HOLDINGS:
@@ -1900,7 +1900,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         say(f"  · gap: {g['account']} {g['from']}..{g['to']} — {g['before']:,.2f} then {g['after']:,.2f} "
             f"({g['diff']:+,.2f} with no rows); {', '.join(statements.months(g))} left out of comparisons")
     for name in plan.skipped:
-        say(f"  · left in inbox/, not to be imported (the owner's answer): {name}")
+        say(f"  · left in inbox/, not to be imported (the user's answer): {name}")
     if plan.held:
         say("\n  --- held in inbox/: everything else goes on ---")
         for name, why in plan.held:
@@ -1926,7 +1926,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
                    credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed),
                    skipped=plan.skipped, filed=len(plan.archive))        # filed: the files that go to archive/
     if stop:
-        say("\n  Nothing written. Ask the owner, then run again.")
+        say("\n  Nothing written. Ask the user, then run again.")
         return 1, summary
     if not (plan.archive or plan.delete) and plan.interest and write:
         # Nothing new in inbox, but statements already filed have interest to record (the first

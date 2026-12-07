@@ -5,7 +5,7 @@ WHY THIS EXISTS. The dashboards bake their data in as constants. Until 2026-09-0
 those constants had no source but the page itself — the classified chequing rows, the net-worth
 history, the open tasks, the filing grid, the planning assumptions, the investment theses — so a
 public copy had to be scrubbed of one person's life, and the setup skill had to "hand over" a page
-that still carried the previous owner's holdings. Now the page is a template and this is the only
+that still carried the previous user's holdings. Now the page is a template and this is the only
 build step: nothing in dashboards/ is typed by hand, and a template with every constant emptied
 (`--template`) contains nobody.
 
@@ -22,7 +22,7 @@ import datetime, calendar
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clock import clock  # noqa: E402
 from flows import totals as flow_totals   # the plan's sums, read from its flows -- one place
-from flows import unset as flow_unset    # the numbers the owner never gave
+from flows import unset as flow_unset    # the numbers the user never gave
 NOT_SET = "Not set"                       # what the figures table says for one of them
 import layout                              # where each findata file lives (schema 6)
 import loans                               # what a borrower still owes, read from the ledgers -- one place
@@ -30,7 +30,7 @@ import categories                          # the spending categories and their g
 import languages                           # the languages the page speaks -- one table
 import verbs                               # the shape run() returns, shared by every script a month goes through
 import usual                               # a usual month -- computed once, here
-import settings                            # the numbers that are the owner's to choose -- one table
+import settings                            # the numbers that are the user's to choose -- one table
 import fixed                               # which spending rows are a declared committed payment
 import fire                                # the FIRE target, progress and months to go -- computed once, here
 import savings                             # the savings rate and the years it takes -- computed once, here
@@ -39,20 +39,20 @@ import statements                          # one row per statement, and the gaps
 import live                                # whether an account is still in use -- one place
 import money                               # the home currency and the table of exchange rates -- one place
 
-MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # an owner's copy, or the template's
+MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # a user's copy, or the template's
 INV_NAME = "investment_dashboard.html"
 FUND_TYPES = ("bond_fund", "equity_fund")
 # What kind of asset a holding is, for the Investing overview's asset-type split. The broker's
 # export says it for everything but a fund: cash, crypto, a precious metal and a single stock are
 # what they say they are, but an ETF can hold stocks, bonds or gold, so an ETF's class is the
-# owner's word in rules.json `assetClass` (symbol -> class). A fund abroad says it in foreign.json.
+# user's word in rules.json `assetClass` (symbol -> class). A fund abroad says it in foreign.json.
 ASSET_CLASSES = ("stocks", "bonds", "cash", "gold", "crypto")
 CLASS_OF_TYPE = {"CURRENCY": "cash", "CRYPTOCURRENCY": "crypto", "PRECIOUS_METAL": "gold", "EQUITY": "stocks"}
 CLASS_OF_FUND = {"bond_fund": "bonds", "equity_fund": "stocks"}
 
 
 # What common single-asset ETFs hold, shipped with the setup and owned by nobody (1.0.7, feedback
-# 106: eight common funds landed in Not classified). Read only where the owner has not said.
+# 106: eight common funds landed in Not classified). Read only where the user has not said.
 _STARTER_CLASSES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                                 "setup", "data", "starter_asset_classes.json")
 try:
@@ -62,7 +62,7 @@ except (OSError, ValueError):
 
 
 def asset_class(sym, sec_type, declared):
-    """A holding's class: the owner's word, else what the export's type says, else the starter
+    """A holding's class: the user's word, else what the export's type says, else the starter
     map; None when nobody can say (a balanced fund no one has classified)."""
     return declared.get(sym) or CLASS_OF_TYPE.get(sec_type) or STARTER_CLASSES.get(sym)
 
@@ -70,7 +70,7 @@ def asset_class(sym, sec_type, declared):
 # the page says, the colour is design (DESIGN.md palette), and both are keyed by the axis value
 # so a row keeps its colour whatever else is present.
 ROLES = ("grow", "set-aside", "buffer", "owed", "none")
-# The by-purpose card (the owner, 2026-10-27: "each card has to say clearly what it means"): one
+# The by-purpose card (the maintainer, 2026-10-27: "each card has to say clearly what it means"): one
 # row per purpose, read off `role`; cash is split by where it is, because cash abroad is spent
 # through a border. The label says what the money is for, the definition behind its ? says
 # exactly what counts, and the line under it names the accounts. `where`: all / home / abroad.
@@ -116,7 +116,7 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # 13 = a card's cash back is income in rewards.csv, filed again from the archive (2026-10-30);
 # 22 = a home currency in profile.json and one table of exchange rates, rates.json (money.py),
 # in place of fx.json, foreign.json's cadPerUnit and prices.json's usdcad (2026-12-06).
-# 23 = what an owner typed carries its words in other languages under `translations`, keyed by
+# 23 = what a user typed carries its words in other languages under `translations`, keyed by
 # language ({"translations": {"zh": {"name": …}}}), not in a `zh` object (2026-12-06).
 # 24 = an account's row may carry `closed`, the day it stopped being used (live.py): no file
 # changes shape, and a tool at 23, which would count a closed account again, refuses the folder
@@ -145,7 +145,7 @@ def trailing_digits(s):
 # ---------------------------------------------------------------- source data
 def blank(root):
     """A folder made by the app and not set up yet: profile.json says `blank`, and there is no
-    register. Since 1.3.0 the setup has a Skip (2026-12-02, the owner: 「不想每次测试都进建账页面加一个
+    register. Since 1.3.0 the setup has a Skip (2026-12-02, the maintainer: 「不想每次测试都进建账页面加一个
     跳过吧」), which opens the dashboard of such a folder; it is built from the register the setup
     would write for no account at all, held in memory — nothing is written to findata/."""
     if os.path.exists(layout.path(root, "accounts.json")):
@@ -206,7 +206,7 @@ def load(root):
          "returns": jd("returns.json", {}),
          "merchants": jd("merchants.json")}
     # A broker's export covers every account the login can see, including one held there that is
-    # not the owner's money (`notOwned` in the register). Those rows are dropped here, once, so no
+    # not the user's money (`notOwned` in the register). Those rows are dropped here, once, so no
     # total, position or income figure can count them.
     others = {x["id"] for x in accounts.get("notOwned", [])}
     d["hold"] = [r for r in d["hold"] if r.get("Account Number") not in others]
@@ -259,7 +259,7 @@ def cashflow_rows(d, accs, half, wsinc):
                     m["wsIn"] += amt
     for w in wsinc:
         rows[w["ym"]]["inv"] += w["div"] + w["int"] + w["lend"] + w["tax"]
-    # a deposit straight into the broker that the owner says was a gift (plan.json `brokerGifts`):
+    # a deposit straight into the broker that the user says was a gift (plan.json `brokerGifts`):
     # no ledger ever shows it, and the export cannot say where it came from. D29 holds each to it.
     for g in (d.get("plan") or {}).get("brokerGifts", []):
         rows[g["date"][:7]]["gift"] += d["home"](g.get("counted", g["amount"]), g.get("currency"))
@@ -405,7 +405,7 @@ def clean(obj):
 
 
 def tr_as(o, names):
-    """An owner record's translations ({"translations": {"zh": {field: …}}}, DESIGN.md §5b″)
+    """A user record's translations ({"translations": {"zh": {field: …}}}, DESIGN.md §5b″)
     under the names the page gives its fields: {"translations": {"zh": {page_name: …}}}, or {}
     when it carries none. `names` is {field: page_name}; a map keyed by label says {label: "d"}."""
     tr = {}
@@ -422,7 +422,7 @@ def derive(d):
     out["STR"] = d["strings"]
     out["LANGS"] = languages.page_table()
     accs = d["accounts"]["accounts"]
-    # An account the owner closed is in no total from then on (live.py, FINANCE.md §8a): what it
+    # An account the user closed is in no total from then on (live.py, FINANCE.md §8a): what it
     # held at the broker and abroad is taken out here, once, before any sum. Here and not where the
     # files are read, so that close_account.py can ask this function, on the same files, what net
     # worth is with one account closed or open again (until 2026-12-07 the positions were dropped
@@ -445,7 +445,7 @@ def derive(d):
                       "acct": ACCT_OF.get(m.group(1)) if m else None})
     spend_unsorted = list(spend)                 # row for row with d["spending"], for the marks below
     spend.sort(key=lambda e: e["date"])          # stable: same-day rows keep ledger order
-    # Fixed costs are only what the owner declared (fixed.py, 1.0.7): the rows that are a committed
+    # Fixed costs are only what the user declared (fixed.py, 1.0.7): the rows that are a committed
     # flow's payment carry `fx`; everything else spent is everyday, whatever its category.
     for i in fixed.mark(spend, flow_totals(d["funds"]["plan"])["committedNow"], categories.groups(plan)):
         spend[i]["fx"] = 1
@@ -468,7 +468,7 @@ def derive(d):
     chq.sort(key=lambda r: r["date"])
     out["CHEQUING"] = chq
 
-    # --- CATS: the categories, their group (the owner's moves applied) and colour, from
+    # --- CATS: the categories, their group (the user's moves applied) and colour, from
     # categories.py -- the page used to carry its own list of seven.
     out["CATS"] = categories.page_table(plan)
 
@@ -476,7 +476,7 @@ def derive(d):
     # until 2026-10-29 a list of brands filed as Subscription in merchants.json. Each spending row
     # of one is marked `sub` with its name, which is what the subscriptions list and "a
     # subscription" page reads.
-    # several spellings of one service, named once by the owner (merchants.json `brand`)
+    # several spellings of one service, named once by the user (merchants.json `brand`)
     brands = {categories.brand_of(m["match"]): m["brand"] for m in d["merchants"]["merchants"] if m.get("brand")}
     rec = categories.recurring(d["spending"], brands)
     names = {}
@@ -511,30 +511,30 @@ def derive(d):
     out["ACCT"] = d["accounts"]
     out["FUNDS"] = d["funds"]
 
-    # --- the owner's plan: the figure the FIRE target is built on, the months excluded from
+    # --- the user's plan: the figure the FIRE target is built on, the months excluded from
     # every comparison, and the projection / late-life care assumptions
     out["PLAN_BASE_DEFAULT"] = plan["planBase"]
     # The FIRE goal is a declaration (1.0.1): true, false, or None when never asked. The page
     # reads None as yes only for someone already investing.
     out["FIRE_GOAL"] = (plan.get("fire") or {}).get("goal")
     # The fixed part of the planning figure: every committed flow still paid after FIRE, paid
-    # today or not (an owner who does not pay rent yet has one that starts at FIRE). Added to the
+    # today or not (a user who does not pay rent yet has one that starts at FIRE). Added to the
     # measured everyday average on the Baseline page so the two can be compared.
     out["COMMITTED_KEEP"] = flow_totals(d["funds"]["plan"])["committedKeep"]
     out["MONTH_SKIP"] = plan.get("skipMonths", {})
     ret = plan.get("retirement", {})
     out["ANCHOR_Y"] = ret.get("anchorYear", int(today[:4]))
     out["LIFE_TO"] = ret.get("lifeTo", 95)
-    # The return the years-to-go figures assume: the owner's setting (settings.py `growth`), else
+    # The return the years-to-go figures assume: the user's setting (settings.py `growth`), else
     # the retirement block's own, else 5%. Coast and the drawdown read it too, so one page never
     # grows money at two rates.
     _files = {"plan.json": plan, "funds.json": d["funds"], "profile.json": prof}
     growth = settings.value("growth", _files) if settings.stored("growth", _files) is not None else round(ret.get("coastR", 0.05) * 100, 2)
     out["COAST_R"] = growth / 100
     out["HOME_CARE"] = ret.get("homeCare", {})
-    # Government pensions (1.0.1): CPP and OAS as the owner's own statement estimates them, in
+    # Government pensions (1.0.1): CPP and OAS as the user's own statement estimates them, in
     # today's dollars a month, from the age each starts. They pay part of what the drawdown takes.
-    # An owner label may carry its translations beside it ({"translations": {"zh": {"source": "…"}}},
+    # A user label may carry its translations beside it ({"translations": {"zh": {"source": "…"}}},
     # DESIGN.md §5b″); the page's own() picks the page's language. Renamed fields keep theirs
     # under the page's names.
     out["PENSIONS"] = [{"k": p["name"], "v": p["monthly"], "from": p.get("from", 65), "asof": p.get("asof", ""),
@@ -579,8 +579,8 @@ def derive(d):
 
     # --- WSDEP: only EFT landing in the broker's chequing doorway account. Money paid straight
     # into a registered account is a contribution, not the pay-yourself-first cadence.
-    # An owner with no doorway account (most people: the deposit goes straight into the TFSA)
-    # has every EFT counted, wherever it lands (2026-11-03, a general demo owner).
+    # A user with no doorway account (most people: the deposit goes straight into the TFSA)
+    # has every EFT counted, wherever it lands (2026-11-03, a general demo user).
     half = round(flow_totals(d["funds"]["plan"])["invest"] / 2, 2)
     dep = collections.defaultdict(lambda: {"amt": 0.0, "nRule": 0})
     doorway = any(r["account_type"] == "Chequing" for r in d["acts"])
@@ -628,7 +628,7 @@ def derive(d):
     # (1.0.7, feedback 103: eleven days of one card were counted as one of three full months and
     # pulled a usual month down). A statement carries its closing day; the first one is taken to
     # open the day after the same date a month before. Such a month is left out of comparisons
-    # the way an owner's own skipped month is, and says why; its totals stay whole.
+    # the way a user's own skipped month is, and says why; its totals stay whole.
     def oldest(rows, col, tag):
         ds = [m.group(1) for r in rows for m in re.finditer(tag + r'/(\d{8})', r.get(col) or "")]
         return min(ds) if ds else None
@@ -647,12 +647,12 @@ def derive(d):
         m0 = spend[0]["date"][:7]
         late = sorted({e["acct"] for e in spend if e["date"].startswith(m0) and e.get("acct") and start.get(e["acct"], "") > m0 + "-01"})
         if late and m0 not in out["MONTH_SKIP"]:
-            # the page's own sentence, as a key the page reads in its language (the owner's reasons are strings)
+            # the page's own sentence, as a key the page reads in its language (the user's reasons are strings)
             out["MONTH_SKIP"] = dict(out["MONTH_SKIP"], **{m0: {"t": "base.skip_partial_first", "accounts": late}})
     # A gap between two statements of one account (statements.py, FINANCE.md §4a, 1.4.0): every
     # calendar month it touches has money that moved with no rows, so it is left out of every
-    # comparison and average, and says which account. An owner's own reason for a month stands.
-    # The gap is listed on the Accounts page with the balances on each side; one the owner said
+    # comparison and average, and says which account. A user's own reason for a month stands.
+    # The gap is listed on the Accounts page with the balances on each side; one the user said
     # cannot be had is marked so, and its months stay out all the same.
     gone = {(x.get("gap") or {}).get("id") for x in d["decisions"]["decisions"]
             if x.get("kind") == "statement" and x.get("answer") == "Unavailable"}
@@ -715,7 +715,7 @@ def derive(d):
     fgn_cad = round(fj["total"] * rate_f)
     fgn_fund_rows = [a for a in fj["accounts"] if a["type"] in FUND_TYPES]
     fgn_funds = round(sum(a["value"] for a in fgn_fund_rows) * rate_f)
-    # Every balance is signed from the owner's side: what she has is positive, what she owes is
+    # Every balance is signed from the user's side: what they have is positive, what they owe is
     # negative, a card paid past zero is positive (schema 10). Nothing is flipped on the way in.
     bank_bal = {x["account"]: x["balance"] for x in bank["assets"] + bank["debts"] if x.get("balance") is not None}
     fgn_inst = collections.defaultdict(float)
@@ -736,17 +736,17 @@ def derive(d):
         else: v, cur = (a.get("balance") or 0.0), (a.get("cur") or d["rates"].home)
         # any currency at today's rate (money.py); one with no rate yet counts as nothing (D9)
         v = d["rates"].to_home(v, cur or d["rates"].home, d["clock"]) or 0.0
-        # Signed from the owner's side everywhere, so a liability's amount owed is -v.
+        # Signed from the user's side everywhere, so a liability's amount owed is -v.
         return -v if a.get("side") == "liability" else v
 
-    # A card paid past zero owes nothing: the bank owes the owner the difference, so it is counted
+    # A card paid past zero owes nothing: the bank owes the user the difference, so it is counted
     # as spendable cash rather than as a debt below zero.
     def credit_as_cash(a):
         return dict(a, side="asset", role="buffer", reach="today", against=None, credit=True)
     items = []
     for a in accs:
         # closed: in no total. Its last balance stays in the register for the record; the money
-        # went wherever the owner moved it, and counting it here counted it twice (live.py)
+        # went wherever the user moved it, and counting it here counted it twice (live.py)
         if live.is_closed(a):
             continue
         if a.get("src") in (None, "none") and a.get("balance") is None:
@@ -832,17 +832,17 @@ def derive(d):
                and r.get("Account Number") in port}
 
     out["NW_DEBT"] = R_debt
-    # The line under "Less what you owe": the owner's words if plan.json carries them, else the
+    # The line under "Less what you owe": the user's words if plan.json carries them, else the
     # debts by name. It used to read "MasterCard and Visa, both inside the grace period" for
-    # everyone, mortgage holders included (2026-09-10, found by a test owner with a mortgage).
+    # everyone, mortgage holders included (2026-09-10, found by a test user with a mortgage).
     debts = [a["name"] for a, _ in liabs]
-    # Without the owner's words it is a key and the names, so the page says it in its language.
+    # Without the user's words it is a key and the names, so the page says it in its language.
     out["DEBT_NOTE"] = plan.get("descriptions", {}).get("debt") or ({"t": "nw.debt_note", "debts": debts} if debts else {"t": "nw.debt_none"})
     if isinstance(out["DEBT_NOTE"], str) and tr_as(plan.get("descriptions"), {"debt": "s"}):
         out["DEBT_NOTE"] = {"s": out["DEBT_NOTE"], **tr_as(plan.get("descriptions"), {"debt": "s"})}
     fgn_label = fj.get("label") or "Foreign"
 
-    # One line under each row. The owner's own words if plan.json carries them (keyed by the
+    # One line under each row. The user's own words if plan.json carries them (keyed by the
     # label), otherwise the accounts the row counts, built from the register.
     desc = plan.get("descriptions", {})
     generic_reach = {
@@ -942,7 +942,7 @@ def derive(d):
     # number the page shows.
     out["USUAL"] = usual.measured(out["SPENDING"], out["STMT_END"], out["MONTH_SKIP"], today,
                                   [c["k"] for c in out["CATS"] if c.get("noFire")])
-    # The numbers that are the owner's to choose, each with its value now (settings.py).
+    # The numbers that are the user's to choose, each with its value now (settings.py).
     out["SETTINGS"] = settings.rows({"plan.json": plan, "funds.json": d["funds"], "profile.json": prof})
     # What each card statement charged in interest (1.0.1): a fact the import keeps, one row per
     # statement, from the Interest total the statement prints. Never read off a merchant name.
@@ -1166,7 +1166,7 @@ def built_for(page):
 
 def finish(which, src, main_fn):
     """The non-constant touches a build makes. Today: the investment page's link back to the main
-    dashboard names that file — an owner's copy may still be called ly_finance_dashboard.html while
+    dashboard names that file — a user's copy may still be called ly_finance_dashboard.html while
     the template says finance_dashboard.html. check_data's T1 applies this too, so a built page is
     still exactly template + findata + finish()."""
     if which == "inv":
@@ -1185,7 +1185,7 @@ def empty_like(v):
 
 def emptied(src, names):
     """The template form: every owned constant emptied, and any comment on the same line as a
-    scalar removed — a comment beside the imputed-rent scalar was one owner's reasoning about her rent."""
+    scalar removed — a comment beside the imputed-rent scalar was one user's reasoning about their rent."""
     for name in names:
         try:
             a, b = span(src, name)
@@ -1201,7 +1201,7 @@ def emptied(src, names):
 def sync_figures(root, out):
     """FINANCE.md states every current figure once, in a keyed table that D15 checks against the
     page. The table is a build product like the dashboards: its values follow findata/, its keys
-    and labels are the owner's (a translated label survives)."""
+    and labels are the user's (a translated label survives)."""
     fin = os.path.join(root, "FINANCE.md")
     if not os.path.exists(fin):
         return None

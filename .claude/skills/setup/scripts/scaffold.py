@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """scaffold.py — turn one answers file into a whole findata/.
 
-The setup skill interviews the new owner and writes `setup-answers.json`; this script turns that
+The setup skill interviews the new user and writes `setup-answers.json`; this script turns that
 into every file the dashboards read. It writes STRUCTURE, not history: balances as given, ledgers
 as headers only. The transactions arrive on the first "update dashboards", from real statements.
 
@@ -82,7 +82,7 @@ def flow_feeds(feeds):
 
 def default_axes(acc, foreign_src="foreign.json"):
     """side / role / reach / value for one register row, from its kind, its old feeds words and
-    where its balance comes from. The interview or the owner may override any of them; this is
+    where its balance comes from. The interview or the user may override any of them; this is
     the default a fresh row gets, and what migrate_3to4 derives for an existing one."""
     kind, src = acc.get("kind"), acc.get("src")
     feeds = acc.get("feeds") or ""
@@ -129,7 +129,7 @@ def load_answers(path):
     with open(path, encoding="utf-8") as fh:
         a = json.load(fh)
     # A draft from propose.py carries the questions it could not answer. A draft is not an
-    # answer: the owner confirms, the answers go in, the question comes off the list.
+    # answer: the user confirms, the answers go in, the question comes off the list.
     open_q = a.get("_open") or []
     if open_q:
         die(f"{len(open_q)} setup question(s) still open in the answers file — answer them first:\n    "
@@ -145,7 +145,7 @@ def load_answers(path):
 
 
 def is_demo(root):
-    """The demo owner's workspace, as shipped in the repository: profile.json says `demo: true`
+    """The demo user's workspace, as shipped in the repository: profile.json says `demo: true`
     (tools/demo.py writes it). Its ledgers are full, but they are nobody's — a fresh clone
     saying "set this up" must not be refused (found 2026-09-11 on the first real clone)."""
     p = layout.path(root, "profile.json")
@@ -231,7 +231,7 @@ def build(a, today):
         # the export. One no file covers is typed (`src` none, below, once the covers are known).
         investment = acc["kind"] in INVEST_KINDS
         # A stated item -- a home, a car, a loan with no statement -- has no source file: its
-        # balance is the owner's word, dated. `src` "none" says so, and D20 keeps the date fresh.
+        # balance is the user's word, dated. `src` "none" says so, and D20 keeps the date fresh.
         stated = acc["kind"] == "Property" or acc.get("src") == "none"
         # A balance left blank stays unknown (null, never 0), and so has no date: the monthly
         # panel asks for it, and the page says Not set (2026-11-29).
@@ -279,7 +279,7 @@ def build(a, today):
                 # grid does not mark every month back to January as missing on day one.
                 "covers": [k] + [x for x in (doc.get("alsoCovers") or [])],
                 "from": doc.get("from", today[:7]),
-                # The archive tag: the interview may name one (an owner keeping an existing archive);
+                # The archive tag: the interview may name one (a user keeping an existing archive);
                 # otherwise inst + digits.
                 "tags": doc.get("tags") or [tag],
                 # `into` and `reconcile` are how the import step knows what to do with the file
@@ -304,7 +304,7 @@ def build(a, today):
     name_to_key = {a["name"]: a["key"] for a in accounts}
     for d in documents:
         d["covers"] = [name_to_key.get(c, c) for c in d["covers"]]
-    # An account the owner said is not theirs (the answers' `notOwned`, by number) leaves the
+    # An account the user said is not theirs (the answers' `notOwned`, by number) leaves the
     # register here, after the documents are made: its row may be the one that carried the
     # broker's export, and the export still has to arrive for the accounts that are theirs.
     others = {x.get("id") for x in a.get("notOwned") or []}
@@ -313,7 +313,7 @@ def build(a, today):
         accounts[:] = [x for x in accounts if x.get("id") not in others]
         for d in documents:
             d["covers"] = [c for c in d["covers"] if c not in gone]
-    # What a file covers is a statement or an export; what no file covers is the owner's word
+    # What a file covers is a statement or an export; what no file covers is the user's word
     # (FINANCE.md §8a, 2026-11-29: setup needs no statement). A bank account no document covers
     # keeps its row in banks.json, valued `stated`, and the monthly panel asks for its balance
     # until a statement is attached to it (add_account.py); an investment account no export
@@ -362,7 +362,7 @@ def build(a, today):
                      "and `asof` are COPIES of the source files; change the source, not this. "
                      "`key` is the stable join — an account with no number has id \"—\".",
         "accounts": accounts,
-        **({"notOwned": a["notOwned"]} if a.get("notOwned") else {}),   # held there, not the owner's: in no figure
+        **({"notOwned": a["notOwned"]} if a.get("notOwned") else {}),   # held there, not the user's: in no figure
         "gaps": a.get("gaps", []),
         "documents": documents,
         "archive_note": "Processed originals live in archive/, named <date processed>_<original>.",
@@ -390,7 +390,7 @@ def build(a, today):
             "start": today[:7],
             # Schema 5: the plan is flows (FINANCE.md §8b). Take-home, the fixed payments made
             # before anything is chosen, the transfer to the broker, the guilt-free line. Rent
-            # the owner will pay after FIRE but does not pay today starts at FIRE: out of this
+            # the user will pay after FIRE but does not pay today starts at FIRE: out of this
             # month's split, inside the planning figure.
             "flows": [
                 {"key": "pay", "kind": "income", "name": "Take-home pay",
@@ -510,7 +510,7 @@ def build(a, today):
     # The table of exchange rates (money.py, schema 22). The Bank of Canada's rates arrive with the
     # first import or the first time the app opens (rates.py); until then it holds what the setup
     # knows: the broker's own US-dollar rate, read off its activities export, and the rate the
-    # owner typed for the money abroad. A rate nobody gave is left out, never 1.
+    # user typed for the money abroad. A rate nobody gave is left out, never 1.
     rates = money.empty(cur)
     if a.get("fx"):
         money.add(rates, "USD", [[a.get("fxAsof") or today, float(a["fx"]), "broker"]])
@@ -530,7 +530,7 @@ def build(a, today):
     return out
 
 
-# What setup writes is the owner's own money from here on. A clone of the public repository
+# What setup writes is the user's own money from here on. A clone of the public repository
 # tracks findata/ (the demo's), so a `git commit -a` and a push would publish it (a first user
 # came within a click of that, 2026-10). Two layers: .gitignore keeps new data files out of
 # `git add`, and guard.py — in the clone's pre-commit hook — refuses data that is already tracked.
@@ -541,8 +541,8 @@ OWNER_STUB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file
 
 
 def clear_demo(root):
-    """The rest of the demo owner: the originals in archive/ and their OWNER.md. Left behind, the
-    statements of a person who does not exist sat beside the new owner's own, and CLAUDE.md went on
+    """The rest of the demo user: the originals in archive/ and their OWNER.md. Left behind, the
+    statements of a person who does not exist sat beside the new user's own, and CLAUDE.md went on
     loading their notes (2026-10). Only files carrying one of the demo register's archive tags go —
     read before the new register replaces it — so anything else in archive/ stays."""
     tags = set()
@@ -563,8 +563,8 @@ def clear_demo(root):
     owner = os.path.join(root, "OWNER.md")
     had_notes = os.path.exists(owner) and open(owner, "rb").read() != open(OWNER_STUB, "rb").read()
     shutil.copyfile(OWNER_STUB, owner)
-    # a folder the app made never had the demo owner's notes in it (2026-11-08)
-    print("  → OWNER.md: an empty one, yours to fill" + (" (the demo owner's notes are gone)" if had_notes else ""))
+    # a folder the app made never had the demo user's notes in it (2026-11-08)
+    print("  → OWNER.md: an empty one, yours to fill" + (" (the demo user's notes are gone)" if had_notes else ""))
 
 
 def keep_private(root, today):

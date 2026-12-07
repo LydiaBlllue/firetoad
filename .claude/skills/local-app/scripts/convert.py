@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """convert.py — a folder whose data is an older shape, brought up to this app's by the app itself.
 
-The owner, 2026-11-28 ("照这样做"): someone who only uses the app cannot run
+The maintainer, 2026-11-28 ("照这样做"): someone who only uses the app cannot run
 `python3 tools/migrate.py`, so when a release changes the data's shape (rebuild.py SCHEMA) the
 panel used to say "has to be converted first" with nothing to press. Like the tool's own copy
-(app.py refresh_tool), the conversion is the app's job, not a question the owner can judge — but
+(app.py refresh_tool), the conversion is the app's job, not a question the user can judge — but
 it changes data, so it is done the safe way:
 
   1  back up   findata/ and dashboards/, whole, to .firetoad/backup/schema<N>-<when>/

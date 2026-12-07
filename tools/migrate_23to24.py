@@ -4,7 +4,7 @@
     python3 tools/migrate_23to24.py <workspace>
 
 What changed in 24 (closed accounts, 2026-12-07): a row of accounts.json may carry `closed`, the
-day the owner stopped using the account (close_account.py, live.py, FINANCE.md §8a). From that
+day the user stopped using the account (close_account.py, live.py, FINANCE.md §8a). From that
 day the account is in no total and nothing is asked of it; the row, its ledger and its last
 balance stay as the record.
 

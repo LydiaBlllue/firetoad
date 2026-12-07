@@ -3,7 +3,7 @@
 A first import asks about every merchant it has not seen. One question at a time was 104
 questions for the first person to set this up, and they gave up and asked why nothing was sorted
 (2026-10-28, first user). The starter map now files a common chain under its category by itself;
-this puts what is left in one numbered table, so the owner can say "all fine" or "3 is Shopping,
+this puts what is left in one numbered table, so the user can say "all fine" or "3 is Shopping,
 the rest are fine" in one breath.
 
     python3 .claude/skills/update-dashboard/scripts/confirm.py .                  # the table
@@ -85,7 +85,7 @@ UNSURE_SAID = ("not sure", "unsure", "i don't know", "i do not know", "不确定
 
 
 def _recall(d, k, spend, ledgers):
-    """What the rows say about one open item, for the owner's memory (recall.py): a merchant's
+    """What the rows say about one open item, for the user's memory (recall.py): a merchant's
     charges with their weekdays, its rhythm and what else was paid those days; for money moved,
     what else moved in that account that day and whether another account shows the other end."""
     if d.get("kind") == "merchant" and k:
@@ -115,7 +115,7 @@ def _same_question(d):
 
 
 def remember_own_account(root, other, today):
-    """An account elsewhere the owner said is their own, kept by the number the statement prints
+    """An account elsewhere the user said is their own, kept by the number the statement prints
     for it (register/senders.json `ownAccounts`): the next transfer to or from it is typed and
     not asked. Said once, for every month after."""
     other = str(other or "").strip()
@@ -132,7 +132,7 @@ def remember_own_account(root, other, today):
 
 def remember_sender(root, who, t, today):
     """A named sender's answer, kept as their rule in register/senders.json, so the next
-    e-Transfer from them is typed and not asked (the rule the owner used to keep in prose).
+    e-Transfer from them is typed and not asked (the rule the user used to keep in prose).
     A statement that prints no name (BMO) leaves nothing to remember."""
     who = (who or "").strip().upper()
     if not who or t not in INCOMING:
@@ -178,7 +178,7 @@ def merchants(root):
 
 
 def refile(root, match, category, write=False, say=None):
-    """A merchant already filed, filed again (verbs.py): the owner changed their mind, or a first
+    """A merchant already filed, filed again (verbs.py): the user changed their mind, or a first
     answer was wrong. merchants.json and every row of it follow; the page is rebuilt."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
@@ -241,7 +241,7 @@ def run(root, write=False, ok=False, sets=(), say=None):
     spend_total = round(sum(float(r["amount"]) for r in spend if float(r["amount"]) > 0), 2)
     other_total = round(sum(float(r["amount"]) for r in spend if float(r["amount"]) > 0 and r.get("category") == "Other"), 2)
     res.update(spendTotal=spend_total, otherTotal=other_total)
-    # for the panel: how often the owner uses each category (the order of its buttons — never the
+    # for the panel: how often the user uses each category (the order of its buttons — never the
     # merchant's name), what the open merchants come to (the share still to sort), and what was
     # answered "not sure"
     use = {}
@@ -275,7 +275,7 @@ def run(root, write=False, ok=False, sets=(), say=None):
             else "fits better" if d.get("suggest") else ("first time" if k else d.get("kind", ""))
         emit(f"  {i:>3}  {what[:38]:<38} {str(d.get('default'))[:14]:<14} {str(d.get('suggest') or '')[:14]:<14} "
              f"{count.get(k, '') if k else '':>4}  {why}")
-        # the one category other entries with the same first word carry, if one: the owner's own
+        # the one category other entries with the same first word carry, if one: the user's own
         # earlier answer for the brand, offered first (update.categorise's "brand" rule, for the panel)
         first = k.split()[0] if k else ""
         kin = {e["category"] for kk, e in table.items() if first and kk.split()[0] == first and kk != k}
@@ -296,7 +296,7 @@ def run(root, write=False, ok=False, sets=(), say=None):
         if rc and rc.get("match"):
             rc["match"]["name"] = ledger_name.get(rc["match"]["ledger"], rc["match"]["ledger"])
 
-    # what the owner said
+    # what the user said
     want, bad, brand_of = {}, res["bad"], {}
     for s in sets:
         if "=" not in s:
@@ -344,7 +344,7 @@ def run(root, write=False, ok=False, sets=(), say=None):
             continue
         if (idx is not None and 0 <= idx < len(items) and items[idx].get("kind") == "transfer" and items[idx].get("row")
                 and said.lower() in ("transfer", "own money", "my own account", "own")):
-            # a transfer out that was the owner's own money moving: it stays a transfer
+            # a transfer out that was the user's own money moving: it stays a transfer
             want[idx] = OWN
             continue
         if cat is None:

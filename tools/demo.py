@@ -283,7 +283,7 @@ def gen_activities(rng, pos):
 
 # ------------------------------------------------------------------ everything
 def build(out):
-    """Write the demo owner's whole findata/ (and OWNER.md). The dashboards are then built from
+    """Write the demo user's whole findata/ (and OWNER.md). The dashboards are then built from
     templates/dashboards/ by rebuild.py, like any other workspace -- this script writes data
     only, never a line of page code."""
     rng = random.Random(SEED)
@@ -495,7 +495,7 @@ def build(out):
             (f"Chequing {ID['bmo_chq']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in bmo})),
             (f"Savings {ID['bmo_sav']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in sav})),
             ("Holdings", ["2026-06", "2026-07", "2026-08", "2026-09"]), ("Activities", ["2026-06", "2026-07", "2026-08", "2026-09"])]))]))
-    # The record of the last update and the queue of what it left for the owner to confirm.
+    # The record of the last update and the queue of what it left for the user to confirm.
     # Every sentence reaches the page (Updates), so it is written about the money, not about the
     # tool: no "I", no rule numbers, no file names.
     aug = sum(r["amount"] for r in allspend if iso(r["date"]).startswith("2026-08"))
@@ -530,7 +530,7 @@ def build(out):
         ("note", NOTE_DEC),
         ("decisions", [
             # written the way update.py writes one, `facts` and `credit` included: the panel says the
-            # question in the owner's language from the facts, and answering it types the ledger row
+            # question in the user's language from the facts, and answering it types the ledger row
             # (2026-11-16: without them the Chinese panel showed this card in English)
             dict(added="2026-09-06", kind="transfer",
                  what="A $200 e-Transfer received on Aug 11 carries no sender you have named.",
@@ -566,7 +566,7 @@ def build(out):
     open(os.path.join(out, "OWNER.md"), "w", encoding="utf-8").write(f"""# OWNER.md — {P['name']}'s workspace notes
 
 > **This file is one person's** — and this person does not exist. {P['name']}, {P['age']}, works in an
-> office in {P['city']} and is the demo owner whose data ships with the tool so that every page has
+> office in {P['city']} and is the demo user whose data ships with the tool so that every page has
 > something on it. `CLAUDE.md` loads this file with `@OWNER.md`; the `setup` skill replaces it
 > with yours.
 
@@ -587,12 +587,12 @@ def build(out):
     return dict(P=P, net_worth=net_worth, invested=r2(invested), dry_pct=dry_pct, tickers=tickers, n_acts=len(acts))
 
 
-# Where her CPP and OAS estimates come from, in Chinese (an owner label's optional zh, DESIGN.md §5b″).
+# Where her CPP and OAS estimates come from, in Chinese (a user label's optional zh, DESIGN.md §5b″).
 PENSION_SRC_ZH = "加拿大服务局 My Service Canada 账户中的估算"
 PENSION_SRC_FR = "Estimation de Mon dossier Service Canada"
 
 # The late-life care model and the projection scenarios a new workspace starts with. These are
-# published Canadian figures, not anybody's decision; the owner changes them in plan.json.
+# published Canadian figures, not anybody's decision; the user changes them in plan.json.
 RETIREMENT_DEFAULTS = OrderedDict([
     ("scenarios", [dict(r=0.03, c="#9ec5f4", n="3% real"), dict(r=0.05, c="#2a78d6", n="5% real"), dict(r=0.07, c="#104281", n="7% real")]),
     ("horizon", 25), ("anchorYear", 2026), ("lifeTo", 95), ("coastR", 0.05),
@@ -613,7 +613,7 @@ RETIREMENT_DEFAULTS = OrderedDict([
 ])
 
 
-# README and the live demo's front page (docs/site/) show these. They are of the demo owner, so they are generated here; S4 checks every
+# README and the live demo's front page (docs/site/) show these. They are of the demo user, so they are generated here; S4 checks every
 # image README shows resolves, so a missing shot fails the checks rather than leaving a broken image.
 SHOTS = [("home.png", "main", "home"), ("spending.png", "main", "trends"), ("plan.png", "main", "budget"),
          ("sources.png", "main", "src"), ("portfolio.png", "main", "port"),
@@ -860,7 +860,7 @@ if __name__ == "__main__":
     if "--shots-only" in sys.argv:
         screenshots(out); sys.exit(0)
     c = build(out)
-    print(f"demo owner {c['P']['name']}: net worth ${c['net_worth']:,} · portfolio ${c['invested']:,.0f} · bonds {c['dry_pct']}% · {len(c['tickers'])} holdings · {c['n_acts']} activity rows")
+    print(f"demo user {c['P']['name']}: net worth ${c['net_worth']:,} · portfolio ${c['invested']:,.0f} · bonds {c['dry_pct']}% · {len(c['tickers'])} holdings · {c['n_acts']} activity rows")
     rb = os.path.join(out, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
     if os.path.exists(rb) and "--no-build" not in sys.argv:
         subprocess.run([sys.executable, rb, out, "--write"], check=True)

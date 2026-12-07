@@ -1,4 +1,4 @@
-"""settings.py — the numbers that are the owner's to choose (FINANCE.md §8e). One test per rule."""
+"""settings.py — the numbers that are the user's to choose (FINANCE.md §8e). One test per rule."""
 import unittest
 import _paths
 import settings

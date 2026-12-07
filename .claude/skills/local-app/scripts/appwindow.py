@@ -1,5 +1,5 @@
 """appwindow.py — the packaged Mac app's own window: the panel and the dashboard in one window,
-not in a browser tab (2026-12-06, the owner: every click on the Dock icon opened another tab,
+not in a browser tab (2026-12-06, the maintainer: every click on the Dock icon opened another tab,
 and closing the tab left the app running until it was quit from the Dock).
 
 One window, a WKWebView on the local server's address. Clicking the Dock icon again brings
@@ -334,7 +334,7 @@ class Shell:
     def check_for_updates(self):
         """FIRE Toad › Check for Updates…: Settings › Software Update on the dashboard, as an
         iPhone has Settings › General › Software Update (2026-12-06). Nothing is checked until the
-        owner presses Check for Updates there."""
+        user presses Check for Updates there."""
         if self.url:
             self._load(update_url(self.url))
             self.front()
@@ -360,7 +360,7 @@ class Shell:
         self.view.evaluateJavaScript_completionHandler_("document.documentElement.lang", got)
 
     def may_quit(self):
-        """True when nothing is being written, or the owner already chose to quit when it ends.
+        """True when nothing is being written, or the user already chose to quit when it ends.
         Otherwise the question; "quit when it finishes" waits on a thread and quits then."""
         verb = None if self.quitting else self.busy()
         if not verb:
