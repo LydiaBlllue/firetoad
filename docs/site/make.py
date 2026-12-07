@@ -108,10 +108,12 @@ EN = dict(
             ("AI assist, if you want it.", "It's off until you turn it on. Then only shop names are sent, "
              "and you still choose the category.")],
     setup_lab="The first time", setup_h="Set up in 20–30 minutes", setup_img="setup",
-    setup=[("Bring 1–3 months", "Download your last one to three months of statements and drop them in. "
+    setup=[("Enter your details", "Start with your name. The year you were born is optional.",
+            "In the app: the first screen, with a name and a year of birth typed in"),
+           ("Bring 1–3 months", "Download your last one to three months of statements and drop them in. "
             "The app drafts your accounts from them.",
             "In the app: the files dropped in, and three accounts drafted from them"),
-           ("Check what it filled in", "The app fills in every screen from your files. Change only what's wrong.",
+           ("Check what it filled in", "The app fills in the rest from your files. Change only what's wrong.",
             "In the app: each account filled in, with its balance and what it is for"),
            ("Build your page", "Press Build it, then categorize the shops it couldn't place.",
             "In the app: everything you set, checked once before the page is built")],
@@ -215,9 +217,11 @@ ZH = dict(
             ("不用连接银行。", "你自己下载对账单，FIRE蛙在你的电脑上读取，不用注册账号。"),
             ("你想用的话，可以开启 AI 辅助。", "AI 辅助默认关闭。开启以后只发商户名字，分类由你决定。")],
     setup_lab="第一次使用", setup_h="建账需要 20–30 分钟", setup_img="setup-zh",
-    setup=[("准备最近 1–3 个月的文件", "你从网银下载最近一到三个月的对账单，拖进 app。它根据这些文件为你建好账户。",
+    setup=[("填写你的基本信息", "你先填名字。出生年可以不填。",
+            "app 里：建账的第一屏，填好了名字和出生年"),
+           ("准备最近 1–3 个月的文件", "你从网银下载最近一到三个月的对账单，拖进 app。它根据这些文件为你建好账户。",
             "app 里：拖进来的文件，和据此起好的三个账户"),
-           ("核对它填好的内容", "它根据你的文件把每一屏填好，你只需要改不对的地方。",
+           ("核对它填好的内容", "它根据你的文件把后面的内容填好，你只需要改不对的地方。",
             "app 里：每个账户都已填好，带余额和用途"),
            ("生成你的页面", "你点「开始生成」，再给它认不出的商户归类。",
             "app 里：生成之前，把你定的都核对一遍")],
