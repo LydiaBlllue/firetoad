@@ -1,5 +1,5 @@
-"""strings.py — the panel's words: every key in both languages, every placeholder a name t()
-can take, and a missing translation falling back to English instead of raising.
+"""strings.py — the panel's words: every key in every full language, every placeholder a name
+t() can take, and a missing translation falling back to English instead of raising.
 """
 import re
 import unittest
@@ -8,14 +8,17 @@ import _paths  # noqa: F401
 import os, sys
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
 import strings
+import languages
 
 
 class Table(unittest.TestCase):
-    def test_every_key_has_both_languages(self):
+    def test_every_key_has_every_full_language_and_no_unknown_one(self):
         for table in (strings.S, strings.W):
             for k, row in table.items():
-                self.assertEqual(set(row), {"en", "zh"}, k)
-                self.assertTrue(row["en"].strip() and row["zh"].strip(), k)
+                self.assertTrue(set(row) <= set(languages.CODES), k)
+                for lang in languages.full():
+                    self.assertIsNotNone(row.get(lang), (k, lang))
+                self.assertIsInstance(row["en"], str, k)
 
     def test_no_key_is_written_twice(self):
         # A dict literal keeps the last of two equal keys and says nothing: the setup's "Not now"
@@ -32,37 +35,51 @@ class Table(unittest.TestCase):
         # t(lang, key, **kw): a placeholder called key or lang crashed the panel (2026-11-07)
         for table in (strings.S, strings.W):
             for k, row in table.items():
-                for text in row.values():
+                for text in row.values():  # noqa: B007
                     for ph in re.findall(r"\{(\w+)\}", text):
                         self.assertNotIn(ph, ("lang", "key"), f"{k}: {{{ph}}}")
 
-    def test_both_languages_use_the_same_placeholders(self):
+    def test_every_language_uses_the_english_placeholders(self):
         for table in (strings.S, strings.W):
             for k, row in table.items():
-                self.assertEqual(set(re.findall(r"\{(\w+)\}", row["en"])), set(re.findall(r"\{(\w+)\}", row["zh"])), k)
+                for lang, text in row.items():
+                    self.assertTrue(languages.same_placeholders(k, row["en"], text), (k, lang))
+
+    def test_a_count_takes_the_form_its_language_says(self):
+        self.assertEqual(strings.t("en", "done_files", n=1), "1 file")
+        self.assertEqual(strings.t("en", "done_files", n=0), "0 files")
+        self.assertEqual(strings.t("fr", "done_files", n=0), "0 fichier")
+        self.assertEqual(strings.t("fr", "done_files", n=2), "2 fichiers")
+        self.assertEqual(strings.t("zh", "done_files", n=3), "3 份文件")
 
 
 class Lookup(unittest.TestCase):
     def test_formats_and_falls_back(self):
         self.assertEqual(strings.t("zh", "s1"), "拿到这个月的文件")
         self.assertIn("2", strings.t("en", "missing", doc="Chequing", n=2, months="Oct, Nov"))
-        self.assertEqual(strings.t("fr", "s1"), strings.t("en", "s1"))
+        self.assertEqual(strings.t("xx", "s1"), strings.t("en", "s1"))
+        self.assertEqual(strings.t("fr", "q_unsure"), "Je ne sais pas")
         self.assertEqual(strings.t("en", "no-such-key"), "no-such-key")
 
     def test_month_names(self):
         self.assertEqual(strings.months("en", ["2026-10", "2026-11"]), "Oct, Nov")
         self.assertEqual(strings.months("zh", ["2026-01"]), "1 月")
+        self.assertEqual(strings.months("zh", ["2026-01", "2026-02"]), "1 月、2 月")
+        self.assertEqual(strings.day("fr", "2026-12-01"), "1er déc.")
+        self.assertEqual(strings.day("en", "2026-12-01"), "Dec 1")
+        self.assertEqual(strings.wday("zh", "2026-08-11"), "8 月 11 日（周二）")
 
 
 
 class SystemLanguage(unittest.TestCase):
-    """The first launch speaks the system's first language, Chinese or English, never both."""
+    """The first launch speaks the first of the system's languages that is a full one here, else
+    English, never two at once (languages.system)."""
     def lang_for(self, out):
         from unittest import mock
         import subprocess
         with mock.patch.object(sys, "platform", "darwin"), \
              mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, out, "")):
-            return strings.system_lang()
+            return languages.system()
 
     def test_chinese_first_is_chinese(self):
         self.assertEqual(self.lang_for('(\n    "zh-Hans-CA",\n    "en-CA"\n)'), "zh")
@@ -70,8 +87,12 @@ class SystemLanguage(unittest.TestCase):
     def test_english_first_is_english_even_with_chinese_after(self):
         self.assertEqual(self.lang_for('(\n    "en-CA",\n    "zh-Hans-CA"\n)'), "en")
 
-    def test_another_language_first_is_english(self):
-        self.assertEqual(self.lang_for('(\n    "fr-CA",\n    "zh-Hant"\n)'), "en")
+    def test_a_language_we_do_not_have_in_full_is_passed_over(self):
+        self.assertEqual(self.lang_for('(\n    "fr-CA",\n    "en-CA"\n)'), "en")
+        self.assertEqual(self.lang_for('(\n    "de-DE",\n    "zh-Hans-CA"\n)'), "zh")
+
+    def test_only_languages_we_have_is_english(self):
+        self.assertEqual(self.lang_for('(\n    "fr-CA",\n    "de-DE"\n)'), "en")
 
     def test_the_launcher_has_one_language_per_string(self):
         for k in ("welcome", "create_folder", "open_folder", "choose_again", "quit", "choose_prompt",

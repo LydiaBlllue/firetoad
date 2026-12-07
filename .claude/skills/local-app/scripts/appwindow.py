@@ -89,8 +89,8 @@ def busy_key(verb):
 
 
 def lang_of(html_lang):
-    """The page's <html lang> as the app's two languages."""
-    return "zh" if str(html_lang or "").lower().startswith("zh") else "en"
+    """The page's <html lang> as one of the app's languages (languages.py), else English."""
+    return strings.languages.of_tag(html_lang)
 
 
 # the menu bar: (title key, [(item key, action, key, modifiers, to the shell?)]); None is a line.

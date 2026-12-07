@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{LANG}}">
+<html lang="{{LANG}}" data-lang="{{CODE}}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -263,13 +263,22 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
 .bal b{font-size:13px}.bal small{display:block;font-size:11.5px;color:var(--muted)}
 .q-of{font-size:13px;color:var(--muted);margin:2px 0 8px;display:flex;justify-content:space-between;gap:12px}
 .cq .for{font-size:13px;color:var(--muted);margin-top:8px}
+/* the language list (DESIGN.md §5b″): the globe and this page's language; open, each full language in its own name */
+.langs{display:inline-block;position:relative;margin-right:14px}
+.langs summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.langs summary::-webkit-details-marker{display:none}
+.langs summary svg{width:14px;height:14px}
+.langs-list{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:var(--surface,#fff);border:1px solid var(--border,#ddd);border-radius:8px;padding:4px;display:flex;flex-direction:column;min-width:120px}
+.langs-list a{padding:5px 10px;border-radius:6px;text-decoration:none;white-space:nowrap}
+.langs-list a[aria-checked="true"]{font-weight:600}
+.langs-list a[aria-checked="true"]::after{content:" \2713"}
 </style>
 </head>
 <body data-base="{{BASE}}" data-cur="{{CUR}}" data-view="{{VIEW}}" data-infolder="{{INFOLDER}}" data-stepof="{{STEP_OF}}" data-first="{{FIRST}}">
 <div class="wrap">
   {{RAIL}}
   <div class="brand"><h1>{{TITLE}}</h1><small>{{SUBTITLE}}</small>
-    <span class="r"><a id="langlink" href="{{BASE}}/panel?{{FIRST_Q}}lang={{OTHER_LANG}}">{{LANG_OTHER}}</a>{{DASH_LINK}}</span></div>
+    <span class="r">{{LANG_MENU}}{{DASH_LINK}}</span></div>
   <div class="bars" id="bars">{{BARS}}</div>
   <p class="lead" id="stepof"></p>
   {{BUSY}}
@@ -312,8 +321,10 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
 (function(){
   var base = document.body.getAttribute('data-base');
   var T = {{JS}};
-  // In Chinese, the dashboard's words for the lines an import writes (strings.json upd.rec.*, the
-  // month names, the categories): {} in English, where the line stays the sentence it stored.
+  // this language's row of languages.py: how it writes money, which counts are singular
+  var LROW = {{LANG_ROW}};
+  // In any language but English, the dashboard's words for the lines an import writes (strings.json
+  // upd.rec.*, the month names, the categories): {} in English, where the line stays the sentence it stored.
   var REC = {{REC}};
   var $ = function(id){ return document.getElementById(id); };
   var log = $('log'), go = $('go'), undo = $('undo'), ihint = $('ihint'), ierr = $('ierr');
@@ -326,8 +337,8 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   // The step changes only when the owner presses something (2026-12-06, user 001: files dropped
   // on step 1 threw the page to step 2, files read threw it from step 3 back to step 2, and an
   // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v4): the
-  // page loading again — files read, a balance saved, Back from the dashboard, the other
-  // language — comes back to the step it was on, and nothing can forget it. Only an address with
+  // page loading again — files read, a balance saved, Back from the dashboard, another
+  // language chosen — comes back to the step it was on, and nothing can forget it. Only an address with
   // no step, the panel just opened, lands on the first thing left to do (panel.py current_step).
   function show(v){
     if (FIRST && v !== 3) { show(3); return; }
@@ -336,7 +347,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     document.querySelectorAll('#bars a').forEach(function(a){ var i = parseInt(a.getAttribute('data-go'), 10); a.className = i < v ? 'done' : (i === v ? 'on' : ''); });
     $('stepof').textContent = stepOf.replace('{i}', v);
     try { history.replaceState(null, '', location.pathname + location.search + '#v' + v); } catch (e) {}
-    var ll = $('langlink'); if (ll) ll.hash = 'v' + v;
+    document.querySelectorAll('.langs-list a').forEach(function(a){ a.hash = 'v' + v; });
     if (v === 2) autoDry();
   }
   // A step asked for by name: the page loads again, there. 'after' is what follows an import —
@@ -380,15 +391,19 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     if (!o || !o.t || !W0[o.t]) return en;
     var mon = function(m){ return S['common.month_' + MKEYS[m - 1]] || m; };
     var val = function(k, v){
+      if (typeof v === 'number') return v.toLocaleString(LROW.locale || 'en-CA');
       if (typeof v !== 'string') return v;
       if (k === 'cat') return (REC.cat || {})[v] || v;
+      // an amount as update.py's money() writes it ("$1,150", "$-48"), in this language's way
+      var a = /^([\u2212-]?)\$([\u2212-]?)([\d,]+)(\.\d+)?$/.exec(v);
+      if (a) return (a[1] || a[2] ? '\u2212' : '') + cash(Number(a[3].replace(/,/g, '') + (a[4] || '')), a[4] ? a[4].length - 1 : 0);
       var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(v);
       if (!m) return v;
-      if (m[3]) return mon(+m[2]) + fmtS(S['common.ordinal'] || '{n}', {n: +m[3]});
+      if (m[3]) return fmtS(S['common.date_md'] || '{mon} {d}', {mon: mon(+m[2]), d: +m[3] === 1 && S['common.date_day_1'] ? fmtS(S['common.date_day_1'], {n: 1}) : +m[3]});
       return m[1] === String(today || '').slice(0, 4) ? mon(+m[2]) : fmtS(S['common.month_year_short'] || '{yy}/{mon}', {mon: mon(+m[2]), yy: m[1].slice(2)});
     };
     var v = {}; Object.keys(o).forEach(function(k){ v[k] = val(k, o[k]); });
-    return fmtS(W0[o.t], v);
+    return fmtS(pickForm(W0, o.t, o.n), v).replace(/(^|[^.])\.\.(?!\.)/g, '$1.');   // "le 20 sept.." ends once
   }
   function resultCard(res, written, err){
     rbox.innerHTML = '';
@@ -397,7 +412,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     var files = res.files || [];
     rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_files) + '</span><span class="v">' + (files.length ? files.map(function(f){ return esc(srcSay(f)); }).join('<br>') : esc(T.r_none_read)) + '</span>'));
     var counts = res.counts || {}, cs = [];
-    Object.keys(counts).forEach(function(k){ var key = 'c_' + k; cs.push(T[key] ? fmtS(T[key], {n: counts[k]}) : counts[k] + ' ' + k); });
+    Object.keys(counts).forEach(function(k){ var key = 'c_' + k; cs.push(pickForm(T, key, counts[k]) ? TN(key, {n: counts[k]}) : counts[k] + ' ' + k); });
     if (cs.length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_counts) + '</span><span class="v">' + cs.map(esc).join('<br>') + '</span>'));
     var notes = [];
     if ((res.unknown || []).length) {
@@ -408,14 +423,14 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
       uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(1); }; });
     }
     var day0 = new Date().toISOString().slice(0, 10);
-    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(document.documentElement.lang === 'zh' ? '；' : '; ')]);
+    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.comma)]);
     // a file kept in the inbox, each with its reason in the owner's language (1.4.0)
     if ((res.held || []).length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: res.held.length})) + '</span><span class="v">'
       + res.held.map(function(h, i){ return '<b>' + esc(h[0]) + '</b><br><small>' + esc(recSay((res.held_t || [])[i], h[1], day0, T)) + '</small>'; }).join('<br>') + '</span>'));
-    if ((res.gaps || []).length) notes.push(['warn', fmtS(T.r_gaps, {n: res.gaps.length})]);
-    if ((res.by_hand || []).length) notes.push(['warn', fmtS(T.r_by_hand, {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
-    if ((res.untyped || []).length) notes.push(['warn', fmtS(T.r_untyped, {n: res.untyped.length})]);
-    if ((res.asked || []).length) notes.push(['ok', fmtS(T.r_asked, {n: res.asked.length})]);
+    if ((res.gaps || []).length) notes.push(['warn', TN('r_gaps', {n: res.gaps.length})]);
+    if ((res.by_hand || []).length) notes.push(['warn', TN('r_by_hand', {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
+    if ((res.untyped || []).length) notes.push(['warn', TN('r_untyped', {n: res.untyped.length})]);
+    if ((res.asked || []).length) notes.push(['ok', TN('r_asked', {n: res.asked.length})]);
     notes.forEach(function(n){ rbox.appendChild(el('div', 'nt ' + n[0], '<span class="ic">' + (n[0] === 'ok' ? '✓' : '!') + '</span>' + esc(n[1]))); });
     if (!written && (res.stopped || []).length) rbox.appendChild(el('p', 'hint', esc(T.r_nothing_written)));
     if (written) {
@@ -551,22 +566,29 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   }
   function keep(it, c){ answers[it.n] = c; if (it.id != null) { pending['id:' + it.id] = c; flush(); } }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // a count says its own plural: "{n} statement(s)" reads "1 statement", "3 statements"
-  function fmtS(s, o){ var r = String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] == null ? '' : o[k]; });
-    return o.n == null ? r : r.replace(/\(s\)/g, +o.n === 1 ? '' : 's'); }
+  function fmtS(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] == null ? '' : o[k]; }); }
+  // a count says its own plural: `key_one` or `key_many` by the language's rule (LROW.one: 1 in
+  // English, 0 and 1 in French), else the key itself — "1 statement", "3 statements"
+  function pickForm(table, k, n){ var f = (LROW.one || [1]).indexOf(Number(n)) >= 0 ? '_one' : '_many';
+    return n != null && table[k + f] != null ? table[k + f] : table[k]; }
+  function TN(k, o){ return fmtS(pickForm(T, k, o.n), o); }
   // "Primary Chequing statement to Jul 5, Jun 17": the import writes where a row came from in one
-  // fixed shape; in Chinese it is said from its parts (1.0.7, feedback 89). The account's name stays.
-  // The files an import would read are named the same way, so step 2 says them through it too.
+  // fixed shape, in English; it is said again from its parts in the panel's language (1.0.7,
+  // feedback 89; src_to, date_md). The account's name stays. The files an import would read are
+  // named the same way, so step 2 says them through it too.
   var MON = {Jan:1, Feb:2, Mar:3, Apr:4, May:5, Jun:6, Jul:7, Aug:8, Sep:9, Oct:10, Nov:11, Dec:12};
+  function mdSay(m, d){ return fmtS(T.date_md, {mon: T['month_' + m], d: +d === 1 && T.date_day_1 ? fmtS(T.date_day_1, {n: 1}) : d}); }
   function srcSay(src){
-    if ((document.documentElement.lang || 'en') !== 'zh') return src;
     var m = /^(.*) statement to ([A-Z][a-z]{2}) (\d+)(?:, ([A-Z][a-z]{2}) (\d+))?$/.exec(src || '');
     if (!m || !MON[m[2]]) return src;
-    return m[1] + ' 对账单（到 ' + MON[m[2]] + ' 月 ' + m[3] + ' 日）' + (m[4] && MON[m[4]] ? '，' + MON[m[4]] + ' 月 ' + m[5] + ' 日' : '');
+    return m[4] && MON[m[4]] ? fmtS(T.src_to2, {acct: m[1], date: mdSay(MON[m[2]], m[3]), date2: mdSay(MON[m[4]], m[5])})
+      : fmtS(T.src_to, {acct: m[1], date: mdSay(MON[m[2]], m[3])});
   }
   function acctOf(src){ var m = /^(.*) statement to /.exec(src || ''); return m ? m[1] : srcSay(src); }
   // a real minus before the dollar sign, −$61, never $-61 (DESIGN.md 5b′)
-  function money(v){ var n = Number(v || 0); return (Math.round(n) < 0 ? '\u2212$' : '$') + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0}); }
+  // an amount as the language writes it (languages.py: "$1,234", 「1 234 $」)
+  function cash(n, dp){ return (LROW.money || '{sym}{n}').replace('{sym}', '$').replace('{n}', Math.abs(n).toLocaleString(LROW.locale || 'en-CA', {minimumFractionDigits: dp, maximumFractionDigits: dp})); }
+  function money(v){ var n = Number(v || 0); return (Math.round(n) < 0 ? '\u2212' : '') + cash(n, 0); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
   function pills(it, selected, big, onPick){
@@ -603,11 +625,10 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   // weekdays, a rhythm, what else was paid those days. Each answer is written as it is given;
   // "Not sure" is an answer; Skip leaves the item as it is filed and it is asked again.
   if (Q.items && Q.items.length) {
-    var LINE = 0.95, LANG = document.documentElement.lang || 'en', WD = String(T.q_weekdays).split(',');
+    var LINE = 0.95, WD = String(T.q_weekdays).split(',');
     // facts are joined the way the language joins them, with a comma; never a middle dot (the owner)
-    var SEP = LANG === 'zh' ? '，' : ', ';
-    var dayS = function(d, w){ var x = new Date(d + 'T12:00:00'); return WD[w == null ? (x.getDay() + 6) % 7 : w] + ' ' + x.toLocaleDateString(LANG, {month: 'short', day: 'numeric'}); };
-    var money2 = function(v){ var n = Number(v || 0); return (n < 0 ? '\u2212$' : '$') + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+    var SEP = T.comma;
+    var dayS = function(d, w){ var x = new Date(d + 'T12:00:00'); return fmtS(T.date_wd, {wd: WD[w == null ? (x.getDay() + 6) % 7 : w], date: mdSay(x.getMonth() + 1, x.getDate())}); };
     var merch = Q.items.filter(function(i){ return i.kind === 'merchant'; }).sort(function(a, b){ return (b.amount || 0) - (a.amount || 0); });
     var firsts = Q.items.filter(function(i){ return i.kind === 'fire'; });
     var byGroup = {}, moneyQ = [];
@@ -665,7 +686,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
                        'not running': 'ai_fail_closed', cut: 'ai_fail_cut'}[why] || 'ai_fail_error';
             // the reason and how to put it right first; choosing yourself is the way on (a cut
             // answer's own sentence already says to ask again, so only the way on follows it)
-            var gap = LANG === 'zh' ? '' : ' ';   // Chinese sentences meet without a space
+            var gap = T.sentence_gap;   // a space between two sentences, or none (Chinese)
             wait0.textContent = fmtS(T[key], {svc: res.label || 'AI assist'}) + gap + (why === 'cut' ? T.ai_fail_go_on_cut : T.ai_fail_go_on) + ' ';
             var again = el('button', 'btn sm', esc(T.ai_again)); again.type = 'button';
             again.onclick = askAI; wait0.appendChild(again);
@@ -731,7 +752,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
       c.appendChild(el('div', 'meta', esc(fmtS(T.q_enough_p, {pct: Math.floor(share() * 100)}))));
       var left = smallM.filter(function(m){ return !m.counted; }), sum = 0; left.forEach(function(m){ sum += (m.amount || 0); });
       var b = el('div', 'rc');
-      if (left.length) b.appendChild(el('div', 'rr', '<span>' + esc(fmtS(T.q_left_small, {n: left.length, amount: money(sum)}).replace('(s)', left.length === 1 ? '' : 's')) + '</span>'));
+      if (left.length) b.appendChild(el('div', 'rr', '<span>' + esc(TN('q_left_small', {n: left.length, amount: money(sum)})) + '</span>'));
       if (unsure.n) b.appendChild(el('div', 'rr', '<span>' + esc(fmtS(T.q_left_unsure, {n: unsure.n, amount: money(unsure.total)})) + '</span>'));
       if (moneyRest.length) b.appendChild(el('div', 'rr', '<span>' + esc(fmtS(T.q_left_money, {n: moneyRest.length})) + '</span>'));
       c.appendChild(b);
@@ -763,9 +784,9 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
       var r0 = it.recall && it.recall.rows && it.recall.rows.length === 1 && (it.recall.n || 1) === 1 ? it.recall.rows[0] : null;
       var acct = it.source && !it.members ? (it.acct || acctOf(it.source)) : '', meta = '';
       if (it.kind === 'merchant' && r0) {
-        var dd = LANG === 'zh' ? (function(){ var x = new Date(r0.d + 'T12:00:00'); return (x.getMonth() + 1) + ' 月 ' + x.getDate() + ' 日（' + WD[r0.w == null ? (x.getDay() + 6) % 7 : r0.w] + '）'; })() : dayS(r0.d, r0.w);
+        var dd = dayS(r0.d, r0.w);
         meta = fmtS(acct ? T.q_paid1 : T.q_paid1_na, {amount: money2(r0.a), day: dd, acct: acct});
-      } else if (it.kind === 'merchant' && it.amount != null) meta = fmtS(acct ? T.q_paidn : T.q_paidn_na, {amount: money(it.amount), n: it.seen || 0, acct: acct});
+      } else if (it.kind === 'merchant' && it.amount != null) meta = TN(acct ? 'q_paidn' : 'q_paidn_na', {amount: money(it.amount), n: it.seen || 0, acct: acct});
       else if (acct) meta = fmtS(it.credit ? T.q_into : T.q_out_of, {acct: acct});
       if (meta) c.appendChild(el('div', 'meta', esc(meta)));
       var rb = recallBox(it); if (rb) c.appendChild(rb);
@@ -869,7 +890,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
       var row = sel.closest('.mrow'), msg = row.querySelector('.mmsg'); msg.textContent = T.q_saving_one;
       var post = function(){ api('POST', '/api/refile', {match: row.getAttribute('data-match'), category: sel.value}).then(function(r){
         if (!r.ok) { if (r.status === 409) { setTimeout(post, 1200); return; } msg.textContent = r.error && r.error.text || 'failed'; return; }
-        var wait = function(){ api('GET', '/api/job').then(function(j){ if (j.ok && j.data && j.data.done) { var res = j.data.result || {}; msg.textContent = j.data.error || !res.written ? T.q_save_failed : fmtS(T.m_moved, {n: res.changed}); } else setTimeout(wait, 400); }); };
+        var wait = function(){ api('GET', '/api/job').then(function(j){ if (j.ok && j.data && j.data.done) { var res = j.data.result || {}; msg.textContent = j.data.error || !res.written ? T.q_save_failed : TN('m_moved', {n: res.changed}); } else setTimeout(wait, 400); }); };
         wait();
       }); };
       post();
@@ -912,7 +933,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   // register does not have is attached to an account typed at setup or added as a new one
   // (add_account.py behind /api/account, 2026-11-29): its balance then replaces the typed one, and
   // the difference is said. The tool never decides.
-  function money2(v){ var n = Number(v); return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+  function money2(v){ var n = Number(v); return (n < 0 ? '−' : '') + cash(n, 2); }
   document.querySelectorAll('.ask').forEach(function(box){
     var file = box.getAttribute('data-file'), sel = box.querySelector('select'), go = box.querySelector('button'), msg = box.querySelector('.note');
     go.onclick = function(){
@@ -995,7 +1016,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
         if (!d.candidates.length) { cands.innerHTML = '<span class="note">' + T.cands_none + '</span>'; return; }
         d.candidates.forEach(function(c, i){
           var b = document.createElement('button'); b.type = 'button'; b.className = 'pl' + (i === 0 ? ' sel' : '');
-          b.innerHTML = '<b>' + c.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</b>' + (c.near ? '<small>' + T.near + ' ' + c.near + '</small>' : '');
+          b.innerHTML = '<b>' + c.amount.toLocaleString(LROW.locale || 'en-CA', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</b>' + (c.near ? '<small>' + T.near + ' ' + c.near + '</small>' : '');
           b.onclick = function(){ cands.querySelectorAll('.pl').forEach(function(x){ x.classList.remove('sel'); }); b.classList.add('sel'); amt.value = c.amount.toFixed(2); };
           cands.appendChild(b);
         });

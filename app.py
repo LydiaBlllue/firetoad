@@ -167,20 +167,21 @@ def new_folder(parent=None):
 
 
 # the home folders Finder shows under another name in Chinese; on disk they keep the English one
-FINDER_ZH = {"Documents": "文稿", "Desktop": "桌面", "Downloads": "下载"}
+FINDER = ("Documents", "Desktop", "Downloads")
 
 
 def shown_path(path, lang, home=None):
-    """A folder as the owner sees it in Finder: the home folder as ~, and in Chinese the home
-    folders by the name Finder gives them (the notification said ~/Documents while Finder and the
-    Chinese README say 文稿, 2026-11-29)."""
+    """A folder as the owner sees it in Finder: the home folder as ~, and the home folders by the
+    name Finder gives them in the owner's language (strings.py finder_*: the notification said
+    ~/Documents while Finder and the Chinese README say 文稿, 2026-11-29)."""
     home = home or os.path.expanduser("~")
     if path != home and not path.startswith(home + os.sep):
         return path
     rel = path[len(home):].lstrip(os.sep)
     parts = rel.split(os.sep) if rel else []
-    if lang == "zh" and parts and parts[0] in FINDER_ZH:
-        parts[0] = FINDER_ZH[parts[0]]
+    if parts and parts[0] in FINDER:
+        from strings import t
+        parts[0] = t(lang, "finder_" + parts[0])
     return os.sep.join(["~"] + parts)
 
 
@@ -245,8 +246,8 @@ def choose_workspace(args):
             return s["workspace"]
     # the first launch's question, in the system's language (strings.py): no "Make one" — one
     # what? — and not two languages at once (2026-11-12, user 001)
-    from strings import t, system_lang
-    lang = system_lang()
+    from strings import t, languages
+    lang = languages.system()
     create, open_, again, quit_ = (t(lang, k) for k in ("create_folder", "open_folder", "choose_again", "quit"))
     pick = ask_choice(t(lang, "welcome"), [create, open_, quit_])
     while True:
@@ -539,9 +540,9 @@ def own_window(a, slog, busy):
     if not appwindow.available():
         slog.warning("no WebKit in this Python: the browser instead of the window")
         return None
-    from strings import system_lang
+    from strings import languages
     import server
-    return appwindow.Shell(system_lang(), busy, log=server.log)
+    return appwindow.Shell(languages.system(), busy, log=server.log)
 
 
 def run_as_mac_app(serve, reopen):
@@ -596,8 +597,8 @@ def start_failed(e):
         rep = {"code": "FT-START-" + type(e).__name__, "text": f"{type(e).__name__}: {e}", "message": str(e)}
     print("  ✗ " + rep["text"].replace("\n", "\n    "), flush=True)
     if FROZEN and sys.platform == "darwin":
-        from strings import t, system_lang
-        lang = system_lang()
+        from strings import t, languages
+        lang = languages.system()
         copy = t(lang, "err_copy")
         if ask_choice(t(lang, "err_start", code=rep["code"], message=rep["message"]), [copy, t(lang, "quit")]) == copy:
             subprocess.run(["pbcopy"], input=rep["text"].encode("utf-8"))

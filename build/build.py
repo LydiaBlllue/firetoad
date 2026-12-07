@@ -98,17 +98,23 @@ def set_bundle_version(app, ver):
     app's version is the page's `const VERSION`, the same one the dmg is named after. And the
     app's own window (appwindow.py) loads the local server's pages over plain http on
     127.0.0.1: App Transport Security is told that local addresses are allowed, and nothing
-    else — the web still needs https, and every other address opens in the browser anyway."""
+    else — the web still needs https, and every other address opens in the browser anyway.
+    CFBundleLocalizations lists the languages the app speaks in full (languages.py), so macOS
+    names the app's menus and dialogs in the owner's language when it is one of them."""
     import plistlib
+    sys.path.insert(0, os.path.join(TOOL, ".claude", "skills", "update-dashboard", "scripts"))
+    import languages
     p = os.path.join(app, "Contents", "Info.plist")
     with open(p, "rb") as fh:
         info = plistlib.load(fh)
     info["CFBundleShortVersionString"] = ver
     info["CFBundleVersion"] = ver
     info["NSAppTransportSecurity"] = {"NSAllowsLocalNetworking": True}
+    info["CFBundleDevelopmentRegion"] = languages.LANGS[languages.BASE]["mac"]
+    info["CFBundleLocalizations"] = [languages.LANGS[c]["mac"] for c in languages.full()]
     with open(p, "wb") as fh:
         plistlib.dump(info, fh)
-    print(f"  Info.plist: version {ver}, local addresses allowed")
+    print(f"  Info.plist: version {ver}, local addresses allowed, languages {', '.join(info['CFBundleLocalizations'])}")
 
 
 def has_webkit(app):

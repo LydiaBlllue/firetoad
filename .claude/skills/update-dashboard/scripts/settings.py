@@ -22,37 +22,44 @@ Pure: every function takes the three files as dicts (`files`: plan.json, funds.j
 profile.json by name) and reads or edits them; nothing here touches the disk.
 """
 import flows
+import languages
 
 STAGES = ("start", "goal", "track", "after")
 
 TABLE = [
     {"key": "importDay", "kind": "day", "stage": "start", "default": 1, "min": 1, "max": 28,
-     "en": "Import day", "zh": "导入日",
-     "whyEn": "The day of the month your statements are all out.",
-     "whyZh": "每个月对账单都出齐的那一天。"},
+     "name": {"en": "Import day", "zh": "导入日", "fr": "Jour d’import"},
+     "why": {"en": "The day of the month your statements are all out.",
+             "zh": "每个月对账单都出齐的那一天。",
+             "fr": "Le jour du mois où tous vos relevés sont sortis."}},
     {"key": "planBase", "kind": "money", "stage": "goal", "default": None, "min": 0, "max": 1_000_000,
-     "en": "Planning spend a month", "zh": "每月规划支出",
-     "whyEn": "What a month costs, for the FIRE target.",
-     "whyZh": "计算 FIRE 目标时采用的每月支出。"},
+     "name": {"en": "Planning spend a month", "zh": "每月规划支出", "fr": "Dépenses prévues par mois"},
+     "why": {"en": "What a month costs, for the FIRE target.",
+             "zh": "计算 FIRE 目标时采用的每月支出。",
+             "fr": "Ce que coûte un mois, pour l’objectif FIRE."}},
     # 5% unless the owner says otherwise: about a 60/40 portfolio's century after inflation
     # (returns.json: 5.2%), and the figure KNOWLEDGE 0.6's source assumes; drawn 1 point either side
     # (2026-11-15, user 001: "回报可以高一点", then a setting so an all-stocks owner can say 7)
     {"key": "growth", "kind": "percent", "stage": "goal", "default": 5, "min": 1, "max": 10,
-     "en": "Return after inflation", "zh": "扣通胀后的年回报",
-     "whyEn": "What your investments grow a year after inflation, in the years-to-go figures.",
-     "whyZh": "算还要几年时，投资每年扣掉通胀后长多少。"},
+     "name": {"en": "Return after inflation", "zh": "扣通胀后的年回报", "fr": "Rendement après inflation"},
+     "why": {"en": "What your investments grow a year after inflation, in the years-to-go figures.",
+             "zh": "算还要几年时，投资每年扣掉通胀后长多少。",
+             "fr": "Ce que vos placements rapportent par an après inflation, pour les années restantes."}},
     {"key": "takeHome", "kind": "money", "stage": "track", "default": None, "min": 0, "max": 1_000_000,
-     "en": "Take-home pay a month", "zh": "每月税后收入",
-     "whyEn": "What reaches your account after tax.",
-     "whyZh": "扣完税实际到账的钱。"},
+     "name": {"en": "Take-home pay a month", "zh": "每月税后收入", "fr": "Salaire net par mois"},
+     "why": {"en": "What reaches your account after tax.",
+             "zh": "扣完税实际到账的钱。",
+             "fr": "Ce qui arrive sur votre compte après impôt."}},
     {"key": "invest", "kind": "money", "stage": "track", "default": None, "min": 0, "max": 1_000_000,
-     "en": "To the broker a month", "zh": "每月投资",
-     "whyEn": "What you invest every month.",
-     "whyZh": "每个月转去投资的钱。"},
+     "name": {"en": "To the broker a month", "zh": "每月投资", "fr": "Au courtier par mois"},
+     "why": {"en": "What you invest every month.",
+             "zh": "每个月转去投资的钱。",
+             "fr": "Ce que vous investissez chaque mois."}},
     {"key": "everyday", "kind": "money", "stage": "track", "default": None, "min": 0, "max": 1_000_000,
-     "en": "Everyday a month", "zh": "每月日常支出",
-     "whyEn": "The guilt-free amount, no categories.",
-     "whyZh": "随便花、不分类别的额度。"},
+     "name": {"en": "Everyday a month", "zh": "每月日常支出", "fr": "Courant par mois"},
+     "why": {"en": "The guilt-free amount, no categories.",
+             "zh": "随便花、不分类别的额度。",
+             "fr": "Le montant à dépenser librement, sans catégories."}},
 ]
 BY_KEY = {r["key"]: r for r in TABLE}
 
@@ -130,11 +137,11 @@ def check(key, raw):
     try:
         v = one(raw)
     except (TypeError, ValueError):
-        return None, f"{row['en']}: {raw!r} is not a number"
+        return None, f"{row['name']['en']}: {raw!r} is not a number"
     if row["kind"] == "day" and v != int(v):
-        return None, f"{row['en']}: a whole day of the month"
+        return None, f"{row['name']['en']}: a whole day of the month"
     if not lo <= v <= hi:
-        return None, f"{row['en']}: between {lo:,} and {hi:,}"
+        return None, f"{row['name']['en']}: between {lo:,} and {hi:,}"
     return v, None
 
 
@@ -143,7 +150,7 @@ def write(key, v, files, today):
     edited. Raises ValueError for a number that is locked (see locked())."""
     why = locked(key, files)
     if why:
-        raise ValueError(f"{BY_KEY[key]['en']} is the sum of several lines of the plan; change the line in funds.json")
+        raise ValueError(f"{BY_KEY[key]['name']['en']} is the sum of several lines of the plan; change the line in funds.json")
     plan = files.setdefault("plan.json", {})
     touched = {"plan.json"}
     if key == "importDay":
@@ -167,7 +174,7 @@ def reset(key, files, today):
     """Back to the table's default. Only a row with a default can go back; returns the files edited."""
     row = BY_KEY[key]
     if row["default"] is None:
-        raise ValueError(f"{row['en']} has no default to go back to")
+        raise ValueError(f"{row['name']['en']} has no default to go back to")
     return write(key, row["default"], files, today)
 
 
@@ -177,8 +184,10 @@ def rows(files):
     out = []
     for r in TABLE:
         v, s = value(r["key"], files), stored(r["key"], files)
-        out.append({"key": r["key"], "kind": r["kind"], "stage": r["stage"], "n": r["en"], "why": r["whyEn"],
-                    "nZh": r["zh"], "whyZh": r["whyZh"],
+        tr = {l: {"n": r["name"][l], "why": r["why"][l]} for l in languages.CODES
+              if l != languages.BASE and r["name"].get(l) and r["why"].get(l)}
+        out.append({"key": r["key"], "kind": r["kind"], "stage": r["stage"], "n": r["name"]["en"], "why": r["why"]["en"],
+                    **({"translations": tr} if tr else {}),
                     "v": v, "def": r["default"], "min": r["min"], "max": r["max"],
                     "isDef": r["default"] is not None and (s is None or s == r["default"]),
                     "changed": changed.get(r["key"]), "locked": locked(r["key"], files)})

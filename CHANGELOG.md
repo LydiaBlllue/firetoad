@@ -23,6 +23,21 @@
 - **Every word on the dashboard comes from its string table.** Four pieces of old page code that
   wrote English straight onto the page are gone, and a check now fails any English typed into the
   page code, so the Chinese page cannot show an English line.
+- **A menu of languages instead of a switch.** The dashboard's sidebar, the panel and the setup
+  each have a language menu, and every one of them reads one list of languages, so a new language is
+  added in one place. With no choice made, FIRE Toad speaks the first of your Mac's preferred
+  languages it has in full, else English; the language in `profile.json` is no longer read.
+- **Numbers, money and dates are written the way each language writes them**: chart axes,
+  percentages, the import record's amounts and the panel's questions included. In Chinese,
+  Settings says 每月26日, and the panel joins months with 、 and says a day as 8 月 11 日（周二）.
+- **French is written in full, as a draft**: every sentence of the dashboard, the panel, the setup
+  and the banks' download tips, with numbers as 1 234,50 $. It opens with `?lang=fr` and joins the
+  language menu once it has been read through.
+
+Your data's shape changes (schema 23): a label you typed carried its Chinese in a `zh` object beside
+it; that object now sits under `translations`, keyed by language, where French or any other
+language goes beside it. The app converts your folder by itself the first time it opens, after a
+backup; from a chat, run `python3 tools/migrate.py`.
 
 ## 1.5.0 — 2026-12-06
 
