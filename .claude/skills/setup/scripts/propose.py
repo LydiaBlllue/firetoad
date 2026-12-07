@@ -424,7 +424,7 @@ def propose(root, inbox):
 
     # --- the rest, which no file carries
     holder = holders.most_common(1)[0][0] if holders else None
-    questions.insert(0, {"id": "owner", "q": (f"Your statements say {holder}. " if holder else "") +
+    questions.insert(0, {"id": "user", "q": (f"Your statements say {holder}. " if holder else "") +
                                              "What name should show under FIRE Toad?",
                          "suggest": holder.title() if holder else None})
     questions.insert(1, {"id": "born", "q": "Roughly what year were you born? (Only the retirement-age arithmetic uses it.)"})
@@ -478,7 +478,7 @@ def propose(root, inbox):
         questions.append({"id": "files", "q": "These files were not recognised: " + ", ".join(unknown + by_hand) +
                                               ". What are they?"})
 
-    answers = {"owner": None, "born": None, "currency": "CAD", "importDay": 1,
+    answers = {"user": None, "born": None, "currency": "CAD", "importDay": 1,
                "accounts": accounts, "plan": plan, "rules": rules,
                "foreign": None, "fx": fx, "fxAsof": fx_day,
                "_proposed": proposed, "_open": questions,

@@ -31,7 +31,7 @@ class Table(unittest.TestCase):
 
 
 class Choose(unittest.TestCase):
-    def test_the_owners_choice_wins(self):
+    def test_the_users_choice_wins(self):
         self.assertEqual(languages.choose("zh"), "zh")
         self.assertEqual(languages.choose("fr"), "fr")   # a draft can be chosen by name
 

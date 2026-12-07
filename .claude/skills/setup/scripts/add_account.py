@@ -206,7 +206,7 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
     # The scaffold's own builder, on an answers file of just these accounts: one definition of a
     # register row and its document. Keys and tags are kept apart from the ones already in use.
     keys = {x["key"] for x in reg["accounts"]}
-    built = S.build({**draft, "owner": "—", "accounts": new, "funds": [], "notOwned": []}, datetime.date.today().isoformat())
+    built = S.build({**draft, "user": "—", "accounts": new, "funds": [], "notOwned": []}, datetime.date.today().isoformat())
     rows = json.loads(built[layout.rel("accounts.json")])
     target = None
     if choice.startswith("attach:"):

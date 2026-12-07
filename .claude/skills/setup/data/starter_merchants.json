@@ -3,7 +3,7 @@
   "rules": [
     "Public chain names, and words that name a kind of business (DENTAL, MASSAGE, PHARMACY) — never a merchant from anyone’s statements.",
     "Subscription is not a category: a charge that repeats is measured from the rows, whatever it bought. A streaming service is Entertainment, a phone plan is Bills.",
-    "A chain that sells everything (a pharmacy, a department store) is filed by what it mostly sells, and the owner confirms it."
+    "A chain that sells everything (a pharmacy, a department store) is filed by what it mostly sells, and the user confirms it."
   ],
   "patterns": [
     {

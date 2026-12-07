@@ -221,7 +221,7 @@ class Workspace:
         self.decisions = jload(fd("decisions.json"), {"decisions": []})
         self.imports = jload(fd("imports.json"), {"imports": []})
         self.today = datetime.date.today()
-        self.owner = (self.profile.get("owner") or "").upper()
+        self.user = (self.profile.get("user") or "").upper()
         self.broker = next((a["inst"] for a in self.accounts if a.get("role") == "grow" and a.get("value") == "export"), "")
         cp_doc = next((d for d in self.docs if d.get("counterparty")), None)
         self.cp = cp_doc["counterparty"] if cp_doc else None
@@ -365,7 +365,7 @@ def type_row(ws, acc, desc, amt, when, holder=None):
     either is the user's own money moving."""
     d = desc.upper()
     dn = re.sub(r"[^A-Z0-9]", "", d)
-    owns = {n for n in (re.sub(r"[^A-Z0-9]", "", x.upper()) for x in (ws.owner, holder or "")) if n}
+    owns = {n for n in (re.sub(r"[^A-Z0-9]", "", x.upper()) for x in (ws.user, holder or "")) if n}
     broker_n = re.sub(r"[^A-Z0-9]", "", ws.broker.upper())
     cp_first = (ws.cp or "").split()[0].upper() if ws.cp else None
 

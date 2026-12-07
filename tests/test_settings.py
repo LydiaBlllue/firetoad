@@ -110,7 +110,7 @@ class ThePagesRows(unittest.TestCase):
 
 class TheReturn(unittest.TestCase):
 
-    def test_it_is_five_percent_until_the_owner_says_otherwise(self):
+    def test_it_is_five_percent_until_the_user_says_otherwise(self):
         self.assertEqual(settings.value("growth", {"plan.json": {}}), 5)
 
     def test_a_half_point_is_a_legal_value_and_twelve_is_not(self):

@@ -53,7 +53,7 @@ from a filename.
 | *Import what's here* / *Start import* | import | invoke `update-dashboard` |
 | questions card: *Save answers* | every answer at once | for each: write `answer` and `resolved` on its `decisions.json` row, apply it (`merchants.json`, the ledger's `type`), then rebuild and run the checkers |
 
-Write the button labels **and the prompts they send** in the user's language (OWNER.md); the
+Write the button labels **and the prompts they send** in the user's language (USER.md); the
 prompt is what appears in the chat as theirs, so it should read like something they would say.
 
 ## Drawing it

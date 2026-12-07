@@ -66,13 +66,13 @@ def wrapped(desc, amounts, row):
 
 
 # ---------------------------------------------------------------- the four layouts
-def rbc_banking(acct_digits, start, end, opening, rows, owner):
+def rbc_banking(acct_digits, start, end, opening, rows, holder):
     dep = sum(r["amount"] for r in rows if r["amount"] > 0)
     wd = -sum(r["amount"] for r in rows if r["amount"] < 0)
     closing = round(opening + dep - wd, 2)
     head = ["1 of 1", "Royal Bank of Canada", "Your RBC personal banking", "account statement",
             f"From {long_date(start)} to {long_date(end)}",
-            f"Your account number: 01234-50{acct_digits}", owner.upper(),
+            f"Your account number: 01234-50{acct_digits}", holder.upper(),
             "Summary of your account for this period",
             f"Your opening balance on {long_date(start)} {money(opening, True)}",
             f"Total deposits into your account + {money(dep)}",
@@ -96,19 +96,19 @@ def rbc_banking(acct_digits, start, end, opening, rows, owner):
     return [head + body + tail]
 
 
-def bmo_banking(name, acct_digits, start, end, opening, rows, owner):
+def bmo_banking(name, acct_digits, start, end, opening, rows, holder):
     out = -sum(r["amount"] for r in rows if r["amount"] < 0)
     inn = sum(r["amount"] for r in rows if r["amount"] > 0)
     closing = round(opening + inn - out, 2)
     number = f"0006 3874-{acct_digits[-3:]}"
-    head = ["Page 1 of 1", "Everyday Banking", owner.upper(), "Your Everyday Banking statement",
+    head = ["Page 1 of 1", "Everyday Banking", holder.upper(), "Your Everyday Banking statement",
             f"For the period ending {LONG[end.month - 1]} {end.day:02d}, {end.year}",
             "Summary of your account", "Total Total Closing", "Opening amounts amounts balance ($) on",
             f"Account balance ($) deducted ($) added ($) {MON[end.month - 1]} {end.day:02d}, {end.year}",
             f"{name} Account", f"# {number} {money(opening)} {money(out)} {money(inn)} {money(closing)}",
             "Here's what happened in your account", "Amounts deducted Amounts added",
             "Date Description from your account ($) to your account ($) Balance ($)",
-            f"{name} Account # {number}", "Owner:", owner.upper(),
+            f"{name} Account # {number}", "Owner:", holder.upper(),
             f"{MON[start.month - 1]} {start.day:02d} Opening balance {money(opening)}"]
     body = []
     for r in rows:
@@ -119,7 +119,7 @@ def bmo_banking(name, acct_digits, start, end, opening, rows, owner):
     return [head + body + tail]
 
 
-def rbc_visa(last4, start, end, previous, rows, owner, overpay=0.0):
+def rbc_visa(last4, start, end, previous, rows, holder, overpay=0.0):
     """`overpay` pays that much past the whole balance, so the card closes in credit and the
     statement prints CREDIT BALANCE where it would print NEW BALANCE — the way a real one did
     (2026-10)."""
@@ -132,7 +132,7 @@ def rbc_visa(last4, start, end, previous, rows, owner, overpay=0.0):
     closing = f"CREDIT BALANCE {signed(new)}" if new < 0 else f"NEW BALANCE {money(new, True)}"
     period = (f"STATEMENT FROM {up(start)}, {start.year} TO {up(end)}, {end.year}" if start.year != end.year
               else f"STATEMENT FROM {up(start)} TO {up(end)}, {end.year}")
-    head = [owner.upper(), "Cash Back RBC Visa", f"{owner.upper()}  4510 15** **** {last4}", period,
+    head = [holder.upper(), "Cash Back RBC Visa", f"{holder.upper()}  4510 15** **** {last4}", period,
             f"PREVIOUS ACCOUNT BALANCE {money(previous, True)} IMPORTANT INFORMATION",
             "CALCULATING YOUR BALANCE", f"Previous Account Balance {money(previous, True)}",
             f"Payments & credits -{money(credits, True)}", f"Purchases & debits {money(purchases, True)}",
@@ -153,7 +153,7 @@ def rbc_visa(last4, start, end, previous, rows, owner, overpay=0.0):
     return [head + body + tail]
 
 
-def bmo_mastercard(last4, start, end, previous, rows, owner, overpay=0.0):
+def bmo_mastercard(last4, start, end, previous, rows, holder, overpay=0.0):
     """`overpay` pays that much past the whole balance, so the card closes in credit and every
     balance the statement prints about it ends in CR — "Total balance $100.00 CR" — the way a
     real one did (2026-10). A `previous` below zero is a card that opened in credit."""
@@ -168,10 +168,10 @@ def bmo_mastercard(last4, start, end, previous, rows, owner, overpay=0.0):
             f"Previous total balance, {ds(start - datetime.timedelta(days=1))}, {start.year} {bal(previous)}",
             f"Payments and credits -{money(credits)}", f"Purchases and other charges +{money(purchases)}",
             "New installments 0.00", "Cash advances1 0.00", "Total interest charges 0.00", "Fees 0.00",
-            f"Total balance {bal(new)}", owner, f"Card number XXXX XXXX XXXX {last4}",
+            f"Total balance {bal(new)}", holder, f"Card number XXXX XXXX XXXX {last4}",
             f"Statement date {ds(end)}, {end.year}", f"Statement period {ds(start)}, {start.year} - {ds(end)}, {end.year}",
             "Transactions since your last statement", "TRANS", "DATE", "POSTING", "DATE DESCRIPTION AMOUNT ($)",
-            f"Card number: XXXX XXXX XXXX {last4}    {owner.upper()}"]
+            f"Card number: XXXX XXXX XXXX {last4}    {holder.upper()}"]
     body = []
     if previous > 0:
         pay = start + datetime.timedelta(days=6)
@@ -182,7 +182,7 @@ def bmo_mastercard(last4, start, end, previous, rows, owner, overpay=0.0):
         body.append(f"{ds(dt)} {ds(post)} {r['description']:<25} OTTAWA       ON {amount}")
     if overpay:
         body.append(f"{ds(end)} {ds(end)} TRSF FROM/DE ACCT/CPT    0006-XXXX-471 {money(paid - max(previous, 0.0))} CR")
-    tail = [f"Subtotal for {owner.upper()} {money(purchases)}",
+    tail = [f"Subtotal for {holder.upper()} {money(purchases)}",
             f"Total for card number XXXX XXXX XXXX {last4} {bal(new)}"]
     return [head + body + tail]
 
@@ -191,7 +191,7 @@ def bmo_mastercard(last4, start, end, previous, rows, owner, overpay=0.0):
 def build(ws, outdir):
     fd = lambda n: layout.path(ws, n)
     reg = json.load(open(fd("accounts.json"), encoding="utf-8"))
-    owner = json.load(open(fd("profile.json"), encoding="utf-8")).get("owner", "Owner")
+    holder = json.load(open(fd("profile.json"), encoding="utf-8")).get("user", "User")
     banks = json.load(open(fd("banks.json"), encoding="utf-8")) if os.path.exists(fd("banks.json")) else {}
     by_key = {a["key"]: a for a in reg["accounts"]}
     os.makedirs(outdir, exist_ok=True)
@@ -216,9 +216,9 @@ def build(ws, outdir):
                 srows = [{"date": r["date"], "description": r["description"], "amount": float(r["amount"]),
                           "balance": float(r["balance"])} for r in sel]
                 if parser == "rbc_banking":
-                    pages = rbc_banking(digits[-4:], start, end, opening, srows, owner)
+                    pages = rbc_banking(digits[-4:], start, end, opening, srows, holder)
                 elif parser == "bmo_banking":
-                    pages = bmo_banking(acc["name"], digits, start, end, opening, srows, owner)
+                    pages = bmo_banking(acc["name"], digits, start, end, opening, srows, holder)
                 else:
                     continue
                 path = os.path.join(outdir, f"{tag.replace('/', '_')}.pdf")
@@ -251,9 +251,9 @@ def build(ws, outdir):
                 if gap < 0:
                     srows.append({"date": end.isoformat(), "description": "CREDIT NOT IN THE BOOKS", "amount": gap})
                 if parser == "rbc_visa":
-                    pages = rbc_visa(digits[-4:], start, end, previous, srows, owner)
+                    pages = rbc_visa(digits[-4:], start, end, previous, srows, holder)
                 elif parser == "bmo_mastercard":
-                    pages = bmo_mastercard(digits[-4:], start, end, previous, srows, owner)
+                    pages = bmo_mastercard(digits[-4:], start, end, previous, srows, holder)
                 else:
                     continue
                 path = os.path.join(outdir, f"{acc['spendTag']}_{tag}.pdf")

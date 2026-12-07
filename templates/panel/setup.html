@@ -221,7 +221,7 @@ table.cm input{width:100%}
   var W = {{WS}};
   var LROW = {{LANG_ROW}};   // this language's row of languages.py: money, which counts are singular
   var INBOX = "{{INBOX}}";
-  var A = {owner: '', born: '', importDay: '', accounts: {}, added: [], money: {committed: [], pensions: []}, goal: ''};
+  var A = {user: '', born: '', importDay: '', accounts: {}, added: [], money: {committed: [], pensions: []}, goal: ''};
   // Five screens here and a sixth step, categorizing, that the panel shows (2026-12-04, user 001:
   // the flow first, then the look). `locked` while the build runs: no way back and no Skip under
   // a run. `ended` once it is built: 5 when there is something to categorize, 6 when nothing is.
@@ -376,12 +376,12 @@ table.cm input{width:100%}
       // folder and say it; the year of birth is asked of everyone here, so nobody who answers
       // "Not now" on the goal is left with no place to give it.
       card.appendChild(el('h2', null, esc(W.w_basic_h)));
-      var sug = scr && scr.owner && scr.owner.suggest;
-      var own = field(card, esc(W.w_name_l) + (sug ? esc(fmt(W.w_name_says, {who: sug})) : ''), text(A.owner || sug || '', W.w_name_ph));
+      var sug = scr && scr.user && scr.user.suggest;
+      var own = field(card, esc(W.w_name_l) + (sug ? esc(fmt(W.w_name_says, {who: sug})) : ''), text(A.user || sug || '', W.w_name_ph));
       var born = field(card, esc(W.w_born_l), text(A.born, W.w_born_ph, 'amt')); born.inputMode = 'numeric';
       nav(card, false, function(){
-        A.owner = own.value; A.born = born.value;
-        if (!A.owner.trim()) { own.focus(); own.style.borderColor = 'var(--bad)'; why(card, W.w_why_name); return; }
+        A.user = own.value; A.born = born.value;
+        if (!A.user.trim()) { own.focus(); own.style.borderColor = 'var(--bad)'; why(card, W.w_why_name); return; }
         // a year that cannot be one was dropped at the build with nothing said
         if (born.value.trim() && !(/^\d{4}$/.test(born.value.trim()) && +born.value > 1900 && +born.value < 2100)) {
           born.focus(); born.style.borderColor = 'var(--bad)'; why(card, W.w_why_born); return;
@@ -729,7 +729,7 @@ table.cm input{width:100%}
       var sum = el('div', 'kv big');
       function line(k, v){ sum.appendChild(el('span', null, esc(k))); sum.appendChild(el('span', null, esc(v == null || v === '' ? W.w_not_set : v))); }
       var fixed = A.money.committed.filter(function(c){ return c.name && c.amount; });
-      line(W.w_sum_name, A.owner);
+      line(W.w_sum_name, A.user);
       line(W.w_sum_born, A.born);
       // an account said to be somebody else's is in no figure, so it is not counted here either
       var mine = scr.accounts.rows.filter(function(r){ return ((A.accounts[keyOf(r)] || {}).role || r.role) !== 'not-mine'; }).length;
@@ -779,7 +779,7 @@ table.cm input{width:100%}
         // from the everyday amount as it stands now (it was fixed the first time the money
         // screen was left, and a change made on going back never reached it)
         A.money.planBase = scr.money.planBase.suggest || A.money.everyday;
-        var answers = {owner: A.owner, born: A.born, importDay: scr.day.suggest,
+        var answers = {user: A.user, born: A.born, importDay: scr.day.suggest,
                        accounts: scr.accounts.rows.map(function(r){ var a = A.accounts[keyOf(r)]; if (a) a.i = r.i; return a; }).filter(Boolean),
                        added: A.added.filter(function(x){ return x.inst && x.name; }),
                        money: {takeHome: A.money.takeHome, invest: A.money.invest, everyday: A.money.everyday, planBase: A.money.planBase,

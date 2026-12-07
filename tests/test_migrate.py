@@ -112,6 +112,22 @@ class Chain(unittest.TestCase):
                 self.assertEqual(digest(os.path.join(ws, "findata")), before)
 
 
+    def test_no_owner_is_left_in_the_migrated_data(self):
+        """Schema 24 calls the person using the app the user: the profile key, the rate source
+        and every note the tool wrote. Nothing in a migrated findata/ says owner."""
+        for fx in FIXTURES:
+            with self.subTest(fixture=os.path.basename(fx)):
+                ws = workspace_from(fx)
+                run(MIGRATE, ws)
+                prof = read_json(layout.path(ws, "profile.json"))
+                self.assertIn("user", prof); self.assertNotIn("owner", prof)
+                for dp, _, fs in os.walk(os.path.join(ws, "findata")):
+                    for name in fs:
+                        if name.endswith(".json"):
+                            text = open(os.path.join(dp, name), encoding="utf-8").read()
+                            self.assertNotRegex(text, r'"owner"|\bthe owner\b|source owner', name)
+
+
 class CurrentDemo(unittest.TestCase):
 
     def test_the_shipped_demo_is_already_at_the_tool_schema(self):
@@ -202,9 +218,49 @@ class Step22to23(unittest.TestCase):
         self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
 
 
+STEP = os.path.join(ROOT, "tools", "migrate_23to24.py")
+STUB = os.path.join(ROOT, ".claude", "skills", "setup", "data", "user_stub.md")
+
+
+def put(ws, name, s):
+    with open(os.path.join(ws, name), "w", encoding="utf-8") as f:
+        f.write(s)
+
+
+def text(ws, name):
+    with open(os.path.join(ws, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def owner_folder():
+    """A schema-23 folder with every place 'owner' was stored: the profile key, a typed rate,
+    the notes the tool wrote, setup's why and answers, and an answer kept in identified.json."""
+    ws = tempfile.mkdtemp()
+    for d in ("register", "ledgers", "history"):
+        os.makedirs(os.path.join(ws, "findata", d))
+    J = lambda name, obj: write_json(layout.path(ws, name), obj)
+    J("profile.json", {"schema": 23, "owner": "Pat Doe", "home": "CAD"})
+    J("rates.json", {"note": "Never edited by hand except to type a rate the bank does not publish (source owner).",
+                     "per": "CAD", "asof": None,
+                     "sources": {"boc": "Bank of Canada, daily average rate", "owner": "Typed by the owner"},
+                     "rates": {"EUR": [["2026-06-01", 1.5, "owner"], ["2026-06-02", 1.49, "boc"]]}})
+    J("decisions.json", {"note": "What is waiting for the owner to confirm.", "items": []})
+    J("imports.json", {"note": "What the owner was asked.", "imports": []})
+    J("tasks.json", {"note": "Added and closed out loud by the owner; tasks are the owner's own.", "tasks": []})
+    J("merchants.json", {"note": "Merchant -> category.", "rules": ["Subscription is not a category.",
+                         "changing it needs the owner and a new confirmed_on."], "merchants": []})
+    J("accounts.json", {"accounts": [], "documents": [],
+                        "notOwned": [{"id": "9", "why": "2026-11-12 setup: not the owner's money"}]})
+    J("setup-answers.json", {"owner": "Pat Doe", "born": 1990, "_open": [{"id": "owner", "q": "Your name?"}]})
+    os.makedirs(os.path.join(ws, ".firetoad"))
+    write_json(os.path.join(ws, ".firetoad", "identified.json"), {"register": "", "files": {}, "owner": {"abc": {"skip": True}}})
+    return ws
+
+
 class Step23to24(unittest.TestCase):
-    """Schema 24 (2026-12-07): an account's row may carry `closed`. No file changes shape; the
-    number moves so that a tool at 23, which would count a closed account again, refuses the folder."""
+    """Schema 24 (2026-12-07): an account's row may carry `closed`, and the number moves so that a
+    tool at 23, which would count a closed account again, refuses the folder. And "owner" is
+    "user": OWNER.md is USER.md, its text untouched, and every key and value the tool wrote."""
 
     def test_only_the_number_moves(self):
         ws = tempfile.mkdtemp()
@@ -218,6 +274,71 @@ class Step23to24(unittest.TestCase):
         self.assertEqual(read_json(os.path.join(reg, "accounts.json")), accounts)
         rc, out = run(os.path.join(ROOT, "tools", "migrate_23to24.py"), ws)
         self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
+
+    def test_owner_becomes_user_and_the_notes_file_keeps_its_text(self):
+        ws = owner_folder()
+        notes = "# OWNER.md — my notes\n\nThe owner of this folder banks with RBC. 我的笔记。\n"
+        put(ws, "OWNER.md", notes)
+        rc, out = run(STEP, ws)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.exists(os.path.join(ws, "OWNER.md")))
+        self.assertEqual(text(ws, "USER.md"), notes)   # the user's words, untouched
+        prof = read_json(layout.path(ws, "profile.json"))
+        self.assertEqual(list(prof), ["schema", "user", "home"])                              # renamed in place
+        self.assertEqual(prof["user"], "Pat Doe")
+        rates = read_json(layout.path(ws, "rates.json"))
+        self.assertEqual(rates["rates"]["EUR"], [["2026-06-01", 1.5, "user"], ["2026-06-02", 1.49, "boc"]])
+        self.assertEqual(rates["sources"]["user"], "Typed by you"); self.assertNotIn("owner", rates["sources"])
+        self.assertIn("(source user)", rates["note"])
+        self.assertEqual(read_json(layout.path(ws, "decisions.json"))["note"], "What is waiting for the user to confirm.")
+        self.assertEqual(read_json(layout.path(ws, "tasks.json"))["note"], "Added and closed out loud by the user; tasks are the user's own.")
+        self.assertEqual(read_json(layout.path(ws, "merchants.json"))["rules"][1], "changing it needs the user and a new confirmed_on.")
+        acc = read_json(layout.path(ws, "accounts.json"))
+        self.assertEqual(acc["notOwned"][0]["why"], "2026-11-12 setup: not the user's money")
+        ans = read_json(layout.path(ws, "setup-answers.json"))
+        self.assertEqual((ans["user"], ans["_open"][0]["id"]), ("Pat Doe", "user")); self.assertNotIn("owner", ans)
+        ident = read_json(os.path.join(ws, ".firetoad", "identified.json"))
+        self.assertEqual(ident["user"], {"abc": {"skip": True}}); self.assertNotIn("owner", ident)
+
+    def test_a_second_run_changes_nothing(self):
+        ws = owner_folder()
+        put(ws, "OWNER.md", "notes\n")
+        run(STEP, ws)
+        before = digest(ws)
+        rc, out = run(STEP, ws)
+        self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
+        self.assertEqual(digest(ws), before)
+        p = layout.path(ws, "profile.json")                      # and the words once more, at 23 again
+        write_json(p, {**read_json(p), "schema": 23})
+        rc, out = run(STEP, ws)
+        self.assertEqual(rc, 0, out)
+        write_json(p, {**read_json(p), "schema": 24})
+        self.assertNotIn("is now USER.md", out); self.assertNotIn("'owner' is 'user'", out)
+
+    def test_a_folder_with_no_owner_md_gets_no_user_md(self):
+        ws = owner_folder()
+        rc, out = run(STEP, ws)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.exists(os.path.join(ws, "USER.md")))
+        self.assertFalse(os.path.exists(os.path.join(ws, "OWNER.md")))
+
+    def test_the_empty_stub_gives_way_to_owner_md(self):
+        ws = owner_folder()
+        put(ws, "OWNER.md", "mine\n")
+        shutil.copyfile(STUB, os.path.join(ws, "USER.md"))      # what a sync would have left
+        run(STEP, ws)
+        self.assertEqual(text(ws, "USER.md"), "mine\n")
+        self.assertFalse(os.path.exists(os.path.join(ws, "OWNER.md")))
+
+    def test_two_notes_files_with_text_are_both_kept(self):
+        ws = owner_folder()
+        put(ws, "OWNER.md", "old\n")
+        put(ws, "USER.md", "new\n")
+        rc, out = run(STEP, ws)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(text(ws, "OWNER.md"), "old\n")
+        self.assertEqual(text(ws, "USER.md"), "new\n")
+        self.assertIn("both have text", out)
 
     def test_it_moves_23_and_nothing_older(self):
         ws = tempfile.mkdtemp()

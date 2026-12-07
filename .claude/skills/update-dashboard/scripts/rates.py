@@ -13,7 +13,7 @@ nothing, is not asked again.
 
 The bank publishes 27 currencies (FX<CUR>CAD on its Valet service, one value a business day,
 around 16:30 Eastern). A currency it does not publish is said and left to the user, who types
-its rate (source `owner`). Only the currency codes and a date range leave the machine, never an
+its rate (source `user`). Only the currency codes and a date range leave the machine, never an
 amount. FIRETOAD_OFFLINE set means nothing is fetched. A failure leaves the table as it was; the
 page goes on with the newest rate it has, and D9 says how old that is.
 

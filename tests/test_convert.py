@@ -1,6 +1,6 @@
 """convert.py — the app converting a folder whose data is an older shape, by itself and safely:
-a backup first; the same result tools/migrate.py gives; a step that fails puts findata/ and
-dashboards/ back byte for byte; the same failed conversion is not tried again by the same app
+a backup first; the same result tools/migrate.py gives; a step that fails puts findata/,
+dashboards/ and the notes file back byte for byte; the same failed conversion is not tried again by the same app
 version; and nothing happens to a folder that is already current.
 
 The real chain is used: the schema-9 fixture (the first public commit) through this tool's own
@@ -35,6 +35,32 @@ def old_workspace():
     with open(os.path.join(ws, "dashboards", "finance_dashboard.html"), "w") as fh:
         fh.write("<p>the page an older version built</p>")
     return ws
+
+
+def schema23_workspace():
+    """The schema-18 fixture (release 1.0.0) taken step by step to 23, the last schema a release
+    shipped before OWNER.md became USER.md, with the user's notes and an answer kept for a file."""
+    ws = tempfile.mkdtemp(prefix="ft_conv23_")
+    shutil.copytree(os.path.join(ROOT, "tests", "fixtures", "schema18", "findata"), os.path.join(ws, "findata"))
+    for d in ("archive", "dashboards", "inbox", ".firetoad"):
+        os.makedirs(os.path.join(ws, d))
+    for n in range(18, 23):
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", f"migrate_{n}to{n + 1}.py"), ws],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+    with open(os.path.join(ws, "OWNER.md"), "w", encoding="utf-8") as fh:
+        fh.write(NOTES)
+    with open(os.path.join(ws, ".firetoad", "identified.json"), "w", encoding="utf-8") as fh:
+        fh.write('{"register": "", "files": {}, "owner": {"abc": {"skip": true}}}')
+    return ws
+
+
+NOTES = "# OWNER.md — my notes\n\nMy bank is RBC; reply in English.\n"
+
+
+def read(ws, name):
+    with open(os.path.join(ws, name), encoding="utf-8") as fh:
+        return fh.read()
 
 
 def sync_into(ws):
@@ -82,6 +108,50 @@ class Converts(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertEqual(res["step"], "busy")
         self.assertEqual(digest(os.path.join(self.ws, "findata")), before)
+
+
+class Schema23(unittest.TestCase):
+    """The step to 24 renames OWNER.md and rewrites `owner`; through the app it is done the same
+    safe way as any conversion, and put back whole when a step fails."""
+
+    def setUp(self):
+        self.ws = schema23_workspace()
+
+    def tearDown(self):
+        shutil.rmtree(self.ws, ignore_errors=True)
+
+    def test_a_schema_23_folder_reaches_the_tool_with_user_md(self):
+        import json
+        res = convert.run(self.ws, ROOT, version="x", refresh=lambda: sync_into(self.ws), say=lambda *_: None)
+        self.assertTrue(res["ok"], "\n".join(res["lines"][-20:]))
+        self.assertEqual(res["from"], 23)
+        self.assertEqual(read(self.ws, "USER.md"), NOTES)
+        self.assertFalse(os.path.exists(os.path.join(self.ws, "OWNER.md")))
+        self.assertEqual(read(os.path.join(res["backup"], "files"), "OWNER.md"), NOTES)     # in the backup as it was
+        prof = json.loads(read(self.ws, os.path.join("findata", "register", "profile.json")))
+        self.assertEqual(prof["user"], "Emma Roy"); self.assertNotIn("owner", prof)
+        self.assertIn('"user"', read(self.ws, os.path.join(".firetoad", "identified.json")))
+        self.assertTrue(convert.money_ok(self.ws))
+
+    def test_a_failed_step_puts_owner_md_back(self):
+        tool = tempfile.mkdtemp(prefix="ft_tool_")
+        try:
+            rb = os.path.join(tool, ".claude", "skills", "update-dashboard", "scripts")
+            os.makedirs(rb); os.makedirs(os.path.join(tool, "tools"))
+            open(os.path.join(rb, "rebuild.py"), "w").write("SCHEMA = 99\n")
+            open(os.path.join(tool, "tools", "migrate.py"), "w").write(
+                "import os, sys\nws = sys.argv[1]\n"
+                "os.rename(os.path.join(ws, 'OWNER.md'), os.path.join(ws, 'USER.md'))\n"
+                "open(os.path.join(ws, '.firetoad', 'identified.json'), 'w').write('{}')\n"
+                "sys.exit(1)\n")
+            ident = read(self.ws, os.path.join(".firetoad", "identified.json"))
+            res = convert.run(self.ws, tool, version="1.7.0", say=lambda *_: None)
+            self.assertFalse(res["ok"])
+            self.assertEqual(read(self.ws, "OWNER.md"), NOTES)
+            self.assertFalse(os.path.exists(os.path.join(self.ws, "USER.md")))     # did not exist before
+            self.assertEqual(read(self.ws, os.path.join(".firetoad", "identified.json")), ident)
+        finally:
+            shutil.rmtree(tool, ignore_errors=True)
 
 
 class Restores(unittest.TestCase):

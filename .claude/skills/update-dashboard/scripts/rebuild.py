@@ -161,7 +161,7 @@ def empty_register(today):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "setup", "scripts"))
     import scaffold
     out = {}
-    for rel, text in scaffold.build({"owner": "", "accounts": []}, today).items():
+    for rel, text in scaffold.build({"user": "", "accounts": []}, today).items():
         name = os.path.basename(rel)
         out[name] = json.loads(text) if name.endswith(".json") else list(csv.DictReader(io.StringIO(text)))
     return out

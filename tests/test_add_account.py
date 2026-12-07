@@ -40,7 +40,7 @@ def drafted(inst="Bank", name="Chequing 4471", kind="Chequing", id_="…4471", b
 def workspace(accounts):
     """A folder set up from typed accounts alone, as the scaffold writes it."""
     root = tempfile.mkdtemp()
-    for path, text in scaffold.build({"owner": "Test Owner", "accounts": accounts}, TODAY).items():
+    for path, text in scaffold.build({"user": "Test User", "accounts": accounts}, TODAY).items():
         os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
         open(os.path.join(root, path), "w", encoding="utf-8").write(text)
     os.makedirs(os.path.join(root, "inbox"))
@@ -54,7 +54,7 @@ def reg_of(root):
 
 class Candidates(unittest.TestCase):
     def reg(self, *accounts):
-        return json.loads(scaffold.build({"owner": "T", "accounts": list(accounts)}, TODAY)[layout.rel("accounts.json")])
+        return json.loads(scaffold.build({"user": "T", "accounts": list(accounts)}, TODAY)[layout.rel("accounts.json")])
 
     def test_the_same_bank_and_kind_is_a_candidate(self):
         reg = self.reg(typed(inst="BMO"), typed(inst="BMO", name="Card", kind="Credit card", bal=-5.0),

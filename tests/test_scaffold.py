@@ -13,7 +13,7 @@ TODAY = "2026-11-29"
 
 
 def build(accounts):
-    out = scaffold.build({"owner": "Test Owner", "accounts": accounts}, TODAY)
+    out = scaffold.build({"user": "Test User", "accounts": accounts}, TODAY)
     reg = json.loads(out[layout.rel("accounts.json")])
     banks = json.loads(out[layout.rel("banks.json")])
     return out, {a["key"]: a for a in reg["accounts"]}, reg, banks

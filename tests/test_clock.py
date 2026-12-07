@@ -26,7 +26,7 @@ def workspace(profile, banks=None, ledger_dates=()):
 
 class Clock(unittest.TestCase):
 
-    def test_an_owner_is_measured_from_today(self):
+    def test_a_user_is_measured_from_today(self):
         root = workspace({"name": "Someone"}, banks={"assets": [{"asof": "2020-01-01"}]})
         self.assertEqual(clock.clock(root), (datetime.date.today(), None))
 

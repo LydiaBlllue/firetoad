@@ -792,7 +792,7 @@ def check(path):
 
     # -- S14 the pictures of the app are taken from the page as it is (2026-12-07) --------
     # The website's top picture went unretaken from 1.2.0 to 1.6.0 because nothing asked for it.
-    # Only in the tool's own repository: an owner's workspace gets tools/demo.py from the sync but
+    # Only in the tool's own repository: a user's workspace gets tools/demo.py from the sync but
     # never docs/screens/, and its page is built from its own data. A note at the page level, since
     # a page change between releases is normal, and an error before a release.
     if (is_main and os.path.isdir(os.path.join(root, "docs", "screens"))

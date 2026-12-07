@@ -96,7 +96,7 @@ class ToolState(unittest.TestCase):
         open(os.path.join(self.ws, "FINANCE.md"), "w").write("older prose\n" + fig.format(999))
         self.assertEqual(app.tool_state(self.ws)["changed"], ["FINANCE.md"])
 
-    def test_the_setups_lines_in_gitignore_are_the_owners(self):
+    def test_the_setups_lines_in_gitignore_are_the_users(self):
         # setup adds a block that keeps the user's data out of a remote: not a difference, and a
         # sync keeps it (it used to copy the tool's file over it)
         self.copy_in()

@@ -116,7 +116,7 @@ class NotSure(unittest.TestCase):
         tr = [i for i in confirm.run(self.ws)["items"] if i["kind"] == "transfer"]
         self.assertEqual([i["first"] for i in tr], [False])
 
-    def test_what_is_still_to_sort_and_the_owners_own_habit(self):
+    def test_what_is_still_to_sort_and_the_users_own_habit(self):
         r = confirm.run(self.ws)
         self.assertEqual(r["openOther"], 105.0)
         self.assertEqual(r["catUse"], {"Dining": 1})

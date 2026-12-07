@@ -263,7 +263,7 @@ class Calls(unittest.TestCase):
         keys = sorted(f for f in os.listdir(os.path.join(self.ws, ".firetoad")) if f.endswith(".key"))
         self.assertEqual(keys, ["ai-chatgpt.key"])
 
-    def test_the_owner_chooses_a_name_and_the_tool_the_address_and_model(self):
+    def test_the_user_chooses_a_name_and_the_tool_the_address_and_model(self):
         ai.turn_on(self.ws, "chatgpt", key="sk-b")
         self.assertEqual(set(ai.settings(self.ws)) - {"since", "declined"}, {"provider"})
         self.reply = "Dining"

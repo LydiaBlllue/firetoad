@@ -1,5 +1,5 @@
 {
-  "note": "A starter map of what common exchange-traded funds hold, shipped with the tool and owned by nobody (1.0.7, the owner agreed to this one list). A holding the owner has classified in rules.json assetClass keeps the owner's class; this map is read only for a fund nobody has classified. Only funds that hold one kind of asset are here: a balanced fund (VBAL, VGRO, XBAL) holds several, so it is still asked.",
+  "note": "A starter map of what common exchange-traded funds hold, shipped with the tool and owned by nobody (1.0.7, the maintainer agreed to this one list). A holding the user has classified in rules.json assetClass keeps the owner's class; this map is read only for a fund nobody has classified. Only funds that hold one kind of asset are here: a balanced fund (VBAL, VGRO, XBAL) holds several, so it is still asked.",
   "classes": {
     "AGG": "bonds",
     "BIL": "cash",

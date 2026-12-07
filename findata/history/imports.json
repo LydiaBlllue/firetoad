@@ -1,5 +1,5 @@
 {
-  "note": "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the owner was asked (`asked`). Data → Updates renders it; the import report IS this record. Every sentence here reaches the page: write it about the owner's money, never about the tool — no 'I', no rule numbers, no file names.",
+  "note": "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the user was asked (`asked`). Data → Updates renders it; the import report IS this record. Every sentence here reaches the page: write it about the user's money, never about the tool — no 'I', no rule numbers, no file names.",
   "imports": [
     {
       "date": "2026-09-06",

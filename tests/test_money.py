@@ -55,11 +55,11 @@ class Merge(unittest.TestCase):
     def test_on_one_day_the_banks_rate_wins_and_is_not_replaced_by_a_worse_source(self):
         doc = table(USD=[["2026-12-01", 1.41, "broker"]])
         self.assertEqual(money.add(doc, "USD", [["2026-12-01", 1.40, "boc"]]), 1)
-        self.assertEqual(money.add(doc, "USD", [["2026-12-01", 1.39, "owner"]]), 0)
+        self.assertEqual(money.add(doc, "USD", [["2026-12-01", 1.39, "user"]]), 0)
         self.assertEqual(doc["rates"]["USD"], [["2026-12-01", 1.40, "boc"]])
 
     def test_points_are_kept_in_day_order_and_the_text_is_json(self):
-        doc = table(USD=[["2026-12-04", 1.42, "boc"], ["2026-12-01", 1.40, "boc"]], CNY=[["2026-12-01", 0.2, "owner"]])
+        doc = table(USD=[["2026-12-04", 1.42, "boc"], ["2026-12-01", 1.40, "boc"]], CNY=[["2026-12-01", 0.2, "user"]])
         self.assertEqual([p[0] for p in doc["rates"]["USD"]], ["2026-12-01", "2026-12-04"])
         self.assertEqual(json.loads(money.dumps(doc)), doc)
         self.assertEqual(json.loads(money.dumps(money.empty("CAD")))["rates"], {})
@@ -68,7 +68,7 @@ class Merge(unittest.TestCase):
 def workspace(**files):
     """A temporary folder with findata/ files: {bare name: json object or csv text}."""
     ws = tempfile.mkdtemp()
-    files.setdefault("profile.json", {"schema": 22, "home": "CAD", "owner": "T"})
+    files.setdefault("profile.json", {"schema": 22, "home": "CAD", "user": "T"})
     for name, body in files.items():
         p = layout.path(ws, name)
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -177,7 +177,7 @@ class Fetch(unittest.TestCase):
         self.assertEqual(after[os.path.relpath(layout.path(self.ws, "rates.json"), os.path.join(self.ws, "findata"))],
                          rates._sha(layout.path(self.ws, "rates.json")))
 
-    def test_but_not_over_an_edit_of_the_owners(self):
+    def test_but_not_over_an_edit_of_the_users(self):
         p = self.undo_record()
         before = json.load(open(p))["after"]
         with open(layout.path(self.ws, "rates.json"), "a") as f:
@@ -206,7 +206,7 @@ class Migrate21to22(unittest.TestCase):
     STEP = os.path.join(_paths.ROOT, "tools", "migrate_21to22.py")
 
     def migrate(self, **files):
-        files["profile.json"] = {"schema": 21, "owner": "T"}
+        files["profile.json"] = {"schema": 21, "user": "T"}
         ws = workspace(**files)
         self.addCleanup(shutil.rmtree, ws)
         p = subprocess.run([sys.executable, self.STEP, ws], capture_output=True, text=True)

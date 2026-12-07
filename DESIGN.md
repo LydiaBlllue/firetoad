@@ -7,7 +7,7 @@
 
 ## 1. Brand and language
 
-- Title: **FIRE Toad · `<owner>`**, the user's name from `findata/register/profile.json`, never typed
+- Title: **FIRE Toad · `<user>`**, the user's name from `findata/register/profile.json`, never typed
   into the markup. In the sidebar it is the product name, **FIRE Toad**, with the user's name in
   small type beneath it.
 - Interface language: **any language in `languages.py`, as the user switches** (English and

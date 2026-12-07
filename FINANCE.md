@@ -3,7 +3,7 @@
 > This file owns **the money logic**: how the target is computed, how each month is divided, what
 > counts as income. `CLAUDE.md` owns how the work is done, `DESIGN.md` owns how the dashboard
 > looks, and the user's own decisions — why these numbers, which account does what — are in
-> `OWNER.md`. The figures table below is kept current by `rebuild.py` and checked by D15; the
+> `USER.md`. The figures table below is kept current by `rebuild.py` and checked by D15; the
 > prose refers to it and never restates a number.
 
 ## 1. The goal: FIRE

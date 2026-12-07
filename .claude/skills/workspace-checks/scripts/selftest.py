@@ -45,13 +45,13 @@ def stage(root, dst):
     # .claude/ has to come too: S4 resolves the script paths README points at, and without it
     # every baseline run failed on paths that are perfectly fine in the real workspace.
     shutil.copytree(os.path.join(root, ".claude"), os.path.join(dst, ".claude"))
-    # OWNER.md is optional (a workspace may not have written one yet); README names it.
+    # USER.md is optional (a workspace may not have written one yet); README names it.
     # .gitignore too: S4 exempts the files a user writes and the tool deliberately does not ship
     # (setup-answers.json), and it learns which those are from there (2026-09-13).
     # LICENSE, CHANGELOG.md, RELEASE-ROADMAP.md, CONTRIBUTING.md, SECURITY.md and PRIVACY(.zh).md: README links to them,
     # and S4 resolves every link.
     # app.py too (2026-11-06): the local-app skill hands the reader `python3 app.py`, and S4 resolves it.
-    for f in ("CLAUDE.md", "DESIGN.md", "FINANCE.md", "README.md", "OWNER.md", ".gitignore", "LICENSE", "CHANGELOG.md", "RELEASE-ROADMAP.md",
+    for f in ("CLAUDE.md", "DESIGN.md", "FINANCE.md", "README.md", "USER.md", ".gitignore", "LICENSE", "CHANGELOG.md", "RELEASE-ROADMAP.md",
               "CONTRIBUTING.md", "SECURITY.md", "PRIVACY.md", "PRIVACY.zh.md", "app.py"):
         if os.path.exists(os.path.join(root, f)):
             shutil.copy2(os.path.join(root, f), dst)
@@ -195,7 +195,7 @@ def m_brand_half_renamed(r):
     # The real 2026-09-09 fault: profile.json was renamed and only the main dashboard followed;
     # the investment page kept the old brand. Since the two pages became one (2026-09-10) the
     # same disease is the page not following profile.json at all.
-    edit_json(r, layout.rel("profile.json"), lambda d: d.__setitem__("owner", "Renamed Owner"))
+    edit_json(r, layout.rel("profile.json"), lambda d: d.__setitem__("user", "Renamed User"))
 
 
 def m_readme_image_gone(r):
@@ -319,7 +319,7 @@ def m_fx_stale(r):
     # newest data rather than the calendar (so a clone checks clean), and that clock must still
     # see a rate that rotted inside it.
     _hold_euros(r)
-    edit_json(r, layout.rel("rates.json"), lambda d: d["rates"].__setitem__("EUR", [["2026-06-01", 1.5, "owner"]]))
+    edit_json(r, layout.rel("rates.json"), lambda d: d["rates"].__setitem__("EUR", [["2026-06-01", 1.5, "user"]]))
 def m_rate_missing(r):
     # A currency held with no rate at all counts as nothing in every total: never 1, and said.
     _hold_euros(r)
@@ -966,7 +966,7 @@ def types_check(root, base):
     sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard", "scripts"))
     import importlib, types
     upd = importlib.import_module("update")
-    ws = types.SimpleNamespace(owner="Nobody Here", broker="Somebroker", cp=None, loans=[], cp_rows=[],
+    ws = types.SimpleNamespace(user="Nobody Here", broker="Somebroker", cp=None, loans=[], cp_rows=[],
                                cards=[], bank_accts=[], rent=[1500.0])
     # a bill is named by its payee; a pre-authorized debit to anyone else is a payment (spending,
     # filed by its payee); rent sent by e-Transfer is rent (2026-10-29, FINANCE.md §3a)
@@ -1125,7 +1125,7 @@ def chequing_setup_check(root, base):
     if r.returncode or not os.path.exists(ans_p):
         return [f"  ✗ chequing setup: the draft failed ({(r.stdout + r.stderr).strip().splitlines()[-1:]})"]
     a = json.load(open(ans_p, encoding="utf-8"))
-    a["owner"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
+    a["user"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
     json.dump(a, open(ans_p, "w", encoding="utf-8"), indent=2)
     for script, args in (("setup/scripts/scaffold.py", ("--answers", ans_p, "--write")),
                          ("update-dashboard/scripts/rebuild.py", ("--write",)),
@@ -1494,7 +1494,7 @@ def card_only_setup_check(root, base):
     if r.returncode or not os.path.exists(ans_p):
         return [f"  ✗ card-only setup: the draft failed ({(r.stdout + r.stderr).strip().splitlines()[-1:]})"]
     a = json.load(open(ans_p, encoding="utf-8"))
-    a["owner"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
+    a["user"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
     json.dump(a, open(ans_p, "w", encoding="utf-8"), indent=2)
     for script, args in (("setup/scripts/scaffold.py", ("--answers", ans_p, "--write")),
                          ("update-dashboard/scripts/rebuild.py", ("--write",)),
@@ -1554,12 +1554,12 @@ def starter_check(root, base):
 
 def demo_clear_check(root, base):
     """Setup on a fresh clone leaves nothing of the demo user behind (2026-10: their statements
-    stayed in archive/ and their OWNER.md stayed loaded). Run the scaffold on a demo copy, with a
+    stayed in archive/ and their USER.md stayed loaded). Run the scaffold on a demo copy, with a
     file of the new user's already in archive/ and one with no tag at all: every file carrying a
-    demo tag goes, those two stay, and OWNER.md is the empty stub. A setup refused for bad answers
+    demo tag goes, those two stay, and USER.md is the empty stub. A setup refused for bad answers
     first has to leave archive/ exactly as it was."""
     sc = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "scaffold.py"))
-    stub = os.path.join(os.path.dirname(os.path.dirname(sc)), "data", "owner_stub.md")
+    stub = os.path.join(os.path.dirname(os.path.dirname(sc)), "data", "user_stub.md")
     if not (os.path.exists(sc) and os.path.exists(stub)):
         return []
     ws = os.path.join(base, "democlear"); os.makedirs(ws); stage(root, ws)
@@ -1573,7 +1573,7 @@ def demo_clear_check(root, base):
     demo = lambda: [f for f in os.listdir(arc) if re.match(r"\d{8}_", f) and any(f[9:].startswith(t + "_") for t in tags)]
     before = len(demo())
     ans = os.path.join(base, "democlear-answers.json")
-    answers = {"owner": "Alex Chen", "born": 1993, "currency": "CAD", "importDay": 26, "accounts": []}
+    answers = {"user": "Alex Chen", "born": 1993, "currency": "CAD", "importDay": 26, "accounts": []}
     json.dump(answers, open(ans, "w", encoding="utf-8"))
     refused = subprocess.run([sys.executable, sc, ws, "--answers", ans, "--write"], capture_output=True, text=True)
     after_refusal = len(demo())
@@ -1588,14 +1588,14 @@ def demo_clear_check(root, base):
     json.dump(answers, open(ans, "w", encoding="utf-8"))
     r = subprocess.run([sys.executable, sc, ws, "--answers", ans, "--write"], capture_output=True, text=True)
     left, kept = demo(), [f for f in keep if os.path.exists(os.path.join(arc, f))]
-    op = os.path.join(ws, "OWNER.md")
+    op = os.path.join(ws, "USER.md")
     is_stub = os.path.exists(op) and open(op, encoding="utf-8").read() == open(stub, encoding="utf-8").read()
     if before and refused.returncode != 0 and after_refusal == before and r.returncode == 0 and not left and kept == keep and is_stub:
-        return [f"  ✓ setup on the demo: {before} demo statement(s) cleared from archive/, the user's own and an untagged file kept, OWNER.md the empty stub; a refused setup cleared nothing"]
+        return [f"  ✓ setup on the demo: {before} demo statement(s) cleared from archive/, the user's own and an untagged file kept, USER.md the empty stub; a refused setup cleared nothing"]
     tail = (r.stdout + r.stderr).strip().splitlines()[-1:]
     return [f"  ✗ setup on the demo: {before} demo file(s), {after_refusal} after a refused run (exit {refused.returncode}), "
             f"{len(left)} left after setup (exit {r.returncode}{': ' + tail[0] if r.returncode and tail else ''}), "
-            f"kept {kept}, OWNER.md {'the stub' if is_stub else 'not the stub'}"]
+            f"kept {kept}, USER.md {'the stub' if is_stub else 'not the stub'}"]
 
 
 def propose_check(ws, man):
@@ -1646,10 +1646,10 @@ def propose_check(ws, man):
     if seen:
         miss.append(f"asked about account(s) {', '.join(seen)} that every statement already covers")
     out = []
-    ok = not miss and got_h == want_h and {"owner", "born"} <= ids
+    ok = not miss and got_h == want_h and {"user", "born"} <= ids
     detail = (f"{len(got)} statement account(s), {got_h} of {want_h} broker account(s), {len(ids)} question(s) left open"
               + (f"; missed {', '.join(miss)}" if miss else "")
-              + ("" if {"owner", "born"} <= ids else "; the user's name or birth year was not asked"))
+              + ("" if {"user", "born"} <= ids else "; the user's name or birth year was not asked"))
     out.append(f"  {'✓' if ok else '✗'} setup draft: {detail}")
     return out
 
@@ -2040,7 +2040,7 @@ def update_batch_check(root, base):
     if os.path.exists(hold) and docs.get("Holdings"):
         rows = list(csv.DictReader(open(hold, encoding="utf-8")))
         alien = dict(rows[0], **{"Account Name": "someone else", "Account Number": "ZZ0000000CAD",
-                                 "Symbol": "ZZZQ", "Name": "Not the owner's fund"})
+                                 "Symbol": "ZZZQ", "Name": "Not the user's fund"})
         src = os.path.join(ws, "inbox", "holdings-report-2099-01-01.csv")
         with open(src, "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), quoting=csv.QUOTE_ALL); w.writeheader(); w.writerows(rows + [alien])
@@ -2122,9 +2122,9 @@ def _bmo_pdf(ws, out, acc, start, end, opening, rows):
     import importlib.util
     sp = importlib.util.spec_from_file_location("fx_ms", os.path.join(ws, "tools", "fixtures.py"))
     fx = importlib.util.module_from_spec(sp); sp.loader.exec_module(fx)
-    owner = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8")).get("owner", "Owner")
+    holder = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8")).get("user", "User")
     digits = re.sub(r"\D", "", acc.get("id") or "") or "0000"
-    fx.write_pdf(out, fx.bmo_banking(acc["name"], digits, start, end, opening, rows, owner))
+    fx.write_pdf(out, fx.bmo_banking(acc["name"], digits, start, end, opening, rows, holder))
     return out
 
 
@@ -2651,7 +2651,7 @@ def own_name_check(root, base):
         return []
     fd = lambda n: layout.path(ws, n)
     prof = json.load(open(fd("profile.json"), encoding="utf-8"))
-    legal = re.sub(r"[^A-Z0-9]", "", prof["owner"].upper())
+    legal = re.sub(r"[^A-Z0-9]", "", prof["user"].upper())
     reg = json.load(open(fd("accounts.json"), encoding="utf-8"))
     docs = {d["key"]: d for d in reg["documents"]}; by_key = {a["key"]: a for a in reg["accounts"]}
     pick = None
@@ -2668,7 +2668,7 @@ def own_name_check(root, base):
     if not pick:
         return []
     strip_statement(ws, pick)
-    prof["owner"] = "Em " + prof["owner"].split()[-1]          # the name she goes by, not the bank's
+    prof["user"] = "Em " + prof["user"].split()[-1]          # the name she goes by, not the bank's
     json.dump(prof, open(fd("profile.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
     n_dec = len(json.load(open(fd("decisions.json"), encoding="utf-8")).get("decisions", []))
@@ -3182,7 +3182,7 @@ def local_app_setup_check(root, base):
     made = sorted(os.path.relpath(os.path.join(d, f), ws) for d, _, fs in os.walk(os.path.join(ws, "findata")) for f in fs)
     if made != [os.path.join("findata", "register", "profile.json")]:
         bad.append("Create my folder left more than a profile.json in findata/: " + ", ".join(made[:4]))
-    demo_owner = json.load(open(layout.path(copies["api"][0], "profile.json"), encoding="utf-8")).get("owner") or ""
+    demo_user = json.load(open(layout.path(copies["api"][0], "profile.json"), encoding="utf-8")).get("user") or ""
     proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     answers = None
     try:
@@ -3230,7 +3230,7 @@ def local_app_setup_check(root, base):
         if not sc or not sc["accounts"]["rows"]:
             bad.append(f"GET /api/setup drafted no accounts from two statements ({st})")
             sc = {"day": {"suggest": 1}, "money": {"everyday": {}}}
-        answers = {"owner": "Sam Lee", "born": "", "importDay": sc["day"]["suggest"], "accounts": [], "added": [],
+        answers = {"user": "Sam Lee", "born": "", "importDay": sc["day"]["suggest"], "accounts": [], "added": [],
                    "money": {"takeHome": "", "invest": "", "everyday": sc["money"]["everyday"].get("suggest") or "",
                              "planBase": "", "committed": [], "pensions": []}, "goal": ""}
         def wait_job():
@@ -3307,15 +3307,15 @@ def local_app_setup_check(root, base):
     finally:
         proc.kill(); proc.wait()
     prof = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8"))
-    if prof.get("owner") != "Sam Lee" or prof.get("born") is not None or prof.get("demo"):
-        bad.append(f"profile.json after the wizard: {prof.get('owner')!r}, born {prof.get('born')!r}, demo {prof.get('demo')!r}")
+    if prof.get("user") != "Sam Lee" or prof.get("born") is not None or prof.get("demo"):
+        bad.append(f"profile.json after the wizard: {prof.get('user')!r}, born {prof.get('born')!r}, demo {prof.get('demo')!r}")
     out = run("check_data.py", ["."], ws)
     bad += [l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
-    if demo_owner:
+    if demo_user:
         # findata/ and the page; archive/ holds the uploaded originals, whoever's name is printed on them
         held = [os.path.relpath(os.path.join(d, f), ws) for top in ("findata", "dashboards")
                 for d, _, fs in os.walk(os.path.join(ws, top)) for f in fs
-                if demo_owner.encode() in open(os.path.join(d, f), "rb").read()]
+                if demo_user.encode() in open(os.path.join(d, f), "rb").read()]
         if held:
             bad.append("the demo user reached the made folder: " + ", ".join(held[:3]))
     # the same answers through the verb on the command line
@@ -3344,7 +3344,7 @@ NOFILES_ADDED = [{"inst": "BMO", "name": "Everyday chequing", "kind": "Chequing"
 
 
 def nofiles_answers():
-    return {"owner": "Sam Lee", "born": "", "importDay": 1, "accounts": [], "added": [dict(x) for x in NOFILES_ADDED],
+    return {"user": "Sam Lee", "born": "", "importDay": 1, "accounts": [], "added": [dict(x) for x in NOFILES_ADDED],
             "money": {"takeHome": "4000", "invest": "", "everyday": "1500", "planBase": "", "committed": [], "pensions": []},
             "goal": ""}
 
@@ -3741,7 +3741,7 @@ def ai_sidecar_check(root, base):
                                                       cwd=ws, capture_output=True, text=True, timeout=300)
             step("setup/scripts/propose.py", "--write")
             ans_p = layout.path(ws, "setup-answers.json")
-            a = json.load(open(ans_p, encoding="utf-8")); a["owner"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
+            a = json.load(open(ans_p, encoding="utf-8")); a["user"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
             json.dump(a, open(ans_p, "w", encoding="utf-8"), indent=2)
             step("setup/scripts/scaffold.py", "--answers", ans_p, "--write")
             step("update-dashboard/scripts/rebuild.py", "--write")

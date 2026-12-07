@@ -243,7 +243,7 @@ class Asked(Base):
         identify.choose(self.root, "statement.txt", "doc:TD A")
         os.rename(self.p, os.path.join(self.root, "inbox", "other.txt"))
         r = identify.inbox(self.root)[0]
-        self.assertEqual((r["key"], r["by"]), ("TD A", "owner"))
+        self.assertEqual((r["key"], r["by"]), ("TD A", "user"))
 
     def test_left_alone_is_not_asked_again_until_taken_back(self):
         identify.choose(self.root, "statement.txt", "skip")
@@ -275,7 +275,7 @@ class Asked(Base):
 
 
 class NamedAndLeft(Base):
-    """"Not to be imported" is the owner's word about the file, so it holds for a file that names
+    """"Not to be imported" is the user's word about the file, so it holds for a file that names
     its own account too. Until 2026-12-07 the answer was read only for a file nothing names: the
     statement of an account since closed was set aside, the answer kept, and the file asked about
     again at the next look."""
@@ -292,7 +292,7 @@ class NamedAndLeft(Base):
         r = identify.inbox(self.root)[0]
         self.assertEqual((r["key"], r["by"], r["skip"]), ("BMO OFX", "contents", False))
         r = identify.choose(self.root, "anything.qfx", "skip")
-        self.assertEqual((r["skip"], r["key"], r["doc"], r["label"], r["by"]), (True, None, None, None, "owner"))
+        self.assertEqual((r["skip"], r["key"], r["doc"], r["label"], r["by"]), (True, None, None, None, "user"))
         r = identify.inbox(self.root)[0]                                   # and when the file is read again
         self.assertEqual((r["skip"], r["key"], r["pending"]), (True, None, False))
         identify.choose(self.root, "anything.qfx", "ask")
@@ -312,7 +312,7 @@ class NamedAndLeft(Base):
 
     def test_which_document_it_is_stays_the_files_to_say(self):
         h = identify.sha(os.path.join(self.root, "inbox", "anything.qfx"))
-        identify._update(self.root, lambda s: s["owner"].__setitem__(h, {"doc": "TD A"}))    # an answer left from before
+        identify._update(self.root, lambda s: s["user"].__setitem__(h, {"doc": "TD A"}))    # an answer left from before
         r = identify.inbox(self.root)[0]
         self.assertEqual((r["key"], r["by"]), ("BMO OFX", "contents"))
 

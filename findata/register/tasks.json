@@ -1,5 +1,5 @@
 {
-  "note": "Open tasks, shown on Data → Tasks. Added and closed out loud by the owner; `due` is optional and sorts to the top; `status: done` moves a task to the closed list.",
+  "note": "Open tasks, shown on Data → Tasks. Added and closed out loud by the user; `due` is optional and sorts to the top; `status: done` moves a task to the closed list.",
   "tasks": [
     {
       "added": "2026-09-07",

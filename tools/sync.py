@@ -2,7 +2,7 @@
 """sync.py — push the tool into a workspace, and never anything else.
 
 The tool is this repository. A workspace is a folder somewhere else (an iCloud folder, say) that
-holds one person's findata/, their inbox/ and archive/, their OWNER.md — and a copy of the tool.
+holds one person's findata/, their inbox/ and archive/, their USER.md — and a copy of the tool.
 This script refreshes that copy:
 
     python3 tools/sync.py <workspace>              # copy the tool in, then rebuild the dashboards
@@ -14,7 +14,7 @@ This script refreshes that copy:
 
 What it copies: `.claude/` (the skills and the hook settings), `templates/dashboards/`, the three
 governing documents, and `docs/` minus the demo screenshots. What it never touches: `findata/`,
-`inbox/`, `archive/`, `dashboards/` (rebuild.py writes those), `OWNER.md`, `decisions/` (the
+`inbox/`, `archive/`, `dashboards/` (rebuild.py writes those), `USER.md`, `decisions/` (the
 user's dated history), `.private/`.
 
 FINANCE.md is the one file with a seam: the prose is the tool's, the figures table is the
@@ -63,12 +63,13 @@ SYNCED = [
 ]
 # A tool file that was renamed leaves its old copy in every folder synced before, and a stale
 # copy is read as current. The old name goes when the new one has arrived (2026-11-13).
-RENAMED = {"ROADMAP.md": "RELEASE-ROADMAP.md"}
+RENAMED = {"ROADMAP.md": "RELEASE-ROADMAP.md",
+           ".claude/skills/setup/data/owner_stub.md": ".claude/skills/setup/data/user_stub.md"}
 
-NEVER = ("findata", "inbox", "archive", "dashboards", "OWNER.md", "decisions", ".private", "feedback", "product")
+NEVER = ("findata", "inbox", "archive", "dashboards", "USER.md", "decisions", ".private", "feedback", "product")
 
-# The empty OWNER.md a new user starts from; setup writes the same file over the demo's.
-OWNER_STUB = os.path.join(TOOL, ".claude", "skills", "setup", "data", "owner_stub.md")
+# The empty USER.md a new user starts from; setup writes the same file over the demo's.
+USER_STUB = os.path.join(TOOL, ".claude", "skills", "setup", "data", "user_stub.md")
 
 GUARD = """#!/bin/sh
 # Installed by tools/sync.py --install-guard. Refuses a commit whose staged files contain any
@@ -276,10 +277,10 @@ def main(argv):
     for rel in NEVER:
         pass  # listed for the reader: nothing here is written by this script
 
-    owner = os.path.join(ws, "OWNER.md")
-    if not os.path.exists(owner) and not check:
-        shutil.copyfile(OWNER_STUB, owner)
-        print("  → OWNER.md (empty stub — it is yours to fill)")
+    notes = os.path.join(ws, "USER.md")
+    if not os.path.exists(notes) and not check:
+        shutil.copyfile(USER_STUB, notes)
+        print("  → USER.md (empty stub — it is yours to fill)")
     for d in ("inbox", "archive"):
         if not check:
             os.makedirs(os.path.join(ws, d), exist_ok=True)

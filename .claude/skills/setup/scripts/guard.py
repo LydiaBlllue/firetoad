@@ -22,7 +22,9 @@ import stat
 import subprocess
 import sys
 
-DATA = ("findata/", "inbox/", "archive/", "dashboards/", "decisions/", "OWNER.md", ".private/")
+# OWNER.md is USER.md's name before schema 24: a folder not converted yet still has its notes there,
+# and the guard keeps them out of a commit all the same.
+DATA = ("findata/", "inbox/", "archive/", "dashboards/", "decisions/", "USER.md", "OWNER.md", ".private/")
 PROFILES = ("findata/register/profile.json", "findata/profile.json")
 MARK = "# jade-toad data guard"   # the product's first name, kept: installed hooks are found by it
 LINE = MARK + '\npython3 "$(git rev-parse --show-toplevel)/.claude/skills/setup/scripts/guard.py" || exit 1\n'
@@ -92,7 +94,7 @@ def main(argv):
         print(f"  ✗ [G1] {f}: your own data, staged for a repository with a remote ({', '.join(remotes)})")
     if len(bad) > 20:
         print(f"  ✗ [G1] … and {len(bad) - 20} more")
-    print("data guard: nothing committed. Unstage them (git restore --staged findata dashboards OWNER.md);"
+    print("data guard: nothing committed. Unstage them (git restore --staged findata dashboards USER.md);"
           " your data stays on this computer.")
     return 1
 

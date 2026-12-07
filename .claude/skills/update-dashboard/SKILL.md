@@ -202,7 +202,7 @@ when an account nothing delivers is left unexplained.
   hashing, never by trusting the name: an identical pair that classifies as two documents means
   one of them never arrived; a pair that classifies as one is a copy.
 
-The user's own banks, and what each one does, are in `OWNER.md`.
+The user's own banks, and what each one does, are in `USER.md`.
 
 **Two more that have already caused a wrong number:**
 

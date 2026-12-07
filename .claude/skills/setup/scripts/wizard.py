@@ -131,9 +131,9 @@ def screens(draft, today):
               if isinstance((a.get("doc") or {}).get("closes"), int)]
     day = (max(closes) % 28) + 1 if closes else int(draft.get("importDay") or 1)
     return {
-        # the name the statements carry is the owner question's `suggest`, not the draft's `owner`
+        # the name the statements carry is the user question's `suggest`, not the draft's `user`
         # (which stays None until answered); the first simulation showed an empty name field
-        "owner": {"suggest": draft.get("owner") or (q.get("owner") or {}).get("suggest"), "ask": (q.get("owner") or {}).get("q")},
+        "user": {"suggest": draft.get("user") or (q.get("user") or {}).get("suggest"), "ask": (q.get("user") or {}).get("q")},
         "born": {"ask": (q.get("born") or {}).get("q")},
         "accounts": {"rows": accounts, "roles": [{"key": k, "label": l, "why": w} for k, l, w in ROLES],
                      "ask": (q.get("accounts") or {}).get("q"), "missing": (q.get("missing") or {}).get("q"),
@@ -193,9 +193,9 @@ def merge(draft, answers, today):
     been through every screen — skipping is an answer the skill allows."""
     a = json.loads(json.dumps(draft))
     a.pop("_open", None)
-    own = (answers.get("owner") or "").strip()
+    own = (answers.get("user") or "").strip()
     if own:
-        a["owner"] = own
+        a["user"] = own
     born = _num(answers.get("born"))
     if born and 1900 < born < 2100:
         a["born"] = int(born)
@@ -242,7 +242,7 @@ def merge(draft, answers, today):
     for i in not_mine:
         acc = a["accounts"][i]
         a.setdefault("notOwned", []).append({"id": acc["id"], "name": acc.get("name"), "inst": acc.get("inst"),
-                                             "why": f"{today} setup: not the owner's money", "asof": today})
+                                             "why": f"{today} setup: not the user's money", "asof": today})
     # accounts the files do not show: the user's word, with the balance they read off the app.
     # No `src` here: the scaffold decides it from what covers the row (a bank account no file
     # covers is a typed banks.json row, a TFSA a typed register row, a home `src` none). A blank
@@ -335,10 +335,10 @@ def apply(root, answers, write=False, say=None):
         emit("  ✗ no account yet: add one by hand with today's balance, or drop a bank or card statement "
              "(PDF or OFX) or a broker export (CSV), the kind FIRE Toad reads", loud_line=True)
         return verbs.result(res, 1, lines)
-    if not a.get("owner"):
+    if not a.get("user"):
         emit("  ✗ a name is needed: it is shown under the FIRE Toad wordmark", loud_line=True)
         return verbs.result(res, 1, lines)
-    emit(f"=== setup — {a['owner']}, {len(a.get('accounts') or [])} account(s), import day {a.get('importDay', 1)} ===")
+    emit(f"=== setup — {a['user']}, {len(a.get('accounts') or [])} account(s), import day {a.get('importDay', 1)} ===")
     if not write:
         emit("  nothing written. Run with --write to build the workspace.")
         return verbs.result(res, 0, lines)

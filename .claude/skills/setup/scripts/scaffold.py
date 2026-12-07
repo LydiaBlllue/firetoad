@@ -134,7 +134,7 @@ def load_answers(path):
     if open_q:
         die(f"{len(open_q)} setup question(s) still open in the answers file — answer them first:\n    "
             + "\n    ".join(f"· {q.get('q', q)}" for q in open_q))
-    for req in ("owner", "accounts"):
+    for req in ("user", "accounts"):
         if not a.get(req):
             die(f"setup-answers.json has no {req!r} — the interview did not finish")
     for i, acc in enumerate(a["accounts"]):
@@ -211,7 +211,7 @@ def build(a, today):
         "note": "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                 "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting.",
         "schema": 24,
-        "owner": a["owner"],
+        "user": a["user"],
         # the home currency every cross-currency total is in (money.py, schema 22)
         "home": cur,
         # A question skipped is null, never a default that reads as a fact (2026-10-28, first
@@ -486,7 +486,7 @@ def build(a, today):
         "note": "One net-worth point per month, appended on every 'update dashboards' when the "
                 "holdings export reaches a new month.", "snapshots": []}, indent=2) + "\n"
     out[layout.rel("tasks.json")] = json.dumps({
-        "note": "Open tasks, shown on Data → Tasks. Added and closed out loud by the owner.",
+        "note": "Open tasks, shown on Data → Tasks. Added and closed out loud by the user.",
         "tasks": []}, indent=2) + "\n"
     out[layout.rel("filings.json")] = json.dumps({
         "note": "Which month each document was filed, keyed by accounts.json documents[].key. "
@@ -495,10 +495,10 @@ def build(a, today):
         # workspace used to raise one D14 warning per document, 2026-09-11).
         "filed": {d["key"]: [] for d in documents}}, ensure_ascii=False, indent=2) + "\n"
     out[layout.rel("imports.json")] = json.dumps({
-        "note": "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the owner was asked (`asked`). Data → Updates renders it; the import report IS this record. Every sentence here reaches the page: write it about the owner's money, never about the tool — no 'I', no rule numbers, no file names.",
+        "note": "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the user was asked (`asked`). Data → Updates renders it; the import report IS this record. Every sentence here reaches the page: write it about the user's money, never about the tool — no 'I', no rule numbers, no file names.",
         "imports": []}, ensure_ascii=False, indent=2) + "\n"
     out[layout.rel("decisions.json")] = json.dumps({
-        "note": "What is waiting for the owner to confirm, written by the import: a merchant seen for the first time, an e-Transfer typed by default, a transfer whose other side is unknown, a file nobody could name. Each item: `added`, `kind` (merchant / transfer / file / classification), `what` (one sentence, about the money), `default` (what was assumed meanwhile), `source` (which statement, which line), `status` open / confirmed, and once confirmed `answer` and `resolved`. Data → Updates lists the open ones and the page header counts them. Separate from tasks.json: these are produced by an import and disappear on a word; tasks are the owner's own.",
+        "note": "What is waiting for the user to confirm, written by the import: a merchant seen for the first time, an e-Transfer typed by default, a transfer whose other side is unknown, a file nobody could name. Each item: `added`, `kind` (merchant / transfer / file / classification), `what` (one sentence, about the money), `default` (what was assumed meanwhile), `source` (which statement, which line), `status` open / confirmed, and once confirmed `answer` and `resolved`. Data → Updates lists the open ones and the page header counts them. Separate from tasks.json: these are produced by an import and disappear on a word; tasks are the user's own.",
         "decisions": []}, ensure_ascii=False, indent=2) + "\n"
     out[layout.rel("investment_history.json")] = json.dumps({
         "note": "One snapshot per 'update dashboards'. The first arrives with your first holdings "
@@ -515,7 +515,7 @@ def build(a, today):
     if a.get("fx"):
         money.add(rates, "USD", [[a.get("fxAsof") or today, float(a["fx"]), "broker"]])
     if fgn.get("currency") and fgn.get("cadPerUnit"):
-        money.add(rates, fgn["currency"], [[today, float(fgn["cadPerUnit"]), "owner"]])
+        money.add(rates, fgn["currency"], [[today, float(fgn["cadPerUnit"]), "user"]])
     out[layout.rel("rates.json")] = money.dumps(rates)
 
     # Only a holdings export brings positions; a TFSA typed by hand has none, and an empty export
@@ -537,11 +537,11 @@ def build(a, today):
 PRIVATE = ("findata/", "dashboards/", "decisions/")
 
 
-OWNER_STUB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "owner_stub.md")
+USER_STUB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "user_stub.md")
 
 
 def clear_demo(root):
-    """The rest of the demo user: the originals in archive/ and their OWNER.md. Left behind, the
+    """The rest of the demo user: the originals in archive/ and their USER.md. Left behind, the
     statements of a person who does not exist sat beside the new user's own, and CLAUDE.md went on
     loading their notes (2026-10). Only files carrying one of the demo register's archive tags go —
     read before the new register replaces it — so anything else in archive/ stays."""
@@ -560,11 +560,11 @@ def clear_demo(root):
             gone.append(f)
     if gone:
         print(f"  − demo statements cleared from archive/: {len(gone)} file(s)")
-    owner = os.path.join(root, "OWNER.md")
-    had_notes = os.path.exists(owner) and open(owner, "rb").read() != open(OWNER_STUB, "rb").read()
-    shutil.copyfile(OWNER_STUB, owner)
+    notes = os.path.join(root, "USER.md")
+    had_notes = os.path.exists(notes) and open(notes, "rb").read() != open(USER_STUB, "rb").read()
+    shutil.copyfile(USER_STUB, notes)
     # a folder the app made never had the demo user's notes in it (2026-11-08)
-    print("  → OWNER.md: an empty one, yours to fill" + (" (the demo user's notes are gone)" if had_notes else ""))
+    print("  → USER.md: an empty one, yours to fill" + (" (the demo user's notes are gone)" if had_notes else ""))
 
 
 def keep_private(root, today):

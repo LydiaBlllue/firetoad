@@ -508,7 +508,7 @@ def check(root):
             if p9 is None:
                 err("D9", f"no exchange rate for {cur} in rates.json: everything held in {cur} counts as "
                           f"nothing. Run .claude/skills/update-dashboard/scripts/rates.py . --write, or type "
-                          f"its rate (source owner) if the Bank of Canada does not publish it", "reconcile")
+                          f"its rate (source user) if the Bank of Canada does not publish it", "reconcile")
                 continue
             age = (now - datetime.date.fromisoformat(p9[1])).days
             if age > 45:

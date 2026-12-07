@@ -8,7 +8,7 @@ thing that writes to `dashboards/`. (Until 2026-09-10 the investing pages were a
 `investment_dashboard.html`; they are the Investing group of the one page now.)
 
 **Read `FINANCE.md` before touching a number, `DESIGN.md` before touching the page, and
-`OWNER.md` before assuming anything about whose workspace this is.** The first two are the
+`USER.md` before assuming anything about whose workspace this is.** The first two are the
 specification; the third is the user's — their accounts, their banks, their decisions and the
 mistakes that taught them. Anything agreed out loud has to land in one of the three or it does not
 survive the next session.
@@ -16,7 +16,7 @@ survive the next session.
 Three kinds of writing, three lifetimes: **the spec** (these documents — what is true today, no
 history), **dated records** (the tool's are `CHANGELOG.md`; a user's are the files in their
 `decisions/` folder, which the sync never touches — read when the question is *why*), and
-**data** (`findata/`). `OWNER.md` stays short by keeping only the first kind: a replaced decision
+**data** (`findata/`). `USER.md` stays short by keeping only the first kind: a replaced decision
 moves, dated, into `decisions/` with a one-line pointer left behind.
 
 ⚠ **This file states no current figures.** Every live number is in the `LINT:FIGURES` table in
@@ -73,7 +73,7 @@ The rest of `findata/`, and what each carries:
 | `rules.json` | the investing buckets and their target bands, the user's theses (`notes`) and `checkpoints`, `assetClass` — what each ETF holds (stocks / bonds / cash / gold / crypto), the one thing the broker's export cannot say — and `principles`, the user's high-level rules, each naming a check the Investing overview runs today (with `placement`, which account each holding belongs in) |
 | `merchants.json` | merchant → category |
 | `senders.json` | who sends money by e-Transfer → what it is (Payroll / Gift / Other / Transfer / Repayment), answered once; the import types the next one by it and does not ask — the rule a user used to keep in prose, as data both doors read (2026-11-07) |
-| `rates.json` | one exchange rate a day for every currency the workspace holds or needs, in the home currency, each with its source — the Bank of Canada's (`boc`), fetched by `rates.py` at each import and once a day when the app opens; one the user typed (`owner`); the broker's from setup (`broker`), standing in until the bank's arrive. `money.py` in the update-dashboard scripts is the one lookup: a day takes the newest rate on or before it, and a currency with no rate is None, never 1 (D9). Schema 22 folded fx.json, foreign.json's `cadPerUnit` and prices.json's `usdcad` into it. The page converts only through its `toHome()`, over the `HOME` and `RATES` constants rebuild.py writes from this table; no page code names a currency as home (S13) |
+| `rates.json` | one exchange rate a day for every currency the workspace holds or needs, in the home currency, each with its source — the Bank of Canada's (`boc`), fetched by `rates.py` at each import and once a day when the app opens; one the user typed (`user`); the broker's from setup (`broker`), standing in until the bank's arrive. `money.py` in the update-dashboard scripts is the one lookup: a day takes the newest rate on or before it, and a currency with no rate is None, never 1 (D9). Schema 22 folded fx.json, foreign.json's `cadPerUnit` and prices.json's `usdcad` into it. The page converts only through its `toHome()`, over the `HOME` and `RATES` constants rebuild.py writes from this table; no page code names a currency as home (S13) |
 | `prices.json` | the benchmark's daily prices (dividends included), fetched by `prices.py` at each import for the fund `rules.json` `benchmark` names — with `rates.json` and `returns.json`, the files in `findata/` that come from outside the user's statements; absent until the first fetch |
 | `returns.json` | a year a row since 1928: US stocks, T-bills, 10-year Treasuries and gold (Damodaran, NYU Stern) and US inflation (BLS CPI-U), fetched by the same `prices.py`; the Drawdown page replays the plan through it |
 | `foreign.json` | foreign-currency accounts; an empty list is the supported way to say there are none |
@@ -241,7 +241,7 @@ which registered account it is, or not to be imported (`POST /api/identify`, 1.5
 imported" holds for any file, one that names its own account included (a closed account's
 statement, set aside from the panel); which document a file is stays the file's to say first.
 **`setting.py`** (1.0.5) changes one of the numbers that are the user's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
-**`close_account.py`** (2026-12-06) says an account is no longer used, or is used again: it writes one thing, `closed` (the day), on the account's row, and from that day the account is in no total and nothing is asked of it — `live.py` is the one place every reader asks (FINANCE.md §8a), and it answers for a document's `until` too. The dashboard's Accounts page opens an account beside the list and posts to it through the app (`POST /api/account/close`: a look first, what net worth would do, then the write); a chat calls the same script. D33 holds a register edited by hand to the same. The look is `rebuild.derive` on the same files with the one row changed, which is why what a closed account held is taken out in `derive` and not as the files are read; a rebuild or a check that does not finish after the write is said (`rebuilt` false, exit 2), never "the page is rebuilt". `closed` is why the data is schema 24: no file changes shape, and a tool at 23 would count a closed account again (`tools/migrate_23to24.py`).
+**`close_account.py`** (2026-12-06) says an account is no longer used, or is used again: it writes one thing, `closed` (the day), on the account's row, and from that day the account is in no total and nothing is asked of it — `live.py` is the one place every reader asks (FINANCE.md §8a), and it answers for a document's `until` too. The dashboard's Accounts page opens an account beside the list and posts to it through the app (`POST /api/account/close`: a look first, what net worth would do, then the write); a chat calls the same script. D33 holds a register edited by hand to the same. The look is `rebuild.derive` on the same files with the one row changed, which is why what a closed account held is taken out in `derive` and not as the files are read; a rebuild or a check that does not finish after the write is said (`rebuilt` false, exit 2), never "the page is rebuilt". `closed` is one reason the data is schema 24: no file changes shape for it, and a tool at 23 would count a closed account again. The other is a name: `OWNER.md` became `USER.md` and the stored `owner` became `user` (profile.json, the typed rate's source, `.firetoad/identified.json`); `tools/migrate_23to24.py` does both, and the tool reads only the new names.
 **Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the
 folder or makes one — a made one holds the tool and a profile.json marked `blank`, no demo data (remembered in the system's application-support folder, outside the
@@ -412,6 +412,6 @@ rule, a "(1)" rule and a contents fallback, and still named none of a user's 68 
 - Explain a technical term in one plain sentence the first time it appears.
 - One disclaimer per reply, never repeated.
 - Do not read anything outside this folder unprompted.
-- The user's language, banks and decisions are in `OWNER.md`, loaded below.
+- The user's language, banks and decisions are in `USER.md`, loaded below.
 
-@OWNER.md
+@USER.md

@@ -415,7 +415,7 @@ def _load(root):
         st = {}
     st.setdefault("register", "")
     st.setdefault("files", {})
-    st.setdefault("owner", {})
+    st.setdefault("user", {})
     return st
 
 
@@ -438,7 +438,7 @@ def _update(root, fn):
 
 def identify(root, path, reg=None, read=True, name=None, h=None):
     """What one file is: {name, path, sha, doc (the register's document or None), key, label,
-    by ("contents" | "name" | "owner"), kind, why, code, skip, pending}.
+    by ("contents" | "name" | "user"), kind, why, code, skip, pending}.
 
     read=False never opens the file beyond its hash: a file nobody has read yet comes back
     `pending` (the panel draws at once and the server reads it in the background)."""
@@ -450,7 +450,7 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
     docs = {d["key"]: d for d in reg.get("documents", [])}
     res = {"name": name, "path": path, "sha": h, "doc": None, "key": None, "label": None, "by": None,
            "kind": None, "why": None, "code": None, "end": None, "also": {}, "skip": False, "pending": False}
-    mine = st["owner"].get(h)
+    mine = st["user"].get(h)
     kept = st["files"].get(h) if st.get("register") == rh else None
     if kept is None and read:
         kept = name_file(path, reg, name)
@@ -465,16 +465,16 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
         res["key"] = kept.get("doc") if kept.get("doc") in docs else None
     elif not mine:
         res["pending"] = True
-    # "Not to be imported" is the owner's word about the file, so it holds whatever the file says
+    # "Not to be imported" is the user's word about the file, so it holds whatever the file says
     # of itself: a statement that names an account since closed is set aside this way. Until
     # 2026-12-07 the answer was read only for a file nothing names, so for that statement it was
     # kept and never followed, and the panel asked again. A file left alone is nobody's: it has
     # no document, so nothing counts it as waiting to be filed. Which document a file is stays
-    # the file's to say first; the owner's "doc:" answers only where it says nothing.
+    # the file's to say first; the user's "doc:" answers only where it says nothing.
     if mine and mine.get("skip"):
-        res.update(skip=True, by="owner", pending=False, key=None)
+        res.update(skip=True, by="user", pending=False, key=None)
     elif mine and not res["key"] and mine.get("doc") in docs:
-        res.update(key=mine["doc"], by="owner", pending=False)
+        res.update(key=mine["doc"], by="user", pending=False)
     if res["key"]:
         res["doc"] = docs[res["key"]]
         res["label"] = label(res["doc"])
@@ -506,10 +506,10 @@ def inbox(root, read=True):
     out = [identify(root, p, reg, read=read, name=n, h=hashes[p]) for n, p in paths]
     here = set(hashes.values())
     st = _load(root)
-    if set(st["files"]) - here or set(st["owner"]) - here:
+    if set(st["files"]) - here or set(st["user"]) - here:
         def prune(s):
             s["files"] = {k: v for k, v in s["files"].items() if k in here}
-            s["owner"] = {k: v for k, v in s["owner"].items() if k in here}
+            s["user"] = {k: v for k, v in s["user"].items() if k in here}
         _update(root, prune)
     return out
 
@@ -553,9 +553,9 @@ def choose(root, name, choice):
     h = sha(path)
     def put(s):
         if ans is None:
-            s["owner"].pop(h, None)
+            s["user"].pop(h, None)
         else:
-            s["owner"][h] = ans
+            s["user"][h] = ans
     _update(root, put)
     return identify(root, path, reg, read=False, name=name, h=h)
 
