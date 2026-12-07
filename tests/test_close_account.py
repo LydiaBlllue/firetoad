@@ -327,6 +327,17 @@ class Exports(Demo):
         self.assertNotIn("was closed on", said)
         self.assertIn("holdings-report-2026-09-20.csv  \u2192  archive/", said)     # planned, not held
 
+    def test_the_result_counts_the_files_it_files_and_not_a_held_one(self):
+        # `filed` is the number the panel's heading says ("Import 1 file"): a file held back is not in it
+        tfsa = self.row("ws-tfsa")
+        self.shut("ws-tfsa", tfsa["asof"])
+        self.drop("holdings-report-2026-09-20.csv")
+        r = update.run(self.tmp)
+        self.assertEqual((r.get("filed"), len(r.get("held") or [])), (0, 1))
+        self.drop("holdings-report-2026-09-20.csv", keep=lambda l: tfsa["id"] not in l)
+        r = update.run(self.tmp)
+        self.assertEqual((r.get("filed"), len(r.get("held") or [])), (1, 0))
+
     def test_activities_up_to_the_closing_day_are_history_and_later_ones_are_asked_about(self):
         tfsa = self.row("ws-tfsa")
         self.shut("ws-tfsa", "2026-12-31")                                # after every activity on file

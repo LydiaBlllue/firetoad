@@ -3616,14 +3616,27 @@ def panel_stays_check(root, base):
                 # 5. the import: while it runs no press changes the step (Import and the bar pressed in
                 #    one breath, so the run cannot have ended in between); then its result stays,
                 #    with the way on under it, until that is pressed
-                during = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"3\"]').click();"
-                                     " return +document.querySelector('.card.view.show').getAttribute('data-view'); }")
+                # the heading says the stage, and counts the files that are filed (2026-12-07)
+                heading = lambda: pg.evaluate("() => document.getElementById('v2h').textContent")
+                arch = os.path.join(ws, "archive"); filed0 = len(os.listdir(arch)) if os.path.isdir(arch) else 0
+                m_h = re.match(r"Import (\d+) (files?)$", heading())
+                n_in, files_word = (int(m_h.group(1)), m_h.group(2)) if m_h else (0, "files")
+                if not m_h or (n_in == 1) != (files_word == "file"):
+                    bad.append(f"before the import the heading of step 2 says {heading()!r}")
+                during, h_run = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"3\"]').click();"
+                                     " return [+document.querySelector('.card.view.show').getAttribute('data-view'), document.getElementById('v2h').textContent]; }")
                 if during != 2:
                     bad.append(f"the bar pressed while the import ran led to step {during}")
+                if h_run != f"Importing {n_in} {files_word}\u2026":
+                    bad.append(f"while the import ran the heading of step 2 said {h_run!r}")
                 try:
                     pg.wait_for_selector("#goon", state="visible", timeout=300000)
                 except Exception:
                     bad.append("the import did not end with its result and a way on under it")
+            if not bad:
+                filed = len(os.listdir(arch)) - filed0
+                if heading() != f"{n_in} {files_word} imported" or filed != n_in:
+                    bad.append(f"after the import the heading of step 2 says {heading()!r}; it said {n_in} before, and {filed} file(s) reached archive/")
             if not bad:
                 n5 = loads[0]; pg.wait_for_timeout(3000)
                 if shown() != 2 or loads[0] != n5 or not pg.locator(".rcard .kv").count():
@@ -3656,7 +3669,7 @@ def panel_stays_check(root, base):
     if bad:
         return ["  ✗ panel stays put: " + "; ".join(bad)]
     return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
-            "the reading ending moved nothing under an owner on step 3; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
+            "the reading ending moved nothing under an owner on step 3; the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
             "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
 
 

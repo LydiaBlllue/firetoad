@@ -1924,7 +1924,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,
                    credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed),
-                   skipped=plan.skipped)
+                   skipped=plan.skipped, filed=len(plan.archive))        # filed: the files that go to archive/
     if stop:
         say("\n  Nothing written. Ask the owner, then run again.")
         return 1, summary

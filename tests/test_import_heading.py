@@ -1,0 +1,77 @@
+# -*- coding: utf-8 -*-
+"""Step 2 of the monthly panel says which stage the import is at (DESIGN.md 6a).
+
+Until 2026-12-07 its heading was one sentence, "Import 2 files" / 「导入 2 个文件」, before the
+import, while it ran and after it. Chinese has no tense, so once the import had ended the heading
+could be read as the thing still to do. It also counted every file in the folder: with the one
+file held back it said "Import 1 file" over "There is nothing new to import." And the label of
+the files held back said "everything else was written" in the look, before anything was.
+
+What the page shows in a browser is walked by the selftest (panel_stays_check). This holds the
+words the owner chose, and that the page still has the three places that set the heading.
+"""
+import os
+import sys
+import unittest
+
+import _paths
+
+sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
+import strings  # noqa: E402
+
+PANEL = os.path.join(_paths.ROOT, "templates", "panel", "panel.html")
+
+
+class TheHeading(unittest.TestCase):
+    AGREED = {                                   # the owner, 2026-12-07: imperative before, then the stage
+        "v2_h_one": ("Import {n} file", "导入 {n} 个文件"),
+        "v2_h_many": ("Import {n} files", "导入 {n} 个文件"),
+        "v2_run_one": ("Importing {n} file…", "正在导入 {n} 个文件…"),
+        "v2_run_many": ("Importing {n} files…", "正在导入 {n} 个文件…"),
+        "v2_done_one": ("{n} file imported", "已导入 {n} 个文件"),
+        "v2_done_many": ("{n} files imported", "已导入 {n} 个文件"),
+        "v2_none_h": ("Nothing to import", "没有可导入的文件"),
+        "r_held": ("Kept in the inbox ({n})", "留在收件箱的文件（{n} 个）"),
+        "r_none_read": ("nothing to import", "没有可导入的文件"),
+        "go_done": ("The page is rebuilt.", "页面已重建。"),
+    }
+
+    def test_the_words_are_the_ones_agreed(self):
+        for k, (en, zh) in self.AGREED.items():
+            self.assertEqual((strings.S[k]["en"], strings.S[k]["zh"]), (en, zh), k)
+
+    def test_every_language_has_each_stage(self):
+        for k in self.AGREED:
+            for lang in strings.S["go"]:                     # every language the panel is written in
+                self.assertTrue(strings.S[k].get(lang), f"{k} has no {lang}")
+
+    def test_the_page_is_sent_the_three_headings(self):
+        sent = strings.js_strings("zh")
+        for k in ("v2_h_one", "v2_h_many", "v2_run_one", "v2_run_many", "v2_done_one", "v2_done_many", "v2_none_h"):
+            self.assertIn(k, sent, k)
+
+    def test_the_page_sets_the_heading_at_each_stage(self):
+        page = open(PANEL, encoding="utf-8").read()
+        self.assertIn('<h2 id="v2h">{{V2_H}}</h2>', page)
+        for call in ("head('idle', lookN)", "head('run', lookN)", "head('done', (job.result || {}).filed || 0)", "head('none', 0)"):
+            self.assertIn(call, page, "the heading is no longer set here: " + call)
+        self.assertIn("lookN = res.filed || 0", page, "the number is no longer the files that go to the archive")
+
+    def test_the_label_of_held_files_says_nothing_of_the_others(self):
+        # it is shown in the look too, before anything is written
+        for lang, text in strings.S["r_held"].items():
+            self.assertNotRegex(text, r"[;；，,]", f"r_held ({lang}) is two statements again: {text}")
+
+
+class OneNameForTheFolder(unittest.TestCase):
+    """The Chinese panel called the folder "inbox" in three sentences and 收件箱 in two."""
+
+    def test_no_chinese_sentence_says_inbox(self):
+        for table in (strings.S, strings.HOLD, strings.W):
+            for k, row in table.items():
+                if isinstance(row, dict) and isinstance(row.get("zh"), str):
+                    self.assertNotIn("inbox", row["zh"], k)
+
+
+if __name__ == "__main__":
+    unittest.main()
