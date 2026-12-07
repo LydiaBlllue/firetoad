@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Every currency is shown with the rate it was valued at.** An account in another currency
+  shows, on hover, the rate it was valued at and that rate's date. The investing page's US-dollar
+  card now covers every currency your broker holds, each with its own rate, and says so when a
+  currency has no rate yet; the split by currency names each one.
+
 ## 1.6.0 — 2026-12-07
 
 - **Home leads with your goal.** With a FIRE goal and planned spending, the first card is how

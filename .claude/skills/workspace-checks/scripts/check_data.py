@@ -78,6 +78,18 @@ def render(title, F, verbose=False):
                 print(f"     \u00b7 [{rule}] {msg}")
     return bad
 
+def foreign_in_home(root):
+    """The money abroad in the home currency, from findata/ itself: foreign.json's total at
+    rates.json's rate of the page's day, rounded once -- what the page's FOREIGN.inHome must be
+    and what net worth adds. A currency with no rate adds nothing (D9 says so)."""
+    fp = layout.path(root, "foreign.json")
+    fj = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {}
+    if not fj.get("total") or not fj.get("currency"):
+        return 0
+    r = money.load(root).rate(fj["currency"], clock(root)[0].isoformat())
+    return round(fj["total"] * r) if r else 0
+
+
 def const_field(src, const, field):
     """One field out of `const NAME = {...}` on a single line, matched by NAME rather than by the
     order the fields happen to be written in. Positional regexes broke the moment FOREIGN gained
@@ -417,6 +429,10 @@ def check(root):
         tot = sum(a["value"] for a in fj.get("accounts", []))
         if abs(tot - fj.get("total", 0)) > 0.01:
             err("D8", f"foreign.json total {fj.get('total')} != sum of accounts {tot:.2f}")
+        # Money abroad with no currency has no rate to be valued at: net worth would count it as
+        # nothing while the accounts that hold it counted it at face value.
+        if fj.get("accounts") and not fj.get("currency"):
+            err("D8", "foreign.json has accounts but no `currency`: say which currency they are in")
         for a in fj.get("accounts", []):
             if a.get("inst") in (None, "待确认"):
                 warn("D8", f"foreign.json: {a['name'][:30]} has no confirmed institution "
@@ -503,9 +519,7 @@ def check(root):
         nw = re.findall(r'\{ym:"(\d{4}-\d{2})",\s*v:(\d+)\}', src)
         if nw and (not snaps or snaps[-1].get("ratesAsof") == inv.get("ratesAsof")):
             ym, v = nw[-1]
-            f_tot = const_field(src, "FOREIGN", "total")
-            f_rate = const_field(src, "FOREIGN", "cadPerUnit")
-            expect = inv["netWorth"] + (round(float(f_tot) * float(f_rate)) if f_tot and f_rate else 0)
+            expect = inv["netWorth"] + foreign_in_home(root)
             if abs(int(v) - expect) > 2:
                 err("D11", f"NW_HISTORY latest ({ym}) is {int(v):,} but netWorth + foreign is {expect:,}")
 
@@ -528,6 +542,11 @@ def check(root):
             if abs(float(d_total) - cj3["total"]) > 0.01:
                 err("D11", f"dashboard FOREIGN.total {d_total} != foreign.json "
                            f"{cj3['total']} — the foreign share of net worth is stale")
+            # and what it adds to net worth, at the rate of the page's day (rates.json, money.py)
+            d_home, want = const_field(src, "FOREIGN", "inHome"), foreign_in_home(root)
+            if abs(float(d_home or 0) - want) > 1:
+                err("D11", f"dashboard FOREIGN.inHome {d_home} != {want:,} (foreign.json's total at "
+                           "rates.json's rate) — the foreign share of net worth is stale")
 
     # -- D17 both dashboards agree with profile.json about whose workspace this is ------
     # 2026-09-09: the brand rename reached the main page and not the investment page, which went on
@@ -1134,9 +1153,7 @@ def check(root):
             n = lambda t: (-1 if re.search(r"[-−]", t) else 1) * float(re.sub(r"[^\d.]", "", t) or 0)
 
             inv = json.loads(re.search(r'^const INVEST = (\{.*?\});$', src, re.M | re.S).group(1))
-            cm_t = const_field(src, "FOREIGN", "total")
-            cm_r = const_field(src, "FOREIGN", "cadPerUnit")
-            nw = inv["netWorth"] + (round(float(cm_t) * float(cm_r)) if cm_t and cm_r else 0)
+            nw = inv["netWorth"] + foreign_in_home(root)
             pbm = re.search(r'const PLAN_BASE_DEFAULT = (\d+|null)', src).group(1)
             pb = None if pbm == "null" else int(pbm)
             tgt = (pb or 0) * 300

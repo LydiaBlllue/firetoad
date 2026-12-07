@@ -744,6 +744,31 @@ def check(path):
                                "plain words; who receives what, and when, is written only in PRIVACY.md (DESIGN.md Settings).")
                     break
 
+    # -- S13 no currency named as home in the page's code (the multi-currency plan, 2026-12-06) --
+    # The home currency is profile.json's `home`, which reaches the page as HOME; a "CAD" typed
+    # into the page code or into rebuild.py is a total that silently stops being right the day a
+    # workspace's home is another currency (a balance compared with "CAD", a figure labelled it).
+    # A currency named as data -- a sign in the SIGNS table, an account id's suffix -- is not a
+    # quoted literal and is not read here. The literals are read the way each language reads them
+    # (line_literals for the page, Python's own tokenizer for rebuild.py), so a "//" inside a URL
+    # or a "#" inside a string hides nothing after it, and a `CAD` in backticks counts too.
+    if is_main and os.path.exists(tpl):
+        rb = os.path.join(root, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
+        hits = [("template", no) for no, ln in enumerate(code.split("\n"), 1) if "CAD" in line_literals(ln)]
+        if os.path.exists(rb):
+            import ast, io, tokenize
+            with open(rb, encoding="utf-8") as f:
+                for t in tokenize.generate_tokens(io.StringIO(f.read()).readline):
+                    if t.type == tokenize.STRING and "CAD" in t.string:
+                        try:
+                            if ast.literal_eval(t.string) == "CAD":
+                                hits.append(("rebuild.py", t.start[0]))
+                        except (ValueError, SyntaxError):
+                            pass                      # an f-string: built, not typed
+        for where, no in hits:
+            err("S13", f'{where} line {no}: "CAD" typed into the code — the home currency is HOME on the page and '
+                       'd["rates"].home in rebuild.py (profile.json `home`, money.py)')
+
     # -- §5b one fact per line, no "·" chains -------------------------------
     for line, s in js_strings(src):
         if re.search(r'<[a-z/]', s) or "class=" in s:

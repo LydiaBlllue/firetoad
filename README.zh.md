@@ -40,8 +40,8 @@ Claude 桌面应用的 Code 标签页中选择它，把上个月的对账单放�
 ## 更多
 
 - **[工作原理](docs/zh/how-it-works.md)**：每一页、每月流程、文件夹结构，以及保证数字可信的检查器。
-<!-- LINT:FAULTS n=78 -->
-  selftest 埋下 78 个问题，证明检查器仍能发现它们。
+<!-- LINT:FAULTS n=80 -->
+  selftest 埋下 80 个问题，证明检查器仍能发现它们。
 - **[发布路线图](RELEASE-ROADMAP.md)** 和 **[更新记录](CHANGELOG.md)**。
 
 <!-- LINT:NAV main=18/4 minwidth=800 -->
