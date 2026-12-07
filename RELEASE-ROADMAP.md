@@ -56,3 +56,24 @@ Three digits, `MAJOR.MINOR.PATCH`. What moves tells you what an update asks of y
 The tag, the version at the foot of the sidebar and the CHANGELOG heading carry the same three
 digits. A test version is `-beta.N`. What was built as 1.1, 1.2 and 1.3 was released as **1.0.0**
 on 2026-11-03.
+
+## Making a release
+
+`tools/release.py` runs a release's machine steps in order, one line each, and stops at the first
+failure with the end of its log (`dist/release-logs/`). It never writes the CHANGELOG and never
+publishes.
+
+1. On a branch from `origin/main`, write the CHANGELOG entry `## x.y.z — YYYY-MM-DD` (nothing
+   left under *Unreleased*), then `python3 tools/release.py prepare x.y.z`: it sets
+   `const VERSION`, rebuilds both dashboards, retakes the website's pictures when
+   `tools/demo.py` has `--shots-only`, runs `checks.py . --level release` (5 to 8 minutes) and
+   lists the files for the *Release x.y.z* PR. `--dry-run` runs only the checks it makes first.
+2. Squash-merge that PR. In a clean checkout of the merged *Release x.y.z* commit,
+   `python3 tools/release.py build`: it refuses a commit that is not on `origin/main` or not the
+   release commit, takes the Developer ID identity from the keychain, builds, signs and notarises
+   the Apple-silicon dmg and then the Intel one (one after the other: both builds share
+   PyInstaller's cache and the mounted disk named *FIRE Toad*), checks each app, copies the dmgs
+   to `FIRE-Toad.dmg` and `FIRE-Toad-Intel.dmg`, and prints their SHA-256.
+3. Write the release notes, then `python3 tools/release.py publish --notes <file>`: it checks the
+   files against the build and the notes for both SHA-256s, and prints the `gh release create`
+   command, with the built commit's full SHA, for the person releasing to run.
