@@ -11,6 +11,9 @@
   was not what your data builds, though it showed the right language. The language is no longer
   built into the page: the app opens the dashboard in the language you chose, and a page opened
   as a file follows your browser, or the language you last chose in that copy.
+- **The monthly import stays on the step you are on.** It changes step only when you press
+  something: files dropped or read in the background no longer move the page, and an import's
+  result stays until you press Continue. While an import or an undo runs, the steps are off.
 
 ## 1.6.0 — 2026-12-07
 
