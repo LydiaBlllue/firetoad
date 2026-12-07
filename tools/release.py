@@ -162,9 +162,15 @@ def tag_on_origin(ver):
 
 def dirty(allowed=()):
     """Uncommitted paths (untracked included), less those under `allowed`."""
-    out = []
-    for line in git("status", "--porcelain", "--untracked-files=all").splitlines():
-        path = line[3:].split(" -> ")[-1].strip('"')
+    r = subprocess.run(["git", "status", "--porcelain", "-z", "--untracked-files=all"],
+                       cwd=TOOL, capture_output=True, text=True, check=True)
+    out, entries = [], iter(r.stdout.split("\0"))
+    for e in entries:
+        if not e:
+            continue
+        path = e[3:]                 # "XY path"; a rename's old path follows as its own entry
+        if e[0] in "RC":
+            next(entries, None)
         if not any(path == a or (a.endswith("/") and path.startswith(a)) for a in allowed):
             out.append(path)
     return out
