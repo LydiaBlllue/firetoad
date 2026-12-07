@@ -146,6 +146,9 @@ ul.bring li::before{content:"\2022";color:var(--muted);display:inline-block;widt
 .kv.big span:nth-child(odd){color:var(--ink-2)}
 details.more{margin-top:10px;font-size:12px;color:var(--muted)}
 details.more summary{cursor:pointer}
+details.more.files{margin-top:8px}
+details.more.files summary{font-size:13px}
+details.more.files ul.files{margin-top:4px}
 .ready{font-size:14px;font-weight:600;margin-top:12px}
 .ready small{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:2px}
 /* the setup's end: the toad hops once and paper falls once (DESIGN.md 5e) */
@@ -208,11 +211,15 @@ table.cm input{width:100%}
   var JOB = {{JOB}};
   var W = {{WS}};
   var INBOX = "{{INBOX}}";
-  var A = {owner: '', born: '', importDay: '', accounts: [], added: [], money: {committed: [], pensions: []}, goal: ''};
+  var A = {owner: '', born: '', importDay: '', accounts: {}, added: [], money: {committed: [], pensions: []}, goal: ''};
   // Five screens here and a sixth step, categorizing, that the panel shows (2026-12-04, user 001:
   // the flow first, then the look). `locked` while the build runs: no way back and no Skip under
   // a run. `ended` once it is built: 5 when there is something to categorize, 6 when nothing is.
-  var NAMES = [W.w_s2, W.w_s3, W.w_s4, W.w_s5, W.w_s7, W.w_s8];
+  var NAMES = [W.w_s1, W.w_s2, W.w_s4, W.w_s5, W.w_s7, W.w_s8];
+  // What the owner changed on an account is kept by the account, not by its row: on one screen
+  // with the files, a file dropped after a change draws the rows again in another order, and by
+  // row the change landed on another account (2026-12-04).
+  function keyOf(r){ return [r.inst, r.kind, r.id, r.doc, r.name].join('|'); }
   var step = 0, locked = false, ended = null;
   var $ = function(id){ return document.getElementById(id); };
   function fmt(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] == null ? '' : o[k]; }); }
@@ -349,6 +356,29 @@ table.cm input{width:100%}
     var card = el('div', 'card'); sc.appendChild(card);
     var scr = S.screens;
     if (step === 0) {
+      // Who this is comes first, by itself (2026-12-04, user 001: the name and the like are a
+      // step of their own, and the first). The name is typed unless files are already in the
+      // folder and say it; the year of birth is asked of everyone here, so nobody who answers
+      // "Not now" on the goal is left with no place to give it.
+      card.appendChild(el('h2', null, esc(W.w_basic_h)));
+      var sug = scr && scr.owner && scr.owner.suggest;
+      var own = field(card, esc(W.w_name_l) + (sug ? esc(fmt(W.w_name_says, {who: sug})) : ''), text(A.owner || sug || '', W.w_name_ph));
+      var born = field(card, esc(W.w_born_l), text(A.born, W.w_born_ph, 'amt')); born.inputMode = 'numeric';
+      nav(card, false, function(){
+        A.owner = own.value; A.born = born.value;
+        if (!A.owner.trim()) { own.focus(); own.style.borderColor = 'var(--bad)'; why(card, W.w_why_name); return; }
+        // a year that cannot be one was dropped at the build with nothing said
+        if (born.value.trim() && !(/^\d{4}$/.test(born.value.trim()) && +born.value > 1900 && +born.value < 2100)) {
+          born.focus(); born.style.borderColor = 'var(--bad)'; why(card, W.w_why_born); return;
+        }
+        step = 1; draw();
+      });
+      own.oninput = function(){ own.style.borderColor = ''; why(card, ''); };
+      born.oninput = function(){ born.style.borderColor = ''; why(card, ''); };
+    } else if (step === 1) {
+      // The files and the accounts they give are one screen (2026-12-04, user 001): drop the
+      // files and the accounts appear under them, with no press between. With no file the
+      // accounts are typed here, as they were on the screen after.
       card.appendChild(el('h2', null, esc(W.w_files_h)));
       // What stops this screen (wizard.blocking): Python too old, or the PDF reader missing while
       // a PDF waits to be read. No file is not one of them (2026-11-29): the accounts can be typed.
@@ -380,7 +410,14 @@ table.cm input{width:100%}
         ul.appendChild(li);
       });
       if (!(S.files || []).length) ul.appendChild(el('li', 'hint', esc(W.w_none_yet)));
-      card.appendChild(ul);
+      // With the accounts on the same screen the files are one line, how many accounts came out
+      // of them, and each file under it for whoever asks: two lists said the same thing twice.
+      // A file nothing reads keeps the list open, so it is not missed.
+      if (scr && (S.files || []).length) {
+        var fl = el('details', 'more files', '<summary class="ok">' + esc(fmt(W.w_drafted, {n: scr.accounts.rows.length})) + '</summary>');
+        fl.open = (S.files || []).some(function(f){ var t = told[f]; return !t || (!t.accounts.length && !t.what); });
+        fl.appendChild(ul); card.appendChild(fl);
+      } else card.appendChild(ul);
       if (!(S.files || []).length) card.appendChild(el('p', 'ok', esc(W.w_files_none_ok)));
       var msg = el('div', 'hint'); card.appendChild(msg);
       var qa = el('div', 'qa', '<b>' + esc(W.w_how_long) + '</b>');
@@ -397,7 +434,12 @@ table.cm input{width:100%}
         api('POST', '/api/inbox', fd).then(function(r){
           if (!r.ok) { msg.textContent = r.error && r.error.text || 'failed'; return; }
           msg.textContent = W.w_reading;
-          return api('GET', '/api/setup').then(function(r2){ if (r2.ok) { S = r2.data; } draw(); });
+          return api('GET', '/api/setup').then(function(r2){
+            if (r2.ok) { S = r2.data; }
+            // the row offered for typing an account, still empty, gives way to what the files say
+            A.added = A.added.filter(function(x){ return (x.inst || '').trim() || (x.name || '').trim() || (x.balance || '').trim(); });
+            draw();
+          });
         }).catch(function(e){ msg.textContent = String(e); });
       }
       ['dragenter', 'dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
@@ -406,12 +448,8 @@ table.cm input{width:100%}
       document.addEventListener('dragover', function(e){ e.preventDefault(); });
       document.addEventListener('drop', function(e){ e.preventDefault(); });
       drop.querySelector('#pick').onchange = function(ev){ upload(ev.target.files); ev.target.value = ''; };
-      if (scr && (S.files || []).length) card.appendChild(el('p', 'ok', esc(fmt(W.w_drafted, {n: scr.accounts.rows.length}))));
-      card.appendChild(qa);
-      nav(card, false, scr && ok ? function(){ step = 1; draw(); } : null, null, ok ? '' : W.w_need_h);
-    } else if (step === 1) {
-      card.appendChild(el('h2', null, esc(scr.accounts.rows.length ? W.w_acc_h : W.w_acc_typed_h)));
-      var own = field(card, esc(W.w_name_l) + (scr.owner.suggest ? esc(fmt(W.w_name_says, {who: scr.owner.suggest})) : ''), text(A.owner || scr.owner.suggest || '', W.w_name_ph));
+      // nothing drafted (what stops this screen is said above): the files are all there is here
+      if (!scr) { card.appendChild(qa); nav(card, true, null, null, ok ? '' : W.w_need_h); return; }
       // each OFX account says the bank typed for its own file, as it is typed (it said the first
       // file's for every row, and only after the screen was drawn again)
       A.ofx = A.ofx || {}; var ofxSaid = {};
@@ -431,15 +469,15 @@ table.cm input{width:100%}
       scr.accounts.rows.forEach(function(r){
         var tr = el('tr'); tb.appendChild(tr);
         var c1 = el('td'), c2 = el('td', 'num'), c3 = el('td');
-        var nm = text((A.accounts[r.i] || {}).name || r.name, W.w_call_it);
-        nm.oninput = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).name = nm.value; };
+        var nm = text((A.accounts[keyOf(r)] || {}).name || r.name, W.w_call_it);
+        nm.oninput = function(){ (A.accounts[keyOf(r)] = A.accounts[keyOf(r)] || {i: r.i}).name = nm.value; };
         c1.appendChild(nm);
         var under = el('small', null, r.inst === 'OFX' ? ofxLine(r) : esc(r.inst) + ' ' + esc(W['kind_' + r.kind] || r.kind) + (r.id && r.id !== '—' ? ' ' + esc(r.id) : ''));
         if (r.inst === 'OFX') (ofxSaid[r.doc] = ofxSaid[r.doc] || []).push([under, r]);
         c1.appendChild(under);
         if (r.needsBalance) {
-          var bl = text((A.accounts[r.i] || {}).balance || '', W.w_bal_ph, 'amt'); bl.inputMode = 'decimal';
-          bl.oninput = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).balance = bl.value; };
+          var bl = text((A.accounts[keyOf(r)] || {}).balance || '', W.w_bal_ph, 'amt'); bl.inputMode = 'decimal';
+          bl.oninput = function(){ (A.accounts[keyOf(r)] = A.accounts[keyOf(r)] || {i: r.i}).balance = bl.value; };
           c2.appendChild(bl); c2.appendChild(el('small', null, esc(W.w_no_balance)));
         } else {
           c2.appendChild(el('span', null, money(r.balance)));
@@ -454,11 +492,11 @@ table.cm input{width:100%}
         }
         if (r.liability) c3.appendChild(el('span', 'fixed', esc(W.w_debt)));
         else {
-          var sel = el('select'), cur = (A.accounts[r.i] || {}).role || r.role;
+          var sel = el('select'), cur = (A.accounts[keyOf(r)] || {}).role || r.role;
           var opts = scr.accounts.roles.map(function(ro){ return ro.key; });
           if (r.canDisown) { opts.push('not-mine'); canDisown = true; }
           opts.forEach(function(k){ var o = el('option', null, esc(W['role_' + k] || k)); o.value = k; if (k === cur) o.selected = true; sel.appendChild(o); });
-          sel.onchange = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).role = sel.value; };
+          sel.onchange = function(){ (A.accounts[keyOf(r)] = A.accounts[keyOf(r)] || {i: r.i}).role = sel.value; };
           c3.appendChild(sel);
         }
         tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
@@ -518,13 +556,12 @@ table.cm input{width:100%}
       }
       if (typedOnly && !A.added.length) A.added.push({kind: 'Chequing'});
       drawAdded();
-      own.oninput = function(){ own.style.borderColor = ''; };
-      nav(card, true, function(){
-        A.owner = own.value;
-        if (!A.owner.trim()) { own.focus(); own.style.borderColor = 'var(--bad)'; why(card, W.w_why_name); return; }
+      // how long the whole setup takes is said until the first file is in
+      if (!(S.files || []).length) card.appendChild(qa);
+      nav(card, true, ok ? function(){
         if (A.added.some(halfDone)) { showHalf = true; drawAdded(); why(card, W.w_why_added); return; }
         step = 2; draw();
-      });
+      } : null, null, ok ? '' : W.w_need_h);
     } else if (step === 2) {
       // Three amounts, each filled in from the files, and what is left for everyday worked out:
       // the owner does no sums (2026-11-12, user 001 — take-home, investing and everyday were
@@ -629,17 +666,13 @@ table.cm input{width:100%}
       card.appendChild(el('h2', null, esc(W.w_goal_h)));
       card.appendChild(el('p', 'q', esc(W.w_goal_means)));
       var pills = el('div', 'pills');
-      var extra = el('div'), born = null;
+      var extra = el('div');
       // whoever said on the money screen that they pay rent is not offered rent as the example
       // of a cost that starts later (2026-12-04: it read as the same question asked twice)
       var paysRent = A.money.fixedAns === 'yes' || A.money.committed.some(function(c){ return /rent|mortgage|\u623f\u79df|\u623f\u8d37/i.test(c.name || ''); });
       function drawExtra(){
         extra.innerHTML = '';
         if (A.goal !== 'yes') { if (A.goal) extra.appendChild(el('p', 'hint', esc(W.w_goal_hint))); return; }
-        // the year of birth is asked where it is used: a pension's "from age" means nothing
-        // without it (it was on the accounts screen, two screens early; 2026-12-04)
-        born = field(extra, esc(W.w_born_l), text(A.born, W.w_born_ph, 'amt')); born.inputMode = 'numeric';
-        born.oninput = function(){ A.born = born.value; born.style.borderColor = ''; why(card, ''); };
         var qa = el('div', 'qa', '<b>' + esc(W.w_goal_more) + '</b>');
         qa.appendChild(el('p', 'hint', esc(W.w_goal_blank)));
         var tb = el('table', 'acc money');
@@ -670,10 +703,6 @@ table.cm input{width:100%}
       card.appendChild(pills); card.appendChild(extra); drawExtra();
       nav(card, true, function(){
         if (A.goal !== 'yes') { A.money.imputedRent = ''; A.money.pensions = []; }
-        else if (born && born.value.trim() && !(/^\d{4}$/.test(born.value.trim()) && +born.value > 1900 && +born.value < 2100)) {
-          // a year that cannot be one was dropped at the build with nothing said
-          born.focus(); born.style.borderColor = 'var(--bad)'; why(card, W.w_why_born); return;
-        }
         step = 4; draw();
       });
       goNext = card.querySelector('.act .btn.primary'); goNext.disabled = !A.goal;
@@ -688,7 +717,7 @@ table.cm input{width:100%}
       line(W.w_sum_name, A.owner);
       line(W.w_sum_born, A.born);
       // an account said to be somebody else's is in no figure, so it is not counted here either
-      var mine = scr.accounts.rows.filter(function(r){ return ((A.accounts[r.i] || {}).role || r.role) !== 'not-mine'; }).length;
+      var mine = scr.accounts.rows.filter(function(r){ return ((A.accounts[keyOf(r)] || {}).role || r.role) !== 'not-mine'; }).length;
       line(W.w_sum_accounts, String(mine + added));
       function whole(v){ return v ? (Math.round(+v) < 0 ? '\u2212$' : '$') + Math.abs(Math.round(+v)).toLocaleString() : ''; }
       line(W.w_sum_take, whole(A.money.takeHome));
@@ -735,8 +764,8 @@ table.cm input{width:100%}
         // from the everyday amount as it stands now (it was fixed the first time the money
         // screen was left, and a change made on going back never reached it)
         A.money.planBase = scr.money.planBase.suggest || A.money.everyday;
-        var answers = {owner: A.owner, born: A.goal === 'yes' ? A.born : '', importDay: scr.day.suggest,
-                       accounts: Object.keys(A.accounts).map(function(k){ return A.accounts[k]; }).filter(Boolean),
+        var answers = {owner: A.owner, born: A.born, importDay: scr.day.suggest,
+                       accounts: scr.accounts.rows.map(function(r){ var a = A.accounts[keyOf(r)]; if (a) a.i = r.i; return a; }).filter(Boolean),
                        added: A.added.filter(function(x){ return x.inst && x.name; }),
                        money: {takeHome: A.money.takeHome, invest: A.money.invest, everyday: A.money.everyday, planBase: A.money.planBase,
                                imputedRent: A.money.imputedRent, committed: A.money.committed.filter(function(c){ return c.name && c.amount; }),

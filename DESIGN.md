@@ -161,6 +161,20 @@
   marked by month, every few, up to two years, and by year after that, every 1, 2, 5 or 10 —
   as many as the chart's width holds, about one per 70px. Past three dozen months the dots go and
   the line stays; the month nearest the pointer answers (1.0.6).
+- **The goal first, and largest** (2026-12-02, user 001, from three drawn candidates). With a
+  FIRE goal, a planning figure and a number of years, the first card on Home is *Years to
+  financial independence*: the years at the size of the net-worth figure, a bar of how far the
+  portfolio is to the target, `10.2% of the way, target $885,000.`, what the years assume, and
+  the way to the FIRE page. It is what the tool is for, and it had been one of four cards the
+  same size. When it is drawn, the Years card leaves the row of four and the row fills from its
+  list. Without a goal the card is not drawn, and Home starts as it did. What it costs: the
+  net-worth card moves down, below the first screen on a short window — net worth stays in the
+  header of every page.
+- **Then what the newest update changed**: *Since the last update (Sep 6)* — up to three changed
+  rows and two noticed lines from the newest record, in the words Updates uses, and the way to
+  Updates. A change from $0 shows only where it got to. Nothing new is worked out: Home shows
+  what Updates already held, so the owner back from an import sees what moved without looking
+  for it. Not a list of things to do (below): it says what happened, and asks for nothing.
 - **Four stat cards**, chosen by two signals, something invested and a FIRE goal (1.0.1). Invested
   with a goal: **Portfolio** (with its dry-powder share), **Years to financial independence** (at
   what reaches the broker, linking to the FIRE page; 1.0.5, in place of FIRE progress), **Invested
@@ -753,8 +767,9 @@ dashboard is built from the register the setup would write for no account, held 
 (`rebuild.blank`), and check_data has nothing to check.
 
 **The setup is five screens and a sixth step, each about one thing** (2026-12-04, user 001: "the
-flow first, then the look"; the order was hers to choose and she chose it). Files, Accounts, Money
-in and out, Goal, Build, Categorize. What changed, and why:
+flow first, then the look"; the order was hers to choose and she chose it). Your details, Files
+and accounts, Money in and out, Goal, Build, Categorize (the first two were Files and Accounts
+until later the same day; see the two entries below marked *second pass*). What changed, and why:
 
 - **The import day is not asked.** It had a screen to itself; for a few hours it was a row on
   the Build screen; then the owner asked what it is for (2026-12-04: "nothing reminds anyone to
@@ -778,11 +793,21 @@ in and out, Goal, Build, Categorize. What changed, and why:
   That view has one way out, *Finish*, which goes to the dashboard: the header's *Open the
   dashboard* is not shown there (it was a second exit beside it), and the language link keeps
   the owner on the step.
-- **The year of birth is asked on the Goal screen**, to whoever says yes: a pension's "from age"
-  needs it and nothing before that screen does. Given up: someone who answers *Not now* is not
-  asked it at all, and Settings has no place to add it later (it had none before either).
-- **Accounts asks for the name, the table and a missing account.** What the uses mean is folded
-  under its question; open, it was five more lines on the screen that asks the most.
+- **Who this is comes first, as a step of its own** (*second pass*, user 001: "the name and the
+  like are a step by themselves", and asked whether after the files or first, she chose first).
+  The name, which must be given, and the year of birth, which need not. Given up: with no file
+  in the folder yet the name is typed, not read off a statement (it is filled in when files are
+  already there). The year of birth was on Accounts, then for a few hours on Goal for whoever
+  said yes; here everyone is asked, so nobody who answers *Not now* is left with no place to
+  give it (Settings still has none).
+- **The files and the accounts they give are one screen** (*second pass*, user 001: "can
+  accounts and files be one?"). Drop the files and the accounts appear under them with no press
+  between; with no file the accounts are typed there. The files become one line, how many
+  accounts came out of them, with each file under it for whoever asks; the line stays open
+  when a file is one nothing reads. What the uses mean is folded under its question. How long
+  the setup takes is said until the first file is in. What the owner changes on an account is
+  kept by the account, not by its row: a file dropped after a change draws the rows again, and
+  by row the change landed on another account.
 - **Rent is not offered as the example of a later cost** to someone who has just said they pay
   rent: it read as the same question twice.
 - **A press that cannot go on says why beside the button** (rule 9 held for a button that is off;
@@ -883,6 +908,19 @@ did not go through or failed its checks says `FIRE Toad 1.3.0 is out, and it cou
 downloaded automatically.` with *Download ↗*, until a later download goes through. A folder whose data is an older shape than the app's is
 converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
 everything put back if a step fails), and the panel says which of the two happened.
+
+**Done rewards the doing, never the numbers** (2026-12-02, user 001, chosen from three drawn
+candidates). After an import the Done view's heading says which month's import is done —
+`December's import is done.` — with the toad of the logo beside it, and the toad hops once
+(620ms) when the import has just ended; opened again later, it stands still. From the second
+calendar month in a row with an import, one line under the heading says the run: `You have kept
+it up to date 3 months in a row.` (`streak.py`: any day of the month counts, so late is not
+lost.) A run of one says nothing, and a broken run is never mentioned. The reason: net worth
+falls in some months, and a reward tied to a rise would stay away in exactly the months the owner
+is least willing to open the page — so net worth stays a row below, the same size whether it
+rose or fell, and no bar of progress towards the goal is drawn here (it would run backwards in
+those months; given up for that). No paper falls here: that is the setup's, which happens once.
+A judgement, not a measurement.
 
 ## 7. Principles for presenting data
 

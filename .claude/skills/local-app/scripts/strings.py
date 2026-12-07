@@ -294,6 +294,12 @@ S = {
     "v3_none_h": {"en": "Nothing to categorize", "zh": "没有要归类的"},
     "v3_h_n": {"en": "Categorize {what}", "zh": "归类 {what}"},
     "v4_h": {"en": "Done", "zh": "完成"},
+    # Done after an import: said for the doing, and the run of months from the second on
+    # (streak.py). Never a word about the numbers here (2026-12-02, user 001).
+    "done_h": {"en": "{month}'s import is done.", "zh": "{month} 月的导入完成了。"},
+    "done_run": {"en": "You have kept it up to date {n} months in a row.", "zh": "你已经连续 {n} 个月按时更新。"},
+    "month_names": {"en": "January,February,March,April,May,June,July,August,September,October,November,December",
+                    "zh": "1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月"},
     "col_account": {"en": "Account", "zh": "账户"}, "col_need": {"en": "Still needed", "zh": "还缺"},
     "col_file": {"en": "File", "zh": "文件"}, "col_is": {"en": "Read as", "zh": "认出为"},
     "no_longer": {"en": "No longer use this account?", "zh": "不再用这个账户？"},
@@ -510,7 +516,8 @@ def js_strings(lang):
 W = {
     "w_title": {"en": "Set up your folder", "zh": "建账"},
     "w_step": {"en": "Step {i} of {n}: {name}", "zh": "第 {i} 步，共 {n} 步：{name}"},
-    "w_s2": {"en": "Files", "zh": "文件"}, "w_s3": {"en": "Accounts", "zh": "账户"},
+    "w_s1": {"en": "Your details", "zh": "基本信息"}, "w_s2": {"en": "Files and accounts", "zh": "文件和账户"},
+    "w_basic_h": {"en": "Enter your details", "zh": "填写你的基本信息"},
     "w_s4": {"en": "Money in and out", "zh": "收支"}, "w_s5": {"en": "Goal", "zh": "目标"},
     "w_s7": {"en": "Build", "zh": "生成"},
     # the sixth step is the categorizing the panel shows after the build (2026-12-04)
@@ -530,7 +537,7 @@ W = {
     "w_need_then": {"en": "Then reload this page.", "zh": "装好后刷新这一页。"},
     "w_nothing": {"en": "nothing to report", "zh": "没有要报告的"},
     # 2 files
-    "w_files_h": {"en": "Bring your last 1–3 months", "zh": "带上最近 1–3 个月的文件"},
+    "w_files_h": {"en": "Bring your last 1–3 months", "zh": "准备最近 1–3 个月的文件"},
     "w_how_long": {"en": "How long?", "zh": "要多久？"},
     "w_files_q": {"en": "Any file names will do: each file is recognised by what it contains.", "zh": "文件名可以任意，程序按文件内容识别。"},
     "w_files_1": {"en": "Bank and card statements (PDF or OFX)", "zh": "银行和信用卡对账单（PDF 或 OFX）"},
@@ -545,7 +552,6 @@ W = {
     "w_saving": {"en": "saving …", "zh": "正在保存…"}, "w_reading": {"en": "saved — reading the files …", "zh": "已保存——正在读文件…"},
     "w_drafted": {"en": "✓ {n} account(s) drafted from these files", "zh": "✓ 从这些文件里起草了 {n} 个账户"},
     # 3 accounts
-    "w_acc_h": {"en": "Check your accounts", "zh": "核对你的账户"},
     "w_name_l": {"en": "Your name", "zh": "你的名字"},
     "w_name_says": {"en": " (the statements say {who})", "zh": "（对账单上写的是 {who}）"},
     "w_name_ph": {"en": "your name", "zh": "你的名字"},
@@ -624,13 +630,12 @@ W = {
     "w_build_it": {"en": "Build it", "zh": "开始生成"},
     # a refusal wizard.apply names (`refused`), said in the owner's language: shown on the Build
     # screen before the button, and in the dialog if a run gets that far (2026-11-29)
-    "w_refused_no_accounts": {"en": "No account yet. Go back to Accounts and add one by hand with today's balance, or add a bank or card statement (PDF or OFX) or a broker export (CSV) under Files.",
-                              "zh": "尚未添加任何账户。请返回「账户」手动添加账户及当前余额，或在「文件」中添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV）。"},
+    "w_refused_no_accounts": {"en": "No account yet. Go back to Files and accounts and add one by hand with today's balance, or add a bank or card statement (PDF or OFX) or a broker export (CSV) there.",
+                              "zh": "尚未添加任何账户。请返回「文件和账户」手动添加账户及当前余额，或在那里添加银行或信用卡对账单（PDF 或 OFX）或券商导出文件（CSV）。"},
     # — setup with no statement (2026-11-29): the accounts and today's balances are typed, and a
     # statement can be added whenever there is one
     "w_files_none_ok": {"en": "No statement yet? You can continue: type your accounts and today's balances, and add statements whenever you have them.",
                         "zh": "暂无对账单也可继续：手动填写账户及当前余额，对账单可随时补交。"},
-    "w_acc_typed_h": {"en": "Add your accounts", "zh": "添加账户"},
     "w_acc_typed_q": {"en": "One row per account: the bank or broker, what you call it, today's balance and its kind.",
                       "zh": "每个账户一行：机构名称、账户名称、当前余额及账户类型。"},
     "w_bal_typed": {"en": "Today's balance. Leave it blank to fill in later.", "zh": "填写当前余额；暂不填写的，可于月度导入时补填。"},

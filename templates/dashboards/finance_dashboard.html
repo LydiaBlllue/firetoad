@@ -491,6 +491,8 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
 
 <section data-pg="home" hidden>
 <div id="homeBlank" style="margin-bottom:12px" hidden></div>
+<div id="homeHero"></div>
+<div id="homeSince"></div>
 <div class="grid-stats" id="homeStats"></div>
 <div class="card" style="margin-bottom:10px">
   <div class="lab" id="bothLab" data-t="home.net_worth">Net worth</div>
@@ -1870,7 +1872,25 @@ function renderHome(){
       return card(T("home.bigcat_label", {year: yr}), catName(top[0]), T("home.bigcat_status", {amount: fmt(top[1]), pct: Math.round(pc(top[1], all))}), {text: true});
     },
   };
-  const first = INVESTED() ? (GOAL() ? ["port", "yrs", "inv", "spent"] : ["port", "yrs", "inv"]) : ["yrs"];
+  // The goal first, and largest, when there is one with a number: the years, how far along as
+  // a bar, what the years assume and the way to the FIRE page. It is what the tool is for, and
+  // it used to be one of four cards the same size; its card leaves the row when it is drawn
+  // here. Then what the newest update changed, which the page said only under Updates, so the
+  // owner back from an import sees what moved without looking for it (2026-12-02, user 001).
+  const heroYrs = GOAL() && !unset("planBase") && SAVINGS.years ? yrsTxt(SAVINGS.years) : null;
+  const HF = heroYrs ? fireNow() : null;
+  $("homeHero").innerHTML = !heroYrs ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.yrs_label")+'</div>'
+    + '<div class="baseline-hero num">'+T("home.yrs_value", {years: heroYrs})+'</div>'
+    + '<div class="fire-track" style="max-width:560px"><div class="fire-fill" style="width:'+Math.min(HF.pct, 100)+'%"></div></div>'
+    + '<div class="cap num">'+T("home.hero_progress", {pct: HF.pct, target: fmt(HF.target)})+'</div>'
+    + '<div class="cap num">'+T("home.yrs_status", {amount: fmt(SAVINGS.invest)})+' <a href="#" onclick="setPage(\'fire\');return false">'+T("home.yrs_link")+'</a></div></div>';
+  const R0 = IMPORTS[0] || null, chg0 = R0 ? (R0.changed || []).slice(0, 3) : [], ntc0 = R0 ? (R0.noticed || []).slice(0, 2) : [];
+  const SYM0 = {bad:["\u2717","bad"], warn:["\u26a0","warn"], ok:["\u2713","ok"]};
+  $("homeSince").innerHTML = !(chg0.length || ntc0.length) ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.since_label", {date: dLong(R0.date)})+'</div>'
+    + (chg0.length ? metaList(chg0.map(c => [recT(c, c.label), /^\$0(\.00)?$/.test(c.from) ? c.to : c.from+" \u2192 "+c.to])) : "")
+    + ntc0.map(x => { const g = SYM0[x.sev] || SYM0.warn; return '<div class="alert-row"><span class="sym '+g[1]+'">'+g[0]+'</span><span>'+recT(x, x.text)+'</span></div>'; }).join("")
+    + '<div class="cap" style="margin-top:8px"><a href="#" onclick="setPage(\'upd\');return false">'+T("nav.upd")+' \u2192</a></div></div>';
+  const first = (INVESTED() ? (GOAL() ? ["port", "yrs", "inv", "spent"] : ["port", "yrs", "inv"]) : ["yrs"]).filter(k => !(heroYrs && k === "yrs"));
   const FILL = ["interest", "spent", "kept", "subs", "bigcat"];
   const shown = [];
   for(const k of first.concat(FILL)){
