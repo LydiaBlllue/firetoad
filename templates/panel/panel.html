@@ -334,7 +334,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   var at = parseInt(document.body.getAttribute('data-view'), 10) || 1, view = at;
   var FIRST = document.body.getAttribute('data-first') === '1';
   var stepOf = document.body.getAttribute('data-stepof') || '';
-  // The step changes only when the owner presses something (2026-12-06, user 001: files dropped
+  // The step changes only when the owner presses something (2026-12-06: files dropped
   // on step 1 threw the page to step 2, files read threw it from step 3 back to step 2, and an
   // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v4): the
   // page loading again — files read, a balance saved, Back from the dashboard, another
@@ -357,7 +357,7 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
   // read while the owner was on another step): the next press loads the page again, into the step
   // pressed. Until then nothing moves.
   // And while something is running — the look, the import, an undo, a save — no press changes the
-  // step (2026-12-06, user 001: do not let me go on while it imports): the page would be drawn
+  // step (2026-12-06: the owner could go on while it imported): the page would be drawn
   // from what the run is still changing. setBusy turns the bar and the step buttons off.
   var stale = false;
   function press(v){ if (running) return; if (stale) goTo('v' + v); else show(v); }

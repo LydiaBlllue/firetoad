@@ -44,7 +44,8 @@ real data. One per schema a release shipped, because that is the only schema a r
 `schema9` (the first public commit) and `schema18` (release 1.0.0). When `SCHEMA` goes up, the
 tests need nothing: the chain runs the new step over every fixture, and `CurrentDemo` fails until
 `demo.py` writes the new number. When a release ships a new schema, copy its `findata/` in as the
-next fixture. The migrated result is not compared to today's demo byte for byte: the demo's own
+next fixture. In both, `rules.json`'s `notes` and `checkpoints` were later made neutral — no
+single-stock thesis or dated position — and no test reads them. The migrated result is not compared to today's demo byte for byte: the demo's own
 data changes between releases, and the comparison would fail for reasons that are not the
 migration's. What is asserted is that the money reconciles and the page builds.
 

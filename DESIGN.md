@@ -40,7 +40,7 @@
 
 ## 3. Colour
 
-- **Every category has its own colour; Other is grey** (2026-10-29). In stack
+- **Every category has its own colour; Other is grey** (2026-10-29, the owner's choice). In stack
   order, bottom up: Groceries `#2a78d6` blue / Dining `#eb6834` orange / Housing `#1baf7a` aqua /
   Shopping `#eda100` yellow / Transport `#e87ba4` magenta / Software & tools `#008300` green /
   Bills `#6250d6` violet / Travel `#e34948` red — the eight dataviz-validated slots in their
@@ -90,7 +90,8 @@
     (`WAITS` — Income without a chequing ledger, Investing and FIRE with nothing invested) is
     listed there with what it waits for, closed by default, and returns to its section by itself
     the day the data arrives. A workspace with only a credit card is then a complete product.
-  - **A long page lists its sections under it** (1.0.5). The current page, when it has sections
+  - **A long page lists its sections under it** (1.0.5, after the way a session lists
+    its branches in Claude Code's sidebar). The current page, when it has sections
     (`PAGE_SECS`), shows them indented under its name on one thin line down; the one in view is in
     ink; clicking one goes there. A thin chevron beside the page
     folds the list, and the same chevron beside a stage's name folds the stage — never the one
@@ -107,7 +108,7 @@
   - **Updates, Statements and the Glossary sit at the foot**, under no heading: what each update
     changed, which statements are in, and a reference for reading the page. **Settings is the
     last row of the sidebar**, on its own with a gear, below the way to the monthly import and
-    above the version (1.1.0): what is the owner's to choose is
+    above the version (1.1.0, like the Claude app): what is the owner's to choose is
     not a page to read. None of them belongs to a stage.
   - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
     it — amber `#c98500` = look at this, red `#d03b3b` = a rule is broken or something is due.
@@ -127,7 +128,7 @@
   says so on its line. In 2.0 the two become the component library's Card and Table.
 
 <!-- LINT:PAGES pages=18 sections=4 -->
-- **The pages**: 18 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the owner is, not by topic). **Lint rule S4 checks this table against
+- **The pages**: 18 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the owner is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
   `NAV`**, so changing the navigation means changing this table too — and the page count, the
   sidebar list and the minimum width stated in `README.md`, and every path the README hands the
   reader:
@@ -163,7 +164,7 @@
   marked by month, every few, up to two years, and by year after that, every 1, 2, 5 or 10 —
   as many as the chart's width holds, about one per 70px. Past three dozen months the dots go and
   the line stays; the month nearest the pointer answers (1.0.6).
-- **The goal first, and largest** (2026-12-02). With a
+- **The goal first, and largest** (2026-12-02, chosen by the owner from three drawn candidates). With a
   FIRE goal, a planning figure and a number of years, the first card on Home is *Years to
   financial independence*: the years at the size of the net-worth figure, a bar of how far the
   portfolio is to the target, `10.2% of the way, target $885,000.`, what the years assume, and
@@ -637,10 +638,12 @@ Each of these is checked by `check_design.py`.
 
 ## 5e. Motion
 
-**The old limit is retired (2026-12-02).** Until that day this section read "two things only":
-a page fade, reduced motion, nothing over 500ms, and motion that "never performs an entrance".
-It was written when FIRE Toad was a page opened as a file; it is an app now. Motion beyond what
-is listed below is not specified yet.
+**The old limit is retired (2026-12-02).** Until that day this section read "two
+things only": a page fade, reduced motion, nothing over 500ms, and motion that "never performs
+an entrance". It was written when FIRE Toad was a page opened as a file. It is an app now, and
+the owner wants it to feel modern, so the limit no longer holds. What replaces it is hers to
+design and is not written yet; until it is, each new motion is shown to her as a drawn candidate
+before it is built.
 
 What moves today:
 
@@ -650,7 +653,8 @@ What moves today:
   by itself, once per page change — never on a month switch or a slider drag, which a class
   added in JS would also trigger.
 - **The end of the setup**: when the page is built, the toad of the logo hops once (620ms) and
-  28 pieces of paper fall once; it is over in 1.75s and does not repeat. The
+  28 pieces of paper fall once; it is over in 1.75s and does not repeat. The owner chose it from
+  three drawn candidates (a hop alone, a hop with paper, a hop and then the net worth). The
   reason is the peak-end rule — an experience is remembered by its strongest moment and by its
   end — and the setup is the longest thing an owner does here. A judgement, not a measurement:
   nobody has been timed or asked with and without it. What it costs: the move to sorting, which
@@ -739,15 +743,21 @@ reads *Set up →* (开始建账 →) and brings the setup back. Nothing is writ
 dashboard is built from the register the setup would write for no account, held in memory
 (`rebuild.blank`), and check_data has nothing to check.
 
-**The setup is five screens and a sixth step, each about one thing** (2026-12-04). Your details, Files
-and accounts, Money in and out, Goal, Build, Categorize. What each holds, and why:
+**The setup is five screens and a sixth step, each about one thing** (2026-12-04: "the
+flow first, then the look"; the order was the owner's to choose and she chose it). Your details, Files
+and accounts, Money in and out, Goal, Build, Categorize (the first two were Files and Accounts
+until later the same day; see the two entries below marked *second pass*). What changed, and why:
 
-- **The import day is not asked.** It is in no figure. It dates the "next import"
+- **The import day is not asked.** It had a screen to itself; for a few hours it was a row on
+  the Build screen; then the owner asked what it is for (2026-12-04: "nothing reminds anyone to
+  import. Does it need to be in the setup?"). It is in no figure. It dates the "next import"
   card, is said once on Statements and once in the panel, and for a source with no closing day
   (a broker export) it is the day from which the month counts as due. The panel decides what is
   due from how old each account's data is, not from this day. So the setup keeps the day it
   works out (the day after the last statement closes, else the 1st) and Settings is where it
-  can be changed. Given up: nobody sees the day unless they look for it.
+  can be changed. Given up: nobody sees the day unless they look for it. She has said a
+  reminder on that day (a system notification) can come later; when it does, that is the moment
+  to ask for the day.
 - **Categorizing is the sixth step and the owner presses it.** The Build screen ended on two
   buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
   only way on because the setup once ended on the dashboard with 27 answers waiting,
@@ -760,12 +770,15 @@ and accounts, Money in and out, Goal, Build, Categorize. What each holds, and wh
   That view has one way out, *Finish*, which goes to the dashboard: the header's *Open the
   dashboard* is not shown there (it was a second exit beside it), and the language link keeps
   the owner on the step.
-- **Who this is comes first, as a step of its own.** The name, which must be given, and the year of birth, which need not. Given up: with no file
+- **Who this is comes first, as a step of its own** (*second pass*: "the name and the
+  like are a step by themselves"; asked whether after the files or first, she chose first).
+  The name, which must be given, and the year of birth, which need not. Given up: with no file
   in the folder yet the name is typed, not read off a statement (it is filled in when files are
   already there). The year of birth was on Accounts, then for a few hours on Goal for whoever
   said yes; here everyone is asked, so nobody who answers *Not now* is left with no place to
   give it (Settings still has none).
-- **The files and the accounts they give are one screen.** Drop the files and the accounts appear under them with no press
+- **The files and the accounts they give are one screen** (*second pass*: "can
+  accounts and files be one?"). Drop the files and the accounts appear under them with no press
   between; with no file the accounts are typed there. The files become one line, how many
   accounts came out of them, with each file under it for whoever asks; the line stays open
   when a file is one nothing reads. What the uses mean is folded under its question. How long
@@ -782,7 +795,9 @@ and accounts, Money in and out, Goal, Build, Categorize. What each holds, and wh
 
 Judgements, not measurements: nobody outside has been watched going through either order.
 
-**The setup's six steps are a rail down the left** (2026-12-04). The six screens were a narrow form on an empty page and the two that ask
+**The setup's six steps are a rail down the left** (2026-12-04, chosen by the owner from three drawn
+candidates: the bar as it was with the step names under it, the rail, and no card with the toad
+beside each heading). The six screens were a narrow form on an empty page and the two that ask
 one question looked unfinished. From 860px wide the steps are a list that stays in the window:
 each named, the one you are on marked, one already done ticked and a way back to it (the same as
 pressing Back), and the toad at the foot with the time the whole setup takes. In a narrower
@@ -812,7 +827,7 @@ Settings → Software Update, and on the panel the next time something is to be 
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
 
-**In the panel the step changes only when the owner presses something** (2026-12-06, user 001: in
+**In the panel the step changes only when the owner presses something** (2026-12-06: in
 real use steps 2 and 3 moved by themselves). The page forgot which step the owner was on: nine
 things made it load again — files read in the background, files dropped, a balance saved, a
 statement attached, AI assist's suggestions back, an import undone, the tool's copy refreshed,
@@ -827,8 +842,8 @@ next press loads the page again. The look before an import waits until the files
 Import is never offered over a page about to load again. An import's result stays until
 *Continue* is pressed, as the sentence after a statement is attached always did. An import undone
 leads to step 1, where the files it put back are listed. *Finish* moves at once: it is a press.
-**While something runs the steps are off** (the same day, user 001: do not let me go on while
-it imports): the bar and every button that leads to a step, as the setup's rail is off while it
+**While something runs the steps are off** (the same day: the owner could go on while
+it imported): the bar and every button that leads to a step, as the setup's rail is off while it
 builds. The look before an import counts too; it is a few seconds.
 Given up: two presses fewer a month (the page went on from the files to the import, and from the
 import to the questions, by itself); and *Continue* does not say where it leads — what is left
@@ -844,14 +859,15 @@ browser; everything the browser did for the page — choosing and dropping files
 has closed*) never show there, and the app does not quit after five idle minutes: the window is
 the app. `python3 app.py`, `--no-browser`, the online demo and the site keep the browser.
 
-**The Done screen is three lines** (1.0.7):
+**The Done screen is three lines** (1.0.7: does the owner need to see the record?):
 how many files were read and how far the data reaches; what net worth did; and the way to the
 dashboard (with *Undo the last import*). The import's full record — what was noticed, decided,
 asked — is the tool's: for undo, a report, the chat and the Updates page. The three lines are
 said from facts the record keeps (`facts`), so they read the same in either language; a
 question card's source line is said from its parts in Chinese too.
 
-**A question about a charge helps the owner remember it** (1.0.5). One card at a time, and on it, from the rows and nothing else
+**A question about a charge helps the owner remember it** (1.0.5: "I cannot remember
+where this money went"). One card at a time, and on it, from the rows and nothing else
 (`recall.py`): each charge's day with its weekday and amount; a rhythm when there is one, in one
 line (*every other week · on a Sat · about $140 each time*); what else was paid on those days;
 for money moved, what else moved in that account that day and whether another account shows the
@@ -892,7 +908,8 @@ downloaded automatically.` with *Download ↗*, until a later download goes thro
 converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
 everything put back if a step fails), and the panel says which of the two happened.
 
-**Done rewards the doing, never the numbers** (2026-12-02). After an import the Done view's heading says which month's import is done —
+**Done rewards the doing, never the numbers** (2026-12-02, chosen by the owner from three drawn
+candidates). After an import the Done view's heading says which month's import is done —
 `December's import is done.` — with the toad of the logo beside it, and the toad hops once
 (620ms) when the import has just ended; opened again later, it stands still. From the second
 calendar month in a row with an import, one line under the heading says the run: `You have kept

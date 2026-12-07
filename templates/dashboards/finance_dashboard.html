@@ -885,7 +885,7 @@ const SPENDING = [];
 const CHEQUING = [];
 const INVEST = {};
 const TODAY = "";
-// ===== money in more than one currency (money.py; the multi-currency plan, step 2) =====
+// ===== money in more than one currency (money.py) =====
 // HOME is the currency every total is in (profile.json `home`); RATES holds, for each other
 // currency the workspace holds, the rate of the page's day as [[day, rate, source]], from
 // findata/ledgers/rates.json. toHome() is the page's one way to convert, with money.py's rules:
@@ -3209,8 +3209,11 @@ const NW_GLOBAL = INVEST.netWorth + FOREIGN_HOME;             // net worth  (202
 // ===== Line chart: cumulative net transfers to the broker (wsOut − wsIn from chequing) =====
 
 // ===== FIRE tab — target = the planning figure you set, × 12 × 25 =====
-// The target is built on a planning figure the owner sets; the measured median is shown beside
-// it as a check.
+// The FIRE baseline is set by hand (2026-09-07); the computed one only calibrates it. The target
+// is built on a number the owner chooses, not on whatever the last three months happened to look
+// like. The measured median is still computed — it moved from driver to check, and shows up beside
+// the owner's figure with the gap spelled out. Seeded at 2790 = the value the old formula
+// produced, so nothing jumped on the day it changed.
 const COMMITTED_KEEP = 0;
 // The owner's buckets (findata/rules.json): which symbols are dry powder, and how holdings group.
 // No band or cap is judged on the page since 2026-10-28.

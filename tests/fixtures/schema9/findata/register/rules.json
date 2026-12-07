@@ -41,36 +41,20 @@
     {
       "status": "ok",
       "name": "Account placement",
-      "text": "Growth names in the TFSA: SHOP {mv:SHOP} is TFSA-only since the August consolidation ✓. BN {mv:BN} sits in the RRSP. The one bond ETF outside the dry-powder pair (ZAG {mv:ZAG}) stays non-registered — small enough not to matter."
+      "text": "SHOP {mv:SHOP} is in the TFSA and BN {mv:BN} in the RRSP. ZAG {mv:ZAG} stays non-registered."
     },
     {
       "status": "info",
-      "name": "SHOP — thesis check each quarter",
-      "text": "Held for merchant growth and take-rate expansion. Review on Q3 results in late October; GMV growth under +20% is the exit trigger."
-    },
-    {
-      "status": "info",
-      "name": "BN — 3–5 year structural position",
-      "text": "{mv:BN} in the RRSP. Checkpoint: investor day and Q3 distributable earnings."
-    },
-    {
-      "status": "ok",
-      "name": "Options — ≤28 DTE, named catalyst, ≤5 open",
-      "text": "No option positions in this export ✓."
+      "name": "Single stocks — a small share",
+      "text": "SHOP and BN together stay a small part of the portfolio; the index funds carry the plan."
     }
   ],
   "checkpoints": [
     {
-      "title": "BN investor day",
-      "date": "2026-09-24",
-      "label": "Sep 24",
-      "why": "Distributable earnings and the buyback pace — the reasons the position exists"
-    },
-    {
-      "title": "SHOP Q3 results",
+      "title": "Rebalance",
       "date": "2026-10-29",
       "label": "Late October",
-      "why": "GMV growth under +20% is the exit trigger; otherwise hold"
+      "why": "Bring each bucket back inside its band"
     },
     {
       "title": "RRSP deadline",

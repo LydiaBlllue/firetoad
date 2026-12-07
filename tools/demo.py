@@ -7,10 +7,9 @@ single, renting, paid twice a month -- and writes every findata/ file the tool r
 internally consistent: every balance chain closes, every card statement adds up, the bond
 share is inside its band. check_data.py is the proof; it runs on the output.
 
-She is deliberately ordinary: one bank (chequing, savings, one card), one broker (a TFSA and
-an RRSP), three index
-funds, no single stocks, no crypto, no foreign money, nobody owing her anything. Nothing here
-is copied from a real account.
+She is deliberately ordinary (2026-11-03: less complex, more general): one bank (chequing,
+savings, one card), one broker (a TFSA and an RRSP), three index funds, no single stocks, no
+crypto, no foreign money, nobody owing her anything. Nothing here is copied from a real account.
 
     build(out_dir) -> ctx        writes <out_dir>/findata/* and returns what the release
                                  build needs to splice into the two dashboards
@@ -37,8 +36,10 @@ TODAY = "2026-09-08"
 FX = 1.3712                      # USD/CAD used everywhere below
 SEED = 20260908
 
-# Her pay has had a raise and the raise went to the broker, not to her spending; that puts
-# financial independence in her late forties.
+# Her pay has had a raise and the raise went to the broker, not to her spending: rent and the
+# everyday amount are what they were. That is what puts financial independence in her late
+# forties (2026-11-20): at the old pay and $700 a month the demo said 61 to 69, later
+# than an ordinary retirement, on the front page of a tool for retiring early.
 P = dict(first="Emma", last="Roy", name="Emma Roy", initials="ER", upper="EMMA ROY", age=32,
          city="Ottawa", pay=2900.00, rent=1450.00, invest=2300, emergency=300, everyday=1500)
 

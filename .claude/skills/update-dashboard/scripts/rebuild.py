@@ -1022,8 +1022,8 @@ def derive(d):
                                        (out["SAVINGS"].get("years") or [None, None])[1])
     for p in positions:
         del p["_id"]
-    # The home currency and the rates the page converts with (money.py; the multi-currency plan,
-    # step 2): one point a currency, the rate of the page's day, for every currency it holds. The
+    # The home currency and the rates the page converts with (money.py):
+    # one point a currency, the rate of the page's day, for every currency it holds. The
     # page's toHome() reads these and nothing else; a currency with no rate is not in the table
     # and counts as nothing there too (D9 says so).
     out["HOME"] = d["rates"].home

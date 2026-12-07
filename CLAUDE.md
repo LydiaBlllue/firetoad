@@ -176,7 +176,8 @@ report template are all in that file. **Do not work from memory.**
   for two accounts) or names a document nothing can read (a counterparty's ledger). Every door
   uses it — the import, preflight, the panel, `fetch.py`, the setup's reading — and each answer
   is kept in `.firetoad/identified.json` under the file's hash, so a file is read once and the
-  panel never reads a PDF itself. It also
+  panel never reads a PDF itself (until 1.5.0 the panel went by the name alone, and listed an
+  owner's 68 renamed files as not recognised while the import could name 47 of them). It also
   fingerprints `inbox/` **and** `findata/` by content hash, because two different things move
   under a long run: a file *arrives* in inbox, or a file you already *read* changes behind you.
   The second cannot be grepped for — the file is right, the write is right, and the only thing
@@ -211,7 +212,8 @@ the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.
 step at a time under a four-part bar, *get the files, import, categorize, done*, each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
-and each missing file's *how do I get it* read from `parsers/support.py`. Every question the
+and each missing file's *how do I get it* read from `parsers/support.py` (2026-11-07, after the
+first version's four internal names left the owner not knowing what to do). Every question the
 import raises carries `facts` (kind, amount, date, sender, merchant) beside its English `what`:
 the panel says the question in the owner's language from the facts (`panel.say`), the chat
 reads `what`; the categories keep English keys and get a screen name per language
@@ -242,7 +244,8 @@ folder or makes one — a made one holds the tool and a profile.json marked `bla
 workspace), and every launch compares the folder's tool copy with the app's (`sync.pending`, the sync's own
 rules) — the packaged app brings the copy up to its own version by itself, without a word, since
 that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. Inside
-the app the binary doubles as the interpreter for the core's own subprocess calls. **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
+the app the binary doubles as the interpreter for the core's own subprocess calls. Released
+builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
 wizard — the setup skill's interview in six screens, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
 import. No file is needed (2026-11-29): with nothing in `inbox/` the owner types the accounts and
@@ -276,8 +279,9 @@ check_now`); **Update Now** downloads and checks it the same way, then the app q
 again as the new version (`server.py install_now`, `app.py relaunch_later`). At most once a day at
 start: with updates on, it asks GitHub for the newest release's version, and the packaged app
 downloads a newer one, keeps it only if its signature, Team ID, notarisation and version check out
-(`selfupdate.py`) and swaps it in at the next launch; with counting on, it sends the anonymous
-count `updates.py` describes, with no id of the copy. A folder whose data
+(`selfupdate.py`) and swaps it in at the next launch; with counting on, it sends counts to the
+site's own GoatCounter: `app-open-<version>` each day, and the first time only `app-week` (ISO week),
+`app-month` and `app-first` — the event name and the version, no id of the copy. A folder whose data
 is an older shape is backed up and converted at launch (`convert.py`), and put back if any step
 fails. The choices and what was already counted in `.firetoad/settings.json` under `updates`, every
 request in `.firetoad/log/updates.jsonl` (Settings shows no list of them; Software Update says what the last check found and when); a failure waits for
@@ -384,6 +388,17 @@ deeper, it linted a directory with no data in it, reported three ledgers "missin
 and went on saying it had passed.** That is why `selftest.py` exists, why it plants faults instead
 of asserting a clean run, and why finding the workspace is done by looking for `findata/` and
 `dashboards/` rather than by counting parents. When you change a checker, run the selftest.
+
+## When a fix needs a new shape
+
+The owner's rule (2026-12-06): **do not lean on the old structure.** When a problem shows that a
+structure is wrong — two ways of doing one thing, a rule that keeps needing patches — change the
+structure: merge the two, delete what it replaces without a compatibility shell, and, when the
+data's shape changes, raise `SCHEMA` and write the migration. A fix that adds one more patch to
+the old shape is the wrong fix. The plan still comes first, in plain words, for the owner to
+approve. (The case that set it: naming a file by its name had grown a close-day rule, a "-2"
+rule, a "(1)" rule and a contents fallback, and still named none of an owner's 68 files;
+`identify.py` replaced all of it.)
 
 ## Style
 

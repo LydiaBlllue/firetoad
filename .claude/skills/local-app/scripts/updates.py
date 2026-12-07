@@ -11,6 +11,9 @@ Update and About FIRE Toad).
                      app-open-<version>, and the first-of-a-week, -month and -ever counts below —
                      no amount, merchant, account or file, and no id of this copy.
 
+Counting is on by default although Quebec's Law 25, s. 9.1, asks for the most private setting by
+default: the owner chose it after that was put to her (2026-11-28).
+
 A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
 opened on five days is five. So the day's count goes with up to three more, each the first time
 only, the same kind of message with no version in its name:
@@ -25,9 +28,10 @@ only once the count went through: one that fails goes again with the next day's 
 lost one would leave this copy out of the whole week or month. Turning counting off keeps the
 three, so off and on again is not a second new copy.
 
-Both see the computer's internet address with the request, as any request does. The User-Agent is
+Both see the computer's internet address with the request, as any request does; GoatCounter
+says it does not store it (goatcounter.com/privacy, read 2026-11-28). The User-Agent is
 "FIRE-Toad/<version> (<system>)": GoatCounter files a hit whose User-Agent has no space as a
-bot and leaves it out of the counts, and Python's own ("Python-urllib/3.x") is one.
+bot and leaves it out of the counts (zgo.at/isbot UserAgent, read 2026-11-28), and Python's own ("Python-urllib/3.x") is one.
 
 Every request is written to .firetoad/log/updates.jsonl, for support; Settings shows no list of
 them, only what the last check found. The choices live in .firetoad/settings.json under "updates".
@@ -105,7 +109,7 @@ def waiting(root):
     """A folder whose owner said no in 1.2.1 and has not chosen since. 1.2.1 had one switch,
     "Check for new versions", stored as `on` (False with `declined` or `off` when the owner said
     no); 1.3.0 reads `auto` and `count`, and a missing one counts as on. So an owner who said no
-    would have had both turned on by the upgrade. So both stay
+    would have had both turned on by the upgrade. The owner decided (2026-12-02) that both stay
     off, no request of either kind, until the owner chooses in Settings → About FIRE Toad (only
     there: no card on the panel); one answer settles it. A 1.2.1 folder never asked, and a new
     one, keep the default on."""

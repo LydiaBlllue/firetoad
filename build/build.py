@@ -24,8 +24,14 @@ the hardened runtime, then the app with build/entitlements.plist; --sign - does 
 a local test that the app still runs hardened. With --notarize (a notarytool keychain profile)
 the app is sent to Apple and stapled, then the disk image: what a public download needs.
 
---sign takes an identity as `security find-identity -v -p codesigning` lists it; --notarize, a
-profile saved by `xcrun notarytool store-credentials`.
+Signing for real, once per Mac:
+  1. An Apple Developer Program membership (developer.apple.com/programs, as an individual).
+  2. Xcode → Settings → Accounts → the Apple ID → Manage Certificates → + → Developer ID
+     Application. `security find-identity -v -p codesigning` then lists it.
+  3. An app-specific password (account.apple.com → Sign-In and Security), then
+     xcrun notarytool store-credentials firetoad --apple-id <the Apple ID> --team-id <team>
+     which asks for that password and keeps it in the Keychain under the profile "firetoad".
+  4. python3 build/build.py --sign "Developer ID Application: <name> (<team>)" --notarize firetoad
 
 Python: with uv installed, PyInstaller runs on uv's own CPython (PYTHON, for the --arch chip),
 never whatever python3 the Mac has: the interpreter goes into the app, and the oldest macOS the
