@@ -5254,6 +5254,16 @@
   "zh": "每年 {input}%",
   "fr": "{input} % par an"
  },
+ "set.lang.name": {
+  "en": "Interface language",
+  "zh": "界面语言",
+  "fr": "Langue de l’interface"
+ },
+ "set.lang.why": {
+  "en": "The dashboard, the monthly import and the setup screens all use it.",
+  "zh": "看板、每月导入和设置向导都使用这一语言。",
+  "fr": "Le tableau de bord, l’importation mensuelle et les écrans de configuration l’utilisent tous."
+ },
  "set.locked": {
   "en": "Calculated from several lines in Budget. To change it, change those lines.",
   "zh": "由月度计划中的几项合计得出。如需修改，请修改相应项目。",
@@ -5303,6 +5313,11 @@
   "en": "AI assist",
   "zh": "AI 辅助",
   "fr": "Assistance IA"
+ },
+ "set.sec_lang": {
+  "en": "Language",
+  "zh": "语言",
+  "fr": "Langue"
  },
  "set.sec_numbers": {
   "en": "Your numbers",

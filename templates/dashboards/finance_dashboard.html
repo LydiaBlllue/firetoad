@@ -33,14 +33,6 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 /* Settings on its own at the foot of the sidebar, with a gear (1.1.0) */
 .side .side-set{margin-top:12px}
 .side .side-set svg{width:16px;height:16px;flex-shrink:0}
-.side .side-lang{margin-top:2px}
-/* The language list opens under the switch, in the sidebar's own flow (it scrolls; nothing floats
-   over the page): each language in its own name, the page's ticked. */
-.side-lang-menu{margin:2px 0 0 34px;display:flex;flex-direction:column}
-.side-lang-menu button{background:none;border:none;font:inherit;font-size:13px;color:var(--muted);text-align:left;padding:4px 8px;border-radius:6px;cursor:pointer}
-.side-lang-menu button:hover{background:var(--pill);color:var(--ink)}
-.side-lang-menu button[aria-checked="true"]{color:var(--ink);font-weight:600}
-.side-lang-menu button[aria-checked="true"]::after{content:" \2713"}
 .side .brand{display:flex;align-items:flex-end;gap:9px;width:100%;height:var(--headh);padding:0 10px 15px;
   background:none;border:none;border-bottom:1px solid var(--border);font-family:inherit;font-size:21px;
   font-weight:700;letter-spacing:-.4px;color:var(--ink);cursor:pointer;text-align:left;margin-bottom:20px}
@@ -151,6 +143,12 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .set-in:disabled{background:var(--pill);color:var(--muted)}
 .set-in.w-m{width:62px}.set-in.w-c{width:112px}
 .set-meta{font-size:11.5px;color:var(--muted);margin-top:4px}
+/* Settings › Language: each full language in its own name, the page's ticked */
+.set-langs{display:inline-flex;flex-direction:column;align-items:stretch;gap:2px}
+.set-langs button{font:inherit;font-size:13.5px;text-align:left;padding:6px 12px;border-radius:8px;border:0;background:none;color:var(--ink-2);cursor:pointer;min-width:120px}
+.set-langs button:hover{background:var(--pill)}
+.set-langs button[aria-checked="true"]{background:var(--pill);color:var(--ink);font-weight:600}
+.set-langs button[aria-checked="true"]::after{content:" \2713"}
 .set-meta button{font:inherit;color:var(--bar);background:none;border:0;cursor:pointer;padding:0}
 /* Settings in sections (1.1.0, the maintainer: "like the Claude app"): the list on the left, on a
    narrow window a row of tabs on top; each section a title and rows. Your numbers, AI assist. */
@@ -482,8 +480,6 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   <nav id="sideNav"></nav>
     <a id="toPanel" class="to-panel" href="panel" hidden data-t="shell.to_panel">Monthly import →</a>
     <button id="sideSet" class="side-set" data-k="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-t="nav.set">Settings</span></button>
-    <button id="sideLang" class="side-set side-lang" type="button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span id="sideLangText"></span></button>
-    <div id="sideLangMenu" class="side-lang-menu" role="menu" hidden></div>
     <div id="ver" class="ver"></div>
 </aside>
 <main class="main">
@@ -731,7 +727,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   <div id="setNote"></div>
   <div class="set-wrap">
     <nav class="set-nav" id="setNav"></nav>
-    <div class="set-pane"><div id="setList"></div><div id="aiPane" hidden></div><div id="updPane" hidden></div><div id="aboutPane" hidden></div></div>
+    <div class="set-pane"><div id="setList"></div><div id="aiPane" hidden></div><div id="updPane" hidden></div><div id="langPane" hidden></div><div id="aboutPane" hidden></div></div>
   </div>
 </section>
 
@@ -800,7 +796,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
 // sentence is a key in STR with one column per language (templates/dashboards/strings.json, baked
 // in by rebuild.py) and is read through T().
 // In the app the language is the app's one choice, and every address it opens carries it as
-// ?lang= (DESIGN.md §5b″); the switch under Settings tells the app (POST api/lang) and reloads.
+// ?lang= (DESIGN.md §5b″); Settings › Language tells the app (POST api/lang) and reloads.
 // Opened as a file, outside the app: ?lang=, else the one this copy last switched to, else the
 // browser's languages, else English. The choice is never built in, so switching never leaves the
 // built page stale (T1).
@@ -1170,18 +1166,6 @@ const PRODUCT = T("shell.brand");
 document.title = PROFILE.user ? T("shell.doc_title", {user: PROFILE.user}) : PRODUCT;
 addEventListener("DOMContentLoaded", () => {
   const b = document.getElementById("brandText"); if(b) b.textContent = PRODUCT;
-  // The language list: the globe and this page's language; it opens the full languages, each in
-  // its own name, this one ticked (DESIGN.md §5b″). A draft is reached by ?lang= only.
-  const sl = document.getElementById("sideLang"), menu = document.getElementById("sideLangMenu");
-  if(sl && menu){
-    document.getElementById("sideLangText").textContent = L.name || LANG;
-    menu.innerHTML = Object.keys(LANGS).filter(l => LANGS[l].status === "full" || l === LANG).map(l =>
-      '<button type="button" role="menuitemradio" aria-checked="' + (l === LANG) + '" lang="' + LANGS[l].tag + '" data-lang="' + l + '">'
-      + LANGS[l].name + '</button>').join("");
-    sl.onclick = e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; sl.setAttribute("aria-expanded", String(open)); };
-    menu.onclick = e => { const b = e.target.closest("[data-lang]"); if(b) setLang(b.dataset.lang); };
-    document.addEventListener("click", e => { if(!menu.hidden && !menu.contains(e.target)){ menu.hidden = true; sl.setAttribute("aria-expanded", "false"); } });
-  }
   const o = document.getElementById("brandUser"); if(o) o.textContent = PROFILE.user || "";
   const v = document.getElementById("ver");   if(v) v.textContent = T("shell.version", {version: VERSION});
   // served by the local app (its address carries /t/<token>/): the way back to the panel sits
@@ -2858,8 +2842,8 @@ function wireSettings(root){
 }
 // Settings in sections (1.1.0): Your numbers — the rows above, under the four stage names — and
 // AI assist. The section shown is kept with the page's state (ss), so the panel can link to AI assist.
-let setSec = ["ai", "update", "about"].includes(ST.ss) ? ST.ss : "num";
-const SET_SECS = [["num", T("set.sec_numbers")], ["ai", T("set.sec_ai")], ["update", T("set.sec_update")], ["about", T("set.sec_about")]];
+let setSec = ["ai", "update", "lang", "about"].includes(ST.ss) ? ST.ss : "num";
+const SET_SECS = [["num", T("set.sec_numbers")], ["ai", T("set.sec_ai")], ["update", T("set.sec_update")], ["lang", T("set.sec_lang")], ["about", T("set.sec_about")]];
 function renderSettings(){
   $("setNote").innerHTML = SET_MODE === "read" ? noteBox(T("set.note_read"))
     : SET_MODE === "demo" ? noteBox(T("set.note_demo")) : "";
@@ -2869,6 +2853,7 @@ function renderSettings(){
   $("setList").hidden = setSec !== "num";
   $("aiPane").hidden = setSec !== "ai";
   $("updPane").hidden = setSec !== "update";
+  $("langPane").hidden = setSec !== "lang";
   $("aboutPane").hidden = setSec !== "about";
   $("setList").innerHTML = '<h2>' + T("set.sec_numbers") + '</h2>' + Object.keys(SET_STAGE).map(st => {
     const rows = SETTINGS.filter(r => r.stage === st);
@@ -2881,7 +2866,19 @@ function renderSettings(){
   wireSettings($("setList"));
   if(setSec === "ai") renderAI();
   if(setSec === "update") renderUpdate();
+  if(setSec === "lang") renderLang();
   if(setSec === "about") renderAbout();
+}
+// Settings › Language: the one place the language is chosen (DESIGN.md §5b″). The full languages,
+// each in its own name, this page's ticked; a draft shows only while it is the page's own (?lang=).
+// Choosing one tells the app (setLang: POST api/lang) and reloads, still on this section.
+function renderLang(){
+  const el = $("langPane");
+  const opts = Object.keys(LANGS).filter(l => LANGS[l].status === "full" || l === LANG).map(l =>
+    '<button type="button" role="radio" aria-checked="' + (l === LANG) + '" lang="' + LANGS[l].tag + '" data-lang="' + l + '">' + LANGS[l].name + '</button>').join("");
+  el.innerHTML = '<h2>' + T("set.sec_lang") + '</h2>'
+    + setRowH(T("set.lang.name"), T("set.lang.why"), '<div class="set-langs" role="radiogroup" aria-label="' + T("set.lang.name") + '">' + opts + '</div>', "");
+  el.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 }
 
 // ===== About FIRE Toad (2026-11-28) =====

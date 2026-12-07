@@ -57,7 +57,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                            closed or opened again, from the dashboard's Accounts page; without "write" a look only
   POST /api/setting        setting.run(key, value, reset, write) one of the user's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
-  POST /api/lang           {"lang": "en" | "zh" | "fr"…}         the dashboard's language switch: written where the panel
+  POST /api/lang           {"lang": "en" | "zh" | "fr"…}         Settings › Language on the dashboard: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
   POST /api/ocr            ocr.read(image, capture)     (multipart: key + image) the amounts Vision sees on a
                                                         screenshot, ranked by the account's capture line —

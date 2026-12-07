@@ -39,8 +39,9 @@ questions · 5 done. A strip at the top lights the current step and one line say
 next. Every sentence is in `scripts/strings.py`, one column per language in
 `update-dashboard/scripts/languages.py`; the page speaks `?lang=` (remembered in
 .firetoad/settings.json), else the system's first full language, else English
-(`languages.choose`), and the header has the language menu. The setup wizard reads its words from the same table
-(`W` in `scripts/strings.py`) and switches the same way; the draft's own sentences are not shown
+(`languages.choose`). The language is chosen under Settings › Language on the dashboard; the panel
+has no menu of its own except as the setup's last step. The setup wizard reads its words from the same table
+(`W` in `scripts/strings.py`) and has the language menu on every screen, since it comes before the dashboard; the draft's own sentences are not shown
 — the wizard says each question in its own words with the draft's figure in it.
 
 Step 4 writes each answer as it is given (`POST /api/answers` with `ok: false`, the item named
