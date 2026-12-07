@@ -27,6 +27,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                                 "update-dashboard", "scripts"))
 import layout  # noqa: E402  where each findata file lives (schema 6)
+import money  # noqa: E402  the home currency and the table of exchange rates (schema 22)
 import verbs  # noqa: E402  the shape run() returns
 
 LEDGER_COLS = layout.LEDGER_COLS
@@ -209,8 +210,10 @@ def build(a, today):
     out[layout.rel("profile.json")] = json.dumps({
         "note": "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                 "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting.",
-        "schema": 21,
+        "schema": 23,
         "owner": a["owner"],
+        # the home currency every cross-currency total is in (money.py, schema 22)
+        "home": cur,
         # A question skipped is null, never a default that reads as a fact (2026-10-28, first
         # user: 1990 and $0 went onto the page). The page says Not set where one is needed.
         "born": a.get("born"),
@@ -461,7 +464,6 @@ def build(a, today):
         "currency": fgn.get("currency"),
         "symbol": fgn.get("symbol", ""),
         "label": fgn.get("label", "Foreign"),
-        "cadPerUnit": fgn.get("cadPerUnit", 0),
         "total": ftot,
         "accounts": fa,
         "summary": {"cash": fcash, "invested": round(ftot - fcash, 2),
@@ -505,18 +507,20 @@ def build(a, today):
         "snapshots": [],
     }, ensure_ascii=False, indent=2) + "\n"
 
-    # Only a holdings export brings positions and a foreign-currency rate; a TFSA typed by hand
-    # has neither, and an empty export would read as "everything sold".
+    # The table of exchange rates (money.py, schema 22). The Bank of Canada's rates arrive with the
+    # first import or the first time the app opens (rates.py); until then it holds what the setup
+    # knows: the broker's own US-dollar rate, read off its activities export, and the rate the
+    # owner typed for the money abroad. A rate nobody gave is left out, never 1.
+    rates = money.empty(cur)
+    if a.get("fx"):
+        money.add(rates, "USD", [[a.get("fxAsof") or today, float(a["fx"]), "broker"]])
+    if fgn.get("currency") and fgn.get("cadPerUnit"):
+        money.add(rates, fgn["currency"], [[today, float(fgn["cadPerUnit"]), "owner"]])
+    out[layout.rel("rates.json")] = money.dumps(rates)
+
+    # Only a holdings export brings positions; a TFSA typed by hand has none, and an empty export
+    # would read as "everything sold".
     if any(d.get("into") == "holdings_latest.csv" for d in documents):
-        out[layout.rel("fx.json")] = json.dumps({
-            "usd_cad": a.get("fx", 1.0),
-            "asof": today,
-            "quality": "setup",
-            "source": "Set during setup. Replace it from your broker's activities export, which "
-                      "carries a dated rate; the holdings export does not.",
-            "why_it_matters": "It converts every foreign-currency position, so it moves net worth.",
-            "history": [],
-        }, ensure_ascii=False, indent=2) + "\n"
         out[layout.rel("holdings_latest.csv")] = ",".join(HOLDINGS_COLS) + "\n"
 
     # --- the ledgers, headers only --------------------------------------------------------

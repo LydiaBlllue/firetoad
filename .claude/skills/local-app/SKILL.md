@@ -36,9 +36,10 @@ state — still missing · in inbox · up to date — and *How do I get it?* fol
 one: the bank's own download path from `parsers/support.py`, the app page for a screenshot, a
 field for a number) · 2 put them here · 3 import (look first, then import) · 4 answer a few
 questions · 5 done. A strip at the top lights the current step and one line says what to do
-next. Every sentence is in `scripts/strings.py`, English and Chinese; the page picks the
-language from `?lang=zh|en` (remembered in .firetoad/settings.json), else profile.json `lang`, else
-English, and the header has the switch. The setup wizard reads its words from the same table
+next. Every sentence is in `scripts/strings.py`, one column per language in
+`update-dashboard/scripts/languages.py`; the page speaks `?lang=` (remembered in
+.firetoad/settings.json), else the system's first full language, else English
+(`languages.choose`), and the header has the language menu. The setup wizard reads its words from the same table
 (`W` in `scripts/strings.py`) and switches the same way; the draft's own sentences are not shown
 — the wizard says each question in its own words with the draft's figure in it.
 

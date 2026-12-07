@@ -56,7 +56,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                            closed or opened again, from the dashboard's Accounts page; without "write" a look only
   POST /api/setting        setting.run(key, value, reset, write) one of the owner's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
-  POST /api/lang           {"lang": "en" | "zh"}         the dashboard's language switch: written where the panel
+  POST /api/lang           {"lang": "en" | "zh" | "fr"…}         the dashboard's language switch: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
   POST /api/ocr            ocr.read(image, capture)     (multipart: key + image) the amounts Vision sees on a
                                                         screenshot, ranked by the account's capture line —
@@ -119,9 +119,11 @@ import confirm  # noqa: E402
 import fetch  # noqa: E402  find_root
 import jlock  # noqa: E402  one writer at a time, both doors
 import layout  # noqa: E402  where the app's own files live in a workspace
+import languages  # noqa: E402  the languages and the one rule for which is spoken
 import ocr  # noqa: E402
 import panel  # noqa: E402
 import identify  # noqa: E402  which document a file in inbox/ is, by what it says
+import rates  # noqa: E402  the Bank of Canada's exchange rates, at most once a day
 import rebuild  # noqa: E402  MAIN_NAMES
 import setting  # noqa: E402  one of the owner's numbers, changed
 import status  # noqa: E402
@@ -136,6 +138,7 @@ IDLE_EXIT = 300          # seconds without a ping before the server exits
 MAX_BODY = 1 << 20       # a JSON body larger than this is refused
 MAX_UPLOAD = 64 << 20    # and a multipart one larger than this (a month of statements is a few MB)
 IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
+RATES_WAIT = 5           # seconds the exchange rates may take, all requests together, before the page goes on without
 
 import applog  # noqa: E402  the system log and the error an owner can copy
 log = logging.getLogger("firetoad.app")
@@ -225,6 +228,7 @@ class App:
         self.tool = tool
         self.tool_hooks = tool_hooks or {}
         self.no_day = None   # the day a page with no readable day was last rebuilt (fresh)
+        self.rates_day = None  # the day exchange rates were last asked for (fresh), once a day
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
@@ -292,14 +296,22 @@ class App:
         "no day" was taken for "nothing to do", silently: from 1.2.0 to 1.3.0 a page was never
         rebuilt for today (found 2026-12-04). A day that cannot be read now means rebuild, and
         is logged; tried once a day, so a page a rebuild cannot give a day is not rebuilt at
-        every request."""
+        every request.
+
+        Since schema 22 the first page of the day also asks for the day's exchange rates
+        (rates.py, at most RATES_WAIT seconds in all), which writes rates.json and the
+        register's copy of a balance held in another currency; nothing else. The history stays
+        the last update's: the page's net worth moves with the rate, the update's record does not."""
         try:
             built, today = rebuild.built_for(page), clock(self.root)[0].isoformat()
         except (OSError, ValueError):
             return
-        if built and built >= today:
+        # The exchange rates are asked for once a day the app is opened (rates.py; the owner,
+        # 2026-12-06): a rate that moved rebuilds the page even when it is already today's.
+        ask = self.rates_day != today
+        if built and built >= today and not ask:
             return
-        if not built and self.no_day == today:
+        if not built and self.no_day == today and not ask:
             return
         if self.tool and self.tool.get("state") == "newer":
             return
@@ -308,6 +320,16 @@ class App:
         if self.lock.acquire("rebuild"):
             return
         try:
+            moved = 0
+            if ask:
+                self.rates_day = today
+                try:
+                    _, line, moved = rates.refresh(self.root, timeout=RATES_WAIT, budget=RATES_WAIT, keep_undo=True)
+                    log.info("exchange rates: %s", line)
+                except Exception:  # an old rate beats no page
+                    log.exception("exchange rates not fetched")
+            if built and built >= today and not moved:
+                return
             if not built:
                 self.no_day = today
                 log.warning("the page's day could not be read (%s): rebuilding for %s", os.path.basename(page), today)
@@ -697,28 +719,20 @@ class App:
         threading.Thread(target=self.httpd.shutdown, daemon=True).start()
 
     def lang(self, q=None):
-        """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json),
-        else the remembered one, else profile.json `lang`, else the system's (strings.py)."""
+        """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json as
+        the owner's choice), then the one rule, `languages.choose`: the choice, else the
+        system's."""
         want = (q or {}).get("lang", [None])[0]
         sp = os.path.join(layout.state_dir(self.root), "settings.json")
         try:
             allset = json.load(open(sp, encoding="utf-8"))
         except (OSError, ValueError):
             allset = {}
-        if want in ("en", "zh") and allset.get("lang") != want:
+        if languages.known(want) and allset.get("lang") != want:
             allset["lang"] = want
             os.makedirs(os.path.dirname(sp), exist_ok=True)
             json.dump(allset, open(sp, "w", encoding="utf-8"), indent=2)
-        if allset.get("lang") in ("en", "zh"):
-            return allset["lang"]
-        try:
-            prof = json.load(open(os.path.join(self.root, "findata", "register", "profile.json"), encoding="utf-8"))
-            if prof.get("lang") in ("en", "zh"):
-                return prof["lang"]
-        except (OSError, ValueError):
-            pass
-        import strings
-        return strings.system_lang()
+        return languages.choose(allset.get("lang"))
 
     def is_demo(self):
         return wizard.is_demo(self.root)
@@ -1034,8 +1048,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                                    "tied": res.get("tied")}, t0)
                 return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/lang":
-                if body.get("lang") not in ("en", "zh"):
-                    raise ValueError("lang must be en or zh")
+                if not languages.known(body.get("lang")):
+                    raise ValueError("lang must be one of " + ", ".join(languages.CODES))
                 return self._json(200, True, {"lang": app.lang({"lang": [body["lang"]]})}, t0)
             elif path == "/api/inbox":
                 return self._json(200, True, app.save_inbox(body.get("files") or []), t0)

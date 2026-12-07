@@ -2,15 +2,16 @@
 """prices.py — the benchmark's prices, written into findata/ so the page never fetches anything.
 
 The Performance page asks one question of the portfolio: had the same money gone into one fund
-the owner names, on the days it actually went in, what would it be worth now? That needs two
-daily series the broker's exports do not carry:
+the owner names, on the days it actually went in, what would it be worth now? That needs a daily
+series the broker's exports do not carry:
 
     the benchmark   rules.json `benchmark.symbol` (an exchange-traded fund), its adjusted close —
                     dividends folded in, so the comparison is total return against total return
-    USD/CAD         the Bank of Canada's daily rate, when the benchmark trades in US dollars
 
-Both are facts about the world, not about the owner, so they sit in the facts layer as one
-snapshot, findata/ledgers/prices.json, replaced whole and dated by `asof`. The series start a week
+When the benchmark trades in another currency, the rate of each day comes from rates.json
+(rates.py, which update.py runs right after this; until schema 22 this file fetched its own
+USD/CAD). The prices are a fact about the world, not about the owner, so they sit in the facts
+layer as one snapshot, findata/ledgers/prices.json, replaced whole and dated by `asof`. The series start a week
 before the first portfolio snapshot in investment_history.json, which is as far back as the
 comparison can reach.
 
@@ -44,7 +45,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import path  # noqa: E402
 
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?period1={a}&period2={b}&interval=1d"
-BOC = "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date={a}&end_date={b}"
 DAMODARAN = "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html"
 BLS = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 CPI = "CUUR0000SA0"   # CPI-U, all items, not seasonally adjusted
@@ -75,11 +75,6 @@ def fetch(sym, start, end):
     rows = [[dt.datetime.fromtimestamp(t + tz, dt.timezone.utc).date().isoformat(), round(v, 4)]
             for t, v in zip(ts, adj) if v is not None]
     return res["meta"].get("currency", "USD"), rows
-
-
-def fetch_usdcad(start, end):
-    j = get(BOC.format(a=start.isoformat(), b=end.isoformat()))
-    return [[o["d"], float(o["FXUSDCAD"]["v"])] for o in j["observations"] if o.get("FXUSDCAD")]
 
 
 def fetch_returns():
@@ -165,24 +160,21 @@ def bench(root, argv, write):
                 (dt.date.fromisoformat(newest) - dt.date.fromisoformat(ser[-1][0])).days <= 3:
             print(f"  {sym} prices already reach {ser[-1][0]}"); return 0
     if not write:
-        print(f"  would fetch {sym} and USD/CAD, {start} → {end}"); return 0
+        print(f"  would fetch {sym}, {start} → {end}"); return 0
     try:
         ccy, series = fetch(sym, start, end)
-        fx = fetch_usdcad(start, end) if ccy == "USD" else []
     except Exception as e:  # a network failure leaves the last prices in place
         print(f"  ✗ prices not refreshed ({type(e).__name__}: {e}); the last ones stay"); return 1
-    if not series or (ccy == "USD" and not fx):
-        print("  ✗ prices not refreshed: a series came back empty; the last ones stay"); return 1
+    if not series:
+        print("  ✗ prices not refreshed: the series came back empty; the last ones stay"); return 1
     out = {"asof": end.isoformat(),
-           "source": {"benchmark": "Yahoo Finance, adjusted close (dividends included)",
-                      "usdcad": "Bank of Canada, daily average rate"},
-           "benchmark": {"symbol": sym, "currency": ccy, "series": series},
-           "usdcad": fx}
+           "source": {"benchmark": "Yahoo Finance, adjusted close (dividends included)"},
+           "benchmark": {"symbol": sym, "currency": ccy, "series": series}}
     p = path(root, "prices.json")
     with open(p, "w") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
-    print(f"  ✓ {sym}: {len(series)} days to {series[-1][0]}" + (f", USD/CAD {len(fx)} days" if fx else ""))
+    print(f"  ✓ {sym}: {len(series)} days to {series[-1][0]}")
     return 0
 
 

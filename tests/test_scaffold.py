@@ -56,7 +56,8 @@ class Typed(unittest.TestCase):
         self.assertNotIn("statedBalance", a)
         # no export is owed for it, so no empty export is written to read as "everything sold"
         self.assertNotIn(layout.rel("holdings_latest.csv"), out)
-        self.assertNotIn(layout.rel("fx.json"), out)
+        # and no exchange rate nobody gave: the table of rates is there, empty
+        self.assertEqual(json.loads(out[layout.rel("rates.json")])["rates"], {})
 
     def test_an_exported_tfsa_still_reads_the_export(self):
         out, acc, _, _ = build([{"inst": "Broker", "name": "TFSA", "kind": "TFSA", "id": "HQ1", "balance": 1000.0,
@@ -70,9 +71,10 @@ class Typed(unittest.TestCase):
         a = acc["home-house"]
         self.assertEqual((a["src"], a["value"], a["role"], a["reach"]), ("none", "stated", "none", "locked"))
 
-    def test_the_schema_is_21(self):
+    def test_the_schema_is_23_with_a_home_currency(self):
         out, _, _, _ = build([covered_chequing()])
-        self.assertEqual(json.loads(out[layout.rel("profile.json")])["schema"], 21)
+        prof = json.loads(out[layout.rel("profile.json")])
+        self.assertEqual((prof["schema"], prof["home"]), (23, "CAD"))
 
 
 if __name__ == "__main__":

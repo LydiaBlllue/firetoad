@@ -300,18 +300,22 @@ def m_committed_missing(r):
         d["plan"]["flows"].append({"key": "car", "kind": "committed", "name": "Car loan",
                                    "amount": 410, "until": "2029-06", "afterFire": "drop"})
     edit_json(r, layout.rel("funds.json"), f)
+def _hold_euros(r):
+    # The demo holds nothing but Canadian dollars (its US-dollar rates are only for the benchmark),
+    # so a currency is planted first: a euro account abroad, the way foreign.json carries one.
+    def f(d):
+        d.update(currency="EUR", symbol="€", total=100.0)
+        d["accounts"] = [{"inst": "Planted bank", "name": "Euro cash", "type": "cash", "value": 100.0}]
+    edit_json(r, layout.rel("foreign.json"), f)
 def m_fx_stale(r):
     # A rate months older than the statements around it. The demo is judged against its own
     # newest data rather than the calendar (so a clone checks clean), and that clock must still
     # see a rate that rotted inside it.
-    # An owner with no US dollars has no fx.json (the demo since 2026-11-03): the stale rate is
-    # written whole, the way an export once left one behind.
-    p = layout.path(r, "fx.json")
-    if not os.path.exists(p):
-        json.dump({"usd_cad": 1.37, "asof": "2026-06-01", "quality": "broker-rate", "history": []},
-                  open(p, "w", encoding="utf-8"), indent=2)
-        return
-    edit_json(r, layout.rel("fx.json"), lambda d: d.__setitem__("asof", "2026-06-01"))
+    _hold_euros(r)
+    edit_json(r, layout.rel("rates.json"), lambda d: d["rates"].__setitem__("EUR", [["2026-06-01", 1.5, "owner"]]))
+def m_rate_missing(r):
+    # A currency held with no rate at all counts as nothing in every total: never 1, and said.
+    _hold_euros(r)
 # The setup's data guard (setup/scripts/guard.py). Runner kind "guard": the mutation makes the
 # staged copy a git checkout with a remote, the way a clone of the public repository is, lets the
 # setup's own step write .gitignore and the hook, and then tries to commit. The demo's profile has
@@ -626,6 +630,7 @@ CASES = [
     ("P1",  "a statement whose rows do not add up to its total", m_parse_tampered, "parse"),
     ("G1",  "real data staged for a repository with a remote", m_guard_data,     "guard"),
     ("D9",  "an exchange rate months older than the data around it", m_fx_stale, "find"),
+    ("D9",  "a currency held with no exchange rate at all", m_rate_missing, "find"),
     ("D14", "a document covers an account that is gone",    m_bad_cover,       "find"),
     ("D14", "SUBMITTED key with no matching document",      m_submitted_orphan,"find"),
     ("D14", "SOURCES written out instead of derived",       m_sources_literal, "find"),

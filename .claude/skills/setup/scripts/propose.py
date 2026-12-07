@@ -205,7 +205,7 @@ def propose(root, inbox):
         proposed[field] = how
 
     # --- the exchange rate first: the holdings export's USD positions need it
-    fx, fx_note = None, None
+    fx, fx_note, fx_day = None, None, None
     if activities:
         by_day = collections.defaultdict(list)
         for r in activities[1]:
@@ -214,7 +214,7 @@ def propose(root, inbox):
                 by_day[r["effective_date"]].append(float(m.group(1)))
         if by_day:
             day = max(by_day)
-            fx = round(statistics.median(by_day[day]), 4)
+            fx, fx_day = round(statistics.median(by_day[day]), 4), day
             fx_note = f"median of {len(by_day[day])} 'FX Rate:' rows on {day}"
     # --- accounts from the statements
     holders = collections.Counter()
@@ -480,7 +480,7 @@ def propose(root, inbox):
 
     answers = {"owner": None, "born": None, "currency": "CAD", "importDay": 1,
                "accounts": accounts, "plan": plan, "rules": rules,
-               "foreign": None, "fx": fx or 1.0,
+               "foreign": None, "fx": fx, "fxAsof": fx_day,
                "_proposed": proposed, "_open": questions,
                "_files": [{"file": f, "read_as": w, "detail": d} for f, w, d in seen],
                # what the first screen says beside each file (2026-12-04): the accounts it was read

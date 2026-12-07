@@ -3,8 +3,13 @@
   "planBase": 2950,
   "skipMonths": {
     "2025-12": "Only the tail of the first card statement — 11 days, not a month",
-    "zh": {
-      "2025-12": "仅有第一份信用卡对账单的最后 11 天，不足一个月"
+    "translations": {
+      "zh": {
+        "2025-12": "仅有第一份信用卡对账单的最后 11 天，不足一个月"
+      },
+      "fr": {
+        "2025-12": "Seulement la fin du premier relevé de carte : 11 jours, pas un mois"
+      }
     }
   },
   "fire": {
@@ -38,9 +43,15 @@
       "v": 4200,
       "esc": 0.015,
       "d": "Around 4 hours a day of a PSW at roughly $35/hr — meals, cleaning, some personal care. Bought by the hour, so it climbs with wages",
-      "zh": {
-        "k": "居家轻度护理",
-        "d": "每天约 4 小时的个人护理员（PSW）服务，每小时约 $35，包括备餐、清洁和部分个人护理。按小时计费，因此随工资上涨"
+      "translations": {
+        "zh": {
+          "k": "居家轻度护理",
+          "d": "每天约 4 小时的个人护理员（PSW）服务，每小时约 $35，包括备餐、清洁和部分个人护理。按小时计费，因此随工资上涨"
+        },
+        "fr": {
+          "k": "Soins légers à domicile",
+          "d": "Environ 4 heures par jour de préposé aux bénéficiaires à environ 35 $/h : repas, ménage, quelques soins personnels. Payés à l’heure, ils suivent donc les salaires"
+        }
       }
     },
     "ltcTiers": [
@@ -49,9 +60,15 @@
         "v": 2100,
         "esc": 0.003,
         "d": "Shared room in a public long-term-care home. Province-set co-payment for accommodation only — the care itself is publicly funded. A rate reduction exists if income is low. Long waitlist",
-        "zh": {
-          "k": "公立 · 多人间",
-          "d": "公立长期护理院的多人间。仅住宿费用按省政府规定的标准自付，护理本身由政府出资。低收入者可申请减免。轮候时间长"
+        "translations": {
+          "zh": {
+            "k": "公立 · 多人间",
+            "d": "公立长期护理院的多人间。仅住宿费用按省政府规定的标准自付，护理本身由政府出资。低收入者可申请减免。轮候时间长"
+          },
+          "fr": {
+            "k": "Public · de base",
+            "d": "Chambre partagée dans un centre public de soins de longue durée. Contribution fixée par la province pour l’hébergement seulement : les soins sont financés par l’État. Une réduction existe si le revenu est faible. Longue liste d’attente"
+          }
         }
       },
       {
@@ -59,9 +76,15 @@
         "v": 3000,
         "esc": 0.003,
         "d": "Private room in the same public system. Same capped pricing, longer wait",
-        "zh": {
-          "k": "公立 · 单人间",
-          "d": "同一公立体系中的单人间。同样实行限价，轮候时间更长"
+        "translations": {
+          "zh": {
+            "k": "公立 · 单人间",
+            "d": "同一公立体系中的单人间。同样实行限价，轮候时间更长"
+          },
+          "fr": {
+            "k": "Public · chambre privée",
+            "d": "Chambre privée dans le même réseau public. Même tarif plafonné, attente plus longue"
+          }
         }
       },
       {
@@ -69,9 +92,15 @@
         "v": 6500,
         "esc": 0.015,
         "d": "Private retirement residence with a care package. No waitlist and no subsidy, and priced like any other private service, so it climbs with wages",
-        "zh": {
-          "k": "私立机构",
-          "d": "提供护理服务的私立养老院。无需轮候，也没有补贴，价格与其他私人服务一样随工资上涨"
+        "translations": {
+          "zh": {
+            "k": "私立机构",
+            "d": "提供护理服务的私立养老院。无需轮候，也没有补贴，价格与其他私人服务一样随工资上涨"
+          },
+          "fr": {
+            "k": "Résidence privée",
+            "d": "Résidence privée pour aînés avec forfait de soins. Sans liste d’attente ni subvention, et au prix de tout autre service privé, elle suit donc les salaires"
+          }
         }
       }
     ],
@@ -82,8 +111,14 @@
         "from": 65,
         "asof": "2025-12-20",
         "source": "My Service Canada estimate",
-        "zh": {
-          "source": "加拿大服务局 My Service Canada 账户中的估算"
+        "translations": {
+          "zh": {
+            "source": "加拿大服务局 My Service Canada 账户中的估算"
+          },
+          "fr": {
+            "name": "RPC",
+            "source": "Estimation de Mon dossier Service Canada"
+          }
         }
       },
       {
@@ -92,8 +127,14 @@
         "from": 65,
         "asof": "2025-12-20",
         "source": "My Service Canada estimate",
-        "zh": {
-          "source": "加拿大服务局 My Service Canada 账户中的估算"
+        "translations": {
+          "zh": {
+            "source": "加拿大服务局 My Service Canada 账户中的估算"
+          },
+          "fr": {
+            "name": "SV",
+            "source": "Estimation de Mon dossier Service Canada"
+          }
         }
       }
     ]

@@ -67,14 +67,14 @@ The rest of `findata/`, and what each carries:
 | each account's ledger CSV | date, description, amount, balance, statement, **`type`**, `label` — the balance chain must close (D1), and `type` is the classification the page shows |
 | `holdings_latest.csv`, `ws_activities.csv` | the broker's exports |
 | `banks.json` | one balance and one as-of date per bank account |
-| `profile.json` | the owner (shown under the FIRE Toad wordmark and in the tab), the year of birth, the import day |
+| `profile.json` | the owner (shown under the FIRE Toad wordmark and in the tab), the year of birth, the import day, the home currency (`home`, schema 22) |
 | `funds.json` | the monthly plan as **flows** — `income`, `committed` (rent, a mortgage, a loan), `saving` (to the broker), `everyday`, each with an amount and, where it applies, `until`, `afterFire`, `pays`, `starts`, `to`; and `funds`, the owner's own funds, each a label on money in one account |
 | `plan.json` | planning spend, months excluded from comparisons, deposits into the broker that were gifts (`brokerGifts`), the retirement assumptions, the owner's one-line descriptions of the net-worth parts; and, since 1.0.5, the owner's settings that live nowhere else: `changed` (the day each setting was last changed); an `emergency` `{low, high}` left from before 2026-11-24 is kept and read by nothing |
 | `rules.json` | the investing buckets and their target bands, the owner's theses (`notes`) and `checkpoints`, `assetClass` — what each ETF holds (stocks / bonds / cash / gold / crypto), the one thing the broker's export cannot say — and `principles`, the owner's high-level rules, each naming a check the Investing overview runs today (with `placement`, which account each holding belongs in) |
 | `merchants.json` | merchant → category |
 | `senders.json` | who sends money by e-Transfer → what it is (Payroll / Gift / Other / Transfer / Repayment), answered once; the import types the next one by it and does not ask — the rule an owner used to keep in prose, as data both doors read (2026-11-07) |
-| `fx.json` | a dated exchange rate — absent means "no foreign-currency holdings" |
-| `prices.json` | the benchmark's daily prices (dividends included) and the Bank of Canada's USD/CAD, fetched by `prices.py` at each import for the fund `rules.json` `benchmark` names — the one file in `findata/` that comes from outside the owner's statements; absent until the first fetch |
+| `rates.json` | one exchange rate a day for every currency the workspace holds or needs, in the home currency, each with its source — the Bank of Canada's (`boc`), fetched by `rates.py` at each import and once a day when the app opens; one the owner typed (`owner`); the broker's from setup (`broker`), standing in until the bank's arrive. `money.py` in the update-dashboard scripts is the one lookup: a day takes the newest rate on or before it, and a currency with no rate is None, never 1 (D9). Schema 22 folded fx.json, foreign.json's `cadPerUnit` and prices.json's `usdcad` into it |
+| `prices.json` | the benchmark's daily prices (dividends included), fetched by `prices.py` at each import for the fund `rules.json` `benchmark` names — with `rates.json` and `returns.json`, the files in `findata/` that come from outside the owner's statements; absent until the first fetch |
 | `returns.json` | a year a row since 1928: US stocks, T-bills, 10-year Treasuries and gold (Damodaran, NYU Stern) and US inflation (BLS CPI-U), fetched by the same `prices.py`; the Drawdown page replays the plan through it |
 | `foreign.json` | foreign-currency accounts; an empty list is the supported way to say there are none |
 | `imports.json`, `decisions.json` | one record per update — the files, what changed, what was noticed, what was decided without asking, what the owner was asked; and the queue of items still waiting for the owner to confirm, each with the default applied meanwhile |
@@ -92,7 +92,7 @@ checker guards it, and whether the page may read it:
 | layer | answers | only writer | how it changes |
 |---|---|---|---|
 | **evidence** — `inbox/` → `archive/` | where is the original | the import (rename and move) | append only |
-| **facts** — `findata/ledgers/`: the ledgers, `spending.csv`, `rewards.csv`, `statements.csv`, the broker exports, `banks.json`, `fx.json`, `foreign.json` | what actually happened to the money | the import's parse step | a ledger is append only — a statement uploaded late goes in where its dates put it — and every row carries its statement tag; a snapshot (`holdings_latest.csv`, `banks.json`, `fx.json`, `foreign.json`) is replaced whole and dated by `asof`, its previous state living in `archive/` and in `history/` |
+| **facts** — `findata/ledgers/`: the ledgers, `spending.csv`, `rewards.csv`, `statements.csv`, the broker exports, `banks.json`, `foreign.json`, `rates.json` | what actually happened to the money | the import's parse step | a ledger is append only — a statement uploaded late goes in where its dates put it — and every row carries its statement tag; a snapshot (`holdings_latest.csv`, `banks.json`, `foreign.json`) is replaced whole and dated by `asof`, its previous state living in `archive/` and in `history/`; `rates.json` is only added to, by the import and by the app once a day |
 | **history** — `findata/history/`: `imports.json`, `decisions.json`, `filings.json`, the two `*_history.json` | what the world looked like at each update | the import's last step | one record per update, never rewritten — except a `decisions.json` item, which is closed in place (`answer`, `resolved`) when the owner answers |
 | **declarations** — `findata/register/`: `accounts.json`, `funds.json`, `plan.json`, `rules.json`, `merchants.json`, `senders.json`, `profile.json`, `tasks.json` | how the owner chooses to see the money | the owner, through `setup` or out loud | edited, with a dated reason beside the value |
 | **derived** — `dashboards/`, the figures table in `FINANCE.md` | what the page shows | `rebuild.py` | overwritten whole, idempotent |
@@ -212,7 +212,7 @@ the system browser (the packaged Mac app, its own window instead — below), and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
 step at a time under a four-part bar, *get the files, import, categorize, done*, each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
-English and Chinese (`?lang=`, remembered in `.firetoad/settings.json`, else profile.json `lang`),
+every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
 and each missing file's *how do I get it* read from `parsers/support.py` (2026-11-07, after the
 first version's four internal names left the owner not knowing what to do). Every question the
 import raises carries `facts` (kind, amount, date, sender, merchant) beside its English `what`:
@@ -248,7 +248,7 @@ rules) — the packaged app brings the copy up to its own version by itself, wit
 that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. Inside
 the app the binary doubles as the interpreter for the core's own subprocess calls. Released
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens** (step 2): while a folder is not set up (the demo's, or blank), `/panel` is the
-wizard — the setup skill's interview in six screens, in English or Chinese like the panel, drafted by `setup/scripts/wizard.py` from
+wizard — the setup skill's interview in six screens, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
 import. No file is needed (2026-11-29): with nothing in `inbox/` the owner types the accounts and
 today's balances, each one `stated` until a statement is attached to it in the monthly panel
@@ -296,9 +296,9 @@ build and signing.
 
 ## Nothing in a dashboard is typed by hand
 
-<!-- LINT:CONSTS n=58 -->
+<!-- LINT:CONSTS n=59 -->
 `rebuild.py` builds the dashboard from `templates/dashboards/` and `findata/`, deriving
-**58 constants**: ACCT, ANCHOR_Y, BOOKV, BORN, BROKER, CARD_INTEREST, CATS, CHEQUING, COAST_R, COMMITTED_KEEP, DATA, DEBT_ACCTS, DEBT_NOTE, DECISIONS, DOC_ENDED, DOC_LATEST, DRAWDOWN, FGN, FIRE, FIRE_GOAL, FOREIGN, FUNDS, FX, GAPS, HIST, HOME_CARE, IMPORTS, IMPORT_DAY, INVEST, LANG_DEFAULT, LEDGER_THRU, LIFE_TO, LOANS, LTC_TIERS, MONTH_SKIP, NWPARTS, NW_DEBT, NW_HISTORY, PENSIONS, PERF, PLAN_BASE_DEFAULT, PORT_HISTORY, PROFILE, REACH, RET_HIST, RULES, SAVINGS, SETTINGS, SPENDING, STMT_END, STR, SUBMITTED, SUB_KEYS, TASKS, TODAY, USUAL, WSDEP, WSINC. It compares without writing by default; `--write`
+**59 constants**: ACCT, ANCHOR_Y, BOOKV, BORN, BROKER, CARD_INTEREST, CATS, CHEQUING, COAST_R, COMMITTED_KEEP, DATA, DEBT_ACCTS, DEBT_NOTE, DECISIONS, DOC_ENDED, DOC_LATEST, DRAWDOWN, FGN, FIRE, FIRE_GOAL, FOREIGN, FUNDS, FX, GAPS, HIST, HOME_CARE, IMPORTS, IMPORT_DAY, INVEST, LANG_DEFAULT, LANGS, LEDGER_THRU, LIFE_TO, LOANS, LTC_TIERS, MONTH_SKIP, NWPARTS, NW_DEBT, NW_HISTORY, PENSIONS, PERF, PLAN_BASE_DEFAULT, PORT_HISTORY, PROFILE, REACH, RET_HIST, RULES, SAVINGS, SETTINGS, SPENDING, STMT_END, STR, SUBMITTED, SUB_KEYS, TASKS, TODAY, USUAL, WSDEP, WSINC. It compares without writing by default; `--write`
 applies, and it is idempotent. `--template DIR` writes the page with every constant emptied,
 which is what the template *is*: page code and nobody's numbers.
 

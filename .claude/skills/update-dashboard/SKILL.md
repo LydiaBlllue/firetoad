@@ -89,9 +89,11 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   decided by hand; never write the report in the chat first.
 
 One step goes online: after the write, `prices.py` fetches the benchmark `rules.json` names
-(its adjusted close) and the Bank of Canada's USD/CAD into `findata/ledgers/prices.json`, for the
-Performance page — only when the prices stop short of the newest snapshot. Nothing about the
-owner is sent, only a ticker and dates. A failed fetch is said in the summary and the import goes
+(its adjusted close) into `findata/ledgers/prices.json`, for the Performance page — only when the
+prices stop short of the newest snapshot — and then `rates.py` brings `findata/ledgers/rates.json`
+up to today: the Bank of Canada's daily rate for every currency the workspace holds, and the
+benchmark's (the app does the same once a day when it opens). Nothing about the owner is sent,
+only a ticker, currency codes and dates. A failed fetch is said in the summary and the import goes
 on; D27 then says how far the prices fall short. The same script keeps
 `findata/ledgers/returns.json` — a year a row of returns since 1928 and US inflation, for the
 Drawdown page's backtest — and fetches it only when a new year has closed; D28 checks it.

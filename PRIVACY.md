@@ -1,6 +1,6 @@
 # Privacy & Terms
 
-*Last changed: 2 December 2026.* [中文](PRIVACY.zh.md)
+*Last changed: 6 December 2026.* [中文](PRIVACY.zh.md)
 
 FIRE Toad is a free, open-source app that keeps your finances in a folder on your Mac. This page
 is everything it promises about your data and the terms you use it under. It is the only place
@@ -15,7 +15,8 @@ computer, nothing is sent.
 - Your statements, balances and files stay on your Mac. There is no account, no sign-in and no
   FIRE Toad server.
 - Three features can reach the internet, and each has its own switch in Settings: automatic
-  updates, the anonymous usage count, and AI assist.
+  updates, the anonymous usage count, and AI assist. Apart from them, FIRE Toad fetches public
+  market data (exchange rates and fund prices), which carries nothing about you.
 - We never see your financial data, and we do not sell anything.
 
 ## What stays on your Mac
@@ -81,6 +82,24 @@ AI assist suggests a category for a shop FIRE Toad does not recognise. You still
 
 Your API key is kept in your Mac's Keychain, and turning AI assist off deletes it. Turn it on or
 off in **Settings → AI assist**.
+
+### Market data: exchange rates and fund prices
+
+To value money held in another currency, and to draw the Performance and Drawdown pages, FIRE
+Toad fetches public market data:
+
+- **Exchange rates**, from the Bank of Canada: during an import, and once a day when the app
+  opens, for each currency you hold other than your home currency. The request names the
+  currency and a range of dates.
+- **The benchmark fund's prices**, from Yahoo Finance, during an import, when you have chosen a
+  fund to compare against. The request names the fund and a range of dates.
+- **Yearly returns since 1928 and US inflation**, from NYU Stern and the US Bureau of Labor
+  Statistics, during an import, at most once a year.
+
+None of these requests carries an amount, a balance, an account or a name. Like every request on
+the internet, each carries your computer's internet address, and the Bank of Canada can see which
+currencies are asked for. If a request fails, nothing changes: FIRE Toad goes on with the rates
+and prices it already has, and says how old they are.
 
 ### Contact us
 

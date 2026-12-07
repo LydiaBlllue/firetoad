@@ -64,7 +64,7 @@ EXPORTS = {
                  "into": "holdings_latest.csv", "reconcile": "positions replace the previous snapshot"},
     "activities": {"inst": "Wealthsimple", "cols": {"account_id", "account_type", "activity_type",
                                                     "net_cash_amount", "effective_date"},
-                   "into": "ws_activities.csv", "reconcile": "also refresh fx.json from the 'FX Rate:' rows"},
+                   "into": "ws_activities.csv", "reconcile": "new rows are added"},
 }
 # What to do with each target file, for the chat's report: tool knowledge, keyed by file.
 NOTES = {
@@ -75,7 +75,7 @@ NOTES = {
                         "account's spendTag. An e-Transfer received from the owner's own name is a "
                         "move between her banks, not income.",
     "holdings_latest.csv": "Replaces the file wholesale. Also refresh accounts.json balances.",
-    "ws_activities.csv": "Also update fx.json from the 'FX Rate:' rows, and WSDEP / WSINC.",
+    "ws_activities.csv": "WSDEP / WSINC come from it; the exchange rates come from rates.py, not its 'FX Rate:' rows.",
     "foreign.json": "Read the balances off the image; each account carries its own as-of.",
 }
 # Why a file was not named, as a code the panel says in the owner's language (strings.py
