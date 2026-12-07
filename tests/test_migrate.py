@@ -177,5 +177,30 @@ class Step18to19(unittest.TestCase):
         self.assertEqual(schema_of(ws), 19)
 
 
+class Step22to23(unittest.TestCase):
+    """Schema 23 (2026-12-06): a label's Chinese, once a `zh` object beside it, sits under
+    `translations` keyed by language, in the same place, so a third language needs no new key."""
+
+    def test_zh_moves_under_translations_in_place(self):
+        ws = tempfile.mkdtemp()
+        reg = os.path.join(ws, "findata", "register"); os.makedirs(reg)
+        write_json(os.path.join(reg, "profile.json"), {"schema": 22, "name": "X"})
+        write_json(os.path.join(reg, "funds.json"), {"funds": [
+            {"name": "Bonds", "zh": {"name": "债券"}, "pct": 40},
+            {"name": "Cash", "zh": "现金"},                                        # not an object: left
+            {"name": "Stocks", "zh": {"name": "股票"}, "translations": {"fr": {"name": "Actions"}}}]})
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_22to23.py"), ws)
+        self.assertEqual(rc, 0, out)
+        f = read_json(os.path.join(reg, "funds.json"))["funds"]
+        self.assertEqual(list(f[0]), ["name", "translations", "pct"])
+        self.assertEqual(f[0]["translations"], {"zh": {"name": "债券"}})
+        self.assertEqual(f[1], {"name": "Cash", "zh": "现金"})
+        self.assertEqual(f[2]["translations"], {"fr": {"name": "Actions"}, "zh": {"name": "股票"}})
+        self.assertNotIn("zh", f[2])
+        self.assertEqual(schema_of(ws), 23)
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_22to23.py"), ws)
+        self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
+
+
 if __name__ == "__main__":
     unittest.main()

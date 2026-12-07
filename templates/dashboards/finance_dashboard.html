@@ -34,6 +34,13 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .side .side-set{margin-top:12px}
 .side .side-set svg{width:16px;height:16px;flex-shrink:0}
 .side .side-lang{margin-top:2px}
+/* The language list opens under the switch, in the sidebar's own flow (it scrolls; nothing floats
+   over the page): each language in its own name, the page's ticked. */
+.side-lang-menu{margin:2px 0 0 34px;display:flex;flex-direction:column}
+.side-lang-menu button{background:none;border:none;font:inherit;font-size:13px;color:var(--muted);text-align:left;padding:4px 8px;border-radius:6px;cursor:pointer}
+.side-lang-menu button:hover{background:var(--pill);color:var(--ink)}
+.side-lang-menu button[aria-checked="true"]{color:var(--ink);font-weight:600}
+.side-lang-menu button[aria-checked="true"]::after{content:" \2713"}
 .side .brand{display:flex;align-items:flex-end;gap:9px;width:100%;height:var(--headh);padding:0 10px 15px;
   background:none;border:none;border-bottom:1px solid var(--border);font-family:inherit;font-size:21px;
   font-weight:700;letter-spacing:-.4px;color:var(--ink);cursor:pointer;text-align:left;margin-bottom:20px}
@@ -448,7 +455,8 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   <nav id="sideNav"></nav>
     <a id="toPanel" class="to-panel" href="panel" hidden data-t="shell.to_panel">Monthly import →</a>
     <button id="sideSet" class="side-set" data-k="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-t="nav.set">Settings</span></button>
-    <button id="sideLang" class="side-set side-lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span id="sideLangText"></span></button>
+    <button id="sideLang" class="side-set side-lang" type="button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span id="sideLangText"></span></button>
+    <div id="sideLangMenu" class="side-lang-menu" role="menu" hidden></div>
     <div id="ver" class="ver"></div>
 </aside>
 <main class="main">
@@ -757,47 +765,67 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
 
 <script>
 // ===== Data (regenerated from data/spending.csv on every "update dashboards") =====
-// The page in two languages (2026-11-25): every sentence is a key in STR with both languages side
-// by side (templates/dashboards/strings.json, baked in by rebuild.py) and is read through T().
+// The page in every language of languages.py (2026-11-25; any number since 2026-12-06): every
+// sentence is a key in STR with one column per language (templates/dashboards/strings.json, baked
+// in by rebuild.py) and is read through T().
 // In the app the language is the app's one choice, and every address it opens carries it as
 // ?lang= (DESIGN.md §5b″); the switch under Settings tells the app (POST api/lang) and reloads.
 // Opened as a file, outside the app: ?lang=, else the one this copy last switched to, else the
-// language when the page was built.
+// owner's choice baked in (LANG_DEFAULT), else the browser's languages, else English.
+// LANGS is languages.py's table: each language's own name, its <html lang>, how it writes numbers,
+// money and percentages, how it sorts, which counts it says in the singular, and whether it is
+// full (in the language list) or a draft (reached by ?lang= only). No code below asks which
+// language the page is in (check_design S11): it reads LANGS[LANG] and the strings.
 const STR = {};
 const LANG_DEFAULT = "";
-const LANGS = ["en", "zh"];
+const LANGS = {};
+const hasLang = l => typeof l === "string" && Object.prototype.hasOwnProperty.call(LANGS, l);
+// languages.choose: the choice (?lang=, else the one this copy last switched to, else the app's at
+// build time), else the system's (the browser's preferred languages, the first full one), else English.
 const LANG = (() => {
-  try { const q = new URLSearchParams(location.search).get("lang"); if(LANGS.includes(q)) return q; } catch(e) {}
-  try { const s = localStorage.getItem("ftLang"); if(LANGS.includes(s)) return s; } catch(e) {}
-  return LANGS.includes(LANG_DEFAULT) ? LANG_DEFAULT : "en";
+  try { const q = new URLSearchParams(location.search).get("lang"); if(hasLang(q)) return q; } catch(e) {}
+  try { const s = localStorage.getItem("ftLang"); if(hasLang(s)) return s; } catch(e) {}
+  if(hasLang(LANG_DEFAULT)) return LANG_DEFAULT;
+  const sys = (navigator.languages || [navigator.language]).map(t => (/^[a-z]{2,3}/i.exec(t || "") || [""])[0].toLowerCase())
+    .find(l => hasLang(l) && LANGS[l].status === "full");
+  return sys || "en";
 })();
-document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+const L = LANGS[LANG] || {};
+document.documentElement.lang = L.tag || LANG;
 function T(k, v){
   const r = STR[k];
   let s = r ? (r[LANG] != null ? r[LANG] : r.en) : k;
   if(v) s = s.replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m));
-  return s;
+  // A value that ends in an abbreviation's full stop ("le 20 sept.") ends the sentence with it
+  return s.replace(/(^|[^.])\.\.(?!\.)/g, "$1.");   // no lookbehind: older WebKit cannot parse one
 }
 // A label the owner typed (a plan line, a savings goal, a holding group, a care tier, an account
-// kind…) is shown as typed, unless the record carries its own Chinese beside it:
-// {"name": "Emergency fund", "zh": {"name": "应急金"}}. own(o, field) is o.zh[field] when the page
-// is in Chinese and that exists, else o[field]. Optional and additive: data without zh is unchanged.
+// kind…) is shown as typed, unless the record carries it in the page's language beside it:
+// {"name": "Emergency fund", "translations": {"zh": {"name": "应急金"}}}. own(o, field) is
+// o.translations[LANG][field] when that exists, else o[field] (languages.own).
 function own(o, f){
   if(!o) return undefined;
-  const z = LANG === "zh" && o.zh && typeof o.zh === "object" ? o.zh[f] : null;
+  const t = o.translations && o.translations[LANG];
+  const z = t && typeof t === "object" ? t[f] : null;
   return z != null && z !== "" ? z : o[f];
 }
 // ===== The words helpers: every page reads its words and dates through these, never by hand =====
 //   T(key, vars)        the string for LANG, {name} filled from vars.
-//   TN(key, n, vars)    a count: key_one / key.one when n is 1, else key_many / key.many (the
-//                       key itself when neither exists); {n} is filled with n unless vars says.
-//                       Chinese has no plural, but both keys exist and carry their own zh, so the
-//                       code branches on the count, never on the language, and never builds a
-//                       sentence from English pieces ("1 days").
+//   TN(key, n, vars)    a count: key_one / key.one when the language says n in the singular
+//                       (LANGS[LANG].one: 1 in English, 0 and 1 in French), else key_many /
+//                       key.many (the key itself when neither exists); {n} is filled with n
+//                       unless vars says. Every language has both keys, so the code branches on
+//                       the count, never on the language, and never builds a sentence from
+//                       English pieces ("1 days").
+//   TX(key, n, vars)    a string with exceptions for exact values: key_<n> when the table has
+//                       it, else key ("1st", "2nd"… are common.ordinal_1, _2…).
 //   applyT(root)        fills [data-t] (innerHTML), [data-t-title], [data-t-aria] (aria-label) and
 //                       [data-t-ph] (placeholder) under root (default document). Run once at
 //                       load, before the first render; call it again on markup you insert that
 //                       carries data-t. Put data-t on an element whose whole content is the string.
+//   Numbers: num(n, dp) as the language groups them ("1,234.5", fr 「1 234,5」); cash(n, sym, dp)
+//   an amount beside its symbol ("$1,234", fr 「1 234 $」); pctTxt(n, dp) a percentage ("12.5%",
+//   fr 「12,5 %」). fmt / fmt2 / money read cash().
 //   Dates (all take "YYYY-MM-DD" or "YYYY-MM"; en output is what the page always wrote):
 //   MN[i]               short month, 0-based: en "Oct", zh 「10月」 (common.month_*)
 //   MN1[i]              one-character month for a narrow column: en "O", zh 「10」
@@ -812,14 +840,14 @@ function own(o, f){
 //   dShort(d)           month and day, with the year only outside the current year:
 //                       "Oct 5" / "Oct 5, 2025", zh 「10月5日」 / 「2025年10月5日」
 //   dFull(d)            month, day and year always: "Oct 5, 2026", zh 「2026年10月5日」
-//   ordinal(n)          a day of the month: "26th", zh 「26日」
+//   ordinal(n)          a day of the month: "26th", zh 「26日」, fr 「1er」 / 「26」
 //   ageTxt(a)           an age standing alone (axis, slider): "47", zh 「47 岁」. Not for a {age}
 //                       placeholder: the zh string already carries 岁.
 //   listJoin(a)         parallel nouns: "a, b, c", zh 「a、b、c」
 //   listAnd(a)          "a, b and c", zh 「a、b和c」
 // No weekday names anywhere. Never hand-format a date with MN and a space.
 function TN(k, n, v){
-  const f = n === 1 ? "one" : "many";
+  const f = (L.one || [1]).includes(Number(n)) ? "one" : "many";
   const key = [k + "_" + f, k + "." + f].find(x => STR[x]) || k;
   return T(key, Object.assign({n: n}, v || {}));
 }
@@ -834,12 +862,20 @@ function applyT(root){
 }
 // The markup is all above this script, so its words are filled here, before any code draws.
 applyT();
-const listJoin = a => a.join(LANG === "zh" ? "、" : ", ");
-const listAnd = a => a.length < 2 ? a.join("") : LANG === "zh" ? a.slice(0, -1).join("、") + "和" + a[a.length-1]
-  : a.slice(0, -1).join(", ") + " and " + a[a.length-1];
-const ageTxt = a => LANG === "zh" ? a + " 岁" : String(a);
+const TX = (k, n, v) => T(STR[k + "_" + n] ? k + "_" + n : k, Object.assign({n: n}, v || {}));
+const listJoin = a => a.join(T("common.list_sep"));
+const listAnd = a => a.length < 2 ? a.join("") : T("common.list_and", {a: listJoin(a.slice(0, -1)), b: a[a.length-1]});
+const ageTxt = a => T("common.age_alone", {age: a});
+// Two sentences side by side: a space in English and French, none in Chinese (common.sentence_gap).
+const sentences = a => a.filter(Boolean).join(T("common.sentence_gap"));
+const num = (n, dp) => Number(n).toLocaleString(L.locale || "en-CA", dp == null ? undefined : {minimumFractionDigits: dp, maximumFractionDigits: dp});
+const cash = (n, sym, dp) => (L.money || "{sym}{n}").replace("{sym}", sym).replace("{n}", num(n, dp));
+const pctTxt = (n, dp) => (L.percent || "{n}%").replace("{n}", num(n, dp));
+// A chart axis says dollars in thousands or millions: $45k, $1.5M — or 45 k$, 1,5 M$.
+const cashShort = (v, dpM) => { const a = Math.abs(v), m = a >= 1e6;
+  return (v < 0 ? "\u2212" : "") + T(m ? "common.cash_m" : "common.cash_k", {n: m ? num(a/1e6, dpM == null ? 1 : dpM) : num(Math.round(a/1e3))}); };
 function setLang(l){
-  if(!LANGS.includes(l) || l === LANG) return;
+  if(!hasLang(l) || l === LANG) return;
   try { localStorage.setItem("ftLang", l); } catch(e) {}
   const u = new URL(location.href); u.searchParams.set("lang", l);
   const go = () => location.replace(u.toString());
@@ -861,9 +897,8 @@ const WSDEP = [];
 // be three separate literals — two magic numbers and one English sentence — and the sentence
 // could drift away from the numbers silently.
 const IMPORT_DAY = 0;
-// A day of the month: "26th". Chinese has no suffix: 「26日」 (common.ordinal).
-const ordinal = d => LANG === "zh" ? T("common.ordinal", {n: d}) : d + (d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd"
-                        : d % 10 === 3 && d !== 13 ? "rd" : "th");
+// A day of the month: "26th", 「26日」, 「1er」 (common.ordinal, with its exceptions common.ordinal_<n>).
+const ordinal = d => TX("common.ordinal", d);
 const STMT_END = {};
 const LEDGER_THRU = {};
 const DOC_LATEST = {};
@@ -875,13 +910,15 @@ const DOC_LATEST = {};
 const CATS = [];
 const CCOL = Object.fromEntries(CATS.map(c=>[c.k,c.c]));
 const CGRP = Object.fromEntries(CATS.map(c=>[c.k,c.g]));
-// A category's name on screen in LANG (categories.py LABEL_ZH as `nz`); the key itself stays English.
-const catName = k => { const c = CATS.find(c => c.k === k); return !c ? k : LANG === "zh" && c.nz ? c.nz : c.n; };
+// A category's name on screen in LANG (categories.py LABELS, as the entry's translations); the key
+// itself stays English.
+const catName = k => { const c = CATS.find(c => c.k === k); return !c ? k : own(c, "n"); };
 // Everyday is everything spent that is not a declared payment (`fx`, fixed.py, FINANCE.md §3a, 1.0.7):
 // a category says what a thing is, not whether it was promised.
 const inEveryday = e => !e.fx;
-const MN = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].map(m => T("common.month_" + m));
-const MN1 = MN.map((m, i) => LANG === "zh" ? String(i + 1) : m[0]);
+const MONTH_KEYS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+const MN = MONTH_KEYS.map(m => T("common.month_" + m));
+const MN1 = MONTH_KEYS.map(m => T("common.month_initial_" + m));
 const SUB_KEYS = [];
 
 const $ = id => document.getElementById(id);
@@ -920,7 +957,7 @@ function saveState(){
         .map(([k,v]) => k+"="+encodeURIComponent(v)).join("&")); }catch(e){}
 }
 // A negative amount reads "−$61", never "$-61". The +0 turns -0 into 0.
-const fmt = n => { const r = Math.round(n) + 0; return (r < 0 ? "\u2212" : "") + "$" + Math.abs(r).toLocaleString("en-CA"); };
+const fmt = n => { const r = Math.round(n) + 0; return (r < 0 ? "\u2212" : "") + cash(Math.abs(r), "$"); };
 // ===== Components (1.0.1): every stat card and table is drawn by one of these, never by hand =====
 // A card was nine slightly different helpers and two dozen pieces of hand-written markup, and a
 // table set its own alignment column by column, so each new page was written from scratch and
@@ -951,7 +988,7 @@ function DataTable(cols, rows, o){
   const inner = head + body + foot;
   return o.inner ? inner : '<table class="dt"'+(o.style ? ' style="'+o.style+'"' : '')+'>' + inner + '</table>';
 }
-const fmt2 = n => (n <= -0.005 ? "\u2212" : "") + "$" + Math.abs(n).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt2 = n => (n <= -0.005 ? "\u2212" : "") + cash(Math.abs(n), "$", 2);
 const monthOf = ym => SPENDING.filter(e => e.date.startsWith(ym) && e.currency === "CAD");
 const monthTotal = ym => monthOf(ym).reduce((s,e) => s + e.amount, 0);
 // What FIRE is planned on: every month's spending but what ends (tuition), FINANCE.md §3a.
@@ -974,17 +1011,19 @@ const ymLabel = ym => ym.slice(0,4) !== TODAY.slice(0,4) ? ymShort(ym) : MN[Numb
 const pc = (a,b) => b ? (a/b)*100 : 0;
 const cap1 = t => t.charAt(0).toUpperCase()+t.slice(1);
 const ymFull = ym => T("common.month_year", {mon: MN[Number(ym.slice(5,7))-1], yyyy: ym.slice(0,4)});
-const yrTxt = y => LANG === "zh" ? y + "年" : String(y);
-// Month and day ("Oct 5"); in Chinese 「10月5日」, the day read through ordinal().
-const dLong = d => { const p = String(d).split("-"); return MN[Number(p[1])-1] + (LANG === "zh" ? ordinal(Number(p[2])) : " " + Number(p[2])); };
-const dFull = d => { const y = String(d).slice(0,4); return LANG === "zh" ? T("common.month_year", {mon: dLong(d), yyyy: y}) : dLong(d) + ", " + y; };
+const yrTxt = y => T("common.year", {yyyy: y});
+// Month and day ("Oct 5", 「10月5日」, 「5 oct.」); the day as a date writes it (common.date_day:
+// 「1er」 in French).
+const dParts = d => { const p = String(d).split("-"); return {mon: MN[Number(p[1])-1], d: TX("common.date_day", Number(p[2])), yyyy: p[0]}; };
+const dLong = d => T("common.date_md", dParts(d));
+const dFull = d => T("common.date_mdy", dParts(d));
 const dShort = d => String(d).slice(0,4) !== TODAY.slice(0,4) ? dFull(d) : dLong(d);
 // What a year's figures cover, said as the months they come from: two months of a year are
 // "Aug–Sep 2026", not "2026" (2026-11-12, user 001: "Income in 2026" over two months read as a
 // year's). A whole year is the year.
 const yrSpan = (yr, months) => {
   const ms = [...new Set(months)].filter(m => m.startsWith(yr)).sort();
-  if(!ms.length || ms.length >= 12) return LANG === "zh" ? yrTxt(yr) : yr;
+  if(!ms.length || ms.length >= 12) return yrTxt(yr);
   const a = MN[Number(ms[0].slice(5))-1], b = MN[Number(ms[ms.length-1].slice(5))-1];
   return a === b ? ymFull(ms[0]) : T("common.month_span", {mon1: a, mon2: b, yyyy: yr});
 };
@@ -996,7 +1035,7 @@ const notInYet = ym => {
   const last = ym + "-" + String(new Date(Number(ym.slice(0,4)), Number(ym.slice(5,7)), 0).getDate()).padStart(2, "0");
   const short = Object.entries(STMT_END).filter(([k, e]) => e && e < last).map(([k, e]) => e >= ym + "-01"
     ? T("shell.month_missing_item_to", {account: k, date: dLong(e)}) : T("shell.month_missing_item_none", {account: k}));
-  return short.length ? T("shell.month_missing_list", {month: ymFull(ym), list: short.join(LANG === "zh" ? "，" : ", ")})
+  return short.length ? T("shell.month_missing_list", {month: ymFull(ym), list: short.join(T("common.comma"))})
     : T("shell.month_missing_nolist", {month: ymFull(ym)});
 };
 function daysElapsed(ym){
@@ -1076,9 +1115,18 @@ const PRODUCT = T("shell.brand");
 document.title = PROFILE.owner ? T("shell.doc_title", {owner: PROFILE.owner}) : PRODUCT;
 addEventListener("DOMContentLoaded", () => {
   const b = document.getElementById("brandText"); if(b) b.textContent = PRODUCT;
-  // The switch names the other language in that language, as the panel's does.
-  const sl = document.getElementById("sideLang"), other = LANG === "zh" ? "en" : "zh";
-  if(sl){ document.getElementById("sideLangText").textContent = other === "zh" ? "中文" : "English"; sl.onclick = () => setLang(other); }
+  // The language list: the globe and this page's language; it opens the full languages, each in
+  // its own name, this one ticked (DESIGN.md §5b″). A draft is reached by ?lang= only.
+  const sl = document.getElementById("sideLang"), menu = document.getElementById("sideLangMenu");
+  if(sl && menu){
+    document.getElementById("sideLangText").textContent = L.name || LANG;
+    menu.innerHTML = Object.keys(LANGS).filter(l => LANGS[l].status === "full" || l === LANG).map(l =>
+      '<button type="button" role="menuitemradio" aria-checked="' + (l === LANG) + '" lang="' + LANGS[l].tag + '" data-lang="' + l + '">'
+      + LANGS[l].name + '</button>').join("");
+    sl.onclick = e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; sl.setAttribute("aria-expanded", String(open)); };
+    menu.onclick = e => { const b = e.target.closest("[data-lang]"); if(b) setLang(b.dataset.lang); };
+    document.addEventListener("click", e => { if(!menu.hidden && !menu.contains(e.target)){ menu.hidden = true; sl.setAttribute("aria-expanded", "false"); } });
+  }
   const o = document.getElementById("brandOwner"); if(o) o.textContent = PROFILE.owner || "";
   const v = document.getElementById("ver");   if(v) v.textContent = T("shell.version", {version: VERSION});
   // served by the local app (its address carries /t/<token>/): the way back to the panel sits
@@ -1488,9 +1536,10 @@ function renderGlossary(){
   const keys = Object.keys(GLOSSARY);
   const block = (list) => {
     let letter = "";
-    // Chinese headwords sort by pinyin and take no letter heads (a head per character is noise).
-    return list.sort((a,b) => GLOSSARY[a].w.toLowerCase().localeCompare(GLOSSARY[b].w.toLowerCase(), LANG === "zh" ? "zh-Hans-u-co-pinyin" : undefined)).map(k => {
-      const g = GLOSSARY[k], L = g.w[0].toUpperCase(), head = LANG !== "zh" && L !== letter ? (letter = L, '<div class="gl-letter">'+L+'</div>') : "";
+    // Each language sorts its own way (Chinese by pinyin); only an alphabet takes letter heads (a
+    // head per character is noise).
+    return list.sort((a,b) => GLOSSARY[a].w.toLowerCase().localeCompare(GLOSSARY[b].w.toLowerCase(), L.collate)).map(k => {
+      const g = GLOSSARY[k], first = g.w[0].toUpperCase(), head = L.letters && first !== letter ? (letter = first, '<div class="gl-letter">'+first+'</div>') : "";
       return head + '<div class="gl-entry" id="g-'+k+'">'+entryHtml(k) + (g.why ? whyHtml(g.why) : "")
         + (g.also ? '<p class="also">'+T("gloss.see_also", {terms: listJoin(g.also.map(a => term(a)))})+'</p>' : "") + '</div>';
     }).join("");
@@ -1606,7 +1655,7 @@ function renderBook(){
   $("bookRows").innerHTML = rows.map(r =>
     '<div class="nw-row"><span class="nm"><span style="width:9px;height:9px;border-radius:3px;flex-shrink:0;background:'+r.c+'"></span>'+r.k+'</span>'
     + '<span class="d"></span><span class="v num">'+(r.v<0?"\u2212":"")+fmt(Math.abs(r.v))+'</span>'
-    + '<span class="p num">'+Math.round(pc(r.v, mv))+'%</span></div>').join("")
+    + '<span class="p num">'+pctTxt(Math.round(pc(r.v, mv)), 0)+'</span></div>').join("")
     + '<div class="nw-row"><span class="nm">'+T("perf.book_today")+'</span><span class="d"></span>'
     + '<span class="v num"><b>'+numx(fmt(mv), [], T("perf.book_income_note", {amount: fmt(incomeYtd), year: TODAY.slice(0,4)}))+'</b></span><span class="p"></span></div>';
   $("bookNote").innerHTML = "";
@@ -1621,9 +1670,9 @@ function renderPerf(){
     $("perfLegend").innerHTML = $("perfRows").innerHTML = $("perfNote").innerHTML = "";
     return;
   }
-  const pct1 = n => n.toFixed(1) + "%";
+  const pct1 = n => pctTxt(n, 1);
   const P = PERF, diff = P.end - P.shadow, days = Math.round((new Date(P.to) - new Date(P.from)) / 864e5);
-  const span = days < 120 ? T("perf.span_weeks", {n: Math.round(days/7)}) : days < 730 ? T("perf.span_months", {n: Math.round(days/30.4)}) : T("perf.span_years", {n: (days/365.25).toFixed(1)});
+  const span = days < 120 ? T("perf.span_weeks", {n: Math.round(days/7)}) : days < 730 ? T("perf.span_months", {n: Math.round(days/30.4)}) : T("perf.span_years", {n: num(days/365.25, 1)});
   $("perfLab").textContent = T("perf.chart_label", {symbol: P.symbol, month_from: ymFull(P.from.slice(0,7)), month_to: ymFull(P.to.slice(0,7))});
   const stat = (lab, val, note, col) => StatCard(lab, val, note, {color: col});
   $("perfStats").innerHTML =
@@ -1685,7 +1734,7 @@ function renderNwChart(){
   const m0 = mIdx(pts[0].ym), m1 = mIdx(pts[pts.length-1].ym);
   const x = i => padL + (i - m0) / Math.max(1, m1 - m0) * (W-padL-padR);
   const y = v => H-padB - (v - minV) / (maxV - minV) * (H-padT-padB);
-  const yLab = v => (v < 0 ? "\u2212" : "") + "$" + (Math.abs(v) >= 1e6 ? (Math.abs(v)/1e6).toFixed(1)+"M" : Math.round(Math.abs(v)/1e3)+"k");
+  const yLab = v => cashShort(v);
   const raw = (maxV - minV)/4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1,2,2.5,5,10].map(m => m*mag).find(s => s >= raw);
   let out = "";
@@ -1728,13 +1777,12 @@ function renderNwChart(){
   const have = new Set(pts.map(p => mIdx(p.ym))), missing = [];
   for(let i = m0 + 1; i < m1; i++) if(!have.has(i)) missing.push(i);
   const nameM = i => ymFull((ANCHOR_Y + Math.floor(i/12)) + "-" + String(((i%12)+12)%12 + 1).padStart(2, "0"));
-  const missTxt = !missing.length ? "" : missing.length === 1 ? T("home.nw_gap_one", {months: nameM(missing[0])})
-    : missing.length <= 3 ? T("home.nw_gap_few", {months: listAnd(missing.map(nameM))})
+  const missTxt = !missing.length ? "" : missing.length === 1 ? cap1(T("home.nw_gap_one", {months: nameM(missing[0])}))
+    : missing.length <= 3 ? cap1(T("home.nw_gap_few", {months: listAnd(missing.map(nameM))}))
     : T("home.nw_gap_many", {n: missing.length});
   const d = vals[vals.length-1] - vals[0];
-  // sentences follow each other with a space in English, with none in Chinese
-  $("nwCap").textContent = [T(d >= 0 ? "home.nw_up_since" : "home.nw_down_since", {amount: fmt(Math.abs(d)), month: ymFull(pts[0].ym)}),
-    missTxt, !dense && pts.some(p => p.cadOnly) ? T("home.nw_hollow") : ""].filter(Boolean).join(LANG === "zh" ? "" : " ");
+  $("nwCap").textContent = sentences([T(d >= 0 ? "home.nw_up_since" : "home.nw_down_since", {amount: fmt(Math.abs(d)), month: ymFull(pts[0].ym)}),
+    missTxt, !dense && pts.some(p => p.cadOnly) ? T("home.nw_hollow") : ""]);
 }
 // The share the owner holds a band on is named after their bucket: "Dry powder" is one owner's
 // word for her safe end, and an owner with a bond band reads "Bonds" (2026-11-03).
@@ -1764,7 +1812,7 @@ function renderHome(){
   // a piece by reach is [label, value, colour, reach]: its words are the reach row's
   const split = by => by.map(b => [b[3] ? T("reach." + b[3]) : b[0], fmt(b[1])]);
   // the line under a row: the owner's words, else its accounts by institution
-  const partDesc = r => r.dg ? r.dg.map(g => T("nw.accounts_at", {accounts: listJoin(g[1]), institution: g[0]})).join(LANG === "zh" ? "；" : "; ") : own(r, "d");
+  const partDesc = r => r.dg ? r.dg.map(g => T("nw.accounts_at", {accounts: listJoin(g[1]), institution: g[0]})).join(T("common.semicolon")) : own(r, "d");
   // Four cards, each a label, a number and at most one fact (DESIGN.md §5b′). How a number is
   // made opens from the number; what a word means opens from the word.
   const card = StatCard;
@@ -1775,7 +1823,7 @@ function renderHome(){
   const C = {
     port: () => card(term("portfolio", T("home.port_label")),
       numx(fmt(PORTFOLIO), split(grow.by), T("home.port_sum"), true),
-      !INVEST.investable ? T("home.port_nothing") : hasBand() ? T("home.port_band", {band: bandLab(), pct: INVEST.dryPct}) : ""),
+      !INVEST.investable ? T("home.port_nothing") : hasBand() ? T("home.port_band", {band: bandLab(), pct: num(INVEST.dryPct)}) : ""),
     yrs: () => { const S = SAVINGS, t = S.years && yrsTxt(S.years);
       return t ? card(T("home.yrs_label"), T("home.yrs_value", {years: t}), T("home.yrs_status", {amount: fmt(S.invest)})+" <a href=\"#\" onclick=\"setPage('fire');return false\">"+T("home.yrs_link")+"</a>") : null; },
     inv: () => card(dep ? T("home.inv_label_month", {month: ymLabel(dep.ym)}) : T("home.inv_label_now"),
@@ -1844,12 +1892,12 @@ function renderHome(){
   $("homeHero").innerHTML = !heroYrs ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.yrs_label")+'</div>'
     + '<div class="baseline-hero num">'+T("home.yrs_value", {years: heroYrs})+'</div>'
     + '<div class="fire-track" style="max-width:560px"><div class="fire-fill" style="width:'+Math.min(HF.pct, 100)+'%"></div></div>'
-    + '<div class="cap num">'+T("home.hero_progress", {pct: HF.pct, target: fmt(HF.target)})+'</div>'
+    + '<div class="cap num">'+T("home.hero_progress", {pct: num(HF.pct), target: fmt(HF.target)})+'</div>'
     + '<div class="cap num">'+T("home.yrs_status", {amount: fmt(SAVINGS.invest)})+' <a href="#" onclick="setPage(\'fire\');return false">'+T("home.yrs_link")+'</a></div></div>';
   const R0 = IMPORTS[0] || null, chg0 = R0 ? (R0.changed || []).slice(0, 3) : [], ntc0 = R0 ? (R0.noticed || []).slice(0, 2) : [];
   const SYM0 = {bad:["\u2717","bad"], warn:["\u26a0","warn"], ok:["\u2713","ok"]};
   $("homeSince").innerHTML = !(chg0.length || ntc0.length) ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.since_label", {date: dLong(R0.date)})+'</div>'
-    + (chg0.length ? metaList(chg0.map(c => [recT(c, c.label), /^\$0(\.00)?$/.test(c.from) ? c.to : c.from+" \u2192 "+c.to])) : "")
+    + (chg0.length ? metaList(chg0.map(c => [recT(c, c.label), /^\$0(\.00)?$/.test(c.from) ? recVal("to", c.to) : recVal("from", c.from)+" \u2192 "+recVal("to", c.to)])) : "")
     + ntc0.map(x => { const g = SYM0[x.sev] || SYM0.warn; return '<div class="alert-row"><span class="sym '+g[1]+'">'+g[0]+'</span><span>'+recT(x, x.text)+'</span></div>'; }).join("")
     + '<div class="cap" style="margin-top:8px"><a href="#" onclick="setPage(\'upd\');return false">'+T("nav.upd")+' \u2192</a></div></div>';
   const first = (INVESTED() ? (GOAL() ? ["port", "yrs", "inv", "spent"] : ["port", "yrs", "inv"]) : ["yrs"]).filter(k => !(heroYrs && k === "yrs"));
@@ -1877,7 +1925,7 @@ function renderHome(){
   const acctList = (rows, total) => '<div class="both-accts" hidden>' + rows.map(a =>
       '<div class="both-acct"><span>'+(a.i ? '<span class="i">'+a.i+'</span>' : "")+a.n
       + (a.cur ? '<span class="a">'+a.cur+'</span>' : "") + (a.nt || a.note ? '<span class="a">'+(a.nt ? T(a.nt) : a.note)+'</span>' : "") + (a.asof ? '<span class="a">'+dShort(a.asof)+'</span>' : "")+'</span>'
-      + '<span class="v num">'+fmt(a.v)+'</span><span class="p num">'+Math.round(pc(a.v, total))+'%</span></div>').join("") + '</div>';
+      + '<span class="v num">'+fmt(a.v)+'</span><span class="p num">'+pctTxt(Math.round(pc(a.v, total)), 0)+'</span></div>').join("") + '</div>';
   const opens = n => n ? ' role="button" tabindex="0" aria-expanded="false"' : "";
   const caret = n => n ? '<span class="caret">\u25B8</span>' : "";
   $("bothRows").innerHTML = NWPARTS.map(r => {
@@ -1885,7 +1933,7 @@ function renderHome(){
     return '<div class="both-row"'+opens(ac.length)+'><span class="nm">'+caret(ac.length)+partTerm(r)+'</span>'
       + '<span class="both-bar" style="width:'+pc(r.v, widest)+'%">'
       + by.map(b => '<span style="width:'+pc(b[1], r.v)+'%;background:'+b[2]+'"></span>').join("")
-      + '</span><span class="v num">'+numx(fmt(r.v), by.length > 1 ? split(by) : [], partDesc(r), true)+'</span><span class="p num">'+Math.round(pc(r.v, gross))+'%</span></div>' + (ac.length ? acctList(ac, r.v) : "");
+      + '</span><span class="v num">'+numx(fmt(r.v), by.length > 1 ? split(by) : [], partDesc(r), true)+'</span><span class="p num">'+pctTxt(Math.round(pc(r.v, gross)), 0)+'</span></div>' + (ac.length ? acctList(ac, r.v) : "");
   }).join("")
     + '<div class="both-row sum"><span class="nm">'+term("assets", T("home.total_assets"))+'</span><span></span><span class="v num">'+fmt(gross)+'</span><span class="p"></span></div>'
     + '<div class="both-row"'+opens(DEBT_ACCTS.length)+'><span class="nm">'+caret(DEBT_ACCTS.length)+T("home.less_owe")+'</span><span></span><span class="v num">'+numx("\u2212"+fmt(NW_DEBT), [], typeof DEBT_NOTE === "string" ? DEBT_NOTE : DEBT_NOTE.t ? T(DEBT_NOTE.t, {debts: listAnd(DEBT_NOTE.debts || [])}) : own(DEBT_NOTE, "s"))+'</span><span class="p"></span></div>'
@@ -2461,7 +2509,7 @@ function renderCatPage(){
     ? '<div class="empty">'+T("cat.detail_empty", {month_full: ymFull(viewYM)})+'</div>'
     : '<div class="big num" style="margin-bottom:8px">'+fmt2(sel.v)+'</div>'
       + metaList([
-          [T("cat.detail_share"), pct(sel.v)+"%"],
+          [T("cat.detail_share"), pctTxt(pct(sel.v))],
           [T("cat.detail_purchases"), sel.items.length],
           sel.med === null
             ? [T("cat.detail_vs_usual"), moreMonths(), "mut"]
@@ -2486,7 +2534,7 @@ function renderYr(){
   renderYearInsights();
   $("yrStats").innerHTML =
     StatCard(T("trends.total_spent_label", {span: yrSpan(viewYear, spendMonths)}), numx(fmt(spent), [], T("trends.total_spent_note"))) +
-    StatCard(T("trends.per_month_label", {span: yrSpan(viewYear, spendMonths)}), spendMonths.length ? numx(fmt(spent/spendMonths.length), [[T("trends.per_month_sum_spent"), fmt(spent)], [T("trends.per_month_sum_months"), spendMonths.length]], T("trends.per_month_note", {year: viewYear})+(usualMonth() ? (LANG === "zh" ? "" : " ")+T("trends.per_month_note_usual", {amount: fmt(usualMonth().v)}) : "")) : null) +
+    StatCard(T("trends.per_month_label", {span: yrSpan(viewYear, spendMonths)}), spendMonths.length ? numx(fmt(spent/spendMonths.length), [[T("trends.per_month_sum_spent"), fmt(spent)], [T("trends.per_month_sum_months"), spendMonths.length]], sentences([T("trends.per_month_note", {year: viewYear}), usualMonth() ? T("trends.per_month_note_usual", {amount: fmt(usualMonth().v)}) : ""])) : null) +
     (() => { const mt = spendMonths.length > 1 ? spendMonths.map(m => ({m, v: monthTotal(m)})).sort((a,b) => b.v - a.v)[0] : null;
              return StatCard(T("trends.biggest_month_label"), mt ? ymFull(mt.m) : null, mt ? fmt(mt.v) : "", {text: true}); })();
 
@@ -2667,9 +2715,10 @@ const SET = Object.fromEntries(SETTINGS.map(r => [r.key, r]));
 const SET_MODE = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname) ? "save" : PROFILE.demo ? "demo" : "read";
 const SET_STAGE = Object.fromEntries(["start", "goal", "track", "after"].map((k, i) => [k, (NAV.filter(g => g.sec)[i] || {}).sec || ""]));
 const sameVal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-// A setting's name and its line of what it is, in the page's language (settings.py TABLE carries both).
-const setName = r => LANG === "zh" && r.nZh ? r.nZh : r.n;
-const setWhy = r => LANG === "zh" && r.whyZh ? r.whyZh : r.why;
+// A setting's name and its line of what it is, in the page's language (settings.py TABLE carries
+// each language's, as the row's translations).
+const setName = r => own(r, "n");
+const setWhy = r => own(r, "why");
 // Why this number cannot be changed here, or "" when it can.
 function cantChange(k){
   const r = SET[k];
@@ -2719,15 +2768,15 @@ function changeSetting(k, v, reset){
       })
       .then(() => { setPending--; reloadWhenIdle(); }));
 }
-const setShow = (r, v) => v === null ? T("set.not_set") : r.kind === "day" ? T("set.show_day", {day: LANG === "zh" ? v : ordinal(v)})
-  : r.kind === "percent" ? T("set.show_percent", {pct: v}) : fmt(v);
+const setShow = (r, v) => v === null ? T("set.not_set") : r.kind === "day" ? T("set.show_day", {day: ordinal(v)})
+  : r.kind === "percent" ? T("set.show_percent", {pct: num(v)}) : fmt(v);
 function setControl(r){
   if(r.locked) return '<span class="num">' + setShow(r, r.v) + '</span>';
   const inp = (i, v, cls, more) => '<input class="set-in '+cls+'" type="number" data-sk="'+r.key+'" data-si="'+i+'" value="'+(v === null ? "" : v)
     + '" min="'+r.min+'" max="'+r.max+'" '+more+(cantChange(r.key) ? " disabled" : "")+' aria-label="'+setName(r)+'">';
   if(r.kind === "day") return T("set.ctl_day", {input: inp(0, r.v, "w-m", 'step="1"')});
   if(r.kind === "percent") return T("set.ctl_percent", {input: inp(0, r.v, "w-m", 'step="0.5"')});
-  return "$" + inp(0, r.v, "w-c", 'step="50" placeholder="'+T("set.not_set")+'"');
+  return T("set.ctl_money", {input: inp(0, r.v, "w-c", 'step="50" placeholder="'+T("set.not_set")+'"')});
 }
 function setMeta(r){
   if(r.locked) return cantChange(r.key);
@@ -2781,8 +2830,9 @@ function renderSettings(){
 const TELL = "hello@firetoad.app";
 // 隐私与条款 / Privacy & Terms (2026-11-29, the owner: every user agreement in one document, nothing
 // technical on the page): Settings says each switch in one plain sentence and links here.
-const PRIVACY = {en: "https://firetoad.app/privacy/", zh: "https://firetoad.app/zh/privacy/"};
-const privacyH = () => '<p class="fine">' + T("set.privacy.line", {link: '<a href="' + (PRIVACY[LANG] || PRIVACY.en) + '" target="_blank" rel="noopener noreferrer">' + T("set.privacy.name") + ' ↗</a>'}) + '</p>';
+// The site has the pages of a language once LANGS[LANG].site says where; until then, the English ones.
+const PRIVACY = "https://firetoad.app/" + (L.site || "") + "privacy/";
+const privacyH = () => '<p class="fine">' + T("set.privacy.line", {link: '<a href="' + PRIVACY + '" target="_blank" rel="noopener noreferrer">' + T("set.privacy.name") + ' ↗</a>'}) + '</p>';
 let UPD_ST = null, updBusy = false, updPoll = null, updChecking = false;
 // What a switch did is said at once, in a toast, and stays on the Version row: up to date, being
 // downloaded, downloaded, not downloaded, GitHub not reached (2026-12-01, the owner: 「app 做了事情，
@@ -2905,12 +2955,13 @@ function renderUpdate(){
     + '<div class="upd-said' + (st.reached === false && !st.newer && !updChecking ? " bad" : "") + '">' + said + '</div>' + when + '</div>'
     + '<div class="upd-ctl">' + btn("check", updChecking ? T("set.update.checking_btn") : T("set.update.check")) + '</div></div>';
   if(app && st.newer && !updChecking){
-    const zh = LANG === "zh" && st.notesZh, notes = zh ? st.notesZh : st.notes;
+    // A release's notes in each language it was written in (updates.py); English when not in this one.
+    const allNotes = st.notes || {}, notes = allNotes[LANG] || allNotes.en;
     const url = /^https:\/\/github\.com\//.test(st.url || "") ? String(st.url).replace(/"/g, "%22") : "";
     h += '<div class="upd-new"><div class="upd-name">' + T("set.update.name", {version: esc(st.latest)}) + '</div>'
       + (st.published ? '<div class="upd-when">' + T("set.update.published", {day: dFull(st.published)}) + '</div>' : "")
       + (notes ? '<div class="upd-notes">' + updNotes(notes) + '</div>' : "")
-      + (LANG === "zh" && st.notes && !st.notesZh ? '<p class="fine">' + T("set.update.notes_en") + '</p>' : "")
+      + (!allNotes[LANG] && allNotes.en ? '<p class="fine">' + T("set.update.notes_en") + '</p>' : "")
       + (url ? '<p class="fine"><a href="' + url + '" target="_blank" rel="noopener noreferrer">' + T("set.update.full_notes") + '</a></p>' : "")
       + '<div class="upd-act">' + (st.canSelf
           ? btn("install", st.installing ? T("set.update.installing_btn") : T("set.update.install"), true)
@@ -3018,7 +3069,7 @@ function renderAI(){
         ollama.length ? '<select class="set-in" data-ai="model" aria-label="' + T("set.ai.model") + '" style="min-width:140px">' + ollama.map(m => '<option'+(m === st.model ? " selected" : "")+'>'+m+'</option>').join("") + '</select>'
           : '<span class="num" style="color:var(--muted)">' + T("set.ai.ollama_closed") + '</span>');
     } else if(s.key){
-      const SEP = LANG === "zh" ? "" : " ";   // between two sentences: a space in English, none in Chinese
+      const SEP = T("common.sentence_gap");
       const saved = st.enabled && cur === svc && st.keyStored && !(aiDraft && aiDraft.replace);
       h += setRowH(T("set.ai.api_key"), T("set.ai.key_from", {company: s.company}) + (svc === "claude" ? SEP + T("set.ai.key_claude_plan") : svc === "chatgpt" ? SEP + T("set.ai.key_chatgpt_plan") : svc === "deepseek" ? SEP + T("set.ai.key_deepseek") : "")
           + (saved || !s.keyUrl ? "" : SEP + '<a href="' + s.keyUrl + '" target="_blank" rel="noopener noreferrer">' + T("set.ai.get_key") + '</a>'),
@@ -3163,7 +3214,7 @@ const baseDrift = () => { const m = measuredBase(); return m === null || !(PLAN_
 // What the portfolio's mix today earned a year after inflation over the whole record (RET_HIST.avg),
 // said beside the return setting: a fact about the past, never advice (1.0.7, the owner).
 const mixPast = () => RET_HIST.avg == null || !RET_HIST.years ? "" : " " + T("set.mix_past",
-  {pct: Math.round(RET_HIST.avg * 1000) / 10, year_from: RET_HIST.years[0][0], year_to: RET_HIST.years[RET_HIST.years.length - 1][0]});
+  {pct: num(Math.round(RET_HIST.avg * 1000) / 10), year_from: RET_HIST.years[0][0], year_to: RET_HIST.years[RET_HIST.years.length - 1][0]});
 const yrsTxt = y => y[0] === null ? null : y[2] < 0.5 ? "0" : Math.round(y[2]) === Math.round(y[0]) ? String(Math.round(y[1])) : Math.round(y[2])+"–"+Math.round(y[0]);
 function renderFi(){
   const S = SAVINGS, on = S.target !== undefined;
@@ -3223,7 +3274,7 @@ function renderFi(){
       + '<text x="'+(right ? cx + 8 : cx - 8)+'" y="'+(y(TG)-8)+'" text-anchor="'+(right ? "start" : "end")+'" font-size="11.5" font-weight="600" fill="'+col+'">'+T("fire.line_label", {name: name, n: Math.round(Y[1])})+'</text>';
   });
   $("fiChart").innerHTML = out;
-  $("fiCap").innerHTML = T("fire.chart_cap", {g: g, lo: Math.round(R[0]*100), hi: Math.round(R[2]*100),
+  $("fiCap").innerHTML = T("fire.chart_cap", {g: num(g), lo: Math.round(R[0]*100), hi: Math.round(R[2]*100),
     setting: '<a href="#" onclick="setPage(\'set\');return false">'+T("fire.chart_cap_setting")+'</a>'}) + mixPast();
 }
 function renderFire(){
@@ -3238,7 +3289,7 @@ function renderFire(){
   const fcard = StatCard;
   if(!unset("planBase")){
   $("fireStats").innerHTML =
-      fcard(T("fire.progress").replace("FIRE", term("fire", "FIRE")), numx(pct+"%", [[T("fire.portfolio"), fmt(PORTFOLIO)], [T("fire.target"), fmt(target)]], T("fire.progress_sum")),
+      fcard(T("fire.progress").replace("FIRE", term("fire", "FIRE")), numx(pctTxt(pct), [[T("fire.portfolio"), fmt(PORTFOLIO)], [T("fire.target"), fmt(target)]], T("fire.progress_sum")),
             '<div class="fire-track" style="margin-top:8px"><div class="fire-fill" style="width:'+Math.min(pct, 100)+'%"></div></div>', {raw: true})
     + fcard(T("fire.still_to_go"), numx(fmt(gap), [[T("fire.target"), fmt(target)], [T("fire.portfolio"), "\u2212"+fmt(PORTFOLIO)]], "", true))
     + fcard(term("fire_target", T("fire.target")), numx(fmt(target), [[term("planning_figure", T("fire.planning_figure")), T("fire.a_month", {amount: fmt(adjBase)})], [T("fire.a_year_of_it"), fmt(adjBase*12)], [T("fire.times_25"), fmt(target)]], T("fire.target_sum")));
@@ -3517,7 +3568,7 @@ function renderCoast(target, annualSpend){
   const empty = atDraw <= 0;
 
   // Coast is a FIRE question (when do you get there), so it is answered on the FIRE page.
-  const rPct = (COAST_R*100).toFixed(0)+"%";
+  const rPct = pctTxt(COAST_R*100, 0);
   $("coastSay").innerHTML = PORTFOLIO <= 0
     ? T("coast.say_nothing_invested")
     : reach === null
@@ -3531,7 +3582,7 @@ function renderCoast(target, annualSpend){
   $("coastMeta").innerHTML = metaList([
     [T("money.pot_at_start", {age: drawAge}), fmt(atDraw)],
     [T("money.taken_each_year"), fmt(annualSpend)],
-    [term("withdrawal_rate", T("money.withdrawal_rate_at", {age: drawAge})), empty ? "\u2014" : numx(safeRate.toFixed(1)+"%", [[T("money.taken_each_year"), fmt(annualSpend)], [T("money.pot"), fmt(atDraw)]], "")],
+    [term("withdrawal_rate", T("money.withdrawal_rate_at", {age: drawAge})), empty ? "\u2014" : numx(pctTxt(safeRate, 1), [[T("money.taken_each_year"), fmt(annualSpend)], [T("money.pot"), fmt(atDraw)]], "")],
     !lasts && !empty && run.short > 0 ? [term("shortfall", T("money.shortfall_label", {age: Math.floor(run.dead), end: LIFE_TO})),
       numx(fmt(run.short), [], T("money.shortfall_note")), "hi"] : null
   ].concat(PENSIONS.length
@@ -3551,10 +3602,10 @@ function renderCoast(target, annualSpend){
     const early = brokeBefore(run, careAge), extra = early ? null : extraNeeded(run, drawM, careAge, ltcA, ltc);
     $("careMeta").innerHTML = metaList([
       [term("long_term_care", T("care.home_label", {age: careAge})), numx(T("common.a_month", {amount: fmt(atHome)}), [[T("care.today"), fmt(HOME_CARE.v)], [T("care.at_age", {age: careAge}), fmt(atHome)]],
-        T("care.rising_note", {description: own(HOME_CARE, "d"), pct: (HOME_CARE.esc*100).toFixed(1)+"%"}))],
+        T("care.rising_note", {description: own(HOME_CARE, "d"), pct: pctTxt(HOME_CARE.esc*100, 1)}))],
       ltcA === null ? [T("care.move_label"), T("care.move_never"), "mut"]
         : [T("care.ltc_label", {tier: own(ltc, "k"), age: ltcAge}), numx(T("common.a_month", {amount: fmt(atLtc)}), [[T("care.today"), fmt(ltc.v)], [T("care.at_age", {age: ltcAge}), fmt(atLtc)]],
-            T("care.rising_note", {description: own(ltc, "d"), pct: (ltc.esc*100).toFixed(1)+"%"}))],
+            T("care.rising_note", {description: own(ltc, "d"), pct: pctTxt(ltc.esc*100, 1)}))],
       [T("care.whole_bill", {age: careAge, end: LIFE_TO}), fmt(bill)],
       [T("care.extra_label", {age: careAge}), early ? T("care.extra_broke", {age: Math.floor(run.dead)}) : extra === null ? "\u2014" : extra === 0 ? T("care.extra_none") : numx(fmt(extra), [], T("care.extra_note", {age: careAge, end: LIFE_TO})), extra ? "hi" : ""],
     ]) + (ltcA === null ? "" : '<div class="cap" style="margin-top:8px">'+T("care.ltc_cap", {age: ltcAge})+'</div>');
@@ -3563,11 +3614,11 @@ function renderCoast(target, annualSpend){
   const line = empty
     ? T("draw.line_empty")
     : !lasts
-    ? (atDraw >= annualSpend ? T("draw.line_runs_out_peak", {end: LIFE_TO, pct: peakR.toFixed(1)+"%", peak_age: Math.floor(peakA), age: Math.floor(run.dead)})
+    ? (atDraw >= annualSpend ? T("draw.line_runs_out_peak", {end: LIFE_TO, pct: pctTxt(peakR, 1), peak_age: Math.floor(peakA), age: Math.floor(run.dead)})
       : T("draw.line_runs_out_small", {end: LIFE_TO, age: Math.floor(run.dead)}))
     : peakR <= 4
-    ? T("draw.line_safe", {age: LIFE_TO-HORIZON, pct: peakR.toFixed(1)+"%"})
-    : T("draw.line_peak", {pct: safeRate.toFixed(1)+"%", peak_pct: peakR.toFixed(1)+"%", age: Math.floor(peakA)});
+    ? T("draw.line_safe", {age: LIFE_TO-HORIZON, pct: pctTxt(peakR, 1)})
+    : T("draw.line_peak", {pct: pctTxt(safeRate, 1), peak_pct: pctTxt(peakR, 1), age: Math.floor(peakA)});
   $("coastNote").innerHTML = (lasts && peakR <= 4 ? '<div class="say" style="margin-top:10px">'+line+'</div>' : noteBox(line))
     + '<div class="cap" style="margin-top:6px">'+T("draw.inflation_cap", {amount: fmt(MONTHLY_CONTRIB)})+'</div>';
 
@@ -3642,9 +3693,9 @@ function renderBacktest(bt, pot0){
   const maxShort = Math.max(1, ...fails.map(r => LIFE_TO - r.dead));
   const bw = (W-padL-padR)/bt.n;
   let out = '<line x1="'+padL+'" y1="'+mid+'" x2="'+(W-padR)+'" y2="'+mid+'" stroke="var(--ink)" stroke-width="1"/>';
-  const lab = v => "$"+(v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1e3)+"k");
+  const lab = v => cashShort(v);
   out += '<text x="'+(padL-8)+'" y="'+(padT+10)+'" text-anchor="end" font-size="12" class="num" fill="var(--muted)">'+lab(maxE)+'</text>';
-  out += '<text x="'+(padL-8)+'" y="'+(mid+4)+'" text-anchor="end" font-size="12" class="num" fill="var(--muted)">$0</text>';
+  out += '<text x="'+(padL-8)+'" y="'+(mid+4)+'" text-anchor="end" font-size="12" class="num" fill="var(--muted)">'+cash(0, "$", 0)+'</text>';
   bt.runs.forEach((r,i) => {
     const x = padL + i*bw + 1, w = Math.max(1, bw-2);
     if(r.dead === null){
@@ -3666,8 +3717,8 @@ function renderBacktest(bt, pot0){
   const mix = RET_HIST.mix || {};
   const nm = {stocks:T("bt.asset_stocks"), bonds:T("bt.asset_bonds"), cash:T("bt.asset_cash"), gold:T("bt.asset_gold")};
   $("btMeta").innerHTML = metaList([
-    [term("backtest", T("bt.stretch_label")), numx(T("bt.stretch_value", {n: bt.N, age: drawAge, end: LIFE_TO}), [], T("bt.stretch_note", {age: drawAge, pct: (COAST_R*100).toFixed(0)+"%"}))],
-    [T("bt.mix_label"), numx(Object.keys(mix).sort((a,b) => mix[b]-mix[a]).map(k => T("bt.mix_item", {pct: Math.round(mix[k]*100)+"%", asset: nm[k]||k})).join(" \u00b7 "), [],
+    [term("backtest", T("bt.stretch_label")), numx(T("bt.stretch_value", {n: bt.N, age: drawAge, end: LIFE_TO}), [], T("bt.stretch_note", {age: drawAge, pct: pctTxt(COAST_R*100, 0)}))],
+    [T("bt.mix_label"), numx(Object.keys(mix).sort((a,b) => mix[b]-mix[a]).map(k => T("bt.mix_item", {pct: pctTxt(Math.round(mix[k]*100), 0), asset: nm[k]||k})).join(" \u00b7 "), [],
       T("bt.mix_note"))],
     [T("bt.years_label"), RET_HIST.years[0][0]+"\u2013"+RET_HIST.years[RET_HIST.years.length-1][0]]
   ]);
@@ -3686,8 +3737,8 @@ function drawCoast(run, target, atDraw, careA, ltcA){
   const yStep = [1,2,2.5,5,10].map(m=>m*step).find(v=>v>=maxV/4);
   for(let v=yStep; v<=maxV; v+=yStep){
     out += '<line x1="'+padL+'" y1="'+y(v)+'" x2="'+(W-padR)+'" y2="'+y(v)+'" stroke="var(--grid)"/>'
-        +  '<text x="'+(padL-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" class="num" fill="var(--muted)">$'
-        +  (v>=1e6?(v/1e6).toFixed(v%1e6?1:0)+"M":Math.round(v/1e3)+"k")+'</text>';
+        +  '<text x="'+(padL-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" class="num" fill="var(--muted)">'
+        +  cashShort(v, v%1e6 ? 1 : 0)+'</text>';
   }
   for(let a=30; a<=LIFE_TO; a+=10){
     // a decade too close to today's age, which is written at the start, is a line without its number
@@ -3716,8 +3767,9 @@ function drawCoast(run, target, atDraw, careA, ltcA){
     if(a<=AGE_NOW && lab==="chart.stop") return;
     // Each label on its own row: at the right edge the two care lines and the target sit close.
     const row = lab==="chart.care_at_home" ? 1 : lab==="chart.care_home" ? 2 : lab==="chart.start" && drawAge - stopAge < 8 && stopAge > AGE_NOW ? 1 : 0;
-    // near the right edge a label reads leftward from its line, so it is never cut off
-    const nearR = ageX(a) > W - padR - 90;
+    // near the right edge a label reads leftward from its line, so it is never cut off (its width
+    // is the language's: « Résidence de soins » is twice « Care home »)
+    const nearR = ageX(a) > W - padR - T(lab).length * 7;
     out += '<line x1="'+ageX(a)+'" y1="'+padT+'" x2="'+ageX(a)+'" y2="'+(H-padB)+'" stroke="'+c+'" stroke-width="1.5" stroke-dasharray="3 3"/>'
         +  '<text x="'+(nearR ? ageX(a)-5 : ageX(a)+5)+'" y="'+(padT+11+row*14)+'" text-anchor="'+(nearR ? "end" : "start")+'" font-size="11.5" fill="'+c+'" font-weight="700">'+T(lab)+'</text>';
   });
@@ -3828,11 +3880,11 @@ const ACCT = {};
 const PAY_LEDGER = ((ACCT.accounts||[]).find(a => /Income/.test(a.feeds||"")) || {}).key;
 const CURSYM = {CAD:"$", USD:"US$", [FOREIGN.currency || "XXX"]: FOREIGN.symbol || ""};
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
-const money = (v, cur) => (v < 0 ? "\u2212" : "") + CURSYM[cur] + Math.abs(Math.round(v)).toLocaleString("en-CA");
+const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), CURSYM[cur]);
 // A balance under a dollar keeps its decimals: "US$0" reads like an empty account rather than
 // the 8 cents actually sitting there. Whole dollars everywhere else (DESIGN.md §6).
 const money2 = (v, cur) => v !== 0 && Math.abs(v) < 1
-  ? (v < 0 ? "\u2212" : "") + CURSYM[cur] + Math.abs(v).toFixed(2) : money(v, cur);
+  ? (v < 0 ? "\u2212" : "") + cash(Math.abs(v), CURSYM[cur], 2) : money(v, cur);
 
 function renderAccounts(){
   // Accounts lists the places money sits (2026-11-03, the owner): a home or a car is something you
@@ -3918,8 +3970,7 @@ function renderAccounts(){
   const ownCad  = OWN.filter(a => a.balance !== null).reduce((t,a) => t + a.balance * (RATE[a.cur] || 0), 0);
   const missing = A.length - known.length;
   const byCurAll = Object.entries(known.reduce((m,a) => (m[a.cur]=(m[a.cur]||0)+a.balance, m), {}));
-  const zh = LANG === "zh";
-  const rateNote = byCurAll.filter(([c]) => c !== "CAD").map(([c]) => T("acct.tot_rate_item", {cur: c, rate: RATE[c]})).join(zh ? "，" : ", ");
+  const rateNote = byCurAll.filter(([c]) => c !== "CAD").map(([c]) => T("acct.tot_rate_item", {cur: c, rate: RATE[c]})).join(T("common.comma"));
   // the same exact sum rounded once on both sides: equal to the dollar, or the difference is said
   const totEq = Math.round(totCad + ownCad) === NW_GLOBAL, totDiff = fmt(Math.abs(Math.round(totCad + ownCad) - NW_GLOBAL));
   out += '<tr class="tot"><td style="text-align:left">'+T("acct.tot_all")+'</td><td class="opt"></td>'
@@ -3927,7 +3978,7 @@ function renderAccounts(){
        + (ownCad ? (totEq ? T("acct.tot_plus_own_equal", {amount: fmt(ownCad)}) : T("acct.tot_plus_own_apart", {amount: fmt(ownCad), diff: totDiff})).replace(/non-financial assets|非金融资产/, w => term("other_assets", w))
                  : totEq ? T("acct.tot_equal") : T("acct.tot_apart", {amount: totDiff}))
        + '</td><td class="num">' + numx(fmt(Math.round(totCad)), byCurAll.map(([c,v]) => [money2(v,c), money2(v*RATE[c], "CAD")]),
-           (rateNote ? rateNote + (zh ? "。" : ". ") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td></tr>';
+           (rateNote ? rateNote + T("common.full_stop") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td></tr>';
   $("acctTable").innerHTML = out;
   foldGroups($("acctTable"), "account");
   $("acctCap").innerHTML = "";
@@ -4137,9 +4188,12 @@ function headerLine(){
 
 // A sentence an import wrote: by its key and values when the record carries them (records since
 // 2026-11-25), else in the English the record stored. Values come as the import wrote them:
-// amounts formatted, a day or a month as ISO (written here in LANG), a category by its key.
-const recVal = (k, v) => typeof v !== "string" ? v : k === "cat" ? catName(v)
-  : /^\d{4}-\d{2}-\d{2}$/.test(v) ? dLong(v) : /^\d{4}-\d{2}$/.test(v) ? ymLabel(v) : v;
+// an amount as update.py's money() writes it ("$1,150", "\u2212$48.15"), a day or a month as ISO,
+// a category by its key, a count or a percentage as a number — each written here in LANG.
+const recMoney = v => { const m = /^([\u2212-]?)\$([\u2212-]?)([\d,]+)(\.\d+)?$/.exec(v);   // "$-48" too
+  return m ? (m[1] || m[2] ? "\u2212" : "") + cash(Number(m[3].replace(/,/g, "") + (m[4] || "")), "$", m[4] ? m[4].length - 1 : 0) : null; };
+const recVal = (k, v) => typeof v === "number" ? num(v) : typeof v !== "string" ? v : k === "cat" ? catName(v)
+  : /^\d{4}-\d{2}-\d{2}$/.test(v) ? dLong(v) : /^\d{4}-\d{2}$/.test(v) ? ymLabel(v) : recMoney(v) || v;
 const recT = (o, en) => o && o.t && STR[o.t]
   ? T(o.t, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, recVal(k, v)]))) : en;
 
@@ -4163,7 +4217,7 @@ function renderUpdates(){
   const waiting = (DECISIONS || []).filter(d => !d.resolved).length;
   const shown = IMPORTS[updAt] || IMPORTS[0];
   const latest = r => '<div class="card" style="margin-bottom:10px"><div class="lab">'+(r === IMPORTS[0] ? T("upd.newest_suffix", {date: dLong(r.date)}) : dLong(r.date))+'</div>'
-    + (r.changed.length ? metaList(r.changed.map(c => [recT(c, c.label), c.from+" \u2192 "+c.to])) : "")
+    + (r.changed.length ? metaList(r.changed.map(c => [recT(c, c.label), recVal("from", c.from)+" \u2192 "+recVal("to", c.to)])) : "")
     + r.noticed.map(x => { const g = SYM[x.sev] || SYM.warn; return '<div class="alert-row"><span class="sym '+g[1]+'">'+g[0]+'</span><span>'+recT(x, x.text)+'</span></div>'; }).join("")
     + (r.judged.length ? '<div class="cap" style="margin-top:8px">'+T("upd.decided")+'</div>' + r.judged.map((t, i) => '<div class="alert-row"><span class="sym" style="color:var(--muted)">\u25cf</span><span>'+recT((r.judgedT || [])[i], t)+'</span></div>').join("") : "")
     + (r.asked.length ? '<div class="alert-row" style="margin-top:6px"><span class="sym" style="color:#c98500">?</span><span>'+TN(r !== IMPORTS[0] ? "upd.asked_older" : waiting ? "upd.asked_latest_waiting" : "upd.asked_latest_none", r.asked.length, {w: waiting})+'</span></div>' : "")
@@ -4218,7 +4272,7 @@ function renderYearInsights(){
   const peak = mt.length ? mt.reduce((a,b) => b.v > a.v ? b : a) : null, med = usualMonth() ? usualMonth().v : 0;
   // among two months one is always the bigger, and 1.0× a usual month is not standing out
   if(mt.length >= 3 && med && peak.v / med >= 1.2){
-    ins.push({s:"n", t:T("spend.ins_peak_month", {month: ymFull(peak.m), amount: fmt(peak.v), x: (peak.v/med).toFixed(1)})});
+    ins.push({s:"n", t:T("spend.ins_peak_month", {month: ymFull(peak.m), amount: fmt(peak.v), x: num(peak.v/med, 1)})});
   }
   $("yrInsights").innerHTML = insRows(ins, T("spend.ins_empty"));
 }
@@ -4237,9 +4291,9 @@ const FX = {};
 const HIST = [];
 const FGN = {};
 const IV = (function(){
-  const fmtS   = n => (n>=0?"+":"\u2212") + "$" + Math.abs(Math.round(n)).toLocaleString("en-CA");
-  const fmtFgn = n => (FGN.symbol || "") + Math.round(n).toLocaleString("en-CA");
-  const pctS   = n => n.toFixed(1) + "%";
+  const fmtS   = n => (n>=0?"+":"\u2212") + cash(Math.abs(Math.round(n)), "$");
+  const fmtFgn = n => cash(Math.round(n), FGN.symbol || "");
+  const pctS   = n => pctTxt(n, 1);
   // ONE computed rule: every bucket carrying a `target` is checked against that range. Buckets are
   // matched in order and the one marked catchAll takes whatever no other bucket claimed. Anything
   // else an investor believes about their portfolio is a note with a review date -- shown, not
@@ -4286,14 +4340,14 @@ const IV = (function(){
   const deltaLine = (now, was, unit) => {
     if(was==null) return "";
     const d = now-was, cls = Math.abs(d)<0.05 ? "flat" : (d>0?"up":"down"), arr = Math.abs(d)<0.05 ? "\u2192" : (d>0?"\u25b2":"\u25bc");
-    const txt = unit==="pts" ? T("inv.delta_pts", {arrow: arr, n: Math.abs(d).toFixed(1), date: dLong(prev.date)}) : T("inv.delta", {arrow: arr, amount: fmt(Math.abs(d)), date: dLong(prev.date)});
+    const txt = unit==="pts" ? T("inv.delta_pts", {arrow: arr, n: num(Math.abs(d), 1), date: dLong(prev.date)}) : T("inv.delta", {arrow: arr, amount: fmt(Math.abs(d)), date: dLong(prev.date)});
     return '<div class="delta '+cls+'">'+txt+"</div>";
   };
   function renderStats(){
     const stat = (lab, val, status) => StatCard(lab, val, status, {raw: true});
     const cap = t => t ? '<div class="cap">'+t+'</div>' : "";
     const accVal = a => positions.filter(p => p.account === a).reduce((s,p) => s + p.mv, 0);
-    const dryNote = prev && prev.dryPct != null ? T(dryPct - prev.dryPct >= 0 ? "inv.band_note_up" : "inv.band_note_down", {broker: DATA.broker, n: Math.abs(dryPct - prev.dryPct).toFixed(1), date: dLong(prev.date)}) : T("inv.band_note", {broker: DATA.broker});
+    const dryNote = prev && prev.dryPct != null ? T(dryPct - prev.dryPct >= 0 ? "inv.band_note_up" : "inv.band_note_down", {broker: DATA.broker, n: num(Math.abs(dryPct - prev.dryPct), 1), date: dLong(prev.date)}) : T("inv.band_note", {broker: DATA.broker});
     $("invStats").innerHTML =
       stat(term("portfolio", T("inv.stat_portfolio")),
            // PORTFOLIO, rounded once at build time, is the figure Home shows: summing unrounded
@@ -4412,7 +4466,7 @@ const IV = (function(){
       for(const p of rows){
         const pl=p.mv-p.bv;
         const share = isE ? '<span style="color:var(--muted)">\u2014</span>' : pctS(pc(p.mv, portfolio));
-        const qty = p.qty==null ? '<span style="color:var(--muted)">'+fmtFgn(p.amount)+'</span>' : (p.qty%1?p.qty.toFixed(4):p.qty);
+        const qty = p.qty==null ? '<span style="color:var(--muted)">'+fmtFgn(p.amount)+'</span>' : (p.qty%1?num(p.qty, 4):num(p.qty));
         h+=`<tr><td class="sym">${p.sym}</td><td class="num opt">${qty}</td><td class="num">${fmt(p.mv)}</td>${showPL?`<td class="num ${pl>=0?"pos":"neg"}">${fmtS(pl)}</td>`:""}<td class="num">${share}</td></tr>`;
       }
     }

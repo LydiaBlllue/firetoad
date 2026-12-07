@@ -20,9 +20,15 @@
       "spendTag": "BMO4471",
       "stmtTag": "BMOCHQ4471",
       "stmtLabel": "BMO chq",
-      "zh": {
-        "kind": "支票账户",
-        "stmtLabel": "BMO 支票账户"
+      "translations": {
+        "zh": {
+          "kind": "支票账户",
+          "stmtLabel": "BMO 支票账户"
+        },
+        "fr": {
+          "kind": "Compte chèques",
+          "stmtLabel": "BMO chèques"
+        }
       }
     },
     {
@@ -42,8 +48,13 @@
       "feeds": "Cash flow",
       "key": "bmo-sav-9032",
       "stmtTag": "BMOSAV9032",
-      "zh": {
-        "kind": "储蓄账户"
+      "translations": {
+        "zh": {
+          "kind": "储蓄账户"
+        },
+        "fr": {
+          "kind": "Compte d’épargne"
+        }
       }
     },
     {
@@ -62,8 +73,13 @@
       "key": "bmo-mc-5518",
       "spendTag": "BMO5518",
       "stmtLabel": "MC",
-      "zh": {
-        "kind": "信用卡"
+      "translations": {
+        "zh": {
+          "kind": "信用卡"
+        },
+        "fr": {
+          "kind": "Carte de crédit"
+        }
       }
     },
     {
@@ -119,8 +135,13 @@
       "into": "chequing.csv",
       "reconcile": "opening + in - out = closing",
       "parser": "bmo_banking",
-      "zh": {
-        "key": "支票账户 4471"
+      "translations": {
+        "zh": {
+          "key": "支票账户 4471"
+        },
+        "fr": {
+          "key": "Chèques 4471"
+        }
       }
     },
     {
@@ -139,8 +160,13 @@
       "reconcile": "balance chain closes",
       "parser": "bmo_banking",
       "from": "2026-01",
-      "zh": {
-        "key": "储蓄账户 9032"
+      "translations": {
+        "zh": {
+          "key": "储蓄账户 9032"
+        },
+        "fr": {
+          "key": "Épargne 9032"
+        }
       }
     },
     {
@@ -175,8 +201,13 @@
       "into": "holdings_latest.csv",
       "reconcile": "replaced wholesale",
       "from": "2026-06",
-      "zh": {
-        "key": "持仓报告"
+      "translations": {
+        "zh": {
+          "key": "持仓报告"
+        },
+        "fr": {
+          "key": "Rapport des placements"
+        }
       }
     },
     {
@@ -195,8 +226,13 @@
       "into": "ws_activities.csv",
       "reconcile": "deposits, distributions and trades",
       "from": "2026-06",
-      "zh": {
-        "key": "交易记录导出"
+      "translations": {
+        "zh": {
+          "key": "交易记录导出"
+        },
+        "fr": {
+          "key": "Historique des opérations"
+        }
       }
     }
   ],

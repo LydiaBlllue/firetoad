@@ -243,17 +243,22 @@ class CheckByHand(unittest.TestCase):
     def test_a_new_version_comes_with_what_it_changes(self):
         st = updates.check_now(self.ws, "1.4.0", opener=Release())
         self.assertEqual((st["reached"], st["newer"], st["latest"]), (True, True, "1.4.1"))
-        self.assertTrue(st["notes"].startswith("**FIRE Toad has its own window.**"))
-        self.assertIn("- **Today again**", st["notes"])
+        self.assertTrue(st["notes"]["en"].startswith("**FIRE Toad has its own window.**"))
+        self.assertIn("- **Today again**", st["notes"]["en"])
         for gone in ("The full list", "Install", "SHA-256", "<!--", "FIRE蛙"):
-            self.assertNotIn(gone, st["notes"])
-        self.assertEqual(st["notesZh"], "**FIRE蛙 有了自己的窗口。**")
+            self.assertNotIn(gone, st["notes"]["en"])
+        self.assertEqual(st["notes"]["zh"], "**FIRE蛙 有了自己的窗口。**")
         self.assertEqual(st["published"], "2026-12-08")
         self.assertEqual(st["url"], "https://github.com/lydiablllue/firetoad/releases/tag/v1.4.1")
 
     def test_a_release_with_no_chinese_notes_has_none(self):
         st = updates.check_now(self.ws, "1.4.0", opener=Release(body="- One thing.\n\n**Install**: x"))
-        self.assertEqual((st["notes"], st["notesZh"]), ("- One thing.", ""))
+        self.assertEqual(st["notes"], {"en": "- One thing."})
+
+    def test_a_block_in_a_language_we_do_not_have_is_left_out(self):
+        body = "- One thing.\n<!-- fr -->\n- Une chose.\n<!-- /fr -->\n<!-- xx -->\n- ?\n<!-- /xx -->"
+        st = updates.check_now(self.ws, "1.4.0", opener=Release(body=body))
+        self.assertEqual(st["notes"], {"en": "- One thing.", "fr": "- Une chose."})
 
     def test_offline_is_said_and_what_was_found_before_is_kept(self):
         updates.check_now(self.ws, "1.4.0", opener=Release())
