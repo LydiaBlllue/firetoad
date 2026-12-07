@@ -937,27 +937,27 @@
  "budget.unset.tip.born": {
   "en": "Not set yet. Your year of birth is needed for this figure.",
   "zh": "尚未设置。此项需要出生年份。",
-  "fr": "Non défini. Votre année de naissance est nécessaire pour ce chiffre."
+  "fr": "Pas encore défini. Votre année de naissance est nécessaire pour ce chiffre."
  },
  "budget.unset.tip.everyday": {
   "en": "Not set yet. Set Everyday spending on the Settings page.",
   "zh": "尚未设置。请在「设置」页设定每月日常支出。",
-  "fr": "Non défini. Fixez les dépenses courantes dans les Réglages."
+  "fr": "Pas encore défini. Fixez les dépenses courantes dans les Réglages."
  },
  "budget.unset.tip.invest": {
   "en": "Not set yet. Set the monthly Invest amount on the Settings page.",
   "zh": "尚未设置。请在「设置」页设定每月投资金额。",
-  "fr": "Non défini. Fixez le montant mensuel à investir dans les Réglages."
+  "fr": "Pas encore défini. Fixez le montant mensuel à investir dans les Réglages."
  },
  "budget.unset.tip.plan_base": {
   "en": "Not set yet. Set Planned spending on the Settings page.",
   "zh": "尚未设置。请在「设置」页设定每月规划支出。",
-  "fr": "Non défini. Fixez les dépenses prévues dans les Réglages."
+  "fr": "Pas encore défini. Fixez les dépenses prévues dans les Réglages."
  },
  "budget.unset.tip.take_home": {
   "en": "Not set yet. Set take-home pay on the Settings page.",
   "zh": "尚未设置。请在「设置」页设定每月税后收入。",
-  "fr": "Non défini. Saisissez votre salaire net dans les Réglages."
+  "fr": "Pas encore défini. Saisissez votre salaire net dans les Réglages."
  },
  "budget.unset.value": {
   "en": "Not set",
@@ -1287,7 +1287,7 @@
  "coast.say_reaches": {
   "en": "If you never added another dollar, today’s {amount} would grow into the {target} target on its own by about age {age}.",
   "zh": "即使不再追加投入，现有的 {amount} 也将自行增长，约在 {age} 岁达到 {target} 的目标。",
-  "fr": "Même sans jamais ajouter un dollar, les {amount} d’aujourd’hui atteindraient d’eux-mêmes la cible de {target} vers {age} ans."
+  "fr": "Même sans ajouter un dollar de plus, les {amount} d’aujourd’hui atteindraient d’eux-mêmes la cible de {target} vers {age} ans."
  },
  "coast.sec_care": {
   "en": "Care",
@@ -1742,7 +1742,7 @@
  "draw.ans_hist_cap": {
   "en": "Each starting year on record is replayed with your current asset allocation.",
   "zh": "以当前资产配置，回放有记录的每个起始年份。",
-  "fr": "Chaque année de départ disponible est rejouée avec votre répartition de l’actif actuelle."
+  "fr": "Chaque année de départ disponible est rejouée avec votre répartition actuelle de l’actif."
  },
  "draw.ans_hist_label": {
   "en": "In real history, since {year}",
@@ -1947,7 +1947,7 @@
  "fire.fixed_sum": {
   "en": "Rent that starts at FIRE, and a mortgage or loan payment: the ones that continue after FIRE. Rent and bills paid today are in spending already; tuition is not counted, it ends.",
   "zh": "实现 FIRE 时才开始支付的房租，以及 FIRE 后仍需偿还的房贷或贷款。目前支付的房租和账单已计入支出；学费将会结束，不计入。",
-  "fr": "Le loyer qui commencera à FIRE, et les paiements hypothécaires ou de prêt : ceux qui se poursuivent après FIRE. Le loyer et les factures payés aujourd’hui sont déjà inclus dans les dépenses ; les frais de scolarité ne sont pas comptés, car ils prendront fin."
+  "fr": "Le loyer qui commencera une fois FIRE atteint, et les paiements hypothécaires ou de prêt : ceux qui se poursuivent après FIRE. Le loyer et les factures payés aujourd’hui sont déjà inclus dans les dépenses ; les frais de scolarité ne sont pas comptés, car ils prendront fin."
  },
  "fire.fixed_value": {
   "en": "+ {amount}",
@@ -2242,12 +2242,12 @@
  "gloss.backtest.pos": {
   "en": "noun",
   "zh": "名词",
-  "fr": "nom masculin"
+  "fr": "nom féminin"
  },
  "gloss.backtest.w": {
   "en": "backtest",
   "zh": "回测",
-  "fr": "test rétrospectif"
+  "fr": "simulation historique"
  },
  "gloss.benchmark.def": {
   "en": "A standard investment you compare your own results against.",
@@ -2387,7 +2387,7 @@
  "gloss.committed.def": {
   "en": "A payment that is due every month regardless of other spending, such as rent, a mortgage or a loan.",
   "zh": "无论其他支出如何，每月都必须支付的款项，例如房租、房贷或贷款。",
-  "fr": "Paiement exigible chaque mois, quelles que soient les autres dépenses, comme un loyer, un prêt hypothécaire ou un prêt."
+  "fr": "Paiement exigible chaque mois, quelles que soient les autres dépenses, comme un loyer, un prêt hypothécaire ou un autre prêt."
  },
  "gloss.committed.pos": {
   "en": "on this page",
@@ -2432,7 +2432,7 @@
  "gloss.contribution_room.def": {
   "en": "How much a registered account still lets you put in. Unused TFSA and RRSP room carries forward in full; unused FHSA room carries forward only up to $8,000.",
   "zh": "注册账户尚可存入的金额。TFSA 和 RRSP 未使用的额度可全额结转；FHSA 未使用的额度最多只能结转 $8,000。",
-  "fr": "Montant que vous pouvez encore verser dans un compte enregistré. Les droits inutilisés du CELI et du REER sont reportés en entier ; ceux du CELIAPP ne le sont que jusqu’à 8 000 $."
+  "fr": "Montant que vous pouvez encore verser dans un compte enregistré. Les droits inutilisés du CELI et du REER sont reportés en entier ; ceux du CELIAPP ne le sont que jusqu’à 8 000 $."
  },
  "gloss.contribution_room.pos": {
   "en": "noun",
@@ -2527,7 +2527,7 @@
  "gloss.equity.def": {
   "en": "The part of something you own outright once what is borrowed against it is taken off.",
   "zh": "一项资产扣除以其抵押的借款后，完全归自己所有的部分。",
-  "fr": "Part d’un bien qui vous appartient en propre une fois déduites les sommes empruntées en le donnant en garantie."
+  "fr": "Part d’un bien qui vous appartient réellement, une fois déduites les dettes garanties par ce bien."
  },
  "gloss.equity.eg": {
   "en": "A $500k home with a $300k mortgage is $200k of equity.",
@@ -2637,7 +2637,7 @@
  "gloss.fire_target.eg": {
   "en": "$40k a year needs $1M.",
   "zh": "每年支出 $40k，需要 $1M。",
-  "fr": "40 k$ par an exigent 1 M$."
+  "fr": "Pour 40 k$ par an, il faut 1 M$."
  },
  "gloss.fire_target.f": {
   "en": "yearly spending × 25",
@@ -2702,7 +2702,7 @@
  "gloss.held_abroad.def": {
   "en": "Money in another country. Bringing it home takes conversion, transfer limits and time.",
   "zh": "存放在境外的资金。调回需要换汇，受转账限额限制，且需要一定时间。",
-  "fr": "Argent placé dans un autre pays. Pour le rapatrier, il faut le convertir, respecter des limites de virement et compter un certain délai."
+  "fr": "Argent détenu dans un autre pays. Pour le rapatrier, il faut le convertir, respecter des limites de virement et compter un certain délai."
  },
  "gloss.held_abroad.pos": {
   "en": "on this page",
@@ -2717,7 +2717,7 @@
  "gloss.in_property.def": {
   "en": "What a property is worth minus what is still owed on it. You reach it only by selling or borrowing against it.",
   "zh": "房产的市值减去尚欠的贷款。只有出售房产或以其抵押借款才能动用。",
-  "fr": "Valeur d’une propriété moins ce qui reste dû sur celle-ci. Vous n’y avez accès qu’en la vendant ou en empruntant en la donnant en garantie."
+  "fr": "Valeur d’une propriété moins ce qui reste dû sur celle-ci. Vous n’y avez accès qu’en la vendant ou en empruntant sur sa valeur."
  },
  "gloss.in_property.pos": {
   "en": "on this page",
@@ -2792,7 +2792,7 @@
  "gloss.kept.def": {
   "en": "Income minus spending over the same months. Money moved to savings or investments counts as kept.",
   "zh": "同一时期内的收入减去支出。转入储蓄或投资的资金也计入结余。",
-  "fr": "Revenus moins dépenses sur les mêmes mois. L’argent versé dans l’épargne ou les placements compte comme excédent."
+  "fr": "Revenus moins dépenses sur les mêmes mois. L’argent versé dans l’épargne ou les placements compte comme surplus."
  },
  "gloss.kept.pos": {
   "en": "on this page",
@@ -2802,7 +2802,7 @@
  "gloss.kept.w": {
   "en": "Surplus",
   "zh": "结余",
-  "fr": "Excédent"
+  "fr": "Surplus"
  },
  "gloss.lent_out.def": {
   "en": "Money someone owes you. It comes back on their schedule, not yours.",
@@ -3462,7 +3462,7 @@
  "gloss.why.compound.p4": {
   "en": "<b>It works against you too.</b> A 1% yearly fee takes about a quarter of what you would have had after 30 years. Credit card interest compounds. So does inflation: at 2% a year, money loses half its buying power in about 36 years.",
   "zh": "<b>复利同样可能带来不利影响。</b>每年 1% 的费用，30 年后会使最终金额减少约四分之一。信用卡利息也按复利计算。通胀同样如此：按每年 2% 计算，约 36 年后资金的购买力将减少一半。",
-  "fr": "<b>La capitalisation joue aussi contre vous.</b> Des frais de 1 % par an retranchent environ le quart de ce que vous auriez eu après 30 ans. Les intérêts d’une carte de crédit se composent aussi. L’inflation de même : à 2 % par an, l’argent perd la moitié de son pouvoir d’achat en environ 36 ans."
+  "fr": "<b>La capitalisation joue aussi contre vous.</b> Des frais de 1 % par an retranchent environ le quart de ce que vous auriez eu après 30 ans. Les intérêts d’une carte de crédit se capitalisent aussi. L’inflation de même : à 2 % par an, l’argent perd la moitié de son pouvoir d’achat en environ 36 ans."
  },
  "gloss.why.compound.wrong1": {
   "en": "Expecting a straight line. Compound growth describes the long-run average. Real markets get there through good years and bad ones.",
@@ -3722,7 +3722,7 @@
  "home.kept_label": {
   "en": "Surplus in {year}",
   "zh": "{year}年结余",
-  "fr": "Excédent en {year}"
+  "fr": "Surplus en {year}"
  },
  "home.kept_spent": {
   "en": "Spent",
@@ -4117,7 +4117,7 @@
  "inv.cur_if_off": {
   "en": "If the rate is 1% off",
   "zh": "汇率偏差 1% 时",
-  "fr": "Si le taux s’écarte de 1 %"
+  "fr": "Si le taux s’écarte de 1 %"
  },
  "inv.cur_if_off_value": {
   "en": "±{amount}",
@@ -4127,7 +4127,7 @@
  "inv.cur_no_rate_foot": {
   "en": "No rate yet for {cur}: counted as 0.",
   "zh": "{cur}暂无汇率，按 0 计入。",
-  "fr": "Pas encore de taux pour {cur} : compté pour 0."
+  "fr": "Pas encore de taux pour {cur} : compté pour 0."
  },
  "inv.cur_share_note": {
   "en": "{pct} of what is held at {broker}.",
@@ -4272,7 +4272,7 @@
  "key.care_home": {
   "en": "In a care home",
   "zh": "入住护理院",
-  "fr": "En établissement de soins"
+  "fr": "En résidence de soins"
  },
  "key.growing": {
   "en": "Growing on its own",
@@ -4372,7 +4372,7 @@
  "money.pensions_not_counted_note": {
   "en": "CPP and OAS are not included in this plan yet. Once the estimates from your My Service Canada account are added, each pays part of your spending from the age it starts.",
   "zh": "CPP 和 OAS 尚未计入本计划。加入 My Service Canada 账户中的估算金额后，两者将从各自的起领年龄起支付部分支出。",
-  "fr": "Le RPC et la SV ne sont pas encore inclus dans ce plan. Une fois les estimations de votre compte Mon dossier Service Canada ajoutées, chacun paiera une partie de vos dépenses à partir de l’âge où il commence."
+  "fr": "Le RPC et la SV ne sont pas encore inclus dans ce plan. Une fois les estimations de votre compte Mon dossier Service Canada ajoutées, chacun paiera une partie de vos dépenses à partir de l’âge où il commence à être versé."
  },
  "money.pot": {
   "en": "Portfolio",
@@ -4587,7 +4587,7 @@
  "nw.part.other.def": {
   "en": "Things you own that are not money, such as a home or a car, at the value you last stated.",
   "zh": "所拥有的非货币资产，例如房产、汽车，按最近一次填写的价值计算。",
-  "fr": "Biens que vous possédez qui ne sont pas de l’argent, comme une maison ou une voiture, à la dernière valeur que vous avez indiquée."
+  "fr": "Biens que vous possédez et qui ne sont pas de l’argent, comme une maison ou une voiture, à la dernière valeur que vous avez indiquée."
  },
  "nw.part.owed": {
   "en": "Owed to you",
@@ -4847,12 +4847,12 @@
  "reach.today.desc": {
   "en": "Investment and cash accounts with no age restriction and no penalty on withdrawals",
   "zh": "取款不受年龄限制、也没有罚款的投资账户和现金账户",
-  "fr": "Comptes de placement et comptes en espèces sans restriction d’âge ni pénalité sur les retraits"
+  "fr": "Comptes de placement et comptes bancaires sans restriction d’âge ni pénalité sur les retraits"
  },
  "set.about.ask": {
   "en": "You turned off checking for new versions in an earlier version, so Install new versions automatically (in Software Update) and Anonymous usage count are both off. Whether to turn them on is up to you.",
   "zh": "你在之前的版本中关闭了「检查新版本」，因此「自动安装新版本」（位于「软件更新」）和「匿名使用统计」目前均处于关闭状态。是否打开，由你决定。",
-  "fr": "Vous avez désactivé la recherche de nouvelles versions dans une version antérieure ; « Installer automatiquement les nouvelles versions » (dans « Mise à jour logicielle ») et « Comptage anonyme d’utilisation » sont donc tous deux désactivés. Libre à vous de les activer."
+  "fr": "Vous avez désactivé la recherche de nouvelles versions dans une version antérieure ; « Installer automatiquement les nouvelles versions » (dans « Mise à jour du logiciel ») et « Comptage anonyme d’utilisation » sont donc tous deux désactivés. Libre à vous de les activer."
  },
  "set.about.by_hand": {
   "en": "This copy of FIRE Toad was not installed from the disk image, so a new version is downloaded by hand.",
@@ -5027,12 +5027,12 @@
  "set.ai.merchants_many": {
   "en": "{n} merchants",
   "zh": "{n} 个商户",
-  "fr": "{n} marchands"
+  "fr": "{n} commerçants"
  },
  "set.ai.merchants_one": {
   "en": "{n} merchant",
   "zh": "{n} 个商户",
-  "fr": "{n} marchand"
+  "fr": "{n} commerçant"
  },
  "set.ai.meta_off_deletes_key": {
   "en": "Turning it off deletes the key",
@@ -5057,7 +5057,7 @@
  "set.ai.more": {
   "en": "{list}, and {n} more",
   "zh": "{list}，另有 {n} 个",
-  "fr": "{list} et {n} autres"
+  "fr": "{list} et {n} de plus"
  },
  "set.ai.needs_app": {
   "en": "AI assist works when this page is opened with the FIRE Toad app on your computer.",
@@ -5087,7 +5087,7 @@
  "set.ai.once_on": {
   "en": "Once it is on, a merchant the app does not know is sent to {company} by name, to ask which category fits. Amounts, dates and accounts are not sent.",
   "zh": "开启后，应用无法识别的商户会以名称发送给 {company}，以确定适用的类别。不会发送金额、日期和账户。",
-  "fr": "Une fois l’option activée, le nom d’un marchand que l’application ne connaît pas est envoyé à {company} pour savoir quelle catégorie lui convient. Les montants, les dates et les comptes ne sont pas envoyés."
+  "fr": "Une fois l’option activée, le nom d’un commerçant que l’application ne connaît pas est envoyé à {company} pour savoir quelle catégorie lui convient. Les montants, les dates et les comptes ne sont pas envoyés."
  },
  "set.ai.prepaid": {
   "en": "A key is paid for in advance: you add credit with {company} first, and each time FIRE Toad asks, a little is taken from it, at {company}'s prices.",
@@ -5127,12 +5127,12 @@
  "set.ai.service_why": {
   "en": "The AI service your merchant names are sent to.",
   "zh": "接收商户名称的 AI 服务。",
-  "fr": "Le service d’IA auquel les noms de vos marchands sont envoyés."
+  "fr": "Le service d’IA auquel les noms de vos commerçants sont envoyés."
  },
  "set.ai.suggested": {
   "en": "Merchants it suggested",
   "zh": "已建议的商户",
-  "fr": "Marchands avec suggestion"
+  "fr": "Commerçants avec suggestion"
  },
  "set.ai.th_day": {
   "en": "Day",
@@ -5187,7 +5187,7 @@
  "set.ai.what": {
   "en": "Suggests a category for a merchant the app does not know. You still choose each one.",
   "zh": "为应用无法识别的商户建议类别，最终类别仍由你逐一选择。",
-  "fr": "Suggère une catégorie pour un marchand que l’application ne connaît pas. C’est toujours vous qui choisissez chacune."
+  "fr": "Suggère une catégorie pour un commerçant que l’application ne connaît pas. C’est toujours vous qui choisissez chacune."
  },
  "set.ai.why_busy": {
   "en": "service busy",
@@ -5242,7 +5242,7 @@
  "set.ctl_money": {
   "en": "${input}",
   "zh": "${input}",
-  "fr": "{input} $"
+  "fr": "{input} $"
  },
  "set.ctl_months": {
   "en": "{input_low} to {input_high} months",
@@ -5272,7 +5272,7 @@
  "set.mix_past": {
   "en": "Your current asset allocation had an average real return of about {pct}% a year from {year_from} to {year_to}.",
   "zh": "按当前的资产配置，{year_from}年至 {year_to}年间的平均实际回报约为每年 {pct}%。",
-  "fr": "Votre répartition de l’actif actuelle a obtenu un rendement réel moyen d’environ {pct} % par an de {year_from} à {year_to}."
+  "fr": "Votre répartition actuelle de l’actif a obtenu un rendement réel moyen d’environ {pct} % par an de {year_from} à {year_to}."
  },
  "set.need_app": {
   "en": "Open this page with the FIRE Toad app to change it",
@@ -5297,7 +5297,7 @@
  "set.privacy.line": {
   "en": "What FIRE Toad keeps on your Mac, the three features that can reach the internet and how to turn each off, and the public market data it fetches are all in {link}.",
   "zh": "FIRE蛙在你 Mac 上保存什么、有哪三项功能会连接互联网以及如何关闭、会获取哪些公开的市场数据，都写在{link}里。",
-  "fr": "Ce que FIRE Toad garde sur votre Mac, les trois fonctions qui peuvent accéder à Internet et comment désactiver chacune, et les données de marché publiques qu'il récupère : tout est expliqué dans {link}."
+  "fr": "Ce que FIRE Toad garde sur votre Mac, les trois fonctions qui peuvent accéder à Internet et comment désactiver chacune, et les données de marché publiques qu’il récupère : tout est expliqué dans {link}."
  },
  "set.privacy.name": {
   "en": "Privacy & Terms",
@@ -5347,7 +5347,7 @@
  "set.subtitle": {
   "en": "The numbers that are yours to choose. A change is saved as you make it.",
   "zh": "由你自行设定的数字。修改后自动保存。",
-  "fr": "Les paramètres qu’il vous revient de choisir. Chaque modification est enregistrée aussitôt."
+  "fr": "Les chiffres qu’il vous revient de choisir. Chaque modification est enregistrée aussitôt."
  },
  "set.toast_busy": {
   "en": "Not saved: an import is running. Change it again when the import is done.",
@@ -5367,7 +5367,7 @@
  "set.unset_tip": {
   "en": "Not set yet. Set {how} on the Settings page.",
   "zh": "尚未设置。请在「设置」页设定{how}。",
-  "fr": "Pas encore défini. Définissez {how} à la page « Réglages »."
+  "fr": "Pas encore défini. Définissez {how} dans les Réglages."
  },
  "set.update.available": {
   "en": "FIRE Toad {latest} is available.",
@@ -5422,7 +5422,7 @@
  "set.update.install_why": {
   "en": "FIRE Toad downloads the new version, verifies that it is signed by the same developer and notarized by Apple, then quits and opens again as the new version. If an import or a save is in progress, it waits until that finishes. Your data is kept.",
   "zh": "FIRE蛙 将下载新版本，核验其开发者签名及 Apple 公证，随后自动关闭并以新版本重新打开。如有导入或保存正在进行，将待其完成后再更新。你的数据将完整保留。",
-  "fr": "FIRE Toad télécharge la nouvelle version, vérifie qu’elle est signée par le même développeur et notariée par Apple, puis se ferme et se rouvre dans la nouvelle version. Si une importation ou un enregistrement est en cours, il attend que l’opération se termine. Vos données sont conservées."
+  "fr": "FIRE Toad télécharge la nouvelle version, vérifie qu’elle est signée par le même développeur et notarisée par Apple, puis se ferme et se rouvre dans la nouvelle version. Si une importation ou un enregistrement est en cours, il attend que l’opération se termine. Vos données sont conservées."
  },
  "set.update.installing_btn": {
   "en": "Updating…",
@@ -5492,7 +5492,7 @@
  "shell.app_closed": {
   "en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on; this tab can be closed.",
   "zh": "FIRE蛙 已经关闭，这个标签页不会再更新。要继续，就重新打开 FIRE蛙；这个标签页可以关掉。",
-  "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer ; vous pouvez fermer cet onglet."
+  "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer ; vous pouvez fermer cet onglet."
  },
  "shell.brand": {
   "en": "FIRE Toad",
@@ -5547,7 +5547,7 @@
  "shell.month_missing_item_none": {
   "en": "{account}: nothing yet",
   "zh": "{account}：尚无对账单",
-  "fr": "{account} : rien pour l’instant"
+  "fr": "{account} : rien pour l’instant"
  },
  "shell.month_missing_item_to": {
   "en": "{account} to {date}",
@@ -5557,7 +5557,7 @@
  "shell.month_missing_list": {
   "en": "Some statements for {month} have not arrived yet: {list}. The month's totals will increase when they arrive.",
   "zh": "{month}的对账单尚未收齐：{list}。收齐后，该月合计会增加。",
-  "fr": "Certains relevés de {month} ne sont pas encore arrivés : {list}. Les totaux du mois augmenteront à leur arrivée."
+  "fr": "Certains relevés de {month} ne sont pas encore arrivés : {list}. Les totaux du mois augmenteront à leur arrivée."
  },
  "shell.month_missing_nolist": {
   "en": "Not every statement for {month} is in yet. Its totals will rise.",
@@ -5567,7 +5567,7 @@
  "shell.month_still_going": {
   "en": "{month} is still going, so its totals will rise.",
   "zh": "{month}尚未结束，该月合计还会增加。",
-  "fr": "{month} n’est pas terminé : ses totaux augmenteront."
+  "fr": "{month} n’est pas terminé : ses totaux augmenteront."
  },
  "shell.nw_abroad_note": {
   "en": "{amount} of it is held abroad, converted at the {date} rate.",
@@ -5632,7 +5632,7 @@
  "shell.to_panel": {
   "en": "Monthly import →",
   "zh": "月度导入 →",
-  "fr": "Import mensuel →"
+  "fr": "Importation mensuelle →"
  },
  "shell.to_setup": {
   "en": "Set up →",
@@ -5717,7 +5717,7 @@
  "src.age_days": {
   "en": "{n}d",
   "zh": "{n} 天",
-  "fr": "{n} j"
+  "fr": "{n} j"
  },
  "src.filed_each_month": {
   "en": "Filed each month",
@@ -5747,7 +5747,7 @@
  "src.th_last_in": {
   "en": "Last received",
   "zh": "最近收到",
-  "fr": "Dernier reçu"
+  "fr": "Dernière réception"
  },
  "src.th_month_initial": {
   "en": "J F M A M J J A S O N D",
@@ -6227,7 +6227,7 @@
  "upd.rec.purchases": {
   "en": "Purchases in {month} come to {amount} against the {everyday} everyday.",
   "zh": "{month}消费合计 {amount}，日常支出额度为 {everyday}。",
-  "fr": "Les achats de {month} totalisent {amount}, pour {everyday} prévus pour les dépenses courantes."
+  "fr": "Les achats de {month} totalisent {amount}, contre {everyday} prévus pour les dépenses courantes."
  },
  "upd.rec.stale_statement": {
   "en": "The {inst} {name} statement is {n} days old. The next one is ready to download.",

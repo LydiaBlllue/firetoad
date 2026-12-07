@@ -379,8 +379,10 @@ def build(out):
             translations={"zh": OrderedDict(kind="储蓄账户"), "fr": OrderedDict(kind="Compte d’épargne")}),
         acc("BMO", f"…{ID['bmo_mc']}", "MasterCard", "Credit card", "CAD", -mc_bal, "2026-08-20", "banks.json", None, "Spending, Debts", "bmo-mc-5518", spendTag=f"BMO{ID['bmo_mc']}", stmtLabel="MC",
             translations={"zh": OrderedDict(kind="信用卡"), "fr": OrderedDict(kind="Carte de crédit")}),
-        acc("Wealthsimple", ID["tfsa"], "TFSA", "TFSA", "CAD", r2(by_acct["TFSA"]), "2026-09-06", "holdings_latest.csv", None, "Portfolio, Dry powder, Net worth", "ws-tfsa"),
-        acc("Wealthsimple", ID["rrsp"], "RRSP", "RRSP", "CAD", r2(by_acct["RRSP"]), "2026-09-06", "holdings_latest.csv", None, "Portfolio, Dry powder, Net worth", "ws-rrsp"),
+        acc("Wealthsimple", ID["tfsa"], "TFSA", "TFSA", "CAD", r2(by_acct["TFSA"]), "2026-09-06", "holdings_latest.csv", None, "Portfolio, Dry powder, Net worth", "ws-tfsa",
+            translations={"fr": OrderedDict(kind="CELI")}),
+        acc("Wealthsimple", ID["rrsp"], "RRSP", "RRSP", "CAD", r2(by_acct["RRSP"]), "2026-09-06", "holdings_latest.csv", None, "Portfolio, Dry powder, Net worth", "ws-rrsp",
+            translations={"fr": OrderedDict(kind="REER")}),
     ]
     def doc(key, ep, file, closes, feeds, covers, tags, into, reconcile, **extra):
         d = OrderedDict(key=key, ep=ep, file=file, closes=closes, feeds=feeds, covers=covers, tags=tags, into=into, reconcile=reconcile)

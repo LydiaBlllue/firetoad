@@ -37,7 +37,7 @@ LANGS = {
     "zh": {"name": "中文", "tag": "zh-CN", "locale": "en-CA", "money": "{sym}{n}", "percent": "{n}%", "collate": "zh-Hans-u-co-pinyin",
            "letters": False, "one": [1], "mac": "zh-Hans", "site": "zh/", "status": "full"},
     "fr": {"name": "Français", "tag": "fr-CA", "locale": "fr-CA", "money": "{n}\u00a0{sym}", "percent": "{n}\u00a0%", "collate": "fr",
-           "letters": True, "one": [0, 1], "mac": "fr", "site": None, "status": "draft"},
+           "letters": True, "one": [0, 1], "mac": "fr", "site": None, "status": "full"},
 }
 CODES = tuple(LANGS)
 

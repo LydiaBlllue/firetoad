@@ -97,7 +97,12 @@
       "reach": "today",
       "ledger": null,
       "feeds": "",
-      "key": "ws-tfsa"
+      "key": "ws-tfsa",
+      "translations": {
+        "fr": {
+          "kind": "CELI"
+        }
+      }
     },
     {
       "inst": "Wealthsimple",
@@ -114,7 +119,12 @@
       "reach": "costs",
       "ledger": null,
       "feeds": "",
-      "key": "ws-rrsp"
+      "key": "ws-rrsp",
+      "translations": {
+        "fr": {
+          "kind": "REER"
+        }
+      }
     }
   ],
   "gaps": [],

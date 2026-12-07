@@ -87,12 +87,15 @@ class SystemLanguage(unittest.TestCase):
     def test_english_first_is_english_even_with_chinese_after(self):
         self.assertEqual(self.lang_for('(\n    "en-CA",\n    "zh-Hans-CA"\n)'), "en")
 
+    def test_french_first_is_french(self):
+        self.assertEqual(self.lang_for('(\n    "fr-CA",\n    "en-CA"\n)'), "fr")
+
     def test_a_language_we_do_not_have_in_full_is_passed_over(self):
-        self.assertEqual(self.lang_for('(\n    "fr-CA",\n    "en-CA"\n)'), "en")
+        self.assertEqual(self.lang_for('(\n    "de-DE",\n    "en-CA"\n)'), "en")
         self.assertEqual(self.lang_for('(\n    "de-DE",\n    "zh-Hans-CA"\n)'), "zh")
 
     def test_only_languages_we_have_is_english(self):
-        self.assertEqual(self.lang_for('(\n    "fr-CA",\n    "de-DE"\n)'), "en")
+        self.assertEqual(self.lang_for('(\n    "de-DE",\n    "es-ES"\n)'), "en")
 
     def test_the_launcher_has_one_language_per_string(self):
         for k in ("welcome", "create_folder", "open_folder", "choose_again", "quit", "choose_prompt",

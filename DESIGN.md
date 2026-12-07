@@ -10,8 +10,8 @@
 - Title: **FIRE Toad · `<user>`**, the user's name from `findata/register/profile.json`, never typed
   into the markup. In the sidebar it is the product name, **FIRE Toad**, with the user's name in
   small type beneath it.
-- Interface language: **any language in `languages.py`, as the user switches** (English and
-  Chinese today; French is a draft) — labels, buttons, hints, empty states, every page. Every
+- Interface language: **any language in `languages.py`, as the user switches** (English,
+  Chinese and French today) — labels, buttons, hints, empty states, every page. Every
   sentence comes from the string table, never from the page code (§5b″).
 - Fifteen fixed spending categories in two groups, keyed in English (FINANCE.md §3a,
   `categories.py`): Housing, Bills · Groceries, Dining, Transport, Shopping, Software & tools, Entertainment,

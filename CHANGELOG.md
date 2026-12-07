@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **FIRE Toad speaks French.** Choose Français under Settings › Language, or on any setup screen;
+  a Mac set to French opens the app in French. Numbers, money and dates are written the Canadian
+  French way (1 234,50 $).
+
 ## 1.7.1 — 2026-12-07
 
 - **The language is chosen in Settings.** Settings has a Language section, with each language in
