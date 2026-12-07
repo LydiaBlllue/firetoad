@@ -44,14 +44,13 @@ import categories  # noqa: E402
 import confirm  # noqa: E402  INCOMING: what money in from no named sender can be
 import identify  # noqa: E402  which document each file in inbox/ is, by what it says
 import layout  # noqa: E402  where a register file lives
-from strings import t, months, js_strings, wizard_strings  # noqa: E402
+from strings import t, months, js_strings, wizard_strings, day, day_s, wday, full_stop  # noqa: E402
+import languages  # noqa: E402  the language list and each language's row
 import streak  # noqa: E402  months in a row with an import
 try:
-    from parsers import support  # noqa: E402  each bank's own download path, in both languages
+    from parsers import support  # noqa: E402  each bank's own download path, in each language
 except Exception:  # noqa: BLE001  a workspace without the parsers package still gets a panel
     support = None
-
-LI = {"en": 0, "zh": 1}
 
 # small inline glyphs for the kinds of thing a month brings (no icon font, no request)
 ICON = {
@@ -87,7 +86,7 @@ def _support_how(lang, inst, fmt):
     for r in getattr(support, "SUPPORT", []):
         if r.get("bank") == inst and r.get("format") == fmt and r.get("how"):
             h = r["how"]
-            return h[LI.get(lang, 0)] if isinstance(h, (list, tuple)) else h
+            return languages.text(h, lang) if isinstance(h, dict) else h
     return None
 
 
@@ -97,14 +96,14 @@ def bank_how(lang, bank, parser):
     fmt = "ofx" if parser == "ofx" else ("csv" if parser == "csv" else "pdf")
     h = _support_how(lang, bank, fmt)
     if h:
-        return e(bank) + " — " + e(h) + ("。" if lang == "zh" else ". ") + e(t(lang, "how_tail"))
+        return e(bank) + " — " + e(h) + e(full_stop(lang)) + e(t(lang, "how_tail"))
     return e(t(lang, "how_bank_generic", bank=bank))
 
 
 def export_how(lang, inst, key):
     h = _support_how(lang, inst, (key or "").lower())
     if h:
-        return e(h) + ("。" if lang == "zh" else ". ") + e(t(lang, "how_tail"))
+        return e(h) + e(full_stop(lang)) + e(t(lang, "how_tail"))
     return e(t(lang, "how_bank_generic", bank=inst))
 
 
@@ -267,10 +266,9 @@ def choices_for(item):
     return []
 
 
-def money_s(v):
+def money_s(v, lang=languages.BASE):
     try:
-        f = float(v)
-        return ("\u2212$" if f < 0 else "$") + format(abs(f), ",.2f")   # −$48.15, never $-48.15 (DESIGN.md 5b′)
+        return languages.cash(lang, v)
     except (TypeError, ValueError):
         return str(v)
 
@@ -286,20 +284,20 @@ def say(lang, it):
     if k == "credit":
         d = f.get("date") or ""
         if f.get("sender"):
-            return t(lang, "qs_credit_named", amount=money_s(f.get("amount")), date=d, who=str(f["sender"]).title())
-        return t(lang, "qs_credit", amount=money_s(f.get("amount")), date=d)
+            return t(lang, "qs_credit_named", amount=money_s(f.get("amount"), lang), date=d, who=str(f["sender"]).title())
+        return t(lang, "qs_credit", amount=money_s(f.get("amount"), lang), date=d)
     if k == "sent":
-        return t(lang, "qs_sent", amount=money_s(f.get("amount")), date=f.get("date") or "")
+        return t(lang, "qs_sent", amount=money_s(f.get("amount"), lang), date=f.get("date") or "")
     if k == "account":
         key = "qs_account_to" if f.get("way") == "to" else "qs_account_from"
-        return t(lang, key, amount=money_s(f.get("amount")), date=f.get("date") or "", desc=f.get("desc") or "")
+        return t(lang, key, amount=money_s(f.get("amount"), lang), date=f.get("date") or "", desc=f.get("desc") or "")
     if k == "merchant":
         if f.get("starter"):
             return t(lang, "qs_merchant_starter", merchant=f.get("merchant"), cat=categories.label(f["starter"], lang))
         return t(lang, "qs_merchant", merchant=f.get("merchant"))
     if k == "statement":
         return t(lang, "qs_statement", doc=f.get("doc") or "", **{"from": day_s(lang, f.get("from")), "to": day_s(lang, f.get("to"))},
-                 diff=money_s(f.get("diff")))
+                 diff=money_s(f.get("diff"), lang))
     if k == "fire" or it.get("kind") == "fire":
         return t(lang, "qs_fire")
     return it.get("what") or ""
@@ -390,26 +388,6 @@ def merchants_list(lang, root):
 
 
 # ---------------------------------------------------------------- step 5
-def wday(lang, iso):
-    """A date with its weekday: "Tue Aug 11" or "8 月 11 日（周二）"."""
-    import datetime as _dt
-    w = t(lang, "q_weekdays").split(",")[_dt.date.fromisoformat(iso).weekday()]
-    return f"{day(lang, iso)}（{w}）" if lang == "zh" else f"{w} {day(lang, iso)}"
-
-
-def day(lang, iso):
-    """A date as the panel says it: "Oct 23" or "10 月 23 日"."""
-    y, m, d = (int(x) for x in iso.split("-"))
-    return f"{m} 月 {d} 日" if lang == "zh" else ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1] + f" {d}"
-
-
-def day_s(lang, iso):
-    """A date with its year, for a stretch that may cross one: "Mar 6, 2026" or "2026 年 3 月 6 日"."""
-    if not iso:
-        return ""
-    return f"{iso[:4]} 年 {day(lang, iso)}" if lang == "zh" else f"{day(lang, iso)}, {iso[:4]}"
-
-
 def import_days(root):
     """The day of every import on record, for the run of months the Done view says."""
     try:
@@ -431,7 +409,7 @@ def done_head(lang, rec, days):
     if not re.match(r"\d{4}-\d{2}-\d{2}$", d):
         return f'<h2>{e(t(lang, "v4_h"))}</h2>'
     m = int(d[5:7])
-    name = str(m) if lang == "zh" else t(lang, "month_names").split(",")[m - 1]
+    name = t(lang, "month_names").split(",")[m - 1]      # "September", "9月", "septembre"
     n = streak.months(days)
     run = f'<p class="q">{e(t(lang, "done_run", n=n))}</p>' if n >= 2 else ""
     toad = TOAD.replace("<svg ", '<svg class="toad" ', 1)      # the logo's toad (below); the class is what the page sizes and hops
@@ -449,7 +427,7 @@ def step5(lang, rec, base):
     reach = f.get("reach")
     nw = next((c for c in rec.get("changed") or [] if (c.get("label") or "").lower() == "net worth"), None)
     out = [f'<table class="tbl"><tr><td>{e(t(lang, "done_read"))}</td><td>'
-           + e(t(lang, "done_files", n=n).replace("(s)", "" if n == 1 else "s"))
+           + e(t(lang, "done_files", n=n))
            + (e(t(lang, "done_reach", date=day(lang, reach))) if reach else "") + '</td></tr>']
     if nw:
         out.append(f'<tr><td>{e(t(lang, "done_nw"))}</td><td>{e(nw.get("from"))} → {e(nw.get("to"))}</td></tr>')
@@ -460,12 +438,12 @@ def step5(lang, rec, base):
 
 
 def rec_strings(lang, root):
-    """What the panel needs to say an import's changed and noticed lines in Chinese the way the
-    dashboard does: the record carries each line's key (`t`) and values (update.py `keyed`), and
-    the words are the dashboard's own, read from templates/dashboards/strings.json — `upd.rec.*`,
-    the month names and the day form — with the categories' Chinese names. {} in English: there
-    the panel shows the sentence the import stored, exactly as before."""
-    if lang != "zh":
+    """What the panel needs to say an import's changed and noticed lines in the owner's language
+    the way the dashboard does: the record carries each line's key (`t`) and values (update.py
+    `keyed`), and the words are the dashboard's own, read from templates/dashboards/strings.json —
+    `upd.rec.*`, the month names and the date forms — with the categories' names. {} in English,
+    the language the import stores its sentences in: there the panel shows them as stored."""
+    if lang == languages.BASE:
         return {}
     for base in (root, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))):
         p = os.path.join(base, "templates", "dashboards", "strings.json")
@@ -474,9 +452,9 @@ def rec_strings(lang, root):
                 table = json.load(open(p, encoding="utf-8"))
             except (OSError, ValueError):
                 return {}
-            want = lambda k: k.startswith(("upd.rec.", "common.month_")) or k == "common.ordinal"
-            return {"s": {k: v["zh"] for k, v in table.items() if want(k) and isinstance(v, dict) and v.get("zh")},
-                    "cat": {c: categories.label(c, "zh") for c in categories.CATEGORIES}}
+            want = lambda k: k.startswith(("upd.rec.", "common.month_", "common.date_"))
+            return {"s": {k: languages.text(v, lang) for k, v in table.items() if want(k) and isinstance(v, dict)},
+                    "cat": {c: categories.label(c, lang) for c in categories.CATEGORIES}}
     return {}
 
 
@@ -550,7 +528,7 @@ def waiting_words(lang, items):
     n = {"merchant": 0, "transfer": 0, "other": 0}
     for d in items:
         n[d.get("kind") if d.get("kind") in ("merchant", "transfer") else "other"] += 1
-    parts = [t_w(lang, f"w_n_{k}").format(n=v).replace("(s)", "" if v == 1 else "s") for k, v in n.items() if v]
+    parts = [t_w(lang, f"w_n_{k}_{languages.plural(lang, v)}").format(n=v) for k, v in n.items() if v]
     return t_w(lang, "w_and").join(parts)
 
 
@@ -620,7 +598,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     v1_s = t(lang, "v1_s") if need else (t(lang, "v1_none_s") if not in_folder else "")
     if not need and not in_folder and day:
         need_html += f'<table class="tbl"><tr><td>{e(t(lang, "v1_day"))}</td><td>{e(str(day))}</td></tr></table>'
-    v2_h = (t(lang, "v2_h", n=ready).replace("(s)", "" if ready == 1 else "s")) if ready else t(lang, "v2_none_h")
+    v2_h = t(lang, "v2_h", n=ready) if ready else t(lang, "v2_none_h")
     what = waiting_words(lang, items)
     v3_h = t(lang, "v3_h_n", what=what) if items else t(lang, "v3_none_h")
     # the way on is always a button under the view, never only the bar at the top: the files
@@ -631,7 +609,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
         v1_next = f'<button type="button" class="btn primary" data-go="3">{e(v3_h)}</button>'
     else:
         v1_next = f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
-    fill = {"{{BASE}}": e(base), "{{LANG}}": e(lang), "{{TITLE}}": "FIRE Toad",
+    fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)), "{{TITLE}}": "FIRE Toad",
             "{{SUBTITLE}}": e(t_w(lang, "w_title") if first else t(lang, "subtitle")),
             # As the setup's last step the view has one way out, Finish, which goes to the dashboard
             # (2026-12-04, user 001): the header's link to the dashboard was a second one beside
@@ -639,8 +617,8 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             # and showed the monthly panel.
             "{{DASH_LINK}}": "" if first else f'<a href="{e(base)}/?lang={e(lang)}">{e(t(lang, "open_dash"))}</a>',
             "{{FIRST_Q}}": "first=1&amp;" if first else "",
-            "{{LANG_OTHER}}": e(t(lang, "lang_other")),
-            "{{OTHER_LANG}}": "zh" if lang == "en" else "en",
+            "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?" + ("first=1&amp;" if first else "")),
+            "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
             "{{BARS}}": bars(view), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
             "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=4)),
             "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
@@ -662,6 +640,22 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     return tpl
 
 
+GLOBE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+         'stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/>'
+         '<path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>')
+
+
+def lang_menu(lang, href):
+    """The language list, as the dashboard's sidebar has it (DESIGN.md §5b″): the globe and this
+    page's language; opened, the full languages in their own names, this one ticked. A draft
+    shows only while it is the page's own (reached by ?lang=)."""
+    shown = [c for c in languages.CODES if languages.LANGS[c]["status"] == "full" or c == lang]
+    items = "".join(f'<a href="{href}lang={c}" lang="{languages.LANGS[c]["tag"]}" role="menuitemradio" '
+                    f'aria-checked="{"true" if c == lang else "false"}">{e(languages.LANGS[c]["name"])}</a>' for c in shown)
+    cur = languages.LANGS.get(lang, languages.LANGS[languages.BASE])["name"]
+    return f'<details class="langs"><summary>{GLOBE}<span>{e(cur)}</span></summary><div class="langs-list" role="menu">{items}</div></details>'
+
+
 # ---------------------------------------------------------------- the setup wizard
 def t_w(lang, key):
     return wizard_strings(lang).get(key, key)
@@ -669,8 +663,10 @@ def t_w(lang, key):
 
 def render_setup(base, root, st, job, tool=None, lang="en"):
     tpl = template(root, "setup.html")
-    fill = {"{{BASE}}": e(base), "{{LANG}}": e(lang), "{{OTHER_LANG}}": "zh" if lang == "en" else "en",
-            "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{W_LANG}}": e(t_w(lang, "w_lang")), "{{W_SKIP}}": e(t_w(lang, "w_skip")),
+    fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)),
+            "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?"),
+            "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
+            "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{W_SKIP}}": e(t_w(lang, "w_skip")),
             "{{STATE}}": json.dumps(st, ensure_ascii=False).replace("</", "<\\/"),
             "{{WS}}": json.dumps(wizard_strings(lang), ensure_ascii=False).replace("</", "<\\/"),
             "{{BUSY}}": tool_notice(lang, tool), "{{INBOX}}": e(os.path.join(root, "inbox")),

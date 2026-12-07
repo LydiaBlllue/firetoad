@@ -27,6 +27,7 @@ NOT_SET = "Not set"                       # what the figures table says for one 
 import layout                              # where each findata file lives (schema 6)
 import loans                               # what a borrower still owes, read from the ledgers -- one place
 import categories                          # the spending categories and their groups -- one place
+import languages                           # the languages the page speaks -- one table
 import verbs                               # the shape run() returns, shared by every script a month goes through
 import usual                               # a usual month -- computed once, here
 import settings                            # the numbers that are the owner's to choose -- one table
@@ -114,7 +115,9 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # 13 = a card's cash back is income in rewards.csv, filed again from the archive (2026-10-30);
 # 22 = a home currency in profile.json and one table of exchange rates, rates.json (money.py),
 # in place of fx.json, foreign.json's cadPerUnit and prices.json's usdcad (2026-12-06).
-SCHEMA = 22
+# 23 = what an owner typed carries its words in other languages under `translations`, keyed by
+# language ({"translations": {"zh": {"name": …}}}), not in a `zh` object (2026-12-06).
+SCHEMA = 23
 
 
 def same(a, b):
@@ -220,7 +223,7 @@ def load(root):
     d["held"] = sorted(money.held(root))          # the currencies other than home it holds
     # an amount in any currency in the home one, at today's rate; no rate yet → nothing (D9)
     d["home"] = lambda amt, cur: d["rates"].to_home(float(amt), cur or d["rates"].home, d["clock"]) or 0.0
-    d["strings"] = page_strings(root)            # the page's sentences, both languages, and its language
+    d["strings"] = page_strings(root)            # the page's sentences, every language, and the owner's choice
     return d
 
 
@@ -382,8 +385,8 @@ def benchmark_run(d):
     if bcur != d["rates"].home:          # and where the rate of each day came from
         used = sorted({p[2] for p in d["rates"].series.get(bcur, [])}, key=lambda x: money.RANK.get(x, 9))
         source["rates"] = "; ".join(money.SOURCES.get(x, x) for x in used)
-    zh = {k: v for k, v in (bench.get("zh") or {}).items() if k in ("name", "why") and v}   # DESIGN.md §5b″
-    return {"symbol": sym, "name": bench.get("name", sym), "why": bench.get("why", ""), **({"zh": zh} if zh else {}),
+    return {"symbol": sym, "name": bench.get("name", sym), "why": bench.get("why", ""),
+            **tr_as(bench, {"name": "name", "why": "why"}),   # DESIGN.md §5b″
             "from": t0, "to": t1, "start": round(snaps[0]["cadInv"]), "end": round(snaps[-1]["cadInv"]),
             "put": round(sum(f[1] for f in flows)), "flows": flows, "shadow": shadow,
             "benchRet": round(cad(t1) / cad(t0) - 1, 4), "path": path,
@@ -392,14 +395,28 @@ def benchmark_run(d):
 
 
 def clean(obj):
-    """Strip the editor-facing keys (`note`, `zh_*`) from a findata object before it reaches a page."""
-    return {k: v for k, v in obj.items() if k != "note" and not k.startswith("zh_")}
+    """Strip the editor-facing keys (`note`, `zh_*`, `fr_*`…) from a findata object before it
+    reaches a page."""
+    return {k: v for k, v in obj.items() if not languages.editor_only(k)}
+
+
+def tr_as(o, names):
+    """An owner record's translations ({"translations": {"zh": {field: …}}}, DESIGN.md §5b″)
+    under the names the page gives its fields: {"translations": {"zh": {page_name: …}}}, or {}
+    when it carries none. `names` is {field: page_name}; a map keyed by label says {label: "d"}."""
+    tr = {}
+    for lang, fields in ((o or {}).get("translations") or {}).items():
+        got = {k: fields[f] for f, k in names.items() if isinstance(fields, dict) and fields.get(f)}
+        if got and languages.known(lang):
+            tr[lang] = got
+    return {"translations": tr} if tr else {}
 
 
 # ---------------------------------------------------------------- derivations
 def derive(d):
     out = {}
     out["STR"], out["LANG_DEFAULT"] = d["strings"]
+    out["LANGS"] = languages.page_table()
     accs = d["accounts"]["accounts"]
     port, earm, dry = account_sets(d)
     mv, bv, sym = holdings_by_account(d)
@@ -507,12 +524,11 @@ def derive(d):
     out["HOME_CARE"] = ret.get("homeCare", {})
     # Government pensions (1.0.1): CPP and OAS as the owner's own statement estimates them, in
     # today's dollars a month, from the age each starts. They pay part of what the drawdown takes.
-    # An owner label may carry its Chinese beside it ({"zh": {"source": "…"}}, DESIGN.md §5b″); the
-    # page's own() picks it in Chinese. Renamed fields keep their zh under the page's names.
-    zh_as = lambda o, names: ({"zh": {k: o["zh"][f] for f, k in names.items() if (o.get("zh") or {}).get(f)}}
-                              if any((o.get("zh") or {}).get(f) for f in names) else {})
+    # An owner label may carry its translations beside it ({"translations": {"zh": {"source": "…"}}},
+    # DESIGN.md §5b″); the page's own() picks the page's language. Renamed fields keep theirs
+    # under the page's names.
     out["PENSIONS"] = [{"k": p["name"], "v": p["monthly"], "from": p.get("from", 65), "asof": p.get("asof", ""),
-                        "src": p.get("source", ""), **zh_as(p, {"name": "k", "source": "src"})}
+                        "src": p.get("source", ""), **tr_as(p, {"name": "k", "source": "src"})}
                        for p in ret.get("pensions", []) if p.get("monthly") is not None]
     out["LTC_TIERS"] = ret.get("ltcTiers", [])
 
@@ -788,9 +804,8 @@ def derive(d):
     debts = [a["name"] for a, _ in liabs]
     # Without the owner's words it is a key and the names, so the page says it in its language.
     out["DEBT_NOTE"] = plan.get("descriptions", {}).get("debt") or ({"t": "nw.debt_note", "debts": debts} if debts else {"t": "nw.debt_none"})
-    _debt_zh = ((plan.get("descriptions") or {}).get("zh") or {}).get("debt")
-    if isinstance(out["DEBT_NOTE"], str) and _debt_zh:
-        out["DEBT_NOTE"] = {"s": out["DEBT_NOTE"], "zh": {"s": _debt_zh}}
+    if isinstance(out["DEBT_NOTE"], str) and tr_as(plan.get("descriptions"), {"debt": "s"}):
+        out["DEBT_NOTE"] = {"s": out["DEBT_NOTE"], **tr_as(plan.get("descriptions"), {"debt": "s"})}
     fgn_label = fj.get("label") or "Foreign"
 
     # One line under each row. The owner's own words if plan.json carries them (keyed by the
@@ -878,16 +893,14 @@ def derive(d):
             continue
         lab = lab.replace("{abroad}", fgn_label)
         own = desc.get("nwparts", {}).get(lab)
-        own_zh = (desc.get("nwparts", {}).get("zh") or {}).get(lab) if own else None
         out["NWPARTS"].append({"k": lab, "t": PART_KEY[(role, where)], "qt": PART_KEY[(role, where)] + ".def",
                                "role": role, "v": part_value(role, where), "c": c, "q": q,
-                               "d": own or names, **({"zh": {"d": own_zh}} if own_zh else {}),
+                               "d": own or names, **(tr_as(desc.get("nwparts"), {lab: "d"}) if own else {}),
                                **({} if own or role == "owed" else {"dg": accounts_by_inst(role, where)}),
                                "by": part_by_reach(role, where, part_value(role, where)),
                                "accts": part_accounts(role, where, part_value(role, where))})
     out["REACH"] = [{"k": lab, "t": "reach." + r, "r": r, "v": by_reach[r], "c": c,
-                     **({"d": desc["reach"][lab], **({"zh": {"d": desc["reach"]["zh"][lab]}}
-                                                    if (desc["reach"].get("zh") or {}).get(lab) else {})}
+                     **({"d": desc["reach"][lab], **tr_as(desc["reach"], {lab: "d"})}
                         if lab in desc.get("reach", {}) else {"d": generic_reach[lab], "dt": "reach." + r + ".desc"})}
                     for r, lab, c in REACH_ROWS if r in reach_present]
     # A usual month, as of every month the page can be turned to (usual.py). It was the page's
@@ -1029,26 +1042,22 @@ def derive(d):
 
 
 def page_strings(root):
-    """Every sentence the page shows, in both languages (templates/dashboards/strings.json, one
-    row per key: {"en": ..., "zh": ...}), and the language the page opens in: the panel's
-    (.firetoad/settings.json `lang`), else profile.json `lang`, else English. The page can still
-    be switched in place; ?lang= on its address wins (the panel's link carries it)."""
+    """Every sentence the page shows, in every language (templates/dashboards/strings.json, one
+    row per key: {"en": ..., "zh": ..., "fr": ...}), and the owner's choice of language
+    (.firetoad/settings.json `lang`), or "" when none was made. The page opens in the language
+    `languages.choose` names (DESIGN.md §5b″): ?lang= on its address (the app always gives one),
+    else the choice, else the system's, which a page reads from the browser — never from the
+    computer that built it, so the built page is the same on every computer."""
     sp = os.path.join(root, "templates", "dashboards", "strings.json")
     try:
         table = json.load(open(sp, encoding="utf-8"))
     except (OSError, ValueError):
         table = {}
-    lang = None
-    for p in (os.path.join(layout.state_dir(root), "settings.json"),
-              os.path.join(root, "findata", "register", "profile.json")):
-        try:
-            v = json.load(open(p, encoding="utf-8")).get("lang")
-        except (OSError, ValueError, AttributeError):
-            v = None
-        if v in ("en", "zh"):
-            lang = v
-            break
-    return table, lang or "en"
+    try:
+        v = json.load(open(os.path.join(layout.state_dir(root), "settings.json"), encoding="utf-8")).get("lang")
+    except (OSError, ValueError, AttributeError):
+        v = None
+    return table, v if languages.known(v) else ""
 
 
 # Which file each constant lives in. Everything not listed is the main dashboard's.

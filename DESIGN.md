@@ -10,18 +10,18 @@
 - Title: **FIRE Toad · `<owner>`**, the owner from `findata/register/profile.json`, never typed
   into the markup. In the sidebar it is the product name, **FIRE Toad**, with the owner's name in
   small type beneath it.
-- Interface language: **English or Chinese, as the owner switches** — labels, buttons, hints,
-  empty states, every page. Every sentence comes from the string table, never from the page
-  code (§5b″).
+- Interface language: **any language in `languages.py`, as the owner switches** (English and
+  Chinese today; French is a draft) — labels, buttons, hints, empty states, every page. Every
+  sentence comes from the string table, never from the page code (§5b″).
 - Fifteen fixed spending categories in two groups, keyed in English (FINANCE.md §3a,
   `categories.py`): Housing, Bills · Groceries, Dining, Transport, Shopping, Software & tools, Entertainment,
   Health, Travel, Family & gifts, Cash, Fees & interest, Other · Education. The English key
   *is* the definition and is what `findata/` stores; each language shows its own name for it
   (`categories.label`), never a mix of the two. Subscription is a mark on a repeating charge,
   not a category.
-- **A field in `findata/` that gets rendered is written in English**; its Chinese, when it has
-  one, goes in the record's `zh` object (§5b″). Reasoning in another language goes in a
-  `zh_`-prefixed field the page never reads.
+- **A field in `findata/` that gets rendered is written in English**; its other languages, when
+  it has them, go in the record's `translations` object (§5b″). Reasoning in another language
+  goes in a field prefixed with that language's code (`zh_why`), which the page never reads.
 
 ## 2. Visual style
 
@@ -524,34 +524,55 @@ the owner's own prose in the data:
 The prose fields of `imports.json`, `decisions.json`, `plan.json` and `rules.json` reach the page
 too, and the import writes them to the same rules (update-dashboard, Step 7).
 
-## 5b″. Two languages (2026-11-25)
+## 5b″. Languages (2026-11-25; any number since 2026-12-06)
 
-- Every sentence the page shows is a key in `templates/dashboards/strings.json` with `en` and `zh`
-  side by side, read through `T(key, vars)` / `TN(key, n, vars)` (plurals: `_one` / `_many`) or a
-  `data-t` attribute on static markup. Nothing on screen is typed into the page code. **S11** holds
-  it: every key the page reads exists, both languages are there, both fill the same placeholders,
-  and no English is typed into a script string or into markup without `data-t` (a string that is
-  data, never shown, says `S11:` on its line).
-- Never build a Chinese sentence from English pieces: the whole sentence is one key, values go in
-  as `{placeholders}`. Dates and lists go through the helpers (`dLong`, `ymFull`, `listJoin`…),
-  never `MN + " " + year`.
+- **One table says which languages there are**: `update-dashboard/scripts/languages.py`. Each row
+  gives the language's name in its own words, its `<html lang>` tag, how its numbers, money and
+  percentages are written, how a list of words is sorted, which counts take the singular, its
+  macOS name and where the website keeps its pages. A row is `full` (every string written and
+  read; in the language list) or `draft` (strings may be missing and show in English; reached
+  only by `?lang=`). The page is handed the table as `LANGS`, the panel, the setup, the server,
+  the window and the Mac bundle's `CFBundleLocalizations` read it, and the checks loop over it.
+  Adding a language is a row there and its column in the string tables, nothing else.
+- Every sentence the page shows is a key in `templates/dashboards/strings.json`, one column per
+  language, read through `T(key, vars)` / `TN(key, n, vars)` (plurals: `_one` / `_many`, chosen
+  by the language's `one` list; `TX(key, n)` for a form only one value takes, such as `1st`) or a
+  `data-t` attribute on static markup. The panel's and the setup's sentences are `S` and `W` in
+  `local-app/scripts/strings.py`; categories' names are `categories.LABELS`, Settings rows'
+  `settings.TABLE`, the banks' download paths `parsers/support.py`. Nothing on screen is typed
+  into the page code. **S11** holds it: every key the page reads exists, English and every full
+  language are there, no column names a language the table does not, each fills the English
+  placeholders (a singular row may add or drop `{n}`), no English is typed into a script string
+  or into markup without `data-t` (a string that is data, never shown, says `S11:` on its line),
+  and **no code compares the language with a language's code**: what differs between languages
+  is in the row or in a string, never in a branch.
+- Never build a sentence from pieces in a fixed order: the whole sentence is one key, values go
+  in as `{placeholders}`, and so do separators (`common.list_sep`, `common.comma`,
+  `common.full_stop`), dates (`common.date_md`, `common.date_mdy`) and ordinals. Dates, money,
+  percentages and lists go through the helpers (`dLong`, `cash`, `pctTxt`, `listJoin`…), never
+  `MN + " " + year` or `"$" + n`.
 - Chinese is written the way a bank or brokerage app writes it, not spoken (the owner,
   2026-11-25): 支出 not 开销, 尚未 not 还没, 看板 never 仪表盘. A finance term a newcomer may not know
-  is used and given a Glossary entry, not paraphrased.
-- **The app holds the one choice of language**: `.firetoad/settings.json` `lang`, set by the
-  switch in Settings or on a setup screen; until one is made, profile.json `lang`, else the
-  system's (`server.py` `lang`, `strings.system_lang`). The app opens every page with `?lang=`
-  that choice, so the dashboard, the panel, the setup and the window's title always agree;
-  switching POSTs `api/lang` and reloads the page. The menu bar follows the system's language,
-  as every Mac app's does. Only a page opened as a file, outside the app, falls back on its own:
-  `?lang=`, else the language that copy last switched to, else the one at build time
-  (`LANG_DEFAULT`). **R10** draws every page in Chinese at the narrowest and widest widths: no
-  key names on screen, no undefined, no sideways scroll.
+  is used and given a Glossary entry, not paraphrased. French follows the same rule.
+- **One rule says which language a screen speaks** (`languages.choose`): the owner's choice,
+  `.firetoad/settings.json` `lang`, set by the language menu in the dashboard's sidebar, the panel or a
+  setup screen; else the first of the system's preferred languages that is a full one here; else
+  English. The app opens every page with `?lang=` that choice, so the dashboard, the panel, the
+  setup and the window's title always agree; switching POSTs `api/lang` and reloads the page. The
+  menu bar follows the system's language, as every Mac app's does. A page opened as a file,
+  outside the app, applies the same rule itself: `?lang=`, else the language that copy last
+  switched to, else the owner's choice baked in at build time (`LANG_DEFAULT`, empty when none
+  was made), else the browser's languages, else English. The built page never depends on the
+  language of the machine that built it. **R10** draws every page in every language but
+  English, drafts included, at the narrowest and widest widths: no key names on screen, no
+  undefined, no sideways scroll, and `<html lang>` is the row's tag.
 - What the owner typed (account names, plan lines, holding groups, care tiers) is shown as typed,
-  in either language — unless the record carries its own Chinese beside it, an optional
-  `"zh": {"<field>": "<中文>"}` (`{"name": "Emergency fund", "zh": {"name": "应急金"}}`; in a map
-  such as `skipMonths` the zh object is keyed like the map). The page's `own(o, field)` shows it
-  in Chinese; without it nothing changes. The demo owner's labels carry one (`tools/demo.py`).
+  in every language — unless the record carries its own translation beside it, an optional
+  `"translations": {"<code>": {"<field>": "<text>"}}` (`{"name": "Emergency fund", "translations":
+  {"zh": {"name": "应急金"}}}`; in a map such as `skipMonths` each language's object is keyed
+  like the map). The page's `own(o, field)` shows it in the page's language; without it nothing
+  changes. The demo owner's labels carry Chinese (`tools/demo.py`). Schema 23 moved the old `zh`
+  objects here (`tools/migrate_22to23.py`).
 
 ## 5b′. Words on a card
 

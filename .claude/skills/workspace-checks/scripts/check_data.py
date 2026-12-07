@@ -15,6 +15,7 @@ from flows import totals as flow_totals, KINDS as FLOW_KINDS, unset as flow_unse
 import layout                                                   # where each findata file lives
 import loans                                                    # what a borrower still owes, read once, there
 import settings                                                 # the numbers that are the owner's to choose, one table
+import languages                                                # the languages a label may carry beside it
 import debts                                                    # when a debt has to be paid: now, or over time
 import statements as stmts                                      # one row per statement, and the gaps between them
 import money                                                    # the home currency and the table of exchange rates
@@ -561,7 +562,7 @@ def check(root):
       pp = load(root, srcfile)
       if pp:
         prof = json.load(open(pp, encoding="utf-8"))
-        want = {k: v for k, v in prof.items() if k != "note" and not k.startswith("zh_")}
+        want = {k: v for k, v in prof.items() if not languages.editor_only(k)}
         for f in pages:
             if not os.path.exists(f):
                 continue
@@ -712,9 +713,9 @@ def check(root):
         def walk(node, path):
             if isinstance(node, dict):
                 for k, v in node.items():
-                    # `zh` is an owner label's optional Chinese ({"name": …, "zh": {"name": …}}),
-                    # shown only when the page is in Chinese (DESIGN.md §5b″)
-                    if k.startswith("zh_") or k in ("asof_note", "zh"):
+                    # `translations` is an owner label's words in other languages ({"name": …,
+                    # "translations": {"zh": {"name": …}}}), shown only in that language (DESIGN.md §5b″)
+                    if languages.editor_only(k) or k in ("asof_note", "translations"):
                         continue
                     walk(v, path + "." + k)
             elif isinstance(node, list):

@@ -54,7 +54,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         owner's choice for one statement, then its import (a job)
   POST /api/setting        setting.run(key, value, reset, write) one of the owner's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
-  POST /api/lang           {"lang": "en" | "zh"}         the dashboard's language switch: written where the panel
+  POST /api/lang           {"lang": "en" | "zh" | "fr"…}         the dashboard's language switch: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
   POST /api/ocr            ocr.read(image, capture)     (multipart: key + image) the amounts Vision sees on a
                                                         screenshot, ranked by the account's capture line —
@@ -116,6 +116,7 @@ import confirm  # noqa: E402
 import fetch  # noqa: E402  find_root
 import jlock  # noqa: E402  one writer at a time, both doors
 import layout  # noqa: E402  where the app's own files live in a workspace
+import languages  # noqa: E402  the languages and the one rule for which is spoken
 import ocr  # noqa: E402
 import panel  # noqa: E402
 import identify  # noqa: E402  which document a file in inbox/ is, by what it says
@@ -692,28 +693,20 @@ class App:
         threading.Thread(target=self.httpd.shutdown, daemon=True).start()
 
     def lang(self, q=None):
-        """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json),
-        else the remembered one, else profile.json `lang`, else the system's (strings.py)."""
+        """The panel's language: ?lang= on the request (remembered in .firetoad/settings.json as
+        the owner's choice), then the one rule, `languages.choose`: the choice, else the
+        system's."""
         want = (q or {}).get("lang", [None])[0]
         sp = os.path.join(layout.state_dir(self.root), "settings.json")
         try:
             allset = json.load(open(sp, encoding="utf-8"))
         except (OSError, ValueError):
             allset = {}
-        if want in ("en", "zh") and allset.get("lang") != want:
+        if languages.known(want) and allset.get("lang") != want:
             allset["lang"] = want
             os.makedirs(os.path.dirname(sp), exist_ok=True)
             json.dump(allset, open(sp, "w", encoding="utf-8"), indent=2)
-        if allset.get("lang") in ("en", "zh"):
-            return allset["lang"]
-        try:
-            prof = json.load(open(os.path.join(self.root, "findata", "register", "profile.json"), encoding="utf-8"))
-            if prof.get("lang") in ("en", "zh"):
-                return prof["lang"]
-        except (OSError, ValueError):
-            pass
-        import strings
-        return strings.system_lang()
+        return languages.choose(allset.get("lang"))
 
     def is_demo(self):
         return wizard.is_demo(self.root)
@@ -1020,8 +1013,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
                 return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/lang":
-                if body.get("lang") not in ("en", "zh"):
-                    raise ValueError("lang must be en or zh")
+                if not languages.known(body.get("lang")):
+                    raise ValueError("lang must be one of " + ", ".join(languages.CODES))
                 return self._json(200, True, {"lang": app.lang({"lang": [body["lang"]]})}, t0)
             elif path == "/api/inbox":
                 return self._json(200, True, app.save_inbox(body.get("files") or []), t0)

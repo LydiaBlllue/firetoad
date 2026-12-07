@@ -100,9 +100,11 @@ class ThePagesRows(unittest.TestCase):
         self.assertEqual((rows["planBase"]["v"], rows["planBase"]["isDef"]), (3000, False))
         self.assertTrue(settings.rows(files())[0]["isDef"])
 
-    def test_every_row_has_both_languages_and_a_stage(self):
+    def test_every_row_has_every_full_language_and_a_stage(self):
+        import languages
         for r in settings.TABLE:
-            self.assertTrue(all(r.get(k) for k in ("en", "zh", "whyEn", "whyZh")), r["key"])
+            for lang in languages.full():
+                self.assertTrue(r["name"].get(lang) and r["why"].get(lang), (r["key"], lang))
             self.assertIn(r["stage"], settings.STAGES)
 
 

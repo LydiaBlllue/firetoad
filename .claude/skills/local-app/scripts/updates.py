@@ -49,9 +49,9 @@ Checking by hand (2026-12-06, the owner: 「更新能不能手动看有没有新
 Settings → Software Update has a "Check for Updates" button, as on an iPhone. check_now() asks
 GitHub for the newest release and nothing else — no count, whichever switch is on — and is not
 the day's check: the once-a-day requests still go the next time they are due. What any check
-found is kept with the time it ran (`checkedAt`), and the release's own notes (`notes`, the part
-before "The full list is in" and the install lines; `notesZh` from a <!-- zh --> … <!-- /zh -->
-block when a release carries one), so the page can say "Up to date, last checked today 14:32",
+found is kept with the time it ran (`checkedAt`), and the release's own notes (`notes`, one text
+per language: English is the part before "The full list is in" and the install lines, and each
+other language its <!-- zh --> … <!-- /zh --> block when a release carries one), so the page can say "Up to date, last checked today 14:32",
 "FIRE Toad 1.4.1 is available" with what changed, or that GitHub could not be reached.
 
     python3 .claude/skills/local-app/scripts/updates.py <workspace> status
@@ -71,11 +71,13 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "update-dashboard", "scripts"))
 import layout  # noqa: E402  where the app's own files live in a workspace
+import languages  # noqa: E402  which languages the site has pages in
 
 REPO = "lydiablllue/firetoad"
 LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 COUNT = "https://firetoad.goatcounter.com/count"
-SITE = {"en": "https://firetoad.app/", "zh": "https://firetoad.app/zh/"}   # both downloads are there
+# the site's home in each language it has pages in (languages.py `site`); the downloads are on each
+SITE = {c: "https://firetoad.app/" + r["site"] for c, r in languages.LANGS.items() if r["site"] is not None}
 TELL = "hello@firetoad.app"     # "Contact us" (2026-11-28): forwarded to the owner
 TIMEOUT = 6
 
@@ -259,23 +261,32 @@ def _count(root, version, path, title, what, opener):
 
 
 # what a check keeps about the newest release, beside `latest`
-FOUND = ("notes", "notesZh", "published", "url")
+FOUND = ("notes", "published", "url")
 NOTES_MAX = 3000
-_ZH = re.compile(r"<!--\s*zh\s*-->(.*?)<!--\s*/zh\s*-->", re.S)
+# a block in another language: <!-- zh --> … <!-- /zh -->
+_BLOCK = re.compile(r"<!--\s*([a-z]{2,3})\s*-->(.*?)<!--\s*/\1\s*-->", re.S)
 # a release's notes end where the pointer to the changelog or the install lines begin
 _NOTES_END = re.compile(r"^\s*(The full list is in|\*\*Install\*\*|SHA-256)", re.M)
 
 
 def notes_of(body):
-    """(notes, notesZh) from a release's body: the changes, without the install lines, the
-    checksums or a Chinese block; the Chinese block on its own, or "" when there is none."""
+    """{language: notes} from a release's body: English is the changes, without the install
+    lines, the checksums or another language's block; each other language is its own block
+    (<!-- zh --> … <!-- /zh -->), when the release carries one and the language is ours."""
     body = str(body or "").replace("\r\n", "\n")
-    m = _ZH.search(body)
-    zh = m.group(1).strip() if m else ""
-    en = _ZH.sub("", body)
+    out = {m.group(1): m.group(2).strip()[:NOTES_MAX] for m in _BLOCK.finditer(body)
+           if languages.known(m.group(1)) and m.group(1) != languages.BASE and m.group(2).strip()}
+    en = _BLOCK.sub("", body)
     cut = _NOTES_END.search(en)
     en = (en[:cut.start()] if cut else en).strip()
-    return en[:NOTES_MAX], zh[:NOTES_MAX]
+    return {**({languages.BASE: en[:NOTES_MAX]} if en else {}), **out}
+
+
+def _notes(v):
+    """The kept notes as {language: text}; a check before 1.6.0 kept English alone, as a string."""
+    if isinstance(v, dict):
+        return {k: t for k, t in v.items() if isinstance(t, str) and t}
+    return {languages.BASE: v} if isinstance(v, str) and v else {}
 
 
 def _now():
@@ -290,8 +301,8 @@ def _latest(root, s, version, opener, how="daily"):
         latest = str(data.get("tag_name") or "").lstrip("v")
         if not vtuple(latest):
             raise ValueError("no version in the answer")
-        notes, zh = notes_of(data.get("body"))
-        s.update(latest=latest, reached=True, notes=notes, notesZh=zh,
+        s.pop("notesZh", None)      # kept by a check before 1.6.0; notes carries every language now
+        s.update(latest=latest, reached=True, notes=notes_of(data.get("body")),
                  published=str(data.get("published_at") or "")[:10],
                  url=str(data.get("html_url") or "") if str(data.get("html_url") or "").startswith("https://github.com/") else "")
         _log(root, {"to": "GitHub", "what": "latest", "ok": True, "latest": latest, **tag})
@@ -363,7 +374,8 @@ def status(root, version=None):
     return {"auto": a, "count": counting(root), "ask": waiting(root),
             "version": version, "latest": latest, "checked": checked, "checkedAt": at,
             "reached": s.get("reached") if at else None,
-            **({k: s.get(k) or "" for k in FOUND} if newer else {}),
+            **({k: s.get(k) or "" for k in FOUND if k != "notes"} if newer else {}),
+            **({"notes": _notes(s.get("notes"))} if newer else {}),
             "newer": newer, "staged": newer and s.get("staged") == latest,
             "stageFailed": bool(newer and s.get("stageFailed") == latest and s.get("staged") != latest),
             "site": SITE, "tell": TELL, "history": history(root)[:24]}

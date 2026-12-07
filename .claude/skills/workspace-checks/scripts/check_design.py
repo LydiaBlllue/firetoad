@@ -12,6 +12,7 @@ import re, sys, os, json
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "update-dashboard", "scripts"))
 import layout                                                   # where each findata file lives
+import languages                                                # the languages every string table holds
 
 # ---------------------------------------------------------------- helpers
 def luminance(hex_):
@@ -590,12 +591,13 @@ def check(path):
                           "about your money, never about itself (DESIGN.md §5b).")
                 break
 
-    # -- S11 every sentence in both languages (2026-11-25, the page in two languages) ----
-    # The page's words live in templates/dashboards/strings.json, {"key": {"en", "zh"}}, read
-    # through T() / TN() / data-t. A key the code reads that the table lacks shows the key itself
-    # on screen; a row with one language missing shows English on the Chinese page; a placeholder
-    # in one language and not the other drops a number. The table's English is page copy too, so
-    # the S8 tells are read on it as well.
+    # -- S11 every sentence in every language (2026-11-25; any number of languages 2026-12-06) ----
+    # The page's words live in templates/dashboards/strings.json, {"key": {"en", "zh", "fr"…}},
+    # read through T() / TN() / data-t. A key the code reads that the table lacks shows the key
+    # itself on screen; a row missing in a full language (languages.py) shows English on that
+    # language's page; a placeholder in one language and not the other drops a number. A draft
+    # language may miss rows (they show in English) and is counted, never failed. The table's
+    # English is page copy too, so the S8 tells are read on it as well.
     sp = os.path.join(root, "templates", "dashboards", "strings.json")
     if is_main and os.path.exists(sp) and os.path.exists(tpl):
         strs = json.load(open(sp, encoding="utf-8"))
@@ -614,15 +616,23 @@ def check(path):
             if k not in strs:
                 err("S11", f'data-t="{k}" names a key strings.json does not have')
             used.add(k)
-        ph = lambda t: sorted(set(re.findall(r"\{(\w+)\}", t or "")))
+        ph = lambda t: sorted(languages.placeholders(t))
         for k, row in strs.items():
-            en, zh = (row or {}).get("en"), (row or {}).get("zh")
-            if not en or not zh:
-                err("S11", f'strings.json "{k}" has no {"English" if not en else "Chinese"}')
+            en = (row or {}).get("en")
+            if en is None:
+                err("S11", f'strings.json "{k}" has no English')
                 continue
-            if ph(en) != ph(zh):
-                err("S11", f'strings.json "{k}": the English fills {ph(en)}, the Chinese {ph(zh)}')
-            if "仪表盘" in zh:
+            for lang in sorted(set(row) - set(languages.CODES)):
+                err("S11", f'strings.json "{k}" is written in "{lang}", which languages.py does not have')
+            for lang in languages.CODES:
+                other = row.get(lang)
+                if other is None:
+                    if lang in languages.full():
+                        err("S11", f'strings.json "{k}" has no {languages.LANGS[lang]["name"]}')
+                    continue
+                if not languages.same_placeholders(k, en, other):
+                    err("S11", f'strings.json "{k}": the English fills {ph(en)}, {languages.LANGS[lang]["name"]} {ph(other)}')
+            if "仪表盘" in (row.get("zh") or ""):
                 err("S11", f'strings.json "{k}": 仪表盘 — the dashboard is 看板 (NAMES.md, 2026-11-24)')
             for pat, why in VOICE:
                 m = re.search(pat, en)
@@ -654,6 +664,64 @@ def check(path):
                 err("S11", f'template line {html[:m.start()].count(chr(10)) + 1}: "{m.group(3).strip()[:70]}" — '
                            f"markup text with no data-t ({w!r}); the Chinese page would show it in English.")
 
+        # The other tables of words — the panel's and the setup's (strings.py), the categories'
+        # names (categories.py), the settings' names (settings.py) — hold to the same: every full
+        # language, no language languages.py lacks, the English placeholders.
+        tables = []
+        try:
+            sys.path.insert(0, os.path.join(root, ".claude", "skills", "local-app", "scripts"))
+            import importlib
+            import strings as strings_
+            import categories as categories_
+            import settings as settings_
+            for mod in (strings_, categories_, settings_):
+                importlib.reload(mod)
+            tables += [("strings.py", strings_.S), ("strings.py", strings_.W)]
+            names = {c: n for c, n, *_ in categories_.TABLE}
+            tables.append(("categories.py", {c: {"en": n, **{l: t.get(c) for l, t in categories_.LABELS.items() if t.get(c)}}
+                                             for c, n in names.items()}))
+            for r in settings_.TABLE:
+                tables.append(("settings.py", {r["key"] + ".name": r["name"], r["key"] + ".why": r["why"]}))
+        except ImportError:
+            pass
+        for where, table in tables:
+            for k, row in table.items():
+                for lang in languages.CODES:
+                    other = row.get(lang)
+                    if other is None:
+                        if lang in languages.full():
+                            err("S11", f'{where} "{k}" has no {languages.LANGS[lang]["name"]}')
+                    elif not languages.same_placeholders(k, row.get("en") or "", other):
+                        err("S11", f'{where} "{k}": {languages.LANGS[lang]["name"]} fills other placeholders than the English')
+                for lang in sorted(set(row) - set(languages.CODES)):
+                    err("S11", f'{where} "{k}" is written in "{lang}", which languages.py does not have')
+        for lang in languages.CODES:
+            if lang not in languages.full():
+                n = len(languages.gaps(strs, lang))
+                note("S11", f"{languages.LANGS[lang]['name']} is a draft: {len(strs) - n} of {len(strs)} page strings "
+                            + ("written; the rest show in English" if n else "written, all of them")
+                            + ", and it is not in the language list until languages.py marks it full")
+
+        # A page asks what a language's row says, never which language it is: `LANG === "zh"`
+        # was how the page held two languages, and a third would have needed every one of those
+        # branches again (2026-12-06). The dashboard, the panel and the setup, and the scripts
+        # behind them, are read for a comparison with a language's code.
+        branch = re.compile(r"""\b(?:LANG|lang)\s*[!=]==?\s*["'][a-z]{2,3}(?:-[A-Za-z]+)?["']|["'][a-z]{2,3}(?:-[A-Za-z]+)?["']\s*[!=]==?\s*(?:LANG|lang)\b""")
+        readers = [tpl, os.path.join(root, "templates", "panel", "panel.html"), os.path.join(root, "templates", "panel", "setup.html"),
+                   os.path.join(root, "app.py")]
+        for d in ("local-app", "update-dashboard", "setup"):
+            sd = os.path.join(root, ".claude", "skills", d, "scripts")
+            if os.path.isdir(sd):
+                readers += [os.path.join(sd, f) for f in sorted(os.listdir(sd)) if f.endswith(".py")]
+        for f in readers:
+            if not os.path.exists(f):
+                continue
+            for no, ln in enumerate(open(f, encoding="utf-8").read().split("\n"), 1):
+                m = branch.search(ln)
+                if m:
+                    err("S11", f"{os.path.relpath(f, root)} line {no}: {m.group(0)!r} — code that asks which language it "
+                               "is; read the language's row (languages.py) or a string instead (DESIGN.md §5b″)")
+
         # Keys reached by a computed name (T("nav." + k)) are not seen here, so an unused key is a note.
         unused = sorted(k for k in strs if k not in used)
         if unused:
@@ -669,7 +737,7 @@ def check(path):
         for k, row in strs.items():
             if not k.startswith(("set.about.", "set.update.", "set.ai.", "set.privacy.")):
                 continue
-            for lang in ("en", "zh"):
+            for lang in languages.CODES:
                 m = re.search(TECH, (row or {}).get(lang) or "", re.I)
                 if m:
                     err("S12", f'strings.json "{k}" ({lang}): {m.group(0)!r} — Settings says what a switch does in '
@@ -714,7 +782,8 @@ def check(path):
     return F
 
 # S12: what Settings must not say, because PRIVACY.md says it (2026-11-29)
-TECH = (r"GitHub|GoatCounter|internet address|\bIP\b|网络地址|once a day|each week|each month|"
+TECH = (r"GitHub|GoatCounter|internet address|adresse internet|\bIP\b|网络地址|once a day|each week|each month|"
+        r"une fois par jour|chaque semaine|chaque mois|"
         r"每天一次|每天记一次|每周|每月第一次|category names|类别的名称|类别名")
 
 # ---------------------------------------------------------------- output
