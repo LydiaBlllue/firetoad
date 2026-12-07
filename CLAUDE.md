@@ -44,8 +44,9 @@ Every place money sits and every file that arrives is registered in
 - `documents[]` — one row per file dropped each month, with the bank's filename pattern (what the
   panel says the bank calls the file — nothing is named by it: `identify.py` names a file by what
   it says, below), the closing day, `from` and `until` (the first and the last month a statement is
-expected — a card replaced or an account closed gets an `until`, and nothing after it is asked
-for), `into` (which findata file it lands in), `reconcile` (what has to balance before it is
+expected — a card replaced by another product gets an `until`, and nothing after it is asked
+for; an account that stopped altogether is `closed`, on its own row, and `live.py` answers for
+both), `into` (which findata file it lands in), `reconcile` (what has to balance before it is
   allowed in), `covers` (which accounts) and `tags` (how it is named in `archive/`). A
   counterparty's ledger (someone repaying a loan) is a document like any other, with
   `counterparty` naming the person; D10 reads it there.
@@ -238,6 +239,7 @@ at setup to that account, on the owner's word, or adds it as a new one (`GET`/`P
 the panel asks it beside the file, in the same question it asks of any file nothing names —
 which registered account it is, or not to be imported (`POST /api/identify`, 1.5.0).
 **`setting.py`** (1.0.5) changes one of the numbers that are the owner's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
+**`close_account.py`** (2026-12-06) says an account is no longer used, or is used again: it writes one thing, `closed` (the day), on the account's row, and from that day the account is in no total and nothing is asked of it — `live.py` is the one place every reader asks (FINANCE.md §8a), and it answers for a document's `until` too. The dashboard's Accounts page opens an account beside the list and posts to it through the app (`POST /api/account/close`: a look first, what net worth would do, then the write); a chat calls the same script. D33 holds a register edited by hand to the same. The look is `rebuild.derive` on the same files with the one row changed, which is why what a closed account held is taken out in `derive` and not as the files are read; a rebuild or a check that does not finish after the write is said (`rebuilt` false, exit 2), never "the page is rebuilt". `closed` is why the data is schema 24: no file changes shape, and a tool at 23 would count a closed account again (`tools/migrate_23to24.py`).
 **Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the
 folder or makes one — a made one holds the tool and a profile.json marked `blank`, no demo data (remembered in the system's application-support folder, outside the
@@ -294,9 +296,9 @@ build and signing.
 
 ## Nothing in a dashboard is typed by hand
 
-<!-- LINT:CONSTS n=58 -->
+<!-- LINT:CONSTS n=59 -->
 `rebuild.py` builds the dashboard from `templates/dashboards/` and `findata/`, deriving
-**58 constants**: ACCT, ANCHOR_Y, BOOKV, BORN, BROKER, CARD_INTEREST, CATS, CHEQUING, COAST_R, COMMITTED_KEEP, DATA, DEBT_ACCTS, DEBT_NOTE, DECISIONS, DOC_LATEST, DRAWDOWN, FGN, FIRE, FIRE_GOAL, FOREIGN, FUNDS, GAPS, HIST, HOME, HOME_CARE, IMPORTS, IMPORT_DAY, INVEST, LANGS, LEDGER_THRU, LIFE_TO, LOANS, LTC_TIERS, MONTH_SKIP, NWPARTS, NW_DEBT, NW_HISTORY, PENSIONS, PERF, PLAN_BASE_DEFAULT, PORT_HISTORY, PROFILE, RATES, REACH, RET_HIST, RULES, SAVINGS, SETTINGS, SPENDING, STMT_END, STR, SUBMITTED, SUB_KEYS, TASKS, TODAY, USUAL, WSDEP, WSINC. It compares without writing by default; `--write`
+**59 constants**: ACCT, ANCHOR_Y, BOOKV, BORN, BROKER, CARD_INTEREST, CATS, CHEQUING, COAST_R, COMMITTED_KEEP, DATA, DEBT_ACCTS, DEBT_NOTE, DECISIONS, DOC_ENDED, DOC_LATEST, DRAWDOWN, FGN, FIRE, FIRE_GOAL, FOREIGN, FUNDS, GAPS, HIST, HOME, HOME_CARE, IMPORTS, IMPORT_DAY, INVEST, LANGS, LEDGER_THRU, LIFE_TO, LOANS, LTC_TIERS, MONTH_SKIP, NWPARTS, NW_DEBT, NW_HISTORY, PENSIONS, PERF, PLAN_BASE_DEFAULT, PORT_HISTORY, PROFILE, RATES, REACH, RET_HIST, RULES, SAVINGS, SETTINGS, SPENDING, STMT_END, STR, SUBMITTED, SUB_KEYS, TASKS, TODAY, USUAL, WSDEP, WSINC. It compares without writing by default; `--write`
 applies, and it is idempotent. `--template DIR` writes the page with every constant emptied,
 which is what the template *is*: page code and nobody's numbers.
 

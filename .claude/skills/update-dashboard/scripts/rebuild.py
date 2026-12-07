@@ -36,6 +36,7 @@ import fire                                # the FIRE target, progress and month
 import savings                             # the savings rate and the years it takes -- computed once, here
 import drawdown                            # living on the portfolio and late-life care, at the plan's own ages
 import statements                          # one row per statement, and the gaps between them -- worked out there
+import live                                # whether an account is still in use -- one place
 import money                               # the home currency and the table of exchange rates -- one place
 
 MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # an owner's copy, or the template's
@@ -117,7 +118,10 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # in place of fx.json, foreign.json's cadPerUnit and prices.json's usdcad (2026-12-06).
 # 23 = what an owner typed carries its words in other languages under `translations`, keyed by
 # language ({"translations": {"zh": {"name": …}}}), not in a `zh` object (2026-12-06).
-SCHEMA = 23
+# 24 = an account's row may carry `closed`, the day it stopped being used (live.py): no file
+# changes shape, and a tool at 23, which would count a closed account again, refuses the folder
+# (2026-12-07).
+SCHEMA = 24
 
 
 def same(a, b):
@@ -418,6 +422,12 @@ def derive(d):
     out["STR"] = d["strings"]
     out["LANGS"] = languages.page_table()
     accs = d["accounts"]["accounts"]
+    # An account the owner closed is in no total from then on (live.py, FINANCE.md §8a): what it
+    # held at the broker and abroad is taken out here, once, before any sum. Here and not where the
+    # files are read, so that close_account.py can ask this function, on the same files, what net
+    # worth is with one account closed or open again (until 2026-12-07 the positions were dropped
+    # on reading, and opening a closed broker account again was said to change nothing).
+    d = dict(d, hold=live.holdings_in_use(d["hold"], accs), foreign=live.foreign_in_use(d["foreign"], accs, FUND_TYPES))
     port, earm, dry = account_sets(d)
     mv, bv, sym = holdings_by_account(d)
     fj, bank, plan, prof = d["foreign"], d["banks"], d["plan"], d["profile"]
@@ -596,6 +606,10 @@ def derive(d):
     iso = lambda s: s and f"{s[:4]}-{s[4:6]}-{s[6:]}"
     stmt, thru = {}, {}
     for a in accs:
+        # a closed account reports nothing further, so it holds nothing back (live.py): one closed
+        # card kept "complete to" at its last statement, and the usual month with it
+        if live.is_closed(a):
+            continue
         if a.get("ledger") and a.get("stmtTag"):
             thru[a["key"]] = iso(newest(d["ledgers"].get(a["key"], []), "statement", a["stmtTag"]))
         if not a.get("stmtLabel"):
@@ -604,6 +618,10 @@ def derive(d):
             stmt[a["stmtLabel"]] = thru[a["key"]]
         elif a.get("spendTag"):
             stmt[a["stmtLabel"]] = iso(newest(d["spending"], "note", a["spendTag"]))
+        # its last statement is in (a document's `until`, live.py): it reports nothing further
+        # either, and holds nothing back from then on
+        if live.acct_reached(a, d["accounts"].get("documents", []), {x.get("key"): x for x in accs}, d["filings"].get("filed")):
+            stmt.pop(a["stmtLabel"], None)
     out["STMT_END"] = stmt
     out["LEDGER_THRU"] = thru
     # A first month is a full month only if every source with spending in it covers its first day
@@ -674,6 +692,18 @@ def derive(d):
             v = None
         latest[doc["key"]] = v
     out["DOC_LATEST"] = latest
+    # Where each document stops being expected (live.doc_end): "" when every account it covers is
+    # closed, nothing more owed; a month when it has an `until`, owed up to it and not after. A
+    # document that goes on is not in it. The page's filing grid, its "still to bring" line and
+    # "complete to" under the net worth read this: the page never works out for itself whether
+    # an account is still in use, or a document still printed.
+    in_use = {a.get("key"): a for a in accs}
+    ended = {}
+    for doc in d["accounts"].get("documents", []):
+        end = live.doc_end(doc, in_use)
+        if end is not None:
+            ended[doc["key"]] = end
+    out["DOC_ENDED"] = ended
 
     # --- the net-worth family, read off the register's axes (schema 4, FINANCE.md §8a).
     # Every total reads exactly one axis: net worth reads `side`, the by-purpose card reads
@@ -715,6 +745,10 @@ def derive(d):
         return dict(a, side="asset", role="buffer", reach="today", against=None, credit=True)
     items = []
     for a in accs:
+        # closed: in no total. Its last balance stays in the register for the record; the money
+        # went wherever the owner moved it, and counting it here counted it twice (live.py)
+        if live.is_closed(a):
+            continue
         if a.get("src") in (None, "none") and a.get("balance") is None:
             continue
         # A bank balance left blank at setup is unknown, not $0: it is in no total until it is
@@ -930,7 +964,9 @@ def derive(d):
                                            for r in out["WSINC"] if r["ym"].startswith(today[:4])))}
 
     hold_asof = max((a.get("asof") or "" for a in accs if a.get("src") == "holdings_latest.csv"), default=None) or None
-    pay = next((a for a in accs if "Income" in (a.get("feeds") or "")), None)
+    # the account pay lands in, among those still in use: a closed one reports nothing further,
+    # and its last date would say the bank side is stale for good (live.py)
+    pay = next((a for a in live.open_accounts(accs) if "Income" in (a.get("feeds") or "")), None)
     out["INVEST"] = {
         "netWorth": net_worth,
         "assets": R_inv + R_earm + R_cash,

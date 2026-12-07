@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Close an account you no longer use.** On the Accounts page, open an account and close it from
+  a day you choose: it shows what closing does to net worth before anything is saved. A closed
+  account counts as 0 from that day, its statements are no longer asked for, and it no longer
+  holds back how far your data counts as complete; its history stays, and it can be reopened. A
+  statement or export that shows a closed account still in use is held and asked about. Your
+  data is converted the first time this version opens it.
+- **Statements:** a grey dot means not due yet; a month with no statement at all is left empty.
 - **Every currency is shown with the rate it was valued at.** An account in another currency
   shows, on hover, the rate it was valued at and that rate's date. The investing page's US-dollar
   card now covers every currency your broker holds, each with its own rate, and says so when a

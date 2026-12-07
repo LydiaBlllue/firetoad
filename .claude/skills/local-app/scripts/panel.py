@@ -32,6 +32,7 @@ import json
 import re
 import os
 import sys
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
@@ -119,7 +120,7 @@ def balance_form(lang, key, capture, today, with_shot):
 
 
 # ---------------------------------------------------------------- view 1: get the files
-def need_table(lang, st):
+def need_table(lang, st, base=""):
     """What is still needed, one account a row: the account left, what is missing right. Then
     one "How do I download from <bank>?" a bank, and the balances typed by hand under a fold.
     A table, not sentences (DESIGN.md 6a): "Primary Chequing 471: 2 missing (Oct, Nov)" was a
@@ -130,6 +131,14 @@ def need_table(lang, st):
 
     def line(name, what, cls=""):
         rows.append(f'<tr class="{cls}"><td>{e(name)}</td><td>{what}</td></tr>')
+
+    def no_longer(key):
+        # A row that asks for something every month is where an account no longer used shows up:
+        # the way to that account on the dashboard, where it is closed (2026-12-06, FINANCE.md §8a).
+        if not key:
+            return ""
+        return (f'<small><a href="{e(base)}/?lang={e(lang)}#p=acct&amp;ak={e(urllib.parse.quote(str(key), safe=""))}">'
+                f'{e(t(lang, "no_longer"))}</a></small>')
 
     for b in st.get("statements") or []:
         if b["state"] == "ok":
@@ -142,7 +151,7 @@ def need_table(lang, st):
                 # the months after the last statement, then each stretch missing in between (1.4.0)
                 said = [months(lang, r["missing"])] if r.get("missing") else []
                 said += [t(lang, "gap_between", **{"from": day_s(lang, g["from"]), "to": day_s(lang, g["to"])}) for g in gaps]
-                line(r["key"], e(t(lang, "list_sep").join(said)), "todo"); need += 1
+                line(r["key"], e(t(lang, "list_sep").join(said)) + no_longer(next(iter(r.get("accounts") or []), None)), "todo"); need += 1
                 parser = parser or r.get("parser")
             elif r.get("inbox"):
                 line(r["key"], e(t(lang, "in_folder")), "ok")
@@ -164,7 +173,7 @@ def need_table(lang, st):
             if s["state"] == "ok":
                 done.append(s.get("inst") or s.get("name")); continue
             shown.add(s.get("account"))
-            line(name, e(t(lang, "need_balance")), "todo"); need += 1
+            line(name, e(t(lang, "need_balance")) + no_longer(s.get("account")), "todo"); need += 1
             if s.get("account") in stated:
                 forms.append(f'<div class="bal"><b>{e(name)}</b>'
                              + balance_form(lang, s.get("account"), s.get("capture"), today, bool(s.get("capture"))) + '</div>')
@@ -591,7 +600,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
         busy += f'<p class="busy">{e(t(lang, "running_busy", verb=job["verb"]))}</p>'
     elif held:
         busy += f'<p class="busy">{e(t(lang, "held", verb=held.get("verb"), since=held.get("since")))}</p>'
-    need_html, need, more = need_table(lang, st)
+    need_html, need, more = need_table(lang, st, base)
     drop_html, in_folder, ready = drop_zone(lang, st, root)
     day = st.get("importDay")
     v1_h = t(lang, "v1_h") if need or in_folder else t(lang, "v1_none_h")

@@ -498,7 +498,7 @@ def m_typed_english(r):
     # A sentence typed into the page code instead of strings.json: the Chinese page would show
     # it in English, and the table check never sees it (S11).
     edit(r, "templates/dashboards/finance_dashboard.html",
-         lambda s: s.replace("""'<div class="empty">'+T("acct.gaps_empty")+'</div>'""",
+         lambda s: s.replace("""'<div class="empty">'+T("subs.empty")+'</div>'""",
                              """'<div class="empty">Nothing is missing</div>'""", 1))
 def m_settings_technical(r):
     # A Settings sentence that names who receives a request: that belongs in PRIVACY.md (S12).
@@ -524,6 +524,19 @@ def m_statement_edited(r):
 def m_setting_out_of_range(r):
     # A return after inflation no setting allows, typed into the file past setting.py's own check.
     edit_json(r, layout.rel("plan.json"), lambda d: d.update(growth=50))
+def m_closed_account_with_rows_after(r):
+    # An account marked closed on a day before its own ledger's last rows: typed into the register
+    # past close_account.py's check, it would drop money the books still show moving.
+    def f(d):
+        a = next(x for x in d["accounts"] if x.get("ledger"))
+        a["closed"] = "2000-01-01"
+    edit_json(r, layout.rel("accounts.json"), f)
+def m_until_not_a_month(r):
+    # A document's last month typed as a day: live.py reads it as none, so the document would be
+    # asked for every month again, without a word.
+    def f(d):
+        next(x for x in d["documents"] if (x.get("file") or "").lower().endswith(".pdf"))["until"] = "2026-08-20"
+    edit_json(r, layout.rel("accounts.json"), f)
 def m_decision_no_default(r):
     # An empty queue (an owner with nothing waiting) gets one item planted without its default;
     # this used to index [0] and crash the whole selftest in such a workspace (2026-09-10).
@@ -667,6 +680,8 @@ CASES = [
     ("D30", "a chequing bill that never reached spending",  m_chequing_no_spend_tag, "find"),
     ("D31", "a setting outside the range its row allows",   m_setting_out_of_range, "find"),
     ("D32", "a statement's opening edited so it meets nothing", m_statement_edited, "find"),
+    ("D33", "an account closed before its own ledger ends", m_closed_account_with_rows_after, "find"),
+    ("D33", "a document's last month that is not a month", m_until_not_a_month, "find"),
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
     ("S11", "a sentence typed into the page code",          m_typed_english,      "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),

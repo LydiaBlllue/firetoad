@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.join(SKILLS, "update-dashboard", "scripts"))
 sys.path.insert(0, os.path.join(SKILLS, "fetch-statements", "scripts"))
 import layout  # noqa: E402
 import identify  # noqa: E402  which document each file in inbox/ is, by what it says
+import live  # noqa: E402  whether an account is still in use
 import verbs  # noqa: E402
 import fetch  # noqa: E402
 
@@ -135,6 +136,9 @@ def status(root, today, read=True):
              # what is still to fetch once the files already in inbox/ are counted: the months
              # after the last statement filed, and each stretch missing in between (1.4.0)
              "missing": gap, "gaps": holes,
+             # the accounts it carries that are still in use: the panel's way from a row that
+             # asks for a statement to the account, where it can be closed (live.py)
+             "accounts": [k for k in d.get("covers") or [] if k in accts and not live.is_closed(accts[k])],
              # how the file arrives, for the panel's "how do I get this" line (parsers/support.py)
              "parser": d.get("parser"), "file": d.get("file")})
     for ep, rows in by_bank.items():
@@ -149,6 +153,10 @@ def status(root, today, read=True):
     for d in docs:
         covered |= set(d.get("covers") or [])
         when = (d.get("closes") or "").lower()
+        # nothing is asked of a document that has ended (live.py): every account it covers is
+        # closed, or its last month is past; inside one that goes on, a closed account is passed over
+        if not live.doc_live(d, accts, today.isoformat()):
+            continue
         if d.get("counterparty"):
             out["people"].append({"key": d["key"], "who": d["counterparty"], "from": d.get("ep"),
                                   "last": newest_row(root, d.get("into")),
@@ -157,6 +165,8 @@ def status(root, today, read=True):
         if d.get("into") == "foreign.json":
             for k in d.get("covers") or []:
                 a = accts.get(k, {})
+                if live.is_closed(a):
+                    continue
                 ag = age(a.get("asof"), today)
                 # already dropped: a screenshot carries the bank's or the app's name, or nothing
                 # the panel can read, and then it is one of the "unnamed" files
@@ -168,7 +178,8 @@ def status(root, today, read=True):
                     "state": "inbox" if have else ("todo" if ag is None or ag >= CYCLE_DAYS else "ok")})
             continue
         if when in ("any time", "when it changes") or not d.get("file", "").lower().endswith(".pdf"):
-            asofs = [accts[k].get("asof") for k in d.get("covers") or [] if accts.get(k, {}).get("asof")]
+            asofs = [accts[k].get("asof") for k in d.get("covers") or []
+                     if accts.get(k, {}).get("asof") and not live.is_closed(accts[k])]
             newest = max(asofs) if asofs else None
             ag = age(newest, today)
             have = [n for n, l in named.items() if l == f"{d['ep']} {d['key']}"]
@@ -182,7 +193,7 @@ def status(root, today, read=True):
     # carries at all (a TFSA typed at setup); a home's value is asked once a year. Money lent is
     # not typed: what is owed is derived from the ledgers (loans.py).
     for k, a in accts.items():
-        if k in covered or a.get("ledger"):
+        if k in covered or a.get("ledger") or live.is_closed(a):
             continue
         typed = a.get("src") in (None, "none") and not (a.get("role") == "owed" or a.get("agreed"))
         if a.get("src") != "banks.json" and not typed:

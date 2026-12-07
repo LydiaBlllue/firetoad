@@ -18,6 +18,7 @@ import settings                                                 # the numbers th
 import languages                                                # the languages a label may carry beside it
 import debts                                                    # when a debt has to be paid: now, or over time
 import statements as stmts                                      # one row per statement, and the gaps between them
+import live                                                     # whether an account is still in use, one place
 import money                                                    # the home currency and the table of exchange rates
 
 from categories import CATEGORIES as _CATS                       # the categories, defined once
@@ -78,12 +79,24 @@ def render(title, F, verbose=False):
                 print(f"     \u00b7 [{rule}] {msg}")
     return bad
 
-def foreign_in_home(root):
-    """The money abroad in the home currency, from findata/ itself: foreign.json's total at
-    rates.json's rate of the page's day, rounded once -- what the page's FOREIGN.inHome must be
-    and what net worth adds. A currency with no rate adds nothing (D9 says so)."""
-    fp = layout.path(root, "foreign.json")
+def foreign_counted(root):
+    """foreign.json as the totals read it: without what closed accounts held (live.py). The file
+    keeps those rows, as the register keeps a closed account's last balance; no total does."""
+    fp, ap = layout.path(root, "foreign.json"), layout.path(root, "accounts.json")
     fj = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {}
+    try:
+        accts = json.load(open(ap, encoding="utf-8")).get("accounts", [])
+    except (OSError, ValueError, AttributeError):
+        accts = []
+    return live.foreign_in_use(fj, accts)
+
+
+def foreign_in_home(root):
+    """The money abroad in the home currency, from findata/ itself: foreign.json's total, less
+    what closed accounts held, at rates.json's rate of the page's day, rounded once -- what the
+    page's FOREIGN.inHome must be and what net worth adds. A currency with no rate adds nothing
+    (D9 says so)."""
+    fj = foreign_counted(root)
     if not fj.get("total") or not fj.get("currency"):
         return 0
     r = money.load(root).rate(fj["currency"], clock(root)[0].isoformat())
@@ -151,7 +164,7 @@ def check(root):
             "D3":"rules", "D6":"rules", "D10":"rules", "D13":"rules", "D14":"rules",
             "D11":"build", "D12":"build", "D17":"build", "T1":"build", "T2":"hygiene", "D15":"build", "D16":"conform",
             "D2":"hygiene", "D4":"hygiene", "D9":"hygiene", "D18":"hygiene",
-            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
+            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D33":"rules", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
     F = []          # (severity, rule, message, category)
     def err(r, m, cat=None):  F.append(("ERROR", r, m, cat or HOME.get(r, "rules")))
     def warn(r, m, cat=None): F.append(("WARN",  r, m, cat or HOME.get(r, "rules")))
@@ -323,6 +336,49 @@ def check(root):
     for k in ((sfiles["plan.json"].get("changed") or {})):
         if k not in settings.BY_KEY:
             warn("D31", f"plan.json changed names {k!r}, which is not a setting", "hygiene")
+
+    # -- D33 a closed account stays closed, and nothing leans on it ------------------------
+    # (live.py, FINANCE.md §8a). close_account.py refuses each of these; a register edited by
+    # hand has no such guard. A row after the closing day says the account is in use after all,
+    # and a fund, a plan line or a debt that still points at it points at money counted as none.
+    ap32, fp32 = load(root, "accounts.json"), load(root, "funds.json")
+    reg32 = json.load(open(ap32, encoding="utf-8")) if ap32 else {}
+    funds32 = json.load(open(fp32, encoding="utf-8")) if fp32 else {}
+    for a in reg32.get("accounts") or []:
+        c = live.closed_on(a)
+        if not c:
+            continue
+        who = f"{a.get('inst')} {a.get('name')}"
+        if not live.valid_day(c):
+            err("D33", f"{who}: closed is {c!r}, which is not a day (YYYY-MM-DD)")
+            continue
+        # the day has come when it is not after today, nor after the account's own newest date
+        # (the demo's broker export is dated a day past its clock; close_account.py reads it so)
+        if c > max(now.isoformat(), str(a.get("asof") or "")[:10]):
+            err("D33", f"{who} is closed on {c}, a day that has not come")
+        lp = load(root, a["ledger"]) if a.get("ledger") else None
+        if lp:
+            late = [r.get("date") or "" for r in csv.DictReader(open(lp, encoding="utf-8-sig")) if (r.get("date") or "")[:10] > c]
+            if late:
+                err("D33", f"{who} was closed on {c}, and its ledger has {len(late)} row(s) after that day, to {max(late)[:10]} — "
+                           f"reopen it, or close it on the day of its last row")
+        for kind, name in live.tied(a.get("key"), reg32.get("accounts") or [], funds32):
+            err("D33", f"{who} is closed, and the {kind} {name!r} still points at it")
+    # a document's `until` is typed into the register by hand: it is a month, and nothing is
+    # filed after it. One that is not a month is read as none, so the document is asked for again.
+    fl32 = load(root, "filings.json")
+    filed32 = (json.load(open(fl32, encoding="utf-8")).get("filed") or {}) if fl32 else {}
+    for doc in reg32.get("documents") or []:
+        u = doc.get("until")
+        if u is None:
+            continue
+        if not live.valid_month(u):
+            err("D33", f"document {doc.get('key')!r}: until is {u!r}, which is not a month (YYYY-MM), so it is not read")
+            continue
+        late = sorted(m for m in filed32.get(doc.get("key")) or [] if m > u)
+        if late:
+            warn("D33", f"document {doc.get('key')!r} says its last statement was {u} (until), and one for {late[-1]} is filed — "
+                        f"move `until` to that month, or take it out", "hygiene")
 
     # -- spending.csv ---------------------------------------------------------
     p = load(root, "spending.csv")
@@ -539,9 +595,10 @@ def check(root):
         else:
             if d_asof != cj3["asof"]:
                 err("D11", f"dashboard FOREIGN.asof {d_asof} != foreign.json {cj3['asof']}")
-            if abs(float(d_total) - cj3["total"]) > 0.01:
+            counted = foreign_counted(root).get("total") or 0     # less what closed accounts held (live.py)
+            if abs(float(d_total) - counted) > 0.01:
                 err("D11", f"dashboard FOREIGN.total {d_total} != foreign.json "
-                           f"{cj3['total']} — the foreign share of net worth is stale")
+                           f"{counted} — the foreign share of net worth is stale")
             # and what it adds to net worth, at the rate of the page's day (rates.json, money.py)
             d_home, want = const_field(src, "FOREIGN", "inHome"), foreign_in_home(root)
             if abs(float(d_home or 0) - want) > 1:

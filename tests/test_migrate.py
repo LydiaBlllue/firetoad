@@ -202,5 +202,31 @@ class Step22to23(unittest.TestCase):
         self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
 
 
+class Step23to24(unittest.TestCase):
+    """Schema 24 (2026-12-07): an account's row may carry `closed`. No file changes shape; the
+    number moves so that a tool at 23, which would count a closed account again, refuses the folder."""
+
+    def test_only_the_number_moves(self):
+        ws = tempfile.mkdtemp()
+        reg = os.path.join(ws, "findata", "register"); os.makedirs(reg)
+        write_json(os.path.join(reg, "profile.json"), {"schema": 23, "name": "X", "home": "CAD"})
+        accounts = {"accounts": [{"key": "chq", "name": "Chequing", "balance": 10.0}], "documents": []}
+        write_json(os.path.join(reg, "accounts.json"), accounts)
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_23to24.py"), ws)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(read_json(os.path.join(reg, "profile.json")), {"schema": 24, "name": "X", "home": "CAD"})
+        self.assertEqual(read_json(os.path.join(reg, "accounts.json")), accounts)
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_23to24.py"), ws)
+        self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
+
+    def test_it_moves_23_and_nothing_older(self):
+        ws = tempfile.mkdtemp()
+        reg = os.path.join(ws, "findata", "register"); os.makedirs(reg)
+        write_json(os.path.join(reg, "profile.json"), {"schema": 22})
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_23to24.py"), ws)
+        self.assertEqual(rc, 2, out)
+        self.assertEqual(schema_of(ws), 22)
+
+
 if __name__ == "__main__":
     unittest.main()
