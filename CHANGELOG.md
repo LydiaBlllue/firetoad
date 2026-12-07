@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.1 — 2026-12-07
 
 - **The language is chosen in Settings.** Settings has a Language section, with each language in
   its own name; the globe in the sidebar and the monthly import's language menu are gone. The setup
