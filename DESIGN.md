@@ -139,7 +139,7 @@
   | Set a goal | FIRE |
   | Stay on track | Budget · Portfolio · Performance · Holdings · Investment income |
   | After FIRE | Drawdown & care |
-  | — | Updates, Statements and the Glossary: records and reference, for every stage, at the foot of the sidebar, under the pages still waiting for their data; then Settings, alone, with a gear; under it the language switch (a globe and the other language's own name, 中文 or English — 2026-11-25) |
+  | — | Updates, Statements and the Glossary: records and reference, for every stage, at the foot of the sidebar, under the pages still waiting for their data; then Settings, alone, with a gear, where the language is chosen (Settings › Language) |
 
   **What a page waits for** (`WAITS`): Income a chequing statement; Portfolio,
   Performance and Holdings a broker's holdings; Investment income a broker's activity; FIRE a FIRE
@@ -581,9 +581,11 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
   2026-11-25): 支出 not 开销, 尚未 not 还没, 看板 never 仪表盘. A finance term a newcomer may not know
   is used and given a Glossary entry, not paraphrased. French follows the same rule.
 - **One rule says which language a screen speaks** (`languages.choose`): the user's choice,
-  `.firetoad/settings.json` `lang`, set by the language menu in the dashboard's sidebar, the panel or a
-  setup screen; else the first of the system's preferred languages that is a full one here; else
-  English. The app opens every page with `?lang=` that choice, and sends an address without it
+  `.firetoad/settings.json` `lang`, set in one place once the dashboard exists — Settings › Language,
+  each full language in its own name — and, before it does, by the language menu on every setup
+  screen and on the setup's last step in the panel (the monthly panel has none); else the first
+  of the system's preferred languages that is a full one here; else English. The app opens every
+  page with `?lang=` that choice, and sends an address without it
   on with it, so the dashboard, the panel, the setup and the window's title always agree;
   switching POSTs `api/lang` and reloads the page. The menu bar follows the system's language, as
   every Mac app's does. A page opened as a file, outside the app, applies the same rule itself:

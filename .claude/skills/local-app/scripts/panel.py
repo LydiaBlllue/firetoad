@@ -639,7 +639,9 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             # and showed the monthly panel.
             "{{DASH_LINK}}": "" if first else f'<a href="{e(base)}/?lang={e(lang)}">{e(t(lang, "open_dash"))}</a>',
             "{{FIRST_Q}}": "first=1&amp;" if first else "",
-            "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?" + ("first=1&amp;" if first else "")),
+            # the language is chosen under Settings › Language on the dashboard; only as the setup's
+            # last step, when there is no dashboard yet to reach it from, does the panel carry the menu
+            "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?first=1&amp;") if first else "",
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
             "{{BARS}}": bars(view), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
             "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=4)),
@@ -668,9 +670,9 @@ GLOBE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 
 
 def lang_menu(lang, href):
-    """The language list, as the dashboard's sidebar has it (DESIGN.md §5b″): the globe and this
-    page's language; opened, the full languages in their own names, this one ticked. A draft
-    shows only while it is the page's own (reached by ?lang=)."""
+    """The language list on the setup screens, which come before the dashboard and its Settings
+    (DESIGN.md §5b″): the globe and this page's language; opened, the full languages in their own
+    names, this one ticked. A draft shows only while it is the page's own (reached by ?lang=)."""
     shown = [c for c in languages.CODES if languages.LANGS[c]["status"] == "full" or c == lang]
     items = "".join(f'<a href="{href}lang={c}" lang="{languages.LANGS[c]["tag"]}" role="menuitemradio" '
                     f'aria-checked="{"true" if c == lang else "false"}">{e(languages.LANGS[c]["name"])}</a>' for c in shown)

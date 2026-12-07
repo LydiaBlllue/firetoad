@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The language is chosen in Settings.** Settings has a Language section, with each language in
+  its own name; the globe in the sidebar and the monthly import's language menu are gone. The setup
+  screens still have their own, since they come before the dashboard.
+
 ## 1.7.0 — 2026-12-07
 
 - **Close an account you no longer use.** On the Accounts page, open an account and close it from
