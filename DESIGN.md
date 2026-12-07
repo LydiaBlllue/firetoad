@@ -796,8 +796,8 @@ imported* after — 导入 2 个文件, 正在导入 2 个文件…, 已导入 2
 three, and a language with no tense cannot tell them apart. The first is an instruction, like
 every step's heading. The number is the files the import files away, never the files in the
 folder: one kept back is not counted, and with nothing to file the heading says so. A label
-shown both before and after carries no tense: *Kept in the inbox (1)*, 留在收件箱的文件（1 个）,
-with each file's reason beneath it. In Chinese the folder is 收件箱 wherever it is named.
+shown both before and after carries no tense: *Kept in the inbox (1)*, 留在文件夹中的文件（1 个）,
+with each file's reason beneath it. In Chinese the folder is 文件夹 wherever it is named, the word on the button that opens it (打开文件夹).
 
 **The setup has a Skip** (1.3.0, 2026-12-02, the owner: 「不想每次测试都进建账页面加一个跳过吧」):
 beside the language switch on every setup screen. It opens the dashboard of the folder as it is —

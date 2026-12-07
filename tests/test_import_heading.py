@@ -31,7 +31,7 @@ class TheHeading(unittest.TestCase):
         "v2_done_one": ("{n} file imported", "已导入 {n} 个文件"),
         "v2_done_many": ("{n} files imported", "已导入 {n} 个文件"),
         "v2_none_h": ("Nothing to import", "没有可导入的文件"),
-        "r_held": ("Kept in the inbox ({n})", "留在收件箱的文件（{n} 个）"),
+        "r_held": ("Kept in the inbox ({n})", "留在文件夹中的文件（{n} 个）"),
         "r_none_read": ("nothing to import", "没有可导入的文件"),
         "go_done": ("The page is rebuilt.", "页面已重建。"),
     }
@@ -64,13 +64,18 @@ class TheHeading(unittest.TestCase):
 
 
 class OneNameForTheFolder(unittest.TestCase):
-    """The Chinese panel called the folder "inbox" in three sentences and 收件箱 in two."""
+    """The Chinese panel called the folder "inbox" in three sentences and 收件箱 in two. It is 文件夹,
+    the word on the button that opens it (the owner, 2026-12-07)."""
+
+    def test_the_button_that_opens_it_says_the_word(self):
+        self.assertEqual(strings.S["open_inbox"]["zh"], "打开文件夹")
 
     def test_no_chinese_sentence_says_inbox(self):
         for table in (strings.S, strings.HOLD, strings.W):
             for k, row in table.items():
                 if isinstance(row, dict) and isinstance(row.get("zh"), str):
                     self.assertNotIn("inbox", row["zh"], k)
+                    self.assertNotIn("收件箱", row["zh"], k)
 
 
 if __name__ == "__main__":

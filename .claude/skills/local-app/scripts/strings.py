@@ -40,9 +40,9 @@ S = {
     "lead_todo_many": {"en": "{n} things still to get — the rows marked “still missing” below say what and how.",
                   "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。", "fr": "Il reste {n} éléments à obtenir — les lignes « encore manquant » ci-dessous disent quoi et comment."},
     "lead_unnamed_one": {"en": "{n} file in inbox could not be recognised. Say which account it is, or that it is not to be imported — see step 1.",
-                     "zh": "收件箱中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。", "fr": "{n} fichier du dossier inbox n’a pas été reconnu. Dites à quel compte il appartient, ou qu’il ne doit pas être importé — voir l’étape 1."},
+                     "zh": "文件夹中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。", "fr": "{n} fichier du dossier inbox n’a pas été reconnu. Dites à quel compte il appartient, ou qu’il ne doit pas être importé — voir l’étape 1."},
     "lead_unnamed_many": {"en": "{n} files in inbox could not be recognised. Say which account each is, or that it is not to be imported — see step 1.",
-                     "zh": "收件箱中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。", "fr": "{n} fichiers du dossier inbox n’ont pas été reconnus. Dites à quel compte chacun appartient, ou qu’il ne doit pas être importé — voir l’étape 1."},
+                     "zh": "文件夹中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。", "fr": "{n} fichiers du dossier inbox n’ont pas été reconnus. Dites à quel compte chacun appartient, ou qu’il ne doit pas être importé — voir l’étape 1."},
     "lead_inbox": {"en": "Files are in. Next: step 3, press “See what would happen”.",
                    "zh": "文件已经放进来了。下一步：第 3 步，点「先看看会发生什么」。", "fr": "Les fichiers sont déposés. Prochaine étape : à l’étape 3, cliquez sur « Aperçu de l’importation »."},
     "lead_questions_one": {"en": "The import is done. {n} question waits for you in step 3.",
@@ -124,7 +124,7 @@ S = {
     "dry": {"en": "See what would happen", "zh": "先看看会发生什么", "fr": "Aperçu de l’importation"},
     "go": {"en": "Import", "zh": "导入", "fr": "Importer"},
     "dry_hint": {"en": "Checking the files…", "zh": "正在检查文件…", "fr": "Vérification des fichiers…"},
-    "dry_running": {"en": "looking at what is in inbox…", "zh": "正在检查收件箱中的文件…", "fr": "examen du contenu du dossier de dépôt…"},
+    "dry_running": {"en": "looking at what is in inbox…", "zh": "正在检查文件夹中的文件…", "fr": "examen du contenu du dossier de dépôt…"},
     "dry_none": {"en": "There is nothing new to import.", "zh": "没有新的文件可导入。", "fr": "Il n’y a rien de nouveau à importer."},
     "dry_stop": {"en": "The import stops on the lines marked above. Nothing was changed.", "zh": "导入在上面标出的地方停下了，什么都没改。", "fr": "L’importation s’arrête aux lignes signalées ci-dessus. Rien n’a été modifié."},
     "dry_plan": {"en": "You can undo an import afterwards.", "zh": "导入之后可以撤销。", "fr": "Vous pourrez annuler une importation par la suite."},
@@ -165,7 +165,7 @@ S = {
     # owner's language, from the key and values the import recorded (update.py plan.hold)
     "gap_between": {"en": "{from} to {to} (missing in between)", "zh": "{from}至{to}（中间缺失）", "fr": "entre {from} et {to} (période manquante)"},
     "list_sep": {"en": "; ", "zh": "；"},
-    "r_held": {"en": "Kept in the inbox ({n})", "zh": "留在收件箱的文件（{n} 个）", "fr": "Conservés dans le dossier de dépôt ({n})"},
+    "r_held": {"en": "Kept in the inbox ({n})", "zh": "留在文件夹中的文件（{n} 个）", "fr": "Conservés dans le dossier de dépôt ({n})"},
     "r_gaps_one": {"en": "{n} missing statement period recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比", "fr": "{n} période de relevé manquante enregistrée ; ces mois sont exclus des comparaisons"},
     "r_gaps_many": {"en": "{n} missing statement periods recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比", "fr": "{n} périodes de relevé manquantes enregistrées ; ces mois sont exclus des comparaisons"},
     "r_nothing_written": {"en": "Nothing was written.", "zh": "什么都没有写入。", "fr": "Rien n’a été enregistré."},
@@ -768,7 +768,7 @@ W = {
     "w_skip": {"en": "Skip", "zh": "跳过", "fr": "Passer"},
     # beside a file on the first screen, when it is not an account's statement (2026-12-04)
     # files the first import kept in the inbox, each with its reason (1.4.0, R5)
-    "w_held": {"en": "Kept in the inbox ({n}), not recorded:", "zh": "以下文件留在收件箱，未记录（{n} 个）：", "fr": "Laissés dans le dossier de dépôt ({n}), non enregistrés :"},
+    "w_held": {"en": "Kept in the inbox ({n}), not recorded:", "zh": "以下文件留在文件夹中，未记录（{n} 个）：", "fr": "Laissés dans le dossier de dépôt ({n}), non enregistrés :"},
     "w_held_item": {"en": "{file}: {why}", "zh": "{file}：{why}", "fr": "{file} : {why}"},
     "w_held_next": {"en": "Everything else is recorded. Fix each file, then add it again in the monthly import; it goes into its place.",
                     "zh": "其余文件均已记录。请逐一修正后在每月导入中重新上传，程序会按日期放回对应位置。", "fr": "Tout le reste est enregistré. Corrigez chaque fichier, puis ajoutez-le de nouveau dans l’importation mensuelle ; il ira à sa place."},
