@@ -9,14 +9,7 @@ already shipped is in [`CHANGELOG.md`](CHANGELOG.md).
   an emergency fund, fees, compounding, when to take a pension — set out in order, each in one
   sentence, with a formula or a chart, its source, and where you stand on it today.
 
-## 1.6.0
-
-- **Every currency valued at the Bank of Canada's daily rate**, kept by day in one table, with
-  your home currency written down.
-- **The app in more than two languages.** Every word comes from one table, so a language is added
-  by filling in a column. French is the first, as a draft until it has been read through.
-
-## 1.7.0
+## 1.8.0
 
 - **Income that needs no work, of every kind.** Rent from a property, royalties, a pension, an
   annuity: each counts toward the day work becomes optional, beside what your investments can
