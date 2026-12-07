@@ -287,7 +287,7 @@ class NotSetUp(Asks, unittest.TestCase):
         st, loc, _ = self.get("/panel")
         self.assertEqual(st, 302)
         self.assertTrue(loc.startswith(self.root + "/?lang="), loc)
-        st, _, page = self.get("/")
+        st, _, page = self.get(loc[len(self.root):])           # the dashboard, in the app's language
         self.assertEqual(st, 200)
         self.assertIn('"blank": true', page)                    # the empty dashboard
         st, _, page = self.get("/panel?setup=1")                # "Set up" on that dashboard

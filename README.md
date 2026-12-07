@@ -37,8 +37,10 @@ download each: [Supported banks and brokers](docs/banks.md).
   no other copy.
 - **Every statement has to add up before it is let in.** A number that does not reconcile is not
   shown; the page says what is missing instead of guessing.
-- **What can reach the internet** (updates, an anonymous usage count and the optional AI assist)
-  has its own switch in Settings. What each sends is in [Privacy & Terms](PRIVACY.md).
+- **Three features can reach the internet**, and each has its own switch in Settings: automatic
+  updates, the anonymous usage count, and AI assist. Apart from them, FIRE Toad fetches public
+  market data (exchange rates and fund prices), which carries nothing about you. What each sends
+  is in [Privacy & Terms](PRIVACY.md).
 - **Open source** (MIT), made by one person and used on their own statements every month.
   Report a problem as in [CONTRIBUTING.md](CONTRIBUTING.md), a privacy problem as in
   [SECURITY.md](SECURITY.md).
@@ -47,8 +49,8 @@ download each: [Supported banks and brokers](docs/banks.md).
 
 - **[How it works](docs/how-it-works.md)**: every page, the monthly run, the folder, and the
   checkers that keep the numbers honest.
-<!-- LINT:FAULTS n=78 -->
-  A selftest plants 78 faults to prove the checkers still catch them.
+<!-- LINT:FAULTS n=80 -->
+  A selftest plants 80 faults to prove the checkers still catch them.
 - **[Release roadmap](RELEASE-ROADMAP.md)** and **[Changelog](CHANGELOG.md)**.
 
 <!-- LINT:NAV main=18/4 minwidth=800 -->

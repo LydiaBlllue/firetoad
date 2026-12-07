@@ -63,11 +63,11 @@ class Lookup(unittest.TestCase):
 
     def test_month_names(self):
         self.assertEqual(strings.months("en", ["2026-10", "2026-11"]), "Oct, Nov")
-        self.assertEqual(strings.months("zh", ["2026-01"]), "1 月")
-        self.assertEqual(strings.months("zh", ["2026-01", "2026-02"]), "1 月、2 月")
+        self.assertEqual(strings.months("zh", ["2026-01"]), "1月")
+        self.assertEqual(strings.months("zh", ["2026-01", "2026-02"]), "1月、2月")
         self.assertEqual(strings.day("fr", "2026-12-01"), "1er déc.")
         self.assertEqual(strings.day("en", "2026-12-01"), "Dec 1")
-        self.assertEqual(strings.wday("zh", "2026-08-11"), "8 月 11 日（周二）")
+        self.assertEqual(strings.wday("zh", "2026-08-11"), "8月11日（周二）")
 
 
 

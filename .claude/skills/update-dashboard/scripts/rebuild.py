@@ -221,11 +221,9 @@ def load(root):
     # next step of the multi-currency plan; until then they take today's too, as before.)
     d["rates"] = money.Rates(jd("rates.json", money.empty(money.home(d["profile"]))), money.home(d["profile"]))
     d["held"] = sorted(money.held(root))          # the currencies other than home it holds
-    d["usd"] = d["rates"].at("USD", d["clock"])
-    d["rate"] = d["usd"][0] if d["usd"] else 0.0
     # an amount in any currency in the home one, at today's rate; no rate yet → nothing (D9)
     d["home"] = lambda amt, cur: d["rates"].to_home(float(amt), cur or d["rates"].home, d["clock"]) or 0.0
-    d["strings"] = page_strings(root)            # the page's sentences, every language, and the owner's choice
+    d["strings"] = page_strings(root)            # the page's sentences, every language
     return d
 
 
@@ -416,8 +414,8 @@ def tr_as(o, names):
 
 # ---------------------------------------------------------------- derivations
 def derive(d):
-    out, rate = {}, d["rate"]
-    out["STR"], out["LANG_DEFAULT"] = d["strings"]
+    out = {}
+    out["STR"] = d["strings"]
     out["LANGS"] = languages.page_table()
     accs = d["accounts"]["accounts"]
     port, earm, dry = account_sets(d)
@@ -547,14 +545,17 @@ def derive(d):
     out["GAPS"] = d["accounts"].get("missing", [])
     out["SUBMITTED"] = d["filings"]["filed"]
 
-    # --- WSINC: dividends, interest, stock lending and withholding tax, USD converted
+    # --- WSINC: dividends, interest, stock lending and withholding tax, in the home currency
     # `by` splits the month's dividends by fund, so the page can say which holdings pay and how often.
     inc = collections.defaultdict(lambda: collections.defaultdict(float))
     by = collections.defaultdict(lambda: collections.defaultdict(float))
+    curs = collections.defaultdict(set)     # the currencies other than home paid in, so the note names only their rates
     for r in d["acts"]:
         ym = r["effective_date"][:7]
         a = d["home"](r["net_cash_amount"] or 0, r["currency"])
         t, desc = r["activity_type"], r["description"].lower()
+        if t in ("Dividend", "Interest", "Tax") and r["currency"] and r["currency"] != d["rates"].home:
+            curs[ym].add(r["currency"])
         if t == "Dividend":
             inc[ym]["div"] += a
             by[ym][r.get("symbol") or "Other"] += a
@@ -562,7 +563,8 @@ def derive(d):
         elif t == "Tax": inc[ym]["tax"] += a
     out["WSINC"] = [{"ym": k, "div": round(v["div"], 2), "int": round(v["int"], 2),
                      "lend": round(v["lend"], 2), "tax": round(v["tax"], 2),
-                     "by": {s: round(x, 2) for s, x in sorted(by[k].items())}}
+                     "by": {s: round(x, 2) for s, x in sorted(by[k].items())},
+                     **({"cur": sorted(curs[k])} if curs[k] else {})}
                     for k, v in sorted(inc.items())]
 
     # --- WSDEP: only EFT landing in the broker's chequing doorway account. Money paid straight
@@ -728,7 +730,7 @@ def derive(d):
     # DESIGN.md §4: BOTH cuts have to add up to the same net worth. Round once per ROW of each
     # cut (a role total, a reach total), never per item -- twenty items rounded one by one drift
     # several dollars from the true sum -- and settle the one dollar the two cuts can disagree by
-    # on the largest reach row. The foreign side is one figure on the page (FOREIGN_CAD = total ×
+    # on the largest reach row. The foreign side is one figure on the page (FOREIGN.inHome = total ×
     # rate, rounded once) and in the history, so the abroad items share that figure between roles.
     ca = [(a, v) for a, v in assets if a.get("reach") != "abroad"]
     ab = [(a, v) for a, v in assets if a.get("reach") == "abroad"]
@@ -777,7 +779,7 @@ def derive(d):
     # foreign figure; the dollar the rounded rows disagree by goes on the largest role and the
     # largest reach row, so both cuts still add to it.
     exact = sum(v for _, v in ca) - sum(v for _, v in liabs) + (fj["total"] * rate_f if fgn_cad else 0)
-    net_worth = round(exact) - fgn_cad                # the Canadian side; the page adds FOREIGN_CAD
+    net_worth = round(exact) - fgn_cad                # the home side; the page adds FOREIGN.inHome
     off = net_worth - (sum(role_ca.values()) - R_debt)
     if off:
         big = max(role_ca, key=lambda k: role_ca[k])
@@ -940,7 +942,7 @@ def derive(d):
         # Liabilities that sit on an asset are netted on the reach table, not listed under it.
         "debtsSecured": secured,
         "holdings": len(tickers) + len(fgn_fund_rows),
-        "asof": hold_asof, "fxAsof": d["usd"][1] if d["usd"] else None, "fx": rate,
+        "asof": hold_asof,
         "ratesAsof": money.rates_day(d["rates"], d["held"], d["clock"]),
         "banksAsof": (pay or {}).get("asof"),
         "cashflow": cashflow_rows(d, accs, half, out["WSINC"]),
@@ -961,8 +963,10 @@ def derive(d):
     out["SAVINGS"] = savings.measured(out["INVEST"]["cashflow"], out["SPENDING"], out["STMT_END"], out["MONTH_SKIP"],
                                       today, out["INVEST"]["portfolio"], plan.get("planBase"), out["WSDEP"],
                                       flow_totals(d["funds"]["plan"])["invest"], set_aside, growth)
-    out["FOREIGN"] = {"asof": fj["asof"], "currency": fj.get("currency"), "symbol": fj.get("symbol", ""),
-                      "label": fgn_label, "total": round(fj["total"], 2), "cadPerUnit": rate_f,
+    out["FOREIGN"] = {"asof": fj["asof"], "currency": fgn_cur,
+                      # the total in the home currency, rounded once: what net worth adds (the
+                      # header, the history and FINANCE.md all take this one figure)
+                      "label": fgn_label, "total": round(fj["total"], 2), "inHome": fgn_cad,
                       # A fund row shows its code beside the name, the way the broker app does.
                       "rows": [dict([("inst", a["inst"]),
                                      ("n", (a.get("label") or a["name"]) + (" · " + a["code"] if a.get("code") else "")),
@@ -988,12 +992,12 @@ def derive(d):
         n = r.get("Account Number")
         if not n or not r.get("Symbol"):
             continue
-        usd = r.get("Market Value Currency") == "USD"
+        cur = r.get("Market Value Currency") or d["rates"].home
         p = {"account": label_of(n), "sym": r["Symbol"], "name": r.get("Name"),
              "qty": float(r["Quantity"]),
              "mv": round(d["home"](r["Market Value"], r.get("Market Value Currency")), 2),
              "bv": round(float(r.get("Book Value (CAD)") or 0), 2)}
-        if usd: p["usd"] = 1
+        if cur != d["rates"].home: p["cur"] = cur
         if r.get("Security Type") == "CURRENCY": p["cash"] = 1
         p["class"] = asset_class(r["Symbol"], r.get("Security Type"), d["rules"].get("assetClass", {}))
         p["kind"] = (by_id.get(n) or {}).get("kind")      # the account's kind: where rules.json placement says it belongs
@@ -1007,7 +1011,7 @@ def derive(d):
     ticks = sorted(tick.values(), key=lambda t: -t["mv"])
     for t in ticks:
         t["pl"] = round(t["mv"] - t["bv"], 2)
-    out["DATA"] = {"fx": rate, "asof": hold_asof, "today": today, "broker": broker,
+    out["DATA"] = {"asof": hold_asof, "today": today, "broker": broker,
                    "positions": positions, "tickers": ticks}
     out["RET_HIST"] = return_history(d, positions, [dict(a, _rate=rate_f) for a in fgn_fund_rows], by_id)
     # The drawdown at the ages the page starts from (drawdown.py): how long the money lasts, what
@@ -1018,11 +1022,17 @@ def derive(d):
                                        (out["SAVINGS"].get("years") or [None, None])[1])
     for p in positions:
         del p["_id"]
-    out["FX"] = {"rate": rate, "asof": d["usd"][1] if d["usd"] else None, "quality": d["usd"][2] if d["usd"] else "none"}
+    # The home currency and the rates the page converts with (money.py; the multi-currency plan,
+    # step 2): one point a currency, the rate of the page's day, for every currency it holds. The
+    # page's toHome() reads these and nothing else; a currency with no rate is not in the table
+    # and counts as nothing there too (D9 says so).
+    out["HOME"] = d["rates"].home
+    out["RATES"] = {c: [[p[1], p[0], p[2]]] for c in sorted(set(d["held"]) | ({fgn_cur} if fgn_cur else set()))
+                    if c != d["rates"].home and (p := d["rates"].at(c, d["clock"]))}
     out["HIST"] = [{"date": h["date"], "cadInv": h["cadInv"], "dry": h["dry"], "dryPct": h["dryPct"],
                     "tickers": h["tickers"], "fgn": h.get("foreign")} for h in d["hist"]["snapshots"]]
     out["FGN"] = {"asof": max((a.get("asof") or "" for a in fgn_fund_rows), default=fj["asof"]) or fj["asof"],
-                  "symbol": fj.get("symbol", ""), "label": fgn_label, "cadPerUnit": rate_f,
+                  "currency": fgn_cur, "label": fgn_label,
                   "cash": fj.get("summary", {}).get("cash", 0),
                   "funds": [{"sym": a.get("code") or a["name"], "name": a.get("label") or a["name"],
                              "inst": a.get("inst", ""), "amount": a["value"], "gain": a.get("gain", 0),
@@ -1033,21 +1043,16 @@ def derive(d):
 
 def page_strings(root):
     """Every sentence the page shows, in every language (templates/dashboards/strings.json, one
-    row per key: {"en": ..., "zh": ..., "fr": ...}), and the owner's choice of language
-    (.firetoad/settings.json `lang`), or "" when none was made. The page opens in the language
-    `languages.choose` names (DESIGN.md §5b″): ?lang= on its address (the app always gives one),
-    else the choice, else the system's, which a page reads from the browser — never from the
-    computer that built it, so the built page is the same on every computer."""
+    row per key: {"en": ..., "zh": ..., "fr": ...}). Which language the page opens in is not
+    built in (DESIGN.md §5b″): the app gives every address its choice as ?lang=, and a page opened
+    as a file asks the browser. So the page is what templates/ and findata/ build, whatever the
+    language menu says (1.6.0 baked the menu's choice in as LANG_DEFAULT, and switching left the
+    page stale under T1, 2026-12-07)."""
     sp = os.path.join(root, "templates", "dashboards", "strings.json")
     try:
-        table = json.load(open(sp, encoding="utf-8"))
+        return json.load(open(sp, encoding="utf-8"))
     except (OSError, ValueError):
-        table = {}
-    try:
-        v = json.load(open(os.path.join(layout.state_dir(root), "settings.json"), encoding="utf-8")).get("lang")
-    except (OSError, ValueError, AttributeError):
-        v = None
-    return table, v if languages.known(v) else ""
+        return {}
 
 
 # Which file each constant lives in. Everything not listed is the main dashboard's.
@@ -1166,7 +1171,7 @@ def sync_figures(root, out):
         return None
     inv, pb = out["INVEST"], out["PLAN_BASE_DEFAULT"]
     fj, plan = out["FOREIGN"], out["FUNDS"]["plan"]
-    nw = inv["netWorth"] + round(fj["total"] * fj["cadPerUnit"])
+    nw = inv["netWorth"] + fj["inHome"]
     port = inv["portfolio"]
     tgt, F = out["FIRE"]["target"], out["FIRE"]
     miss = flow_unset(plan)

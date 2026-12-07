@@ -124,7 +124,7 @@ class Skip(unittest.TestCase):
         st, loc, _ = self.req("GET", "/panel")
         self.assertEqual(st, 302)
         self.assertTrue(loc.startswith(self.root + "/?lang="), loc)
-        st, _, page = self.req("GET", "/")
+        st, _, page = self.req("GET", "/?lang=en")
         self.assertEqual(st, 200)
         self.assertIn("shell.to_setup", page)
         # Set up on the dashboard brings the setup back, and it stays back

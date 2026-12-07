@@ -583,7 +583,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div id="barbell"></div>
   </div>
   <div class="card" style="margin-bottom:10px" id="usdCard">
-    <div class="lab" data-t="port.usd">US dollars</div>
+    <div class="lab" data-t="port.other_cur">Other currencies</div>
     <div id="invMeta"></div>
   </div>
 </section>
@@ -770,21 +770,20 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
 // In the app the language is the app's one choice, and every address it opens carries it as
 // ?lang= (DESIGN.md §5b″); the switch under Settings tells the app (POST api/lang) and reloads.
 // Opened as a file, outside the app: ?lang=, else the one this copy last switched to, else the
-// owner's choice baked in (LANG_DEFAULT), else the browser's languages, else English.
+// browser's languages, else English. The choice is never built in, so switching never leaves the
+// built page stale (T1).
 // LANGS is languages.py's table: each language's own name, its <html lang>, how it writes numbers,
 // money and percentages, how it sorts, which counts it says in the singular, and whether it is
 // full (in the language list) or a draft (reached by ?lang= only). No code below asks which
 // language the page is in (check_design S11): it reads LANGS[LANG] and the strings.
 const STR = {};
-const LANG_DEFAULT = "";
 const LANGS = {};
 const hasLang = l => typeof l === "string" && Object.prototype.hasOwnProperty.call(LANGS, l);
-// languages.choose: the choice (?lang=, else the one this copy last switched to, else the app's at
-// build time), else the system's (the browser's preferred languages, the first full one), else English.
+// languages.choose: the choice (?lang=, else the one this copy last switched to), else the system's
+// (the browser's preferred languages, the first full one), else English.
 const LANG = (() => {
   try { const q = new URLSearchParams(location.search).get("lang"); if(hasLang(q)) return q; } catch(e) {}
   try { const s = localStorage.getItem("ftLang"); if(hasLang(s)) return s; } catch(e) {}
-  if(hasLang(LANG_DEFAULT)) return LANG_DEFAULT;
   const sys = (navigator.languages || [navigator.language]).map(t => (/^[a-z]{2,3}/i.exec(t || "") || [""])[0].toLowerCase())
     .find(l => hasLang(l) && LANGS[l].status === "full");
   return sys || "en";
@@ -886,6 +885,30 @@ const SPENDING = [];
 const CHEQUING = [];
 const INVEST = {};
 const TODAY = "";
+// ===== money in more than one currency (money.py; the multi-currency plan, step 2) =====
+// HOME is the currency every total is in (profile.json `home`); RATES holds, for each other
+// currency the workspace holds, the rate of the page's day as [[day, rate, source]], from
+// findata/ledgers/rates.json. toHome() is the page's one way to convert, with money.py's rules:
+// the newest rate on or before the day, and a currency with no rate counts as nothing (never 1)
+// -- D9 says which. Nothing else on the page multiplies by a rate.
+const HOME = "";
+const RATES = {};
+function rateOf(cur, day){
+  if(!cur || cur === HOME) return {rate: 1, day: null, src: "home"};
+  let p = null;
+  for(const q of RATES[cur] || []){ if(day && q[0] > day) break; p = q; }
+  return p ? {rate: p[1], day: p[0], src: p[2]} : null;
+}
+const toHome = (v, cur, day) => { const r = rateOf(cur, day || TODAY); return r ? v * r.rate : 0; };
+// A currency's sign: [at home, beside another currency]. One not here is shown by its code.
+const SIGNS = {CAD:["$","C$"], USD:["$","US$"], AUD:["$","A$"], NZD:["$","NZ$"], HKD:["$","HK$"],   // S11: data
+  SGD:["$","S$"], TWD:["$","NT$"], MXN:["$","MX$"], BRL:["R$","R$"], EUR:["\u20ac","\u20ac"],
+  GBP:["\u00a3","\u00a3"], CNY:["\u00a5","\u00a5"], JPY:["\u00a5","JP\u00a5"], INR:["\u20b9","\u20b9"], KRW:["\u20a9","\u20a9"]};
+const curSign = c => SIGNS[c] ? SIGNS[c][c === HOME ? 0 : 1] : c + "\u00a0";
+// A currency's name in the page's language (strings.json cur.*), or its code.
+const curName = c => STR["cur." + c] ? T("cur." + c) : c;
+// "1 USD = 1.3784 CAD", for every currency the page converts
+const rateLine = c => { const r = rateOf(c, TODAY); return r ? T("cur.rate_item", {cur: curName(c), rate: num(r.rate, (String(r.rate).split(".")[1] || "").length), home: curName(HOME)}) : ""; };
 // findata/ws_activities.csv — the broker's own ledger. Dividends, interest and stock-lending in CAD,
 // net of non-resident withholding tax; and the deposits the broker actually received.
 const WSINC = [];
@@ -987,7 +1010,7 @@ function DataTable(cols, rows, o){
   return o.inner ? inner : '<table class="dt"'+(o.style ? ' style="'+o.style+'"' : '')+'>' + inner + '</table>';
 }
 const fmt2 = n => (n <= -0.005 ? "\u2212" : "") + cash(Math.abs(n), "$", 2);
-const monthOf = ym => SPENDING.filter(e => e.date.startsWith(ym) && e.currency === "CAD");
+const monthOf = ym => SPENDING.filter(e => e.date.startsWith(ym) && e.currency === HOME);
 const monthTotal = ym => monthOf(ym).reduce((s,e) => s + e.amount, 0);
 // What FIRE is planned on: every month's spending but what ends (tuition), FINANCE.md §3a.
 // Months compared: a charge paid once a year (`yr`) counts a twelfth in each of the twelve months
@@ -995,7 +1018,7 @@ const monthTotal = ym => monthOf(ym).reduce((s,e) => s + e.amount, 0);
 // own total keeps it whole (FINANCE.md §3a).
 const ymNum = ym => Number(ym.slice(0,4)) * 12 + Number(ym.slice(5,7));
 const cmpOf = ym => monthOf(ym).filter(e => !e.yr).concat(
-  SPENDING.filter(e => e.yr && e.currency === "CAD" && ymNum(ym) - ymNum(e.date) >= 0 && ymNum(ym) - ymNum(e.date) < 12)
+  SPENDING.filter(e => e.yr && e.currency === HOME && ymNum(ym) - ymNum(e.date) >= 0 && ymNum(ym) - ymNum(e.date) < 12)
           .map(e => Object.assign({}, e, {amount: e.amount / 12})));
 function ymShift(ym,d){let[y,m]=ym.split("-").map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}return y+"-"+String(m).padStart(2,"0");}
 // The date helpers are listed after T() at the top of this script; every one reads MN.
@@ -1076,7 +1099,7 @@ function setYear(y){
 const PROFILE = {};
 const BROKER = "";          // the institution that holds the portfolio, from accounts.json
 const CP = INVEST.counterparty || null;   // who pays money back, from cashflow.json
-const VERSION = "1.5.0";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
+const VERSION = "1.6.0";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The page's "today" is the day it was built (TODAY), and the app builds it for today before it
 // serves it. Left open past midnight it would go on counting ages, the month and what is due
 // from yesterday (2026-12-04). So, served by the app, the page loads itself again
@@ -1860,7 +1883,7 @@ function renderHome(){
       const cfy = (INVEST.cashflow || []).filter(m => m.ym.startsWith(yr));
       if(!cfy.length) return null;
       const income = cfy.reduce((s,m) => s + incomeOf(m), 0);
-      const spent = SPENDING.filter(e => e.date.startsWith(yr) && e.currency === "CAD").reduce((s,e) => s + e.amount, 0);
+      const spent = SPENDING.filter(e => e.date.startsWith(yr) && e.currency === HOME).reduce((s,e) => s + e.amount, 0);
       const net = income - spent;
       return card(term("kept", T("home.kept_label", {year: yr})), numx((net >= 0 ? "+" : "\u2212") + fmt(Math.abs(net)), [[T("home.kept_income"), fmt(income)], [T("home.kept_spent"), "\u2212"+fmt(spent)]], "", true),
         income > 0 ? T("home.kept_status", {pct: Math.round(pc(net, income))}) : "");
@@ -1873,7 +1896,7 @@ function renderHome(){
     },
     bigcat: () => {
       const by = {};
-      SPENDING.filter(e => e.date.startsWith(yr) && e.currency === "CAD").forEach(e => by[e.category] = (by[e.category] || 0) + e.amount);
+      SPENDING.filter(e => e.date.startsWith(yr) && e.currency === HOME).forEach(e => by[e.category] = (by[e.category] || 0) + e.amount);
       const top = Object.entries(by).sort((a,b) => b[1] - a[1])[0];
       if(!top || !(top[1] > 0)) return null;
       const all = Object.values(by).reduce((s,v) => s + v, 0);
@@ -2521,7 +2544,7 @@ function renderCatPage(){
 
 // ===== Yearly =====
 function renderYr(){
-  const es = SPENDING.filter(e => e.date.startsWith(viewYear) && e.currency === "CAD");
+  const es = SPENDING.filter(e => e.date.startsWith(viewYear) && e.currency === HOME);
   const spent = es.reduce((s,e) => s + e.amount, 0);
   const spendMonths = [...new Set(es.map(e => e.date.slice(0,7)))].sort();
   const cfy = (INVEST.cashflow||[]).filter(m => m.ym.startsWith(viewYear));
@@ -3174,14 +3197,14 @@ function renderInv(){
 
 // ===== foreign-currency assets (findata/foreign.json; rule 8 — never merged into CAD dry powder or net worth) =====
 const FOREIGN = {};
-const FOREIGN_CAD = Math.round(FOREIGN.total * FOREIGN.cadPerUnit);   // indicative CAD value of foreign-currency assets
+const FOREIGN_HOME = FOREIGN.inHome || 0;   // the money abroad in the home currency, rounded once by rebuild.py
 // FIRE is measured on the PORTFOLIO — the money that will actually be drawn down — not on net
 // worth, which can also hold a first-home fund, a chequing buffer and money abroad
 // (2026-09-10). Net worth stays as the standard reference line in the header and the tables.
 const PORTFOLIO = INVEST.portfolio;
 const PERF = {};   // the benchmark comparison, from prices.json and the snapshots (rebuild.py benchmark_run)
 const PORT_HISTORY = [];   // one portfolio value per month, from investment_history.json
-const NW_GLOBAL = INVEST.netWorth + FOREIGN_CAD;             // net worth  (2026-08-14: the owner)
+const NW_GLOBAL = INVEST.netWorth + FOREIGN_HOME;             // net worth  (2026-08-14: the owner)
 
 // ===== Line chart: cumulative net transfers to the broker (wsOut − wsIn from chequing) =====
 
@@ -3869,13 +3892,12 @@ function renderSubStats(){
 const ACCT = {};
 // The ledger payroll lands in -- where pay-yourself-first is judged. Read off feeds, not named here.
 const PAY_LEDGER = ((ACCT.accounts||[]).find(a => /Income/.test(a.feeds||"")) || {}).key;
-const CURSYM = {CAD:"$", USD:"US$", [FOREIGN.currency || "XXX"]: FOREIGN.symbol || ""};
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
-const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), CURSYM[cur]);
+const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), curSign(cur || HOME));
 // A balance under a dollar keeps its decimals: "US$0" reads like an empty account rather than
 // the 8 cents actually sitting there. Whole dollars everywhere else (DESIGN.md §6).
 const money2 = (v, cur) => v !== 0 && Math.abs(v) < 1
-  ? (v < 0 ? "\u2212" : "") + cash(Math.abs(v), CURSYM[cur], 2) : money(v, cur);
+  ? (v < 0 ? "\u2212" : "") + cash(Math.abs(v), curSign(cur || HOME), 2) : money(v, cur);
 
 function renderAccounts(){
   // Accounts lists the places money sits (2026-11-03, the owner): a home or a car is something you
@@ -3899,8 +3921,7 @@ function renderAccounts(){
   // and number beneath; what it is for, in one line; the date; the balance. A group row gives the
   // institution's net position in each currency it holds and, for another currency, roughly what
   // that is in dollars. Currencies are never added together inside a row (§7).
-  const RATE = {CAD:1, USD:INVEST.fx, [FOREIGN.currency || "XXX"]: FOREIGN.cadPerUnit};
-  const cad = a => a.balance === null ? 0 : a.balance * (RATE[a.cur] || 0);
+  const cad = a => a.balance === null ? 0 : toHome(a.balance, a.cur);
   const byKey = {}; A.forEach(a => byKey[a.key] = a);
   const roleOf = a => a.side === "liability"
       ? term("liabilities", a.against && byKey[a.against] ? T("acct.for_owed_on", {name: byKey[a.against].name}) : T("acct.for_owed"))
@@ -3925,7 +3946,7 @@ function renderAccounts(){
     .sort((x,y) => y.v - x.v);
   groups.forEach((g, gi) => {
     // One figure per institution, in dollars (2026-11-03). An account in another currency shows its own amount beneath its dollar figure.
-    const sums = g.rows.some(a => a.balance !== null) ? money2(g.v, "CAD") : T("acct.group_no_balance");
+    const sums = g.rows.some(a => a.balance !== null) ? money2(g.v, HOME) : T("acct.group_no_balance");
     out += (gi ? '<tr class="gap"><td colspan="4"></td></tr>' : '')
          + '<tr class="grp' + (gi ? "" : " first") + '"><td>' + g.inst + '</td><td class="opt"></td><td></td><td class="num">' + sums + '</td></tr>';
     g.rows.forEach(a => {
@@ -3948,26 +3969,27 @@ function renderAccounts(){
           + gapsOf(a).map(flag).join("")
           // a balance the owner left blank at setup is theirs to type, not lost (2026-11-29)
           + (a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown")
-             : a.cur === "CAD" ? (note ? numx(money2(a.balance, "CAD"), [], note) : money2(a.balance, "CAD"))
-             : numx(money2(cad(a), "CAD"), [[a.cur, money2(a.balance, a.cur)], T("acct.fx_rate_row", {cur: a.cur, rate: String(RATE[a.cur])}).split(" | ")], note || "")
+             : (a.cur || HOME) === HOME ? (note ? numx(money2(a.balance, HOME), [], note) : money2(a.balance, HOME))
+             : numx(money2(cad(a), HOME), [[a.cur, money2(a.balance, a.cur)], [T("acct.fx_rate_label"), rateOf(a.cur, TODAY)
+                 ? T("acct.fx_rate_value", {rate: rateLine(a.cur), date: dShort(rateOf(a.cur, TODAY).day)}) : T("acct.fx_rate_none")]], note || "")
                + '<div class="as">' + money2(a.balance, a.cur) + '</div>') + '</td></tr>';
     });
   });
   // A CAD total for the accounts page. This is the one place the page crosses
   // currencies, so it shows the rate it used and what it had to leave out. It is a check, not a
   // new number -- it has to land on the same figure as the header's net worth.
-  const totCad  = known.reduce((t,a) => t + a.balance * RATE[a.cur], 0);
-  const ownCad  = OWN.filter(a => a.balance !== null).reduce((t,a) => t + a.balance * (RATE[a.cur] || 0), 0);
+  const totCad  = known.reduce((t,a) => t + toHome(a.balance, a.cur), 0);
+  const ownCad  = OWN.filter(a => a.balance !== null).reduce((t,a) => t + toHome(a.balance, a.cur), 0);
   const missing = A.length - known.length;
   const byCurAll = Object.entries(known.reduce((m,a) => (m[a.cur]=(m[a.cur]||0)+a.balance, m), {}));
-  const rateNote = byCurAll.filter(([c]) => c !== "CAD").map(([c]) => T("acct.tot_rate_item", {cur: c, rate: RATE[c]})).join(T("common.comma"));
+  const rateNote = listJoin(byCurAll.filter(([c]) => c !== HOME).map(([c]) => rateLine(c)).filter(Boolean));
   // the same exact sum rounded once on both sides: equal to the dollar, or the difference is said
   const totEq = Math.round(totCad + ownCad) === NW_GLOBAL, totDiff = fmt(Math.abs(Math.round(totCad + ownCad) - NW_GLOBAL));
   out += '<tr class="tot"><td style="text-align:left">'+T("acct.tot_all")+'</td><td class="opt"></td>'
        + '<td class="sub" style="text-align:left">'
        + (ownCad ? (totEq ? T("acct.tot_plus_own_equal", {amount: fmt(ownCad)}) : T("acct.tot_plus_own_apart", {amount: fmt(ownCad), diff: totDiff})).replace(/non-financial assets|非金融资产/, w => term("other_assets", w))
                  : totEq ? T("acct.tot_equal") : T("acct.tot_apart", {amount: totDiff}))
-       + '</td><td class="num">' + numx(fmt(Math.round(totCad)), byCurAll.map(([c,v]) => [money2(v,c), money2(v*RATE[c], "CAD")]),
+       + '</td><td class="num">' + numx(fmt(Math.round(totCad)), byCurAll.map(([c,v]) => [money2(v,c), money2(toHome(v, c), HOME)]),
            (rateNote ? rateNote + T("common.full_stop") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td></tr>';
   $("acctTable").innerHTML = out;
   foldGroups($("acctTable"), "account");
@@ -4065,9 +4087,10 @@ function renderWsInc(){
   const perMo = closed.length ? closed.reduce((a,m)=>a+m.div+m.int+m.lend+m.tax,0)/closed.length : 0;
   const base = usualMonth() ? usualMonth().v : null;
   const wcard = StatCard;
+  const paidIn = [...new Set(WSINC.flatMap(m => m.cur || []))].sort();   // only the currencies this income was paid in
   $("wsIncStats").innerHTML =
     wcard(T("wsinc.card_paid_year", {year: TODAY.slice(0,4)}), numx(fmt(net), [[T("wsinc.row_dividends"), fmt(tot("div"))], [T("wsinc.row_interest"), fmt(tot("int"))], [T("wsinc.row_lending"), fmt(tot("lend"))], [T("wsinc.row_tax_withheld"), fmt(tot("tax"))]],
-            T("wsinc.year_fx_note", {rate: INVEST.fx}), true))
+            paidIn.length ? T("wsinc.year_fx_note", {rates: listJoin(paidIn.map(rateLine).filter(Boolean))}) : "", true))
     + wcard(T("wsinc.card_month_avg"), numx(fmt(perMo), [], TN("wsinc.closed_months", closed.length)))
     + wcard(T("wsinc.card_share"), base ? numx(T("wsinc.share_value", {n: Math.round(pc(perMo, base))}), [[T("wsinc.card_month_avg"), fmt(perMo)], [term("usual_month", T("wsinc.row_usual_month")), fmt(base)]], "") : "\u2014")
     + wcard(term("withholding_tax", T("wsinc.row_tax_withheld")), fmt(-tot("tax")));
@@ -4235,7 +4258,7 @@ const insRows = (ins, empty) => ins.length
 function renderYearInsights(){
   const ins = [];
   const yr = (typeof viewYear !== "undefined" && viewYear) || TODAY.slice(0,4);
-  const yes = SPENDING.filter(e => e.date.startsWith(yr) && e.currency === "CAD");
+  const yes = SPENDING.filter(e => e.date.startsWith(yr) && e.currency === HOME);
   const ytd = yes.reduce((s,e) => s + e.amount, 0);
   const byCat = {};
   yes.forEach(e => byCat[e.category] = (byCat[e.category]||0) + e.amount);
@@ -4277,12 +4300,11 @@ function renderInsights(){
 // rest of the page and declared above. Everything derived lives inside IV so nothing here can
 // collide with the names the rest of the page uses.
 const DATA = {};
-const FX = {};
 const HIST = [];
 const FGN = {};
 const IV = (function(){
   const fmtS   = n => (n>=0?"+":"\u2212") + cash(Math.abs(Math.round(n)), "$");
-  const fmtFgn = n => cash(Math.round(n), FGN.symbol || "");
+  const fmtFgn = n => cash(Math.round(n), curSign(FGN.currency));
   const pctS   = n => pctTxt(n, 1);
   // ONE computed rule: every bucket carrying a `target` is checked against that range. Buckets are
   // matched in order and the one marked catchAll takes whatever no other bucket claimed. Anything
@@ -4299,7 +4321,7 @@ const IV = (function(){
   const DRY      = PRIMARY ? (PRIMARY.symbols||[]) : [];
   FGN.rows = (FGN.funds||[]).map(f => ({
     account:FGN.label + " \u00b7 " + f.inst, inst:f.inst, sym:f.sym, name:f.name, fgn:f.amount, amount:f.amount, qty:null, cn:1, class:f.class,
-    mv:+(f.amount*FGN.cadPerUnit).toFixed(2), bv:+((f.amount-f.gain)*FGN.cadPerUnit).toFixed(2)
+    cur:FGN.currency, mv:+toHome(f.amount, FGN.currency).toFixed(2), bv:+toHome(f.amount-f.gain, FGN.currency).toFixed(2)
   }));
   FGN.amount = (FGN.funds||[]).reduce((s,f)=>s+f.amount,0);
   const positions = (DATA.positions||[]).concat(FGN.rows);
@@ -4322,8 +4344,10 @@ const IV = (function(){
   const freeSyms  = new Set(positions.filter(p=>!EARMARK.includes(p.account) && !p.cash && !p.cn).map(p=>p.sym));
   const nTick     = freeSyms.size + FGN.rows.length;
   const symMv     = s => ((DATA.tickers||[]).find(t=>t.sym===s)||{mv:0}).mv;
-  const usdExp    = positions.filter(p=>p.usd && !EARMARK.includes(p.account)).reduce((s,p)=>s+p.mv,0);
-  const fxAge     = FX.asof ? Math.round((new Date(DATA.today) - new Date(FX.asof))/864e5) : 0;
+  // what the broker holds in each currency other than the home one, in the home currency
+  const atBroker  = positions.filter(p => p.cur && !p.cn && !EARMARK.includes(p.account));
+  const otherCur  = [...new Set(atBroker.map(p => p.cur))].sort().map(c => ({cur: c, v: atBroker.filter(p => p.cur === c).reduce((s,p) => s + p.mv, 0), r: rateOf(c, TODAY)}))
+                      .filter(x => x.v > 0 || !x.r);   // a currency with no rate counts as 0 but is still held: the card says so
 
   // ----- the four stat cards, with the change since the previous import
   const prev = HIST.length>1 ? HIST[HIST.length-2] : null;
@@ -4353,14 +4377,16 @@ const IV = (function(){
   function renderMeta(){
     // No exchange rate is the supported way to say nothing is held in another currency (a
     // workspace with no broker has none): there is no rate line to show (2026-10-29).
-    // Nothing held in US dollars: the card has nothing to say, so it is not drawn (2026-11-03).
-    $("usdCard").hidden = !FX.asof || usdExp <= 0;
-    if(!FX.asof || usdExp <= 0){ $("invMeta").innerHTML = ""; return; }
-    $("invMeta").innerHTML = metaList([
-      [term("exchange_rate", T("inv.rate_label")), T(fxAge > 30 ? "inv.rate_value_old" : "inv.rate_value", {rate: FX.rate, date: dLong(FX.asof)}), fxAge > 30 ? "hi" : ""],
-      [T("inv.usd_held"), numx(fmt(usdExp), [], T("inv.usd_share_note", {pct: pctS(pc(usdExp, cadInv)), broker: DATA.broker}))],
-      [T("inv.usd_if_off"), T("inv.usd_if_off_value", {amount: fmt(usdExp*0.01)})]
-    ]);
+    // Nothing held in another currency: the card has nothing to say, so it is not drawn (2026-11-03).
+    // One currency or several, each says its rate, how much is held in it, and what 1% off moves.
+    $("usdCard").hidden = !otherCur.length;
+    if(!otherCur.length){ $("invMeta").innerHTML = ""; return; }
+    const ageOf = r => r && r.day ? Math.round((new Date(DATA.today) - new Date(r.day))/864e5) : 0;
+    $("invMeta").innerHTML = metaList([].concat(...otherCur.map(x => [
+      [term("exchange_rate", T("inv.rate_label")) + (otherCur.length > 1 ? " \u00b7 " + curName(x.cur) : ""),
+       x.r ? T(ageOf(x.r) > 30 ? "inv.rate_value_old" : "inv.rate_value", {rate: rateLine(x.cur), date: dLong(x.r.day)}) : T("acct.fx_rate_none"), !x.r || ageOf(x.r) > 30 ? "hi" : ""],
+      [T("inv.cur_held", {cur: curName(x.cur)}), x.r ? numx(fmt(x.v), [], T("inv.cur_share_note", {pct: pctS(pc(x.v, cadInv)), broker: DATA.broker})) : "—"]
+    ])).concat([[T("inv.cur_if_off"), T("inv.cur_if_off_value", {amount: fmt(otherCur.reduce((s,x) => s + x.v, 0)*0.01)})]]));
   }
 
   // ----- structure: three cuts of the whole portfolio
@@ -4375,9 +4401,10 @@ const IV = (function(){
       port.forEach(p => { const k = keyOf(p); m[k] = (m[k] || 0) + p.mv; });
       return order.filter(o => m[o.id] > 0).map(o => ({k:o.n, v:m[o.id], col:o.c}));
     };
-    const byCur = cut(p => p.cn ? "FGN" : p.usd ? "USD" : "CAD",
-      [{id:"CAD", n:T("inv.cur_cad"), c:"#2a78d6"}, {id:"USD", n:T("inv.cur_usd"), c:"#1baf7a"},
-       {id:"FGN", n:(typeof FOREIGN !== "undefined" && FOREIGN.currency) || FGN.label || T("inv.cur_foreign"), c:"#4a3aa7"}]);
+    // the home currency first, then the others as they first appear, money abroad among them
+    const CCOL = ["#2a78d6","#1baf7a","#4a3aa7","#eda100","#c96f9b","#7a5cd6"];
+    const curs = [HOME].concat([...new Set(port.map(p => p.cur || HOME))].filter(c => c !== HOME).sort());
+    const byCur = cut(p => p.cur || HOME, curs.map((c, i) => ({id:c, n:curName(c), c:CCOL[i % CCOL.length]})));
     const byType = cut(p => p.class || "none",
       [{id:"stocks", n:T("inv.kind_stocks"), c:"#2a78d6"}, {id:"bonds", n:T("inv.kind_bonds"), c:"#eda100"},
        {id:"cash", n:T("inv.kind_cash"), c:"#b7bfba"}, {id:"gold", n:T("inv.kind_gold"), c:"#c98500"}, {id:"crypto", n:T("inv.kind_crypto"), c:"#e87ba4"},
@@ -4466,7 +4493,10 @@ const IV = (function(){
     $("holdTable").innerHTML = positions.length ? (view==="role" ? roleView() : accountView())
       : '<div class="empty">'+T("inv.holdings_empty")+'</div>';
     foldGroups($("holdTable").querySelector("table"), "holding");
-    $("tblFoot").textContent = positions.some(p => p.usd) && FX.asof ? T("inv.usd_foot", {rate: FX.rate}) : "";
+    const held = [...new Set(positions.filter(p => p.cur && !p.cn).map(p => p.cur))].sort();
+    const shown = held.map(rateLine).filter(Boolean), none = held.filter(c => !rateLine(c)).map(curName);
+    $("tblFoot").textContent = sentences([shown.length ? T("inv.cur_foot", {rates: listJoin(shown)}) : "",
+                                none.length ? T("inv.cur_no_rate_foot", {cur: listJoin(none)}) : ""]);
   }
   function wire(){
     document.querySelectorAll(".tab[data-v]").forEach(t=>t.addEventListener("click",()=>{
@@ -4491,7 +4521,7 @@ renderGlossary();
   const owned = NWPARTS.reduce((a,r) => a + r.v, 0);
   document.querySelector(".ph-r .k").innerHTML = term("net_worth", T("shell.nw_label"));
   $("hdrNW").innerHTML = numx(fmt(NW_GLOBAL), [[T("shell.nw_you_own"), fmt(owned)], [T("shell.nw_you_owe"), "\u2212"+fmt(NW_DEBT)]], 
-    FOREIGN_CAD ? T("shell.nw_abroad_note", {amount: fmt(FOREIGN_CAD), date: dLong(FOREIGN.asof || TODAY).replace(" ", "\u00a0")}) : "", true);
+    FOREIGN_HOME ? T("shell.nw_abroad_note", {amount: fmt(FOREIGN_HOME), date: dLong(FOREIGN.asof || TODAY).replace(" ", "\u00a0")}) : "", true);
   $("hdrSub").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
   $("hdrSub").querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("src"); };
   $("brand").onclick = () => setPage("home");

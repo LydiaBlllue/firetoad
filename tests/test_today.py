@@ -275,7 +275,7 @@ class ForReal(unittest.TestCase):
         self.assertLess(m.group(1), today, "the demo's page is built for the demo's own day")
         self.assertGreater(m.start(), 200_000, "and its day sits past the part that used to be read")
         c = http.client.HTTPConnection(self.host, self.port, timeout=120)
-        c.request("GET", self.root + "/")
+        c.request("GET", self.root + "/?lang=en")
         r = c.getresponse()
         page = r.read().decode("utf-8")
         c.close()

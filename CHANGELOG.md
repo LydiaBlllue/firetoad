@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Every currency is shown with the rate it was valued at.** An account in another currency
+  shows, on hover, the rate it was valued at and that rate's date. The investing page's US-dollar
+  card now covers every currency your broker holds, each with its own rate, and says so when a
+  currency has no rate yet; the split by currency names each one.
+- **Changing the language no longer leaves the dashboard out of date.** In 1.6.0 the page kept the
+  language it was built in, so after a switch in the language menu the checks said the dashboard
+  was not what your data builds, though it showed the right language. The language is no longer
+  built into the page: the app opens the dashboard in the language you chose, and a page opened
+  as a file follows your browser, or the language you last chose in that copy.
+- **The monthly import stays on the step you are on.** It changes step only when you press
+  something: files dropped or read in the background no longer move the page, and an import's
+  result stays until you press Continue. While an import or an undo runs, the steps are off.
+
+## 1.6.0 — 2026-12-07
+
 - **Home leads with your goal.** With a FIRE goal and planned spending, the first card is how
   many years are left, as large as your net worth, with a bar for how far you have come; the next
   shows what the newest import changed. Without a goal, Home is as before.
@@ -9,7 +24,7 @@
   you have kept it up to date.
 - **Setup asks your details first**: your name, and the year you were born if you like; then your
   files and accounts on one screen.
-- **The Chinese setup's first screen says 准备** for the last 1–3 months' files.
+- **The Chinese setup's first screen says 准备** for the last 1–3 months' files, as the website does.
 - **Exchange rates come from the Bank of Canada, and are kept by day.** Money in US dollars was
   valued at your broker's own rate, spread included, and money in another currency at the rate
   you typed at setup. Now every currency you hold is valued at the Bank of Canada's daily rate,
@@ -18,6 +33,8 @@
   in one table, `rates.json`, and your home currency is written down (Canadian dollars).
   Your data is converted the first time this version opens it. Privacy & Terms now lists the
   market data FIRE Toad fetches; none of it carries anything about you.
+- **The website** shows setup in four steps, the details screen first, and the Chinese page shows
+  AI assist's settings in Chinese. The download button for the Mac you are on says "Your Mac".
 - **Every word on the dashboard comes from its string table.** Four pieces of old page code that
   wrote English straight onto the page are gone, and a check now fails any English typed into the
   page code, so the Chinese page cannot show an English line.
@@ -26,8 +43,9 @@
   added in one place. With no choice made, FIRE Toad speaks the first of your Mac's preferred
   languages it has in full, else English; the language in `profile.json` is no longer read.
 - **Numbers, money and dates are written the way each language writes them**: chart axes,
-  percentages, the import record's amounts and the panel's questions included. In Chinese,
-  Settings says 每月26日, and the panel joins months with 、 and says a day as 8 月 11 日（周二）.
+  percentages, the import record's amounts and the panel's questions included. In Chinese, a
+  date has no spaces inside it anywhere: Settings says 每月26日, the panel joins months with 、
+  and says a day as 8月11日（周二）, as the dashboard already did.
 - **French is written in full, as a draft**: every sentence of the dashboard, the panel, the setup
   and the banks' download tips, with numbers as 1 234,50 $. It opens with `?lang=fr` and joins the
   language menu once it has been read through.
@@ -254,6 +272,7 @@ converts your folder by itself the first time it opens, after a backup; from a c
 - **Your folder, named the way Finder names it**: in Chinese, the message after *Create my
   folder* says ~/文稿 rather than ~/Documents (and 桌面, 下载 likewise). The folder on disk is
   unchanged.
+- **The website** says "Contact us" in English, not "Tell us" (Chinese stays 联系我们).
 
 Nothing that is sent has changed. Your data's shape is unchanged.
 
@@ -273,6 +292,12 @@ Nothing that is sent has changed. Your data's shape is unchanged.
 - **Settings has a third section, About FIRE Toad** (关于 FIRE蛙): the version, the switch, What
   is sent, What was sent (every request the check made, one line each), and Contact us (联系我们),
   which opens your own mail app with hello@firetoad.app.
+- **The promises say so**: the website's FAQ in both languages, `README.md`, `README.zh.md` and
+  `DESIGN.md` describe the check and what it sends.
+- **The website** (already live): two download buttons, one for each kind of Mac, with "Which
+  Mac do I have?"; an answer to "Is the download safe?"; a four-link top bar; `llms.txt` at the
+  domain's root; Contact us under the banks and in the footer; the Chinese pages in full
+  sentences, with the Chinese dashboard in their pictures.
 
 Your data's shape is unchanged.
 
@@ -282,8 +307,9 @@ Your data's shape is unchanged.
   Settings row has its English and Chinese side by side in `templates/dashboards/strings.json`
   (about 1,100 sentences); the page reads them through `T()`. It opens in the language the panel
   uses, and a switch under Settings (中文 / English) changes it in place and tells the app, so the
-  panel follows. Dates, months, plurals and lists are written each language's way; the 15 categories
-  use their Chinese names. What the owner typed is shown as typed.
+  panel follows. The live demo opens in the language of the site page it was opened from. Dates,
+  months, plurals and lists are written each language's way; the 15 categories use their Chinese
+  names. What the owner typed is shown as typed.
 - **The English was read again on the way**: one name for one thing (Portfolio, Fixed costs,
   Planned spending, Cash on hand, Monthly average, Surplus, Savings goals, Data as of, Cash to
   invest, Available now, Taxable on withdrawal…), no metaphors (pot, dry powder, no slack), and
@@ -308,6 +334,9 @@ Your data's shape is unchanged.
 - **Settings says who charges for AI assist, and how**: you add credit with the company you
   picked, and each time FIRE Toad asks, a little is taken from it at that company's prices. It no
   longer gives a price ("less than a cent a month"), which did not hold for every company.
+- **The website**: "Every number adds up" is now the end of "No bank login", since reading the
+  statement itself is what lets the app check it against the totals the bank printed; the three
+  points sit in one row. The Chinese front page asks 离财务自由，还有几年？
 
 ## 1.1.0 — 2026-11-25
 
@@ -323,8 +352,12 @@ Your data's shape is unchanged.
 - **Models that think before they answer get room to answer**: they came back empty before.
 - **A negative amount is written −$991.30 in the setup and the panel**, never $-991.30: a credit
   card's balance on the setup's accounts screen showed the minus after the dollar sign.
-- **Both READMEs have a section on AI assist**: what it does, which AI, what it costs, what is
-  sent and how often, and what you can check.
+- **The front page says how to set up**: a section before the monthly steps — bring 1–3 months,
+  check what the app filled in, build your page — with a picture of each screen, and an entry in
+  the top bar (Setting up / 建账).
+- **The front page and both READMEs have a section on AI assist**: what it does, which AI, what it
+  costs, what is sent and how often, and what you can check — with a card and the Settings section
+  as pictures. Two answers under Questions say it too.
 - **When AI assist cannot answer, it says why**: the key was not accepted, the account has no
   credit, the service is busy, or there is no connection, with the one thing to do about it. The
   merchants are asked again once that is put right. An answer cut short still gives the
@@ -335,6 +368,25 @@ Your data's shape is unchanged.
   goes to the broker — $2,300 a month, with her rent and everyday amount as they were. The demo
   now says about 15 to 18 years to financial independence, in her late forties; at $700 a month
   it said 29 to 37, later than an ordinary retirement.
+- **The site has its first "FIRE questions"**: four questions people ask on the way to
+  financial independence, each answered on one page in English and Chinese, with its sources and a
+  way to work it out — how much you need to retire early, whether 4% lasts 40 or 50 years, when to
+  take CPP, and why a raise often doesn't raise your savings. More follow as each one's sources are
+  checked; nothing links to a page that isn't up. The top bar says what each link is: FIRE
+  questions, A month with the app, and on a question's page, About the app.
+- **The front page shows the FIRE questions too**: a section after "What it tells you" with the
+  questions that are up, each with its one-line answer, and a link to all of them.
+- **The front page leads with the years**: "How many years until work is optional?", with the FIRE
+  page beside it as the answer, in English and Chinese. Its title says a free FIRE tracker for
+  Canada. A new question for someone not planning to retire early; "Do I need Claude?" moved to
+  the install guide. The line about accounts abroad is gone until the app can set them up.
+  A fourth point says AI assist is there if you want it, and two answers name it.
+- **On a phone, the front page says it is a download for Mac only**: the picture comes right under
+  the question, and the download and demo buttons give way to that line (no phone or Windows
+  version; the demo opens in any computer's browser and is too narrow on a phone), a button
+  that sends the link on (the phone's share sheet, or a copy that says where to paste it) and a
+  small link to the demo anyway.
+  Same in the closing band.
 - **The page's sentences fit every owner**: "1 account at 1 institution", "1 day ago", and a past
   year's notes no longer say "this year"; card interest, an empty month and the monthly transfer
   to the broker read right whatever the numbers. The page check now draws the page for an owner
@@ -346,8 +398,11 @@ Your data's shape is unchanged.
 - **An app for Intel Macs, and older macOS for both**: the download for Apple silicon now opens on
   macOS 11 or later (it needed macOS 14), and a second download, for Intel Macs, on macOS 10.15 or
   later. Each is built on the same Python 3.12, not on whatever Python the building Mac has.
-- **README and the install guide say which Macs it runs on**, with how to check, and link both
-  downloads: Apple silicon (macOS 11 or later) and Intel (macOS 10.15 or later).
+- **The front page, README and install guide say which Macs it runs on**, with how to check, and
+  link both downloads: Apple silicon (macOS 11 or later) and Intel (macOS 10.15 or later).
+- **The front page says what a month asks of you**: three things to do — get the files, import,
+  categorize — each with what you do and what the app does, and then the result. The panel's
+  pictures show only its card.
 - **A year with only a few months says which months**: "Income in Aug–Sep 2026", not "Income in
   2026"; the biggest month is named only among three or more, and only when it stands out.
 - **A card that needs three full months says how long until it is ready**: "Ready after two more
@@ -365,7 +420,17 @@ Your data's shape is unchanged.
 
 ## 1.0.8 — 2026-11-17
 
-- The website is now https://firetoad.app; old links forward.
+- **Download for Mac downloads the app**: the front page's button fetches the newest disk image
+  directly, instead of opening the list of releases; so do the links in the README and the install
+  guides, which keep the releases page for older versions.
+- **The site has its own address**: https://firetoad.app. The old one forwards to it, so every
+  link already shared still works; the README links go straight there.
+- **The front page answers what people ask before trying a budget app**: is it really free, why
+  switch from a spreadsheet, does it make you log in to the bank again, do you sort every purchase.
+- **Download for Mac is the front page's main button**; the live demo is the second. The front
+  page is in warm greys, so the pictures of the app sit on it like paper.
+- **Each of the four monthly steps has its own picture on the front page**, taken from the app on
+  the demo's data at every release.
 - **The import panel counts in plain words**: "1 question", "3 statements", and the questions are
   in step 3, where they are.
 - **A question in step 3 is easier to read**: a purchase is said once, as a sentence ("$50.16 paid
@@ -394,6 +459,14 @@ Your data's shape is unchanged.
   funds are still asked.
 - **The Done screen is three lines** — files read and how far they reach, net worth, the way to
   the dashboard — in English or Chinese; question cards say where a charge came from in Chinese.
+- **The live demo has a front page that says what FIRE Toad is**, in English and Chinese: the
+  demo and the download, the four monthly steps, the questions it answers, which banks it reads
+  and six plain answers before you try it. Built by `docs/site/make.py`, with a sitemap, so a
+  search can find it. The README's demo link opens the demo itself.
+- **The live demo no longer says "open FIRE Toad"** beside the questions waiting: on the web there
+  is no app to answer them in.
+- **The screenshots are current** (they still showed 1.0.1 and the old name), and the demo's
+  waiting question is one a real import asks, so the Chinese panel says it in Chinese.
 
 ## 1.0.6 — 2026-11-16
 
@@ -446,7 +519,7 @@ Your data's shape is unchanged.
 - **Your return after inflation is a setting.** 5% a year unless you change it — about what a
   60/40 portfolio did over the last century; someone all in stocks may say 7. The years, Coast
   and the drawdown all use it.
-- **Settings: the numbers that are yours to choose** (2026-11-14: someone wants three
+- **Settings: the numbers that are yours to choose** (2026-11-14, user 001: someone wants three
   months of emergency fund, someone six to nine). A new page at the foot of the sidebar lists
   them — the emergency range, the import day, planning spend, take-home pay, what goes to the
   broker, the everyday amount — and a change is saved as you make it: no save button, the day it
@@ -473,46 +546,47 @@ Your data's shape is unchanged.
   survives are worked out at build time, at the ages the page starts from (`drawdown.py`). Those
   ages (55, 80, 88) were written into the page; the page reads them now. R8 holds the page's own
   sums to these as well.
-- **Money that has run out stays at nothing, and the page says what is short** (2026-11-15:
-  a person can owe; a portfolio cannot). In the drawdown, the months after the
+- **Money that has run out stays at nothing, and the page says what is short** (2026-11-15,
+  user 001: a person can owe; a portfolio cannot). In the drawdown, the months after the
   portfolio ran out went on subtracting, as if it could be borrowed against without limit at
   its own rate of return. It stays at nothing now, and a new line, *Shortfall*, adds up what is
   still to pay from that age to the plan's last year — spending and care, less any pensions, in
   today's money, with nothing assumed about where it comes from. When the money runs out before
   care begins, *Extra needed* says so instead of a number that was mostly that gap.
-- **The Emergency fund no longer charges a loan twice** (2026-11-15). Every debt on
+- **The Emergency fund no longer charges a loan twice** (2026-11-15, user 001). Every debt on
   no asset was taken off the money in full, and its monthly payment was also counted in what a
   month costs — so someone with a student loan larger than their cash read zero months. Only
   what is *Due now* is taken off (a card's balance); a debt *Paid over time* is listed and left
   in, because what leaves each month is its payment. A card-only owner's page reads as it did.
-- **A long page says what is further down** (2026-11-15). Drawdown & care opens with
+- **A long page says what is further down** (2026-11-15, user 001). Drawdown & care opens with
   one line per section — *The money*, *Care*, *Would it have lasted?* — each carrying what it
   comes to and opening its detail in place; the sliders and the chart stay as they were. Income
   & chequing shows the newest eight chequing rows and offers the rest. In the sidebar the
   current page lists its sections under it, the one in view marked, and a thin chevron folds
   them — or a whole stage. A new check (R9) notes any other page past a screen and a half.
-- *The last of the first name inside a folder* (2026-11-15). The app's own folder in a
+- *The last of the first name inside a folder* (2026-11-15, user 001). The app's own folder in a
   workspace is `.firetoad` and its lock `.firetoad.lock`; they were `.jade` and `.jade.lock`. A
   folder that has the old one has it renamed, with everything in it, the first time the new
   version touches it, and a lock still held under the old name is still respected. The
   environment variable for a model's key is `FIRETOAD_AI_KEY`; the old name still works. Nothing
   an owner sees changes.
-- **Categorizing: less to recall, and "not sure" is an answer** (2026-11-15). A question about a
-  merchant now shows each charge's day with its weekday, a rhythm when there is one, and what else
-  you paid that day; *Look it up* searches the web for the merchant's words, only when you press it.
-  Four likely categories first, by what you use most. *Not sure* closes a question for good and is
-  counted. The same amount sent several times with no name on it is one question. Progress is the
-  share of your spending that is sorted: at 95% the page says that is enough and what is left can
-  wait. Money sent with no name on it is asked before that when it is $500 or more, or the same
-  amount more than once: a rent paid by e-Transfer and left as a transfer is spending nobody
-  counted.
-- **The roadmap you read is the release roadmap** (2026-11-13): the file is
+- **Categorizing: less to recall, and "not sure" is an answer** (2026-11-15, user 001: "I cannot
+  remember where this money went"). A question about a merchant now shows each charge's day with
+  its weekday, a rhythm when there is one, and what else you paid that day; *Look it up*
+  searches the web for the merchant's words, only when you press it. Four likely categories
+  first, by what you use most. *Not sure* closes a question for good and is counted. The same
+  amount sent several times with no name on it is one question. Progress is the share of your
+  spending that is sorted: at 95% the page says that is enough and what is left can wait — on
+  one real first import that was 5 merchants, where 58 questions were waiting. Money sent with
+  no name on it is asked before that when it is $500 or more, or the same amount more than once:
+  a rent paid by e-Transfer and left as a transfer is spending nobody counted.
+- **The roadmap you read is the release roadmap** (2026-11-13, user 001): the file is
   RELEASE-ROADMAP.md, where it was ROADMAP.md, so it reads as what it is, the plan of what is
   released next. A sync removes the old file from a folder once the new one is there.
 
 ## 1.0.4 — 2026-11-13
 
-- **The sidebar follows the way to FIRE** (2026-11-13). The pages are grouped by how
+- **The sidebar follows the way to FIRE** (2026-11-13, user 001). The pages are grouped by how
   far along you are, not by topic: *Get started* (Accounts, This month, Year, Income & chequing,
   Subscriptions, Monthly spending, Emergency fund), *Set a goal* (FIRE), *Stay on track* (Budget and
   the four investing pages), *After FIRE* (Drawdown & care). Home stays on top; Updates,
@@ -520,7 +594,7 @@ Your data's shape is unchanged.
   every old link still lands; Money in & out, Plan, Investing and Monthly import are no longer
   group names. Setup, the monthly import and the dashboard had each been sorting the product a
   different way.
-- **From a full run on a fresh account** (2026-11-12):
+- **From the first full run on a fresh account** (2026-11-12, user 001, on her own statements):
   - *Opened again, it opens.* The app answers the Dock: opening it while it is running shows
     the panel again, and Quit quits. Before, a second double-click did nothing and only Force
     Quit let it start over.
@@ -551,7 +625,7 @@ Your data's shape is unchanged.
     account* answers every transfer with that account, in or out, and is remembered
     (`senders.json` `ownAccounts`): the next import types it and does not ask.
   - *A file nobody can name no longer stops the app's import.* It is left in the folder and
-    said; everything else is imported. One screenshot among the files had left a first import
+    said; everything else is imported. One screenshot among 28 files had left a first import
     undone while the setup said the page was ready; the setup now says so when its first import
     did not write, and no longer asks for screenshots it cannot use yet.
   - *The setup does the sums.* Step 3 shows take-home, fixed costs and everyday spending, each
@@ -588,7 +662,7 @@ Your data's shape is unchanged.
     and every failure with its code — never what a run printed, which carries amounts.
   - The yearly-returns fetch says "the source has answered its limit for today" where it said
     `KeyError: 'series'`.
-- **One double-click, and a folder nobody has to choose** (2026-11-12, from the
+- **One double-click, and a folder nobody has to choose** (2026-11-12, user 001, from the
   first run on a fresh account). The disk image shows the app alone: double-clicked there, it
   copies itself into Applications (~/Applications on an account that is not an administrator),
   opens from there and ejects the disk image, so there is no drag and no second double-click.
@@ -599,25 +673,27 @@ Your data's shape is unchanged.
   "Make one" (one what?) and a folder picker: the folder is made in Documents as FIRE Toad,
   FIRE Toad 2 when that name belongs to something else, and a notification says where. A folder
   picked that already holds other things gets a FIRE Toad folder inside it instead of an error.
-- **A signed download** (2026-11-12): `FIRE Toad.app` and its disk image are signed
+- **A signed download** (2026-11-12, user 001): `FIRE Toad.app` and its disk image are signed
   with a Developer ID and notarised by Apple, each with its ticket stapled, so a Mac opens the
   download with a double-click and no visit to System Settings, offline too. The install page,
   both READMEs and the note in the disk image say so; the "Open Anyway" steps are gone.
+  The build uses `uv` for PyInstaller when it is installed, as it now is on the build machine.
   The app's Info.plist now carries its version (it said 0.0.0, which Finder's Get Info showed).
-- **Jade Toad is FIRE Toad** (2026-11-12): the name says what it is for. In Chinese,
+- **Jade Toad is FIRE Toad** (2026-11-12, user 001): the name says what it is for. In Chinese,
   FIRE蛙. The app is `FIRE Toad.app` (bundle id `app.firetoad.local`), the download
-  `FIRE-Toad-<version>.dmg`, the repository `firetoad` (the old repository
+  `FIRE-Toad-<version>.dmg`, the repository `firetoad` and the live demo
+  lydiablllue.github.io/firetoad/ (the old demo address stops working; the old repository
   address forwards). The first launch under the new name copies the settings the old one
   remembered, so the same folder opens. Kept under the first name, because people's machines
   already hold them: the `.jade/` folder and `.jade.lock` in a workspace, `JADE_AI_KEY`, the
   Keychain entry a model's key is saved under, and the data guard's hook marker. The entries
   below this one keep the name they were written under.
-- **How to open the download, where you will see it** (2026-11-08). The disk image
+- **How to open the download, where you will see it** (2026-11-08, user 001). The disk image
   now shows the app, the Applications folder to drag it onto, and a one-page note in both
   languages on the first launch; `docs/install.md` (and the Chinese page) walks the first launch
   on macOS 15 and on macOS 14 and earlier, with the words each dialog uses, and says why macOS
   asks; README and the release notes point there instead of saying it three different ways.
-- **The signed build, ready for a Developer ID** (2026-11-08): `build/build.py --sign`
+- **The signed build, ready for a Developer ID** (2026-11-08, user 001): `build/build.py --sign`
   now signs every one of the app's libraries on its own with the hardened runtime, then the
   bundled Python framework, then the app; `--deep` had left most of them unsigned, which
   notarisation refuses. The entitlements file did not parse (a `--` inside an XML comment), so a
@@ -625,12 +701,12 @@ Your data's shape is unchanged.
   disk image, and stops with Apple's log when the answer is not Accepted. `--sign -` runs the
   same path ad hoc: the app, hardened, makes a folder, builds and imports a month and reads a
   screenshot. What is left is the Developer ID itself; the build's own help says the four steps.
-- **A new folder holds no one's data** (2026-11-08): *Make one* used to fill the
+- **A new folder holds no one's data** (2026-11-08, user 001): *Make one* used to fill the
   folder with the demo owner's accounts until the setup replaced them; it now writes only the
   tool and a profile.json that says the folder is not set up yet, so the wizard starts on an
   empty folder and the first data in it is yours. Before the setup, the dashboard's address
   opens the wizard. The app no longer carries the demo's data at all.
-- **The arrow** (2026-11-08): opening the disk image shows the window most Mac
+- **The arrow** (2026-11-08, user 001): opening the disk image shows the window most Mac
   downloads have — the app on the left, the Applications folder on the right, an arrow between
   them and "drag Jade Toad onto Applications" under it in both languages, the first-launch note
   below. Finder lays it out at build time (`build/dmg_art.py` draws the picture and holds the
@@ -639,8 +715,9 @@ Your data's shape is unchanged.
 
 ## 1.0.3 — 2026-11-08 — a panel you can read without knowing the tool
 
-Structure before features (2026-11-08): nothing new to learn, less to know. Until downloads are
-signed, open the app once with System Settings → Privacy & Security → Open Anyway.
+Structure before features (user 001, 2026-11-08): nothing new to learn, less to know. The
+signed download planned for this version waits for a developer account and moves to 1.0.4;
+until then the first launch is one visit to System Settings → Privacy & Security → Open Anyway.
 
 - **Found by the first full simulation on the demo owner** (2026-11-07): the panel crashed
   when a broker export was missing (a placeholder in the strings table clashed with the
@@ -652,13 +729,13 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   the answer on those accounts; a setup from an OFX or CSV download no longer crashes on its
   closing day ("any time"); the everyday figure drafted from a download spanning months is one
   month's — the last full one — not the whole span. Both paths now build the same workspace.
-- **Answering the merchants, redone** (2026-11-07): the money questions first; the
+- **Answering the merchants, redone** (2026-11-07, user 001): the money questions first; the
   merchants with a suggestion (a known chain, a model's guess) as one list with *Accept all*,
   each still changeable; the merchants nobody knows one card at a time, biggest first, with
   the amount and the count, the likeliest categories first and "Other" last, skip or leave the
   rest, and the share of spending still in Other falling as you go. A card slides away when
   answered (120 ms, none for anyone who asked their system for less motion).
-- **A panel you can read without knowing the tool** (2026-11-08): step 3 shows what
+- **A panel you can read without knowing the tool** (2026-11-08, user 001): step 3 shows what
   the import did as a card — files read, what they held, questions raised, anything stopped —
   in your language, with the program's own lines under a fold; every question is stored as its
   facts (the amount, the date, who sent it, the merchant) and said by the panel in your language,
@@ -666,15 +743,15 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   (the keys in the data stay English); the wizard lost its first screen — the environment
   check appears on the Files screen only when something is missing, naming it with the one
   command, and Next stays shut until it is there (six screens now).
-- **Structure, not features** (2026-11-08): the panel is a desktop page now — two
+- **Structure, not features** (2026-11-08, user 001): the panel is a desktop page now — two
   columns from 1000px, what you do on the left, what the program does on the right, one column
   below that; the dashboard's header says how many answers wait and, when the app serves the
   page, links to the panel; the one-writer lock is the core's as well as the app's (`jlock.py`),
   so an import started in the chat while the app imports is refused, and the other way round.
-- **Who sent it, answered once** (2026-11-07): an e-Transfer from a named sender is
+- **Who sent it, answered once** (2026-11-07, user 001): an e-Transfer from a named sender is
   asked once — "from Alex Ng, what is it?" — and the answer becomes their rule in
   `senders.json`; the next one from them is typed and not asked. The rule used to live only in
-  notes for Claude, which the app never reads. A bank that prints no sender name
+  the owner's notes for Claude, which the app never reads. A bank that prints no sender name
   still asks each time.
 - **Answers that survive a closed tab, and a way to change one** (2026-11-07): each answer is
   written the moment it is given (one at a time, by the question's own id, so the numbering
@@ -685,7 +762,7 @@ signed, open the app once with System Settings → Privacy & Security → Open A
 
 ## 1.0.2 — 2026-11-07
 
-- **A second way in, beside Claude** (2026-11-06): `python3 app.py`
+- **A second way in, beside Claude** (2026-11-06, ROADMAP 2.0.0 step 1b): `python3 app.py`
   serves the dashboard and a monthly panel on `127.0.0.1` — Bring · Import · Questions · Result —
   through the scripts' own `run()`s, so a month done by tapping in the browser is the month the
   import skill would have done: the dry run, then *Go* with the lines streaming in, *Undo*, the
@@ -693,31 +770,31 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   token in the path, one writer at a time (`.jade.lock`), and no financial logic of its own; the
   selftest's *local app* check imports one month through both doors and expects identical
   `findata/`.
-- **The month closes in the panel** (2026-11-06): files dropped on the panel land in
+- **The month closes in the panel** (2026-11-06, step 1c): files dropped on the panel land in
   `inbox/` under their own names and are named at once; a balance no file carries is typed
   into the row that asks for it, or read off a phone screenshot — Apple Vision on this computer,
   the amounts on the image offered as pills, the likeliest first, nothing written until one is
   tapped — and written by a new verb, `balance.py`, which this chat uses too: by register key,
   the register's copy following, refused where a ledger or a loan already says the figure.
-- **A double-clickable app** (2026-11-06): `python3 build/build.py` packages the tool,
+- **A double-clickable app** (2026-11-06, step 1d): `python3 build/build.py` packages the tool,
   its Python and the demo into `dist/Jade Toad.app` (a `.dmg` beside it; a zip on Windows and
   Linux). The first launch asks where your folder is, or makes one, and remembers it outside the
   workspace; every launch compares the folder's copy of the tool with the app's and offers to
   refresh it, and refuses to write when the folder's data is a newer shape than the app builds.
   The build never carries a workspace. Ad-hoc signed until a Developer ID is given.
-- **Setup without Claude** (2026-11-06): a folder that still holds the demo opens on a
+- **Setup without Claude** (2026-11-06, step 2): a folder that still holds the demo opens on a
   wizard instead of the panel — is the computer ready, drop last month's files, one card per
   account with *what is this money for*, the month's money in and out with the files' own
   suggestions, the one FIRE question, the import day, build. The answers land in the setup's own
   answers file and the same scaffold, rebuild and first import run; a question skipped stays
   unanswered, never guessed. What the screens do not cover is listed as left for the chat.
-- **The panel says what to do** (2026-11-07): five numbered steps — get this month's
+- **The panel says what to do** (2026-11-07, user 001): five numbered steps — get this month's
   files · put them here · import · answer a few questions · done — with the step you are at lit
   and one line of what to do next; under each missing file, *How do I get it?* with the bank's
   own download path; plain states (still missing · in inbox · up to date) instead of the
   tool's words; and the whole panel in Chinese or English, switched in the header. The setup
   wizard speaks the same two languages (2026-11-07).
-- **A model, by choice** (2026-11-06): off by default; the panel's last card
+- **A model, by choice** (2026-11-06, steps 3 and 4): off by default; the panel's last card
   turns it on with your own key (an OpenAI-compatible service or Anthropic) or a model on this
   computer (Ollama). It is asked one thing only — what category a merchant none of the maps
   know belongs to — with the merchant string and the fifteen category names and nothing else.
@@ -747,7 +824,7 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   invocations were held byte-for-byte to their output before the change — and the selftest's
   *two doors* check now proves run() and the CLI agree. Groundwork for a second way in that needs
   no Claude plan (ROADMAP, 2.0.0).
-- **One page for both kinds of user** (2026-11-05). The sidebar is 18 pages in four
+- **One page for both kinds of user** (2026-11-05, user 001). The sidebar is 18 pages in four
   sections — Money in & out, Plan, Investing, then Accounts and the monthly import — in the order
   someone starting out reads them; page keys are unchanged. The FIRE goal is said once (setup asks;
   an import asks someone who never answered and has nothing invested) and the FIRE pages wait for
@@ -765,7 +842,7 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   what is taken out from the age each starts. Not given, the page says they are not counted.
 - **Every row in chequing** on the Income page: transfers, fees and e-Transfers one by one, with a
   search and a pill per account.
-- **Card by card** (2026-11-05). Accounts sits right under Home; Income is *Income &
+- **Card by card** (2026-11-05, user 001). Accounts sits right under Home; Income is *Income &
   chequing*; Spending baseline is *Monthly spending*. **A usual month** is the one name and the
   one sum for a month's spending — everything spent, averaged over up to twelve full months — on
   This month, Monthly spending, Safety net and Investment income. Accounts' cards show the money
@@ -779,26 +856,27 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   (R6) and draws the page for every kind of owner (R7). Sync keeps the page and fault counts an
   owner's README states in step with the tool. 65 selftest faults.
 
-- **A page of the banks and files the tool reads** (2026-11-04): `docs/banks.md` and
+- **A page of the banks and files the tool reads** (2026-11-04, user 001): `docs/banks.md` and
   `docs/zh/banks.md`, bank by bank — which file, whether it has been confirmed on a real one, how to
   download it, what to know. Written from one table (`parsers/support.py`) by `tools/banks.py`;
   check_design's S9 fails when a page differs from the table, or when a CSV map is marked
   confirmed in one place and not the other. One selftest fault (62).
 
-- **A bank's OFX or QFX download, for any bank** (2026-11-04). One reader
+- **A bank's OFX or QFX download, for any bank** (2026-11-04, user 001). One reader
   (`parsers/ofx.py`) for the standard most Canadian banks offer as *Money* or *Quicken*: every
   account in the file with the bank's id for it (kept as `ofxId`), its type and currency, a unique id
   per transaction and the bank's own balance. Each row's balance is worked back from the bank's, so
   a download has to join the ledger's last balance, and a card or balance-only account has to land
   on the bank's figure: nothing is asked. A file is named by the ids inside it, not its name. BMO's
-  two-letter codes ("[DN]") are spelled the way its PDF spells them, so rows type as before.
-  Confirmed on real BMO and RBC OFX downloads: chequing matched the PDF ledger row for row, and
-  each account landed on the bank's balance to the cent. An id that ends in the account
+  two-letter codes ("[DN]") are spelled the way its PDF spells them, so rows type as before. On a
+  real BMO download, two months of chequing matched the PDF ledger row for row and the books ended
+  on the bank's balance to the cent; on a real RBC one, chequing matched row for row and the
+  eSavings, Find & Save and Visa each landed on the bank's figure. An id that ends in the account
   number the register already has (RBC's) is matched without being asked. Setup drafts accounts from it and asks which bank and which
   account each id is. A debit purchase's merchant no longer keeps "Debit Card Purchase," in its name
   (it made every BMO debit merchant look new, PDFs included).
 
-- **A bank's own CSV download** (2026-11-03: lower the barrier for banks with no PDF
+- **A bank's own CSV download** (2026-11-03, user 001: lower the barrier for banks with no PDF
   parser). One reader, `parsers/csv_bank.py`, follows a `csv` map kept on the register's
   document — which column is the date, the description, the money out and in, the balance — that
   setup drafts from the file itself, with starting points for TD, Scotiabank (current and older),
@@ -810,15 +888,19 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   one without stops for the balance the banking app shows (`update.py --balance`). The selftest
   puts the demo's newest chequing month back in as a download and expects it back exactly, and
   a card download has to be refused with a wrong balance and taken with the right one.
-  - **RBC's download, confirmed on a real one**: one file for every account, each row
-    naming its account, so a download is split by account and each is fitted on its own.
-    Confirmed on a real RBC CSV download: its chequing rows matched the ledger read from the
-    PDFs one for one. A balance-only account counts
+  - **RBC's download, confirmed on a real one** (user 001): one file for every account, each row
+    naming its account, so a download is split by account and each is fitted on its own. Its 28
+    chequing rows matched the ledger read from the PDFs one for one. A balance-only account counts
     only the rows after the balance on hand, an account with nothing new is not asked about, every
     balance still needed is asked at once, and a card's balance is said the way the app shows it
     (owed positive, in credit negative). A second drop of the same file adds nothing.
 
-- **One mark, one meaning, and a demo that is not stale** (2026-11-03). On Accounts an
+- **The repository says what a user can rely on, and no more** (2026-11-03, user 001). The
+  product notes, the competitor survey and the internal plan left the repository; ROADMAP.md is
+  what you will be able to do next and the version rule. The README's data section became *Why
+  you can trust it*: your data, your numbers, and the people behind it.
+
+- **One mark, one meaning, and a demo that is not stale** (2026-11-03, user 001). On Accounts an
   old balance is its date in amber with its age on hover; ⚠ means only "unaccounted for". The demo
   is dated by its own newest data on the page as it already was in the checkers (`clock.py`, one
   module for both), so the live demo no longer shows every balance as old.
@@ -826,11 +908,11 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   a privacy problem privately (GitHub's private reporting is on). Pull requests are not taken for
   now; ideas come as issues.
 
-- **One rule for version numbers** (2026-11-03), at the top of ROADMAP.md: a version a
+- **One rule for version numbers** (2026-11-03, user 001), at the top of ROADMAP.md: a version a
   workspace takes with a sync is a patch, one that also needs a migration is a minor, a change of
   technology is a major.
 
-- **The demo owner is an ordinary saver** (2026-11-03: less complex, more general).
+- **The demo owner is an ordinary saver** (2026-11-03, user 001: less complex, more general).
   Emma Roy, 32, banks at one bank (chequing, savings, a MasterCard) and invests in a TFSA and an
   RRSP, three index funds and a bond band of 15–25%. No single stocks, crypto, FHSA, US dollars,
   foreign money or loan; 5 accounts where there were 14. `tools/demo.py` writes all of it again,
@@ -842,7 +924,7 @@ signed, open the app once with System Settings → Privacy & Security → Open A
   ordinary month rendered on the spot. And a tamper fault with nothing to tamper is now a fault
   not planted, not a fault caught: it had been passing without testing anything.
 
-- **What is still unaccounted for sits on its row** (2026-11-03). The card at the foot of
+- **What is still unaccounted for sits on its row** (2026-11-03, user 001). The card at the foot of
   Accounts is gone: a ⚠ beside the balance of the account a gap belongs to, its story on hover; a
   gap that belongs to no account is one line above the table; with none, nothing is shown.
 
@@ -850,10 +932,10 @@ signed, open the app once with System Settings → Privacy & Security → Open A
 
 The first public release. It gathers everything built under the old two-digit numbers: the
 entries of what was called 1.3 come first, then those of 1.2, 1.1 and 1.0 under their old names.
-Three-digit versions from here on (2026-11-03).
+Three-digit versions from here on (2026-11-03, user 001).
 
 
-- **Four smaller things** (2026-11-03).
+- **The four smaller things a first owner noticed** (2026-11-03, user 002).
   - A page slides in and never fades: a fade held by a throttled browser read as a blank page.
   - Subscriptions says what one is — anything charged again and again, a parking app as well as
     a streaming service.
@@ -862,44 +944,46 @@ Three-digit versions from here on (2026-11-03).
   - An import records how long each stage took (`seconds` in its record; the summary adds rebuild
     and the checks), and the setup draft says how long it took. Tokens are the app's to count.
 
-- **Accounts lists accounts, in dollars** (2026-11-03). A home, a car or anything else
+- **Accounts lists accounts, in dollars** (2026-11-03, user 001). A home, a car or anything else
   that is not money is no longer a row: it is on Home under Other assets, and the last row says
   what it adds to make net worth. Every balance is in dollars — an institution is one figure, an
   account in yuan or US dollars shows its own amount beneath and the rate on hover (DESIGN.md §7
   names the table as one of the two places currencies are converted). A date from another year
   carries its year on Home too.
 
-- **A table taller than the window folds** (2026-11-03). Accounts by institution and
+- **A table taller than the window folds** (2026-11-03, user 001). Accounts by institution and
   Holdings by group show only their group rows, each with how many accounts or holdings it holds,
   when the table would run past the bottom of the window; a click opens one. A short table stays
-  open.
+  open. On user 001's pages both fold; on user 002's four accounts nothing does.
 
-- **A narrow window collapses instead of cutting off** (2026-11-03). The page works
+- **A narrow window collapses instead of cutting off** (2026-11-03, user 001). The page works
   from 800px (it needed 1120). Below 1120px cards that sit side by side stack, a table drops its
   secondary `.opt` columns (Accounts' *For*, Holdings' *Accounts* and *Qty*), and a long value
-  wraps. `check_render` adds 800px; L1 and L2 follow.
+  wraps. `check_render` adds 800px; L1 and L2 follow. Checked on two owners' pages at 800, 900,
+  1000 and 1119px.
 
-- **Accounts reads at a glance** (2026-11-03). The *Held in <currency>* and *Money
+- **Accounts reads at a glance** (2026-11-03, user 001). The *Held in <currency>* and *Money
   lent* cards are gone; the table says both. It is four columns now — the account with its type
   and number beneath, what it is for in one line, the date, the balance — the biggest institution
   and account first, another currency's group row with roughly what it is in dollars, and a
   balance under a dollar muted. Each institution is a band in ink, rows have room, a broker's long
   account number is cut to its last four, and a date from another year carries its year. A borrower gone quiet moves to the card of what is missing.
 
-- **Accounts sits under Home; Records is the Monthly import** (2026-11-03). Records held
+- **Accounts sits under Home; Records is the Monthly import** (2026-11-03, user 001). Records held
   two kinds of page: Accounts answers where the money is, which is net worth opened up, and
   Updates and Statements answer whether the data is in and what each update changed. Accounts
-  moves under Home, and the other two are the *Monthly import* group. 17 pages, 5 groups, as before.
+  moves under Home, and the other two are the *Monthly import* group, the word the owner
+  already uses. 17 pages, 5 groups, as before.
 
-- **The import day defaults to the 1st** (2026-11-03), not the 26th. Any day works;
+- **The import day defaults to the 1st** (2026-11-03, user 001), not the 26th. Any day works;
   setup asks, and the one that suits the owner is the right one. A workspace keeps its own.
 
-- **Home shows what the month cost** (2026-11-03). The fourth card is *Spent in
+- **Home shows what the month cost** (2026-11-03, user 001). The fourth card is *Spent in
   <month>*, the whole month's spending with bills & housing and everyday beneath it, in place of
   what is left of Everyday, which stays on This month. Before a purchase in today's month it shows
   the newest month the statements reach.
 
-- **Six fixes to a first setup** (2026-11-03).
+- **Six things a first owner tripped on** (2026-11-03, user 002).
   - A bill paid in parts is seen: D21 adds up one payee's debits in a month, and when nothing
     matches it names the nearest payee and amount instead of saying the payment appears nowhere.
   - A browser's copy number on a statement's name (`October 13, 2026 (1).pdf`) is named, not
@@ -912,15 +996,16 @@ Three-digit versions from here on (2026-11-03).
   - Setup asks a pick-one question in the form and a typed amount in chat, and after an
     interrupted form goes on in chat.
 
-- **Custom funds are not offered yet** (2026-11-03). The code is in —
+- **Funds an owner names, built but not announced** (2026-11-03, user 001). The code is in —
   `funds.json` `funds`, a Funds card on Budget when one exists, D13's checks and two selftest
-  faults (61) — and nothing in setup, the demo or the guides offers it.
-- **A download holds only what a user runs** (2026-11-03). `.gitattributes` leaves the
-  demo site, its deploy workflow, the diagram sources and the demo generator out
-  of a release's zip; they stay in the repository, and the documents link there. The zip passes
+  faults (61) — and nothing in setup, the demo or the guides offers it: customisation arrives
+  with 2.0.
+- **A download holds only what a user runs** (2026-11-03, user 001). `.gitattributes` leaves the
+  demo site, its deploy workflow, the diagram sources, the demo generator and the competitor survey
+  out of a release's zip; they stay in the repository, and the documents link there. The zip passes
   every checker and the selftest on its own.
 
-- **No pay and nothing invested read as a plan, not a failure** (2026-11-03). D13 no
+- **No pay and nothing invested read as a plan, not a failure** (2026-11-03, user 002). D13 no
   longer fails a plan with no pay: it is living off savings, a note; a plan above some pay is a
   warning naming the gap. Budget says how each month is planned, not how a paycheque is split.
   With an empty pot, Drawdown says there is nothing to draw from yet instead of "runs out at" the
@@ -928,72 +1013,72 @@ Three-digit versions from here on (2026-11-03).
   Holdings rate line appear only when something is held in US dollars. A selftest check sets the
   demo's pay to $0 and expects a clean run.
 
-- **The preset funds are gone** (2026-11-02; findata schema 18, `tools/migrate_17to18.py`).
+- **The preset funds are gone** (2026-11-02, user 001; findata schema 18, `tools/migrate_17to18.py`).
   Their roles were too rigid, and an overspent month took money from a trip on the page. Leftover
   everyday money now stays where it is. The migration keeps each fund in `decisions/`. Custom funds
   are on the roadmap. Two selftest faults went with them (59 faults).
 
-- **Big buys are gone for now** (2026-11-02; findata schema 17, `tools/migrate_16to17.py`).
+- **Big buys are gone for now** (2026-11-02, user 001; findata schema 17, `tools/migrate_16to17.py`).
   The threshold, the card, the fund role and the word asked a first-time reader to learn something
   before the basics were solid, and misread a cash withdrawal or a large grocery trip. Everything
   everyday counts against Everyday. The migration keeps what it removes in `decisions/`, so it can
   come back. On the roadmap once the basics are done.
 
-- **Education is an ordinary category** (2026-11-02; findata schema 16,
+- **Education is an ordinary category** (2026-11-02, user 001; findata schema 16,
   `tools/migrate_15to16.py`). It was a group of its own because tuition ends, which mixed what money
   bought with whether it continues after FIRE. A month now has three parts, and `plan.json`
   `notInFire` marks what stays out of the FIRE target, Education by default. The target does not change.
 
-- **The tool uses the page's words** (2026-11-02; findata schema 15,
+- **The tool uses the page's words** (2026-11-02, user 001; findata schema 15,
   `tools/migrate_14to15.py`). The `allowance` flow is `everyday`, and the category groups are
   `bills`, `everyday` and `education`, in the register, the code and the documents.
 
-- **One name, and a month that adds up** (2026-11-02: nobody could say what
+- **One name, and a month that adds up** (2026-11-02, user 002 and user 001: neither could say what
   the allowance was). Free to spend, Everyday and allowance were one thing under three names; the
   page says Everyday. Spent in a month is shown split into bills & housing, everyday, and big buys
   or education when the month has them, and the Big buys card appears only when there is one. Setup
   ends with the owner's last full month in one sentence.
 
-- **A chequing account's bills and cash count as spending after setup** (2026-11-02;
+- **A chequing account's bills and cash count as spending after setup** (2026-11-02, user 002;
   findata schema 14, `tools/migrate_13to14.py`). Setup gave a chequing account a spending tag only
   if its first statements showed a debit purchase, and the import quietly skipped the rest, so bills
   and cash were in no figure. Every chequing account now has the tag, D30 fails a row typed as
   spending that is not in `spending.csv` (61 faults), and the migration files what was missed.
-- **Ready means ready** (2026-11-02). `ready.py` passed, then an encrypted statement
+- **Ready means ready** (2026-11-02, user 002). `ready.py` passed, then an encrypted statement
   stopped the draft with a traceback, because pypdf needs `cryptography` for it. `ready.py` now
   checks both, and a missing one is said in a sentence.
-- **The selftest answers for the tool, not for the inbox or an optional browser** (2026-11-02). It
-  copied the real `inbox/`, so one statement preflight could not name failed 13 checks; the copy's
-  inbox is now empty. Without playwright, the two render faults say "not run" instead of failing,
-  and setup's last step no longer offers the download.
-- **More of a first import is sorted, and the frequent ones come first** (2026-11-02).
+- **The selftest answers for the tool, not for the inbox or an optional browser** (2026-11-02,
+  user 002). It copied the real `inbox/`, so one statement preflight could not name failed 13 checks;
+  the copy's inbox is now empty. Without playwright, the two render faults say "not run" instead
+  of failing, and setup's last step no longer offers the download.
+- **More of a first import is sorted, and the frequent ones come first** (2026-11-02, user 002).
   The starter map grows to 729 public Canadian chains and kinds of business, and the one table to confirm is
   ordered by how often a merchant appears, after any question about money.
-- **A plan above take-home is not called a paycheque** (2026-11-02). With take-home of
+- **A plan above take-home is not called a paycheque** (2026-11-02, user 002). With take-home of
   $0 the flow chart said Take-home $3,150. It now says Planned, is titled for the plan, says the
   gap under it, and marks each committed line planned: a chart of the plan shows no payment as made.
 
-- **A chequing statement whose amounts sit alone on a line is read** (2026-11-02). A long
+- **A chequing statement whose amounts sit alone on a line is read** (2026-11-02, user 002). A long
   description can wrap so its last line holds only the amounts; the BMO parser refused the whole
   statement, and the RBC parser took the first amount for words. Both now read it, and the selftest
   renders that shape for both.
-- **A new plan figure reaches the page** (2026-10-30). Every page turn saved the planning figure,
+- **A new plan figure reaches the page** (2026-10-30, user 001). Every page turn saved the planning figure,
   the allowance and the other plan numbers in the browser, so an open or reopened page kept the old
   ones after a rebuild, and the target did not move. An edit now holds only until the built value changes.
-- **FINANCE.md names the research behind the × 25** (2026-10-30), what it does not cover, and
+- **FINANCE.md names the research behind the × 25** (2026-10-30, user 001), what it does not cover, and
   which spending figures are the tool's own.
-- **The Spending baseline is an average now, not a median** (2026-10-30). Three months' median
+- **The Spending baseline is an average now, not a median** (2026-10-30, user 001). Three months' median
   swung with whichever months were latest, and left the big months out. It covers up to twelve usable
   months, and the drift warning reads it. It sets nothing.
 - **The page says its version again**: the sidebar had read v1.0 through 1.1 and 1.2.
-- **Home's net-worth rows open to their accounts** (2026-10-30). "How much cash, and
+- **Home's net-worth rows open to their accounts** (2026-10-30, user 001). "How much cash, and
   where" had only a total on Home and a table sorted by bank on Accounts. Click Cash, or any row,
   and it lists the accounts behind it in place; the amounts sum to the row.
-- **A gift that went straight into the broker counts** (2026-10-30). Family support
+- **A gift that went straight into the broker counts** (2026-10-30, user 001). Family support
   wired to a brokerage account reached no bank ledger, so the income page never saw it. `plan.json`
   `brokerGifts` declares such a deposit; it lands on the month's Gift line, and D29 fails one the
   broker's export does not show.
-- **Money from family is Gift; Rent is no longer an income source** (2026-10-30). Family
+- **Money from family is Gift; Rent is no longer an income source** (2026-10-30, user 001). Family
   support was counted with Other income, hiding how much of the income it was. It has the Gift
   line now, and a question about money from no named sender offers it. A received row typed Rent
   counts with Other.
@@ -1012,14 +1097,14 @@ Three-digit versions from here on (2026-11-03).
 - **Cash back imported before 1.3 is found again** (findata schema 13, `tools/migrate_12to13.py`).
   Every card statement in `archive/` is read again by its parser, and a cash-back or redemption
   credit not yet in `rewards.csv` is written there with its statement's tag.
-- **Cash back is income, on a line of its own** (2026-10-30). A card's cash-back redemption sat as a
-  credit nobody claimed. The import now files a card credit that names cash back or a redemption
-  into `rewards.csv` — a fact, tagged with its statement — and the Income page shows it as
-  **Rewards** in the year by source, with a Glossary entry: income, never pay, and like investment
-  income it never reaches chequing. D2 holds every reward row to a known statement tag. The selftest
-  puts a cash-back credit on a card statement and expects it in rewards.csv, out of spending, and on
-  the page.
-- **The selftest passes when run as root** (2026-10-30). The all-or-nothing case
+- **Cash back is income, on a line of its own** (2026-10-30, user 001's call on user 002's
+  report). A card's cash-back redemption sat as a credit nobody claimed. The import now files a
+  card credit that names cash back or a redemption into `rewards.csv` — a fact, tagged with its
+  statement — and the Income page shows it as **Rewards** in the year by source, with a Glossary
+  entry: income, never pay, and like investment income it never reaches chequing. D2 holds
+  every reward row to a known statement tag. The selftest puts a cash-back credit on a card
+  statement and expects it in rewards.csv, out of spending, and on the page.
+- **The selftest passes when run as root** (2026-10-30, user 002). The all-or-nothing case
   made the import's last step fail by turning `archive/` read-only, which root writes through:
   in a cloud session the run succeeded and the case reported a failure. It now puts a file
   where the folder should be, which stops anyone.
@@ -1030,7 +1115,7 @@ Three-digit versions from here on (2026-11-03).
   twelfth of it in each of the twelve months from the one it was paid in, while the month's and
   the year's totals keep it whole. Found by itself only once there is a year of rows; until
   then, said. The selftest marks one merchant yearly and expects its rows marked and no other.
-- **An account seen only in payments is asked about by its number** (2026-10-30).
+- **An account seen only in payments is asked about by its number** (2026-10-30, user 002).
   A card-only owner's statements show every payment coming from a chequing account that was
   never registered, so net worth was the card's debt; a chequing ledger showed three other
   account numbers. `seen_accounts.py` reads an account number where it is shaped like one —
@@ -1038,7 +1123,7 @@ Three-digit versions from here on (2026-11-03).
   accounts. Setup's question about missing accounts now lists each one, with how often and how
   much moved; the import says when a new one appears. The selftest points one transfer at an
   unregistered account and expects it named, and the demo's own transfers to name none.
-- **Pay that arrives by e-Transfer is offered as pay** (2026-10-30). Money in from no
+- **Pay that arrives by e-Transfer is offered as pay** (2026-10-30, user 002). Money in from no
   named sender waited as Other income however regular it was. When the same amount came in at
   least two earlier months, the question now suggests Pay, and answering it retypes the ledger
   row; money in is answered with what it was — Pay, Other income, Own money, Paid back — on the
@@ -1047,18 +1132,18 @@ Three-digit versions from here on (2026-11-03).
   reached `spending.csv` in a real import. The selftest puts the same e-Transfer in three
   statements and expects Pay suggested and the row retyped once confirmed.
 - **A renamed statement is still recognised, and a shared filename is told apart by the
-  account it prints** (2026-10-30). An upload that turns spaces and commas into
+  account it prints** (2026-10-30, user 002). An upload that turns spaces and commas into
   underscores (`April_16_2026.pdf`) is read as the bank's own name. Two documents under one
   pattern — a card and a chequing account, both `<Month D, YYYY>.pdf` — were told apart by the
   close day the name carries; the statement's printed account now decides, and the close day is
   only the fallback. The archived name carries the account's tag either way. The selftest drops
   one statement renamed and the card under the chequing's date, and expects both filed right.
-- **Big buys sit beside Free to spend** (2026-10-30). The card was the last on This
+- **Big buys sit beside Free to spend** (2026-10-30, user 001). The card was the last on This
   month, under the chosen category's purchases, so a long list pushed it off the screen. It is
   the other half of the month — every purchase at or over the threshold — so it now shares the
   top row: the total, how many and which fund paid, the four largest, and when there are none,
   what would land there.
-- **The page fits the screen it is on** (2026-10-30). A chart's drawing was a fixed
+- **The page fits the screen it is on** (2026-10-30, user 001). A chart's drawing was a fixed
   940-wide `viewBox` scaled to the card, so its height and its text grew with the window's
   width: on a 32-inch screen it fitted, on a laptop the monthly chart sat below the fold and a
   card was seen by halves. Every chart is now drawn at the card's real width, with a height
@@ -1066,8 +1151,8 @@ Three-digit versions from here on (2026-11-03).
   out" and the year by category sit side by side, the category rows are tighter, and the year
   pills have room under them. R3 also fails a chart drawn narrower than its own box, which is
   what a pinned height does now that the drawing is not stretched.
-- **Every merchant gets the fifteen categories, not only the old subscriptions** (2026-10-30;
-  findata schema 12, `tools/migrate_11to12.py`). The move to fifteen categories re-filed
+- **Every merchant gets the fifteen categories, not only the old subscriptions** (2026-10-30,
+  user 001; findata schema 12, `tools/migrate_11to12.py`). The move to fifteen categories re-filed
   only what had been Subscription, so an owner's other merchants stayed in the seven old ones: a
   pharmacy in Shopping, a dentist and a phone plan in Other, and Health, Bills and Education
   stayed empty. The migration holds every merchant against the starter map and asks each better
@@ -1109,7 +1194,7 @@ Three-digit versions from here on (2026-11-03).
   rest band. The migration moves each Subscription merchant to the starter map's category or
   Other, and asks. The selftest checks the repeats, the calibration and the groups.
 
-- **No false alarms on a first import** (2026-10-29). Three rules ended a clean
+- **No false alarms on a first import** (2026-10-29, first user). Three rules ended a clean
   first import with exit 2. D4 called two identical charges on one statement a duplicate; a
   statement is imported whole, so they are two purchases and now a note — what D4 still fails is
   one purchase under two statements of an account, which is how a real double import looks. D15
@@ -1122,20 +1207,20 @@ Three-digit versions from here on (2026-11-03).
   in: the Claude desktop app's Code tab (not Chat), this folder, *set this up*. The start section
   is five steps with no git and no terminal — download the ZIP, choose the folder, drop the
   files, say it — in English and Chinese. The screenshots a step are still to come.
-- **Every suggestion confirmed in one table** (2026-10-29): one question a merchant was too
-  many questions. `update-dashboard/scripts/confirm.py` lists every open item numbered, with
+- **Every suggestion confirmed in one table** (2026-10-29, first user: one question a merchant
+  was 104 questions). `update-dashboard/scripts/confirm.py` lists every open item numbered, with
   what it was filed as; `--write --ok --set 3=Shopping` answers them all at once — merchants.json,
   every spending row of that merchant and decisions.json follow, and the page is rebuilt. A
   merchant seen once is refused as a Subscription. New merchant questions now carry the merchant
   as `match`.
-- **A second account after the first** (2026-10-29). `setup/scripts/add_account.py`
+- **A second account after the first** (2026-10-29, first user). `setup/scripts/add_account.py`
   drafts the register row and the monthly document of every account in `inbox/` the register
   does not have, with the scaffold's own code; the import after it is the account's first, and
   now creates its line in banks.json (it used to skip an account banks.json did not list, so net
   worth stayed put). Found on the way: setup wrote a new ledger's header without `type` and
   `label`, so every row the first import typed in it was unreadable. The columns are said once
   (`layout.LEDGER_COLS`), an import repairs a short header it finds, and D22 fails one (59 faults).
-- **Spending only, if that is all you bring** (2026-10-29). A page whose data has
+- **Spending only, if that is all you bring** (2026-10-29, first user). A page whose data has
   not arrived — Income with no chequing statement, Investment income with no broker activity,
   the Investing pages, FIRE and Drawdown with nothing invested — moves into one folded
   *Waiting for data* group at the foot of the sidebar, saying what it waits for, and comes back
@@ -1146,18 +1231,18 @@ Three-digit versions from here on (2026-11-03).
   (a mutation that changes nothing is now *not exercised*); and the round trip of an owner's
   card disagreed with the register by a credit the books never filed (the synthetic statement
   now carries it).
-- **Every chequing row gets a type** (2026-10-29). Some chequing rows were left blank; the
+- **Every chequing row gets a type** (2026-10-29, first user: 64 rows were left blank). The
   import now recognises a **Bill** (property tax, insurance, a phone or internet plan, utilities,
   a pre-authorised payment), **Government** money (a tax refund, the GST/HST credit, a benefit —
   counted with Other income), **Cash** taken out at a machine, and a transfer to or from an
   account the register does not have, which is typed Transfer and asked. FINANCE.md §2 says
   where each one counts.
-- **Ready before it starts** (2026-10-29). Setup's first step is now
+- **Ready before it starts** (2026-10-29, first user). Setup's first step is now
   `setup/scripts/ready.py`: Python, the PDF reader and what is in `inbox/`, with the one command
   for anything missing, before a single question. The skill says up front that setup is five
   steps and about twenty minutes, starts each message with where it is, and runs the first
   import as step 4 instead of leaving it for later.
-- **A number you never gave is not shown as one** (2026-10-29). A question skipped
+- **A number you never gave is not shown as one** (2026-10-29, first user). A question skipped
   at setup used to land as $0 take-home, $0 investing and a 1990 birth year, and the page showed
   them as facts. Setup now writes `null`; Home, Budget and FIRE say *Not set* with the way to set
   it, the target and the drawdown are not drawn without their inputs, and the figures table in
@@ -1165,10 +1250,13 @@ Three-digit versions from here on (2026-11-03).
   and stops comparing the split with an income nobody gave; D15 expects Not set exactly where a
   number is missing. check_render no longer measures a chart the page has hidden. The selftest
   builds a copy with all five unanswered.
-- **The selftest gives an answer on an owner's own data** (2026-10-29). A fault
+- **The selftest gives an answer on an owner's own data** (2026-10-29, first user). A fault
   with nothing to plant it in — a fund to overclaim, in a workspace with no fund — crashed the
   whole run with an IndexError and no verdict. It is now listed as not exercised, and the rest
   runs. In the demo, which carries one of everything, the same case is still a failure.
+- **The live demo on a phone** (2026-10-29). The demo's front door shows a phone the screenshots,
+  in Chinese or English by the phone's language, with a button that sends the link to a
+  computer; a wide screen goes straight to the page.
 
 ### Built as 1.1
 
@@ -1199,8 +1287,8 @@ Three-digit versions from here on (2026-11-03).
   idempotent. An owner's workspace is measured against today as before. A new fault (D9) plants a
   rate months older than the demo's data and expects the warning: 57 faults.
 
-- **A first import is already mostly sorted** (2026-10-28). A first import used to put every
-  purchase in Other. `setup/data/starter_merchants.json` maps about ninety common
+- **A first import is already mostly sorted** (2026-10-28, from a first user, whose first import
+  put every purchase in Other). `setup/data/starter_merchants.json` maps about ninety common
   Canadian chains — grocery chains and Costco, gas stations, fast food and delivery, pharmacies,
   transit, streaming — to a category. For a merchant the workspace's own `merchants.json` does
   not know, the import files it as the starter map suggests and still asks it in
@@ -1208,15 +1296,15 @@ Three-digit versions from here on (2026-11-03).
   pattern suggests Subscription (a first sighting never repeats yet), so a streaming service
   starts as Entertainment. Public chain names only.
 
-- **A chequing statement with long descriptions is read** (2026-10-28). BMO chequing
-  statements with long descriptions were refused. A description that wraps so its amounts land
+- **A chequing statement with long descriptions is read** (2026-10-28, from a first user, whose
+  nine BMO chequing statements were all refused). A description that wraps so its amounts land
   on the second or third line is joined back into one row (`bmo_banking`; `rbc_banking` already
   did this), and a number pypdf reads with a space beside its comma — `1 ,215.05`, `3, 000.00` —
   closes up for every parser before it is matched. `tools/fixtures.py` rows can ask for both
   (`wrap`, `split`); the selftest renders a BMO and an RBC statement with them and expects every
   row back whole.
 
-- **A Mastercard in credit is read** (2026-10-28). A BMO Mastercard paid past
+- **A Mastercard in credit is read** (2026-10-28, from a first user). A BMO Mastercard paid past
   zero prints its balances with `CR` — "Total balance $100.00 CR", and on the next statement
   "Previous total balance … CR" — and the parser could not find its summary, so the statement
   went to be read by eye. It now reads them as a closing balance below zero, the way the Visa's
@@ -1224,7 +1312,7 @@ Three-digit versions from here on (2026-11-03).
   can render a Mastercard that closes in credit (`overpay`) or opens in it; the selftest reads
   one of each.
 
-- **Your data stays out of a public clone** (2026-10-28). Setup, when it
+- **Your data stays out of a public clone** (2026-10-28, from a first user). Setup, when it
   writes a real workspace, adds `findata/`, `dashboards/` and `decisions/` to `.gitignore` and
   installs `setup/scripts/guard.py` in the clone's pre-commit hook: a commit carrying the owner's
   data while the repository has any remote is refused (G1). `.gitignore` alone could not do it —
@@ -1235,9 +1323,9 @@ Three-digit versions from here on (2026-11-03).
 
 ### Built as 1.0
 
-The tool is the repository; every workspace is an instance of it.
+The tool is the repository; every workspace, the author's included, is an instance of it.
 
-- **To do comes off the page** (2026-10-28). The page, its sidebar dot and the
+- **To do comes off the page** (2026-10-28). The owner's call. The page, its sidebar dot and the
   "Worth a second look" check are gone; an old link opens Updates. The import still writes its
   questions to `decisions.json` and asks them in the conversation. 17 pages.
 
@@ -1255,7 +1343,7 @@ The tool is the repository; every workspace is an instance of it.
   build reads it as written; a card in credit counts as spendable cash. `tools/migrate_9to10.py`
   turns the `debts` in an existing `banks.json`.
 
-- **Home loses its to-do list; Records stays open** (2026-10-28). With Rules:
+- **Home loses its to-do list; Records stays open** (2026-10-28). The owner's call, with Rules:
   "What needs you today" is gone from Home; what waits is on To do, and the sidebar dots still
   mark a page that needs a look. Records no longer folds away at the foot of the sidebar.
 
@@ -1268,8 +1356,8 @@ The tool is the repository; every workspace is an instance of it.
   and under money lent. Statements keeps the import day and how many sources are older than a
   month. With every group moved over, the `?` mark and its code are gone from the page.
 
-- **Rules comes off the page, for now** (2026-10-28). Rules done well are hard, and the basics
-  come first. The page, its sidebar dot and the rule lines on Home are gone; the
+- **Rules comes off the page, for now** (2026-10-28). The owner's call: rules done well are hard,
+  and the basics come first. The page, its sidebar dot and the rule lines on Home are gone; the
   dry-powder band is still judged on Portfolio and, when it is broken, on Home. `rules.json` keeps
   everything it held, and D26 stands down while no page runs a principle (its planted fault
   goes with it: 55). 18 pages.
@@ -1313,10 +1401,11 @@ The tool is the repository; every workspace is an instance of it.
   the table is gone.
 
 - **DESIGN.md holds rules only** (2026-10-28). It states what is true today; how each rule came
-  about — the dates, the measurements, what was there before — moved out of it. Rules that described
-  pages long gone (Overview's donuts, Month by Month, the Cash flow page, the Insights and Tasks
-  tabs) were dropped, and the ones that had drifted from the page were corrected: the sidebar is
-  210px in five sections, no page has a description line, Home is in no pill list.
+  about — the dates, the measurements, what was there before — moved to *How the design rules
+  came about* at the end of this file. Rules that described pages long gone (Overview's donuts,
+  Month by Month, the Cash flow page, the Insights and Tasks tabs) were dropped, and the ones that
+  had drifted from the page were corrected: the sidebar is 210px in five sections, no page has a
+  description line, Home is in no pill list.
 
 - **Spending, written to the card rules** (2026-10-28). This month, Year and Subscriptions keep
   a label, a number and at most one fact per card; the long captions (coverage lines, "click a
@@ -1406,8 +1495,8 @@ The tool is the repository; every workspace is an instance of it.
   principle checks.
 
 - **High-level rules on the Investing overview** (2026-10-27). The card showed only what the page
-  happened to compute — the band and the transfers — so a rule that was broken could go unseen
-  there. rules.json `principles` now lists your rules in your words, each naming a check
+  happened to compute — the band and the transfers — so the owner's most broken rule never
+  appeared on it. rules.json `principles` now lists her rules in her words, each naming a check
   run on today's data: pay yourself first, the dry-powder band, a reason and a date ahead for every
   holding in a named bucket, each holding in the account `placement` says it belongs in, earmarked
   money kept out, money abroad never dry powder (and the holdings cap, where one is set). Without
@@ -1441,8 +1530,11 @@ The tool is the repository; every workspace is an instance of it.
   spending. D19 knows the two new axis values, D23 re-derives each loan. Before this, a loan
   vanished from net worth the day it was made, and only its repayments showed, as a grey line.
 
-- **The product is 玉蟾 · Jade Toad** (2026-09-14). It was Jade Rabbit. The mark is the Majiayao
-  frog motif (c. 2500 BCE: round head, one spine, four bent limbs,
+- **The product is 玉蟾 · Jade Toad** (2026-09-14). It was Jade Rabbit. The owner wanted a name from
+  Chinese myth that is a woman's, an animal's and a goal's at once, and the toad is all three: in the
+  earliest telling (《淮南子》) Heng'e reaches the moon and becomes its toad, and 蟾宫折桂 — plucking
+  the cassia in the toad palace — is the idiom for reaching a hard goal, which is what a FIRE number
+  is. The mark is the Majiayao frog motif (c. 2500 BCE: round head, one spine, four bent limbs,
   three toes) inside a full moon; `docs/logo.svg` is the source, the sidebar coin and `docs/hero.png`
   are drawn from it, and the wordmark is still the one `PRODUCT` constant the page reads, never typed.
   The repository is named `jade-toad` and public since 2026-09-15; the old address redirects.
@@ -1458,9 +1550,10 @@ The tool is the repository; every workspace is an instance of it.
   three governing documents say nothing about anyone.
 - The `setup` skill writes a whole workspace from an interview; the investment page checks one
   thing (`rules.json` buckets against their target bands) and shows the rest as the owner's notes.
-- **The page talks about your money, never about itself** (2026-09-10). Copy that said "I",
-  explained how a number was made, or put rule numbers and file names on screen was rewritten;
-  DESIGN.md §5b carries the seven rules and lint S8 holds the page code to them.
+- **The page talks about your money, never about itself** (2026-09-10). The owner: "the UI
+  language has too much AI in it." Copy that said "I", explained how a number was made, or put
+  rule numbers and file names on screen was rewritten; DESIGN.md §5b carries the seven rules and
+  lint S8 holds the page code to them.
 - `alerts.json` is retired (findata schema 3; `tools/migrate_2to3.py` moves a workspace). Each
   update now appends one record to `imports.json` — the files, what changed, what was noticed,
   what was decided without asking, what the owner was asked — and every item still waiting for
@@ -1469,25 +1562,26 @@ The tool is the repository; every workspace is an instance of it.
   and one sentence under the net worth in the page header says how far the numbers reach, what is
   still missing and how many items are waiting. `profile.json` carries `schema`, and `sync.py`
   refuses to copy a tool that builds a newer shape than the workspace has.
-- **Setup starts from the files** (2026-09-12). The first real clone showed the interview was about
-  thirty answers typed by hand into a shape only the scaffold knew. Now the owner drops last month's
-  files first and `setup/scripts/propose.py` drafts the answers from them: every PDF is offered to
-  every parser, the broker exports are recognised by their columns, and the draft carries the
-  accounts (bank, product, kind, number, balance, closing day), the monthly files (filename pattern,
-  parser, where each lands) and a first plan (take-home from payroll, the investing amount from what
-  reached the broker, an allowance from the cards) — with where each value came from, and the
-  questions the files cannot answer. The scaffold refuses a draft while a question is open, and the
-  same files become the first import. The parsers now also report the product, the holder and the
-  kind printed on a statement. Two scaffold fixes the run exposed: a refused setup no longer clears
-  the demo ledgers first, and accounts abroad get a screenshot document so preflight can name the
-  screenshots. The selftest drafts a setup from the synthetic statements.
+- **Setup starts from the files** (2026-09-12). The first real clone showed the interview was
+  about thirty answers typed by hand into a shape only the scaffold knew. Now the owner drops last
+  month's files first and `setup/scripts/propose.py` drafts the answers from them: every PDF is
+  offered to every parser, the broker exports are recognised by their columns, and the draft
+  carries the accounts (bank, product, kind, number, balance, closing day), the monthly files
+  (filename pattern, parser, where each lands) and a first plan (take-home from payroll, the
+  investing amount from what reached the broker, an allowance from the cards) — with where each
+  value came from, and the questions the files cannot answer. On the author's own August files it
+  found 15 of 20 accounts and all 9 monthly files; the scaffold refuses a draft while a question
+  is open, and the same files become the first import. The parsers now also report the product,
+  the holder and the kind printed on a statement. Two scaffold fixes the run exposed: a refused
+  setup no longer clears the demo ledgers first, and accounts abroad get a screenshot document so
+  preflight can name the screenshots. The selftest drafts a setup from the synthetic statements.
 - **The cash-flow rows are derived, and the Cash flow page is gone** (findata schema 9, 2026-09-10).
   `cashflow.json` was the one copy in the workspace nothing re-derived: the monthly income rows
   the Income page reads are sums of the typed ledgers, and are computed at build now
   (`cashflow_rows` in rebuild.py) — a retyped e-Transfer changes the page on the next rebuild
   instead of waiting for someone to rewrite the table. The counterparty (someone repaying a loan)
   is `counterparty` on their ledger's row in the register's `documents[]`, where D10 reads it.
-  The Cash flow page itself went — nothing on it was worth a page; the
+  The Cash flow page itself went at the owner's word — nothing on it was worth a page; the
   pay-yourself-first check lives on Home and Monthly plan, judged on the broker's record. D22
   warns on a cash-flow ledger row with no type, since an untyped row now counts in nothing.
 - **A fund's contribution is a flow** (findata schema 8, 2026-09-10). The `monthly` a fund used to
@@ -1574,6 +1668,8 @@ The tool is the repository; every workspace is an instance of it.
   the files and false of their contents: what Claude reads to do its part — the rows a parser
   pulls out, a statement no parser can read, the owner's answers — goes to Anthropic like anything
   said in Claude Code. The three front doors (README, README.zh, the Chinese guide) now say so.
+  Doing better than saying so — a local orchestrator that hands the model only a summary and the
+  items needing judgement — is the next step, not this one.
 - **The import is one local run** (2026-09-14). `update-dashboard/scripts/update.py` does
   Steps 0–7 of the skill for every file a parser can read — names the files, parses and
   reconciles each statement, files the purchases by merchant, writes the ledgers and the
@@ -1589,15 +1685,20 @@ The tool is the repository; every workspace is an instance of it.
   the first dry run on a real workspace showed RBC downloads arrive as `20260819.pdf`, a name
   the register cannot match — such a PDF is now offered to every parser and named by the
   account the statement prints, the way setup drafts the register.
-- **A statement read by eye is transcribed, not written** (2026-09-15). No new parsers for
-  now; a bank without one is read by the model. So that path goes through the
+- **Who it is for, and which banks come next** (2026-09-15). The owner's call: people in a
+  similar situation — a paycheque, accounts at the big five banks, one of the three brokers most
+  people use. README says so, and names the parser order: RBC and BMO exist; TD, Scotiabank and
+  CIBC next; then Questrade and Interactive Brokers beside Wealthsimple. Until a bank has a
+  parser its statements are read by hand, and README says that too.
+- **A statement read by eye is transcribed, not written** (2026-09-15). The owner's call: no
+  new parsers for now; a bank without one is read by the model. So that path goes through the
   same script: the model hands the rows and the printed totals back as JSON (`update.py --hand`),
   the script reconciles them the way it reconciles a parser's — chain from opening to closing,
   debits and credits against the totals — refuses what does not add up, and files what does
   like everything else. The selftest takes the savings statement's parser away, drops it under
   a name nothing matches, expects the stop, then the demo's own rows back from a transcription,
   and a refusal for one that is ten dollars off.
-- **The demo is complete on the day it shows** (2026-09-15). A first visitor
+- **The demo is complete on the day it shows** (2026-09-15). The owner's call: a first visitor
   sees a finished page, not "three statements are still missing". The demo's chequing and
   savings ledgers now run to the Sep 5 statement (the one due on its Sep 8 "today"), the
   documents that started in May or June carry `from` so the grid stops owing months before
@@ -1605,3 +1706,77 @@ The tool is the repository; every workspace is an instance of it.
   "Everything due has arrived" apart from the two open items, which stay: they are the queue
   the page is for. The unnamed $200 e-Transfer the demo asks about is now a real row in the
   ledger, typed Other income meanwhile, as the record says.
+
+## How the design rules came about
+
+Moved out of DESIGN.md on 2026-10-28, so the rules there can stay short. Newest last.
+
+- **2026-08-11** — The Spending dashboard redesign: DESIGN.md is written from everything the
+  owner said that day. White cards on a pale ground, small grey uppercase labels, big numbers,
+  the seven English categories and their colours, settled against a published dashboard style
+  the owner liked.
+- **2026-08-13** — The dashboard shows data from the start of the owner's first full year. FIRE
+  gets its own page; the trajectory chart's x-axis is anchored at that year so it does not drift
+  across a new year. Income joins the monthly and yearly views in its own blue family. The
+  Overview's charts are made symmetrical: income donut left, spending donut right. (Overview was
+  later split up; see 2026-09-06.)
+- **2026-08-14** — Overview loses its five stat cards. Page subtitles are deleted. "At a
+  glance", one status row per tab, goes on Home. A compact layout: tighter padding, gaps and
+  rows.
+- **2026-08-20** — The investment pages are English too; the one language exception is gone.
+  Definitions go in a `?`, one or two sentences — the first version was too long. The headline
+  number of the investing pages is Portfolio, money actually invested.
+- **2026-09-06** — The big UI review, measured page by page on the owner's 32-inch screen:
+  - Desktop only. The page widened from 1280 to 1760px and the narrow-screen block went; what
+    widens is the charts and tables, not the cards.
+  - Charts lost their fixed heights: a fixed height with a `viewBox` had kept the trend chart at
+    940×190 inside a 1434px box. Removing it took the drawing to 1434×290.
+  - `--muted` went from `#898781` (3.50:1, below AA) to `#75736d` (4.62:1). A rule status line
+    had run 242 characters across 1252px, so long text got caps. A 1306px card wrapped around
+    720px of content looked unfinished, so `.tight`. Four stat cards in grid `auto-fit` fitted
+    three, so flex.
+  - Six pages held under 520px; the direction was to add content that answers the page's own
+    question, not to merge pages.
+  - Navigation moved from six top tabs, which had wrapped onto two lines, to a left sidebar,
+    picked from two mock-ups. Every page got a `.pghead`, 38px of top margin ("the whole thing
+    sits too high up"), and a shared `--headh` so the two dividing lines align.
+  - The sidebar's `data through` line was deleted: it took the newest date of every source while
+    three were past 30 days, reporting the best case as the general one.
+  - Copy: no facts strung on `·` ("splitting sentences with dots… is exhausting to read"); one
+    fact per line; sentences as sentences; warnings in a box. Eight tooltips were split onto
+    lines.
+  - The filing grid, in a paper-planner look: dot, ring, grey dot, judged by each statement's
+    own closing day.
+  - Motion, two things only: a 120ms page fade, and reduced motion honoured. Measured: page
+    change fires it once, a month switch or a slider drag never.
+  - The Transactions page was deleted: by category covers it. Chequing line by line, search by
+    merchant and filter by account went with it, and are on the roadmap.
+- **2026-09-07** — The budget is rebuilt as guilt-free spending: the old category caps had
+  contradicted the money rules all along. The first version rendered a Chinese sentence from the
+  data onto a card, hence `zh_` fields the page never reads. Home drops everything by month. The
+  Accounts page is added, because the account list had to be assembled by hand from four files.
+  Net worth by purpose and by reach on Home, after the idea of reporting the rings inside one
+  net worth from Irene Zhu's 10-Year Wealth Dashboard — layered here by the cost of taking money
+  out, since a Canadian RRSP is taxed rather than locked. Accumulating years: the year selector
+  had never been read by the Year chart, and three years of test data showed 24 month pills on
+  two rows and eighteen labels reading `Aug ’24 2024`; hence year as container, month as cursor,
+  and every rolling statistic stating its window.
+- **2026-09-08** — The Accounts table gets a total in the home currency, the second of the two
+  places currencies are added. The import day moves to the 26th.
+- **2026-09-10** — One dashboard: the investment dashboard, a second file with its own sidebar,
+  becomes the Investing group. Records becomes a secondary group; Data sources is renamed
+  Statements. The Updates page replaces a Rule status list that had shown one import's sentences
+  as the state of things for months. Insights is absorbed. The page stops talking about itself
+  ("the UI language has too much AI in it"): no first person, no provenance, no rule numbers.
+  The header's pipeline strip ("Built · 3 checks ✓ · 10/12 sources fresh") becomes one sentence
+  about the numbers.
+- **2026-10-26** — Money in another currency stops being a page: its accounts move to Accounts,
+  its funds to Holdings.
+- **2026-10-27** — The whole-dashboard map: one page, one question, one kind of time. Spending
+  becomes This month then Year; Investing gains Performance; Plan becomes FIRE, Drawdown & care
+  and Spending baseline; Income follows the year only; every investing rule moves onto Rules.
+  To do takes the waiting cards from Updates and the whole Tasks page. Home's two net-worth
+  cards become one. The header's sentence becomes two dates ("no filler").
+- **2026-10-28** — Words on a card: a label, one number, at most one fact; terms with a dotted
+  underline and a Glossary, numbers that open their sum; no subtitles ("every word is designed").
+

@@ -19,7 +19,7 @@
 |---|---|---|---|
 | plan_base | Planning spend | $2,950 /mo | `PLAN_BASE_DEFAULT`, set by hand |
 | fire_target | FIRE target | $885,000 | planning spend × 12 × 25 |
-| net_worth | Net worth | $103,465 | `INVEST.netWorth` + `FOREIGN_CAD`, all currencies |
+| net_worth | Net worth | $103,465 | `INVEST.netWorth` + `FOREIGN.inHome`, all currencies |
 | portfolio | Portfolio | $90,000 | `INVEST.portfolio` — the number FIRE is measured on |
 | progress | Progress | 10.2% | portfolio ÷ target |
 | gap | Gap | $795,000 | target − portfolio |

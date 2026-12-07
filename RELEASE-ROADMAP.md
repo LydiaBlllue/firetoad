@@ -11,6 +11,13 @@ already shipped is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## 1.6.0
 
+- **Every currency valued at the Bank of Canada's daily rate**, kept by day in one table, with
+  your home currency written down.
+- **The app in more than two languages.** Every word comes from one table, so a language is added
+  by filling in a column. French is the first, as a draft until it has been read through.
+
+## 1.7.0
+
 - **Income that needs no work, of every kind.** Rent from a property, royalties, a pension, an
   annuity: each counts toward the day work becomes optional, beside what your investments can
   pay. The goal becomes "income that needs no work covers your spending", not "the portfolio

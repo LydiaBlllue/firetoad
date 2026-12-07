@@ -552,13 +552,14 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
 - **One rule says which language a screen speaks** (`languages.choose`): the owner's choice,
   `.firetoad/settings.json` `lang`, set by the language menu in the dashboard's sidebar, the panel or a
   setup screen; else the first of the system's preferred languages that is a full one here; else
-  English. The app opens every page with `?lang=` that choice, so the dashboard, the panel, the
-  setup and the window's title always agree; switching POSTs `api/lang` and reloads the page. The
-  menu bar follows the system's language, as every Mac app's does. A page opened as a file,
-  outside the app, applies the same rule itself: `?lang=`, else the language that copy last
-  switched to, else the owner's choice baked in at build time (`LANG_DEFAULT`, empty when none
-  was made), else the browser's languages, else English. The built page never depends on the
-  language of the machine that built it. **R10** draws every page in every language but
+  English. The app opens every page with `?lang=` that choice, and sends an address without it
+  on with it, so the dashboard, the panel, the setup and the window's title always agree;
+  switching POSTs `api/lang` and reloads the page. The menu bar follows the system's language, as
+  every Mac app's does. A page opened as a file, outside the app, applies the same rule itself:
+  `?lang=`, else the language that copy last switched to, else the browser's languages, else
+  English. The choice is never built into the page: the built page depends on `templates/` and
+  `findata/` alone, never on the menu or on the language of the machine that built it, so
+  switching never leaves it stale (T1). **R10** draws every page in every language but
   English, drafts included, at the narrowest and widest widths: no key names on screen, no
   undefined, no sideways scroll, and `<html lang>` is the row's tag.
 - What the owner typed (account names, plan lines, holding groups, care tiers) is shown as typed,
@@ -810,6 +811,28 @@ line that a newer version is out or downloaded at a launch that goes to the dash
 Settings → Software Update, and on the panel the next time something is to be done); and the
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
+
+**In the panel the step changes only when the owner presses something** (2026-12-06, user 001: in
+real use steps 2 and 3 moved by themselves). The page forgot which step the owner was on: nine
+things made it load again — files read in the background, files dropped, a balance saved, a
+statement attached, AI assist's suggestions back, an import undone, the tool's copy refreshed,
+Back from the dashboard — and each time it came back on the first thing left to do. Files dropped
+on step 1 threw the page to step 2; files read threw the owner from step 3 back to step 2; Import
+pressed as the reading ended ran, and its result was never shown; and an import's result was on
+screen 1.8 seconds before the page moved on. Now the step is in the page's address, so a page
+that loads again is on the step it was on, whatever made it load; only the panel just opened,
+with no step in its address, lands on the first thing left to do. While files are being read the
+two steps that show them come back named, in place; on the other two nothing happens, and the
+next press loads the page again. The look before an import waits until the files are read, so
+Import is never offered over a page about to load again. An import's result stays until
+*Continue* is pressed, as the sentence after a statement is attached always did. An import undone
+leads to step 1, where the files it put back are listed. *Finish* moves at once: it is a press.
+**While something runs the steps are off** (the same day, user 001: do not let me go on while
+it imports): the bar and every button that leads to a step, as the setup's rail is off while it
+builds. The look before an import counts too; it is a few seconds.
+Given up: two presses fewer a month (the page went on from the files to the import, and from the
+import to the questions, by itself); and *Continue* does not say where it leads — what is left
+to categorize is known only once the page has loaded again.
 
 **The packaged Mac app is one window, not tabs** (2026-12-06, `local-app/scripts/appwindow.py`):
 the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language.

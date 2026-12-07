@@ -171,6 +171,13 @@ def m_chain_break(r):
     open(p, "w", encoding="utf-8").writelines(lines)
 def m_foreign_internal(r):
     edit_json(r, layout.rel("foreign.json"), lambda d: d.__setitem__("total", 1.0))
+def m_foreign_no_currency(r):
+    # Money abroad that does not say its currency: the rebuild valued it at nothing and the
+    # accounts at face value (the multi-currency review, 2026-12-07). Its total still adds up.
+    def f(d):
+        d.update(currency=None, total=100.0)
+        d["accounts"] = [{"inst": "Planted bank", "name": "Cash abroad", "type": "cash", "value": 100.0}]
+    edit_json(r, layout.rel("foreign.json"), f)
 def m_foreign_vs_dash(r):
     # "foreign.json moved but the dashboard did not" -- planted whether or not the workspace has any
     # foreign account. With none (the public build), a row the dashboard has never seen is the
@@ -499,6 +506,11 @@ def m_settings_technical(r):
         d = json.loads(t); d["set.about.count_why"]["en"] += " It goes to GoatCounter once a day."
         return json.dumps(d, ensure_ascii=False, indent=1)
     edit(r, "templates/dashboards/strings.json", f)
+def m_home_typed(r):
+    # The home currency typed into the page code instead of read from HOME: right for a Canadian
+    # workspace, silently wrong for any other (S13).
+    edit(r, "templates/dashboards/finance_dashboard.html",
+         lambda s: s.replace('money2(g.v, HOME)', 'money2(g.v, "CAD")', 1))
 def m_statement_edited(r):
     # a statement's opening typed over in statements.csv: it no longer meets the one before it,
     # nor its own rows — and the gaps, and the months they leave out, would follow it (1.4.0)
@@ -625,6 +637,7 @@ CASES = [
     ("D15", "a figure restated in prose, as it was before", m_finance_restate, "find"),
     ("D1",  "a broken balance chain",                       m_chain_break,     "find"),
     ("D8",  "foreign.json total no longer sums to its accounts", m_foreign_internal,    "find"),
+    ("D8",  "money abroad with no currency",                m_foreign_no_currency, "find"),
     ("D11", "foreign.json moved but the dashboard did not",     m_foreign_vs_dash,     "find"),
     ("S4", "DESIGN.md LINT:PAGES count is wrong",           m_pages_marker_wrong, "dash"),
     ("S4", "DESIGN.md LINT:PAGES marker deleted",           m_pages_marker_gone,  "dash"),
@@ -657,6 +670,7 @@ CASES = [
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
     ("S11", "a sentence typed into the page code",          m_typed_english,      "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
+    ("S13", "the home currency typed into the page code",   m_home_typed,         "dash"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),
@@ -3481,6 +3495,156 @@ def local_app_nofiles_check(root, base):
             f"findata/ and archive/ identical, check_data clean"]
 
 
+def panel_stays_check(root, base):
+    """In the panel the step changes only when the owner presses something (DESIGN.md 6a,
+    2026-12-06). Until then the page loaded again on the first thing left to do: files dropped on
+    step 1 threw it to step 2, files read in the background threw the owner from step 3 back to
+    step 2, and an import's result was on screen 1.8 s. Driven in a real browser on a staged copy
+    whose newest statements are held out of inbox/ and dropped on the page, with the copy's reader
+    slowed (the demo's statements are read in milliseconds; a bank's PDF is not), so the page is
+    watched while files are still being read. And while an import runs no press changes the step."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · panel stays put — not run: playwright is not installed"]
+    ws = os.path.join(base, "panel_stays"); os.makedirs(ws); stage(root, ws)
+    man = fixtures_for(ws)
+    if not man:
+        return []
+    newest = {}
+    for m in man:
+        newest[m["doc"]] = max(newest.get(m["doc"], m), m, key=lambda x: os.path.basename(x["file"]))
+    for m in newest.values():
+        strip_statement(ws, m)
+    # the demo's folder is shown the setup, not the panel: this copy is an owner's
+    pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["demo"] = False
+    json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    subprocess.run([sys.executable, os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py")), ".", "--write"],
+                   cwd=ws, capture_output=True)
+    inbox = os.path.join(ws, "inbox"); hold = os.path.join(base, "panel_stays_hold"); os.makedirs(hold)
+    files = []
+    for n in sorted(os.listdir(inbox)):
+        if not n.startswith("."):
+            shutil.move(os.path.join(inbox, n), os.path.join(hold, n)); files.append(os.path.join(hold, n))
+    mine = {os.path.basename(f) for f in files}
+    files += sorted(m["file"] for m in man if os.path.basename(m["file"]) not in mine)[-8:]
+    idp = os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "identify.py")
+    src = open(idp, encoding="utf-8").read(); mark = "    if kept is None and read:\n"
+    if src.count(mark) != 1:
+        return ["  ✗ panel stays put: the line of identify.py this check slows is gone, so nothing was watched"]
+    open(idp, "w", encoding="utf-8").write(src.replace(mark, mark + "        import time as _t; _t.sleep(0.4)\n"))
+    # the copy's own server, so that it is the copy's slowed reader it imports
+    srv = os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py")
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            env=dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1"))
+    bad = []
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ panel stays put: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 900, "height": 1000})
+            errs, loads, looks = [], [0], []
+            pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            pg.on("load", lambda _p: loads.__setitem__(0, loads[0] + 1))
+            pg.on("request", lambda r: looks.append(time.time()) if r.method == "POST" and r.url.endswith("/api/import") else None)
+            shown = lambda: pg.evaluate("() => { const c = document.querySelector('.card.view.show'); return c ? +c.getAttribute('data-view') : 0; }")
+            waiting = lambda: pg.evaluate("() => document.querySelectorAll('#infolder tr.wait').length")
+            pending = lambda: pg.evaluate("() => fetch(document.body.getAttribute('data-base') + '/api/identified').then(r => r.json()).then(j => j.data.pending)")
+            pg.goto(url + "/panel?lang=en"); pg.wait_for_selector(".card.view.show")
+            if shown() != 1:
+                pg.locator('#bars a[data-go="1"]').click()
+            # 1. files dropped on step 1: the page loads again to list them, and is still on step 1
+            n0 = loads[0]; pg.set_input_files("#pick", files)
+            pg.wait_for_function("() => document.querySelector('#infolder tr.wait')", timeout=20000)
+            pg.wait_for_timeout(400)
+            if loads[0] == n0:
+                bad.append("the page did not load again after files were dropped")
+            if shown() != 1:
+                bad.append(f"files dropped on step 1 left the page on step {shown()}")
+            if not waiting():
+                bad.append("no file was still being read when the check looked, so the reading was not watched")
+            if not bad:
+                # 2. on step 2 while files are read: the look before the import has not started
+                pg.locator('.card.view.show [data-go="2"]').click(); pg.wait_for_timeout(600)
+                if shown() != 2 or (waiting() and looks):
+                    bad.append("the look before the import started while files were still being read" if looks else f"the button to step 2 led to step {shown()}")
+                # 3. on step 3 while files are read: when the reading ends nothing moves and nothing loads
+                pg.locator('#bars a[data-go="3"]').click(); n3 = loads[0]
+                for _ in range(120):
+                    if not pending():
+                        break
+                    pg.wait_for_timeout(500)
+                pg.wait_for_timeout(3500)                  # two turns of the page's own poll
+                if shown() != 3 or loads[0] != n3:
+                    bad.append(f"the reading ended while the owner was on step 3: the page is on step {shown()}"
+                               + (", loaded again" if loads[0] != n3 else ""))
+                # 4. back to step 2 by the bar: the page loads again there, looks, and offers Import
+                pg.locator('#bars a[data-go="2"]').click()
+                try:
+                    pg.wait_for_selector("#go", state="visible", timeout=180000)
+                except Exception:
+                    bad.append("Import was not offered on step 2 once the files were read")
+            if not bad:
+                if shown() != 2 or waiting():
+                    bad.append(f"after the reading, step 2 by the bar shows step {shown()} with {waiting()} file(s) still marked as being read")
+                # 5. the import: while it runs no press changes the step (Import and the bar pressed in
+                #    one breath, so the run cannot have ended in between); then its result stays,
+                #    with the way on under it, until that is pressed
+                during = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"3\"]').click();"
+                                     " return +document.querySelector('.card.view.show').getAttribute('data-view'); }")
+                if during != 2:
+                    bad.append(f"the bar pressed while the import ran led to step {during}")
+                try:
+                    pg.wait_for_selector("#goon", state="visible", timeout=300000)
+                except Exception:
+                    bad.append("the import did not end with its result and a way on under it")
+            if not bad:
+                n5 = loads[0]; pg.wait_for_timeout(3000)
+                if shown() != 2 or loads[0] != n5 or not pg.locator(".rcard .kv").count():
+                    bad.append(f"three seconds after the import the page is on step {shown()}"
+                               + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator(".rcard .kv").count() else ", the result gone"))
+                left = len(os.listdir(inbox))
+                pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
+                want = pg.evaluate("() => document.querySelectorAll('#qdeck').length ? 3 : 4")
+                if shown() != want:
+                    bad.append(f"the way on after the import led to step {shown()}, not {want}")
+                # 6. the page loaded again, whatever for (Back from the dashboard, a balance saved): the same step
+                pg.reload(); pg.wait_for_selector(".card.view.show")
+                if shown() != want:
+                    bad.append(f"the page loaded again on step {shown()}, not the step it was on ({want})")
+                # 7. the panel opened by its plain address: the first thing left to do, as before
+                pg.goto(url + "/panel?lang=en"); pg.wait_for_selector(".card.view.show")
+                if shown() != int(pg.evaluate("() => document.body.getAttribute('data-view')")):
+                    bad.append("the panel opened by its plain address is not on the step the server chose")
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:                # a press the page did not offer: the walk failed, it was not skipped
+        bad.append("the walk stopped at " + str(e_).strip().split("\n")[0][:140])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ panel stays put: " + "; ".join(bad)]
+    return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
+            "the reading ending moved nothing under an owner on step 3; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
+            "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
+
+
 def ai_sidecar_check(root, base):
     """AI assist (ai.py; 1.1.0). On a fresh workspace built from two card statements (every
     merchant new), a mock OpenAI-shaped server on loopback answers every merchant "Travel" — and,
@@ -3714,7 +3878,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, undo_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above
