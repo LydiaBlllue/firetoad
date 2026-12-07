@@ -699,7 +699,8 @@ def check(path):
             if lang not in languages.full():
                 n = len(languages.gaps(strs, lang))
                 note("S11", f"{languages.LANGS[lang]['name']} is a draft: {len(strs) - n} of {len(strs)} page strings "
-                            "written; the rest show in English, and it is not in the language list")
+                            + ("written; the rest show in English" if n else "written, all of them")
+                            + ", and it is not in the language list until languages.py marks it full")
 
         # A page asks what a language's row says, never which language it is: `LANG === "zh"`
         # was how the page held two languages, and a third would have needed every one of those

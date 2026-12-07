@@ -58,7 +58,7 @@ class Lookup(unittest.TestCase):
         self.assertEqual(strings.t("zh", "s1"), "拿到这个月的文件")
         self.assertIn("2", strings.t("en", "missing", doc="Chequing", n=2, months="Oct, Nov"))
         self.assertEqual(strings.t("xx", "s1"), strings.t("en", "s1"))
-        self.assertEqual(strings.t("fr", "q_unsure"), strings.t("en", "q_unsure"))   # a draft falls back
+        self.assertEqual(strings.t("fr", "q_unsure"), "Je ne sais pas")
         self.assertEqual(strings.t("en", "no-such-key"), "no-such-key")
 
     def test_month_names(self):

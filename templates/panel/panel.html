@@ -368,15 +368,19 @@ table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--mu
     if (!o || !o.t || !W0[o.t]) return en;
     var mon = function(m){ return S['common.month_' + MKEYS[m - 1]] || m; };
     var val = function(k, v){
+      if (typeof v === 'number') return v.toLocaleString(LROW.locale || 'en-CA');
       if (typeof v !== 'string') return v;
       if (k === 'cat') return (REC.cat || {})[v] || v;
+      // an amount as update.py's money() writes it ("$1,150", "$-48"), in this language's way
+      var a = /^([\u2212-]?)\$([\u2212-]?)([\d,]+)(\.\d+)?$/.exec(v);
+      if (a) return (a[1] || a[2] ? '\u2212' : '') + cash(Number(a[3].replace(/,/g, '') + (a[4] || '')), a[4] ? a[4].length - 1 : 0);
       var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(v);
       if (!m) return v;
       if (m[3]) return fmtS(S['common.date_md'] || '{mon} {d}', {mon: mon(+m[2]), d: +m[3] === 1 && S['common.date_day_1'] ? fmtS(S['common.date_day_1'], {n: 1}) : +m[3]});
       return m[1] === String(today || '').slice(0, 4) ? mon(+m[2]) : fmtS(S['common.month_year_short'] || '{yy}/{mon}', {mon: mon(+m[2]), yy: m[1].slice(2)});
     };
     var v = {}; Object.keys(o).forEach(function(k){ v[k] = val(k, o[k]); });
-    return fmtS(pickForm(W0, o.t, v.n), v);
+    return fmtS(pickForm(W0, o.t, o.n), v).replace(/(^|[^.])\.\.(?!\.)/g, '$1.');   // "le 20 sept.." ends once
   }
   function resultCard(res, written, err){
     rbox.innerHTML = '';

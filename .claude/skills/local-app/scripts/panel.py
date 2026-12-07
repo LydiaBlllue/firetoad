@@ -48,7 +48,7 @@ from strings import t, months, js_strings, wizard_strings, day, day_s, wday, ful
 import languages  # noqa: E402  the language list and each language's row
 import streak  # noqa: E402  months in a row with an import
 try:
-    from parsers import support  # noqa: E402  each bank's own download path, in both languages
+    from parsers import support  # noqa: E402  each bank's own download path, in each language
 except Exception:  # noqa: BLE001  a workspace without the parsers package still gets a panel
     support = None
 
@@ -266,10 +266,9 @@ def choices_for(item):
     return []
 
 
-def money_s(v):
+def money_s(v, lang=languages.BASE):
     try:
-        f = float(v)
-        return ("\u2212$" if f < 0 else "$") + format(abs(f), ",.2f")   # −$48.15, never $-48.15 (DESIGN.md 5b′)
+        return languages.cash(lang, v)
     except (TypeError, ValueError):
         return str(v)
 
@@ -285,20 +284,20 @@ def say(lang, it):
     if k == "credit":
         d = f.get("date") or ""
         if f.get("sender"):
-            return t(lang, "qs_credit_named", amount=money_s(f.get("amount")), date=d, who=str(f["sender"]).title())
-        return t(lang, "qs_credit", amount=money_s(f.get("amount")), date=d)
+            return t(lang, "qs_credit_named", amount=money_s(f.get("amount"), lang), date=d, who=str(f["sender"]).title())
+        return t(lang, "qs_credit", amount=money_s(f.get("amount"), lang), date=d)
     if k == "sent":
-        return t(lang, "qs_sent", amount=money_s(f.get("amount")), date=f.get("date") or "")
+        return t(lang, "qs_sent", amount=money_s(f.get("amount"), lang), date=f.get("date") or "")
     if k == "account":
         key = "qs_account_to" if f.get("way") == "to" else "qs_account_from"
-        return t(lang, key, amount=money_s(f.get("amount")), date=f.get("date") or "", desc=f.get("desc") or "")
+        return t(lang, key, amount=money_s(f.get("amount"), lang), date=f.get("date") or "", desc=f.get("desc") or "")
     if k == "merchant":
         if f.get("starter"):
             return t(lang, "qs_merchant_starter", merchant=f.get("merchant"), cat=categories.label(f["starter"], lang))
         return t(lang, "qs_merchant", merchant=f.get("merchant"))
     if k == "statement":
         return t(lang, "qs_statement", doc=f.get("doc") or "", **{"from": day_s(lang, f.get("from")), "to": day_s(lang, f.get("to"))},
-                 diff=money_s(f.get("diff")))
+                 diff=money_s(f.get("diff"), lang))
     if k == "fire" or it.get("kind") == "fire":
         return t(lang, "qs_fire")
     return it.get("what") or ""

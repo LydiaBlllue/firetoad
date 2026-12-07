@@ -104,6 +104,25 @@ def page_table():
     return {c: {k: r[k] for k in keep} for c, r in LANGS.items()}
 
 
+# How a number locale groups thousands and marks decimals, as Number.toLocaleString writes it.
+SEPARATORS = {"en-CA": (",", "."), "fr-CA": ("\u00a0", ",")}
+
+
+def number(lang, n, dp=0):
+    """n as the language writes it: 1,234.50 or 1 234,50."""
+    group, point = SEPARATORS.get((LANGS.get(lang) or LANGS[BASE])["locale"], (",", "."))
+    whole, _, frac = format(abs(float(n)), f",.{dp}f").partition(".")
+    return ("-" if float(n) < 0 else "") + whole.replace(",", group) + (point + frac if frac else "")
+
+
+def cash(lang, n, dp=2, sym="$"):
+    """An amount as the language writes it beside its symbol: −$48.15 or −48,15 $ (a minus sign,
+    never a hyphen, and never $-48.15: DESIGN.md 5b′)."""
+    f = float(n)
+    pattern = (LANGS.get(lang) or LANGS[BASE])["money"]
+    return ("\u2212" if f < 0 else "") + pattern.replace("{sym}", sym).replace("{n}", number(lang, abs(f), dp))
+
+
 def plural(lang, n):
     """'one' or 'many': which form of a count the language uses for n."""
     try:

@@ -225,7 +225,7 @@ def load(root):
     d["rate"] = d["usd"][0] if d["usd"] else 0.0
     # an amount in any currency in the home one, at today's rate; no rate yet → nothing (D9)
     d["home"] = lambda amt, cur: d["rates"].to_home(float(amt), cur or d["rates"].home, d["clock"]) or 0.0
-    d["strings"] = page_strings(root)            # the page's sentences, both languages, and its language
+    d["strings"] = page_strings(root)            # the page's sentences, every language, and the owner's choice
     return d
 
 

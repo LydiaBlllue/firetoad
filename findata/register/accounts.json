@@ -24,6 +24,10 @@
         "zh": {
           "kind": "支票账户",
           "stmtLabel": "BMO 支票账户"
+        },
+        "fr": {
+          "kind": "Compte chèques",
+          "stmtLabel": "BMO chèques"
         }
       }
     },
@@ -47,6 +51,9 @@
       "translations": {
         "zh": {
           "kind": "储蓄账户"
+        },
+        "fr": {
+          "kind": "Compte d’épargne"
         }
       }
     },
@@ -69,6 +76,9 @@
       "translations": {
         "zh": {
           "kind": "信用卡"
+        },
+        "fr": {
+          "kind": "Carte de crédit"
         }
       }
     },
@@ -128,6 +138,9 @@
       "translations": {
         "zh": {
           "key": "支票账户 4471"
+        },
+        "fr": {
+          "key": "Chèques 4471"
         }
       }
     },
@@ -150,6 +163,9 @@
       "translations": {
         "zh": {
           "key": "储蓄账户 9032"
+        },
+        "fr": {
+          "key": "Épargne 9032"
         }
       }
     },
@@ -188,6 +204,9 @@
       "translations": {
         "zh": {
           "key": "持仓报告"
+        },
+        "fr": {
+          "key": "Rapport des placements"
         }
       }
     },
@@ -210,6 +229,9 @@
       "translations": {
         "zh": {
           "key": "交易记录导出"
+        },
+        "fr": {
+          "key": "Historique des opérations"
         }
       }
     }

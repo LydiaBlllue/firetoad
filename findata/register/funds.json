@@ -13,6 +13,10 @@
           "zh": {
             "name": "税后收入",
             "note": "工资每月发放两次，每次 $2,900。投资收入留在券商账户中，不计入。"
+          },
+          "fr": {
+            "name": "Salaire net",
+            "note": "Paie de 2 900 $ deux fois par mois. Les revenus de placement restent chez le courtier et ne sont pas comptés."
           }
         }
       },
@@ -27,6 +31,10 @@
           "zh": {
             "name": "房租",
             "note": "每月 1 日从支票账户预授权扣款。实现 FIRE 后仍需支付。"
+          },
+          "fr": {
+            "name": "Loyer",
+            "note": "Prélèvement préautorisé le 1er, sur le compte chèques. Toujours là après FIRE."
           }
         }
       },
@@ -41,6 +49,10 @@
           "zh": {
             "name": "投资",
             "note": "收入到账后最先划转，先于其他各项，即先存后花。"
+          },
+          "fr": {
+            "name": "Investir",
+            "note": "Prélevé en premier, avant tout le reste : se payer d’abord."
           }
         }
       },
@@ -55,6 +67,10 @@
           "zh": {
             "name": "应急金",
             "note": "每月 5 日转入储蓄账户。"
+          },
+          "fr": {
+            "name": "Fonds d’urgence",
+            "note": "Vers le compte d’épargne le 5."
           }
         }
       },
@@ -68,6 +84,10 @@
           "zh": {
             "name": "日常支出",
             "note": "可自由支配的部分，不再细分类别，也不设上限。"
+          },
+          "fr": {
+            "name": "Dépenses courantes",
+            "note": "La part à dépenser sans remords. Ni catégories ni plafonds en dessous."
           }
         }
       }

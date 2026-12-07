@@ -206,10 +206,10 @@ async () => {
 """
 
 
-# R10: the page in Chinese (2026-11-25, the dashboard in two languages). Every page is drawn with
+# R10: the page in every language but English (2026-11-25; French since 2026-12-06). Every page is drawn with
 # ?lang=<each language> at the narrowest and widest widths: nothing the English page would not show
 # (undefined, NaN), no key name on screen (a sentence the table lacks), and no sideways scroll,
-# since Chinese is wider per character and a long label can push a card out.
+# since Chinese is wider per character, French longer, and a long label can push a card out.
 LANG_PROBE = r"""
 async () => {
   const keys = new Set(Object.keys(STR));

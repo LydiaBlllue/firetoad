@@ -64,6 +64,15 @@ class Plural(unittest.TestCase):
         self.assertEqual(languages.plural("en", "?"), "many")
 
 
+class Numbers(unittest.TestCase):
+    def test_each_language_writes_money_its_way(self):
+        self.assertEqual(languages.cash("en", 1234.5), "$1,234.50")
+        self.assertEqual(languages.cash("zh", -48.15), "\u2212$48.15")
+        self.assertEqual(languages.cash("fr", -1234.5), "\u22121\u00a0234,50\u00a0$")
+        self.assertEqual(languages.number("fr", 0.5, 1), "0,5")
+        self.assertEqual(languages.number("en", 1e6), "1,000,000")
+
+
 class Own(unittest.TestCase):
     rec = {"name": "Bonds", "translations": {"zh": {"name": "债券"}, "fr": {"name": ""}}}
 
