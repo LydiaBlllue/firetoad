@@ -88,7 +88,11 @@ hits = []
 for f in [x for x in names.decode().split("\\0") if x]:
     if f.startswith(skip):
         continue
-    blob = subprocess.run(["git", "show", ":" + f], capture_output=True).stdout.decode("utf-8", "ignore")
+    # "replace", not "ignore": dropping a binary file's invalid bytes joined letters that were
+    # never next to each other (four letters of a video, apart in its bytes, read as a deny-list
+    # word, 2026-12-07);
+    # text in UTF-8 has no invalid bytes, so it is read exactly as before
+    blob = subprocess.run(["git", "show", ":" + f], capture_output=True).stdout.decode("utf-8", "replace")
     hits += [(f, d) for d in deny if d in blob]
 if hits:
     for f, d in hits[:20]:
