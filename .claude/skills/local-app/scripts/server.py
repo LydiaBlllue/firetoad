@@ -233,6 +233,7 @@ class App:
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
+        self.toast_said = False       # and so has its toast (launch_toast)
         self.last_ping = time.monotonic()
         self.port = None
         self.httpd = None
@@ -263,10 +264,11 @@ class App:
         to do" is the panel's own judgement, panel.current_step on the same status and questions
         /panel draws from; nothing here decides it a second time. Two things go to /panel
         whatever it says: a folder not set up, where /panel is the setup (or, after Skip, sends
-        on to the empty dashboard); and a launch with a line of its own to say — updated to a
-        new version, the data converted, the folder's copy of the tool not the app's
-        (panel.tool_notice) — which only the panel and the setup carry, so the first screen of
-        that launch is one of them and the line is not lost on the way to the dashboard."""
+        on to the empty dashboard); and a launch with a line of its own to say — the data
+        converted, the folder's copy of the tool not the app's (panel.tool_notice) — which only
+        the panel and the setup carry, so the first screen of that launch is one of them and the
+        line is not lost on the way to the dashboard. That the app updated itself sends it
+        nowhere: it is a toast on whichever page this opens (launch_toast)."""
         if self.is_demo():
             return "/panel"
         if not self.notice_said and panel.tool_notice("en", self.tool):
@@ -274,6 +276,23 @@ class App:
         if panel.current_step(self.do_status(), self.do_questions())[0] != 5:
             return "/panel"
         return "/?lang=" + self.lang(q)
+
+    def launch_toast(self, page, lang):
+        """`page` with the launch's toast in it, once: "FIRE Toad was updated to 1.7.2." on the
+        first page served after the app replaced itself — the dashboard, the panel or the setup,
+        whichever the launch opened on. It was a line above the panel's steps, and a launch went
+        to the panel to show it (2026-12-08, the maintainer: it has nothing to do with the
+        import, and could not be closed). The dashboard's file is not touched: the toast is put
+        into the copy being sent."""
+        up = (self.tool or {}).get("updated")
+        if self.toast_said or not up:
+            return page
+        html = page.decode("utf-8") if isinstance(page, bytes) else page
+        at = html.rfind("</body>")
+        if at < 0:
+            return page
+        self.toast_said = True
+        return html[:at] + panel.toast(lang, panel.t(lang, "upd_done", to=up.get("to"))) + html[at:]
 
     def dashboard(self):
         for n in rebuild.MAIN_NAMES:
@@ -935,7 +954,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 # browser. The page never has the choice built in (DESIGN.md §5b″).
                 if not languages.known(q.get("lang", [None])[0]):
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
-                return self._send(200, open(p, "rb").read())
+                return self._send(200, app.launch_toast(open(p, "rb").read(), q["lang"][0]))
             if path == "/open":
                 return self._send(302, b"", extra=(("Location", app.base + app.opens_on(q)),))
             if path == "/panel" and app.is_demo():
@@ -944,18 +963,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 elif app.setup_skipped() and app.dashboard():
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
                 app.notice_said = True
-                return self._send(200, panel.render_setup(app.base, app.root, app.do_setup_state(),
-                                                          app.job.public() if app.job else None, app.tool, app.lang(q)),
+                lang = app.lang(q)
+                return self._send(200, app.launch_toast(panel.render_setup(app.base, app.root, app.do_setup_state(),
+                                                                           app.job.public() if app.job else None, app.tool, lang), lang),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
                                           "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")])
             if path == "/panel":
                 app.notice_said = True
-                return self._send(200, panel.render(app.base, app.root, app.do_status(), app.do_questions(),
-                                                    app.last_import(), app.job.public() if app.job else None,
-                                                    app.lock.holder(), app.tool, app.lang(q),
-                                                    first=(q.get("first", [""])[0] == "1"),
-                                                    upd=app.updates_status()),
+                lang = app.lang(q)
+                page = panel.render(app.base, app.root, app.do_status(), app.do_questions(),
+                                    app.last_import(), app.job.public() if app.job else None,
+                                    app.lock.holder(), app.tool, lang,
+                                    first=(q.get("first", [""])[0] == "1"),
+                                    upd=app.updates_status())
+                return self._send(200, app.launch_toast(page, lang),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
                                           "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")])

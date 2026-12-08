@@ -210,14 +210,46 @@ class SetUp(Asks, unittest.TestCase):
         self.assertEqual(digest(), before)
 
     # -- a launch with a line of its own to say
-    def test_an_update_just_installed_is_said_on_the_panel_once(self):
-        self.a.tool = {"state": "same", "updated": {"from": "1.0.0", "to": "1.0.1"}}
+    def test_an_update_just_installed_is_a_toast_on_the_page_that_opens_once(self):
+        # It was a line above the panel's steps, and a launch went to the panel to show it
+        # (2026-12-08, the maintainer: not on the import page, and able to be closed).
+        self.a.tool, self.a.toast_said = {"state": "same", "updated": {"from": "1.0.0", "to": "1.0.1"}}, False
         self.assertEqual(self.step(), 5)
-        self.assertEqual(self.opens(), "panel")                 # the dashboard has nowhere to say it
-        self.assertEqual(self.opens(), "panel")                 # asked for twice before any screen came: still not said
-        page = self.get("/panel")[2]
-        self.assertIn(strings.t("en", "upd_done", to="1.0.1"), page)
-        self.assertEqual(self.opens(), "dashboard")             # said: the app opened again goes where there is something to do
+        self.assertEqual(self.opens(), "dashboard")             # nothing to do: the update sends it nowhere
+        self.assertEqual(self.opens(), "dashboard")             # asked for twice before any page came: still not said
+        said = strings.t("en", "upd_done", to="1.0.1")
+        page = self.get("/?lang=en")[2]
+        self.assertIn('<div class="toast" role="status"><span>' + said + '</span>', page)
+        self.assertIn('aria-label="' + strings.t("en", "dismiss") + '">×</button>', page)
+        self.assertLess(page.rindex('class="toast"'), page.rindex("</body>"))
+        self.assertNotIn(said, self.get("/?lang=en")[2], "said once: the page loaded again has no toast")
+        self.assertNotIn(said, self.get("/panel")[2])
+        built = open(self.a.dashboard(), encoding="utf-8").read()
+        self.assertNotIn('<div class="toast"', built, "the file is not touched: the toast is in the copy sent")
+
+    def test_the_toast_is_on_the_panel_when_that_is_what_opens_and_in_its_language(self):
+        self.a.tool, self.a.toast_said = {"state": "same", "updated": {"from": "1.0.0", "to": "1.0.1"}}, False
+        try:
+            page = self.get("/panel?lang=zh")[2]
+            self.assertIn('<div class="toast" role="status"><span>' + strings.t("zh", "upd_done", to="1.0.1") + '</span>', page)
+            self.assertIn('aria-label="' + strings.t("zh", "dismiss") + '"', page)
+            self.assertNotIn('class="newv"', page, "no line above the steps")
+            self.assertNotIn(strings.t("zh", "upd_done", to="1.0.1"), self.get("/?lang=zh")[2])
+        finally:
+            self.get("/panel?lang=en")
+
+    def test_one_toast_in_the_app(self):
+        # the dashboard, the panel and the setup carry the same rules, and the dashboard's own
+        # toast() draws what panel.toast does
+        rule = lambda rel: re.findall(r"^\.toast[^\n]*$", open(os.path.join(_paths.ROOT, "templates", rel), encoding="utf-8").read(), re.M)
+        dash = rule("dashboards/finance_dashboard.html")
+        self.assertEqual(len(dash), 3)
+        self.assertEqual(rule("panel/panel.html"), dash)
+        self.assertEqual(rule("panel/setup.html"), dash)
+        js = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
+        body = js[js.index("function toast(msg){"):][:900]
+        for part in ('el.className = "toast"', 'x.className = "toast-x"', 'T("common.dismiss")', "x.onclick = () => el.remove()", "6000"):
+            self.assertIn(part, body)
 
     def test_a_folder_newer_than_the_app_is_said_on_the_panel_first(self):
         self.a.tool = {"state": "newer", "schema": {"workspace": 99, "app": 19}}

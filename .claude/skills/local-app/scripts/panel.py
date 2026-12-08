@@ -473,14 +473,23 @@ def rec_strings(lang, root):
 
 
 # ---------------------------------------------------------------- the page
+def toast(lang, text):
+    """A line that asks nothing of the user: at the bottom of the page, over it, closed by its x
+    or by itself after six seconds. The dashboard's own toast() draws the same thing (one toast in
+    the app, 2026-12-08); the three templates carry the same .toast rules. The server puts this
+    one into whatever page a launch opens on (server.launch_toast)."""
+    return (f'<div class="toast" role="status"><span>{e(text)}</span>'
+            f'<button type="button" class="toast-x" aria-label="{e(t(lang, "dismiss"))}">×</button></div>'
+            '<script>(function(){var el=document.currentScript.previousElementSibling;'
+            'function off(){if(el.parentNode)el.parentNode.removeChild(el);}'
+            'el.querySelector("button").onclick=off;setTimeout(off,6000);})();</script>')
+
+
 def tool_notice(lang, tool):
-    out = ""
-    if (tool or {}).get("updated"):
-        out = f'<p class="newv">{e(t(lang, "upd_done", to=tool["updated"].get("to")))}</p>'
-    return out + _tool_notice(lang, tool)
-
-
-def _tool_notice(lang, tool):
+    """A launch's line that the user has something to do about, or that says what was done to
+    their data: above the steps, on the panel and the setup. That the app updated itself is not
+    one (2026-12-08, the maintainer: not on the import page, and able to be closed): it is a
+    toast on whatever page opens (toast, above)."""
     conv = (tool or {}).get("converted")
     if conv and conv.get("ok"):
         path = (conv.get("backup") or "").replace(os.path.expanduser("~"), "~", 1)

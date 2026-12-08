@@ -809,6 +809,19 @@ the button, 「保留跳过」). A label
 shown both before and after carries no tense: *Kept in the inbox (1)*, 留在文件夹中的文件（1 个）,
 with each file's reason beneath it. In Chinese the folder is 文件夹 wherever it is named, the word on the button that opens it (打开文件夹).
 
+**One toast** (2026-12-08). A line that tells the user something happened and asks nothing of
+them is a toast: a dark strip at the bottom of the page, over it, with an × that closes it, gone
+by itself after six seconds. It is the same on the dashboard (Settings says what a switch did in
+one), the panel and the setup: one set of `.toast` rules in the three templates, the dashboard's
+`toast()` and the app's `panel.toast` drawing the same element. `FIRE Toad was updated to 1.7.2.`
+is one. It was a line above the panel's steps, and a launch went to the panel to show it, so it
+read as something about the import and stayed for the whole launch (the maintainer: 「不希望放在这
+里。其他形式可以。希望可以关掉。」; of three drawn — a toast, a banner, a row in Settings only — she
+chose the toast, the same everywhere). The app puts it into the first page it serves after
+replacing itself, once (`server.launch_toast`); the built dashboard is not changed. A line the
+user has something to do about, or that says what was done to their data, is not a toast and
+stays above the steps.
+
 **The setup has a Skip** (1.3.0, 2026-12-02, the maintainer: 「不想每次测试都进建账页面加一个跳过吧」):
 beside the language switch on every setup screen. It opens the dashboard of the folder as it is —
 not set up, no data, Settings and the version there — and the app opens on that dashboard from
@@ -888,9 +901,10 @@ through `/open`): a file in the folder that can be read, a question waiting, a s
 balance still to get, or a file nobody can name opens the panel on that view; none of them opens
 the dashboard. What is not set up is as before: the setup, and after *Skip* the empty dashboard.
 The panel asked for by name — the dashboard's *Monthly import →* — is always the panel, its
-*Done* view included. A launch with a line of its own — updated to a new version, the data
-converted, the folder's copy of the tool not the app's — opens on the panel that once, so the
-line is seen; opened again, it goes by what is left to do. **The panel and the dashboard are one
+*Done* view included. A launch with a line of its own — the data converted, the folder's copy of
+the tool not the app's — opens on the panel that once, so the line is seen; opened again, it goes
+by what is left to do. That the app updated itself is not such a line: it asks nothing, so it is
+a toast on whichever page the launch opens on (*One toast*, above). **The panel and the dashboard are one
 tab**: every way from the panel to the dashboard (the header's link, *Done*'s button, the first
 view's button when nothing is needed, *Turn on AI assist*) opens it in the tab the panel is in,
 as the dashboard's way back always did, and *Open the dashboard* lost its ↗ — the arrow is only
@@ -973,7 +987,7 @@ both on by default and are announced nowhere: they are shown, and turned off, on
 (Software Update and About FIRE Toad; the maintainer: 「只放在设置里」). When a newer
 version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
 steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
-next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once. A copy that cannot update
+next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once, in a toast (*One toast*, above). A copy that cannot update
 itself (run from Python) says `FIRE Toad 1.3.0 is available.` with *View update ›*, Settings →
 Software Update, which offers the website;
 while the download runs the line says `FIRE Toad 1.3.0 is being downloaded…`, and a download that
