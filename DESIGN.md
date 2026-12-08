@@ -809,18 +809,23 @@ the button, 「保留跳过」). A label
 shown both before and after carries no tense: *Kept in the inbox (1)*, 留在文件夹中的文件（1 个）,
 with each file's reason beneath it. In Chinese the folder is 文件夹 wherever it is named, the word on the button that opens it (打开文件夹).
 
-**One toast** (2026-12-08). A line that tells the user something happened and asks nothing of
-them is a toast: a dark strip at the bottom of the page, over it, with an × that closes it, gone
-by itself after six seconds. It is the same on the dashboard (Settings says what a switch did in
-one), the panel and the setup: one set of `.toast` rules in the three templates, the dashboard's
-`toast()` and the app's `panel.toast` drawing the same element. `FIRE Toad was updated to 1.7.2.`
-is one. It was a line above the panel's steps, and a launch went to the panel to show it, so it
+**One toast** (2026-12-08). What the app says about itself, and not about the user's money or
+files, is a toast: a dark strip at the bottom of the page, over it, with an × that closes it. One
+that asks nothing of the user is gone by itself after six seconds; one that carries a link (one
+place to go, after the sentence) stays until its × or its link is pressed, since there is
+something to do. It is the same on the dashboard (Settings says what a switch did in one, and
+that a change was not saved), the panel and the setup: one set of `.toast` rules in the three
+templates, the dashboard's `toast()` and the app's `panel.toast` drawing the same element.
+`FIRE Toad was updated to 1.7.2.` is one, and so is where a newer version stands (*Automatic
+updates*, below). It was a line above the panel's steps, and a launch went to the panel to show it, so it
 read as something about the import and stayed for the whole launch (the maintainer: 「不希望放在这
 里。其他形式可以。希望可以关掉。」; of three drawn — a toast, a banner, a row in Settings only — she
 chose the toast, the same everywhere). The app puts it into the first page it serves after
-replacing itself, once (`server.launch_toast`); the built dashboard is not changed. A line the
-user has something to do about, or that says what was done to their data, is not a toast and
-stays above the steps.
+replacing itself, once (`server.launch_toast`); the built dashboard is not changed. The lines
+that a newer version is downloaded, being downloaded, or out followed the same day (the
+maintainer: 「也改」). A line about the user's data or folder — the data converted, the folder's
+copy of the tool behind or ahead, an import running — is not a toast and stays above the
+steps.
 
 **The setup has a Skip** (1.3.0, 2026-12-02, the maintainer: 「不想每次测试都进建账页面加一个跳过吧」):
 beside the language switch on every setup screen. It opens the dashboard of the folder as it is —
@@ -909,9 +914,7 @@ tab**: every way from the panel to the dashboard (the header's link, *Done*'s bu
 view's button when nothing is needed, *Turn on AI assist*) opens it in the tab the panel is in,
 as the dashboard's way back always did, and *Open the dashboard* lost its ↗ — the arrow is only
 for a link that leaves the app (*Download ↗*, *Look it up ↗*). Back from the dashboard is the
-panel, loaded again. Given up: the two side by side without opening a second tab oneself; the
-line that a newer version is out or downloaded at a launch that goes to the dashboard (it is in
-Settings → Software Update, and on the panel the next time something is to be done); and the
+panel, loaded again. Given up: the two side by side without opening a second tab oneself; and the
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
 
@@ -982,17 +985,21 @@ card its answer is a suggestion: its button comes first, edged in the purple the
 a suggestion, and one line under the buttons says `AI assist's suggestion: Grocery`. It is never
 chosen for the user, and there is no *Accept all*.
 
-**Automatic updates on the panel** (2026-11-28). Automatic updates and counting this copy are
+**Automatic updates** (2026-11-28; as a toast since 2026-12-08). Automatic updates and counting this copy are
 both on by default and are announced nowhere: they are shown, and turned off, only in Settings
 (Software Update and About FIRE Toad; the maintainer: 「只放在设置里」). When a newer
-version is out, the packaged app downloads and checks it (`selfupdate.py`) and one line above the
-steps says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`; the
-next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` once, in a toast (*One toast*, above). A copy that cannot update
-itself (run from Python) says `FIRE Toad 1.3.0 is available.` with *View update ›*, Settings →
-Software Update, which offers the website;
-while the download runs the line says `FIRE Toad 1.3.0 is being downloaded…`, and a download that
-did not go through or failed its checks says `FIRE Toad 1.3.0 is out, and it could not be
-downloaded automatically.` with *Download ↗*, until a later download goes through. A folder whose data is an older shape than the app's is
+version is out, the packaged app downloads and checks it (`selfupdate.py`) and a toast (*One
+toast*, above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE
+Toad.`; the next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` the same way.
+While the download runs the toast says `FIRE Toad 1.3.0 is being downloaded…`. Two have
+something to do and carry *View update ›*, Settings → Software Update (its notes, *Update Now*,
+the website): `FIRE Toad 1.3.0 is available.`, on a copy that does not download by itself (run
+from Python, or automatic updates off and a check made by hand), and `FIRE Toad 1.3.0 is out, and
+it could not be downloaded automatically.`, when a download did not go through or failed its
+checks. Each is said once a launch, on whichever page is being opened — the dashboard, the panel
+or the setup — and one a page (`server.launch_toast`, `panel.update_toast`); Software Update's
+card keeps the state for the whole launch. They were lines above the panel's steps, shown as
+long as the state lasted, and only there. A folder whose data is an older shape than the app's is
 converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
 everything put back if a step fails), and the panel says which of the two happened.
 
