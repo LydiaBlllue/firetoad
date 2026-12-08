@@ -184,10 +184,12 @@ report template are all in that file. **Do not work from memory.**
   The second cannot be grepped for — the file is right, the write is right, and the only thing
   out of date is the copy in your head. So: **`--verify` before every write, `--reseed` after
   every write of your own.**
-- **Anything nothing can name stops the chat's run.** Ask the user which account it is, or
-  whether to leave it in the folder, and keep the answer with `identify.choose` (the panel asks
-  the same question beside the file and keeps it the same way); never infer an account from a
-  filename.
+- **Anything nothing can name stops the chat's run.** Ask the user which account it is and keep
+  the answer with `identify.choose` (the panel asks the same question beside the file and keeps
+  it the same way); never infer an account from a filename. A file that should not be there at
+  all is taken out, on the user's word, with `trash.py . "<file>"`: it goes to the computer's
+  Trash, never deleted for good, and it is the one way to take a file away (the panel's *Remove*
+  beside every file is the same call).
 - **Parsers read the statements; a person reads only what a parser refuses.** Every bank
   document in the register names one (`documents[].parser`), the modules live in
   `.claude/skills/update-dashboard/parsers/`, and `scripts/parse.py <file> --doc <key>` runs it:
@@ -237,9 +239,17 @@ this computer and ranks its amounts by the account's `capture` line; it offers, 
 **`add_account.py`** (setup scripts, 2026-11-29) attaches the first statement of an account typed
 at setup to that account, on the user's word, or adds it as a new one (`GET`/`POST /api/account`);
 the panel asks it beside the file, in the same question it asks of any file nothing names —
-which registered account it is, or not to be imported (`POST /api/identify`, 1.5.0). "Not to be
-imported" holds for any file, one that names its own account included (a closed account's
-statement, set aside from the panel); which document a file is stays the file's to say first.
+which registered account it is (`POST /api/identify`, 1.5.0); which document a file is stays the
+file's to say first.
+**`trash.py`** (update-dashboard scripts, 2026-12-08) takes one file out of `inbox/`, into the
+computer's Trash — never deleted for good, and nothing in `findata/` or `archive/` is its to
+move. It is *Remove* beside every file the panel and the setup list (`POST /api/trash`): a file
+added by mistake, a duplicate an import held back, a closed account's statement. It replaced a
+mark, "not to be imported", that left the file in the folder and had every reader of the folder
+leave it out (the maintainer: delete the file, and keep only that); a mark an earlier version
+kept is dropped when the answers are read, so such a file is listed again. With it the import's
+and the setup's sentences stopped naming a folder: the user adds files to the app and removes
+them from it.
 **`setting.py`** (1.0.5) changes one of the numbers that are the user's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
 **`close_account.py`** (2026-12-06) says an account is no longer used, or is used again: it writes one thing, `closed` (the day), on the account's row, and from that day the account is in no total and nothing is asked of it — `live.py` is the one place every reader asks (FINANCE.md §8a), and it answers for a document's `until` too. The dashboard's Accounts page opens an account beside the list and posts to it through the app (`POST /api/account/close`: a look first, what net worth would do, then the write); a chat calls the same script. D33 holds a register edited by hand to the same. The look is `rebuild.derive` on the same files with the one row changed, which is why what a closed account held is taken out in `derive` and not as the files are read; a rebuild or a check that does not finish after the write is said (`rebuilt` false, exit 2), never "the page is rebuilt". `closed` is one reason the data is schema 24: no file changes shape for it, and a tool at 23 would count a closed account again. The other is a name: `OWNER.md` became `USER.md` and the stored `owner` became `user` (profile.json, the typed rate's source, `.firetoad/identified.json`); `tools/migrate_23to24.py` does both, and the tool reads only the new names.
 **Packaged** (`build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool

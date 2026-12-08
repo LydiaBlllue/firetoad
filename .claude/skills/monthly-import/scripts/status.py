@@ -113,9 +113,8 @@ def status(root, today, read=True):
     named = {r["name"]: r["label"] for r in files}
     out = {"today": today.isoformat(), "importDay": jload(root, "profile.json", {}).get("importDay"),
            "inbox": len(files),
-           "unnamed": [r["name"] for r in files if not r["key"] and not r["skip"] and not r["pending"]],
+           "unnamed": [r["name"] for r in files if not r["key"] and not r["pending"]],
            "pending": [r["name"] for r in files if r["pending"]],
-           "skipped": [r["name"] for r in files if r["skip"]],
            "statements": [], "exports": [], "screenshots": [], "balances": [], "people": [],
            "questions": []}
 
@@ -264,9 +263,7 @@ def run(root, today=None, say=None, read=True):
         emit(f"  ? question    {q['what']}  [now: {q['default']}"
              + (f", suggested: {q['suggest']}]" if q.get("suggest") else "]"))
     for n in s["unnamed"]:
-        emit(f"  ✗ unnamed     {n} — nothing in it names an account; ask which it is, or whether to leave it")
-    for n in s["skipped"]:
-        emit(f"  · left        {n} — not to be imported (the user's answer)")
+        emit(f"  ✗ unnamed     {n} — nothing in it names an account; ask which it is, or whether to take it out (trash.py)")
     return verbs.result(s, 0, lines)
 
 

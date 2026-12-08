@@ -785,10 +785,32 @@ dashboard's layout**: the error box, the lists and the tables above are the pane
 **A row that asks every month is where an account no longer used shows up** (2026-12-06): in the
 monthly panel's table of what to bring, a row that wants a statement or a balance carries *No
 longer use this account?* beneath what it wants, a link to that account on the dashboard's
-Accounts page, where it is closed. A statement dropped in for an account already closed is kept
-in the inbox with its reason like any other held file, and with the two ways on as buttons
-beside it: *Reopen this account*, after which the next import reads it, and *Set this file
-aside*, which leaves it out and lists it under the files.
+Accounts page, where it is closed. A statement added for an account already closed is not
+imported and is listed with its reason like any other held file, with the two ways on as buttons
+beside it: *Reopen this account*, after which the next import reads it, and *Remove*, which
+every held file has (below).
+
+**Remove, beside every file** (2026-12-08). Wherever the app lists a file the user added, the
+file has *Remove* (移除, Retirer) beside it: the rows of step 1, each file an import did not
+take, the setup's list of files. It is the one way to take a file away, and it deletes: the file
+goes to the computer's Trash, where it can be put back, and the app never deletes one for good
+(`trash.py`). Nothing asks *are you sure* — the Trash is the undo — and a row that is gone is
+the answer; only a failure is said, in a line beside the list (*This file could not be
+removed.*, or that an import is running). Before it, a file nothing named could be marked *not
+to be imported* in its dropdown and confirmed, after which it sat in a second list with an undo,
+and a file an import held back had no way on at all: held again by every import, it kept the
+app opening on step 2. The maintainer found the dropdown clumsy and of three rows drawn — a
+word at the end of every row, an ×, a chip — chose the word; then: delete the file, and keep
+only that. The dropdown asks one thing now, which account. Its *Confirm* stays, since one of
+its answers adds an account and imports, which a selection alone should not start.
+
+**The import and the setup do not name a folder** (2026-12-08, the maintainer: the apps one
+uses do not make one think of a folder). Files are *added* and *removed*; the list is *Files you
+added* (已放进来的文件), a file's state *Added*, the held ones *Not imported (1)*, and the button
+that opened the folder in Finder is gone. Where the files wait is the app's business, as where
+the data lives is. The folder the whole workspace is — chosen at first launch, named in
+Settings and in the lines about converting it — is still called one; that is a separate
+decision, not taken yet.
 
 **A heading that stays up through its action says the stage** (2026-12-07): step 2 of the
 panel reads *Import 2 files* before the import, *Importing 2 files…* while it runs and *2 files
@@ -804,14 +826,15 @@ reached anyway, by the bar or a reload: a button that already leads past a step 
 still does (step 1's, *Continue* after an import), and nothing moves on by itself — the step changes
 only at a press (the maintainer, 2026-12-07, asked whether to go on by a button or automatically:
 the button, and Skip stays). A label
-shown both before and after carries no tense: *Kept in the inbox (1)*, 留在文件夹中的文件（1 个）,
-with each file's reason beneath it. In Chinese the folder is 文件夹 wherever it is named, the word on the button that opens it (打开文件夹).
+shown both before and after carries no tense: *Not imported (1)*, 未导入的文件（1 个）,
+with each file's reason beneath it and *Remove* beside it.
 
 **One toast** (2026-12-08). What the app says about itself, and not about the user's money or
 files, is a toast: a dark strip at the bottom of the page, over it, with an × that closes it. One
 that asks nothing of the user is gone by itself after six seconds; one that carries a link (one
 place to go, after the sentence) stays until its × or its link is pressed, since there is
-something to do. It is the same on the dashboard (Settings says what a switch did in one, and
+something to do (the maintainer, asked 2026-12-08 whether these should go by themselves too:
+keep them). It is the same on the dashboard (Settings says what a switch did in one, and
 that a change was not saved), the panel and the setup: one set of `.toast` rules in the three
 templates, the dashboard's `toast()` and the app's `panel.toast` drawing the same element.
 `FIRE Toad was updated to 1.7.2.` is one, and so is where a newer version stands (*Automatic
@@ -860,6 +883,11 @@ until later the same day; see the two entries below marked *second pass*). What 
   Build screen itself (the amounts would have had a second place to be changed, away from the
   sums beside them, and half the lines are not a field). While the folder is being built, and
   after, the links are gone.
+- **The Build screen promises nothing the app cannot do** (2026-12-08, the maintainer, on the
+  screen: "can these be set later?"). Under the check it listed, to everyone, *You can add these
+  later*: anything in another currency, someone paying back, how the holdings are grouped. The
+  app has no place for any of the three; only the chat does. They are not listed. A file nobody
+  could name still is, because the monthly import asks which account it belongs to.
 - **Categorizing is the sixth step and the user presses it.** The Build screen ended on two
   buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
   only way on because the setup once ended on the dashboard with 27 answers waiting,

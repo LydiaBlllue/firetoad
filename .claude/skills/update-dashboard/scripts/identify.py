@@ -3,7 +3,7 @@
 
     python3 .claude/skills/update-dashboard/scripts/identify.py .            # every file in inbox/
     python3 .claude/skills/update-dashboard/scripts/identify.py . FILE       # one file, anywhere
-    python3 .claude/skills/update-dashboard/scripts/identify.py . --choose "FILE" doc:KEY|skip|ask
+    python3 .claude/skills/update-dashboard/scripts/identify.py . --choose "FILE" doc:KEY|ask
                                     # the user's answer for a file in inbox/ nothing names
 
 WHY. Until 1.5.0 a file was named twice, two ways. The setup read every file (a PDF by the
@@ -28,7 +28,10 @@ So, one way, for every door: a file is named by what it says.
 The name is a hint only where the contents cannot decide: two documents read the same way (a
 bank's CSV layout used for two accounts, with no number in it), or a document with nothing to
 read it by (a counterparty's ledger). What nothing names is asked: the user says which account
-it is, or that it is not to be imported (`choose`), and that answer is kept for that file.
+it is (`choose`), and that answer is kept for that file. A file that should not be here at all is
+taken out of inbox/ (trash.py): until 2026-12-08 it could be marked "not to be imported" and
+left in the folder instead, a second way of doing the same thing that every reader of the
+folder had to know about.
 
 Every answer is kept in .firetoad/identified.json under the file's content hash, so a file is
 read once — renamed, it is not read again — and the panel draws from what is kept, never reading
@@ -415,7 +418,8 @@ def _load(root):
         st = {}
     st.setdefault("register", "")
     st.setdefault("files", {})
-    st.setdefault("user", {})
+    # the user's answer is a document; a "skip" kept by an earlier version is not one any more
+    st["user"] = {h: a for h, a in (st.get("user") or {}).items() if isinstance(a, dict) and a.get("doc")}
     return st
 
 
@@ -438,7 +442,7 @@ def _update(root, fn):
 
 def identify(root, path, reg=None, read=True, name=None, h=None):
     """What one file is: {name, path, sha, doc (the register's document or None), key, label,
-    by ("contents" | "name" | "user"), kind, why, code, skip, pending}.
+    by ("contents" | "name" | "user"), kind, why, code, pending}.
 
     read=False never opens the file beyond its hash: a file nobody has read yet comes back
     `pending` (the panel draws at once and the server reads it in the background)."""
@@ -449,7 +453,7 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
     st = _load(root)
     docs = {d["key"]: d for d in reg.get("documents", [])}
     res = {"name": name, "path": path, "sha": h, "doc": None, "key": None, "label": None, "by": None,
-           "kind": None, "why": None, "code": None, "end": None, "also": {}, "skip": False, "pending": False}
+           "kind": None, "why": None, "code": None, "end": None, "also": {}, "pending": False}
     mine = st["user"].get(h)
     kept = st["files"].get(h) if st.get("register") == rh else None
     if kept is None and read:
@@ -465,15 +469,9 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
         res["key"] = kept.get("doc") if kept.get("doc") in docs else None
     elif not mine:
         res["pending"] = True
-    # "Not to be imported" is the user's word about the file, so it holds whatever the file says
-    # of itself: a statement that names an account since closed is set aside this way. Until
-    # 2026-12-07 the answer was read only for a file nothing names, so for that statement it was
-    # kept and never followed, and the panel asked again. A file left alone is nobody's: it has
-    # no document, so nothing counts it as waiting to be filed. Which document a file is stays
-    # the file's to say first; the user's "doc:" answers only where it says nothing.
-    if mine and mine.get("skip"):
-        res.update(skip=True, by="user", pending=False, key=None)
-    elif mine and not res["key"] and mine.get("doc") in docs:
+    # Which document a file is stays the file's to say first; the user's answer holds only
+    # where it says nothing.
+    if mine and not res["key"] and mine.get("doc") in docs:
         res.update(key=mine["doc"], by="user", pending=False)
     if res["key"]:
         res["doc"] = docs[res["key"]]
@@ -531,25 +529,23 @@ def fill(root):
 
 
 def choose(root, name, choice):
-    """The user's answer for one file in inbox/: "doc:<key>" — it is that document's, for a file
-    that nothing names — or "skip" — not to be imported, and not asked about again, for any file,
-    one that names its own account included. "ask" takes the answer back. Kept under the file's
-    hash until the file leaves inbox/. Returns identify() of the file after it."""
+    """The user's answer for one file in inbox/ that nothing names: "doc:<key>" — it is that
+    document's. "ask" takes the answer back. Kept under the file's hash until the file leaves
+    inbox/. Returns identify() of the file after it. (A file not to be imported at all is taken
+    out of the folder: trash.py.)"""
     inbox_dir = os.path.realpath(os.path.join(root, "inbox"))
     path = os.path.realpath(os.path.join(inbox_dir, name))
     if not path.startswith(inbox_dir + os.sep) or not os.path.isfile(path):
         raise ValueError(f"no file {name!r} in inbox/")
     reg = load_register(root)
-    if choice == "skip":
-        ans = {"skip": True}
-    elif choice.startswith("doc:") and any(d["key"] == choice[4:] for d in reg.get("documents", [])):
+    if choice.startswith("doc:") and any(d["key"] == choice[4:] for d in reg.get("documents", [])):
         if not fits(next(d for d in reg["documents"] if d["key"] == choice[4:]), path):
             raise ValueError(f"{choice[4:]!r} is read from another kind of file; {name!r} cannot be its")
         ans = {"doc": choice[4:]}
     elif choice == "ask":
         ans = None                              # take the answer back
     else:
-        raise ValueError(f"{choice!r}: the answer is doc:<document key>, skip or ask")
+        raise ValueError(f"{choice!r}: the answer is doc:<document key> or ask")
     h = sha(path)
     def put(s):
         if ans is None:
@@ -565,13 +561,13 @@ def main(argv):
     if "--choose" in argv:
         i = argv.index("--choose")
         if len(argv) < i + 3:
-            print('usage: identify.py <workspace> --choose "<file in inbox>" doc:<KEY>|skip|ask')
+            print('usage: identify.py <workspace> --choose "<file in inbox>" doc:<KEY>|ask')
             return 2
         try:
             r = choose(root, argv[i + 1], argv[i + 2])
         except ValueError as e:
             print(f"✗ {e}"); return 2
-        print(f"  {r['name']}  →  " + ("not to be imported" if r["skip"] else r["label"] or r["why"]))
+        print(f"  {r['name']}  →  {r['label'] or r['why']}")
         return 0
     paths = [os.path.abspath(p) for p in argv[2:]]
     rows = [identify(root, p) for p in paths] if paths else inbox(root)
@@ -580,13 +576,11 @@ def main(argv):
         return 0
     w = max(len(r["name"]) for r in rows)
     for r in rows:
-        if r["skip"]:
-            print(f"  {r['name']:<{w}}  ·  not to be imported (the user's answer)")
-        elif r["key"]:
+        if r["key"]:
             print(f"  {r['name']:<{w}}  →  {r['label']}  (by {r['by']})")
         else:
             print(f"  {r['name']:<{w}}  ✗  {r['why']}")
-    return 1 if any(not r["key"] and not r["skip"] for r in rows) else 0
+    return 1 if any(not r["key"] for r in rows) else 0
 
 
 if __name__ == "__main__":

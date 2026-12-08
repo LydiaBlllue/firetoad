@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Remove a file you added by mistake.** Every file in the monthly import and in the setup has
+  *Remove* beside it, the ones an import did not take included. The file goes to your Mac's
+  Trash, so you can put it back. It replaces *Not to be imported* in the account menu; a file
+  marked that way before is listed again, to remove or to say which account it is.
+- **The monthly import and the setup no longer talk about a folder.** You add files and remove
+  them; *Open folder* is gone.
+- **The setup's last screen no longer says "You can add these later" about things the app cannot
+  add.** Other currencies, someone paying you back and how your holdings are grouped were listed
+  there for everyone; the app has no place to set them. Files that were not recognised are still
+  listed: the monthly import is where you say which account each belongs to.
 - **The setup's last check can be changed.** Each line on the last screen before the build has a
   *Change* link: it opens the screen that line was answered on, and one button there brings you
   straight back to the check. A ticked step on the left does the same from that screen.

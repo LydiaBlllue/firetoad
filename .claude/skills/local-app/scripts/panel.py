@@ -203,10 +203,11 @@ def need_table(lang, st, base=""):
 
 
 def ask(lang, r, reg):
-    """The question for one file nothing names: which account it is, or not to be imported.
-    A statement of an account the register does not have can be attached to an account typed by
-    hand or added as a new one (add_account.py, /api/account); anything else is one of the
-    registered documents (identify.choose, /api/identify). The answer is kept for that file."""
+    """The question for one file nothing names: which account it is. A statement of an account
+    the register does not have can be attached to an account typed by hand or added as a new one
+    (add_account.py, /api/account); anything else is one of the registered documents
+    (identify.choose, /api/identify). The answer is kept for that file. A file that should not be
+    here has Remove beside it, like every file (remove_btn)."""
     opts = []
     def group(label, rows):
         if rows:
@@ -218,47 +219,49 @@ def ask(lang, r, reg):
     elif r["kind"] != "image":
         group(t(lang, "ask_docs"), [("doc:" + d["key"], identify.label(d)) for d in reg.get("documents", [])
                                     if identify.fits(d, r["name"])])
-    opts.append(f'<option value="skip">{e(t(lang, "ask_skip"))}</option>')
     return (f'<div class="ask" data-file="{e(r["name"])}"><select aria-label="{e(t(lang, "attach_q"))}">'
             f'<option value="" selected disabled>{e(t(lang, "attach_q"))}</option>{"".join(opts)}</select>'
             f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
 
 
+def remove_btn(lang, name):
+    """Remove, beside a file the user added: the file leaves the app (POST /api/trash; it goes to
+    the computer's Trash, trash.py). One way to take a file away, wherever a file is listed: here,
+    beside a file an import held back, and on the setup's screen (2026-12-08)."""
+    word = t(lang, "file_remove")             # a screen reader hears which file: every row's button reads the same
+    return f'<button type="button" aria-label="{e(word)} {e(name)}" class="lnk rm-file" data-file="{e(name)}">{e(word)}</button>'
+
+
 def drop_zone(lang, st, root):
-    """Where the files go, and what is already in the folder as a table: the file left, what it
-    was read as right. No folder path on screen: nobody types it, and *Open the folder* shows it.
-    Each file is named by what it says (identify.py, 1.5.0), from what is kept: the page never
-    reads a PDF, and a file not read yet says so until the server has read it. A file nothing
-    names asks which account it is, or whether to leave it; a file the user left goes below."""
+    """Where the files go, and the files added so far as a table: the file left, what it was read
+    as beside it, Remove right. The user adds files to the app and takes them out of it; that
+    they wait in a folder is not said (2026-12-08, the maintainer: other apps do not make one
+    think of a folder). Each file is named by what it says (identify.py, 1.5.0), from what is
+    kept: the page never reads a PDF, and a file not read yet says so until the server has read
+    it. A file nothing names asks which account it is."""
     files = identify.inbox(root, read=False)
     reg = identify.load_register(root)
-    items, left, ready = [], [], 0
+    items, ready = [], 0
     for r in files:
         n = r["name"]
-        if r["skip"]:
-            left.append(f'<tr><td>{e(n)}</td><td><button type="button" class="lnk undo-skip" data-file="{e(n)}">'
-                        f'{e(t(lang, "skip_undo"))}</button></td></tr>')
-        elif r["label"]:
+        rm = f'<td class="rm">{remove_btn(lang, n)}</td>'
+        if r["label"]:
             ready += 1
-            items.append(f'<tr class="ok"><td>{e(n)}</td><td>{e(r["label"])}</td></tr>')
+            items.append(f'<tr class="ok"><td>{e(n)}</td><td class="is">{e(r["label"])}</td>{rm}</tr>')
         elif r["pending"]:
             ready += 1                  # the import reads it, whatever the page has seen yet
-            items.append(f'<tr class="wait"><td>{e(n)}</td><td>{e(t(lang, "reading"))}</td></tr>')
+            items.append(f'<tr class="wait"><td>{e(n)}</td><td class="is">{e(t(lang, "reading"))}</td>{rm}</tr>')
         else:
             why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else t(lang, "not_read")
-            items.append(f'<tr class="bad"><td>{e(n)}</td><td>{e(t(lang, "not_read"))}<small>{e(why)}</small>'
-                         f'{ask(lang, r, reg)}</td></tr>')
+            items.append(f'<tr class="bad"><td>{e(n)}</td><td class="is">{e(t(lang, "not_read"))}<small>{e(why)}</small>'
+                         f'{ask(lang, r, reg)}</td>{rm}</tr>')
     out = (f'<div class="drop" id="drop"><b>{e(t(lang, "drop"))}</b>'
            f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick"></label>'
            f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')
     if items:
-        out += (f'<table class="tbl" id="infolder"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th></tr>'
-                + "".join(items) + '</table>')
-    if left:
-        out += (f'<details class="more"><summary>{e(t(lang, "skipped_h", n=len(left)))}</summary>'
-                f'<table class="tbl">{"".join(left)}</table></details>')
-    out += f'<p class="foot"><button type="button" class="lnk" id="openinbox">{e(t(lang, "open_inbox"))}</button></p>'
-    return out, len(files) - len(left), ready
+        out += (f'<table class="tbl" id="infolder"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th><th></th></tr>'
+                + "".join(items) + '</table><p class="note" id="rmnote"></p>')
+    return out, len(files), ready
 
 
 # ---------------------------------------------------------------- step 4
@@ -524,7 +527,7 @@ def current_step(st, q):
     todo = sum(1 for k in ("statements", "exports", "screenshots", "balances") for r in st.get(k) or [] if r.get("state") == "todo")
     unnamed = len(st.get("unnamed") or [])
     nq = len((q or {}).get("items") or [])
-    inbox = (st.get("inbox") or 0) - len(st.get("skipped") or [])
+    inbox = st.get("inbox") or 0
     # A file nobody can name stays in the folder and stops nothing (2026-11-12), so it must not
     # hold the user on the first view either (2026-11-13: six screenshots kept the
     # panel on "get the files" with an "Import 6 files" button that had nothing to import).

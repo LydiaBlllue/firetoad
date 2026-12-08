@@ -136,6 +136,7 @@ ul.files li{padding:3px 0;border-top:1px solid var(--border);display:flex;justif
 ul.files li span{word-break:break-all}
 ul.files li small{font-size:12px;color:var(--ink-2);text-align:right;margin-left:auto}
 ul.files li small.no{color:var(--muted)}
+ul.files li .rm{font-size:12px;color:var(--ink-2);flex:none}
 ul.files li small em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:8px}
 ul.files li:first-child{border-top:0}
 ul.bring{list-style:none;font-size:13px;margin:8px 0 2px}
@@ -436,6 +437,19 @@ table.cm input{width:100%}
           li.appendChild(el('small', null, esc([a.inst, W['kind_' + a.kind] || a.kind, a.account ? '\u2026' + a.account : ''].filter(Boolean).join(' ')) + '<em>' + esc(a.to || '') + '</em>'));
         });
         else if (t) li.appendChild(el('small', t.what ? null : 'no', esc(t.what === 'broker' ? W.w_told_broker : (t.what === 'shot' ? W.w_told_shot : W.w_told_no))));
+        // Remove, beside every file (2026-12-08): the file leaves the app (/api/trash; it goes to
+        // the computer's Trash) and the accounts are drafted again without it. An account read
+        // from a file dropped by mistake could not be taken off this screen before.
+        var rm = el('button', 'lnk rm', esc(W.w_file_remove)); rm.type = 'button'; rm.setAttribute('aria-label', W.w_file_remove + ' ' + f);
+        rm.onclick = function(){
+          rm.disabled = true; msg.textContent = W.w_file_removing;
+          var again = function(text){ rm.disabled = false; msg.textContent = text; };
+          api('POST', '/api/trash', {file: f}).then(function(r){
+            if (!r.ok) { again(r.status === 409 ? W.w_file_busy : W.w_file_not_removed); return; }
+            return api('GET', '/api/setup').then(function(r2){ if (r2.ok) { S = r2.data; } draw(); });
+          }).catch(function(){ again(W.w_file_not_removed); });
+        };
+        li.appendChild(rm);
         ul.appendChild(li);
       });
       if (!(S.files || []).length) ul.appendChild(el('li', 'hint', esc(W.w_none_yet)));
