@@ -228,7 +228,6 @@ class Ofx(Base):
         self.put("download.ofx", ofx("00012341234"))
         with self.assertRaises(ValueError):
             identify.choose(self.root, "download.ofx", "doc:Chequing 1234")
-        self.assertTrue(identify.choose(self.root, "download.ofx", "skip")["skip"])
 
 
 class Asked(Base):
@@ -245,12 +244,12 @@ class Asked(Base):
         r = identify.inbox(self.root)[0]
         self.assertEqual((r["key"], r["by"]), ("TD A", "user"))
 
-    def test_left_alone_is_not_asked_again_until_taken_back(self):
-        identify.choose(self.root, "statement.txt", "skip")
-        r = identify.inbox(self.root)[0]
-        self.assertEqual((r["skip"], r["key"]), (True, None))
+    def test_an_answer_can_be_taken_back(self):
+        identify.choose(self.root, "statement.txt", "doc:TD A")
+        self.assertEqual(identify.inbox(self.root)[0]["key"], "TD A")
         identify.choose(self.root, "statement.txt", "ask")
-        self.assertFalse(identify.inbox(self.root)[0]["skip"])
+        r = identify.inbox(self.root)[0]
+        self.assertEqual((r["key"], r["by"] == "user"), (None, False))
 
     def test_the_answer_outlives_a_changed_register(self):
         identify.choose(self.root, "statement.txt", "doc:TD B")
@@ -259,26 +258,27 @@ class Asked(Base):
         self.assertEqual(identify.inbox(self.root)[0]["key"], "TD B")
 
     def test_an_answer_is_let_go_with_its_file(self):
-        identify.choose(self.root, "statement.txt", "skip")
+        identify.choose(self.root, "statement.txt", "doc:TD A")
         os.remove(self.p)
         identify.inbox(self.root)
         self.put("statement.txt", "nothing here names an account\n")
-        self.assertFalse(identify.inbox(self.root)[0]["skip"])
+        self.assertIsNone(identify.inbox(self.root)[0]["key"])
 
-    def test_only_a_registered_document_or_skip(self):
-        for bad in ("doc:Nope", "attach:typed", "", "new"):
+    def test_only_a_registered_document_or_ask(self):
+        # "skip" was an answer until 2026-12-08: a file not to be imported is taken out (trash.py)
+        for bad in ("doc:Nope", "attach:typed", "", "new", "skip"):
             with self.subTest(choice=bad):
                 with self.assertRaises(ValueError):
                     identify.choose(self.root, "statement.txt", bad)
         with self.assertRaises(ValueError):
-            identify.choose(self.root, "../findata/register/accounts.json", "skip")
+            identify.choose(self.root, "../findata/register/accounts.json", "ask")
 
 
-class NamedAndLeft(Base):
-    """"Not to be imported" is the user's word about the file, so it holds for a file that names
-    its own account too. Until 2026-12-07 the answer was read only for a file nothing names: the
-    statement of an account since closed was set aside, the answer kept, and the file asked about
-    again at the next look."""
+class NamedByItself(Base):
+    """A file that names its own account is that account's, whatever is kept about it. Until
+    2026-12-08 the user could mark any file "not to be imported" and leave it in the folder; a
+    mark an earlier version kept is not an answer any more, so the file is read like any other
+    (and Remove takes it out)."""
 
     def setUp(self):
         super().setUp()
@@ -288,27 +288,35 @@ class NamedAndLeft(Base):
         self.write_register(reg)
         self.put("anything.qfx", ofx("00012341234"))
 
-    def test_a_file_that_names_its_account_is_left_and_taken_back(self):
-        r = identify.inbox(self.root)[0]
-        self.assertEqual((r["key"], r["by"], r["skip"]), ("BMO OFX", "contents", False))
-        r = identify.choose(self.root, "anything.qfx", "skip")
-        self.assertEqual((r["skip"], r["key"], r["doc"], r["label"], r["by"]), (True, None, None, None, "user"))
-        r = identify.inbox(self.root)[0]                                   # and when the file is read again
-        self.assertEqual((r["skip"], r["key"], r["pending"]), (True, None, False))
-        identify.choose(self.root, "anything.qfx", "ask")
-        r = identify.inbox(self.root)[0]
-        self.assertEqual((r["key"], r["by"], r["skip"]), ("BMO OFX", "contents", False))
+    def marked_before(self):
+        """What 1.7.3 kept for a file the user set aside, written the way it wrote it."""
+        h = identify.sha(os.path.join(self.root, "inbox", "anything.qfx"))
+        p = identify._store_path(self.root)
+        st = json.load(open(p, encoding="utf-8"))
+        st["user"][h] = {"skip": True}
+        json.dump(st, open(p, "w", encoding="utf-8"))
 
-    def test_left_it_is_not_filed_and_not_counted_as_waiting(self):
+    def test_a_mark_from_an_earlier_version_is_not_an_answer(self):
+        identify.inbox(self.root)
+        self.marked_before()
+        r = identify.inbox(self.root)[0]
+        self.assertEqual((r["key"], r["by"], r["pending"]), ("BMO OFX", "contents", False))
+        self.assertNotIn("skip", r)
+        self.assertEqual(identify._load(self.root)["user"], {})
+        r = identify.inbox(self.root, read=False)[0]                       # and as the panel draws it, reading nothing
+        self.assertEqual((r["key"], r["pending"]), ("BMO OFX", False))
+
+    def test_it_is_filed_and_counted_as_waiting_again(self):
         import update
         sys.path.insert(0, os.path.join(_paths.SKILLS, "fetch-statements", "scripts"))
         import fetch
+        identify.inbox(self.root)
+        self.marked_before()
         self.assertEqual(fetch.waiting(self.root), {"BMO OFX": ["anything.qfx"]})
-        identify.choose(self.root, "anything.qfx", "skip")
         plan = update.Plan(); plan.hand = {}
         named = update.classify_inbox(update.Workspace(self.root), plan)
-        self.assertEqual((named, plan.skipped, plan.unknown), ([], ["anything.qfx"], []))
-        self.assertEqual(fetch.waiting(self.root), {})
+        self.assertEqual(([d["key"] for _p, d in named], plan.unknown), (["BMO OFX"], []))
+        self.assertFalse(hasattr(plan, "skipped"))
 
     def test_which_document_it_is_stays_the_files_to_say(self):
         h = identify.sha(os.path.join(self.root, "inbox", "anything.qfx"))
@@ -318,16 +326,15 @@ class NamedAndLeft(Base):
 
 
 class Import(Base):
-    """The import files what is named, leaves what the user left, and stops only on the rest."""
+    """The import files what is named and stops on what nothing names."""
 
-    def test_left_files_stop_nothing_and_unnamed_ones_do(self):
+    def test_every_file_nothing_names_is_asked_about(self):
         import update
-        self.put("left.txt", "a\n"); self.put("asked.txt", "b\n")
+        self.put("one.txt", "a\n"); self.put("two.txt", "b\n")
         identify.inbox(self.root)
-        identify.choose(self.root, "left.txt", "skip")
         plan = update.Plan(); plan.hand = {}
         named = update.classify_inbox(update.Workspace(self.root), plan)
-        self.assertEqual((named, plan.skipped, [n for n, _ in plan.unknown]), ([], ["left.txt"], ["asked.txt"]))
+        self.assertEqual((named, sorted(n for n, _ in plan.unknown)), ([], ["one.txt", "two.txt"]))
 
     def test_the_same_bytes_twice_keep_one(self):
         import update

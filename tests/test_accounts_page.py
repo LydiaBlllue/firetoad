@@ -158,8 +158,8 @@ class TheWords(unittest.TestCase):
         self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for it was dropped in.",
                                             "zh": "{acct} 已停用，但收到了该账户的对账单。"})
         self.assertEqual(said("held_reopen"), {"en": "Reopen this account", "zh": "重新启用该账户"})
-        self.assertEqual(said("held_aside"), {"en": "Set this file aside", "zh": "不导入此文件"})
-        for k in ("h_closed", "held_reopen", "held_aside"):
+        self.assertEqual(said("file_remove"), {"en": "Remove", "zh": "移除"})       # the other way on, as beside any file
+        for k in ("h_closed", "held_reopen", "file_remove"):
             self.assertIn(k, strings.js_strings("zh"), k)
 
 
@@ -186,7 +186,8 @@ class ThePanel(unittest.TestCase):
     def test_a_statement_for_a_closed_account_carries_the_two_ways_on(self):
         self.assertIn("o.t === 'h_closed' && o.key", PANEL)
         self.assertIn("'/api/account/close', {key: b.getAttribute('data-reopen'), reopen: true, write: true}", PANEL)
-        self.assertIn("'/api/identify', {file: b.getAttribute('data-aside'), choice: 'skip'}", PANEL)
+        self.assertIn("data-rm=\"' + esc(h[0]) + '\">' + esc(T.file_remove)", PANEL)
+        self.assertNotIn("data-aside", PANEL)
 
 
 class TheCloseScreen(unittest.TestCase):
