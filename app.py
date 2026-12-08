@@ -19,9 +19,9 @@ skills run; this is only the second door to it
 Packaged (build/build.py makes a double-clickable app with Python inside), the same file is the
 app's entry: the first launch asks where your FIRE Toad folder is — or makes one — and remembers
 it in the system's application-support folder, never in the workspace. On every launch it
-compares the folder's copy of the tool with its own and offers to refresh the copy, so a folder
-used through both doors runs one version; a folder whose data is newer than the app is shown
-and not written to.
+compares the folder's copy of the tool with its own and, when they differ, brings the copy up to
+its own version by itself — that never touches data — so a folder used through both doors runs
+one version; a folder whose data is newer than the app is shown and not written to.
 """
 import argparse
 import json

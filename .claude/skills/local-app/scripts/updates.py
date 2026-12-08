@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """updates.py — automatic updates and counting this copy: two switches, both on unless the user
-turns them off, in Settings → About FIRE Toad.
+turns them off, automatic updates in Settings → Software Update and counting in Settings → About
+FIRE Toad.
 
 The maintainer's decision (2026-11-28): both switches on by default, and either can be turned
 off. The switches are named 自动安装新版本 / "Install new versions automatically" and 匿名使用统计
@@ -14,8 +15,8 @@ off. The switches are named 自动安装新版本 / "Install new versions automa
                      app-open-<version>, and the first-of-a-week, -month and -ever counts below —
                      no amount, merchant, account or file, and no id of this copy.
 
-Neither is announced: both are shown, and turned off, only in Settings → About FIRE Toad (the
-maintainer, 2026-11-28). Counting is on by default although Quebec's Law 25, s. 9.1, asks for the
+Neither is announced: each is shown, and turned off, only in Settings — automatic updates under
+Software Update, counting under About FIRE Toad (the maintainer, 2026-11-28). Counting is on by default although Quebec's Law 25, s. 9.1, asks for the
 most private setting by default: the maintainer chose it after that was put to them (2026-11-28).
 
 A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
@@ -116,8 +117,8 @@ def waiting(root):
     "Check for new versions", stored as `on` (False with `declined` or `off` when the user said
     no); 1.3.0 reads `auto` and `count`, and a missing one counts as on. So a user who said no
     would have had both turned on by the upgrade. The maintainer decided (2026-12-02) that both stay
-    off, no request of either kind, until the user chooses in Settings → About FIRE Toad (only
-    there: no card on the panel); one answer settles it. A 1.2.1 folder never asked, and a new
+    off, no request of either kind, until the user chooses in Settings (Software Update or About
+    FIRE Toad; no card on the panel); one answer settles it. A 1.2.1 folder never asked, and a new
     one, keep the default on."""
     s = settings(root)
     return s.get("on") is False and "auto" not in s and "count" not in s

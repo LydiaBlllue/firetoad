@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the LY Finance dashboards against the rules in DESIGN.md.
+"""Check the FIRE Toad dashboard against the rules in DESIGN.md.
 
 Only the mechanical rules live here. Anything needing judgement (is this page
 worth its own entry? does this grouping match how the user thinks?) stays with the
