@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The setup's last check can be changed.** Each line on the last screen before the build has a
+  *Change* link: it opens the screen that line was answered on, and one button there brings you
+  straight back to the check.
+
 ## 1.7.3 — 2026-12-08
 
 - **Statements that share a day can be imported.** When a bank prints the last day of one

@@ -848,6 +848,16 @@ until later the same day; see the two entries below marked *second pass*). What 
   can be changed. Given up: nobody sees the day unless they look for it. The maintainer has said a
   reminder on that day (a system notification) can come later; when it does, that is the moment
   to ask for the day.
+- **Each line of the check on the Build screen can be changed** (2026-12-08, the maintainer: the
+  check could only be read). Every line ends in a small *Change* link that opens the screen the
+  line was answered on: the name and the year on Your details, the accounts on Files and
+  accounts, the four amounts on Money in and out, the goal on Goal. On that visit the screen has
+  one button, *Back to the check*, in place of Back and Next, and it returns straight to the
+  Build screen with what was changed; the rail keeps the later steps ticked. Two other ways were
+  drawn and not taken: fields typed into on the Build screen itself (the amounts would have had
+  a second place to be changed, away from the sums beside them, and half the lines are not a
+  field), and the rail alone (it was already a way back, and stays one, but a line does not say
+  which step it belongs to). While the folder is being built, and after, the links are gone.
 - **Categorizing is the sixth step and the user presses it.** The Build screen ended on two
   buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
   only way on because the setup once ended on the dashboard with 27 answers waiting,
