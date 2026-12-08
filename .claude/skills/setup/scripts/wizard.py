@@ -148,8 +148,12 @@ def screens(draft, today):
         "day": {"suggest": day, "closes": closes},
         "ofx": ofx,
         "files": draft.get("_told") or [],
-        "later": [x for x in (draft.get("_open") or [])
-                  if x["id"] in ("foreign", "counterparty", "buckets", "files") or x["id"].startswith("csv:")],
+        # Only what the app has a place for afterwards: a file nobody could name is given its
+        # account on the monthly import. Anything abroad, someone paying back and the holding
+        # groups were listed here too, to everyone, under "You can add these later" — and the
+        # app has nowhere to add them (2026-12-08, the maintainer: "can they be set later?").
+        # They stay in `_open` for the chat, which can.
+        "later": [x for x in (draft.get("_open") or []) if x["id"] == "files" or x["id"].startswith("csv:")],
         "today": today,
     }
 

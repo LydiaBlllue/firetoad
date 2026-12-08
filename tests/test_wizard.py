@@ -110,6 +110,16 @@ class NoAccounts(unittest.TestCase):
         self.assertEqual(cm.exception.code, 1)
 
 
+class Later(unittest.TestCase):
+    """The last screen lists under "You can add these later" only what the app can add later
+    (2026-12-08): a file nobody could name. The rest of the open questions are the chat's."""
+    def test_only_a_file_nobody_could_name_is_listed(self):
+        draft = {"accounts": [], "_open": [{"id": "foreign", "q": "f"}, {"id": "counterparty", "q": "c"},
+                                           {"id": "buckets", "q": "b"}, {"id": "files", "q": "x"},
+                                           {"id": "csv:a.csv", "q": "y"}, {"id": "born", "q": "z"}]}
+        self.assertEqual([x["id"] for x in wizard.screens(draft, "2026-12-08")["later"]], ["files", "csv:a.csv"])
+
+
 class Added(unittest.TestCase):
     """An account added by hand (2026-11-29, setup with no statement): its role is kept, a blank
     balance stays unknown, a home can be added, and the scaffold — not the wizard — decides where

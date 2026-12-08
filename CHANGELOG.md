@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The setup's last screen no longer says "You can add these later" about things the app cannot
+  add.** Other currencies, someone paying you back and how your holdings are grouped were listed
+  there for everyone; the app has no place to set them. Files that were not recognised are still
+  listed: the monthly import is where you say which account each belongs to.
+
 ## 1.7.3 — 2026-12-08
 
 - **Statements that share a day can be imported.** When a bank prints the last day of one
