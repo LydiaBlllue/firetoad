@@ -871,6 +871,11 @@ until later the same day; see the two entries below marked *second pass*). What 
   can be changed. Given up: nobody sees the day unless they look for it. The maintainer has said a
   reminder on that day (a system notification) can come later; when it does, that is the moment
   to ask for the day.
+- **The Build screen promises nothing the app cannot do** (2026-12-08, the maintainer, on the
+  screen: "can these be set later?"). Under the check it listed, to everyone, *You can add these
+  later*: anything in another currency, someone paying back, how the holdings are grouped. The
+  app has no place for any of the three; only the chat does. They are not listed. A file nobody
+  could name still is, because the monthly import asks which account it belongs to.
 - **Categorizing is the sixth step and the user presses it.** The Build screen ended on two
   buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
   only way on because the setup once ended on the dashboard with 27 answers waiting,

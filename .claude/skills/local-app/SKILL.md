@@ -68,9 +68,10 @@ no data, profile.json marked `blank`), `/panel` draws the
 wizard instead — Files · Accounts · Money in and out · Goal · Day · Build — from
 `setup/scripts/wizard.py`, which drafts the screens with `propose.py` from the files dropped
 and, on *Build it*, writes `setup-answers.json` in the skill's own shape, runs the scaffold, the
-rebuild and the first import. A question skipped stays unanswered (the skill's rule); what the
-screens do not cover (anything abroad, a counterparty, the buckets, a CSV or OFX nobody could
-name) is listed on the last screen as left for the chat. **AI assist** (AI 辅助, 1.1.0): off by default, turned on in the
+rebuild and the first import. A question skipped stays unanswered (the skill's rule). What the
+screens do not cover and the app has no place for afterwards (anything abroad, a counterparty,
+the buckets) is said nowhere on them: it is the chat's. A CSV or OFX nobody could name is listed
+on the last screen, because the monthly import is where it is given its account. **AI assist** (AI 辅助, 1.1.0): off by default, turned on in the
 dashboard's Settings → AI assist — Claude, ChatGPT or DeepSeek with the user's own API key, or
 Ollama when it runs on this computer; the user never types an address or a model name. Off means
 not one call. On, `ai.py` in the update-dashboard scripts is asked at exactly one place: a
