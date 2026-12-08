@@ -4,7 +4,7 @@
 
 - **The setup's last check can be changed.** Each line on the last screen before the build has a
   *Change* link: it opens the screen that line was answered on, and one button there brings you
-  straight back to the check.
+  straight back to the check. A ticked step on the left does the same from that screen.
 
 ## 1.7.3 — 2026-12-08
 

@@ -297,7 +297,8 @@ table.cm input{width:100%}
       var was = i !== at && (i < at || (ret && i < 4));
       var d = el('li', was ? 'done' : (i === at ? 'on' : '')), b = el(was && back ? 'button' : 'span', null, '<i>' + (was ? '\u2713' : '') + '</i>' + esc(n));
       d.title = n; if (i === at) d.setAttribute('aria-current', 'step');
-      if (was && back) { b.type = 'button'; b.onclick = function(){ step = i; draw(); }; }
+      // pressed on the last screen's check it is a visit like a line's Change: one button comes back
+      if (was && back) { b.type = 'button'; b.onclick = function(){ if (step === 4) ret = true; step = i; draw(); }; }
       d.appendChild(b); s.appendChild(d);
     });
     var sk = $('skip'); if (sk) sk.disabled = locked || ended != null;

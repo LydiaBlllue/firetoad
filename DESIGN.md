@@ -853,11 +853,13 @@ until later the same day; see the two entries below marked *second pass*). What 
   line was answered on: the name and the year on Your details, the accounts on Files and
   accounts, the four amounts on Money in and out, the goal on Goal. On that visit the screen has
   one button, *Back to the check*, in place of Back and Next, and it returns straight to the
-  Build screen with what was changed; the rail keeps the later steps ticked. Two other ways were
-  drawn and not taken: fields typed into on the Build screen itself (the amounts would have had
-  a second place to be changed, away from the sums beside them, and half the lines are not a
-  field), and the rail alone (it was already a way back, and stays one, but a line does not say
-  which step it belongs to). While the folder is being built, and after, the links are gone.
+  Build screen with what was changed; the rail keeps the later steps ticked. A ticked step in
+  the rail, pressed on the Build screen, is the same visit: the rail was already a way back, by
+  Back and Next, and from the check it now comes straight back too (the maintainer, the same
+  day: "do that one as well"). One other way was drawn and not taken: fields typed into on the
+  Build screen itself (the amounts would have had a second place to be changed, away from the
+  sums beside them, and half the lines are not a field). While the folder is being built, and
+  after, the links are gone.
 - **Categorizing is the sixth step and the user presses it.** The Build screen ended on two
   buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
   only way on because the setup once ended on the dashboard with 27 answers waiting,
