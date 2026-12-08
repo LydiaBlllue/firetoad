@@ -33,10 +33,11 @@ a row by hand** — if the panel is wrong, the register is, and that is what to 
    `noticed`, read from the newest entry in `imports.json`. That is the report.
 
 Anything `unnamed` (a file nothing can name by its contents) is drawn first, in red, and
-**stops the run**: ask which account it is, or whether to leave it, and keep the answer with
-`identify.py . --choose "<file>" doc:<KEY>` (or `skip`). `pending` files are not read yet —
-run `status.py` again in a moment. `skipped` ones the user said to leave. Never infer an account
-from a filename.
+**stops the run**: ask which account it is and keep the answer with
+`identify.py . --choose "<file>" doc:<KEY>`, or, when the user says it should not be there,
+take it out with `trash.py . "<file>"` (update-dashboard scripts; it goes to the computer's
+Trash). `pending` files are not read yet — run `status.py` again in a moment. Never infer an
+account from a filename.
 
 ## What each button does
 

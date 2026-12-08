@@ -256,6 +256,15 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
 table.tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--border)}
 table.tbl td{padding:6px 10px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
 table.tbl th:last-child,table.tbl td:last-child{text-align:right;padding-right:0}
+/* the files added: what each was read as is the middle column (.is), Remove the last */
+table.tbl td.rm{width:1%;white-space:nowrap;padding-left:14px}
+table.tbl td.rm .lnk{font-size:12.5px;font-weight:400;color:var(--ink-2)}
+table.tbl tr.ok td.is,table.tbl tr.wait td.is{color:var(--muted)}
+table.tbl tr.bad td.is{color:var(--bad);font-weight:600}
+.heldf{display:block}
+.heldf+.heldf{margin-top:10px}
+.heldf [data-two]{display:inline-block;margin-top:5px}
+.heldf [data-msg]{display:inline;margin-left:8px}
 table.tbl tr.todo td:last-child{color:var(--warn);font-weight:600}
 table.tbl tr.ok td:last-child{color:var(--muted)}
 table.tbl tr.bad td:last-child{color:var(--bad);font-weight:600}
@@ -434,18 +443,21 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     }
     var day0 = new Date().toISOString().slice(0, 10);
     if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.comma)]);
-    // a file kept in the inbox, each with its reason in the user's language (1.4.0)
+    // a file an import did not take, each with its reason in the user's language (1.4.0) and
+    // Remove beside it (2026-12-08: until then only a closed account's statement had a way on,
+    // and any other held file stayed, was held again by every import, and kept the app on this step)
     if ((res.held || []).length) {
       var hb = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: res.held.length})) + '</span><span class="v">'
         + res.held.map(function(h, i){
             var o = (res.held_t || [])[i] || {};
-            // a statement for an account that was closed (2026-12-06): the two ways on, beside it
-            var two = o.t === 'h_closed' && o.key ? '<br><span data-two><button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(T.held_reopen) + '</button> '
-              + '<button type="button" class="btn sm" data-aside="' + esc(h[0]) + '">' + esc(T.held_aside) + '</button><small data-msg></small></span>' : '';
-            return '<b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small>' + two;
-          }).join('<br>') + '</span>');
+            // a statement for an account that was closed (2026-12-06): the account opened again is the other way on
+            var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(T.held_reopen) + '</button> ' : '';
+            return '<span class="heldf" data-held><b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small><br><span data-two>' + reopen
+              + '<button type="button" class="btn sm" aria-label="' + esc(T.file_remove + ' ' + h[0]) + '" data-rm="' + esc(h[0]) + '">' + esc(T.file_remove) + '</button><small data-msg></small></span></span>';
+          }).join('') + '</span>');
       rbox.appendChild(hb);
-      // reopened, the file is read by the next import; set aside, it stays out and is listed under the files
+      // reopened, the file is read by the next import; removed, it is gone from this list and the
+      // page is older than the files (the next press loads it again; nothing moves by itself)
       var again = function(b, text){ b.disabled = false; var m = b.parentNode.querySelector('[data-msg]'); if (m) m.textContent = text; };
       hb.querySelectorAll('[data-reopen]').forEach(function(b){ b.onclick = function(){
         if (running) return;
@@ -454,12 +466,13 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
           if (j.ok) goTo('v2'); else again(b, (j.error || {}).text || ('HTTP ' + j.status));
         }).catch(function(e){ again(b, String(e)); });
       }; });
-      hb.querySelectorAll('[data-aside]').forEach(function(b){ b.onclick = function(){
-        if (running) return;
-        b.disabled = true;
-        api('POST', '/api/identify', {file: b.getAttribute('data-aside'), choice: 'skip'}).then(function(j){
-          if (j.ok) goTo('v1'); else again(b, (j.error || {}).text || ('HTTP ' + j.status));
-        }).catch(function(e){ again(b, String(e)); });
+      hb.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick = function(){
+        var row = b.closest('[data-held]');
+        removeFile(b, b.getAttribute('data-rm'), row.querySelector('[data-msg]'), function(){
+          row.remove(); stale = true;
+          var left = hb.querySelectorAll('[data-held]').length;
+          if (left) hb.querySelector('.k').textContent = fmtS(T.r_held, {n: left}); else hb.remove();
+        });
       }; });
     }
     if ((res.gaps || []).length) notes.push(['warn', TN('r_gaps', {n: res.gaps.length})]);
@@ -974,10 +987,22 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     document.addEventListener('drop', function(e){ e.preventDefault(); });
   }
   if (pick) pick.onchange = function(){ upload(pick.files); pick.value = ''; };
-  var oi = $('openinbox');
-  if (oi) oi.onclick = function(){ api('POST', '/api/open-inbox', {}).catch(function(){}); };
-  // A file nothing names (identify.py, 1.5.0): the user says which account it is, or that it is
-  // not to be imported, and the answer is kept for that file. A statement of an account the
+  // Remove, beside a file (2026-12-08): the file leaves the app, for the computer's Trash
+  // (/api/trash, trash.py). The one way to take a file away, wherever one is listed.
+  function removeFile(b, file, msg, done){
+    var say = function(text){ if (msg) msg.textContent = text; };
+    if (running) { say(T.file_busy); return; }
+    b.disabled = true; say(T.file_removing);
+    api('POST', '/api/trash', {file: file}).then(function(r){
+      if (r.ok) { say(''); done(); return; }
+      b.disabled = false; say(r.status === 409 ? T.file_busy : T.file_not_removed);
+    }).catch(function(){ b.disabled = false; say(T.file_not_removed); });
+  }
+  document.querySelectorAll('.rm-file').forEach(function(b){
+    b.onclick = function(){ removeFile(b, b.getAttribute('data-file'), $('rmnote'), function(){ goTo('v1'); }); };
+  });
+  // A file nothing names (identify.py, 1.5.0): the user says which account it is, and the
+  // answer is kept for that file. A statement of an account the
   // register does not have is attached to an account typed at setup or added as a new one
   // (add_account.py behind /api/account, 2026-11-29): its balance then replaces the typed one, and
   // the difference is said. The tool never decides.
@@ -989,7 +1014,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       if (!choice || running) return;
       go.disabled = true; sel.disabled = true;
       var again = function(text){ go.disabled = false; sel.disabled = false; msg.textContent = text; };
-      if (choice === 'skip' || choice.indexOf('doc:') === 0) {
+      if (choice.indexOf('doc:') === 0) {
         msg.textContent = T.ask_saving;
         api('POST', '/api/identify', {file: file, choice: choice}).then(function(r){
           if (!r.ok) { again(r.error && r.error.text || ('HTTP ' + r.status)); return; }
@@ -1016,12 +1041,6 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
           sel.remove(); go.remove(); box.appendChild(on);
         });
       }).catch(function(e){ setBusy(false); again(String(e)); });
-    };
-  });
-  document.querySelectorAll('.undo-skip').forEach(function(b){
-    b.onclick = function(){
-      b.disabled = true;
-      api('POST', '/api/identify', {file: b.getAttribute('data-file'), choice: 'ask'}).then(function(){ goTo('v1'); });
     };
   });
   // Files not read yet say "Reading…": the server reads them in the background, and the page

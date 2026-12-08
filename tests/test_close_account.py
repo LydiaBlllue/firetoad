@@ -320,19 +320,20 @@ class Exports(Demo):
         self.assertIn(f"TFSA was closed on {tfsa['asof']}, and this export runs to 2026-09-20", said)
         self.assertIn("held in inbox/", said)
 
-    def test_set_aside_the_held_export_is_left_and_not_asked_about_again(self):
-        # the panel's second button on the held file (POST /api/identify, "skip"): until 2026-12-07
-        # the answer was kept and not followed, because the file names its own document
+    def test_removed_the_held_export_is_held_no_more(self):
+        # the panel's second button on the held file: Remove (POST /api/trash, trash.py). Until
+        # 2026-12-08 it marked the file "not to be imported" and left it in the folder.
+        import trash
         tfsa = self.row("ws-tfsa")
         self.shut("ws-tfsa", tfsa["asof"])
         self.drop("holdings-report-2026-09-20.csv")
         self.assertEqual([h[0] for h in self.held()[0]], ["holdings-report-2026-09-20.csv"])
-        self.assertTrue(identify.choose(self.tmp, "holdings-report-2026-09-20.csv", "skip")["skip"])
+        with mock.patch.object(trash, "system_trash", side_effect=os.remove):       # the test's file is not sent to the real Trash
+            self.assertTrue(trash.run(self.tmp, "holdings-report-2026-09-20.csv")["trashed"])
         r = update.run(self.tmp)
-        self.assertEqual((r.get("held") or [], r.get("skipped")), ([], ["holdings-report-2026-09-20.csv"]))
-        self.assertTrue(os.path.exists(os.path.join(self.tmp, "inbox", "holdings-report-2026-09-20.csv")))
-        identify.choose(self.tmp, "holdings-report-2026-09-20.csv", "ask")              # taken back, it is asked about again
-        self.assertEqual([h[0] for h in self.held()[0]], ["holdings-report-2026-09-20.csv"])
+        self.assertEqual(r.get("held") or [], [])
+        self.assertNotIn("skipped", r)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "inbox", "holdings-report-2026-09-20.csv")))
 
     def test_an_export_that_no_longer_lists_the_closed_account_goes_in(self):
         tfsa = self.row("ws-tfsa")

@@ -31,7 +31,7 @@ class TheHeading(unittest.TestCase):
         "v2_done_one": ("{n} file imported", "已导入 {n} 个文件"),
         "v2_done_many": ("{n} files imported", "已导入 {n} 个文件"),
         "v2_none_h": ("Nothing to import", "没有可导入的文件"),
-        "r_held": ("Kept in the inbox ({n})", "留在文件夹中的文件（{n} 个）"),
+        "r_held": ("Not imported ({n})", "未导入的文件（{n} 个）"),          # 2026-12-08: no folder in the import's words
         "r_none_read": ("nothing to import", "没有可导入的文件"),
         "go_done": ("The page is rebuilt.", "页面已重建。"),
     }
@@ -100,19 +100,31 @@ class TheHeading(unittest.TestCase):
             self.assertNotRegex(text, r"[;；，,]", f"r_held ({lang}) is two statements again: {text}")
 
 
-class OneNameForTheFolder(unittest.TestCase):
-    """The Chinese panel called the folder "inbox" in three sentences and 收件箱 in two. It is 文件夹,
-    the word on the button that opens it (the maintainer, 2026-12-07)."""
+class NoFolderInTheImport(unittest.TestCase):
+    """The user adds files to the app and removes them from it; that they wait in a folder is
+    not said, in the monthly import or in the setup (the maintainer, 2026-12-08: other apps do
+    not make one think of a folder). Before that the Chinese panel had called it "inbox", 收件箱
+    and then 文件夹. The folder everything is kept in — the first launch, a folder made by another
+    version — is another thing, and is still named."""
 
-    def test_the_button_that_opens_it_says_the_word(self):
-        self.assertEqual(strings.S["open_inbox"]["zh"], "打开文件夹")
+    WORKSPACE = ("tool_", "convert_", "refresh_", "welcome", "create_folder", "open_folder", "choose_", "not_a_folder",
+                 "your_folder", "w_title", "made_", "folder_", "pick_", "first_")
 
-    def test_no_chinese_sentence_says_inbox(self):
+    def test_no_sentence_of_the_import_or_the_setup_names_a_folder(self):
         for table in (strings.S, strings.HOLD, strings.W):
             for k, row in table.items():
-                if isinstance(row, dict) and isinstance(row.get("zh"), str):
-                    self.assertNotIn("inbox", row["zh"], k)
-                    self.assertNotIn("收件箱", row["zh"], k)
+                if not isinstance(row, dict) or k.startswith(self.WORKSPACE):
+                    continue
+                for lang, text in row.items():
+                    if isinstance(text, str):
+                        for word in ("inbox", "收件箱", "文件夹", "folder", "dossier"):
+                            self.assertNotIn(word, text.lower(), f"{k} ({lang})")
+
+    def test_no_button_opens_the_folder(self):
+        self.assertNotIn("open_inbox", strings.S)
+        page = open(PANEL, encoding="utf-8").read()
+        self.assertNotIn("open-inbox", page)
+        self.assertNotIn("openinbox", page)
 
 
 if __name__ == "__main__":

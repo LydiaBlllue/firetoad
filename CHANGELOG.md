@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Remove a file you added by mistake.** Every file in the monthly import and in the setup has
+  *Remove* beside it, the ones an import did not take included. The file goes to your Mac's
+  Trash, so you can put it back. It replaces *Not to be imported* in the account menu; a file
+  marked that way before is listed again, to remove or to say which account it is.
+- **The monthly import and the setup no longer talk about a folder.** You add files and remove
+  them; *Open folder* is gone.
+
 ## 1.7.3 — 2026-12-08
 
 - **Statements that share a day can be imported.** When a bank prints the last day of one
