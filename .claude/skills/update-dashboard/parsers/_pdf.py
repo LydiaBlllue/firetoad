@@ -15,7 +15,7 @@ import warnings
 
 # pypdf and, where it is installed, fontTools under it log a warning for every odd font in a bank's
 # PDF. A parser that reconciles does not need them, and 306 of one draft's 356 lines were these
-# (2026-11, user 002). Errors still come through.
+# (2026-11). Errors still come through.
 for _name in ("pypdf", "fontTools"):
     logging.getLogger(_name).setLevel(logging.ERROR)
 
@@ -51,7 +51,7 @@ SPLIT = (re.compile(r"(\d) ,(?=\d{3}(?:,\d{3})*\.\d{2}\b)"), re.compile(r"(\d), 
 
 def join_split(line):
     """pypdf sometimes puts a space on one side of a thousands comma — '1 ,215.05', '3, 000.00'
-    (a first user's chequing statements, 2026-10). Only a comma followed by three digits and the
+    (a user's chequing statements, 2026-10). Only a comma followed by three digits and the
     cents closes up, so 'May 05, 2026' and '3, 4 and 5' are left alone."""
     for rx in SPLIT:
         line = rx.sub(r"\1,", line)

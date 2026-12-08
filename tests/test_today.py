@@ -1,4 +1,4 @@
-"""The dashboard the app serves is built for today (server.py App.fresh; 2026-11-16, user 001:
+"""The dashboard the app serves is built for today (server.py App.fresh; 2026-11-16:
 "does the app know the date?").
 
 The page reads nothing at runtime, so its "today" is the day it was built; the app rebuilds it

@@ -11,7 +11,7 @@ r:  n = ln((T + c/r) / (P + c/r)) / ln(1 + r) — at the user's return setting (
 unless changed) and one point either side, because one number would say more than the formula
 knows; zero when P already reaches T; None when nothing is added.
 
-The savings rate is the reason under the answer, as KNOWLEDGE 0.5 settled it: income is what
+The savings rate is the reason under the answer: income is what
 work delivered to the bank — ledger rows typed Payroll and Other (a gift, a repayment, a card's
 cash back and the broker's own income are not); spending is the month total the usual month is
 made of (usual.compared). Up to twelve full months, the months set aside left out, only months

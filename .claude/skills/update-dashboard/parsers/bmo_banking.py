@@ -13,7 +13,7 @@ turns that back into text before anything else looks at it. What it then looks l
     Aug 05 Closing totals 0.00 2,000.30                   <- deducted total, added total
 
 A long description wraps, and the amounts come on the line where it ends — the second or the
-third (a first user's statements, 2026-10):
+third (a user's statements, 2026-10):
 
     Oct 03 INTERAC e-Transfer Sent                        <- dated, no amounts yet
     SOMEONE WITH A LONG NAME                              <- more description

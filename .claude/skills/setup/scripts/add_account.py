@@ -2,7 +2,7 @@
 account the user typed at setup, attached to it.
 
 Setup runs once. The first person to add an account afterwards had to edit accounts.json by
-hand, and its first import then left net worth where it was (2026-10-28, first user). This reads
+hand, and its first import then left net worth where it was (2026-10-28). This reads
 the statements in inbox/ the way setup's draft does (propose.py), keeps every account the
 register does not have yet, and drafts its register row and its monthly document with the same
 code the scaffold uses — so a row added later is exactly the row setup would have written.

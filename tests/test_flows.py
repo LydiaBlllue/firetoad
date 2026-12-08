@@ -49,7 +49,7 @@ class Edges(unittest.TestCase):
         self.assertEqual(t["committedNow"], [])
 
     def test_null_amount_is_unset_and_counts_as_nothing(self):
-        # 2026-10-28, first user: a skipped question used to land as $0 and read as a fact.
+        # 2026-10-28: a skipped question used to land as $0 and read as a fact.
         p = plan({"kind": "income", "amount": None})
         self.assertEqual(flows.unset(p), {"takeHome"})
         self.assertEqual(flows.totals(p)["income"], 0)

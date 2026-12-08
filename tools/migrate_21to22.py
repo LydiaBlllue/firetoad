@@ -3,7 +3,7 @@
 
     python3 tools/migrate_21to22.py <workspace>
 
-What changed in 22 (the multi-currency plan, step 1): a home currency, and one table of
+What changed in 22 (the multi-currency plan): a home currency, and one table of
 exchange rates in place of three. Until 21 a US-dollar amount was valued at fx.json's one rate
 (the broker's, spread included), the money abroad at foreign.json's `cadPerUnit` (typed at
 setup), and the Performance page converted its benchmark at prices.json's `usdcad` (the Bank of

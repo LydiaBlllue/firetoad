@@ -7,10 +7,9 @@ single, renting, paid twice a month -- and writes every findata/ file the tool r
 internally consistent: every balance chain closes, every card statement adds up, the bond
 share is inside its band. check_data.py is the proof; it runs on the output.
 
-She is deliberately ordinary (2026-11-03, user 001: "less complex, more general, not like
-me"): one bank (chequing, savings, one card), one broker (a TFSA and an RRSP), three index
-funds, no single stocks, no crypto, no foreign money, nobody owing her anything. Nothing here
-is copied from a real account.
+She is deliberately ordinary (2026-11-03: less complex, more general): one bank (chequing,
+savings, one card), one broker (a TFSA and an RRSP), three index funds, no single stocks, no
+crypto, no foreign money, nobody owing her anything. Nothing here is copied from a real account.
 
     build(out_dir) -> ctx        writes <out_dir>/findata/* and returns what the release
                                  build needs to splice into the two dashboards
@@ -42,7 +41,7 @@ SEED = 20260908
 
 # Her pay has had a raise and the raise went to the broker, not to her spending: rent and the
 # everyday amount are what they were. That is what puts financial independence in her late
-# forties (2026-11-20, user 001): at the old pay and $700 a month the demo said 61 to 69, later
+# forties (2026-11-20): at the old pay and $700 a month the demo said 61 to 69, later
 # than an ordinary retirement, on the front page of a tool for retiring early.
 P = dict(first="Emma", last="Roy", name="Emma Roy", initials="ER", upper="EMMA ROY", age=32,
          city="Ottawa", pay=2900.00, rent=1450.00, invest=2300, emergency=300, everyday=1500)
@@ -637,7 +636,7 @@ CROP_BOX = """([k, n]) => { const s = document.querySelector('section[data-pg="'
   return [a.x, top, a.width, b.bottom - top]; }"""
 
 
-# The crops are taken once per language (2026-11-28, user 001: the Chinese front page showed the
+# The crops are taken once per language (2026-11-28: the Chinese front page showed the
 # English dashboard). The page reads `?lang=`; the Chinese files carry `-zh` before the extension.
 CROP_LANGS = (("en", ""), ("zh", "-zh"))
 
@@ -654,7 +653,7 @@ def crops(browser, url, dst):
             pg.close()
 
 
-# The front page's top video (2026-12-04, user 001): the FIRE page as fire.png shows it, and a pointer
+# The front page's top video (2026-12-04): the FIRE page as fire.png shows it, and a pointer
 # that drags "Invest more each month" from where it rests to $1,000 and back, the green line
 # moving with it. Recorded a frame at a time — the slider set from the pointer's place, then a
 # screenshot — so the drag is smooth and the same at every release, and joined into an H.264 .mp4 by
@@ -759,7 +758,7 @@ def screenshots(out):
 
 
 # The monthly panel's four views, in English and Chinese, for the front page's "Once a month,
-# four steps" (2026-11-17, user 001). They are taken from the app itself on a throwaway copy of
+# four steps" (2026-11-17). They are taken from the app itself on a throwaway copy of
 # the demo set one month back — the newest statement of every document taken out of findata/
 # and dropped into inbox/ as the bank would send it, the way the selftest does — so each view
 # shows what it really shows: the files to get, what the import will add, what it asks, what

@@ -1,6 +1,6 @@
 """applog.py — the app's own log, and the error a user can copy.
 
-Two things the first full run on a fresh account showed missing (2026-11-12, user 001):
+Two things the first full run on a fresh account showed missing (2026-11-12):
 
 **A system log.** The workspace's log (.firetoad/log/app.log) starts only once there is a folder,
 so a first launch that failed left nothing to read. This one is the computer's, where its other

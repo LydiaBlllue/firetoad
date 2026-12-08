@@ -21,7 +21,7 @@ a correct state, and every page is built to say so rather than to look broken.
 Before the first question, tell the user how long this takes and what the steps are, and then
 start every message of the setup with where it is — *Step 2 of 5 · a draft from your files* (in
 their language). The first person to set this up could not tell how far along it was and thought
-it had stalled (2026-10-28, first user).
+it had stalled (2026-10-28).
 
 | step | what happens | the user does |
 |---|---|---|
@@ -54,7 +54,7 @@ banks' own filenames. The files already answer most of the interview: a statemen
 bank, which account, what kind, what it closed at and on which day; a holdings export lists every
 account at the broker. The same files are then the first import, so nothing is dropped twice.
 
-Someone who has no files at hand is set up all the same (2026-11-29, the maintainer: setup must not
+Someone who has no files at hand is set up all the same (2026-11-29, the maintainer's decision: setup must not
 need a statement): skip to **The interview**, take each account with today's balance, and build.
 There is no first import. Every account is `stated` — the user's word — until its first real
 statement arrives; the monthly import asks for each typed balance every month (a home's once a
@@ -151,7 +151,7 @@ at once**. Repeat back what you
 heard before writing anything. Everything here ends up in `setup-answers.json`; nothing is typed
 into HTML.
 
-**How to ask** (2026-11, user 002: the question form broke down halfway and the session moved to
+**How to ask** (2026-11: the question form broke down halfway and the session moved to
 chat). A question with two to four answers to pick from — which account a file is, is this
 account set aside — goes in the question form, several at once. A question whose answer is a
 number or a name — take-home pay, the everyday amount, the year of birth — is asked in chat, a few

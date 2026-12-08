@@ -110,7 +110,7 @@ h1{font-size:21px;font-weight:700;letter-spacing:-.2px}
 /* --- Motion (2026-09-06). Two rules only: a page change should be felt, and anyone who has
    asked their system for less motion gets none. Nothing loops, nothing runs past 120ms. --- */
 /* A page slides in; it never fades. A fade from opacity 0 is held when the browser throttles a
-   background tab or a screenshot tool, and the page read as blank for a second (user 002, #32). */
+   background tab or a screenshot tool, and the page read as blank for a second (#32). */
 @keyframes pageIn{from{transform:translateY(4px)}to{transform:none}}
 section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 @media (prefers-reduced-motion: reduce){
@@ -913,7 +913,7 @@ const SPENDING = [];
 const CHEQUING = [];
 const INVEST = {};
 const TODAY = "";
-// ===== money in more than one currency (money.py; the multi-currency plan, step 2) =====
+// ===== money in more than one currency (money.py) =====
 // HOME is the currency every total is in (profile.json `home`); RATES holds, for each other
 // currency the workspace holds, the rate of the page's day as [[day, rate, source]], from
 // findata/ledgers/rates.json. toHome() is the page's one way to convert, with money.py's rules:
@@ -1070,7 +1070,7 @@ const dLong = d => T("common.date_md", dParts(d));
 const dFull = d => T("common.date_mdy", dParts(d));
 const dShort = d => String(d).slice(0,4) !== TODAY.slice(0,4) ? dFull(d) : dLong(d);
 // What a year's figures cover, said as the months they come from: two months of a year are
-// "Aug–Sep 2026", not "2026" (2026-11-12, user 001: "Income in 2026" over two months read as a
+// "Aug–Sep 2026", not "2026" (2026-11-12: "Income in 2026" over two months read as a
 // year's). A whole year is the year.
 const yrSpan = (yr, months) => {
   const ms = [...new Set(months)].filter(m => m.startsWith(yr)).sort();
@@ -1082,7 +1082,7 @@ const yrSpan = (yr, months) => {
 // calendar has not finished it, or it has and a statement for it has not come yet.
 const notInYet = ym => {
   if(ym >= TODAY.slice(0,7)) return T("shell.month_still_going", {month: ymFull(ym)});
-  // a month that has ended: which statements stop short of its last day, and where (feedback 103)
+  // a month that has ended: which statements stop short of its last day, and where
   const last = ym + "-" + String(new Date(Number(ym.slice(0,4)), Number(ym.slice(5,7)), 0).getDate()).padStart(2, "0");
   const short = Object.entries(STMT_END).filter(([k, e]) => e && e < last).map(([k, e]) => e >= ym + "-01"
     ? T("shell.month_missing_item_to", {account: k, date: dLong(e)}) : T("shell.month_missing_item_none", {account: k}));
@@ -1132,7 +1132,7 @@ const CP = INVEST.counterparty || null;   // who pays money back, from cashflow.
 const VERSION = "1.7.2";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The page's "today" is the day it was built (TODAY), and the app builds it for today before it
 // serves it. Left open past midnight it would go on counting ages, the month and what is due
-// from yesterday (2026-12-04, user 001). So, served by the app, the page loads itself again
+// from yesterday (2026-12-04). So, served by the app, the page loads itself again
 // the next time it is looked at on a later day — once the app has answered, since a reload from
 // an app that has quit would put an error where the page was — and says nothing: what the app
 // can do by itself is not asked of the user. A page that arrives already behind is one the app
@@ -1190,7 +1190,7 @@ addEventListener("DOMContentLoaded", () => {
 });
 
 const NAV = [
-  // Grouped by how far along the user is, not by topic (2026-11-13, user 001): getting started,
+  // Grouped by how far along the user is, not by topic (2026-11-13): getting started,
   // setting a goal, staying on track, and after FIRE. Until then the groups were topics (money in
   // and out, plan, investing, monthly import), while setup, the import and the knowledge path each
   // sorted the product another way. Page keys never change, so an old link or a saved state
@@ -1261,7 +1261,7 @@ function pageFlags(){
 }
 // What a page needs before it has anything to show. A workspace with only a credit card is a
 // complete product: the spending pages in full, and a page still waiting for its data folded
-// into one group at the foot of the sidebar, saying what it waits for (2026-10-28, first user:
+// into one group at the foot of the sidebar, saying what it waits for (2026-10-28:
 // Income, Investing and the FIRE pages were empty frames). The page comes back by itself the day
 // its data arrives; there is no setting.
 const INVESTED = () => PORTFOLIO > 0 || !!INVEST.investable;
@@ -1289,7 +1289,7 @@ const WAITS = {
   // nothing invested yet still has a target to read. Drawdown also waits for something invested,
   // so nobody with nothing invested reads that the money runs out.
   // and, since 1.0.5, for anyone it has a number for: three months of income and spending give
-  // the years to financial independence without a goal (2026-11-15, user 001)
+  // the years to financial independence without a goal (2026-11-15)
   fire:   () => GOAL() || (SAVINGS.years && SAVINGS.years[1] !== null) ? "" : "shell.wait_fire_goal",
   coast:  () => !GOAL() ? "shell.wait_fire_goal" : INVESTED() ? "" : "shell.wait_invested",
 };
@@ -1835,7 +1835,7 @@ function bandLab(){
   return !b || b.key === "dry" ? term("dry_powder", T("port.dry_powder")) : own(b, "name");
 }
 // The band is the user's own rule: with no bucket set there is no rule to measure against, and
-// "Dry powder 0.0%" beside the cash at the broker read as a contradiction (2026-11-12, user 001).
+// "Dry powder 0.0%" beside the cash at the broker read as a contradiction (2026-11-12).
 const hasBand = () => (RULES.buckets || []).some(x => Array.isArray(x.target));
 function renderHome(){
   // a folder not set up yet, opened by the setup's Skip (1.3.0, 2026-12-02): one line, and the way
@@ -1930,7 +1930,7 @@ function renderHome(){
   // a bar, what the years assume and the way to the FIRE page. It is what the tool is for, and
   // it used to be one of four cards the same size; its card leaves the row when it is drawn
   // here. Then what the newest update changed, which the page said only under Updates, so the
-  // user back from an import sees what moved without looking for it (2026-12-02, user 001).
+  // user back from an import sees what moved without looking for it (2026-12-02).
   const heroYrs = GOAL() && !unset("planBase") && SAVINGS.years ? yrsTxt(SAVINGS.years) : null;
   const HF = heroYrs ? fireNow() : null;
   $("homeHero").innerHTML = !heroYrs ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.yrs_label")+'</div>'
@@ -2027,8 +2027,8 @@ const savingName = f => own(f, "name") || own(FUND_LIST.find(x => x.key === f.to
 const FUND_NOW   = FUND_FLOWS.reduce((s, f) => s + (f.amount || 0), 0);
 PLAN.takeHomeNote = own(FLOWS.find(f => f.kind === "income"), "note") || "";
 // A number the user never gave is null in the plan, not 0: the first setup that skipped its
-// questions showed take-home pay of $0 and a birth year of 1990 as if they were facts (2026-10-28,
-// first user). Wherever one of these would be shown, the page says Not set and how to set it.
+// questions showed take-home pay of $0 and a birth year of 1990 as if they were facts (2026-10-28).
+// Wherever one of these would be shown, the page says Not set and how to set it.
 // Read at render time: PLAN_BASE_DEFAULT and BORN are declared further down.
 const UNSET_HOW = {takeHome:"take_home", invest:"invest", everyday:"everyday", planBase:"plan_base", born:"born"};
 const unset = k =>
@@ -2498,7 +2498,7 @@ function renderCatPage(){
     .filter(v => Math.abs(v) > 0.005);
   const rows = CATS.map(c => {
     const items = es.filter(e => e.category === c.k).sort((a,b) => b.amount - a.amount);
-    // a category is what was bought in it; what came back is one line of its own (1.0.7, feedback 103)
+    // a category is what was bought in it; what came back is one line of its own (1.0.7)
     return {k:c.k, col:c.c, items, v:items.reduce((s,e) => s + Math.max(e.amount, 0), 0), med:catMedian(c.k, viewYM)};
   }).filter(r => r.v > 0.005).sort((a,b) => b.v - a.v);   // a category with only money back is in Refunds
   // Compared in dollars, not ratios. Two categories typically sit at zero (Transport, Other),
@@ -2676,9 +2676,8 @@ function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct,
 
 
 // Months that exist but do not describe a normal month of your life. A month can be unusable
-// for reasons the data cannot see -- The maintainer, 2026-09-07: "I wasn't in Canada in January or
-// February, that average is meaningless." The cards agree: Dec through Feb carry nothing but subscriptions renewing themselves,
-// and the first grocery/petrol/restaurant charge is 2026-03-08. A single start-of-data cutoff
+// for reasons the data cannot see -- a user away for the winter, say, whose cards carry nothing
+// but subscriptions renewing themselves for those months (2026-09-07). A single start-of-data cutoff
 // could not express that, so the exclusions are a named list with reasons, and the reasons are
 // shown on the page rather than buried here.
 // These months still count in totals -- they happened. They are left out of COMPARISONS only:
@@ -2690,7 +2689,7 @@ const skipReason = m => { const v = MONTH_SKIP[m]; return v && v.t ? T(v.t, {acc
 // Closed, and worth comparing against.
 const usableMonths = () => MONTHS.filter(m => m <= covEnd && !skipped(m));
 // What a card that needs three full months says until then: how many are still to come, so a
-// first month reads as on its way, not as broken (2026-11-12, user 001: "Needs three full
+// first month reads as on its way, not as broken (2026-11-12: "Needs three full
 // months" on four cards after a one-month setup).
 const moreMonths = () => {
   const k = Math.max(1, 3 - usableMonths().length);
@@ -2894,8 +2893,8 @@ const PRIVACY = "https://firetoad.app/" + (L.site || "") + "privacy/";
 const privacyH = () => '<p class="fine">' + T("set.privacy.line", {link: '<a href="' + PRIVACY + '" target="_blank" rel="noopener noreferrer">' + T("set.privacy.name") + ' ↗</a>'}) + '</p>';
 let UPD_ST = null, updBusy = false, updPoll = null, updChecking = false;
 // What a switch did is said at once, in a toast, and stays on the Version row: up to date, being
-// downloaded, downloaded, not downloaded, GitHub not reached (2026-12-01, the maintainer: 「app 做了事情，
-// 用户没看到」). While a download runs, the section asks the app again every few seconds.
+// downloaded, downloaded, not downloaded, GitHub not reached (2026-12-01).
+// While a download runs, the section asks the app again every few seconds.
 function updSaid(body, st){
   if(body.check) return st.reached === false ? T("set.update.unreached") : st.newer ? T("set.update.available", {latest: st.latest}) : T("set.update.uptodate", {version: VERSION});
   if(body.install) return st.staged ? T("set.update.restarting", {latest: st.latest}) : T("set.update.downloading", {latest: st.latest});
@@ -2959,7 +2958,7 @@ window.addEventListener("hashchange", () => {
 });
 
 // ===== Software Update (2026-12-06) =====
-// The maintainer: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」 So, as in an iPhone's
+// As in an iPhone's
 // Settings › General › Software Update: this version, what the last check found and when, a
 // Check for Updates button, and for a newer version what it changes and Update Now (download,
 // check the signature, quit and open the new version: app.py relaunch_later). Install new
@@ -3033,7 +3032,7 @@ function renderUpdate(){
   }
   h += '</div>';
   // Install new versions automatically, as Automatic Updates sits on an iPhone's Software Update.
-  // A user who said no in 1.2.1 is asked once more, here only (2026-12-02, 「再问一次」): both
+  // A user who said no in 1.2.1 is asked once more, here only (2026-12-02, the maintainer's decision): both
   // switches are off until they choose; Keep off answers it too (updates.waiting)
   h += (app && st.ask ? '<div class="set-ask">' + T("set.about.ask") + ' <button class="pill" data-upd="keep"' + (updBusy ? " disabled" : "") + '>' + T("set.about.keep_off") + '</button></div>' : "")
     + '<div style="margin-top:18px">' + setRowH(T("set.about.check"), T("set.about.check_why"), updSwitch("auto", autoOn, T("set.about.check"), app), "") + '</div>';
@@ -3061,7 +3060,7 @@ function renderAbout(){
     + setRowH(T("set.about.count"), T("set.about.count_why"), updSwitch("count", countOn, T("set.about.count"), app), "");
   if(!app) h += '<p class="fine">' + T("set.about.needs_app") + '</p>';
   h += privacyH();
-  // no "What was sent" list (2026-12-01, the maintainer: 「删掉这个」); the requests are still logged in
+  // no "What was sent" list (2026-12-01); the requests are still logged in
   // .firetoad/log/updates.jsonl, and the line under Version says what the last check found
   const mail = 'mailto:' + TELL + '?subject=' + encodeURIComponent(T("set.about.subject", {version: VERSION}));
   h += '<div style="margin-top:22px">' + setRowH(T("set.about.tell"), T("set.about.tell_why") + '<div class="tell-to">' + TELL + '</div>',
@@ -3221,7 +3220,7 @@ function renderSubs(){
     '<div class="leg-row'+(s.active?"":" off")+'"><span class="nm">'+s.name+(s.active?' <span class="sub-badge">'+T("subs.active_badge")+'</span>':"")+'</span><span class="meta num">'+TN("subs.charges", s.n, {date: dLong(s.last.date)})+'</span><span class="v num">'+fmt2(s.last.amount)+'</span></div>').join("")
     : '<div class="empty">'+T("subs.empty")+'</div>';
   // a charge is a subscription once it comes back three months running: fewer months than that
-  // and none can be seen yet, which is said, not left to look like "none" (feedback 104)
+  // and none can be seen yet, which is said, not left to look like "none"
   const span = MONTHS.length;
   if(span < 3) $("subs").innerHTML += '<div class="cap" style="margin-top:8px">'
     + TN("subs.too_few_months", span) + '</div>';
@@ -3450,14 +3449,14 @@ const RET_HIST = {};
 const PH = {grow:"#2a78d6", coast:"#1baf7a", draw:"#eda100", care:"#4a3aa7", ltc:"#a8324f"};
 
 // ===== Care at home =====
-// The maintainer, 2026-09-07: "I want to grow old at home." Worth being blunt about: in Canada, ageing at home is
+// For a user who wants to grow old at home (2026-09-07). Worth being blunt about: in Canada, ageing at home is
 // the EXPENSIVE option once care gets heavy. Provincial health insurance pays for medicine, not
 // for someone to be in the house. Publicly funded home care exists but is measured in a few
 // hours a week; everything past that is bought by the hour. A public long-term-care bed is
 // means-tested and capped; a live-in caregiver is not.
 // Costs below are 2026 Ontario, in today's money, per month.
-// The maintainer, 2026-09-07: "I'd only stay at home for light care. Anything heavier and I'd go into a
-// facility." That is a decision rule, not a
+// Light care at home, anything heavier in a facility (the maintainer, 2026-09-07): that is a
+// decision rule, not a
 // menu, so the model encodes the rule: light care at home for a while, then a facility. It is
 // also the financially sane rule — past light care, staying home costs several times a bed.
 // Care is labour, and labour outruns the general price level (Baumol). Everything else here is
@@ -3623,7 +3622,7 @@ function renderCoast(target, annualSpend){
   }
   const lasts = run.dead === null;
   // An empty pot is not a plan that fails: there is nothing to draw from yet, and "runs out at
-  // <today's age>" reads as a contradiction beside a drawdown age decades away (2026-11, user 002).
+  // <today's age>" reads as a contradiction beside a drawdown age decades away (2026-11).
   const empty = atDraw <= 0;
 
   // Coast is a FIRE question (when do you get there), so it is answered on the FIRE page.
@@ -3682,7 +3681,7 @@ function renderCoast(target, annualSpend){
     + '<div class="cap" style="margin-top:6px">'+T("draw.inflation_cap", {amount: fmt(MONTHLY_CONTRIB)})+'</div>';
 
   const bt = backtest(atDraw, drawM, drawAge, careAge, ltcA, ltc);
-  // The answer is two cards, side by side (2026-11-15, user 001): what a steady return gives,
+  // The answer is two cards, side by side (2026-11-15): what a steady return gives,
   // and how often real history did as well. The sliders and the chart are the next card.
   const steady = lasts ? T("draw.lasts_to", {end: LIFE_TO}) : T("draw.runs_out_at", {age: Math.floor(run.dead)});
   const okShare = bt ? bt.ok / bt.n : null;
@@ -4360,7 +4359,7 @@ function headerLine(){
   // this page (its address carries /t/<token>/, and "panel" beside it is the panel), the app or
   // the chat when the file was opened from disk (2026-11-07)
   // the count says what is to be done with it: "27 to confirm" left the user asking 27 of
-  // what (2026-11-12, user 001). One short line, as before: what each one is, is the panel's to say
+  // what (2026-11-12). One short line, as before: what each one is, is the panel's to say
   // On the web (the live demo) there is no app and nobody to answer them, so the line says nothing
   // (2026-11-16: "open FIRE Toad" read as a broken promise to a visitor).
   const open = (DECISIONS || []).filter(d => d.status === "open").length;

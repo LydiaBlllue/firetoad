@@ -43,7 +43,7 @@ table.acc .fixed{color:var(--ink-2)}
 .tools a{font-size:12.5px;color:var(--ink-2)}
 .tools button.skip{font:inherit;font-size:12.5px;color:var(--ink-2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .tools button.skip:disabled{color:var(--muted);cursor:default}
-/* The six steps (2026-12-04, user 001 chose the side rail of three drawn candidates: the setup
+/* The six steps (2026-12-04, the maintainer chose the side rail of three drawn candidates: the setup
    looked like a narrow web form). In a narrow window they are the bar they were: six strokes and
    one line saying which step this is. From 860px they are a list down the left that stays in the
    window, each step named, a step already done ticked and a way back to it, and the toad at the
@@ -222,7 +222,7 @@ table.cm input{width:100%}
   var LROW = {{LANG_ROW}};   // this language's row of languages.py: money, which counts are singular
   var INBOX = "{{INBOX}}";
   var A = {user: '', born: '', importDay: '', accounts: {}, added: [], money: {committed: [], pensions: []}, goal: ''};
-  // Five screens here and a sixth step, categorizing, that the panel shows (2026-12-04, user 001:
+  // Five screens here and a sixth step, categorizing, that the panel shows (2026-12-04:
   // the flow first, then the look). `locked` while the build runs: no way back and no Skip under
   // a run. `ended` once it is built: 5 when there is something to categorize, 6 when nothing is.
   var NAMES = [W.w_s1, W.w_s2, W.w_s4, W.w_s5, W.w_s7, W.w_s8];
@@ -240,7 +240,7 @@ table.cm input{width:100%}
     .replace('{n}', Math.abs(Number(v)).toLocaleString(LROW.locale || 'en-CA', {minimumFractionDigits: dp, maximumFractionDigits: dp})); }
   function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
   // The setup is the longest thing the user does here, and its end is what is remembered of it
-  // (2026-12-02, user 001: a reward when it is done). The toad of the logo hops once and paper
+  // (2026-12-02: a reward when it is done). The toad of the logo hops once and paper
   // falls once; never a loop, and nothing moves when the system asks for reduced motion. Returns
   // how long it runs, in ms, so what follows can wait for it.
   var TOAD = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -371,7 +371,7 @@ table.cm input{width:100%}
     var card = el('div', 'card'); sc.appendChild(card);
     var scr = S.screens;
     if (step === 0) {
-      // Who this is comes first, by itself (2026-12-04, user 001: the name and the like are a
+      // Who this is comes first, by itself (2026-12-04: the name and the like are a
       // step of their own, and the first). The name is typed unless files are already in the
       // folder and say it; the year of birth is asked of everyone here, so nobody who answers
       // "Not now" on the goal is left with no place to give it.
@@ -391,7 +391,7 @@ table.cm input{width:100%}
       own.oninput = function(){ own.style.borderColor = ''; why(card, ''); };
       born.oninput = function(){ born.style.borderColor = ''; why(card, ''); };
     } else if (step === 1) {
-      // The files and the accounts they give are one screen (2026-12-04, user 001): drop the
+      // The files and the accounts they give are one screen (2026-12-04): drop the
       // files and the accounts appear under them, with no press between. With no file the
       // accounts are typed here, as they were on the screen after.
       card.appendChild(el('h2', null, esc(W.w_files_h)));
@@ -474,7 +474,7 @@ table.cm input{width:100%}
         inp.oninput = function(){ A.ofx[o.file] = inp.value; (ofxSaid[o.file] || []).forEach(function(x){ x[0].innerHTML = ofxLine(x[1]); }); };
       });
       // one table, one account a row, every answer already filled in: the user changes only
-      // what is wrong (2026-11-12, user 001: eighteen accounts each showed four choices, as if
+      // what is wrong (2026-11-12: eighteen accounts each showed four choices, as if
       // each had to be answered). What the choices mean is a question of its own, under the table.
       var typedOnly = !scr.accounts.rows.length;
       card.appendChild(el('p', 'q', esc(typedOnly ? W.w_acc_typed_q : W.w_acc_q)));
@@ -579,7 +579,7 @@ table.cm input{width:100%}
       } : null, null, ok ? '' : W.w_need_h);
     } else if (step === 2) {
       // Three amounts, each filled in from the files, and what is left for everyday worked out:
-      // the user does no sums (2026-11-12, user 001 — take-home, investing and everyday were
+      // the user does no sums (2026-11-12: take-home, investing and everyday were
       // three boxes that had to add up, with a warning when they did not). Nothing here is one
       // user's case: what starts after work stops is asked on the next screen, of those who
       // want that tracked.
@@ -614,7 +614,7 @@ table.cm input{width:100%}
         if (!A.money.committed.length && A.money.fixedAns !== 'no') {
           // Rent is seldom in a statement in a form a program can name, so "none found" was said
           // to everyone and the rate below it was worked out without it. It is asked instead,
-          // and what is kept waits for the answer (2026-12-02, user 001).
+          // and what is kept waits for the answer (2026-12-02).
           A.money.fixedAns = '';
           c1.appendChild(el('span', null, esc(W.w_fixed_q)));
           var ps = el('div', 'pills'); ps.style.justifyContent = 'flex-end';
@@ -634,7 +634,7 @@ table.cm input{width:100%}
       }
       // What is kept and its share of the pay: the same two lines whether the user moves money
       // out first or spends first and keeps the rest, so nobody is asked which they are
-      // (2026-11-13, user 001). Everyday spending is what the cards spent; the transfer to the
+      // (2026-11-13). Everyday spending is what the cards spent; the transfer to the
       // broker is a row only when the files show one, and it is a part of what is kept.
       var ev = amt(A.money.everyday != null ? A.money.everyday : (m.everyday.suggest || ''));
       mrow(W.w_spend, m.everyday.suggest ? fmt(W.w_left_cards, {sug: whole(m.everyday.suggest)}) : (noFiles ? W.w_spend_typed : W.w_none_found), ev);
@@ -708,7 +708,7 @@ table.cm input{width:100%}
       }
       // Neither answer is chosen for the user, and the next step waits for one: this is the
       // question the tool is named for, and with "Not now" already lit it was passed without
-      // being read (2026-12-02, user 001). '' is not answered yet, 'skip' is "Not now".
+      // being read (2026-12-02). '' is not answered yet, 'skip' is "Not now".
       var goNext = null;
       [['yes', W.w_goal_show], ['skip', W.w_goal_skip]].forEach(function(o){
         var p = el('button', 'pl' + (A.goal === o[0] ? ' sel' : ''), esc(o[1])); p.type = 'button';
@@ -741,7 +741,7 @@ table.cm input{width:100%}
       line(W.w_sum_fixed, String(fixed.length));
       line(W.w_sum_fire, A.goal === 'yes' ? W.w_yes : (A.goal === 'no' ? W.w_no : W.w_skipped));
       card.appendChild(sum);
-      // The import day is not asked (2026-12-04, user 001: "what is it for? nothing reminds
+      // The import day is not asked (2026-12-04: "what is it for? nothing reminds
       // anyone"). It is in no figure: it dates the "next import" card and says from when a source
       // with no closing day counts as due. The setup keeps the day it works out, the day after
       // the last statement closes, and Settings is where it can be changed.
@@ -757,7 +757,7 @@ table.cm input{width:100%}
       }
       var hint = el('p', 'hint', esc(W.w_build_hint)); card.appendChild(hint);
       // what the run printed is for whoever has to find out why it stopped, not for the user:
-      // folded, and opened only when it did not finish (2026-11-12, user 001)
+      // folded, and opened only when it did not finish (2026-11-12)
       var more = el('details', 'more', '<summary>' + esc(W.w_details) + '</summary>'); more.style.display = 'none';
       var log = el('pre', 'log'); more.appendChild(log); card.appendChild(more);
       var a = el('div', 'act nav'); var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step = 3; draw(); }; a.appendChild(b);
@@ -813,7 +813,7 @@ table.cm input{width:100%}
               var pan0 = el('a', 'btn primary push', esc(W.w_panel)); pan0.href = base + '/panel'; a.appendChild(pan0);
               return;
             }
-            // Built: say so, then the one next thing, as the one button (2026-12-04, user 001).
+            // Built: say so, then the one next thing, as the one button (2026-12-04).
             // With something to categorize, that is the sixth step and the user presses it: two
             // buttons stood here and a timer pressed the second (it had been made the only way
             // on because the setup once ended on the dashboard with 27 answers waiting,

@@ -2,10 +2,9 @@
 """updates.py — automatic updates and counting this copy: two switches, both on unless the user
 turns them off, in Settings → About FIRE Toad.
 
-The maintainer, 2026-11-28: first "都做" (an update check that also counts, asked once, off by
-default), then 「我想要自动更新」「全自动」, then 「默认打开自动更新，可以关掉」, and last
-「计入使用人数 默认打开，可以关掉」. The switches are named 自动安装新版本 / "Install new versions
-automatically" and 匿名使用统计 / "Anonymous usage count" (her choice, the same day). So:
+The maintainer's decision (2026-11-28): both switches on by default, and either can be turned
+off. The switches are named 自动安装新版本 / "Install new versions automatically" and 匿名使用统计
+/ "Anonymous usage count". So:
 
   automatic updates  Once a day, at start: GET the newest release's version from api.github.com
                      (this repository); when it is newer, the packaged app downloads it
@@ -16,9 +15,8 @@ automatically" and 匿名使用统计 / "Anonymous usage count" (her choice, the
                      no amount, merchant, account or file, and no id of this copy.
 
 Neither is announced: both are shown, and turned off, only in Settings → About FIRE Toad (the
-maintainer, 2026-11-28: 「只放在设置里」). (Quebec's Law 25, s. 9.1, asks for the most private setting by
-default; counting on by default was the maintainer's call after that was put to her, 2026-11-28 —
-PRIVACY-usage-data.md in the product notes.)
+maintainer, 2026-11-28). Counting is on by default although Quebec's Law 25, s. 9.1, asks for the
+most private setting by default: the maintainer chose it after that was put to them (2026-11-28).
 
 A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
 opened on five days is five. The maintainer asked for all four figures (2026-11-28: copies in use by
@@ -42,10 +40,10 @@ bot and leaves it out of the counts (zgo.at/isbot UserAgent, read 2026-11-28), a
 ("Python-urllib/3.x") is one.
 
 Every request is written to .firetoad/log/updates.jsonl, for support; Settings shows no list of
-them (2026-12-01, the maintainer: 「删掉这个」), only what the last check found. The choices live in .firetoad/settings.json under "updates".
+them (2026-12-01), only what the last check found. The choices live in .firetoad/settings.json under "updates".
 A request that fails is not retried until the next day; it never stops the app.
 
-Checking by hand (2026-12-06, the maintainer: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」):
+Checking by hand (2026-12-06):
 Settings → Software Update has a "Check for Updates" button, as on an iPhone. check_now() asks
 GitHub for the newest release and nothing else — no count, whichever switch is on — and is not
 the day's check: the once-a-day requests still go the next time they are due. What any check
@@ -117,7 +115,7 @@ def waiting(root):
     """A folder whose user said no in 1.2.1 and has not chosen since. 1.2.1 had one switch,
     "Check for new versions", stored as `on` (False with `declined` or `off` when the user said
     no); 1.3.0 reads `auto` and `count`, and a missing one counts as on. So a user who said no
-    would have had both turned on by the upgrade. The maintainer, 2026-12-02: 「再问一次」 — both stay
+    would have had both turned on by the upgrade. The maintainer decided (2026-12-02) that both stay
     off, no request of either kind, until the user chooses in Settings → About FIRE Toad (only
     there: no card on the panel); one answer settles it. A 1.2.1 folder never asked, and a new
     one, keep the default on."""
@@ -361,7 +359,7 @@ def history(root):
 
 def status(root, version=None):
     """What the Settings page and the panel need. Every result of the day's check is said, not
-    only a newer version (2026-12-01, the maintainer: 「app 做了事情，用户没看到」): `checked` is the day
+    only a newer version (2026-12-01): `checked` is the day
     it ran and `reached` whether GitHub answered (None before a check), so "up to date, checked
     Dec 1" and "GitHub could not be reached" can be said too; `stageFailed`, that the download
     of the newest version did not go through."""

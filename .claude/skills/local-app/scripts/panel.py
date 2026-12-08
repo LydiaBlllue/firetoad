@@ -10,7 +10,7 @@ strings.py, in English or Chinese; the markup is templates/panel/panel.html.
 The first version (2026-11-06) was four cards named after the skill's internals — Bring,
 Import, Questions, Result — and the user could not tell what to do first (2026-11-07). The
 second showed the month's five steps, all at once in two columns, each with a paragraph. Since
-2026-11-12 it is one step at a time (user 001, DESIGN.md 6a), four views under the setup's bar:
+2026-11-12 it is one step at a time (DESIGN.md 6a), four views under the setup's bar:
 
   1  Get this month's files    a table — the account, what is still needed — then one "How do I
                                download from <bank>?" a bank, the drop zone, what is in the
@@ -124,7 +124,7 @@ def need_table(lang, st, base=""):
     """What is still needed, one account a row: the account left, what is missing right. Then
     one "How do I download from <bank>?" a bank, and the balances typed by hand under a fold.
     A table, not sentences (DESIGN.md 6a): "Primary Chequing 471: 2 missing (Oct, Nov)" was a
-    line of prose a row per account (2026-11-12, user 001). Returns (html, how many are needed)."""
+    line of prose a row per account (2026-11-12). Returns (html, how many are needed)."""
     today = st.get("today") or ""
     stated = {x["account"]: x for x in st.get("stated") or []}
     rows, hows, done, forms, shown, need = [], {}, [], [], set(), 0
@@ -322,7 +322,7 @@ def option_label(lang, c):
 def doc_names(root):
     """The import names a statement by its document without the number ("Chequing statement to
     Sep 5"); the panel names it the way step 1 does, number and all ("Chequing 4471"), so a card
-    says which account, not which kind (2026-11-17, the maintainer: "a specific account or a type?")."""
+    says which account, not which kind (2026-11-17)."""
     try:
         reg = json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))
     except (OSError, ValueError):
@@ -417,7 +417,7 @@ def done_head(lang, rec, days):
     """The Done view's heading. After an import it is said for the doing, with the toad of the
     logo beside it (the page hops it once, panel.html): which month's import is done, and from
     the second month in a row, how long the run is. The numbers stay rows below, the same size
-    whether they rose or fell (2026-12-02, user 001; DESIGN.md 5e). A run of one says nothing,
+    whether they rose or fell (2026-12-02; DESIGN.md 5e). A run of one says nothing,
     and a broken run is never mentioned."""
     d = (rec or {}).get("date") or ""
     if not re.match(r"\d{4}-\d{2}-\d{2}$", d):
@@ -433,7 +433,7 @@ def done_head(lang, rec, days):
 def step5(lang, rec, base):
     if not rec:
         return f'<p class="foot">{e(t(lang, "no_import"))}</p>'
-    # Three lines, said from facts in the panel's language (1.0.7, feedback 89, the maintainer: the
+    # Three lines, said from facts in the panel's language (1.0.7; the
     # record is the tool's — for undo, a report, the chat, the Updates page — not the Done screen's):
     # what was read and how far it reaches, what net worth did, and the way to the page.
     f = rec.get("facts") or {}
@@ -506,7 +506,7 @@ def current_step(st, q):
     nq = len((q or {}).get("items") or [])
     inbox = (st.get("inbox") or 0) - len(st.get("skipped") or [])
     # A file nobody can name stays in the folder and stops nothing (2026-11-12), so it must not
-    # hold the user on the first view either (2026-11-13, user 001: six screenshots kept the
+    # hold the user on the first view either (2026-11-13: six screenshots kept the
     # panel on "get the files" with an "Import 6 files" button that had nothing to import).
     # What can be done now comes first: files that can be read, then what is waiting to be
     # categorized, then what is still to download.
@@ -577,7 +577,7 @@ TOAD = ('<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-lin
 
 
 def setup_rail(lang):
-    """The setup's six steps, on the view that is its sixth (2026-12-04, user 001: categorizing is
+    """The setup's six steps, on the view that is its sixth (2026-12-04: categorizing is
     a step of the setup the user can see). Five ticked, Categorize the one they are on; nothing
     in it is a link, because the folder is built and there is no going back into the screens."""
     names = [t_w(lang, k) for k in ("w_s1", "w_s2", "w_s4", "w_s5", "w_s7", "w_s8")]
@@ -597,12 +597,12 @@ def way_on(lang, items, v3_h, base):
 
 
 def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, upd=None):
-    """The monthly panel, one step at a time (2026-11-12, user 001: four cards in two columns
+    """The monthly panel, one step at a time (2026-11-12: four cards in two columns
     showed every step at once, each with a paragraph). Four views — get the files, import,
     categorize, done — each with a heading that says the one thing to do, one sentence at most,
     and its content as a table. The page shows the view the user is at; the bar goes to the others.
 
-    `first` is the last step of the setup (2026-11-15, roadmap 1.0.5): the setup has just imported
+    `first` is the last step of the setup (2026-11-15, 1.0.5): the setup has just imported
     and what it could not file is asked here, in the same window, without the monthly bar or the
     word "import"; the way out is the dashboard."""
     tpl = template(root)
@@ -634,7 +634,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)), "{{TITLE}}": "FIRE Toad",
             "{{SUBTITLE}}": e(t_w(lang, "w_title") if first else t(lang, "subtitle")),
             # As the setup's last step the view has one way out, Finish, which goes to the dashboard
-            # (2026-12-04, user 001): the header's link to the dashboard was a second one beside
+            # (2026-12-04): the header's link to the dashboard was a second one beside
             # it. And the other language keeps the user on this step: the link dropped first=1
             # and showed the monthly panel.
             "{{DASH_LINK}}": "" if first else f'<a href="{e(base)}/?lang={e(lang)}">{e(t(lang, "open_dash"))}</a>',

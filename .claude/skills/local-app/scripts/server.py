@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """server.py — the second front door: the dashboard and the monthly panel, served on 127.0.0.1.
 
-Claude Code is one way into a workspace; this is the other (ROADMAP 2.0.0, decided 2026-11-05).
+Claude Code is one way into a workspace; this is the other (decided 2026-11-05).
 It is a standard-library HTTP server with no financial logic of its own: every endpoint is one
 call into a script that already exists — status.run(), update.run(), update.undo(),
 confirm.run() — and returns what that script returns. If the app can do something Claude cannot,
@@ -257,7 +257,7 @@ class App:
         return f"http://127.0.0.1:{self.port}{self.base}/open"
 
     def opens_on(self, q=None):
-        """Where the app opens, as a path under the token (2026-12-04, user 001: a user with
+        """Where the app opens, as a path under the token (2026-12-04: a user with
         nothing to do was shown the panel's Done view, last month's import, at every launch).
         The panel when something is left to do, the dashboard when nothing is — and "something
         to do" is the panel's own judgement, panel.current_step on the same status and questions
@@ -285,7 +285,7 @@ class App:
 
     def fresh(self, page):
         """The page reads nothing at runtime: its "today" is the day it was built. Opened on a later
-        day, it would count ages, the month and what is due from that day (2026-11-16, user 001:
+        day, it would count ages, the month and what is due from that day (2026-11-16:
         "does the app know the date?"). So the page is rebuilt first when its day is not today's
         — a rebuild changes no data and is the same on any run of the same day. Skipped while
         another writer holds the folder, or when the folder's data is newer than this app.
@@ -663,7 +663,7 @@ class App:
                 "installing": bool(getattr(self, "_install_after", False))}
 
     def install_now(self):
-        """Update Now (2026-12-06, the maintainer: like an iPhone): the newest version, downloaded and
+        """Update Now (2026-12-06), as on an iPhone: the newest version, downloaded and
         checked (selfupdate.stage) unless it already is, then this app quits and opens again, and
         the launch installs it (app.py install_waiting). An import or a save that is writing is
         let finish first. Only the packaged app in a folder it may write to."""
@@ -741,7 +741,7 @@ class App:
     def do_setup_state(self):
         return verbs.public(wizard.state(self.root))
 
-    # The setup's Skip (1.3.0; 2026-12-02, the maintainer: 「不想每次测试都进建账页面加一个跳过吧」): the
+    # The setup's Skip (1.3.0; 2026-12-02): the
     # dashboard of a folder not set up yet — empty, with Settings and the version — and the app
     # opens on it from then on, until "Set up" on the dashboard (/panel?setup=1) brings the setup
     # back. Remembered in .firetoad/settings.json under "setup"; findata/ is not touched.

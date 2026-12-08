@@ -278,7 +278,7 @@ def check(root):
             err("D2", f"rewards.csv {r.get('date')}: a reward is money in, but this one is {r.get('amount')}")
 
     # -- D30 a ledger row typed as spending has to be in spending.csv ----------------------
-    # A first user's bills and cash went missing with every other check clean (2026-11).
+    # A user's bills and cash went missing with every other check clean (2026-11).
     p = load(root, "accounts.json")
     sp = load(root, "spending.csv")
     if p and sp:
@@ -401,7 +401,7 @@ def check(root):
             seen[(r["date"], r["amount"], r["note"])] += 1
         # D4 a purchase is written once. Rows identical down to the statement tag come from one
         # statement, and a statement is imported whole or not at all, so they are that many
-        # purchases: two coffees on one card on one day (2026-10-28, first user: an error that
+        # purchases: two coffees on one card on one day (2026-10-28: an error that
         # ended a clean first import with exit 2). What cannot happen honestly is the same
         # purchase under two statements of one account -- statements of an account do not overlap.
         for k, n in seen.items():
@@ -1142,7 +1142,7 @@ def check(root):
             lo = f"{y - (1 if m <= 2 else 0):04d}-{((m - 3) % 12) + 1:02d}-01"
             hi = newest[:7] + "-01"
             unseen = 0
-            # A bill can leave in parts: one insurer, two debits on the same day (2026-11, user 002).
+            # A bill can leave in parts: one insurer, two debits on the same day (2026-11).
             # So a payee's debits in one month are added up, and a plan figure is seen when one
             # payment or one payee's month matches it. When nothing does, the nearest payee-month
             # is named, so the user can restate the amount instead of hunting for it.
@@ -1154,7 +1154,7 @@ def check(root):
             for f_ in ft3["committedNow"]:
                 amt = float(f_["amount"])
                 # One figure for several bills (`estimate: true`) can never match one payment, so
-                # it is said once and not warned about every run (2026-11, user 002: "$500 for
+                # it is said once and not warned about every run (2026-11: "$500 for
                 # utilities and subscriptions").
                 if f_.get("estimate"):
                     note("D21", f"{f_.get('name') or f_.get('key')}: ${amt:,.0f} is an estimate across several bills; not matched")
@@ -1209,7 +1209,7 @@ def check(root):
                     rows[c[0]] = (c[1], c[2])          # key -> (label shown, value)
             # The sign is kept: a card-only user's net worth is what the card owes, and the
             # table writes it "$-170" (or "−$170") -- read as 170 it disagreed with the page
-            # (2026-10-28, first user).
+            # (2026-10-28).
             n = lambda t: (-1 if re.search(r"[-−]", t) else 1) * float(re.sub(r"[^\d.]", "", t) or 0)
 
             inv = json.loads(re.search(r'^const INVEST = (\{.*?\});$', src, re.M | re.S).group(1))

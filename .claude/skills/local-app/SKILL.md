@@ -5,7 +5,7 @@ description: Open FIRE Toad in the browser without Claude — start the local ap
 
 # The local app — the second door
 
-Claude Code is one way into a workspace; `app.py` is the other (ROADMAP 2.0.0, decided
+Claude Code is one way into a workspace; `app.py` is the other (decided
 2026-11-05). Both call the same scripts — `status.py`, `update.py`, `confirm.py`, `rebuild.py`
 — so a month done by tapping in the browser leaves exactly what a month done in this chat
 leaves; the selftest holds the two doors to the same `findata/`.
@@ -63,7 +63,7 @@ inbox folder; attach a file nobody can name to an account typed at setup, the us
 which or a new account (`add_account.py`, 2026-11-29: `GET /api/account` lists the typed
 accounts it could be, `POST /api/account` does what was chosen and imports it, saying the
 statement's balance, the typed one and the difference); and show the last import's result. **A fresh folder gets the
-setup as screens** (step 2, 2026-11-06): while `findata/` is not set up (the demo's in a clone, or the blank one *Create my folder* writes:
+setup as screens** (2026-11-06): while `findata/` is not set up (the demo's in a clone, or the blank one *Create my folder* writes:
 no data, profile.json marked `blank`), `/panel` draws the
 wizard instead — Files · Accounts · Money in and out · Goal · Day · Build — from
 `setup/scripts/wizard.py`, which drafts the screens with `propose.py` from the files dropped

@@ -91,12 +91,12 @@ REWARD_COLS = ["date", "amount", "currency", "note"]
 # already read to reconcile. One row per statement; a card paid in full has rows of 0.00.
 INTEREST_COLS = ["date", "account", "statement", "interest"]
 CARD_PDF_PARSERS = ("rbc_visa", "bmo_mastercard")
-# A card's cash back or points turned into money (2026-10-28, user 002: a redemption sat as a
+# A card's cash back or points turned into money (2026-10-28: a redemption sat as a
 # credit nobody claimed). Income, shown on its own line, never pay (FINANCE.md §2).
 REWARD = re.compile(r"CASH\s*BACK|REWARDS?\b|REDEMPTION|REDEEM|POINTS\s+(?:CREDIT|CONVERSION)", re.I)
 NEW_MERCHANT_CATEGORY = "Other"      # a merchant nobody has decided, until the user does
 # Common Canadian chains, shipped with the setup and owned by nobody: a first sighting the starter
-# map knows is filed under its category instead of Other, and is still asked (a first user's
+# map knows is filed under its category instead of Other, and is still asked (a user's
 # first import put every purchase in Other, 2026-10).
 STARTER = os.path.join(os.path.dirname(SKILL), "setup", "data", "starter_merchants.json")
 
@@ -325,8 +325,8 @@ SPENT = {"Debit purchase": None, "Bill": "Bills", "Payment": "Other", "Rent": "H
          "Cash": "Cash", "Fee": "Fees", "Interest": "Fees"}
 
 
-# What a chequing statement says about a row a program can type without asking (2026-10-28,
-# first user: 64 rows were left untyped -- property tax, insurance, a phone plan, a government
+# What a chequing statement says about a row a program can type without asking (2026-10-28:
+# 64 rows were left untyped -- property tax, insurance, a phone plan, a government
 # refund, a cash withdrawal, a transfer to a bank the register does not know). Recognition, not
 # judgement: a row none of these matches is still left for the model, and a transfer to an
 # account nobody registered is typed and asked.
@@ -1109,7 +1109,7 @@ def plan_ledger(ws, plan, acc, doc, part, end):
                 ask["credit"] = {"ledger": ledger, "statement": tag, "date": r["date"],
                                  "amount": amt, "description": r["description"].strip()}
                 # The same amount from no named sender in earlier months is most likely pay: an
-                # employer paying by e-Transfer (2026-10-28, user 002 — pay stopped in May, and
+                # employer paying by e-Transfer (2026-10-28: pay stopped in May, and
                 # every month since a same-size e-Transfer waited as Other income).
                 months = {x["date"][:7] for x in existing if x.get("type") in ("Other", "Payroll")
                           and re.search(r"INTERAC|E-TRANSFER", (x.get("description") or "").upper())
@@ -1420,7 +1420,7 @@ def write_plan(ws, plan):
         signed = -bal if is_debt else bal
         # An account added after setup has no line in banks.json yet: its first statement makes
         # one. It used to be skipped, so net worth never moved and D14 reported a register row
-        # nothing matched (2026-10-28, first user).
+        # nothing matched (2026-10-28).
         if not any(x.get("account") == name for side in ("assets", "debts") for x in ws.banks.get(side, [])):
             acc = next((a for a in ws.accounts if a.get("src") == "banks.json" and a.get("name") == name), {})
             ws.banks.setdefault("debts" if is_debt else "assets", []).append(
@@ -1723,7 +1723,7 @@ def record(ws, plan, changed, noticed, seconds=None):
            # the files kept in inbox/ and why, as keys and values (local-app strings.py) — 1.4.0
            **({"held": [n for n, _ in plan.held], "heldT": [plan.held_t.get(i) for i in range(len(plan.held))]}
               if plan.held else {}),
-           # what the Done screen says, as facts any language can say (1.0.7, feedback 89)
+           # what the Done screen says, as facts any language can say (1.0.7)
            "facts": {"files": len(plan.files), "reach": plan.reach or None}}
     if seconds:
         rec["seconds"] = seconds   # how long each stage took, so one import can be compared with another
@@ -1822,7 +1822,7 @@ def run(root, write=False, hand=None, balance=None, undo_last=False, say=None, l
     stops and Claude asks; in the app there is nobody to ask, so the file is left in the folder,
     said, and everything that can be named is imported. Nothing is guessed either way. Without
     it one screenshot in the folder left a whole first import undone, and the setup said the
-    page was ready (2026-11-12, user 001: 28 files, 6 screenshots, nothing imported)."""
+    page was ready (2026-11-12: 28 files, 6 screenshots, nothing imported)."""
     root = os.path.abspath(root)
     if undo_last:
         return undo(root, say=say)
@@ -1845,7 +1845,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         plan.hand[os.path.basename(h["file"])] = h
     summary = {"date": ws.today.isoformat(), "written": False}
     run = _script
-    # Seconds per stage (2026-11, user 002: nothing said how long an import took, so two could not
+    # Seconds per stage (2026-11: nothing said how long an import took, so two could not
     # be compared). Tokens are the session's, not this script's: the app's usage view has them.
     t0 = time.monotonic(); secs = {}
     def lap(name):

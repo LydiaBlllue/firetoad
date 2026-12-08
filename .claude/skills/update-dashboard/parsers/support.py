@@ -2,7 +2,7 @@
 
 docs/banks.md and docs/zh/banks.md are written from this table by `tools/banks.py`, and
 check_design's S9 fails when either differs from what it would write: a bank marked confirmed
-here is confirmed there, and nowhere else says otherwise (2026-11-04, user 001).
+here is confirmed there, and nowhere else says otherwise (2026-11-04).
 
 `status`:
   confirmed    read here from a real file of that bank, and it reconciled

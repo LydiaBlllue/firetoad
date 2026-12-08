@@ -125,7 +125,7 @@ function money(v){ return '$' + Math.round(v).toLocaleString('en-US'); }"""
 
 # ---------------------------------------------------------------- the stops published so far
 def stops(repo):
-    """The published stops, in the road's order. `id` is the knowledge map's (KNOWLEDGE 2.2 …),
+    """The published stops, in the road's order. `id` is the knowledge map's (2.2 …),
     `slug` the address, `stage` 0–3. Each language carries its own words; the figures are shared."""
     c, h = cpp(), history(repo)
     base = years_to(100, 80)
