@@ -99,8 +99,8 @@ def english_words(s):
 # ---------------------------------------------------------------- rules
 def _data_file(root, tok):
     """A findata file this user may simply not have -- a workspace with no broker has no
-    holdings export, and S4 called the pointers to it broken on a first import (2026-10-28,
-    first user). It counts when it is named where layout puts it (or bare) and a script of the
+    holdings export, and S4 called the pointers to it broken on a first import (2026-10-28).
+    It counts when it is named where layout puts it (or bare) and a script of the
     tool reads it by that name, so a typo or a path into the wrong folder still fails."""
     name = os.path.basename(tok)
     if "/" in tok and tok != layout.rel(name):
@@ -750,7 +750,6 @@ def check(path):
                         f"(some are reached by a computed name): {', '.join(unused[:8])}" + (" …" if len(unused) > 8 else ""))
 
         # -- S12 nothing technical in Settings; every agreement in PRIVACY.md (2026-11-29) ----
-        # The maintainer: 「把所有的 user agreement 都放在一个文件里。不要说任何 technical 的东西在页面里。」
         # A switch says what it does in one plain sentence; who receives a request, the internet
         # address and the counting schedule are written only in PRIVACY.md / PRIVACY.zh.md, which
         # About FIRE Toad, Software Update and AI assist link to. AI assist may name the companies: choosing one is

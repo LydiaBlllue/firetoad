@@ -38,8 +38,8 @@ TABLE = [
              "zh": "计算 FIRE 目标时采用的每月支出。",
              "fr": "Ce que coûte un mois, pour la cible FIRE."}},
     # 5% unless the user says otherwise: about a 60/40 portfolio's century after inflation
-    # (returns.json: 5.2%), and the figure KNOWLEDGE 0.6's source assumes; drawn 1 point either side
-    # (2026-11-15, user 001: "回报可以高一点", then a setting so an all-stocks user can say 7)
+    # (returns.json: 5.2%); drawn 1 point either side, and a setting so an all-stocks user can
+    # say 7 (2026-11-15)
     {"key": "growth", "kind": "percent", "stage": "goal", "default": 5, "min": 1, "max": 10,
      "name": {"en": "Return after inflation", "zh": "扣通胀后的年回报", "fr": "Rendement après inflation"},
      "why": {"en": "What your investments grow a year after inflation, in the years-to-go figures.",

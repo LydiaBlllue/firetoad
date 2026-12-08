@@ -1,7 +1,7 @@
 """ready.py — is this computer ready to set up a workspace? The first thing setup runs.
 
 The first person to set this up from scratch had no PDF reader installed and found out halfway,
-when every statement came back unread (2026-10-28, first user). This says, before anything is
+when every statement came back unread (2026-10-28). This says, before anything is
 asked or written, what is missing and the one command that installs it, and what the files in
 inbox/ are — so the user knows up front whether the twenty minutes can start.
 

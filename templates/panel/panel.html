@@ -214,7 +214,7 @@ details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-a
 /* one step at a time (2026-11-12): the setup's bar, one card, tables for what a step lists */
 .wrap{max-width:760px}
 body[data-first="1"] .bars{display:none}
-/* The setup's sixth step (2026-12-04, user 001): this view after the setup carries the setup's
+/* The setup's sixth step (2026-12-04): this view after the setup carries the setup's
    rail, five steps ticked and Categorize the one the user is on, so it reads as the same
    place. From 860px, as on the setup; narrower, the one line that says this is the last step. */
 .rail{display:none}
@@ -340,7 +340,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   var at = parseInt(document.body.getAttribute('data-view'), 10) || 1, view = at;
   var FIRST = document.body.getAttribute('data-first') === '1';
   var stepOf = document.body.getAttribute('data-stepof') || '';
-  // The step changes only when the user presses something (2026-12-06, user 001: files dropped
+  // The step changes only when the user presses something (2026-12-06: files dropped
   // on step 1 threw the page to step 2, files read threw it from step 3 back to step 2, and an
   // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v4): the
   // page loading again — files read, a balance saved, Back from the dashboard, another
@@ -363,7 +363,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // read while the user was on another step): the next press loads the page again, into the step
   // pressed. Until then nothing moves.
   // And while something is running — the look, the import, an undo, a save — no press changes the
-  // step (2026-12-06, user 001: do not let me go on while it imports): the page would be drawn
+  // step (2026-12-06: no going on while it imports): the page would be drawn
   // from what the run is still changing. setBusy turns the bar and the step buttons off.
   var stale = false;
   function press(v){ if (running) return; if (stale) goTo('v' + v); else show(v); }
@@ -621,8 +621,8 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     return n != null && table[k + f] != null ? table[k + f] : table[k]; }
   function TN(k, o){ return fmtS(pickForm(T, k, o.n), o); }
   // "Primary Chequing statement to Jul 5, Jun 17": the import writes where a row came from in one
-  // fixed shape, in English; it is said again from its parts in the panel's language (1.0.7,
-  // feedback 89; src_to, date_md). The account's name stays. The files an import would read are
+  // fixed shape, in English; it is said again from its parts in the panel's language (1.0.7;
+  // src_to, date_md). The account's name stays. The files an import would read are
   // named the same way, so step 2 says them through it too.
   var MON = {Jan:1, Feb:2, Mar:3, Apr:4, May:5, Jun:6, Jul:7, Aug:8, Sep:9, Oct:10, Nov:11, Dec:12};
   function mdSay(m, d){ return fmtS(T.date_md, {mon: T['month_' + m], d: +d === 1 && T.date_day_1 ? fmtS(T.date_day_1, {n: 1}) : d}); }
@@ -749,8 +749,8 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     saveMsg = el('span', 'hint');
     // The bar is the road to "enough": how many of the cards before it are behind you. It used
     // to be the share of spending, which reached its line after the merchants while the money
-    // questions were still to come — the page looked finished and went on asking (2026-11-15,
-    // user 001). The share of spending sorted is said beside it, as a fact.
+    // questions were still to come — the page looked finished and went on asking (2026-11-15).
+    // The share of spending sorted is said beside it, as a fact.
     var sortedS = '';
     function drawProg(){
       sortedS = '';
@@ -857,7 +857,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
         two.appendChild(own); two.appendChild(sp); two.appendChild(notSure()); c.appendChild(two);
       } else if (it.choices.length) {
         // a bank often prints only "BILL PMT": who it was paid to is asked beside the category, and
-        // remembered, so the same bill on a card and from the bank is one subscription (feedback 104)
+        // remembered, so the same bill on a card and from the bank is one subscription
         if (it.kind === 'merchant' && it.bank) {
           var pt = el('input', 'paid'); pt.type = 'text'; pt.placeholder = T.q_paid_to; pt.setAttribute('aria-label', T.q_paid_to);
           pt.value = it.paidTo || ''; pt.oninput = function(){ it.paidTo = pt.value.trim(); };
@@ -1086,7 +1086,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       if (t && t.state === 'same') setTimeout(function(){ location.reload(); }, 1400);
     });
   };
-  // A tab that is no longer the one in use says so (feedback 58, user 001: two "This month's
+  // A tab that is no longer the one in use says so (two "This month's
   // import" tabs side by side). Opened again while running, the newer tab tells the older ones;
   // the server of an earlier launch gone, the ping fails twice and the tab says FIRE Toad closed.
   function tabNote(text){

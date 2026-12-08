@@ -2,7 +2,7 @@
 
 The panel's Done view says it after an import ("3 months in a row"), and says nothing when the
 run is one month long. It rewards the doing, never the numbers: net worth falls in some months,
-and those are the months a reward for a rise would stay away (2026-12-02, user 001).
+and those are the months a reward for a rise would stay away (2026-12-02).
 
 The rule, in one line: counting back from the month of the newest import, every calendar month
 with at least one import counts, and the first month without one ends the run. The day inside

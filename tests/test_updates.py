@@ -156,7 +156,7 @@ class Check(unittest.TestCase):
         self.assertFalse(st["staged"])
 
     def test_every_result_of_the_check_is_said(self):
-        # up to date is said, with the day (2026-12-01, the maintainer: 「app 做了事情，用户没看到」)
+        # up to date is said, with the day (2026-12-01)
         st = self.check(Net(latest="v1.2.0"), day="2026-12-01")
         self.assertEqual((st["checked"], st["reached"], st["newer"]), ("2026-12-01", True, False))
         # turned on again: no answer yet until the check runs
@@ -222,8 +222,7 @@ class Release(Net):
 
 
 class CheckByHand(unittest.TestCase):
-    """Settings › Software Update › Check for Updates (2026-12-06, the maintainer: 「更新能不能手动看有没有
-    新版本。学习苹果手机更新的方法。」): up to date, a new version with what it changes, or GitHub
+    """Settings › Software Update › Check for Updates (2026-12-06): up to date, a new version with what it changes, or GitHub
     not reached — each said with when it was checked; GitHub only, and never in place of the
     day's requests."""
 
@@ -330,7 +329,7 @@ class CheckByHand(unittest.TestCase):
 
 class SaidNoIn121(unittest.TestCase):
     """A user who said no to 1.2.1's "Check for new versions" is asked once more in Settings
-    (2026-12-02, the maintainer: 「再问一次」): both switches off, and no request of either kind, until
+    (2026-12-02, the maintainer's decision): both switches off, and no request of either kind, until
     they choose; one answer settles both; a 1.2.1 folder never asked, and a new one, stay on."""
     def setUp(self):
         self.ws = tempfile.mkdtemp(prefix="ft_upd121_")

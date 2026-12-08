@@ -1,5 +1,5 @@
 """appwindow.py — the packaged Mac app's own window: the panel and the dashboard in one window,
-not in a browser tab (2026-12-06, the maintainer: every click on the Dock icon opened another tab,
+not in a browser tab (2026-12-06: every click on the Dock icon opened another tab,
 and closing the tab left the app running until it was quit from the Dock).
 
 One window, a WKWebView on the local server's address. Clicking the Dock icon again brings

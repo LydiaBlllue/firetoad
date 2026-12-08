@@ -13,8 +13,8 @@ dashboard when nothing is — and exits by itself five minutes after the last ta
 The packaged Mac app shows the same pages in one window of its own instead (appwindow.py,
 2026-12-06): opening the app again brings that window forward, and closing it quits.
 Everything it does — the import, the answers, the rebuild — is the same code the Claude Code
-skills run; this is only the second door to it (ROADMAP 2.0.0;
-.claude/skills/local-app/scripts/server.py has the routes).
+skills run; this is only the second door to it
+(.claude/skills/local-app/scripts/server.py has the routes).
 
 Packaged (build/build.py makes a double-clickable app with Python inside), the same file is the
 app's entry: the first launch asks where your FIRE Toad folder is — or makes one — and remembers
@@ -157,7 +157,7 @@ def new_folder(parent=None):
     """Where *Create my folder* puts the folder: Documents/FIRE Toad. A name already taken by
     something else becomes FIRE Toad 2, 3, … — never someone's own folder written into. An
     existing FIRE Toad folder or an empty one is used as it is. The user picks no folder, so
-    there is no wrong one to pick (2026-11-12, user 001: a picker let her choose Documents)."""
+    there is no wrong one to pick (2026-11-12: a picker let a user choose Documents)."""
     parent = parent or os.path.join(os.path.expanduser("~"), "Documents")
     base = os.path.join(parent, APP_NAME)
     p, n = base, 2
@@ -200,7 +200,7 @@ def make_workspace(dest):
     holds one file, profile.json, saying which shape the data will take and that the folder is
     not set up yet (`blank`, with `demo` — the word every gate already reads as "nobody's");
     the setup writes the rest from the user's own files. The demo user stays in the app and
-    on the website, never in somebody's folder (decided 2026-11-08, user 001). sync.py does the
+    on the website, never in somebody's folder (decided 2026-11-08). sync.py does the
     copying; it never touches a folder that already has findata/ data in it. A folder that
     holds other things gets a FIRE Toad folder inside it instead of an error."""
     import json
@@ -245,7 +245,7 @@ def choose_workspace(args):
         if is_workspace(s.get("workspace")):
             return s["workspace"]
     # the first launch's question, in the system's language (strings.py): no "Make one" — one
-    # what? — and not two languages at once (2026-11-12, user 001)
+    # what? — and not two languages at once (2026-11-12)
     from strings import t, languages
     lang = languages.system()
     create, open_, again, quit_ = (t(lang, k) for k in ("create_folder", "open_folder", "choose_again", "quit"))
@@ -316,7 +316,7 @@ def bundle_path():
 def install_from_disk_image(app=None, apps_dir=None, volumes="/Volumes"):
     """Double-clicked inside the disk image, the app copies itself into Applications, opens the
     copy and quits, and the copy ejects the disk image: one double-click, no drag, and no second
-    double-click in Applications (2026-11-12, user 001). Nothing runs when a file is dragged, so
+    double-click in Applications (2026-11-12). Nothing runs when a file is dragged, so
     the disk image asks for a double-click instead.
 
     macOS may run an app opened from a downloaded disk image from a random read-only place (App
@@ -477,7 +477,7 @@ def main(argv):
     if FROZEN and tool["state"] == "differs":
         # the packaged app brings the folder's copy of the tool up to its own version by itself:
         # it never touches data, and the user of an app has no way to judge "refresh the copy"
-        # (2026-11-12, user 001: a folder made by the build before showed "differs in 6 places").
+        # (2026-11-12: a folder made by the build before showed "differs in 6 places").
         # A newer or older data shape is still said on the panel, and nothing is written.
         slog.info("the folder's copy of the tool is behind (%d places): updating it", len(tool["changed"]))
         rc, out = refresh_tool(root)
@@ -551,7 +551,7 @@ def run_as_mac_app(serve, reopen):
     runs the system's event loop, so opening the app again while it is running opens the browser
     again (on the panel or the dashboard, as at launch), and Quit in the Dock quits. Without the
     loop a second double-click only brought a windowless process forward — nothing happened, and
-    it took Force Quit to start over (2026-11-12, user 001). When the server stops (five idle minutes) the app quits. Without
+    it took Force Quit to start over (2026-11-12). When the server stops (five idle minutes) the app quits. Without
     PyObjC the server runs as before."""
     try:
         from AppKit import NSApplication, NSObject

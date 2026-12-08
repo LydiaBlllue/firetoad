@@ -206,7 +206,7 @@ report template are all in that file. **Do not work from memory.**
 
 ## The second door: the local app
 
-**`python3 app.py` is FIRE Toad without Claude** (2026-11-06, ROADMAP 2.0.0 step 1b). It
+**`python3 app.py` is FIRE Toad without Claude** (2026-11-06). It
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
 the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
@@ -229,7 +229,7 @@ counts the answers waiting and links to `/panel` when the app serves the page. T
 check imports the same month through `update.py --write` and through `POST /api/import` and
 expects identical `findata/` and `archive/`, with one statement uploaded and one balance typed
 through the app. Both doors are the same code, so a change to the import is made once, in the
-script, and the panel follows. Two verbs came with the panel and serve this chat too (1c):
+script, and the panel follows. Two verbs came with the panel and serve this chat too:
 **`balance.py`** writes a balance no file carries — a banks.json or foreign.json row with no
 ledger, by register key, the register's copy following (D14, D20), refused for an account with
 a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
@@ -242,21 +242,21 @@ imported" holds for any file, one that names its own account included (a closed 
 statement, set aside from the panel); which document a file is stays the file's to say first.
 **`setting.py`** (1.0.5) changes one of the numbers that are the user's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; a page opened as a file only shows the values. D31 holds every stored value to its row's range.
 **`close_account.py`** (2026-12-06) says an account is no longer used, or is used again: it writes one thing, `closed` (the day), on the account's row, and from that day the account is in no total and nothing is asked of it — `live.py` is the one place every reader asks (FINANCE.md §8a), and it answers for a document's `until` too. The dashboard's Accounts page opens an account beside the list and posts to it through the app (`POST /api/account/close`: a look first, what net worth would do, then the write); a chat calls the same script. D33 holds a register edited by hand to the same. The look is `rebuild.derive` on the same files with the one row changed, which is why what a closed account held is taken out in `derive` and not as the files are read; a rebuild or a check that does not finish after the write is said (`rebuilt` false, exit 2), never "the page is rebuilt". `closed` is one reason the data is schema 24: no file changes shape for it, and a tool at 23 would count a closed account again. The other is a name: `OWNER.md` became `USER.md` and the stored `owner` became `user` (profile.json, the typed rate's source, `.firetoad/identified.json`); `tools/migrate_23to24.py` does both, and the tool reads only the new names.
-**Packaged** (1d, `build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
+**Packaged** (`build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
 and never anyone's data), the same `app.py` is the entry: the first launch asks for the
 folder or makes one — a made one holds the tool and a profile.json marked `blank`, no demo data (remembered in the system's application-support folder, outside the
 workspace), and every launch compares the folder's tool copy with the app's (`sync.pending`, the sync's own
 rules) — the packaged app brings the copy up to its own version by itself, without a word, since
 that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. Inside
 the app the binary doubles as the interpreter for the core's own subprocess calls. Released
-builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens** (step 2): while a folder is not set up (the demo's, or blank), `/panel` is the
+builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
 wizard — the setup skill's interview in six screens, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
 import. No file is needed (2026-11-29): with nothing in `inbox/` the user types the accounts and
 today's balances, each one `stated` until a statement is attached to it in the monthly panel
 (`add_account.py`), and there is no first import. The selftest's *local app setup* check builds
 the same workspace through the app and through `wizard.py --apply` and expects identical
-`findata/`; its *setup with no file* check does the same with nothing in `inbox/`. **AI assist** (AI 辅助, 1.1.0; steps 3–4): `ai.py` in the
+`findata/`; its *setup with no file* check does the same with nothing in `inbox/`. **AI assist** (AI 辅助, 1.1.0): `ai.py` in the
 update-dashboard scripts, off unless the user turns it on in the dashboard's Settings (or
 `ai.py . set` in the chat): Claude, ChatGPT or DeepSeek by name with the user's own API key —
 the address and the model are the tool's — or Ollama when it runs on this computer (its

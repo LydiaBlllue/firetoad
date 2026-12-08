@@ -4,7 +4,7 @@
 The tool is a public repository, and the easiest way to make it yours is to clone it and run the
 setup in the clone. From then on the clone's findata/ is real — every balance, every purchase —
 and it is still tracked, because the demo's findata/ is. One `git commit -a` and a push, and it is
-on the internet (a first user came within a click of it, 2026-10). Setup adds the data folders to
+on the internet (a user came within a click of it, 2026-10). Setup adds the data folders to
 `.gitignore`, but a tracked file stays tracked whatever `.gitignore` says, so that alone stops
 nothing. This does:
 

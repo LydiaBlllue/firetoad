@@ -40,7 +40,7 @@
 
 ## 3. Colour
 
-- **Every category has its own colour; Other is grey** (2026-10-29, user 001's choice). In stack
+- **Every category has its own colour; Other is grey** (2026-10-29, the maintainer's choice). In stack
   order, bottom up: Groceries `#2a78d6` blue / Dining `#eb6834` orange / Housing `#1baf7a` aqua /
   Shopping `#eda100` yellow / Transport `#e87ba4` magenta / Software & tools `#008300` green /
   Bills `#6250d6` violet / Travel `#e34948` red — the eight dataviz-validated slots in their
@@ -90,7 +90,7 @@
     (`WAITS` — Income without a chequing ledger, Investing and FIRE with nothing invested) is
     listed there with what it waits for, closed by default, and returns to its section by itself
     the day the data arrives. A workspace with only a credit card is then a complete product.
-  - **A long page lists its sections under it** (1.0.5, user 001, after the way a session lists
+  - **A long page lists its sections under it** (1.0.5, after the way a session lists
     its branches in Claude Code's sidebar). The current page, when it has sections
     (`PAGE_SECS`), shows them indented under its name on one thin line down; the one in view is in
     ink; clicking one goes there. A thin chevron beside the page
@@ -128,7 +128,7 @@
   says so on its line. In 2.0 the two become the component library's Card and Table.
 
 <!-- LINT:PAGES pages=18 sections=4 -->
-- **The pages**: 18 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13, user 001: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
+- **The pages**: 18 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
   `NAV`**, so changing the navigation means changing this table too — and the page count, the
   sidebar list and the minimum width stated in `README.md`, and every path the README hands the
   reader:
@@ -164,7 +164,7 @@
   marked by month, every few, up to two years, and by year after that, every 1, 2, 5 or 10 —
   as many as the chart's width holds, about one per 70px. Past three dozen months the dots go and
   the line stays; the month nearest the pointer answers (1.0.6).
-- **The goal first, and largest** (2026-12-02, user 001, from three drawn candidates). With a
+- **The goal first, and largest** (2026-12-02, the maintainer's choice from three drawn candidates). With a
   FIRE goal, a planning figure and a number of years, the first card on Home is *Years to
   financial independence*: the years at the size of the net-worth figure, a bar of how far the
   portfolio is to the target, `10.2% of the way, target $885,000.`, what the years assume, and
@@ -350,7 +350,7 @@
   register, not a second set of books**. Under the table, **What no file shows yet** (`GAPS`, from
   Statements in 1.0.6) — **only when there is something in it**: with nothing missing the card is
   not on the page and its name is not in the sidebar (2026-12-06, the maintainer, of a card that said
-  only *Nothing missing*: 「没用删了，浪费位置」) — and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6;
+  only *Nothing missing*: a wasted place) — and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6;
   like the card above it, there only when there is a row, so a user with no bank statement
   sees no search box over an empty table; with one section left on the page the sidebar lists
   none, a list of one being no list):
@@ -402,7 +402,7 @@
   Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; opened as a file or as the demo, it says it works with the app.
-- **Software Update** (2026-12-06, the maintainer: 「更新能不能手动看有没有新版本。学习苹果手机更新的方法。」),
+- **Software Update** (2026-12-06, the maintainer),
   between AI assist and About, as an iPhone's Settings › General › Software Update: one card with
   `FIRE Toad 1.4.0`, what the last check found — `FIRE Toad 1.4.0 is up to date.`, `FIRE Toad 1.4.1
   is available.`, `Unable to check for updates: the update server could not be reached. Check your
@@ -426,20 +426,18 @@
   *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms* line.
   A user who said no to 1.2.1's *Check for new versions* finds both switches
   off and one shaded line above them saying so (in About and in Software Update, beside the switch each keeps), with *Keep both off* (2026-12-02, the maintainer:
-  「再问一次」, here only, never a card on the panel); turning either switch on, or *Keep both off*,
+  ask once more, here only, never a card on the panel); turning either switch on, or *Keep both off*,
   answers it, and nothing is sent until then (`updates.waiting`). Last, *Contact us*,
   a button that opens the user's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
   opened as a file or as the demo, the switch is greyed and one line says it works with the app,
-  and *Contact us* still works. **What a switch did is said** (2026-12-01, the maintainer: 「app 做了
-  事情，用户没看到」): turning one runs the day's check at once, a toast says what came of it
+  and *Contact us* still works. **What a switch did is said** (2026-12-01, the maintainer: the app
+  acted and the user never saw it): turning one runs the day's check at once, a toast says what came of it
   (`Automatic updates are on. FIRE Toad 1.2.1 is the newest version.`, a version being
   downloaded, a check that got no answer, or that a switch is off), and Software Update's card
   keeps the last result (the section asks the app again every few seconds while a download runs,
-  and a toast says how it ended). There is no list of the requests (the maintainer, 2026-12-01: 「删掉
-  这个」); they are logged in `.firetoad/log/updates.jsonl` for support.
-- **Nothing technical, and every agreement in one place** (2026-11-29, the maintainer: 「把所有的 user
-  agreement 都放在一个文件里。不要说任何 technical 的东西在页面里」). A switch says what it does in
+  and a toast says how it ended). There is no list of the requests (the maintainer, 2026-12-01); they are logged in `.firetoad/log/updates.jsonl` for support.
+- **Nothing technical, and every agreement in one place** (2026-11-29, the maintainer). A switch says what it does in
   one plain sentence. What is sent, to whom, how often and on what terms is written only in
   `PRIVACY.md` / `PRIVACY.zh.md` (隐私与条款 / Privacy & Terms, on the site at /privacy/), and
   About FIRE Toad, Software Update and AI assist each end with one line linking there. No service that receives
@@ -501,7 +499,7 @@
   freshness belongs to Statements and the sidebar dots.
 - **A number in the page header is not repeated in the page**: no page has a Net worth card.
 - **Checks never appear on the page.** A page whose checks fail is not built.
-- **The page's day is today's** (2026-12-04, user 001). Its "today" is the day it was built,
+- **The page's day is today's** (2026-12-04). Its "today" is the day it was built,
   and the app builds it for today before serving it. A page left open past midnight would go on
   counting ages, the month and what is due from yesterday, so — served by the app — it loads
   itself again the next time it is looked at on a later day, once the app has answered, and
@@ -686,7 +684,7 @@ Each of these is checked by `check_design.py`.
 
 ## 5e. Motion
 
-**The old limit is retired (2026-12-02, user 001).** Until that day this section read "two
+**The old limit is retired (2026-12-02, the maintainer).** Until that day this section read "two
 things only": a page fade, reduced motion, nothing over 500ms, and motion that "never performs
 an entrance". It was written when FIRE Toad was a page opened as a file. It is an app now, and
 the maintainer wants it to feel modern, so the limit no longer holds. What replaces it is hers to
@@ -742,7 +740,7 @@ What breaks is **how much fits on one screen**.
 ## 6a. Screens the user acts on
 
 The panel, the setup and the first-launch dialogs are instructions, and 5b and 6 hold there too.
-Nine rules (2026-11-12, user 001: the setup's first screen ran a question, its answer, a list
+Nine rules (2026-11-12: the setup's first screen ran a question, its answer, a list
 and an instruction together in two paragraphs, and could not be read; the ninth 2026-11-29):
 
 1. **One thing to do per screen, and the heading says it**, verb first: `Bring your last 1–3
@@ -805,7 +803,7 @@ to the Done view, or the page when no import is on record. These two buttons are
 reached anyway, by the bar or a reload: a button that already leads past a step with nothing to do
 still does (step 1's, *Continue* after an import), and nothing moves on by itself — the step changes
 only at a press (the maintainer, 2026-12-07, asked whether to go on by a button or automatically:
-the button, 「保留跳过」). A label
+the button, and Skip stays). A label
 shown both before and after carries no tense: *Kept in the inbox (1)*, 留在文件夹中的文件（1 个）,
 with each file's reason beneath it. In Chinese the folder is 文件夹 wherever it is named, the word on the button that opens it (打开文件夹).
 
@@ -818,16 +816,16 @@ that a change was not saved), the panel and the setup: one set of `.toast` rules
 templates, the dashboard's `toast()` and the app's `panel.toast` drawing the same element.
 `FIRE Toad was updated to 1.7.2.` is one, and so is where a newer version stands (*Automatic
 updates*, below). It was a line above the panel's steps, and a launch went to the panel to show it, so it
-read as something about the import and stayed for the whole launch (the maintainer: 「不希望放在这
-里。其他形式可以。希望可以关掉。」; of three drawn — a toast, a banner, a row in Settings only — she
-chose the toast, the same everywhere). The app puts it into the first page it serves after
+read as something about the import and stayed for the whole launch (the maintainer: not there,
+in another form, and one that can be closed; of three drawn — a toast, a banner, a row in
+Settings only — the maintainer chose the toast, the same everywhere). The app puts it into the first page it serves after
 replacing itself, once (`server.launch_toast`); the built dashboard is not changed. The lines
 that a newer version is downloaded, being downloaded, or out followed the same day (the
-maintainer: 「也改」). A line about the user's data or folder — the data converted, the folder's
+maintainer's decision). A line about the user's data or folder — the data converted, the folder's
 copy of the tool behind or ahead, an import running — is not a toast and stays above the
 steps.
 
-**The setup has a Skip** (1.3.0, 2026-12-02, the maintainer: 「不想每次测试都进建账页面加一个跳过吧」):
+**The setup has a Skip** (1.3.0, 2026-12-02, the maintainer: so a test need not go through the setup every time):
 beside the language switch on every setup screen. It opens the dashboard of the folder as it is —
 not set up, no data, Settings and the version there — and the app opens on that dashboard from
 then on. Home says in one line that the folder is not set up, and the sidebar's way to the panel
@@ -835,8 +833,8 @@ reads *Set up →* (开始建账 →) and brings the setup back. Nothing is writ
 dashboard is built from the register the setup would write for no account, held in memory
 (`rebuild.blank`), and check_data has nothing to check.
 
-**The setup is five screens and a sixth step, each about one thing** (2026-12-04, user 001: "the
-flow first, then the look"; the order was hers to choose and she chose it). Your details, Files
+**The setup is five screens and a sixth step, each about one thing** (2026-12-04, the maintainer: "the
+flow first, then the look"; the order was the maintainer's choice). Your details, Files
 and accounts, Money in and out, Goal, Build, Categorize (the first two were Files and Accounts
 until later the same day; see the two entries below marked *second pass*). What changed, and why:
 
@@ -847,7 +845,7 @@ until later the same day; see the two entries below marked *second pass*). What 
   (a broker export) it is the day from which the month counts as due. The panel decides what is
   due from how old each account's data is, not from this day. So the setup keeps the day it
   works out (the day after the last statement closes, else the 1st) and Settings is where it
-  can be changed. Given up: nobody sees the day unless they look for it. She has said a
+  can be changed. Given up: nobody sees the day unless they look for it. The maintainer has said a
   reminder on that day (a system notification) can come later; when it does, that is the moment
   to ask for the day.
 - **Categorizing is the sixth step and the user presses it.** The Build screen ended on two
@@ -862,15 +860,14 @@ until later the same day; see the two entries below marked *second pass*). What 
   That view has one way out, *Finish*, which goes to the dashboard: the header's *Open the
   dashboard* is not shown there (it was a second exit beside it), and the language link keeps
   the user on the step.
-- **Who this is comes first, as a step of its own** (*second pass*, user 001: "the name and the
-  like are a step by themselves", and asked whether after the files or first, she chose first).
+- **Who this is comes first, as a step of its own** (*second pass*, the maintainer: "the name and the
+  like are a step by themselves", and, asked whether after the files or first, chose first).
   The name, which must be given, and the year of birth, which need not. Given up: with no file
   in the folder yet the name is typed, not read off a statement (it is filled in when files are
   already there). The year of birth was on Accounts, then for a few hours on Goal for whoever
   said yes; here everyone is asked, so nobody who answers *Not now* is left with no place to
   give it (Settings still has none).
-- **The files and the accounts they give are one screen** (*second pass*, user 001: "can
-  accounts and files be one?"). Drop the files and the accounts appear under them with no press
+- **The files and the accounts they give are one screen** (*second pass*). Drop the files and the accounts appear under them with no press
   between; with no file the accounts are typed there. The files become one line, how many
   accounts came out of them, with each file under it for whoever asks; the line stays open
   when a file is one nothing reads. What the uses mean is folded under its question. How long
@@ -887,7 +884,7 @@ until later the same day; see the two entries below marked *second pass*). What 
 
 Judgements, not measurements: nobody outside has been watched going through either order.
 
-**The setup's six steps are a rail down the left** (2026-12-04, user 001, chosen from three drawn
+**The setup's six steps are a rail down the left** (2026-12-04, the maintainer's choice from three drawn
 candidates: the bar as it was with the step names under it, the rail, and no card with the toad
 beside each heading). The six screens were a narrow form on an empty page and the two that ask
 one question looked unfinished. From 860px wide the steps are a list that stays in the window:
@@ -899,7 +896,7 @@ the day its statement ends, or that nothing reads it (the monthly panel always d
 the day is not the month the mock-up showed — a statement ending 5 September is mostly August,
 so the day is said as the accounts screen says it. A judgement, not a measurement.
 
-**The app opens where there is something to do** (2026-12-04, user 001: a user with nothing
+**The app opens where there is something to do** (2026-12-04: a user with nothing
 to do was shown *Done* and last month's import at every launch). Opened — at launch, from the
 Dock, by a second double-click — the app asks the panel's own judgement (`panel.current_step`,
 through `/open`): a file in the folder that can be read, a question waiting, a statement or a
@@ -918,7 +915,7 @@ panel, loaded again. Given up: the two side by side without opening a second tab
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
 
-**In the panel the step changes only when the user presses something** (2026-12-06, user 001: in
+**In the panel the step changes only when the user presses something** (2026-12-06: in
 real use steps 2 and 3 moved by themselves). The page forgot which step the user was on: nine
 things made it load again — files read in the background, files dropped, a balance saved, a
 statement attached, AI assist's suggestions back, an import undone, the tool's copy refreshed,
@@ -933,7 +930,7 @@ next press loads the page again. The look before an import waits until the files
 Import is never offered over a page about to load again. An import's result stays until
 *Continue* is pressed, as the sentence after a statement is attached always did. An import undone
 leads to step 1, where the files it put back are listed. *Finish* moves at once: it is a press.
-**While something runs the steps are off** (the same day, user 001: do not let me go on while
+**While something runs the steps are off** (the same day: no going on while
 it imports): the bar and every button that leads to a step, as the setup's rail is off while it
 builds. The look before an import counts too; it is a few seconds.
 Given up: two presses fewer a month (the page went on from the files to the import, and from the
@@ -957,7 +954,7 @@ asked — is the tool's: for undo, a report, the chat and the Updates page. The 
 said from facts the record keeps (`facts`), so they read the same in either language; a
 question card's source line is said from its parts in Chinese too.
 
-**A question about a charge helps the user remember it** (1.0.5, user 001: "I cannot remember
+**A question about a charge helps the user remember it** (1.0.5: "I cannot remember
 where this money went"). One card at a time, and on it, from the rows and nothing else
 (`recall.py`): each charge's day with its weekday and amount; a rhythm when there is one, in one
 line (*every other week · on a Sat · about $140 each time*); what else was paid on those days;
@@ -987,7 +984,7 @@ chosen for the user, and there is no *Accept all*.
 
 **Automatic updates** (2026-11-28; as a toast since 2026-12-08). Automatic updates and counting this copy are
 both on by default and are announced nowhere: they are shown, and turned off, only in Settings
-(Software Update and About FIRE Toad; the maintainer: 「只放在设置里」). When a newer
+(Software Update and About FIRE Toad; the maintainer's decision). When a newer
 version is out, the packaged app downloads and checks it (`selfupdate.py`) and a toast (*One
 toast*, above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE
 Toad.`; the next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` the same way.
@@ -1003,7 +1000,7 @@ long as the state lasted, and only there. A folder whose data is an older shape 
 converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
 everything put back if a step fails), and the panel says which of the two happened.
 
-**Done rewards the doing, never the numbers** (2026-12-02, user 001, chosen from three drawn
+**Done rewards the doing, never the numbers** (2026-12-02, the maintainer's choice from three drawn
 candidates). After an import the Done view's heading says which month's import is done —
 `December's import is done.` — with the toad of the logo beside it, and the toad hops once
 (620ms) when the import has just ended; opened again later, it stands still. From the second

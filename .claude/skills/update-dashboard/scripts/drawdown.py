@@ -149,7 +149,7 @@ def figures(portfolio, plan_base, contrib, r, tiers, home, pensions, years, born
     age_now = int(today[:4]) - born
     if life_to <= age_now:
         return {}
-    # The page starts where the FIRE page ends (2026-11-15, user 001): adding until the year the
+    # The page starts where the FIRE page ends (2026-11-15): adding until the year the
     # money reaches the target, and taking from the year after. Without that year, the old ages.
     if fi_years is not None:
         import math

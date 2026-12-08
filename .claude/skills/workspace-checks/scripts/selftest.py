@@ -832,7 +832,7 @@ def credit_balance_check(ws):
         out = ["  ✓ parsers: a Visa statement in credit (CREDIT BALANCE, no NEW BALANCE) read and reconciled"]
     else:
         out = [f"  ✗ parsers: a Visa statement in credit: {detail} — expected 3 rows closing at -100.00"]
-    # A Mastercard prints the same thing as "Total balance $100.00 CR" (a first user's card,
+    # A Mastercard prints the same thing as "Total balance $100.00 CR" (a user's card,
     # 2026-10), and the statement after it opens in credit: "Previous total balance … CR".
     got = []
     for name, start, end, prev, rows, over, want_n, want in (
@@ -852,7 +852,7 @@ def credit_balance_check(ws):
 
 
 def wrap_check(ws):
-    """A first user's chequing statements were all refused (2026-10): a long description wrapped
+    """A user's chequing statements were all refused (2026-10): a long description wrapped
     so its amounts landed on the second or third line, or on a line of their own (2026-11), and
     pypdf read '1 ,215.05' and '3, 000.00'. Render a BMO and an RBC statement with both, and expect every row back, signed
     and reconciled, with the whole description."""
@@ -896,7 +896,7 @@ def wrap_check(ws):
 
 
 def first_import_quiet_check(root, base):
-    """What a first import is allowed to look like without an alarm (2026-10-28, first user):
+    """What a first import is allowed to look like without an alarm (2026-10-28):
     two identical charges on one statement are two purchases, and a user with no broker has
     no holdings export for README to point at."""
     ws = os.path.join(base, "quiet")
@@ -916,7 +916,7 @@ def first_import_quiet_check(root, base):
 
 
 def unset_check(root, base):
-    """A question skipped at setup is null and reads Not set (2026-10-28, first user: take-home
+    """A question skipped at setup is null and reads Not set (2026-10-28: take-home
     pay of $0 and a 1990 birth year went onto the page as facts). Null out take-home, the
     investing transfer, the everyday amount, the planning figure and the birth year in a copy: it has
     to build, check clean, and say Not set in the figures table."""
@@ -942,7 +942,7 @@ def unset_check(root, base):
 
 
 def ready_check(root, base):
-    """setup's first step says what is missing before anything is asked (2026-10-28, first user):
+    """setup's first step says what is missing before anything is asked (2026-10-28):
     its verdict has to follow whether the PDF reader is really there, and it has to name the
     five steps."""
     rd = os.path.join(root, ".claude", "skills", "setup", "scripts", "ready.py")
@@ -960,8 +960,8 @@ def ready_check(root, base):
 
 
 def types_check(root, base):
-    """The rows a chequing statement shows every month get a type without a person (2026-10-28,
-    first user: 64 were left blank): a bill, money from the government, cash taken out, and a
+    """The rows a chequing statement shows every month get a type without a person (2026-10-28:
+    64 were left blank): a bill, money from the government, cash taken out, and a
     transfer to an account nobody registered -- typed, and asked about."""
     sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard", "scripts"))
     import importlib, types
@@ -1017,7 +1017,7 @@ def spending_check(root, base):
 
 
 def confirm_check(root, base):
-    """Every open question in one table, answered at once (2026-10-28, first user: one question a
+    """Every open question in one table, answered at once (2026-10-28: one question a
     merchant was 104 questions). Open two merchant items, answer one by name and let --ok take
     the other as filed: merchants.json, every spending row and decisions.json have to follow,
     and the data has to check clean."""
@@ -1052,7 +1052,7 @@ def confirm_check(root, base):
 
 def refile_check(root, base):
     """The move to fifteen categories re-filed only what had been Subscription, so a pharmacy
-    stayed in Shopping and a dentist in Other (2026-10-30, the first user's workspace). Put a
+    stayed in Shopping and a dentist in Other (2026-10-30, a user's workspace). Put a
     copy back at schema 11 with a merchant the starter map files elsewhere: migrate_11to12 has to
     ask it with the better category as the suggestion and move nothing, and confirm.py --ok has
     to take the suggestion into merchants.json and every spending row."""
@@ -1099,7 +1099,7 @@ def refile_check(root, base):
 
 def chequing_setup_check(root, base):
     """A chequing account set up from its statements: a bill and a cash withdrawal are spending.
-    A first user's whole year of them went missing with every checker clean (2026-11): setup gave
+    A user's whole year of them went missing with every checker clean (2026-11): setup gave
     the account no spendTag, and the demo's register, written by hand, always had one."""
     if not demo_like(root) or not os.path.exists(os.path.join(root, "tools", "fixtures.py")):
         return []
@@ -1141,7 +1141,7 @@ def chequing_setup_check(root, base):
 
 def no_pay_check(root, base):
     """A user with no pay: income $0 and a plan above it is living off savings, not a broken
-    plan. A first user between jobs failed D13 on every import (2026-11), so every run exited 2
+    plan. A user between jobs failed D13 on every import (2026-11), so every run exited 2
     and the selftest counted it nine more times."""
     ws = os.path.join(base, "nopay")
     os.makedirs(ws); stage(root, ws)
@@ -1527,7 +1527,7 @@ def demo_like(root):
 
 
 def starter_check(root, base):
-    """A first import put every purchase in Other (a first user, 2026-10). The starter map of
+    """A first import put every purchase in Other (2026-10). The starter map of
     common chains (setup/data/starter_merchants.json) suggests a category for a merchant the
     workspace does not know yet: the suggestion is filed and the question is still asked; the
     workspace's own merchants.json wins over it; a merchant it does not know stays Other; and no
@@ -2572,7 +2572,7 @@ def undo_check(root, base):
     bad = []
     # The last step is moving the statements into archive/; a FILE where the folder should be
     # makes it fail. A read-only folder did too, except for root, which writes anyway: in a cloud
-    # session the run went through and this case failed (2026-10-28, user 002).
+    # session the run went through and this case failed (2026-10-28).
     arc = os.path.join(ws, "archive")
     os.makedirs(arc, exist_ok=True)
     os.rename(arc, arc + ".aside")
@@ -2683,7 +2683,7 @@ def own_name_check(root, base):
 
 
 def pay_etransfer_check(root, base):
-    """Pay that arrives by e-Transfer from no named sender (2026-10-28, user 002: pay stopped in
+    """Pay that arrives by e-Transfer from no named sender (2026-10-28: pay stopped in
     May, and a same-size e-Transfer every month since waited as Other income). Put one into each
     of the last three statements of a chequing ledger, import the newest, and expect the question
     to suggest Pay; confirm it as suggested and expect the ledger row retyped Payroll."""
@@ -2794,7 +2794,7 @@ def yearly_check(root, base):
 
 
 def reward_check(root, base):
-    """A card's cash back is income, on its own line, never pay (2026-10-30, user 002: a
+    """A card's cash back is income, on its own line, never pay (2026-10-30: a
     redemption sat as a credit nobody claimed). Put a cash-back credit on the newest statement of
     a card, import it, and expect it in rewards.csv, not in spending.csv, and on the page as the
     month's Rewards."""
@@ -3865,7 +3865,7 @@ def main(argv):
         print(f"=== selftest — {len(CASES)} planted faults ===")
         # A fault that cannot be planted here is one this workspace has nothing for -- a user
         # with no fund has no fund to overclaim. It used to crash the whole run with an
-        # IndexError and no verdict on anything (2026-10-28, first user); now it is reported as
+        # IndexError and no verdict on anything (2026-10-28); now it is reported as
         # not exercised. In the demo, which carries one of everything, it is still a failure:
         # that is where every case has to run.
         demo = bool(json.load(open(layout.path(root, "profile.json"), encoding="utf-8")).get("demo")) \

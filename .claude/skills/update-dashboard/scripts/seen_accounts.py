@@ -3,7 +3,7 @@
 A card-only user's statements show every payment coming from a chequing account the tool has
 never heard of, and their net worth was the card's debt and nothing else; a chequing ledger
 showed other account numbers, and a large transfer could only be guessed as the user's own
-(2026-10-28, user 002). Setup asks about each one by its number, and
+(2026-10-28). Setup asks about each one by its number, and
 the import says when a new one appears.
 
 An account number is read only where it is shaped like one — masked (`XXXX-432`, `****1234`),

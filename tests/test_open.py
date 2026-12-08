@@ -1,4 +1,4 @@
-"""Where the app opens (server.py /open; 2026-12-04, user 001): on the panel when something is
+"""Where the app opens (server.py /open; 2026-12-04): on the panel when something is
 left to do, on the dashboard when nothing is — and the panel and the dashboard go back and forth
 in one tab.
 
@@ -245,7 +245,7 @@ class SetUp(Asks, unittest.TestCase):
         self.addCleanup(lambda: self.a.__dict__.pop("updates_status", None))
 
     def test_a_newer_version_is_a_toast_on_whichever_page_is_opened_each_state_once(self):
-        # These were lines above the panel's steps (2026-12-08, the maintainer: 「也改」).
+        # These were lines above the panel's steps (2026-12-08, the maintainer's decision).
         self.found(downloading=True)
         said = strings.t("en", "upd_downloading", latest="1.0.2")
         page = self.get("/?lang=en")[2]

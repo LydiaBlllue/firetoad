@@ -531,7 +531,7 @@ def build(a, today):
 
 
 # What setup writes is the user's own money from here on. A clone of the public repository
-# tracks findata/ (the demo's), so a `git commit -a` and a push would publish it (a first user
+# tracks findata/ (the demo's), so a `git commit -a` and a push would publish it (a user
 # came within a click of that, 2026-10). Two layers: .gitignore keeps new data files out of
 # `git add`, and guard.py — in the clone's pre-commit hook — refuses data that is already tracked.
 PRIVATE = ("findata/", "dashboards/", "decisions/")

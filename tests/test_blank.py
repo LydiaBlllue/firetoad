@@ -1,6 +1,5 @@
 """A folder the app made and nobody has set up (profile.json `blank`, no findata/register/
-accounts.json), and the setup's Skip (1.3.0; 2026-12-02, the maintainer: 「不想每次测试都进建账页面加一
-个跳过吧」).
+accounts.json), and the setup's Skip (1.3.0; 2026-12-02).
 
 Such a folder has to build, check and keep its update switches like any other: rebuild builds its
 dashboard from an empty register held in memory and writes nothing into findata/; check_data says

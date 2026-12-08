@@ -24,7 +24,7 @@ def m(**kw):
 class TheYears(unittest.TestCase):
 
     def test_saving_half_from_nothing_takes_about_seventeen_years_at_five_percent(self):
-        # KNOWLEDGE 0.6: 50% at 5% is 17 years — target 25 years of $2,000, $2,000 a month added
+        # 50% at 5% is 17 years — target 25 years of $2,000, $2,000 a month added
         self.assertAlmostEqual(savings.years_to(0, 2000 * 300, 2000, 0.05), 17.0, delta=0.6)
 
     def test_what_is_already_invested_shortens_it(self):

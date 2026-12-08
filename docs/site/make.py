@@ -550,9 +550,9 @@ def page(t, base):
     panel = lambda i: f"{t['panel']}-{i}.png"   # the app's monthly panel at step i, taken by tools/demo.py
     img = lambda f, alt, lazy=True: (f'<img src="{up}screens/{f}" alt="{e(alt)}"'
                                      + (' loading="lazy"' if lazy else "") + ">")
-    # The demo comes first (user 001, 2026-11-27): it needs no install, and most visitors look before
+    # The demo comes first (2026-11-27): it needs no install, and most visitors look before
     # they download. It is outlined, so it does not read as a third download. At the top it is also
-    # on the picture of the app (2026-12-04, direction A; user 001: show it in both places).
+    # on the picture of the app (2026-12-04, direction A: shown in both places).
     btns = (f'<a class="btn line" href="{demo}" data-goatcounter-click="open-demo">{e(t["demo"])}</a>' + downloads(t))
     onphone = (f'<div class="phone"><p><b>{e(t["phone"][0])}</b>{"" if t["lang"].startswith("zh") else " "}'
                f'{e(t["phone"][1])}</p>'
@@ -705,7 +705,7 @@ def road_stops():
 def downloads(t):
     """The two download buttons under their one label, for the front page and the question pages.
 
-    One button for each kind of Mac (2026-11-27, user 001). Apple silicon is the dark one, because most
+    One button for each kind of Mac (2026-11-27). Apple silicon is the dark one, because most
     Macs sold since 2020 have it; Intel is a full button beside it, lighter, and not small print.
     Where the browser can say which chip this Mac has, MINE_JS tags that button "Your Mac" and makes
     it the dark one (2026-12-06, the maintainer); Safari cannot say, so
@@ -749,7 +749,7 @@ def build(dst, base):
         raise SystemExit("links that point nowhere:\n  " + "\n  ".join(broken))
 
 
-# llms.txt (2026-11-28, user 001: "llms.txt 做"): the site described for an AI that answers
+# llms.txt (2026-11-28): the site described for an AI that answers
 # questions, in the usual shape — a name, a summary, facts, lists of links. English, with the two
 # Chinese entrances at the end. Written only at a domain's root, like robots.txt. No service has
 # said it reads the file, so this is cheap, not proven. Every fact is one the front page states;

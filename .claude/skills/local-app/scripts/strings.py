@@ -326,7 +326,7 @@ S = {
     "v3_h_n": {"en": "Categorize {what}", "zh": "归类 {what}", "fr": "Classer {what}"},
     "v4_h": {"en": "Done", "zh": "完成", "fr": "Terminé"},
     # Done after an import: said for the doing, and the run of months from the second on
-    # (streak.py). Never a word about the numbers here (2026-12-02, user 001).
+    # (streak.py). Never a word about the numbers here (2026-12-02).
     "done_h": {"en": "{month}'s import is done.", "zh": "{month}的导入完成了。", "fr": "{month} : importation terminée."},
     "done_run": {"en": "You have kept it up to date {n} months in a row.", "zh": "你已经连续 {n} 个月按时更新。",
                  "fr": "Vous tenez vos comptes à jour depuis {n} mois consécutifs."},
@@ -678,7 +678,7 @@ W = {
     "w_planbase": {"en": "Planning spend a month, for the FIRE target (the everyday figure is the usual start)", "zh": "算 FIRE 目标用的每月规划支出（通常从日常额度起步）", "fr": "Dépenses prévues par mois, pour la cible FIRE (on part habituellement du budget courant)"},
     # 5 goal
     # the heading names what is tracked ("track this" did not), and neither answer is chosen
-    # for the user; under it, what reaching it means (2026-12-02, user 001)
+    # for the user; under it, what reaching it means (2026-12-02)
     "w_goal_h": {"en": "See when your investments could pay for your spending", "zh": "看看投资什么时候够你花", "fr": "Voyez quand vos placements pourraient couvrir vos dépenses"},
     "w_goal_show": {"en": "Show me", "zh": "要看", "fr": "Afficher"},
     # rent is asked, not looked for: the files seldom show it in a form a program can name
@@ -738,7 +738,7 @@ W = {
     "w_kept": {"en": "Kept each month", "zh": "每月留下", "fr": "Épargné chaque mois"},
     "w_kept_neg": {"en": "You spend more than your income", "zh": "花的比收入多", "fr": "Vous dépensez plus que vos revenus"},
     # the plan's rate: what the numbers typed here leave. The dashboard's Savings rate is measured
-    # from what was really spent, so the two are named apart (2026-11-15, user 001)
+    # from what was really spent, so the two are named apart (2026-11-15)
     "w_rate": {"en": "Planned savings rate", "zh": "计划储蓄率", "fr": "Taux d’épargne prévu"},
     "w_rate_hint": {"en": "From the numbers above. Your dashboard measures it from what you really spend.",
                     "zh": "按上面这几个数算。看板上的储蓄率按你实际花的算。", "fr": "Calculé à partir des chiffres ci-dessus. Votre tableau de bord le mesure d’après vos dépenses réelles."},
