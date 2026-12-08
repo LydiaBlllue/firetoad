@@ -227,6 +227,9 @@ def check(root):
         if stmts.overlaps(a, b):
             err("D32", f"statements.csv: {a['statement']} ({a['from']}..{a['to']}) and {b['statement']} "
                        f"({b['from']}..{b['to']}) cover the same days")
+        elif stmts.unproven(a, b):
+            err("D32", f"statements.csv: {a['statement']} and {b['statement']} share {a['to']}, and a balance is "
+                       f"missing, so nothing says that day's rows are not in both")
         else:
             err("D32", f"statements.csv: {a['statement']} closes at {a['closing']:,.2f} and {b['statement']} opens at "
                        f"{b['opening']:,.2f} {stmts.hole(a, b)} day(s) later — a gap needs more than {stmts.HOLE}")
