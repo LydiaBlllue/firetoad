@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.3 — 2026-12-08
 
 - **Statements that share a day can be imported.** When a bank prints the last day of one
   statement as the first day of the next (RBC does), the two now meet instead of being held as an
