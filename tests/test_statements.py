@@ -12,6 +12,10 @@ def rec(stmt, frm, to, opening, closing, account="chq"):
 JAN = rec("C/20260105", "2025-12-06", "2026-01-05", 100, 200)
 FEB = rec("C/20260205", "2026-01-06", "2026-02-05", 200, 300)
 APR = rec("C/20260405", "2026-03-06", "2026-04-05", 450, 500)
+# a bank whose statements share the boundary day
+JUL = rec("R/20260724", "2026-06-25", "2026-07-24", 400, 500, "rbc")
+AUG = rec("R/20260825", "2026-07-24", "2026-08-25", 500, 700, "rbc")
+SEP = rec("R/20260925", "2026-08-25", "2026-09-25", 700, 650, "rbc")
 
 
 class Judge(unittest.TestCase):
@@ -88,6 +92,35 @@ class Fits(unittest.TestCase):
 
     def test_the_same_statement_again_is_not_an_overlap(self):
         self.assertIsNone(st.fits([JAN, FEB], FEB))
+
+    # a bank that prints the day one statement closes as the day the next opens (2026-12-08)
+    def test_a_shared_boundary_day_is_where_two_statements_meet(self):
+        self.assertFalse(st.overlaps(JUL, AUG))
+        self.assertEqual(st.hole(JUL, AUG), -1)
+        self.assertEqual(st.judge(JUL, AUG), "continuous")
+        self.assertIsNone(st.fits([JUL], AUG))
+        self.assertIsNone(st.fits([AUG], JUL), "and the earlier one arriving late")
+
+    def test_a_late_one_between_two_that_share_its_days_closes_the_gap(self):
+        self.assertEqual([(g["from"], g["to"]) for g in st.gaps([JUL, SEP])], [("2026-07-25", "2026-08-24")])
+        self.assertIsNone(st.fits([JUL, SEP], AUG))
+        self.assertEqual(st.place([JUL, SEP], AUG)[:2], (JUL, SEP))
+        self.assertEqual(st.gaps([JUL, AUG, SEP]), [])
+        self.assertEqual(st.mismatches([JUL, AUG, SEP]), [])
+
+    def test_a_shared_day_with_unequal_balances_is_a_mismatch(self):
+        why, other = st.fits([JUL], rec("R/20260825", "2026-07-24", "2026-08-25", 510, 700, "rbc"))
+        self.assertEqual((why, other["statement"]), ("mismatch", "R/20260724"))
+
+    def test_a_shared_day_no_balance_proves_is_held_as_an_overlap(self):
+        bare = rec("R/20260825", "2026-07-24", "2026-08-25", None, 700, "rbc")
+        why, other = st.fits([JUL], bare)
+        self.assertEqual((why, other["statement"]), ("overlap", "R/20260724"))
+        self.assertEqual(st.mismatches([JUL, bare]), [(JUL, bare)])
+
+    def test_more_than_the_boundary_day_in_common_is_still_an_overlap(self):
+        why, other = st.fits([JUL], rec("R/20260825", "2026-07-23", "2026-08-25", 500, 700, "rbc"))
+        self.assertEqual((why, other["statement"]), ("overlap", "R/20260724"))
 
 
 class FromLedger(unittest.TestCase):

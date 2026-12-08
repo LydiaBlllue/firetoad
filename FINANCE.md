@@ -283,6 +283,13 @@ Seven days because a bank moves its closing day a day or two around a weekend. A
 balance missing on either side is not compared. A statement whose period overlaps one already
 filed is a mismatch too; the same statement dropped twice is written once.
 
+**One day can belong to two statements.** Some banks print the day one statement closes as the
+day the next opens (*From June 25 to July 24*, then *From July 24 to August 25*), and a row of
+that day is in either. Two periods that share only that boundary day meet there and do not
+overlap; the balances decide as above — equal is continuous, unequal a mismatch — and with a
+balance missing on either side the one being added is held, since nothing proves the day's rows
+are not in both. A download's first new row on the books' last day is the same case.
+
 **A gap** runs from the day after the earlier statement closes to the day before the later one
 opens. It carries the balance on each side and their difference — the net of everything that
 moved in it, with no rows. It is never stored: it is worked out from `statements.csv` each time

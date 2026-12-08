@@ -24,6 +24,15 @@ A GAP IS NOT STORED. It is what two neighbouring rows of one account say (FINANC
                                          out of comparisons
     unequal, touching or overlapping     a mismatch: the statement being added is held in inbox/
 
+ONE DAY CAN BELONG TO TWO STATEMENTS (2026-12-08). Some banks print the day one statement
+closes as the day the next one opens (RBC: "From June 25 to July 24", then "From July 24 to
+August 25"), and a row of that day is in either, by the hour it posted. So two periods that
+share only that boundary day meet there; they do not overlap. What proves they meet is the
+balance, as everywhere: equal is continuous, unequal is a mismatch, and with a balance missing
+nothing proves it, so the one being added is held as an overlap. Until then every such
+statement was held beside its neighbour (a user's two RBC statements, kept in inbox/ at every
+launch), and so was a bank's download whose first new row fell on the books' last day.
+
 A pair with a balance missing on either side is not compared. Everything that needs the gaps —
 the import's questions, rebuild's MONTH_SKIP and the Accounts page, `fetch.py missing`, D1 and
 D32 — calls gaps() here, so a statement uploaded late closes, shrinks or splits a gap everywhere
@@ -90,7 +99,8 @@ def upsert(recs, new):
 
 
 def hole(prev, nxt):
-    """Whole days strictly between two statements: 0 when they meet, negative when they overlap."""
+    """Whole days strictly between two statements: 0 when one opens the day after the other
+    closes, -1 when they share that day, less when they overlap."""
     return (_date(nxt["from"]) - _date(prev["to"])).days - 1
 
 
@@ -104,7 +114,20 @@ def judge(prev, nxt):
 
 
 def overlaps(a, b):
-    return a["from"] <= b["to"] and b["from"] <= a["to"]
+    """Two periods with more in common than a boundary day (the module's note: that one day can
+    belong to both)."""
+    return a["from"] < b["to"] and b["from"] < a["to"]
+
+
+def shares_day(prev, nxt):
+    """The later one opens on the day the earlier one closes."""
+    return prev["to"] == nxt["from"]
+
+
+def unproven(prev, nxt):
+    """They share the boundary day and a balance is missing: nothing says the day's rows are not
+    in both."""
+    return shares_day(prev, nxt) and judge(prev, nxt) is None
 
 
 def of_account(recs, account):
@@ -116,15 +139,17 @@ def place(recs, new):
     A row of the same statement is not counted — that is the same statement dropped again."""
     mine = [r for r in of_account(recs, new["account"]) if r["statement"] != new["statement"]]
     over = [r for r in mine if overlaps(r, new)]
-    prev = next((r for r in reversed(mine) if r["to"] < new["from"]), None)
-    nxt = next((r for r in mine if r["from"] > new["to"]), None)
+    rest = [r for r in mine if not overlaps(r, new)]
+    prev = next((r for r in reversed(rest) if r["to"] <= new["from"]), None)       # the boundary day may be shared
+    nxt = next((r for r in rest if r["from"] >= new["to"] and r is not prev), None)
     return prev, nxt, over
 
 
 def fits(recs, new):
     """None if `new` can be filed beside what is there, else (why, other): 'overlap' (its period
-    covers part of a statement already filed) or 'mismatch' (it meets a neighbour with a
-    different balance). A gap on either side is fine: it is recorded, not refused."""
+    covers part of a statement already filed, or shares a neighbour's boundary day with no
+    balance to prove they meet) or 'mismatch' (it meets a neighbour with a different balance).
+    A gap on either side is fine: it is recorded, not refused."""
     prev, nxt, over = place(recs, new)
     if over:
         return "overlap", over[0]
@@ -132,6 +157,10 @@ def fits(recs, new):
         return "mismatch", prev
     if nxt and judge(new, nxt) == "mismatch":
         return "mismatch", nxt
+    if prev and unproven(prev, new):
+        return "overlap", prev
+    if nxt and unproven(new, nxt):
+        return "overlap", nxt
     return None
 
 
@@ -166,7 +195,7 @@ def mismatches(recs):
     for acc in sorted({r["account"] for r in recs}):
         mine = of_account(recs, acc)
         for a, b in zip(mine, mine[1:]):
-            if overlaps(a, b) or judge(a, b) == "mismatch":
+            if overlaps(a, b) or judge(a, b) == "mismatch" or unproven(a, b):
                 out.append((a, b))
     return out
 
