@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Statements that share a day can be imported.** When a bank prints the last day of one
+  statement as the first day of the next (RBC does), the two now meet instead of being held as an
+  overlap; before, they stayed in the folder and the app opened on step 2 of the monthly import
+  every time.
+- **"FIRE Toad was updated" is a short notice you can close.** After an update it shows at the
+  bottom of whichever page opens, with an × to close it, and goes by itself after a few seconds. It
+  no longer sits above the monthly import's steps, and an update no longer opens the monthly
+  import when there is nothing to do there. The notices in Settings close the same way.
+
 ## 1.7.2 — 2026-12-07
 
 - **FIRE Toad speaks French.** Choose Français under Settings › Language, or on any setup screen;
