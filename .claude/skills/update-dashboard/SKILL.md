@@ -129,7 +129,7 @@ PDF needs no such line: its parser reconciles against the totals it prints, and 
 does not know fails that check.
 
 **Anything it cannot name stops the run.** Ask the user, and keep the answer:
-`identify.py . --choose "<file>" doc:<KEY>` (or `skip` to leave it in the folder) — the panel
+`identify.py . --choose "<file>" doc:<KEY>` (a file that should not be there at all: `trash.py . "<file>"`, which moves it to the computer's Trash) — the panel
 asks the same question and keeps it the same way. A file nobody can name may be the first
 statement of an account the user typed at setup (2026-11-29): `add_account.py .` lists the typed
 accounts it could be, the user says which — or that it is a new account — and

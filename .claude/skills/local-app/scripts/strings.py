@@ -39,10 +39,8 @@ S = {
                   "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。", "fr": "Il reste {n} élément à obtenir — les lignes « manquant » ci-dessous indiquent quoi obtenir et comment."},
     "lead_todo_many": {"en": "{n} things still to get — the rows marked “still missing” below say what and how.",
                   "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。", "fr": "Il reste {n} éléments à obtenir — les lignes « manquant » ci-dessous indiquent quoi obtenir et comment."},
-    "lead_unnamed_one": {"en": "{n} file in inbox could not be recognised. Say which account it is, or that it is not to be imported — see step 1.",
-                     "zh": "文件夹中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。", "fr": "{n} fichier du dossier de dépôt n’a pas été reconnu. Indiquez à quel compte il appartient, ou qu’il ne doit pas être importé — voir l’étape 1."},
-    "lead_unnamed_many": {"en": "{n} files in inbox could not be recognised. Say which account each is, or that it is not to be imported — see step 1.",
-                     "zh": "文件夹中有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或选择不导入。", "fr": "{n} fichiers du dossier de dépôt n’ont pas été reconnus. Indiquez à quel compte chacun appartient, ou qu’il ne doit pas être importé — voir l’étape 1."},
+    "lead_unnamed_one": {"en": "{n} file could not be recognised. Say which account it is, or remove it — see step 1.", "zh": "有 {n} 个文件未能识别。请在第 1 步选择它所属的账户，或将其移除。", "fr": "{n} fichier n’a pas été reconnu. Indiquez à quel compte il appartient, ou retirez-le — voir l’étape 1."},
+    "lead_unnamed_many": {"en": "{n} files could not be recognised. Say which account each is, or remove it — see step 1.", "zh": "有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或将其移除。", "fr": "{n} fichiers n’ont pas été reconnus. Indiquez à quel compte chacun appartient, ou retirez-le — voir l’étape 1."},
     "lead_inbox": {"en": "Files are in. Next: step 3, press “See what would happen”.",
                    "zh": "文件已经放进来了。下一步：第 3 步，点「先看看会发生什么」。", "fr": "Les fichiers sont déposés. Ensuite, à l’étape 3, cliquez sur « Aperçu de l’importation »."},
     "lead_questions_one": {"en": "The import is done. {n} question waits for you in step 3.",
@@ -53,7 +51,7 @@ S = {
                   "zh": "都是最新的。等下一批对账单出来之前没有事要做。", "fr": "Tout est à jour. Rien à faire avant l’arrivée des prochains relevés."},
     # — step 1 rows
     "st_todo": {"en": "still missing", "zh": "还缺", "fr": "manquant"},
-    "st_inbox": {"en": "in inbox ✓", "zh": "已放进来 ✓", "fr": "dans le dossier de dépôt ✓"},
+    "st_inbox": {"en": "added ✓", "zh": "已放进来 ✓", "fr": "fichier ajouté ✓"},
     "st_ok": {"en": "up to date", "zh": "已是最新", "fr": "à jour"},
     "st_optional": {"en": "only if it changed", "zh": "有变化才要", "fr": "seulement en cas de changement"},
     "kind_statement": {"en": "bank statement (PDF)", "zh": "银行对账单（PDF）", "fr": "relevé bancaire (PDF)"},
@@ -62,7 +60,7 @@ S = {
     "kind_typed": {"en": "a number you type", "zh": "手填一个数", "fr": "un montant que vous saisissez"},
     "missing": {"en": "{doc}: {n} missing ({months})", "zh": "{doc}：缺 {n} 份（{months}）", "fr": "{doc} : il en manque {n} ({months})"},
     "doc_ok": {"en": "{doc}: up to date", "zh": "{doc}：已是最新", "fr": "{doc} : à jour"},
-    "doc_inbox": {"en": "{doc}: in inbox", "zh": "{doc}：已放进来", "fr": "{doc} : dans le dossier de dépôt"},
+    "doc_inbox": {"en": "{doc}: added", "zh": "{doc}：已放进来", "fr": "{doc} : fichier ajouté"},
     "export_line": {"en": "{what} export (newest {asof})", "zh": "{what} 导出（最新到 {asof}）", "fr": "exportation {what} (données jusqu’au {asof})"},
     "how": {"en": "How do I download from {bank}?", "zh": "怎么从 {bank} 下载？", "fr": "Comment télécharger depuis {bank} ?"},
     "how_bank_generic": {"en": "Sign in to {bank} online banking → Statements → download last month's PDF, then drop it below. Any file name will do.",
@@ -88,8 +86,7 @@ S = {
     # — step 2
     "drop": {"en": "Drop the files here", "zh": "把文件拖到这里", "fr": "Déposez les fichiers ici"},
     "or_choose": {"en": "or choose files", "zh": "或选择文件", "fr": "ou choisissez des fichiers"},
-    "open_inbox": {"en": "Open the folder", "zh": "打开文件夹", "fr": "Ouvrir le dossier"},
-    "waiting": {"en": "In the folder", "zh": "已放进来的文件", "fr": "Dans le dossier"},
+    "waiting": {"en": "Files you added", "zh": "已放进来的文件", "fr": "Fichiers ajoutés"},
     "none_waiting": {"en": "A PDF statement, a CSV or OFX export, or a screenshot.", "zh": "PDF 对账单、CSV 或 OFX 导出、截图都可以。", "fr": "Un relevé PDF, une exportation CSV ou OFX, ou une capture d’écran."},
     "none_waiting_files": {"en": "A PDF statement, or a CSV or OFX export.", "zh": "PDF 对账单，或 CSV、OFX 导出。", "fr": "Un relevé PDF, ou une exportation CSV ou OFX."},
     # — a file nothing names (identify.py, 1.5.0): why, and the user's answer, kept for that file
@@ -104,12 +101,15 @@ S = {
     "attach_q": {"en": "Which account is it?", "zh": "这个文件属于哪个账户？", "fr": "De quel compte s’agit-il ?"},
     "ask_docs": {"en": "Your accounts", "zh": "已登记的账户", "fr": "Vos comptes"},
     "ask_typed": {"en": "Accounts you typed", "zh": "手动填写的账户", "fr": "Comptes saisis à la main"},
-    "ask_skip": {"en": "Not to be imported", "zh": "不导入", "fr": "À ne pas importer"},
     "ask_saving": {"en": "Saving…", "zh": "正在保存…", "fr": "Enregistrement…"},
-    "skipped_h": {"en": "Not to be imported ({n})", "zh": "不导入的文件（{n} 个）", "fr": "À ne pas importer ({n})"},
-    "skip_undo": {"en": "Choose again", "zh": "重新选择", "fr": "Choisir de nouveau"},
     "attach_new": {"en": "A new account", "zh": "新账户", "fr": "Un nouveau compte"},
     "attach_go": {"en": "Confirm", "zh": "确认", "fr": "Confirmer"},
+    # Remove, beside every file the user added (2026-12-08): the file leaves the app, for the computer's
+    # Trash (trash.py). The one way to take a file away; "not to be imported" and its list are gone.
+    "file_remove": {"en": "Remove", "zh": "移除", "fr": "Retirer"},
+    "file_removing": {"en": "Removing…", "zh": "正在移除…", "fr": "Retrait…"},
+    "file_busy": {"en": "An import is running. Remove the file when it has finished.", "zh": "正在导入，结束后再移除。", "fr": "Une importation est en cours. Retirez le fichier une fois qu’elle est terminée."},
+    "file_not_removed": {"en": "This file could not be removed.", "zh": "未能移除此文件。", "fr": "Ce fichier n’a pas pu être retiré."},
     "attach_running": {"en": "Attaching the statement and importing it…", "zh": "正在关联并导入该对账单…", "fr": "Association du relevé et importation…"},
     "attach_done": {"en": "{name}: the statement says {after} on {date}; you had typed {before}. Difference: {diff}. The statement's balance is kept.",
                     "zh": "{name}：对账单显示 {date} 余额为 {after}，手动填写为 {before}，差额 {diff}。以对账单余额为准。", "fr": "{name} : le relevé indique {after} au {date} ; vous aviez saisi {before}. Écart : {diff}. Le solde du relevé est conservé."},
@@ -124,7 +124,7 @@ S = {
     "dry": {"en": "See what would happen", "zh": "先看看会发生什么", "fr": "Aperçu de l’importation"},
     "go": {"en": "Import", "zh": "导入", "fr": "Importer"},
     "dry_hint": {"en": "Checking the files…", "zh": "正在检查文件…", "fr": "Vérification des fichiers…"},
-    "dry_running": {"en": "looking at what is in inbox…", "zh": "正在检查文件夹中的文件…", "fr": "examen du contenu du dossier de dépôt…"},
+    "dry_running": {"en": "looking at the files…", "zh": "正在检查文件…", "fr": "examen des fichiers…"},
     "dry_stop": {"en": "The import stops on the lines marked above. Nothing was changed.", "zh": "导入在上面标出的地方停下了，什么都没改。", "fr": "L’importation s’arrête aux lignes signalées ci-dessus. Rien n’a été modifié."},
     "dry_plan": {"en": "You can undo an import afterwards.", "zh": "导入之后可以撤销。", "fr": "Vous pourrez annuler une importation par la suite."},
     "go_running": {"en": "importing…", "zh": "正在导入…", "fr": "importation en cours…"},
@@ -157,14 +157,14 @@ S = {
     "r_by_hand_many": {"en": "{n} files no program can read: a person has to", "zh": "{n} 个文件程序读不了，得人来读", "fr": "{n} fichiers qu’aucun programme ne peut lire : une personne doit le faire"},
     "r_untyped_one": {"en": "{n} row nobody could type", "zh": "{n} 行没人认得出是什么", "fr": "{n} ligne que personne n’a pu classer"},
     "r_untyped_many": {"en": "{n} rows nobody could type", "zh": "{n} 行没人认得出是什么", "fr": "{n} lignes que personne n’a pu classer"},
-    "r_unknown": {"en": "Left in the folder, not recognised ({n})", "zh": "留在文件夹里，没认出来（{n} 个）", "fr": "Laissés dans le dossier, non reconnus ({n})"},
+    "r_unknown": {"en": "Not recognised ({n})", "zh": "没认出来的文件（{n} 个）", "fr": "Non reconnus ({n})"},
     "r_unknown_ask": {"en": "Assign them in step 1", "zh": "在第 1 步指定所属账户", "fr": "Attribuez-les à l’étape 1"},
     "r_stopped": {"en": "Stopped", "zh": "停下了", "fr": "Arrêté"},
     # — a file kept in the inbox while everything else is written (1.4.0): the reason, in the
     # user's language, from the key and values the import recorded (update.py plan.hold)
     "gap_between": {"en": "{from} to {to} (missing in between)", "zh": "{from}至{to}（中间缺失）", "fr": "entre {from} et {to} (période manquante)"},
     "list_sep": {"en": "; ", "zh": "；"},
-    "r_held": {"en": "Kept in the inbox ({n})", "zh": "留在文件夹中的文件（{n} 个）", "fr": "Conservés dans le dossier de dépôt ({n})"},
+    "r_held": {"en": "Not imported ({n})", "zh": "未导入的文件（{n} 个）", "fr": "Non importés ({n})"},
     "r_gaps_one": {"en": "{n} missing statement period recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比", "fr": "{n} période de relevé manquante enregistrée ; ces mois sont exclus des comparaisons"},
     "r_gaps_many": {"en": "{n} missing statement periods recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比", "fr": "{n} périodes de relevé manquantes enregistrées ; ces mois sont exclus des comparaisons"},
     "r_nothing_written": {"en": "Nothing was written.", "zh": "什么都没有写入。", "fr": "Rien n’a été enregistré."},
@@ -337,8 +337,7 @@ S = {
     "col_file": {"en": "File", "zh": "文件", "fr": "Fichier"}, "col_is": {"en": "Read as", "zh": "认出为", "fr": "Reconnu comme"},
     "no_longer": {"en": "No longer use this account?", "zh": "不再使用该账户？", "fr": "Vous n’utilisez plus ce compte\u202f?"},
     "held_reopen": {"en": "Reopen this account", "zh": "重新启用该账户", "fr": "Rouvrir ce compte"},
-    "held_aside": {"en": "Set this file aside", "zh": "不导入此文件", "fr": "Mettre ce fichier de côté"},
-    "up_to_date": {"en": "Up to date", "zh": "已是最新", "fr": "À jour"}, "in_folder": {"en": "In the folder", "zh": "已放进来", "fr": "Dans le dossier"},
+    "up_to_date": {"en": "Up to date", "zh": "已是最新", "fr": "À jour"}, "in_folder": {"en": "Added", "zh": "已放进来", "fr": "Fichier ajouté"},
     "need_newer": {"en": "A newer one", "zh": "更新的一份", "fr": "Un fichier plus récent"}, "need_balance": {"en": "Today's balance", "zh": "今天的余额", "fr": "Le solde d’aujourd’hui"},
     "not_read": {"en": "Not recognised", "zh": "没认出来", "fr": "Non reconnu"},
     # what helps a person remember (recall.py), "not sure" as an answer, and the line that says enough
@@ -390,7 +389,7 @@ S = {
     "err_copy": {"en": "Copy report", "zh": "复制报告", "fr": "Copier le rapport"}, "err_copied": {"en": "Copied", "zh": "已复制", "fr": "Copié"},
     "err_log": {"en": "Log", "zh": "日志", "fr": "Journal"},
     "err_code": {"en": "Error code", "zh": "错误代码", "fr": "Code d’erreur"}, "err_run": {"en": "Run", "zh": "运行编号", "fr": "N° d’exécution"},
-    "err_safe": {"en": "Your files are still in the folder.", "zh": "你的文件还在文件夹里。", "fr": "Vos fichiers sont toujours dans le dossier."}, "err_stopped_h": {"en": "The program stopped here.", "zh": "程序在这里停下了。", "fr": "Le programme s’est arrêté ici."}, "err_try": {"en": "Try again", "zh": "再试一次", "fr": "Réessayer"}, "err_close": {"en": "Close", "zh": "关闭", "fr": "Fermer"}, "err_show": {"en": "Show log", "zh": "显示日志", "fr": "Afficher le journal"}, "err_details": {"en": "Details", "zh": "详情", "fr": "Détails"},
+    "err_safe": {"en": "Your files are still here.", "zh": "你的文件都还在。", "fr": "Vos fichiers sont toujours là."}, "err_stopped_h": {"en": "The program stopped here.", "zh": "程序在这里停下了。", "fr": "Le programme s’est arrêté ici."}, "err_try": {"en": "Try again", "zh": "再试一次", "fr": "Réessayer"}, "err_close": {"en": "Close", "zh": "关闭", "fr": "Fermer"}, "err_show": {"en": "Show log", "zh": "显示日志", "fr": "Afficher le journal"}, "err_details": {"en": "Details", "zh": "详情", "fr": "Détails"},
     "err_start": {"en": "FIRE Toad could not start.\n\n{code}\n{message}", "zh": "FIRE蛙 没能启动。\n\n{code}\n{message}", "fr": "FIRE Toad n’a pas pu démarrer.\n\n{code}\n{message}"},
     # — the app's first launch (app.py), before there is a folder: the system's language, one at a time
     "welcome": {"en": "Welcome to FIRE Toad. Everything it keeps is in one folder on this Mac.",
@@ -452,7 +451,7 @@ HOLD = {
     "h_hand_shape": {"en": "The transcription of this file is not in a form the import can read.", "zh": "该文件的转录格式无法读取。", "fr": "La transcription de ce fichier n’est pas dans un format lisible par l’importation."},
     "h_hand_doc": {"en": "The transcription names a document that is not registered ({doc}).", "zh": "转录内容指向未登记的文件类型（{doc}）。", "fr": "La transcription désigne un document qui n’est pas répertorié ({doc})."},
     # a statement that runs past the day its account was closed (live.py): the panel puts the two
-    # ways on beside it, held_reopen and held_aside
+    # ways on beside it, held_reopen and file_remove
     "h_closed": {"en": "{acct} is closed, but a statement for it was dropped in.", "zh": "{acct} 已停用，但收到了该账户的对账单。",
                  "fr": "{acct} est fermé, mais un relevé de ce compte a été déposé."},
     "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
@@ -562,7 +561,7 @@ def js_strings(lang):
     """The strings the page needs after load (progress hints, prompts), as a dict for one language."""
     keys = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
             "r_asked", "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
-            "r_held", "r_gaps", *HOLD, "held_reopen", "held_aside",
+            "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
             "r_findings", "r_clean", "r_raw",
             "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
             "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "own_account", "spent_it", "spent_on", "save_answers", "unanswered_keep", "go", "dry_hint",
@@ -625,6 +624,9 @@ W = {
     "w_long_sum": {"en": "One bank and a broker", "zh": "一家银行加一家券商", "fr": "Une banque et un courtier"}, "w_long_sumv": {"en": "20–30 min", "zh": "20–30 分钟", "fr": "20 à 30 min"},
     "w_drop": {"en": "Drop files here", "zh": "把文件拖到这里", "fr": "Déposez les fichiers ici"}, "w_or_choose": {"en": "or choose files", "zh": "或选择文件", "fr": "ou choisissez des fichiers"},
     "w_none_yet": {"en": "nothing yet", "zh": "还没有文件", "fr": "rien pour l’instant"},
+    # Remove, beside a file on the setup's screen: the panel's words (file_remove and the three after it)
+    "w_file_remove": S["file_remove"], "w_file_removing": S["file_removing"],
+    "w_file_busy": S["file_busy"], "w_file_not_removed": S["file_not_removed"],
     "w_saving": {"en": "saving …", "zh": "正在保存…", "fr": "enregistrement…"}, "w_reading": {"en": "saved — reading the files …", "zh": "已保存——正在读文件…", "fr": "enregistré — lecture des fichiers…"},
     "w_drafted_one": {"en": "✓ {n} account drafted from these files", "zh": "✓ 从这些文件里起草了 {n} 个账户", "fr": "✓ {n} compte préparé à partir de ces fichiers"},
     "w_drafted_many": {"en": "✓ {n} accounts drafted from these files", "zh": "✓ 从这些文件里起草了 {n} 个账户", "fr": "✓ {n} comptes préparés à partir de ces fichiers"},
@@ -747,7 +749,7 @@ W = {
     "w_err_copy": {"en": "Copy report", "zh": "复制报告", "fr": "Copier le rapport"}, "w_err_copied": {"en": "Copied", "zh": "已复制", "fr": "Copié"},
     "w_err_log": {"en": "Log", "zh": "日志", "fr": "Journal"},
     "w_err_code": {"en": "Error code", "zh": "错误代码", "fr": "Code d’erreur"}, "w_err_run": {"en": "Run", "zh": "运行编号", "fr": "N° d’exécution"},
-    "w_err_safe": {"en": "Your files are still in the folder.", "zh": "你的文件还在文件夹里。", "fr": "Vos fichiers sont toujours dans le dossier."}, "w_err_stopped_h": {"en": "The program stopped here.", "zh": "程序在这里停下了。", "fr": "Le programme s’est arrêté ici."}, "w_err_try": {"en": "Try again", "zh": "再试一次", "fr": "Réessayer"}, "w_err_close": {"en": "Close", "zh": "关闭", "fr": "Fermer"}, "w_err_show": {"en": "Show log", "zh": "显示日志", "fr": "Afficher le journal"}, "w_err_details": {"en": "Details", "zh": "详情", "fr": "Détails"},
+    "w_err_safe": {"en": "Your files are still here.", "zh": "你的文件都还在。", "fr": "Vos fichiers sont toujours là."}, "w_err_stopped_h": {"en": "The program stopped here.", "zh": "程序在这里停下了。", "fr": "Le programme s’est arrêté ici."}, "w_err_try": {"en": "Try again", "zh": "再试一次", "fr": "Réessayer"}, "w_err_close": {"en": "Close", "zh": "关闭", "fr": "Fermer"}, "w_err_show": {"en": "Show log", "zh": "显示日志", "fr": "Afficher le journal"}, "w_err_details": {"en": "Details", "zh": "详情", "fr": "Détails"},
     "w_sum_name": {"en": "Name", "zh": "名字", "fr": "Nom"}, "w_sum_born": {"en": "Born", "zh": "出生年", "fr": "Année de naissance"},
     "w_sum_accounts": {"en": "Accounts", "zh": "账户", "fr": "Comptes"}, "w_sum_take": {"en": "Income a month", "zh": "每月收入", "fr": "Revenus mensuels"},
     "w_sum_invest": {"en": "To the broker a month", "zh": "每月投资", "fr": "Versé au courtier, par mois"}, "w_sum_every": {"en": "Everyday a month", "zh": "每月日常支出", "fr": "Dépenses courantes, par mois"},
@@ -765,7 +767,7 @@ W = {
     "w_skip": {"en": "Skip", "zh": "跳过", "fr": "Passer"},
     # beside a file on the first screen, when it is not an account's statement (2026-12-04)
     # files the first import kept in the inbox, each with its reason (1.4.0, R5)
-    "w_held": {"en": "Kept in the inbox ({n}), not recorded:", "zh": "以下文件留在文件夹中，未记录（{n} 个）：", "fr": "Laissés dans le dossier de dépôt ({n}), non enregistrés :"},
+    "w_held": {"en": "Not imported ({n}):", "zh": "以下文件未导入（{n} 个）：", "fr": "Non importés ({n}) :"},
     "w_held_item": {"en": "{file}: {why}", "zh": "{file}：{why}", "fr": "{file} : {why}"},
     "w_held_next": {"en": "Everything else is recorded. Fix each file, then add it again in the monthly import; it goes into its place.",
                     "zh": "其余文件均已记录。请逐一修正后在每月导入中重新上传，程序会按日期放回对应位置。", "fr": "Tout le reste est enregistré. Corrigez chaque fichier, puis ajoutez-le de nouveau dans l’importation mensuelle ; il ira à sa place."},

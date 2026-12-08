@@ -45,9 +45,11 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         their own names; each named by what it says
                                                         (identify.py), in the background when not yet read
   GET  /api/identified     identify.inbox(read=False)   how many files in inbox/ are still being read
-  POST /api/identify       identify.choose(file, choice) {"file", "choice": "doc:<key>" | "skip" | "ask"}: the
-                                                        user's answer for a file nothing names; skip is
-                                                        for any file (a closed account's statement)
+  POST /api/identify       identify.choose(file, choice) {"file", "choice": "doc:<key>" | "ask"}: the
+                                                        user's answer for a file nothing names
+  POST /api/trash          trash.run(file)              {"file"}: one file out of inbox/, into the computer's
+                                                        Trash (Remove, beside every file the panel and
+                                                        the setup list); 409 while something is running
   POST /api/balance        balance.run(key, amount, asof, write) a balance no file carries; rebuilds
   GET  /api/account        add_account.run()            the statements in inbox/ no account has, each with the
                                                         accounts typed at setup it could be — nothing written
@@ -62,7 +64,6 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   POST /api/ocr            ocr.read(image, capture)     (multipart: key + image) the amounts Vision sees on a
                                                         screenshot, ranked by the account's capture line —
                                                         candidates only; the image is kept under .firetoad/shots/
-  POST /api/open-inbox     —                            opens the inbox folder in the file manager
   POST /api/open-log       —                            shows the app's log in the file manager
   GET  /api/setup          wizard.state()               the setup screens, drafted from inbox/ (demo folders)
   POST /api/setup          wizard.apply(answers, write) the answers file, scaffold, rebuild, first import (a job)
@@ -128,6 +129,7 @@ import rates  # noqa: E402  the Bank of Canada's exchange rates, at most once a 
 import rebuild  # noqa: E402  MAIN_NAMES
 import setting  # noqa: E402  one of the user's numbers, changed
 import status  # noqa: E402
+import trash  # noqa: E402  one file out of inbox/, into the computer's Trash
 from clock import clock  # noqa: E402  the date a page is built for
 import update  # noqa: E402
 import updates  # noqa: E402  Check for new versions: off unless the user turns it on
@@ -422,12 +424,30 @@ class App:
         return {"pending": len(pending)}
 
     def do_identify(self, file, choice):
-        """The user's answer for one file: doc:<key> where nothing names it, skip for any, or ask (take it back)."""
+        """The user's answer for one file nothing names: doc:<key>, or ask (take it back)."""
         if not file or not isinstance(choice, str):
-            raise ValueError("file and a choice (doc:<key>, skip or ask) are needed")
+            raise ValueError("file and a choice (doc:<key> or ask) are needed")
         r = identify.choose(self.root, str(file), choice)
         log.info("identify %s: %s", r["name"], choice)
-        return {k: r[k] for k in ("name", "key", "label", "skip", "by")}
+        return {k: r[k] for k in ("name", "key", "label", "by")}
+
+    def do_trash(self, file):
+        """Remove, beside a file: it leaves inbox/ for the computer's Trash (trash.py). Not while
+        an import or another write is running, here or in another window: an import is reading
+        the folder. Returns (result, busy): busy names what is running."""
+        if not file:
+            raise ValueError("a file is needed")
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        held = self.lock.acquire("trash")
+        if held:
+            return None, held
+        try:
+            res = trash.run(self.root, str(file))
+        finally:
+            self.lock.release()
+        log.info("trash %s: %s", file, "moved" if res.get("trashed") else res.get("why"))
+        return res, None
 
     def do_questions(self):
         return verbs.public(confirm.run(self.root))
@@ -566,18 +586,6 @@ class App:
         r = ocr.read(path, acc.get("capture"))
         r.update(key=key, capture=acc.get("capture"), shot=os.path.relpath(path, self.root))
         return r
-
-    def open_inbox(self):
-        """The inbox folder in the file manager: a fixed command with one fixed argument, no shell."""
-        inbox = os.path.join(self.root, "inbox")
-        os.makedirs(inbox, exist_ok=True)
-        if sys.platform == "darwin":
-            subprocess.Popen(["open", inbox])
-        elif sys.platform.startswith("win"):
-            os.startfile(inbox)  # noqa: S606  (Windows only)
-        else:
-            subprocess.Popen(["xdg-open", inbox])
-        return {"inbox": inbox}
 
     def open_log(self):
         """The app's log, shown in the file manager: a fixed command, the log's own path, no shell."""
@@ -1088,13 +1096,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.save_inbox(body.get("files") or []), t0)
             elif path == "/api/identify":
                 return self._json(200, True, app.do_identify(body.get("file"), body.get("choice")), t0)
+            elif path == "/api/trash":
+                res, busy = app.do_trash(body.get("file"))
+                if busy:
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                if not res.get("trashed"):
+                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not removed")
+                    return self._json(400, False, {"type": "BadRequest", "text": why, "why": res.get("why")}, t0)
+                return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/ocr":
                 files = body.get("files") or []
                 if not files:
                     raise ValueError("no image in the upload")
                 return self._json(200, True, app.do_ocr((body.get("fields") or {}).get("key"), files[0][0], files[0][1]), t0)
-            elif path == "/api/open-inbox":
-                return self._json(200, True, app.open_inbox(), t0)
             elif path == "/api/open-log":
                 return self._json(200, True, app.open_log(), t0)
             elif path == "/api/sync":

@@ -511,7 +511,6 @@ class Plan:
         self.gaps = []                                  # the gaps as the books will stand
         self.gaps_closed = []                           # open gap questions a late statement answered
         self.unknown = []
-        self.skipped = []                               # files the user said are not to be imported
         self.untyped = []
         self.credits = []
         self.rewards = []                               # rewards.csv rows: cash back a card paid
@@ -562,8 +561,7 @@ def keyed(line, t, **v):
 def classify_inbox(ws, plan):
     """[(path, document)]: every file in inbox/ to be filed, named by what it says (identify.py,
     1.5.0 — never by its name alone). A byte-identical copy of another is deleted. What nothing
-    names stops the chat's run (plan.unknown); a file the user said is not to be imported stays
-    where it is and stops nothing (plan.skipped). A screenshot is read by hand."""
+    names stops the chat's run (plan.unknown). A screenshot is read by hand."""
     named, seen, no_pdf = [], set(), None
     for r in identify.inbox(ws.root):
         name, base = r["name"], os.path.basename(r["name"])
@@ -571,9 +569,6 @@ def classify_inbox(ws, plan):
             plan.delete.append(r["path"])
             continue
         seen.add(r["sha"])
-        if r["skip"]:
-            plan.skipped.append(name)
-            continue
         doc = r["doc"]
         if doc is None and base in plan.hand:
             key = plan.hand[base].get("doc")
@@ -1899,8 +1894,6 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
     for g in plan.gaps:
         say(f"  · gap: {g['account']} {g['from']}..{g['to']} — {g['before']:,.2f} then {g['after']:,.2f} "
             f"({g['diff']:+,.2f} with no rows); {', '.join(statements.months(g))} left out of comparisons")
-    for name in plan.skipped:
-        say(f"  · left in inbox/, not to be imported (the user's answer): {name}")
     if plan.held:
         say("\n  --- held in inbox/: everything else goes on ---")
         for name, why in plan.held:
@@ -1924,7 +1917,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,
                    credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed),
-                   skipped=plan.skipped, filed=len(plan.archive))        # filed: the files that go to archive/
+                   filed=len(plan.archive))        # filed: the files that go to archive/
     if stop:
         say("\n  Nothing written. Ask the user, then run again.")
         return 1, summary

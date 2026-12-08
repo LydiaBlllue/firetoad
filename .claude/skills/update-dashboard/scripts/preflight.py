@@ -251,7 +251,7 @@ def main(argv):
     print(f"=== preflight — {len(files)} file(s) in inbox/ ===\n")
     named = identify.inbox(root)
     plan = [r for r in named if r["doc"]]
-    unknown = [r for r in named if not r["doc"] and not r["skip"]]
+    unknown = [r for r in named if not r["doc"]]
     if plan:
         w = max(len(r["name"]) for r in plan)
         for r in plan:
@@ -263,9 +263,6 @@ def main(argv):
             if drift:
                 print(f"  {'':<{w}}     {drift}")
             print(f"  {'':<{w}}     {identify.note(r['doc'])}\n")
-    for r in named:
-        if r["skip"]:
-            print(f"  · {r['name']}: not to be imported (the user's answer) — left where it is")
 
     # Byte-identical files are the same bytes, so the same document: keep one.
     by_hash = {}
@@ -282,8 +279,8 @@ def main(argv):
         print("  --- STOP ---")
         for r in unknown:
             print(f"  ✗ {r['name']}\n      {r['why']}")
-        print("\n  Ask the user which account each is, or that it is not to be imported "
-              "(identify.choose; the panel asks the same). Do not guess: a guessed merchant became a "
+        print("\n  Ask the user which account each is (identify.choose; the panel asks the same), or "
+              "whether it should not be here, and take that one out (trash.py). Do not guess: a guessed merchant became a "
               "subscription on 2026-09-06 and had to be walked back.\n")
 
     rows = freshness(root)
