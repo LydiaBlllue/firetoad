@@ -14,8 +14,8 @@ The Pages workflow runs it; run it locally to look at the site before a release.
 The front page is the page a search finds, so everything on it is plain HTML, never written by a
 script. One layout, two tables of words: the two languages say the same things in the same order.
 The screenshots are the demo user's, retaken at every release by tools/demo.py (the panel's from
-the app itself, on a copy of the demo set one month back). Facts only: nothing here that the tool does not do today — no phone app, no
-bank connection, no Windows download.
+the app itself, on a copy of the demo set one month back). Facts only: nothing here that the
+tool does not do today — no phone app, no bank connection, no Windows download.
 """
 import argparse
 import html

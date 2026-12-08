@@ -8,8 +8,8 @@ the rest are fine" in one breath.
 
     python3 .claude/skills/update-dashboard/scripts/confirm.py .                  # the table
     python3 .claude/skills/update-dashboard/scripts/confirm.py . --write --ok     # all as filed
-    python3 .claude/skills/update-dashboard/scripts/confirm.py . --write --ok --set 3=Shopping \
-        --set "AMZN MKTP=Shopping"                                                 # some changed
+    python3 .claude/skills/update-dashboard/scripts/confirm.py . --write --ok --set 3=Shopping   # some changed
+    python3 .claude/skills/update-dashboard/scripts/confirm.py . --write --ok --set "AMZN MKTP=Shopping"
 
 `--set` takes a row number or a merchant and a category (its key or its name: Family or "Family &
 gifts"); `--ok` confirms every other open item as it was filed, or, where the item carries a

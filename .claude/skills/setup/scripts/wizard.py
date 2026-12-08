@@ -13,10 +13,10 @@ out, the page says *Not set*), the skill's rule.
     python3 .claude/skills/setup/scripts/wizard.py . --apply answers.json --write
 
 state(root) reads; apply(root, answers, write) writes the answers file, runs the scaffold, the
-rebuild and the first import — the skill's step 4 — and returns what each said. No file is
-needed: with an empty inbox/ the user types the accounts and today's balances, and there is no
-first import. Both go through
-verbs.py like every other verb, so the app and this chat get the same result.
+rebuild and the first import — the skill's step 4 — and returns what each said. state() and
+apply() both go through verbs.py like every other verb, so the app and this chat get the same
+result. No file is needed: with an empty inbox/ the user types the accounts and today's
+balances, and there is no first import.
 """
 import argparse
 import contextlib
