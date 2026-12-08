@@ -1369,6 +1369,11 @@
   "zh": "{yyyy}年{mon}{d}日",
   "fr": "{d} {mon} {yyyy}"
  },
+ "common.dismiss": {
+  "en": "Dismiss",
+  "zh": "关闭",
+  "fr": "Fermer"
+ },
  "common.empty": {
   "en": "Nothing yet.",
   "zh": "暂无数据。",

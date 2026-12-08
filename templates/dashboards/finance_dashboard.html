@@ -204,7 +204,9 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
   .set-pane .set-row:has(.tg){flex-wrap:nowrap}
   .set-pane .set-in.w-k{width:200px}
 }
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:9px 14px;border-radius:8px;z-index:50;max-width:560px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:7px 8px 7px 14px;border-radius:8px;z-index:50;max-width:560px;display:flex;align-items:center;gap:10px}
+.toast-x{font:inherit;font-size:16px;line-height:1;color:#fff;background:none;border:0;border-radius:6px;width:24px;height:24px;padding:0;cursor:pointer;flex:none}
+.toast-x:hover{background:rgba(255,255,255,.16)}
 .ctl{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
 .ctl:last-of-type{border-bottom:0}
 .ctl .cl{font-size:12px;color:var(--muted);width:112px;flex-shrink:0}
@@ -2772,9 +2774,15 @@ function cantChange(k){
   if(r.locked) return T("set.locked");
   return SET_MODE === "read" ? T("set.need_app") : "";
 }
+// One toast in the app (2026-12-08): the line, an x that closes it, gone by itself after six
+// seconds. The local app draws the same element for a launch's own line (panel.toast).
 function toast(msg){
   document.querySelectorAll(".toast").forEach(el => el.remove());
-  const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
+  const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status");
+  const line = document.createElement("span"); line.textContent = msg;
+  const x = document.createElement("button"); x.type = "button"; x.className = "toast-x"; x.textContent = "×";
+  x.setAttribute("aria-label", T("common.dismiss")); x.onclick = () => el.remove();
+  el.append(line, x);
   document.body.appendChild(el); setTimeout(() => el.remove(), 6000);
 }
 function applySetting(k, v){
