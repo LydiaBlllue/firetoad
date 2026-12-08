@@ -16,8 +16,9 @@ off. The switches are named 自动安装新版本 / "Install new versions automa
                      no amount, merchant, account or file, and no id of this copy.
 
 Neither is announced: each is shown, and turned off, only in Settings — automatic updates under
-Software Update, counting under About FIRE Toad (the maintainer, 2026-11-28). Counting is on by default although Quebec's Law 25, s. 9.1, asks for the
-most private setting by default: the maintainer chose it after that was put to them (2026-11-28).
+Software Update, counting under About FIRE Toad (the maintainer, 2026-11-28). Counting is on by
+default although Quebec's Law 25, s. 9.1, asks for the most private setting by default: the
+maintainer chose it after that was put to them (2026-11-28).
 
 A copy carries no id, so a day's counts cannot be added into a week's or a month's: the same copy
 opened on five days is five. The maintainer asked for all four figures (2026-11-28: copies in use by
