@@ -10,6 +10,10 @@
   bottom of whichever page opens, with an × to close it, and goes by itself after a few seconds. It
   no longer sits above the monthly import's steps, and an update no longer opens the monthly
   import when there is nothing to do there. The notices in Settings close the same way.
+- **The other update notices moved there too.** That a new version is downloaded, being
+  downloaded, or available is now said once at the bottom of whichever page you open, the
+  dashboard included, not above the monthly import's steps. One with something to do (*View
+  update*) stays until you close it or follow it.
 
 ## 1.7.2 — 2026-12-07
 

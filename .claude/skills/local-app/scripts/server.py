@@ -233,7 +233,7 @@ class App:
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
-        self.toast_said = False       # and so has its toast (launch_toast)
+        self.toast_said = set()       # what the app has said about its version in a toast (launch_toast)
         self.last_ping = time.monotonic()
         self.port = None
         self.httpd = None
@@ -278,21 +278,27 @@ class App:
         return "/?lang=" + self.lang(q)
 
     def launch_toast(self, page, lang):
-        """`page` with the launch's toast in it, once: "FIRE Toad was updated to 1.7.2." on the
-        first page served after the app replaced itself — the dashboard, the panel or the setup,
-        whichever the launch opened on. It was a line above the panel's steps, and a launch went
-        to the panel to show it (2026-12-08, the maintainer: it has nothing to do with the
-        import, and could not be closed). The dashboard's file is not touched: the toast is put
-        into the copy being sent."""
+        """`page` with what the app has to say about its own version in it, as a toast, each
+        thing once a launch: "FIRE Toad was updated to 1.7.2." on the first page served after the
+        app replaced itself, and, when a newer version is out, where that stands (downloaded,
+        being downloaded, not downloaded: panel.update_toast). On whichever page is being sent:
+        the dashboard, the panel or the setup. They were lines above the panel's steps, and a
+        launch after an update went to the panel to show its line (2026-12-08, the maintainer:
+        they have nothing to do with the import, and could not be closed). One toast a page; the
+        dashboard's file is not touched: the toast is put into the copy being sent."""
         up = (self.tool or {}).get("updated")
-        if self.toast_said or not up:
+        if up and "updated" not in self.toast_said:
+            say = ("updated", panel.t(lang, "upd_done", to=up.get("to")), None)
+        else:
+            say = panel.update_toast(lang, self.updates_status(), self.base)
+        if not say or say[0] in self.toast_said:
             return page
         html = page.decode("utf-8") if isinstance(page, bytes) else page
         at = html.rfind("</body>")
         if at < 0:
             return page
-        self.toast_said = True
-        return html[:at] + panel.toast(lang, panel.t(lang, "upd_done", to=up.get("to"))) + html[at:]
+        self.toast_said.add(say[0])
+        return html[:at] + panel.toast(lang, say[1], say[2]) + html[at:]
 
     def dashboard(self):
         for n in rebuild.MAIN_NAMES:
@@ -975,8 +981,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 page = panel.render(app.base, app.root, app.do_status(), app.do_questions(),
                                     app.last_import(), app.job.public() if app.job else None,
                                     app.lock.holder(), app.tool, lang,
-                                    first=(q.get("first", [""])[0] == "1"),
-                                    upd=app.updates_status())
+                                    first=(q.get("first", [""])[0] == "1"))
                 return self._send(200, app.launch_toast(page, lang),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "

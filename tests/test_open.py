@@ -213,7 +213,7 @@ class SetUp(Asks, unittest.TestCase):
     def test_an_update_just_installed_is_a_toast_on_the_page_that_opens_once(self):
         # It was a line above the panel's steps, and a launch went to the panel to show it
         # (2026-12-08, the maintainer: not on the import page, and able to be closed).
-        self.a.tool, self.a.toast_said = {"state": "same", "updated": {"from": "1.0.0", "to": "1.0.1"}}, False
+        self.a.tool, self.a.toast_said = {"state": "same", "updated": {"from": "1.0.0", "to": "1.0.1"}}, set()
         self.assertEqual(self.step(), 5)
         self.assertEqual(self.opens(), "dashboard")             # nothing to do: the update sends it nowhere
         self.assertEqual(self.opens(), "dashboard")             # asked for twice before any page came: still not said
@@ -228,7 +228,7 @@ class SetUp(Asks, unittest.TestCase):
         self.assertNotIn('<div class="toast"', built, "the file is not touched: the toast is in the copy sent")
 
     def test_the_toast_is_on_the_panel_when_that_is_what_opens_and_in_its_language(self):
-        self.a.tool, self.a.toast_said = {"state": "same", "updated": {"from": "1.0.0", "to": "1.0.1"}}, False
+        self.a.tool, self.a.toast_said = {"state": "same", "updated": {"from": "1.0.0", "to": "1.0.1"}}, set()
         try:
             page = self.get("/panel?lang=zh")[2]
             self.assertIn('<div class="toast" role="status"><span>' + strings.t("zh", "upd_done", to="1.0.1") + '</span>', page)
@@ -238,12 +238,55 @@ class SetUp(Asks, unittest.TestCase):
         finally:
             self.get("/panel?lang=en")
 
+    def found(self, **state):
+        """The app's answer about updates, stood in for: a newer version out, in `state`."""
+        self.a.tool, self.a.toast_said = {"state": "same"}, set()
+        self.a.updates_status = lambda: {"newer": True, "latest": "1.0.2", "site": {"en": "https://example.org/"}, **state}
+        self.addCleanup(lambda: self.a.__dict__.pop("updates_status", None))
+
+    def test_a_newer_version_is_a_toast_on_whichever_page_is_opened_each_state_once(self):
+        # These were lines above the panel's steps (2026-12-08, the maintainer's decision).
+        self.found(downloading=True)
+        said = strings.t("en", "upd_downloading", latest="1.0.2")
+        page = self.get("/?lang=en")[2]
+        self.assertIn('<div class="toast" role="status"><span>' + said + '</span><button', page, "the dashboard, and no link")
+        self.assertIn("setTimeout(off,6000)", page[page.rindex('class="toast"'):], "nothing to do: gone by itself")
+        self.assertNotIn(said, self.get("/?lang=en")[2], "said once")
+        panel_page = self.get("/panel")[2]
+        self.assertNotIn(said, panel_page)
+        self.assertNotIn('class="newv"', panel_page, "no line above the steps")
+        self.found(staged=True)                                   # the download went through: a new thing to say
+        self.a.toast_said = {"downloading:1.0.2"}
+        said = strings.t("en", "upd_staged", latest="1.0.2")
+        panel_page = self.get("/panel")[2]
+        self.assertIn('<div class="toast" role="status"><span>' + said + '</span><button', panel_page)
+        self.assertNotIn('class="newv"', panel_page)
+        self.assertNotIn(said, self.get("/?lang=en")[2])
+
+    def test_a_version_to_do_something_about_is_a_toast_with_its_link_and_it_stays(self):
+        for state, key in (({"stageFailed": True}, "upd_failed"), ({}, "upd_new")):
+            self.found(**state)
+            page = self.get("/?lang=en")[2]
+            link = f'<a href="{self.a.base}/?lang=en#p=set&amp;ss=update">' + strings.t("en", "upd_view") + "</a>"
+            self.assertIn('<span>' + strings.t("en", key, latest="1.0.2") + '</span>' + link + '<button', page)
+            self.assertNotIn("setTimeout(off,6000)", page[page.rindex('class="toast"'):], "something to do: it stays until closed")
+            self.assertNotIn(strings.t("en", key, latest="1.0.2"), self.get("/panel")[2], "once a launch")
+
+    def test_one_toast_a_page_the_update_just_installed_first(self):
+        self.found(staged=True)
+        self.a.tool = {"state": "same", "updated": {"from": "1.0.0", "to": "1.0.1"}}
+        first, second, third = self.get("/?lang=en")[2], self.get("/?lang=en")[2], self.get("/?lang=en")[2]
+        done, staged = strings.t("en", "upd_done", to="1.0.1"), strings.t("en", "upd_staged", latest="1.0.2")
+        self.assertIn(done, first); self.assertNotIn(staged, first)
+        self.assertIn(staged, second); self.assertNotIn(done, second)
+        self.assertNotIn('<div class="toast"', third)
+
     def test_one_toast_in_the_app(self):
         # the dashboard, the panel and the setup carry the same rules, and the dashboard's own
         # toast() draws what panel.toast does
         rule = lambda rel: re.findall(r"^\.toast[^\n]*$", open(os.path.join(_paths.ROOT, "templates", rel), encoding="utf-8").read(), re.M)
         dash = rule("dashboards/finance_dashboard.html")
-        self.assertEqual(len(dash), 3)
+        self.assertEqual(len(dash), 4)
         self.assertEqual(rule("panel/panel.html"), dash)
         self.assertEqual(rule("panel/setup.html"), dash)
         js = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()

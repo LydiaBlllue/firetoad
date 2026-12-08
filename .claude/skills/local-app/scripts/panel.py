@@ -473,16 +473,27 @@ def rec_strings(lang, root):
 
 
 # ---------------------------------------------------------------- the page
-def toast(lang, text):
-    """A line that asks nothing of the user: at the bottom of the page, over it, closed by its x
-    or by itself after six seconds. The dashboard's own toast() draws the same thing (one toast in
-    the app, 2026-12-08); the three templates carry the same .toast rules. The server puts this
-    one into whatever page a launch opens on (server.launch_toast)."""
-    return (f'<div class="toast" role="status"><span>{e(text)}</span>'
+def toast(lang, text, link=None):
+    """A line the app says by itself, about itself: at the bottom of the page, over it, closed by
+    its x or by itself after six seconds. The dashboard's own toast() draws the same thing (one
+    toast in the app, 2026-12-08); the three templates carry the same .toast rules. The server
+    puts this one into a page it is sending (server.launch_toast).
+
+    `link` is (label, address, in a new tab): one place to go, after the sentence. A toast that
+    carries one does not go by itself, since there is something to do: it stays until its x or
+    its link is pressed."""
+    a = ""
+    if link:
+        label, href, out = link
+        tab = ' target="_blank" rel="noopener"' if out else ""
+        a = f'<a href="{e(href)}"{tab}>{e(label)}</a>'
+    return (f'<div class="toast" role="status"><span>{e(text)}</span>{a}'
             f'<button type="button" class="toast-x" aria-label="{e(t(lang, "dismiss"))}">×</button></div>'
             '<script>(function(){var el=document.currentScript.previousElementSibling;'
             'function off(){if(el.parentNode)el.parentNode.removeChild(el);}'
-            'el.querySelector("button").onclick=off;setTimeout(off,6000);})();</script>')
+            'el.querySelector("button").onclick=off;'
+            + ('el.querySelector("a").onclick=function(){setTimeout(off,0);};' if link else 'setTimeout(off,6000);')
+            + '})();</script>')
 
 
 def tool_notice(lang, tool):
@@ -555,23 +566,27 @@ def waiting_words(lang, items):
     return t_w(lang, "w_and").join(parts)
 
 
-def update_line(lang, upd, base=None):
-    """"FIRE Toad 1.3.0 is available. View update ›" above the steps, when a check found one: the
-    link opens Settings › Software Update on the dashboard (its notes and Update Now, 2026-12-06);
-    with no dashboard address, the website."""
+def update_toast(lang, upd, base=None):
+    """What a newer version has to say on a page being sent, as (which, sentence, link), or None:
+    downloaded, being downloaded, out and not downloaded, or only out. `which` names the state
+    and the version, so each is said once a launch (server.launch_toast). The two a user has
+    something to do about carry "View update ›", Settings › Software Update on the dashboard
+    (its notes and Update Now, 2026-12-06); with no dashboard address, "Download ↗", the website.
+
+    These were lines above the panel's steps until 2026-12-08, where they read as something
+    about the import (the maintainer's decision, for the "was updated" line and then for these)."""
     if not upd or not upd.get("newer"):
-        return ""
-    if upd.get("staged"):
-        return f'<p class="newv">{e(t(lang, "upd_staged", latest=upd.get("latest")))}</p>'
-    if upd.get("downloading"):
-        return f'<p class="newv">{e(t(lang, "upd_downloading", latest=upd.get("latest")))}</p>'
-    key = "upd_failed" if upd.get("stageFailed") else "upd_new"
+        return None
+    latest = upd.get("latest")
+    for state in ("staged", "downloading"):
+        if upd.get(state):
+            return (f"{state}:{latest}", t(lang, "upd_" + state, latest=latest), None)
+    state = "failed" if upd.get("stageFailed") else "new"
     if base is not None:
-        return (f'<p class="newv">{e(t(lang, key, latest=upd.get("latest")))}'
-                f'<a href="{e(base)}/#p=set&amp;ss=update">{e(t(lang, "upd_view"))}</a></p>')
-    site = (upd.get("site") or {}).get(lang) or (upd.get("site") or {}).get("en") or ""
-    return (f'<p class="newv">{e(t(lang, key, latest=upd.get("latest")))}'
-            f'<a href="{e(site)}" target="_blank" rel="noopener">{e(t(lang, "upd_get"))}</a></p>')
+        link = (t(lang, "upd_view"), f"{base}/?lang={lang}#p=set&ss=update", False)
+    else:
+        link = (t(lang, "upd_get"), (upd.get("site") or {}).get(lang) or (upd.get("site") or {}).get("en") or "", True)
+    return (f"{state}:{latest}", t(lang, "upd_" + state, latest=latest), link)
 
 
 # the toad of the logo, as the setup page draws it (templates/panel/setup.html TOAD): the same
@@ -605,7 +620,7 @@ def way_on(lang, items, v3_h, base):
     return f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
 
 
-def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, upd=None):
+def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False):
     """The monthly panel, one step at a time (2026-11-12: four cards in two columns
     showed every step at once, each with a paragraph). Four views — get the files, import,
     categorize, done — each with a heading that says the one thing to do, one sentence at most,
@@ -618,7 +633,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     items = (q or {}).get("items") or []
     cur, _lead, _kw = current_step(st, q)
     view = VIEW_OF[cur]
-    busy = update_line(lang, upd, base) + tool_notice(lang, tool)
+    busy = tool_notice(lang, tool)
     if job and not job.get("done"):
         busy += f'<p class="busy">{e(t(lang, "running_busy", verb=job["verb"]))}</p>'
     elif held:
