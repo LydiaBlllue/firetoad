@@ -149,6 +149,27 @@ class ThePensions(unittest.TestCase):
         self.assertIsNone(settings.check("oasFrom", "66.5")[0])
 
 
+class TheCostsThatStartLater(unittest.TestCase):
+    """Monthly costs that start once work stops: the committed flow with starts: fire (2026-12-10)."""
+
+    def test_it_is_read_from_the_flow_that_starts_at_fire(self):
+        f = files(flows=[{"kind": "committed", "amount": 900}, {"kind": "committed", "amount": 1400, "starts": "fire"}])
+        self.assertEqual(settings.value("laterCosts", f), 1400)
+        self.assertIsNone(settings.value("laterCosts", files(flows=[{"kind": "committed", "amount": 900}])))
+
+    def test_a_first_value_makes_the_row_the_setup_makes(self):
+        f = files(flows=[{"kind": "committed", "amount": 900, "key": "rent"}])
+        self.assertEqual(settings.write("laterCosts", 1200, f, "2026-12-10"), ["funds.json", "plan.json"])
+        later = f["funds.json"]["plan"]["flows"][-1]
+        self.assertEqual((later["key"], later["starts"], later["afterFire"], later["amount"]), ("rent-after-fire", "fire", "keep", 1200))
+        self.assertEqual(f["funds.json"]["plan"]["flows"][0]["amount"], 900)
+
+    def test_a_new_value_changes_that_row_and_no_other(self):
+        f = files(flows=[{"kind": "committed", "amount": 900}, {"kind": "committed", "amount": 1400, "starts": "fire"}])
+        settings.write("laterCosts", 1000, f, "2026-12-10")
+        self.assertEqual([r["amount"] for r in f["funds.json"]["plan"]["flows"]], [900, 1000])
+
+
 class TheReturn(unittest.TestCase):
 
     def test_it_is_five_percent_until_the_user_says_otherwise(self):
