@@ -492,8 +492,8 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       var day = (res.record || {}).date || new Date().toISOString().slice(0, 10);
       (res.changed || []).forEach(function(c){ rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(recSay(c, c.label, day)) + '</span><span class="v">' + esc(c.from) + ' → ' + esc(c.to) + '</span>')); });
       (res.noticed || []).forEach(function(n){ rbox.appendChild(el('div', 'nt ' + (n.sev || 'ok'), '<span class="ic">' + (n.sev === 'ok' ? '✓' : '!') + '</span>' + esc(recSay(n, n.text, day)))); });
+      // the checks are said only when one found something (2026-12-10): a clean run needs no line
       if ((res.findings || []).length) { rbox.appendChild(el('div', 'qh', esc(T.r_findings))); res.findings.forEach(function(f){ rbox.appendChild(el('div', 'nt warn', '<span class="ic">!</span>' + esc(f))); }); }
-      else rbox.appendChild(el('div', 'nt ok', '<span class="ic">✓</span>' + esc(T.r_clean)));
     }
     if (err) rbox.appendChild(el('div', 'nt bad', '<span class="ic">✗</span>' + esc(err.text || err)));
     var d = el('details', 'more'); d.appendChild(el('summary', null, esc(T.r_raw))); d.appendChild(log); rbox.appendChild(d);

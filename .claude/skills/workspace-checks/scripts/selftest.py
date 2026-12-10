@@ -1892,9 +1892,11 @@ def update_check(root, base):
 
 
 def strip_statement(ws, m):
-    """Take one statement's rows out of its ledger — or, for a card, out of spending.csv — and
-    the copies of its balance, drop the PDF into inbox/ under the bank's own filename, the way
-    update_check does."""
+    """Take one statement's rows out of its ledger and out of spending.csv — a card's rows are
+    only there; a bank account's bills (the rent, the hydro) are in both — and the copies of its
+    balance, drop the PDF into inbox/ under the bank's own filename, the way update_check does.
+    Until 2026-12-10 a bank statement's bills stayed in spending.csv and the import added them
+    again: the walk-through saw September's rent twice."""
     fd = lambda n: layout.path(ws, n)
     reg = json.load(open(fd("accounts.json"), encoding="utf-8"))
     docs = {d["key"]: d for d in reg["documents"]}; by_key = {a["key"]: a for a in reg["accounts"]}
@@ -1903,12 +1905,13 @@ def strip_statement(ws, m):
     doc = docs[m["doc"]]; acc = by_key[doc["covers"][0]]
     tag = re.search(r"(\d{8})\.pdf$", m["file"]).group(1)
     end = datetime.date(int(tag[:4]), int(tag[4:6]), int(tag[6:]))
-    if not acc.get("ledger"):
-        # a card: its rows are spending.csv's, and its balance is a debt known again on import
+    if acc.get("spendTag"):
         sp = [r for r in csv.DictReader(open(fd("spending.csv"), encoding="utf-8"))
               if not r["note"].endswith(f"[{acc['spendTag']}/{tag}]")]
         with open(fd("spending.csv"), "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"]); w.writeheader(); w.writerows(sp)
+    if not acc.get("ledger"):
+        # a card: its balance is a debt known again on import
         for p, side in (("banks.json", "debts"), ("accounts.json", "accounts")):
             j = json.load(open(fd(p), encoding="utf-8"))
             for x in j[side]:

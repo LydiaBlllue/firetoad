@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **What an import says when it is done is shorter, and its spending line judges a whole
+  month.** It says how net worth moved, whether last month's saving reached the broker, and
+  the newest month's purchases against your everyday amount — now the newest month every
+  account has reported to its last day. Before, it judged a month a card had only half
+  reported, so the month looked cheaper than it was. Gone: each month's spending before and
+  after, the number of holdings, statements to download (step 1 lists them) and "every check
+  clean"; cash to invest is mentioned only when it is outside your range.
 - **Remove a file you added by mistake.** Every file in the monthly import and in the setup has
   *Remove* beside it, the ones an import did not take included. The file goes to your Mac's
   Trash, so you can put it back. It replaces *Not to be imported* in the account menu; a file
