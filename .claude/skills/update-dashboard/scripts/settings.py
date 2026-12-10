@@ -229,6 +229,12 @@ def write(key, v, files, today):
         fl = files.setdefault("funds.json", {}).setdefault("plan", {}).setdefault("flows", [])
         rows = _flow_rows(files, key)
         if rows:
+            # Take-home with each payer's pay under it (schema 25, pay.py) is their sum: a new
+            # total no longer is, so the breakdown and the note that said it go. The stubs stay
+            # in archive/. One figure, one truth (2026-12-10).
+            if key == "takeHome" and rows[0].get("pay") and rows[0].get("amount") != v:
+                rows[0].pop("pay")
+                rows[0].pop("note", None)
             rows[0]["amount"] = v
         else:
             fl.append(dict(_FLOW[key][1], amount=v))
@@ -257,6 +263,8 @@ def rows(files):
                     **({"translations": tr} if tr else {}),
                     "v": v, "def": r["default"], "min": r["min"], "max": r["max"],
                     "isDef": r["default"] is not None and (s is None or s == r["default"]),
-                    "changed": changed.get(r["key"]), "locked": locked(r["key"], files)})
+                    "changed": changed.get(r["key"]), "locked": locked(r["key"], files),
+                    # take-home made of each payer's pay (schema 25): a new figure clears that
+                    **({"detail": True} if r["key"] == "takeHome" and any(f.get("pay") for f in _flow_rows(files, "takeHome")) else {})})
     return out
 

@@ -121,7 +121,9 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # 24 = an account's row may carry `closed`, the day it stopped being used (live.py): no file
 # changes shape, and a tool at 23, which would count a closed account again, refuses the folder
 # (2026-12-07).
-SCHEMA = 24
+# 25 = the income flow may carry `pay`, each payer's deposit and what a pay stub says (gross, the
+# deductions, net), and a pay stub is a document filed in archive/ (pay.py, 2026-12-10).
+SCHEMA = 25
 
 
 def same(a, b):

@@ -5,7 +5,7 @@ fourth, and the smallest:
 
 | layer | what proves it | where |
 |---|---|---|
-| a function's arithmetic (`flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`, `streak.py`) | **unit tests, here** — a hand-written input of five lines and the number it must give | `tests/test_*.py` |
+| a function's arithmetic (`flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`, `streak.py`, `pay.py`) | **unit tests, here** — a hand-written input of five lines and the number it must give | `tests/test_*.py` |
 | a migration step on a user's data | **golden chain, here** — the demo as each release shipped it (`tests/fixtures/schema<N>/`) is copied, migrated to the tool's schema, reconciled and built | `tests/test_migrate.py` |
 | a parser against a real statement shape | fixtures: the demo ledgers rendered back into statements and parsed again | `tools/fixtures.py`, run by the selftest |
 | a checker still checks | the selftest plants a fault in a copy and asserts the rule fires | `selftest.py` |
@@ -27,10 +27,13 @@ A test that only proves "the function runs" is not worth its line.
 
 - Only modules that are **pure** (a dict in, a number out; no files, no findata) and whose
   interface has **stopped moving**. Today: `flows.py`, `loans.py`, `categories.py`, `settings.py`,
-  `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`, `streak.py`, `layout.py`, `clock.py` (the last two against a temporary folder, never the real
+  `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`, `streak.py`, `pay.py`, `layout.py`, `clock.py` (the last two against a temporary folder, never the real
   `findata/`).
 - `rebuild.py`, `update.py` and the page's JavaScript stay under the selftest and check_render
-  until their interfaces settle; the parsers stay under fixtures.
+  until their interfaces settle; the parsers stay under fixtures, except the pay stub reader:
+  the demo user has no pay stub to render, so `test_paystub.py` writes synthetic ones with
+  `tools/pdfgen.py` (skipped without `pypdf`). `test_upload_formats.py` holds the one table of
+  the files the app takes (`identify.ACCEPTS`) to what `server.py` stores and refuses.
 - No coverage number. The measure is: every rule in FINANCE.md §8a/§8b that one of these modules
   implements has one test naming it.
 - A behaviour that is known wrong but not yet fixed is still written down, as

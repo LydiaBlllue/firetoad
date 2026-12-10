@@ -85,6 +85,8 @@ import snapshots  # noqa: E402  the copy in .undo/ a failed write is put back fr
 import tempfile
 from clock import clock  # noqa: E402
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the user turned it on)
+import pay  # noqa: E402  pay held to the plan's (pay.py, schema 25)
+import usual  # noqa: E402  the newest month every source has reported in full
 sys.path.insert(0, CHECKS)
 from check_data import merchant_key, refund_pool  # noqa: E402  the one definition of "the same merchant"
 
@@ -106,9 +108,6 @@ NEW_MERCHANT_CATEGORY = "Other"      # a merchant nobody has decided, until the 
 # map knows is filed under its category instead of Other, and is still asked (a user's
 # first import put every purchase in Other, 2026-10).
 STARTER = os.path.join(os.path.dirname(SKILL), "setup", "data", "starter_merchants.json")
-
-
-TECH_MAX_HOLDINGS = 500   # a page limit, not a user's: no limit is set on how many they hold
 
 
 def _words(s):
@@ -497,6 +496,7 @@ class Plan:
         self.bank = {}                                  # register name -> (balance, asof, is_debt)
         self.filed = collections.defaultdict(set)       # doc key -> months
         self.archive = []                               # (src, dst)
+        self.stubs = []                                 # what each pay stub filed this run says (plan_paystub)
         self.moves = []                                 # rows moving money between accounts, for seen_accounts
         self.delete = []                                # true duplicates
         self.merchant_seen = collections.Counter()      # key -> count
@@ -1272,6 +1272,75 @@ def ask_ai(root, plan, say):
     return info
 
 
+def plan_paystub(ws, plan, path, doc):
+    """A pay stub (schema 25): filed in archive/ under its pay date, like a statement, and no
+    row written — what it says is the plan's, kept on the income flow (pay.py). One that does not
+    add up is not filed: it stays for the user to take out, and they type the figures instead."""
+    name = os.path.basename(path)
+    try:
+        res = parse_once(path, "paystub")
+    except ParserUnavailable:
+        raise
+    except ParseError as e:
+        plan.by_hand.append((name, f"paystub: {e}"))
+        return
+    paid = res["stub"]["date"]
+    dst = os.path.join(ws.root, "archive", f"{paid.replace('-', '')}_{doc['tags'][0]}_{name}")
+    if os.path.exists(dst):
+        base, ext = os.path.splitext(dst)
+        dst = f"{base} (redrop){ext}"
+    plan.archive.append((path, dst))
+    plan.filed[doc["key"]].add(paid[:7])
+    plan.stubs.append(dict(res["stub"], **{"from": os.path.basename(dst)}))
+    plan.file(f"Pay stub of {short(iso_to_date(paid))}", "upd.rec.f_paystub", on=paid)
+
+
+def income_flow(funds):
+    """The income flow that carries each payer's pay (schema 25), or None."""
+    return next((f for f in (funds.get("plan") or {}).get("flows") or [] if f.get("kind") == "income" and f.get("pay")), None)
+
+
+PAY_SAID = {
+    "changed": lambda q: (f"Pay from {q['payer']} went from {money(q['old'])} to {money(q['new'])} in the last two deposits. "
+                          f"Has it changed? Put in a new pay stub, type the new figures, or say it was only this once."),
+    "new": lambda q: (f"{q['payer']} paid {money(q['new'])} more than once, and is not in your plan. Is it another pay? "
+                      f"Put in a pay stub, type the figures, say it was only this once, or that it is not pay."),
+    "stopped": lambda q: f"No pay from {q['payer']} since {short(iso_to_date(q['last']))}. Has it stopped?",
+}
+
+
+def plan_pay(ws, plan):
+    """The month's pay held to the plan's (pay.drift): a question for a payer whose pay changed,
+    one the plan does not have, or one that stopped — each once. Only a plan that carries each
+    payer's pay is held to anything: take-home typed as one figure says nothing per payer."""
+    flow = income_flow(ws.funds)
+    if not flow:
+        return
+    rows, fresh = [], []
+    for a in ws.accounts:
+        if a.get("side") != "asset" or not a.get("ledger") or live.is_closed(a):
+            continue
+        rows += [{"date": r["date"], "amount": float(r["amount"]), "description": r["description"]}
+                 for r in csv_rows(ws.fd(a["ledger"])) if r.get("amount")]
+        new = [{"date": r[0], "amount": float(r[2]), "description": r[1]} for r in plan.ledger.get(a["ledger"], [])]
+        rows += new
+        fresh += new
+    asked = set()
+    for d in ws.decisions.get("decisions", []):
+        f = d.get("facts") or {}
+        if d.get("kind") != "pay" or not f.get("key"):
+            continue
+        asked.add(f["key"])
+        k = pay.key_of(f.get("payer"))
+        if d.get("status") == "open":
+            asked.add(f"{f['ask']}|{k}")
+        if d.get("answer") == "NotPay":
+            asked.add(f"new|{k}")
+    for q in pay.drift(flow["pay"], rows, fresh, asked):
+        plan.decisions.append({"kind": "pay", "default": pay.DEFAULT[q["ask"]], "what": PAY_SAID[q["ask"]](q),
+                               "facts": dict(q, kind="pay")})
+
+
 def plan_export(ws, plan, path, doc):
     name = os.path.basename(path)
     into = doc.get("into")
@@ -1452,6 +1521,12 @@ def write_plan(ws, plan):
         ws.filings["filed"][key] = sorted(set(have) | months)
     if plan.filed:
         jsave(fd("filings.json"), ws.filings)
+    flow = income_flow(ws.funds)
+    if flow and plan.stubs:
+        for s in plan.stubs:
+            flow["pay"] = pay.stub_for(flow["pay"], s)
+        flow["amount"], flow["note"] = pay.month_of(flow["pay"])
+        jsave(fd("funds.json"), ws.funds)
     if plan.decisions:
         for d in plan.decisions:
             ws.decisions.setdefault("decisions", []).append(
@@ -1625,40 +1700,32 @@ def write_history(ws, out):
     jsave(np_, nw)
 
 
-def changed_lines(before, after, sp_before, sp_after):
+def changed_lines(before, after):
+    """What the import changed, as before → after: net worth only (2026-12-10, the maintainer cut
+    the summary to what is worth reading). A month's spending before → after went: it grew
+    because a statement filled in more of the month, not because more was spent, and it counted
+    the rent the line under it leaves out. Cash to invest and the number of holdings went too —
+    the Investing pages say both."""
     out = []
     b, a = before["INVEST"], after["INVEST"]
     if b["netWorth"] != a["netWorth"]:
         out.append(keyed({"label": "Net worth", "from": money(b["netWorth"]), "to": money(a["netWorth"])}, "upd.rec.chg_net_worth"))
-    if b["dryPct"] != a["dryPct"]:
-        out.append(keyed({"label": "Cash to invest", "from": f"{b['dryPct']}%", "to": f"{a['dryPct']}%"}, "upd.rec.chg_dry_powder"))
-    if b["holdings"] != a["holdings"]:
-        out.append(keyed({"label": "Holdings", "from": b["holdings"], "to": a["holdings"]}, "upd.rec.chg_holdings"))
-    for ym in sorted(set(sp_after) | set(sp_before)):
-        if round(sp_before.get(ym, 0)) != round(sp_after.get(ym, 0)):
-            d = datetime.date(int(ym[:4]), int(ym[5:]), 1)
-            out.append(keyed({"label": f"Spending in {LONG[d.month - 1]}", "from": money(sp_before.get(ym, 0)),
-                              "to": money(sp_after.get(ym, 0))}, "upd.rec.chg_spending", month=ym))
     return out
 
 
 def noticed_lines(ws, out, plan):
     inv, rules = out["INVEST"], jload(ws.fd("rules.json"), {})
     lines = []
+    # what the import noticed, said only where it asks something of the user (2026-12-10): cash to
+    # invest only outside its band; a statement to fetch is step 1's to say, not this list's
     for bkt in rules.get("buckets", []):
         if bkt.get("target") and bkt.get("key") == "dry":
             lo, hi = bkt["target"]
-            ok = lo <= inv["dryPct"] <= hi
-            lines.append(keyed({"sev": "ok" if ok else "warn",
-                                "text": f"Cash to invest is {inv['dryPct']}% of the portfolio, {'inside' if ok else 'outside'} your {lo}–{hi}% band."
-                                        + ("" if ok else " Rebalance when you next add money.")},
-                               "upd.rec.dry_inside" if ok else "upd.rec.dry_outside", pct=inv['dryPct'], lo=lo, hi=hi))
-    # No limit on how many holdings is the maintainer's (2026-10-26, again 2026-11-16): the page says
-    # how many and judges nothing. Only a count no page was built for is said, as a fact about
-    # the page, never as a rule about the portfolio.
-    if inv["holdings"] > TECH_MAX_HOLDINGS:
-        lines.append(keyed({"sev": "warn", "text": f"{inv['holdings']} holdings: past {TECH_MAX_HOLDINGS} the Holdings page draws slowly."},
-                           "upd.rec.holdings_many", n=inv['holdings'], max=TECH_MAX_HOLDINGS))
+            if not lo <= inv["dryPct"] <= hi:
+                lines.append(keyed({"sev": "warn",
+                                    "text": f"Cash to invest is {inv['dryPct']}% of the portfolio, outside your {lo}–{hi}% band."
+                                            " Rebalance when you next add money."},
+                                   "upd.rec.dry_outside", pct=inv['dryPct'], lo=lo, hi=hi))
     dep = out.get("WSDEP") or []
     ym = (ws.today.replace(day=1) - datetime.timedelta(days=1)).strftime("%Y-%m")
     last = next((d for d in dep if d["ym"] == ym), None)
@@ -1678,8 +1745,11 @@ def noticed_lines(ws, out, plan):
                                "upd.rec.broker_short", month=ym, amount=money(got), planned=money(plan_m)))
     everyday = rebuild.flow_totals(ws.funds["plan"]).get("everyday")
     sp = spending_by_month(ws.root, rebuild.flow_totals(ws.funds["plan"])["committedNow"], jload(ws.fd("plan.json"), {}))
-    if everyday and sp:
-        m = max(sp)
+    # the newest month every source has reported to its last day (usual.cov_end, the page's own
+    # rule): the newest month with any spending was often half in — a card closing the 20th —
+    # and was judged against a whole month's allowance (2026-12-10)
+    m = usual.cov_end(out.get("STMT_END"))
+    if everyday and m and m in sp:
         mon = LONG[int(m[5:]) - 1]
         over = sp[m] > everyday
         lines.append(keyed({"sev": "warn" if over else "ok",
@@ -1697,15 +1767,6 @@ def noticed_lines(ws, out, plan):
     for g in ws.reg.get("gaps", []):
         if g.get("sev") in ("warn", "bad"):
             lines.append({"sev": g["sev"], "text": f"{g.get('what', '')}. {g.get('fix', '')}".strip()})
-    by_key = {x.get("key"): x for x in ws.accounts}
-    for a in ws.accounts:
-        # no next statement is coming for an account that is closed, or whose statements have ended (live.py)
-        if a.get("src") == "banks.json" and a.get("asof") and a.get("kind") != "Savings" \
-                and live.acct_asked(a, ws.reg.get("documents", []), by_key, ws.today.isoformat()):
-            age = (ws.today - iso_to_date(a["asof"])).days
-            if age > 45:
-                lines.append(keyed({"sev": "warn", "text": f"The {a['inst']} {a['name']} statement is {age} days old. The next one is ready to download."},
-                                   "upd.rec.stale_statement", inst=a['inst'], name=a['name'], n=age))
     return lines
 
 
@@ -1807,7 +1868,9 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     try:
         named = sorted(classify_inbox(ws, plan), key=lambda pd: statement_order(plan, *pd))
         for path, doc in named:
-            if doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
+            if doc.get("parser") == "paystub":
+                plan_paystub(ws, plan, path, doc)
+            elif doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
                     and doc.get("into") not in ("holdings_latest.csv", "ws_activities.csv") and not doc.get("counterparty") \
                     or doc.get("into") == "banks.json":
                 plan_statement(ws, plan, path, doc)
@@ -1819,6 +1882,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     lap("read")
     plan_gaps(ws, plan)
     plan.interest += interest_backfill(ws, plan)
+    plan_pay(ws, plan)
     # The FIRE goal is asked once (1.0.1): a workspace that never answered, with nothing invested,
     # gets one question. Someone already investing reads as yes until they say otherwise.
     pj = jload(ws.fd("plan.json"), {})
@@ -1898,7 +1962,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
 
     snap = snapshots.take(root, plan.archive, plan.delete)
     try:
-        before, sp_before = derive(root), spending_by_month(root)
+        before = derive(root)
         write_plan(ws, plan)
         if answers is not None:
             # the answers the user gave on the look, in this write: a refused one undoes it all
@@ -1922,10 +1986,10 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
             rout = f"✗ exchange rates not fetched ({type(e).__name__}: {e}); the last ones stay"
         say("  rates: " + rout)
         lap("prices")
-        after, sp_after = derive(root), spending_by_month(root)
+        after = derive(root)
         write_history(ws, after)
         after = derive(root)
-        changed = changed_lines(before, after, sp_before, sp_after)
+        changed = changed_lines(before, after)
         noticed = noticed_lines(ws, after, plan)
         lap("history")
         rec = record(ws, plan, changed, noticed, dict(secs))

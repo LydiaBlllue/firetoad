@@ -5289,6 +5289,16 @@
   "zh": "看板、月度导入和建账都使用这一语言。",
   "fr": "Le tableau de bord, l’importation mensuelle et les écrans de configuration l’utilisent tous."
  },
+ "set.pay_detail": {
+  "en": "Worked out from each pay's breakdown. A new figure here clears the breakdown.",
+  "zh": "由每份工资的明细算出。在这里改，明细会清掉。",
+  "fr": "Calculé à partir du détail de chaque paie. Un nouveau montant ici efface ce détail."
+ },
+ "set.pay_confirm": {
+  "en": "Change take-home pay a month to {value}? Each pay's breakdown (gross and deductions) will be cleared.",
+  "zh": "把每月税后收入改成 {value}？每份工资的明细（税前和扣款）会清掉。",
+  "fr": "Changer le salaire net par mois à {value} ? Le détail de chaque paie (brut et retenues) sera effacé."
+ },
  "set.locked": {
   "en": "Calculated from several lines in Budget. To change it, change those lines.",
   "zh": "由月度计划中的几项合计得出。如需修改，请修改相应项目。",
@@ -6193,6 +6203,11 @@
   "en": "{doc} statement (to {upto})",
   "zh": "{doc} 对账单（截至 {upto}）",
   "fr": "relevé {doc} (jusqu’au {upto})"
+ },
+ "upd.rec.f_paystub": {
+  "en": "pay stub ({on})",
+  "zh": "工资单（{on}）",
+  "fr": "talon de paie ({on})"
  },
  "upd.rec.f_statement_again": {
   "en": "{doc} statement (to {upto}, submitted again)",

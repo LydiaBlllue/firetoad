@@ -2,7 +2,7 @@
 """wizard.py — the setup as screens: what each one shows, and what the answers become.
 
 The setup skill is an interview in chat; the local app has no chat. This is the same setup
-with the questions laid out as screens — Files · Accounts · Money in and out · Goal ·
+with the questions laid out as screens — Files · Accounts · Money each month · Goal ·
 Day · Build — in the order the skill asks them, drawn from the draft propose.py makes of the
 first files, and written back into the draft's own shape, so the scaffold runs on exactly the
 answers file the skill would have produced. Nothing here invents a question: every screen is a
@@ -35,6 +35,8 @@ import verbs  # noqa: E402
 import scaffold  # noqa: E402
 import propose  # noqa: E402
 import ready  # noqa: E402
+import pay  # noqa: E402
+import identify  # noqa: E402  the kinds of file the upload takes (ACCEPTS)
 
 ROLES = [("buffer", "Cash on hand", "cash I spend from or keep on hand"),
          ("grow", "Long-term investments", "invested for the long run — the portfolio"),
@@ -138,10 +140,14 @@ def screens(draft, today):
         "accounts": {"rows": accounts, "roles": [{"key": k, "label": l, "why": w} for k, l, w in ROLES],
                      "ask": (q.get("accounts") or {}).get("q"), "missing": (q.get("missing") or {}).get("q"),
                      "cash": (q.get("cash") or {}).get("q"), "kinds": sorted(ADD_KINDS)},
-        "money": {"takeHome": {"suggest": plan.get("takeHome"), "ask": (q.get("pay") or {}).get("q")},
+        "money": {"takeHome": {"suggest": plan.get("takeHome"), "ask": (q.get("pay") or {}).get("q"),
+                               # each payer the files show, its deposit and how often it pays,
+                               # and the deposits set aside, dated (pay.py): the screen draws a
+                               # row a payer, each part of it correctable
+                               "pay": [{k: x.get(k) for k in ("name", "per", "every", "sure", "extra", "stub")} for x in plan.get("pay") or []],
+                               "often": [[k, pay.EVERY[k]] for k in pay.ORDER]},
                   "invest": {"suggest": plan.get("invest"), "ask": (q.get("invest") or {}).get("q")},
                   "everyday": {"suggest": plan.get("everyday"), "ask": (q.get("everyday") or {}).get("q")},
-                  "committed": {"ask": (q.get("committed") or {}).get("q")},
                   "planBase": {"suggest": plan.get("planBase") or plan.get("everyday"), "ask": (q.get("planBase") or {}).get("q")},
                   "pensions": {"ask": (q.get("pensions") or {}).get("q")}},
         "goal": {"ask": (q.get("fire") or {}).get("q")},
@@ -168,7 +174,8 @@ def state(root, say=None):
     today = datetime.date.today().isoformat()
     rc, rl = ready_lines(root)
     res = {"demo": is_demo(root), "ready": {"rc": rc, "lines": rl, **ready.check(root)}, "blocking": blocking(root),
-           "files": inbox_files(root), "draft": None, "screens": None, "today": today}
+           "files": inbox_files(root), "draft": None, "screens": None, "today": today,
+           "accepts": list(identify.ACCEPTS)}
     who = "the demo is still here" if res["demo"] else "this folder is already somebody's"
     emit(f"=== setup — {who} · {len(res['files'])} file(s) in inbox/ ===")
     for l in rl:
@@ -274,6 +281,47 @@ def merge(draft, answers, today):
             plan[k] = int(round(v))
         elif m.get(k, None) == "":
             plan.pop(k, None)
+    # Pay as the user left it on the screen: one entry a payer, in the draft's order, each the
+    # deposit and how often it comes. Income a month is their sum, worked out here and not taken
+    # from the page, and the note beside it says what it is made of (pay.py). With no payer the
+    # screen has one box for the month, and answers with no pay (the chat's) keep the amount
+    # they give.
+    paid = plan.pop("pay", None) or []
+    given = m.get("pay") or []
+    if given and pay.regular(paid):
+        for x, ans in zip(paid, given):
+            ans = ans if isinstance(ans, dict) else {"every": ans}
+            per = _num(ans.get("per"))
+            if x.get("per") is None and per is None:
+                continue                         # a one-off: said, never a payer
+            if per is not None:
+                x["per"] = per
+            if ans.get("every") in pay.EVERY:
+                x["every"] = ans["every"]
+            x["monthly"] = pay.monthly(x["per"], x["every"])
+            # what the stub says, or what the user typed of it (2026-12-10): a part left empty
+            # is None; a stub's figures changed by hand are the user's, `from` "typed"
+            if isinstance(ans.get("stub"), dict):
+                was = x.get("stub") or {}
+                st = {k: _num(ans["stub"].get(k)) for k in pay.PARTS}
+                if st["gross"] is not None and st["net"] is None:
+                    # the screen works net out as it is typed; it is kept the same way
+                    st["net"] = round(st["gross"] - sum(st[k] or 0 for k in pay.DEDUCTIONS), 2)
+                if any(v is not None for v in st.values()):
+                    same = was and all(st[k] == was.get(k) for k in pay.PARTS)
+                    x["stub"] = dict(st, date=was.get("date"), **{"from": was.get("from") if same else "typed"})
+                else:
+                    x.pop("stub", None)
+        whole = pay.total(paid)
+        plan["payKept"] = pay.kept(paid)
+        if whole:
+            plan["takeHome"] = whole
+            plan["takeHomeNote"] = pay.said(paid)
+        else:
+            plan.pop("takeHome", None)
+            plan.pop("takeHomeNote", None)
+    elif paid and (plan.get("takeHome") is None or abs(plan["takeHome"] - (pay.total(paid) or 0)) > 1):
+        plan.pop("takeHomeNote", None)       # an amount of the user's own: the note was not about it
     committed = []
     for c in m.get("committed") or []:
         amt = _num(c.get("amount"))

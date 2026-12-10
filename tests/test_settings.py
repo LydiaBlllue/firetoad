@@ -164,5 +164,25 @@ class TheReturn(unittest.TestCase):
         self.assertEqual(f["plan.json"], {"growth": 7, "changed": {"growth": "2026-11-15"}})
 
 
+class TakeHomeWithPay(unittest.TestCase):
+    """Take-home made of each payer's pay (schema 25) is their sum; a new total from Settings is
+    not, and the breakdown goes with the old total (2026-12-10)."""
+    def f(self):
+        return files(flows=[{"key": "pay", "kind": "income", "amount": 5800, "note": "Pay of $2,900 twice a month.",
+                             "pay": [{"payer": "ACME", "every": "twice", "per": 2900, "gross": 4100, "net": 2900, "from": "typed"}]}])
+
+    def test_a_new_total_drops_the_breakdown(self):
+        fs = self.f()
+        settings.write("takeHome", 6000, fs, "2026-12-10")
+        row = fs["funds.json"]["plan"]["flows"][0]
+        self.assertEqual(row["amount"], 6000)
+        self.assertNotIn("pay", row); self.assertNotIn("note", row)
+
+    def test_the_same_total_keeps_it(self):
+        fs = self.f()
+        settings.write("takeHome", 5800, fs, "2026-12-10")
+        self.assertIn("pay", fs["funds.json"]["plan"]["flows"][0])
+
+
 if __name__ == "__main__":
     unittest.main()

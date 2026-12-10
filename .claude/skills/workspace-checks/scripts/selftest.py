@@ -545,6 +545,15 @@ def m_until_not_a_month(r):
     def f(d):
         next(x for x in d["documents"] if (x.get("file") or "").lower().endswith(".pdf"))["until"] = "2026-08-20"
     edit_json(r, layout.rel("accounts.json"), f)
+def m_pay_does_not_add_up(r):
+    # A pay stub's breakdown edited so gross less the deductions is no longer net (schema 25):
+    # the page would show a gross and deductions that do not make the pay that arrives.
+    def f(d):
+        inc = next(x for x in d["plan"]["flows"] if x.get("kind") == "income")
+        per = float(inc.get("amount") or 4000) / 2
+        inc["pay"] = [{"payer": "ACME PAYROLL", "every": "twice", "per": per, "gross": per + 900, "tax": 500,
+                       "cpp": 200, "ei": 60, "pension": 0, "other": 0, "net": per, "from": "typed"}]
+    edit_json(r, layout.rel("funds.json"), f)
 def m_decision_no_default(r):
     # An empty queue (a user with nothing waiting) gets one item planted without its default;
     # this used to index [0] and crash the whole selftest in such a workspace (2026-09-10).
@@ -690,6 +699,7 @@ CASES = [
     ("D32", "a statement's opening edited so it meets nothing", m_statement_edited, "find"),
     ("D33", "an account closed before its own ledger ends", m_closed_account_with_rows_after, "find"),
     ("D33", "a document's last month that is not a month", m_until_not_a_month, "find"),
+    ("D34", "a pay breakdown whose gross less deductions is not net", m_pay_does_not_add_up, "find"),
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
     ("S11", "a sentence typed into the page code",          m_typed_english,      "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
@@ -1882,9 +1892,11 @@ def update_check(root, base):
 
 
 def strip_statement(ws, m):
-    """Take one statement's rows out of its ledger — or, for a card, out of spending.csv — and
-    the copies of its balance, drop the PDF into inbox/ under the bank's own filename, the way
-    update_check does."""
+    """Take one statement's rows out of its ledger and out of spending.csv — a card's rows are
+    only there; a bank account's bills (the rent, the hydro) are in both — and the copies of its
+    balance, drop the PDF into inbox/ under the bank's own filename, the way update_check does.
+    Until 2026-12-10 a bank statement's bills stayed in spending.csv and the import added them
+    again: the walk-through saw September's rent twice."""
     fd = lambda n: layout.path(ws, n)
     reg = json.load(open(fd("accounts.json"), encoding="utf-8"))
     docs = {d["key"]: d for d in reg["documents"]}; by_key = {a["key"]: a for a in reg["accounts"]}
@@ -1893,12 +1905,13 @@ def strip_statement(ws, m):
     doc = docs[m["doc"]]; acc = by_key[doc["covers"][0]]
     tag = re.search(r"(\d{8})\.pdf$", m["file"]).group(1)
     end = datetime.date(int(tag[:4]), int(tag[4:6]), int(tag[6:]))
-    if not acc.get("ledger"):
-        # a card: its rows are spending.csv's, and its balance is a debt known again on import
+    if acc.get("spendTag"):
         sp = [r for r in csv.DictReader(open(fd("spending.csv"), encoding="utf-8"))
               if not r["note"].endswith(f"[{acc['spendTag']}/{tag}]")]
         with open(fd("spending.csv"), "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"]); w.writeheader(); w.writerows(sp)
+    if not acc.get("ledger"):
+        # a card: its balance is a debt known again on import
         for p, side in (("banks.json", "debts"), ("accounts.json", "accounts")):
             j = json.load(open(fd(p), encoding="utf-8"))
             for x in j[side]:

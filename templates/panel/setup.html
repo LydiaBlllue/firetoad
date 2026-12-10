@@ -32,6 +32,41 @@ table.acc.money tr.sum td{border-bottom:0;border-top:1px solid var(--ink);paddin
 table.acc.money tr.sum td.num b{font-size:16px}
 table.acc.money small.warn{color:var(--warn)}
 table.acc.money small.bad{color:var(--bad)}
+table.acc.money .payl{font-size:12px;color:var(--ink-2);margin-top:4px}
+table.acc.money .payl select{min-width:0;font-size:12px;padding:2px 6px;margin:0 2px}
+table.acc.money .payl{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+table.acc.money .payl input.amt{width:84px;max-width:84px;font-size:12px;padding:2px 6px;border-color:var(--border);background:#fff;text-align:right}
+table.acc.money .payl select.warn{border-color:var(--warn)}
+table.acc.money td.num .lnk{margin-left:10px;font-size:12px}
+table.acc.money .payed{margin-top:6px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#fff}
+table.acc.money .payl .who{min-width:150px;color:var(--ink)}
+.moneyres{display:flex;gap:10px;margin-top:12px}
+/* income: a card a pay (2026-12-10) */
+.paycard{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+.paycard .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.paycard .top .who{display:block;font-weight:600;color:var(--ink)}
+.paycard small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.paycard small.warn,.paycard .warn{color:var(--warn)}
+.paycard .right{white-space:nowrap;font-variant-numeric:tabular-nums}
+.paycard .right .lnk{margin-left:10px;font-size:12px}
+.paycard .right input.amt{width:110px}
+.paycard .payl{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--ink-2);margin-top:8px}
+.paycard .payl input.amt{width:84px;max-width:84px;font-size:12px;padding:2px 6px;text-align:right}
+.paycard .payl select{min-width:0;font-size:12px;padding:2px 6px}
+.paycard .payl select.warn{border-color:var(--warn)}
+.stubg{display:grid;grid-template-columns:1fr auto;gap:3px 16px;font-size:13px;margin-top:8px;max-width:360px}
+.stubg .k{color:var(--muted)}
+.stubg .n{text-align:right;font-variant-numeric:tabular-nums}
+.stubg .net{font-weight:600;color:var(--ink);border-top:1px solid var(--border);padding-top:3px}
+.stubg input.amt{width:96px;font-size:12px;padding:2px 6px;text-align:right;justify-self:end}
+.stubch .lnk{font-size:12px}
+.stubact{display:flex;gap:8px;margin-top:10px}
+.paycard details.how summary{font-size:12px;color:var(--link,var(--ink-2));cursor:pointer;margin-top:6px}
+.paysum{display:flex;justify-content:space-between;font-weight:600;padding:10px 2px 0;border-top:1px solid var(--border);margin-top:10px}
+table.acc.money tr.prev td{color:var(--muted)}
+.moneyres .m{flex:1;background:var(--pill);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--muted)}
+.moneyres .m b{display:block;font-size:18px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.moneyres small.bad{display:block;color:var(--bad)}
 table.acc .fixed{color:var(--ink-2)}
 .kv.wide{grid-template-columns:auto 1fr;max-width:none}
 .kv.wide span:nth-child(even){text-align:left}
@@ -229,11 +264,14 @@ table.cm input{width:100%}
   var W = {{WS}};
   var LROW = {{LANG_ROW}};   // this language's row of languages.py: money, which counts are singular
   var INBOX = "{{INBOX}}";
-  var A = {user: '', born: '', importDay: '', accounts: {}, added: [], money: {committed: [], pensions: []}, goal: ''};
-  // Five screens here and a sixth step, categorizing, that the panel shows (2026-12-04:
+  var refused = [];   // files the last upload refused for their kind (identify.ACCEPTS), said once on the files step
+  var A = {user: '', born: '', importDay: '', accounts: {}, added: [], money: {pensions: []}, goal: ''};
+  // Six screens here and a seventh step, categorizing, that the panel shows (2026-12-04:
   // the flow first, then the look). `locked` while the build runs: no way back and no Skip under
-  // a run. `ended` once it is built: 5 when there is something to categorize, 6 when nothing is.
-  var NAMES = [W.w_s1, W.w_s2, W.w_s4, W.w_s5, W.w_s7, W.w_s8];
+  // a run. `ended` once it is built: 6 when there is something to categorize, 7 when nothing is.
+  // income and spending are two screens (2026-12-10, the maintainer: 收支页面分开)
+  var NAMES = [W.w_s1, W.w_s2, W.w_s_income, W.w_s_spend, W.w_s5, W.w_s7, W.w_s8];
+  var CHECK = 5;        // the last screen, the check before the build
   // What the user changed on an account is kept by the account, not by its row: on one screen
   // with the files, a file dropped after a change draws the rows again in another order, and by
   // row the change landed on another account (2026-12-04).
@@ -242,11 +280,11 @@ table.cm input{width:100%}
   // "Change" on the last screen's check goes back to the screen a line was answered on, and that
   // screen's button comes straight back to the check: `ret` says the user is on such a visit
   var ret = false;
-  function on(n){ step = ret ? 4 : n; ret = false; draw(); }
+  function on(n){ step = ret ? CHECK : n; ret = false; draw(); }
   var $ = function(id){ return document.getElementById(id); };
   function fmt(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] == null ? '' : o[k]; }); }
   // a count's form by the language's rule (languages.py `one`): W[key_one] or W[key_many]
-  function fmtN(k, n){ return fmt(W[k + ((LROW.one || [1]).indexOf(Number(n)) >= 0 ? '_one' : '_many')] || W[k] || k, {n: n}); }
+  function fmtN(k, n, o){ o = o || {}; o.n = n; return fmt(W[k + ((LROW.one || [1]).indexOf(Number(n)) >= 0 ? '_one' : '_many')] || W[k] || k, o); }
   // an amount as the language writes it: "$1,234.56", 「1 234,56 $」
   function cash(v, dp){ return (Number(v) < 0 ? '\u2212' : '') + (LROW.money || '{sym}{n}').replace('{sym}', '$')
     .replace('{n}', Math.abs(Number(v)).toLocaleString(LROW.locale || 'en-CA', {minimumFractionDigits: dp, maximumFractionDigits: dp})); }
@@ -296,11 +334,11 @@ table.cm input{width:100%}
     NAMES.forEach(function(n, i){
       // a step already done is a way back to it (the same as pressing Back that many times)
       // on a visit back from the check, the screens after this one are answered too
-      var was = i !== at && (i < at || (ret && i < 4));
+      var was = i !== at && (i < at || (ret && i < CHECK));
       var d = el('li', was ? 'done' : (i === at ? 'on' : '')), b = el(was && back ? 'button' : 'span', null, '<i>' + (was ? '\u2713' : '') + '</i>' + esc(n));
       d.title = n; if (i === at) d.setAttribute('aria-current', 'step');
       // pressed on the last screen's check it is a visit like a line's Change: one button comes back
-      if (was && back) { b.type = 'button'; b.onclick = function(){ if (step === 4) ret = true; step = i; draw(); }; }
+      if (was && back) { b.type = 'button'; b.onclick = function(){ if (step === CHECK) ret = true; step = i; draw(); }; }
       d.appendChild(b); s.appendChild(d);
     });
     var sk = $('skip'); if (sk) sk.disabled = locked || ended != null;
@@ -338,7 +376,6 @@ table.cm input{width:100%}
   // the plan against the pay, said where the numbers are typed (the checker's D13, on screen)
   function planGap(){
     var pay = +A.money.takeHome || 0, ask = (+A.money.invest || 0) + (+A.money.everyday || 0);
-    A.money.committed.forEach(function(c){ if (c.name && c.amount) ask += +c.amount || 0; });
     return pay && ask > pay ? fmt(W.w_over, {ask: money(ask), pay: money(pay), gap: money(ask - pay)}) : '';
   }
   // A run that stopped, in a dialog over the page so nothing on the page moves. Two kinds
@@ -424,9 +461,9 @@ table.cm input{width:100%}
       }
       card.appendChild(el('p', 'q', esc(W.w_files_q)));
       var bring = el('ul', 'bring');
-      [W.w_files_1, W.w_files_2].forEach(function(x){ bring.appendChild(el('li', null, esc(x))); });
+      [W.w_files_1, W.w_files_2, W.w_files_stub].forEach(function(x){ bring.appendChild(el('li', null, esc(x))); });
       card.appendChild(bring);
-      var drop = el('div', 'drop', '<b>' + esc(W.w_drop) + '</b><span><label class="lnk">' + esc(W.w_or_choose) + '<input type="file" multiple hidden id="pick"></label></span>');
+      var drop = el('div', 'drop', '<b>' + esc(W.w_drop) + '</b><span><label class="lnk">' + esc(W.w_or_choose) + '<input type="file" multiple hidden id="pick" accept="' + esc((S.accepts || []).join(',')) + '"></label></span>');
       card.appendChild(drop);
       var ul = el('ul', 'files');
       // beside each file, the account it was read as and the day its statement ends (2026-12-04:
@@ -437,7 +474,7 @@ table.cm input{width:100%}
         if (t && t.accounts.length) t.accounts.forEach(function(a){
           li.appendChild(el('small', null, esc([a.inst, W['kind_' + a.kind] || a.kind, a.account ? '\u2026' + a.account : ''].filter(Boolean).join(' ')) + '<em>' + esc(a.to || '') + '</em>'));
         });
-        else if (t) li.appendChild(el('small', t.what ? null : 'no', esc(t.what === 'broker' ? W.w_told_broker : (t.what === 'shot' ? W.w_told_shot : W.w_told_no))));
+        else if (t) li.appendChild(el('small', t.what ? null : 'no', esc(t.what === 'broker' ? W.w_told_broker : (t.what === 'shot' ? W.w_told_shot : (t.what === 'stub' ? W.w_told_stub : W.w_told_no)))));
         // Remove, beside every file (2026-12-08): the file leaves the app (/api/trash; it goes to
         // the computer's Trash) and the accounts are drafted again without it. An account read
         // from a file dropped by mistake could not be taken off this screen before.
@@ -464,6 +501,7 @@ table.cm input{width:100%}
       } else card.appendChild(ul);
       if (!(S.files || []).length) card.appendChild(el('p', 'ok', esc(W.w_files_none_ok)));
       var msg = el('div', 'hint'); card.appendChild(msg);
+      if (refused.length) { msg.className = 'hint bad'; msg.style.whiteSpace = 'pre-line'; msg.textContent = refused.join('\n'); refused = []; }
       var qa = el('div', 'qa', '<b>' + esc(W.w_how_long) + '</b>');
       var kv = el('div', 'kv');
       [[W.w_long_1, W.w_long_1v], [W.w_long_2, W.w_long_2v], [W.w_long_3, W.w_long_3v]].forEach(function(r){
@@ -477,11 +515,14 @@ table.cm input{width:100%}
         msg.textContent = W.w_saving;
         api('POST', '/api/inbox', fd).then(function(r){
           if (!r.ok) { msg.textContent = r.error && r.error.text || 'failed'; return; }
+          // a kind of file nothing reads was not let in: said by name, after the screen is drawn again
+          var no = (r.data || []).filter(function(f){ return f.code === 'format'; }).map(function(f){ return fmt(W.w_refused_format, {name: f.name}); });
           msg.textContent = W.w_reading;
           return api('GET', '/api/setup').then(function(r2){
             if (r2.ok) { S = r2.data; }
             // the row offered for typing an account, still empty, gives way to what the files say
             A.added = A.added.filter(function(x){ return (x.inst || '').trim() || (x.name || '').trim() || (x.balance || '').trim(); });
+            refused = no;
             draw();
           });
         }).catch(function(e){ msg.textContent = String(e); });
@@ -606,104 +647,228 @@ table.cm input{width:100%}
         if (A.added.some(halfDone)) { showHalf = true; drawAdded(); why(card, W.w_why_added); return; }
         on(2);
       } : null, null, ok ? '' : W.w_need_h);
-    } else if (step === 2) {
-      // Three amounts, each filled in from the files, and what is left for everyday worked out:
-      // the user does no sums (2026-11-12: take-home, investing and everyday were
-      // three boxes that had to add up, with a warning when they did not). Nothing here is one
-      // user's case: what starts after work stops is asked on the next screen, of those who
-      // want that tracked.
-      var m = scr.money;
-      card.appendChild(el('h2', null, esc(W.w_money_h)));
-      card.appendChild(el('p', 'q', esc((S.files || []).length ? W.w_money_q : W.w_money_typed_q)));
-      var tb = el('table', 'acc money'); card.appendChild(tb);
-      function mrow(label, hint, input){
-        var tr = el('tr'), c1 = el('td'), c2 = el('td', 'num');
-        c1.appendChild(el('span', null, esc(label))); if (hint) c1.appendChild(el('small', null, esc(hint)));
-        c2.appendChild(input); tr.appendChild(c1); tr.appendChild(c2); tb.appendChild(tr); return tr;
-      }
-      function amt(v){ var x = text(v == null ? '' : v, W.w_amonth, 'amt'); x.inputMode = 'decimal'; return x; }
-      var th = amt(A.money.takeHome != null ? A.money.takeHome : (m.takeHome.suggest || ''));
-      var noFiles = !(S.files || []).length;
-      mrow(W.w_take, m.takeHome.suggest ? fmt(W.w_take_hint, {per: money(m.takeHome.suggest / 2)}) : (noFiles ? W.w_take_typed : W.w_take_nohint), th);
-      var fixedAt = tb.rows.length;
-      function drawFixed(){
-        while (tb.rows.length > fixedAt && tb.rows[fixedAt].getAttribute('data-fixed')) tb.deleteRow(fixedAt);
-        var before = tb.rows[fixedAt] || null;
-        A.money.committed.forEach(function(c, n){
-          var tr = el('tr'); tr.setAttribute('data-fixed', '1');
-          var c1 = el('td'), c2 = el('td', 'num');
-          var nm = text(c.name || '', W.w_committed_ph); nm.oninput = function(){ c.name = nm.value; calc(); }; c1.appendChild(nm);
-          var am = amt(c.amount || ''); am.oninput = function(){ c.amount = am.value; calc(); }; c2.appendChild(am);
-          var rm = el('button', 'lnk', '×'); rm.type = 'button'; rm.setAttribute('aria-label', 'remove'); rm.style.marginLeft = '6px';
-          rm.onclick = function(){ A.money.committed.splice(n, 1); drawFixed(); calc(); }; c2.appendChild(rm);
-          tr.appendChild(c1); tr.appendChild(c2); tb.insertBefore(tr, before);
-        });
-        var tr = el('tr'); tr.setAttribute('data-fixed', '1');
-        var c1 = el('td'), c2 = el('td', 'num');
-        if (!A.money.committed.length && A.money.fixedAns !== 'no') {
-          // Rent is seldom in a statement in a form a program can name, so "none found" was said
-          // to everyone and the rate below it was worked out without it. It is asked instead,
-          // and what is kept waits for the answer (2026-12-02).
-          A.money.fixedAns = '';
-          c1.appendChild(el('span', null, esc(W.w_fixed_q)));
-          var ps = el('div', 'pills'); ps.style.justifyContent = 'flex-end';
-          [['yes', W.w_fixed_yes], ['no', W.w_fixed_no]].forEach(function(o){
-            var b = el('button', 'pl', esc(o[1])); b.type = 'button';
-            b.onclick = function(){ A.money.fixedAns = o[0]; if (o[0] === 'yes') A.money.committed.push({afterFire: true}); drawFixed(); calc(); };
-            ps.appendChild(b);
-          });
-          c2.appendChild(ps);
-        } else {
-          c1.appendChild(el('span', null, esc(W.w_committed)));
-          if (!A.money.committed.length) c1.appendChild(el('small', null, esc(W.w_fixed_no)));
-          var add = el('button', 'btn sm', esc(W.w_add_one)); add.type = 'button';
-          add.onclick = function(){ A.money.fixedAns = 'yes'; A.money.committed.push({afterFire: true}); drawFixed(); calc(); }; c2.appendChild(add);
-        }
-        tr.appendChild(c1); tr.appendChild(c2); tb.insertBefore(tr, before);
-      }
-      // What is kept and its share of the pay: the same two lines whether the user moves money
-      // out first or spends first and keeps the rest, so nobody is asked which they are
-      // (2026-11-13). Everyday spending is what the cards spent; the transfer to the
-      // broker is a row only when the files show one, and it is a part of what is kept.
-      var ev = amt(A.money.everyday != null ? A.money.everyday : (m.everyday.suggest || ''));
-      mrow(W.w_spend, m.everyday.suggest ? fmt(W.w_left_cards, {sug: whole(m.everyday.suggest)}) : (noFiles ? W.w_spend_typed : W.w_none_found), ev);
-      var keptVal = el('b'), keptHint = el('small'), rateVal = el('span');
-      var keptTr = el('tr', 'sum'), k1 = el('td'), k2 = el('td', 'num');
-      k1.appendChild(el('span', null, '<b>' + esc(W.w_kept) + '</b>')); k1.appendChild(keptHint);
-      k2.appendChild(keptVal); keptTr.appendChild(k1); keptTr.appendChild(k2); tb.appendChild(keptTr);
-      var rateTr = el('tr'), r1 = el('td'), r2 = el('td', 'num');
-      r1.appendChild(el('span', null, esc(W.w_rate))); r1.appendChild(el('small', null, esc(W.w_rate_hint))); r2.appendChild(rateVal);
-      rateTr.appendChild(r1); rateTr.appendChild(r2); tb.appendChild(rateTr);
-      // the transfer to the broker is a row always (2026-11-29): with no file it is typed, like the rest
-      var hasInv = true, invFrom = !!m.invest.suggest;
-      var inv = amt(A.money.invest != null ? A.money.invest : (m.invest.suggest || '')), invHint = null;
-      invHint = mrow(W.w_invest_of, invFrom ? W.w_from_files : W.w_invest_typed, inv).querySelector('small');
-      drawFixed();
+    } else if (step === 2 || step === 3) {
+      // Income and spending are two screens (2026-12-10, the maintainer: 收支页面分开). Income is
+      // a card a pay (chosen from three drawn candidates): the deposit and how often, where it was
+      // read from, and what a pay stub says — gross, the deductions, net — or two buttons of one
+      // size, Add a pay stub and Type it (the maintainer: both, the stub recommended, said why).
+      // Spending is the screen before it less the income line: every day, to the broker, and what
+      // is kept. Rent, a mortgage and loans are not asked: what is paid today is in the spending
+      // the files show already (2026-12-10).
+      var m = scr.money, noFiles = !(S.files || []).length;
       function num(v){ var x = parseFloat(String(v == null ? '' : v).replace(/[$,\s]/g, '')); return isNaN(x) ? 0 : x; }
-      function calc(){
-        var pay = num(th.value), fixed = 0;
-        // not known yet: the question is not answered, or a row is still half filled in
-        var open_ = A.money.committed.length ? A.money.committed.some(function(c){ return !(c.name && c.amount); }) : A.money.fixedAns !== 'no';
-        A.money.committed.forEach(function(c){ if (c.name && c.amount) fixed += num(c.amount); });
-        var kept = pay - fixed - num(ev.value);
-        keptHint.className = ''; keptHint.textContent = '';
-        if (pay && String(ev.value).trim() && !open_) {
-          keptVal.textContent = cash(Math.round(kept), 0);
-          rateVal.textContent = Math.round(kept / pay * 100) + '%';
-          if (kept < 0) { keptHint.textContent = W.w_kept_neg; keptHint.className = 'bad'; }
-        } else { keptVal.textContent = '—'; rateVal.textContent = '—'; }
-        if (invHint) {
-          var over = pay && num(inv.value) > Math.max(kept, 0);
-          invHint.textContent = over ? W.w_invest_over : (invFrom ? W.w_from_files : W.w_invest_typed); invHint.className = over ? 'warn' : '';
-        }
-      }
       function whole(v){ return cash(Math.round(+v), 0); }
-      [th, inv, ev].forEach(function(x){ x.addEventListener('input', calc); }); calc();
-      nav(card, true, function(){
-        A.money.takeHome = th.value; A.money.invest = hasInv ? inv.value : ''; A.money.everyday = ev.value;
-        on(3);
-      });
-    } else if (step === 3) {
+      function dollars(v){ return cash(v, Math.round(v * 100) % 100 ? 2 : 0); }
+      function amt(v, ph){ var x = text(v == null ? '' : v, ph == null ? W.w_amonth : ph, 'amt'); x.inputMode = 'decimal'; return x; }
+      function change(host, label, open){
+        var ch = el('button', 'lnk', esc(W.w_change)); ch.type = 'button'; ch.setAttribute('aria-label', W.w_change + ' — ' + label);
+        ch.onclick = function(){ ch.remove(); open(); };
+        host.appendChild(ch);
+      }
+      var paid = m.takeHome.pay || [], often = m.takeHome.often || [];
+      var PARTS = ['gross', 'tax', 'cpp', 'ei', 'pension', 'other'];
+      // the answers are kept by the payer's name, so a stub added (the list drawn again) keeps them
+      if (!A.money.pay || A.money.payFor !== paid.map(function(x){ return x.name + '|' + (x.stub && x.stub.from || ''); }).join('/')) {
+        var old = {}; (A.money.pay || []).forEach(function(a){ old[a.name] = a; });
+        A.money.pay = paid.map(function(x){
+          var o = old[x.name] && !(x.stub && x.stub.from && old[x.name].stubFrom !== x.stub.from) ? old[x.name] : null;
+          return o || {name: x.name, per: x.per, every: x.every, stub: x.stub ? JSON.parse(JSON.stringify(x.stub)) : null, stubFrom: x.stub && x.stub.from};
+        });
+        A.money.payFor = paid.map(function(x){ return x.name + '|' + (x.stub && x.stub.from || ''); }).join('/');
+      }
+      function perMonth(k){ var f = 0; often.forEach(function(o){ if (o[0] === k) f = o[1]; }); return f; }
+      function payMonth(){
+        var t = 0;
+        paid.forEach(function(x, i){ var a = A.money.pay[i]; if (a && a.every && a.per != null && a.per !== '') t += Math.round(num(a.per) * perMonth(a.every)); });
+        return t;
+      }
+      var payers = paid.filter(function(x){ return x.every || x.per != null; });
+
+      if (step === 2) {
+        card.appendChild(el('h2', null, esc(W.w_income_h)));
+        card.appendChild(el('p', 'q', esc(W.w_income_q)));
+        var msg = el('div', 'hint');
+        var sumV = el('b'), incBox = null;
+        // a pay stub for one payer: a PDF only; read where it lands (the files are read again),
+        // and one nothing reads is taken out again and the parts open to be typed
+        function putStub(i, a, done){
+          var pick = el('input'); pick.type = 'file'; pick.accept = '.pdf,application/pdf';
+          pick.onchange = function(){
+            var f = pick.files && pick.files[0]; if (!f) return;
+            if (!/\.pdf$/i.test(f.name)) { done(W.w_stub_pdf_only); return; }
+            var fd = new FormData(); fd.append('file', f, f.name);
+            msg.textContent = W.w_reading;
+            api('POST', '/api/inbox', fd).then(function(r){
+              if (!r.ok) { msg.textContent = r.error && r.error.text || 'failed'; return; }
+              return api('GET', '/api/setup').then(function(r2){
+                msg.textContent = '';
+                if (r2.ok) S = r2.data;
+                var told = ((S.screens && S.screens.files) || []).filter(function(t){ return t.file === f.name; })[0];
+                if (told && told.what === 'stub') { draw(); return; }
+                // not a pay stub anything reads: out of the app again, and typed instead
+                api('POST', '/api/trash', {file: f.name}).catch(function(){}).then(function(){
+                  return api('GET', '/api/setup').then(function(r3){ if (r3.ok) S = r3.data; a.open = true; a.note = W.w_stub_unread; draw(); });
+                });
+              });
+            }).catch(function(e){ msg.textContent = String(e); });
+          };
+          pick.click();
+        }
+        function stubGrid(x, a, card1){
+          var st = a.stub || {}, g = el('div', 'stubg'), boxes = {};
+          var typing = a.open || (a.stub && a.stub.from === 'typed') || false;
+          var netV = el('span', 'n'), off = el('div', 'warn');
+          function net(){ var n = num(st.gross); PARTS.slice(1).forEach(function(k){ n -= num(st[k]); }); return Math.round(n * 100) / 100; }
+          function said(){
+            var filled = st.gross != null && st.gross !== '';
+            netV.textContent = filled ? dollars(net()) : '—';
+            off.textContent = filled && a.per != null && Math.abs(net() - num(a.per)) > Math.max(1, num(a.per) * 0.01)
+              ? fmt(W.w_stub_off, {net: dollars(net()), per: dollars(num(a.per))}) : '';
+          }
+          PARTS.forEach(function(k){
+            g.appendChild(el('span', 'k', esc(W['w_stub_' + k])));
+            var v = st[k];
+            if (typing) {
+              var b = amt(v == null ? '' : v, ''); b.setAttribute('aria-label', W['w_stub_' + k]); boxes[k] = b;
+              b.oninput = function(){ a.stub = a.stub || {}; a.stub[k] = b.value; a.stub.from = 'typed'; st = a.stub; said(); };
+              g.appendChild(b);
+            } else g.appendChild(el('span', 'n', esc(v == null ? '—' : (k === 'gross' ? '' : '− ') + dollars(+v))));
+          });
+          g.appendChild(el('span', 'k net', esc(W.w_stub_net))); netV.className = 'n net'; g.appendChild(netV);
+          card1.appendChild(g); card1.appendChild(off); said();
+          return g;
+        }
+        paid.forEach(function(x, i){
+          if (!x.every && x.per == null) return;          // a one-off: said under the sum, never a card
+          var a = A.money.pay[i], c = el('div', 'paycard'), top = el('div', 'top'), left = el('div'), right = el('div', 'right');
+          left.appendChild(el('span', 'who', esc(x.name || W.w_stub_payer)));
+          var from = a.stub && a.stub.from && a.stub.from !== 'typed' && x.stub && x.stub.date
+            ? fmt(W.w_from_stub, {day: new Date(x.stub.date + 'T00:00:00').toLocaleDateString(LROW.tag || 'en-CA', {month: 'short', day: 'numeric'})})
+            : (x.name ? W.w_from_bank : '');
+          var src = el('small', null, esc([a.every ? W['w_every_' + a.every] : '', from].filter(Boolean).join(' · ')));
+          left.appendChild(src);
+          var perV = el('span', null, esc(fmt(W.w_per_time, {amt: dollars(num(a.per))})));
+          right.appendChild(perV);
+          top.appendChild(left); top.appendChild(right); c.appendChild(top);
+          // the deposit and how often, open from the start when the days cannot tell how often
+          var ed = el('div', 'payl'), per = amt(a.per, ''), sel = el('select');
+          per.setAttribute('aria-label', (x.name || W.w_stub_payer) + ' — ' + W.w_pay_each);
+          often.forEach(function(o){ var op = el('option', null, esc(W['w_every_' + o[0]])); op.value = o[0]; if (o[0] === a.every) op.selected = true; sel.appendChild(op); });
+          if (!a.every) { var none = el('option', null, ''); none.value = ''; none.selected = true; sel.insertBefore(none, sel.firstChild); }
+          sel.setAttribute('aria-label', x.name || W.w_stub_payer);
+          var unsure = (!x.sure || !a.every) && !a.checked;
+          if (unsure) sel.classList.add('warn');
+          ed.appendChild(el('span', null, esc(W.w_pay_each))); ed.appendChild(per); ed.appendChild(sel);
+          per.oninput = function(){ a.per = per.value; perV.textContent = fmt(W.w_per_time, {amt: dollars(num(a.per))}); total(); };
+          sel.onchange = function(){ a.every = sel.value; a.checked = true; sel.classList.remove('warn'); if (warn) { warn.remove(); warn = null; } total(); };
+          var warn = unsure ? el('small', 'warn', esc(W.w_pay_unsure)) : null;
+          if (unsure || a.edit) { if (warn) left.appendChild(warn); c.appendChild(ed); }
+          else change(right, x.name || W.w_stub_payer, function(){ a.edit = true; c.insertBefore(ed, top.nextSibling); });
+          // what the stub says, or the two ways to say it
+          var has = a.stub && PARTS.some(function(k){ return a.stub[k] != null && a.stub[k] !== ''; });
+          if (has || a.open) {
+            var g = stubGrid(x, a, c);
+            if (!a.open && a.stub && a.stub.from !== 'typed') {
+              var cg = el('div', 'stubch'); c.appendChild(cg);
+              change(cg, W.w_stub_gross, function(){ a.open = true; draw(); });
+            }
+            if (a.note) { c.appendChild(el('div', 'warn', esc(a.note))); a.note = ''; }
+          } else {
+            var act = el('div', 'stubact');
+            var up = el('button', 'btn', esc(W.w_stub_put)); up.type = 'button';
+            var ty = el('button', 'btn', esc(W.w_stub_type)); ty.type = 'button';
+            var note = el('div', 'warn');
+            up.onclick = function(){ putStub(i, a, function(t){ note.textContent = t; }); };
+            ty.onclick = function(){ a.open = true; draw(); };
+            act.appendChild(up); act.appendChild(ty); c.appendChild(act);
+            c.appendChild(el('small', null, esc(W.w_stub_why)));
+            var how = el('details', 'how', '<summary>' + esc(W.w_stub_how) + '</summary>');
+            how.appendChild(el('p', 'hint', esc(W.w_stub_how_a))); c.appendChild(how);
+            c.appendChild(note);
+          }
+          card.appendChild(c);
+        });
+        if (!payers.length) {
+          // no pay deposit in the files, or no file: the month is typed, or a pay stub brings it
+          var c0 = el('div', 'paycard'), t0 = el('div', 'top'), l0 = el('div'), r0 = el('div', 'right');
+          l0.appendChild(el('span', 'who', esc(W.w_take)));
+          l0.appendChild(el('small', null, esc(noFiles ? W.w_take_typed : W.w_take_nohint)));
+          incBox = amt(A.money.takeHome != null ? A.money.takeHome : '');
+          incBox.addEventListener('input', total); r0.appendChild(incBox);
+          t0.appendChild(l0); t0.appendChild(r0); c0.appendChild(t0);
+          var act0 = el('div', 'stubact'), up0 = el('button', 'btn', esc(W.w_stub_put)); up0.type = 'button';
+          var note0 = el('div', 'warn');
+          up0.onclick = function(){ putStub(-1, {}, function(t){ note0.textContent = t; }); };
+          act0.appendChild(up0); c0.appendChild(act0); c0.appendChild(el('small', null, esc(W.w_stub_why)));
+          var how0 = el('details', 'how', '<summary>' + esc(W.w_stub_how) + '</summary>');
+          how0.appendChild(el('p', 'hint', esc(W.w_stub_how_a))); c0.appendChild(how0); c0.appendChild(note0);
+          card.appendChild(c0);
+        }
+        // deposits set aside (a bonus, a one-off): said, counted in no month
+        var aside = [];
+        paid.forEach(function(x){ (x.extra || []).forEach(function(e){ aside.push(e); }); });
+        if (aside.length === 1) {
+          var d1 = new Date(aside[0].date + 'T00:00:00').toLocaleDateString(LROW.tag || 'en-CA', {month: 'short', day: 'numeric'});
+          card.appendChild(el('p', 'hint', esc(fmt(W.w_pay_left_day, {day: d1, amt: dollars(aside[0].amount)}))));
+        } else if (aside.length) {
+          card.appendChild(el('p', 'hint', esc(fmt(W.w_pay_left_n, {n: aside.length, amt: aside.map(function(e){ return dollars(e.amount); }).join(', ')}))));
+        }
+        var sum = el('div', 'paysum'); sum.appendChild(el('span', null, esc(W.w_take))); sum.appendChild(sumV); card.appendChild(sum);
+        card.appendChild(msg);
+        function income(){ return incBox ? num(incBox.value) : payMonth(); }
+        function total(){ var v = income(); sumV.textContent = v ? whole(v) : '—'; }
+        total();
+        nav(card, true, function(){
+          A.money.takeHome = incBox ? incBox.value : payMonth();
+          on(3);
+        });
+      } else {
+        card.appendChild(el('h2', null, esc(W.w_spend_h)));
+        card.appendChild(el('p', 'q', esc(noFiles ? W.w_money_typed_q : W.w_money_q)));
+        var tb = el('table', 'acc money'); card.appendChild(tb);
+        function row(label){
+          var tr = el('tr'), c1 = el('td'), c2 = el('td', 'num');
+          c1.appendChild(el('span', null, esc(label))); tr.appendChild(c1); tr.appendChild(c2); tb.appendChild(tr);
+          return {left: c1, right: c2, tr: tr};
+        }
+        // a figure read from the files is said until Change opens its box; one not read is a box
+        function figure(label, key, sug, hint){
+          var r = row(label), box = amt(A.money[key] != null ? A.money[key] : (sug || '')), small = el('small', null, esc(hint));
+          r.left.appendChild(small);
+          box.addEventListener('input', calc);
+          if (sug && (A.money[key] == null || num(A.money[key]) === num(sug))) {
+            var said = el('span', null, esc(whole(sug))); r.right.appendChild(said);
+            change(r.right, label, function(){ said.remove(); r.right.appendChild(box); box.focus(); });
+          } else r.right.appendChild(box);
+          return {box: box, hint: small};
+        }
+        var sug = m.everyday.suggest;
+        var ev = figure(W.w_spend, 'everyday', sug, sug ? fmt(W.w_left_cards, {sug: whole(sug)}) : (noFiles ? W.w_spend_typed : W.w_none_found));
+        var invFrom = !!m.invest.suggest, invSaid = invFrom ? W.w_from_files : W.w_invest_typed;
+        var iv = figure(W.w_to_broker, 'invest', m.invest.suggest, invSaid);
+        var pay = num(A.money.takeHome);
+        var ir = row(W.w_income_prev); ir.tr.className = 'prev'; ir.right.appendChild(el('span', null, esc(pay ? whole(pay) : '—')));
+        var res = el('div', 'moneyres'), keptB = el('b'), rateB = el('b'), keptNote = el('small', 'bad');
+        var k = el('div', 'm', esc(W.w_kept)); k.appendChild(keptB); k.appendChild(keptNote);
+        var r = el('div', 'm', esc(W.w_rate)); r.appendChild(rateB);
+        res.appendChild(k); res.appendChild(r); card.appendChild(res);
+        function calc(){
+          var kept = pay - num(ev.box.value);
+          keptNote.textContent = '';
+          if (pay && String(ev.box.value).trim()) {
+            keptB.textContent = whole(kept); rateB.textContent = Math.round(kept / pay * 100) + '%';
+            if (kept < 0) keptNote.textContent = W.w_kept_neg;
+          } else { keptB.textContent = '—'; rateB.textContent = '—'; }
+          var over = pay && num(iv.box.value) > Math.max(kept, 0);
+          iv.hint.textContent = over ? W.w_invest_over : invSaid; iv.hint.className = over ? 'warn' : '';
+        }
+        calc();
+        nav(card, true, function(){
+          A.money.invest = iv.box.value; A.money.everyday = ev.box.value;
+          on(4);
+        });
+      }
+    } else if (step === 4) {
       // One plain question — no "retiring early", which the arithmetic never defines: the target
       // is spending x 12 x 25 and the day is when investments reach it (2026-11-12). What only
       // matters to someone who says yes is asked only then.
@@ -711,9 +876,6 @@ table.cm input{width:100%}
       card.appendChild(el('p', 'q', esc(W.w_goal_means)));
       var pills = el('div', 'pills');
       var extra = el('div');
-      // whoever said on the money screen that they pay rent is not offered rent as the example
-      // of a cost that starts later (2026-12-04: it read as the same question asked twice)
-      var paysRent = A.money.fixedAns === 'yes' || A.money.committed.some(function(c){ return /rent|mortgage|\u623f\u79df|\u623f\u8d37/i.test(c.name || ''); });
       function drawExtra(){
         extra.innerHTML = '';
         if (A.goal !== 'yes') { if (A.goal) extra.appendChild(el('p', 'hint', esc(W.w_goal_hint))); return; }
@@ -721,7 +883,7 @@ table.cm input{width:100%}
         qa.appendChild(el('p', 'hint', esc(W.w_goal_blank)));
         var tb = el('table', 'acc money');
         var r1 = el('tr'), a1 = el('td'), a2 = el('td', 'num');
-        a1.appendChild(el('span', null, esc(W.w_rent))); a1.appendChild(el('small', null, esc(paysRent ? W.w_rent_eg_paid : W.w_rent_eg)));
+        a1.appendChild(el('span', null, esc(W.w_rent))); a1.appendChild(el('small', null, esc(W.w_rent_eg)));
         var rent = text(A.money.imputedRent || '', W.w_amonth, 'amt'); rent.inputMode = 'decimal'; rent.oninput = function(){ A.money.imputedRent = rent.value; };
         a2.appendChild(rent); r1.appendChild(a1); r1.appendChild(a2); tb.appendChild(r1);
         if (!A.money.pensions.length) A.money.pensions = [{name: 'CPP'}, {name: 'OAS'}];
@@ -755,11 +917,11 @@ table.cm input{width:100%}
       card.appendChild(pills); card.appendChild(extra); drawExtra();
       nav(card, true, function(){
         if (A.goal !== 'yes') { A.money.imputedRent = ''; A.money.pensions = []; }
-        on(4);
+        on(5);
       });
       goNext = card.querySelector('.act .btn.primary'); goNext.disabled = !A.goal;
       if (!A.goal) why(card, W.w_why_goal);
-    } else if (step === 4) {
+    } else if (step === CHECK) {
       card.appendChild(el('h2', null, esc(W.w_build_h)));
       card.appendChild(el('p', 'q', esc((S.files || []).length ? W.w_build_q : W.w_build_typed_q)));
       var added = A.added.filter(function(x){ return x.inst && x.name; }).length;
@@ -774,7 +936,6 @@ table.cm input{width:100%}
         ch.onclick = function(){ ret = true; step = to; draw(); };
         val.appendChild(ch); sum.appendChild(val);
       }
-      var fixed = A.money.committed.filter(function(c){ return c.name && c.amount; });
       line(W.w_sum_name, A.user, 0);
       line(W.w_sum_born, A.born, 0);
       // an account said to be somebody else's is in no figure, so it is not counted here either
@@ -782,10 +943,9 @@ table.cm input{width:100%}
       line(W.w_sum_accounts, String(mine + added), 1);
       function whole(v){ return v ? cash(Math.round(+v), 0) : ''; }
       line(W.w_sum_take, whole(A.money.takeHome), 2);
-      line(W.w_sum_invest, whole(A.money.invest), 2);
-      line(W.w_sum_every, whole(A.money.everyday), 2);
-      line(W.w_sum_fixed, String(fixed.length), 2);
-      line(W.w_sum_fire, A.goal === 'yes' ? W.w_yes : (A.goal === 'no' ? W.w_no : W.w_skipped), 3);
+      line(W.w_sum_invest, whole(A.money.invest), 3);
+      line(W.w_sum_every, whole(A.money.everyday), 3);
+      line(W.w_sum_fire, A.goal === 'yes' ? W.w_yes : (A.goal === 'no' ? W.w_no : W.w_skipped), 4);
       card.appendChild(sum);
       // The import day is not asked (2026-12-04: "what is it for? nothing reminds
       // anyone"). It is in no figure: it dates the "next import" card and says from when a source
@@ -806,7 +966,7 @@ table.cm input{width:100%}
       // folded, and opened only when it did not finish (2026-11-12)
       var more = el('details', 'more', '<summary>' + esc(W.w_details) + '</summary>'); more.style.display = 'none';
       var log = el('pre', 'log'); more.appendChild(log); card.appendChild(more);
-      var a = el('div', 'act nav'); var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step = 3; draw(); }; a.appendChild(b);
+      var a = el('div', 'act nav'); var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step = 4; draw(); }; a.appendChild(b);
       var go = el('button', 'btn primary', esc(W.w_build_it)); go.type = 'button'; a.appendChild(go); card.appendChild(a);
       // no account, from the files or added by hand: the build would only refuse (wizard.apply),
       // so say why here and keep the button off (2026-11-29: a screenshot alone ended on "1")
@@ -828,8 +988,8 @@ table.cm input{width:100%}
         var answers = {user: A.user, born: A.born, importDay: scr.day.suggest,
                        accounts: scr.accounts.rows.map(function(r){ var a = A.accounts[keyOf(r)]; if (a) a.i = r.i; return a; }).filter(Boolean),
                        added: A.added.filter(function(x){ return x.inst && x.name; }),
-                       money: {takeHome: A.money.takeHome, invest: A.money.invest, everyday: A.money.everyday, planBase: A.money.planBase,
-                               imputedRent: A.money.imputedRent, committed: A.money.committed.filter(function(c){ return c.name && c.amount; }),
+                       money: {takeHome: A.money.takeHome, pay: (A.money.pay || []).map(function(a){ return {per: a.per, every: a.every, stub: a.stub || null}; }), invest: A.money.invest, everyday: A.money.everyday, planBase: A.money.planBase,
+                               imputedRent: A.money.imputedRent,
                                pensions: A.money.pensions.filter(function(p){ return p.monthly && p.from; })},
                        goal: A.goal, ofx: A.ofx || {}};
         api('POST', '/api/setup', {answers: answers}).then(function(r){
@@ -854,7 +1014,7 @@ table.cm input{width:100%}
               // a page with none of the files in it. The files are still there; the monthly
               // import is where they are imported from now on.
               hint.textContent = W.w_not_finished; go.style.display = 'none'; b.style.display = 'none';
-              locked = false; ended = 5; steps();
+              locked = false; ended = CHECK + 1; steps();
               if (j.report) errDialog(j.report, DL, j.lines, null);
               var pan0 = el('a', 'btn primary push', esc(W.w_panel)); pan0.href = base + '/panel'; a.appendChild(pan0);
               return;
@@ -882,7 +1042,7 @@ table.cm input{width:100%}
             }
             api('GET', '/api/questions').then(function(q){
               var items = (q.ok && q.data && q.data.items) || [], what = waiting(items);
-              locked = false; ended = what ? 5 : 6; steps();
+              locked = false; ended = what ? CHECK + 1 : CHECK + 2; steps();
               var on = el('a', 'btn primary push', esc(what ? W.w_sort_go : W.w_open_dash));
               // this screen IS /panel: a link to /panel#v3 only moves the fragment and nothing reloads (2026-11-13)
               var to = base + (what ? '/panel?first=1#v3' : '/');
@@ -895,7 +1055,7 @@ table.cm input{width:100%}
       };
     }
   }
-  if (JOB && !JOB.done && JOB.verb === 'setup') { step = 4; }
+  if (JOB && !JOB.done && JOB.verb === 'setup') { step = CHECK; }
   draw();
   setInterval(function(){ api('GET', '/api/ping').catch(function(){}); }, 30000);
 })();

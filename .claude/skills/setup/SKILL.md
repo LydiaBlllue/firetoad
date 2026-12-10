@@ -76,7 +76,9 @@ recognises the broker exports by their columns, and drafts the answers file with
   for what each is for (FHSA and anything named "savings" at the broker: set aside);
 - **the monthly files** — the filename pattern (the dropped name with its date taken out), the
   closing day, the parser, where it lands;
-- **the plan** — take-home from the payroll deposits, the investing amount from what reached the
+- **the plan** — take-home from the pay deposits, each payer measured on its own: its usual
+  deposit and how often it arrives (`pay.py`; a bonus is left out and said, and "not sure how
+  often" is said when the days cannot tell — ask then), the investing amount from what reached the
   broker last month, an everyday amount from one month of card spending;
 - **`_proposed`** — where every drafted value came from;
 - **`_open`** — the questions the files cannot answer.

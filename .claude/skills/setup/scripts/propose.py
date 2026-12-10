@@ -38,20 +38,19 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(SKILLS, "update-dashboard"))
 sys.path.insert(0, os.path.join(SKILLS, "update-dashboard", "scripts"))
 import layout  # noqa: E402
+import pay  # noqa: E402  how often pay arrives, and a month of it
 import verbs  # noqa: E402
 import scaffold  # noqa: E402  default_axes and the kinds the tool understands
 import seen_accounts  # noqa: E402
-from identify import EXPORTS, read_statement, sniff_csv  # noqa: E402  one reading of a file, for every door
+from identify import EXPORTS, IMAGES, read_statement, sniff_csv  # noqa: E402  one reading of a file, for every door
 from parsers import ParseError, ParserUnavailable, parse  # noqa: E402
 from parsers import csv_bank  # noqa: E402
 
 IGNORE = {"README.txt", ".gitkeep", ".DS_Store"}
-IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
 MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 # A parser's name says whose layout it reads; that is the institution the statement came from.
 INST_OF_PARSER = {"rbc": "RBC", "bmo": "BMO"}
 # Generic words, not anyone's employer: a credit whose description carries one is pay.
-PAY = re.compile(r"\b(PAY|PAYROLL|PYRL|SALARY|WAGES)\b")
 DEBIT_PURCHASE = re.compile(r"INTERAC PURCHASE|CONTACTLESS INTERAC|POINT OF SALE|DEBIT PURCHASE|POS PURCHASE", re.I)
 CARD_CREDIT = re.compile(r"PAYMENT|TRSF FROM|CASHBACK|REMISES", re.I)
 
@@ -96,7 +95,8 @@ def propose(root, inbox):
     files = sorted(f for f in os.listdir(inbox) if f not in IGNORE and not f.startswith("."))
     seen = []                       # what each file was read as, for the report
     told = collections.defaultdict(list)    # file -> the accounts it was read as, for the first screen
-    what = {}                       # file -> "broker" or "shot", when it is not an account's statement
+    what = {}                       # file -> "broker", "shot" or "stub", when it is not an account's statement
+    stubs = []                      # what each pay stub says (parsers/paystub.py), with its file
     stmts = {}                      # (inst, digits) -> the newest statement of that account
     every = collections.defaultdict(list)   # (inst, digits) -> every statement of it, for averages
     first = {}                      # (inst, digits) -> the earliest month seen
@@ -116,6 +116,13 @@ def propose(root, inbox):
             if not res:
                 unknown.append(f)
                 seen.append((f, "a PDF no parser reads", why))
+                continue
+            if res.get("parser") == "paystub":
+                # a pay stub is no account's statement: what it says goes to the pay (pay.match)
+                stubs.append(dict(res["stub"], **{"from": f}))
+                what[f] = "stub"
+                seen.append((f, "a pay stub", f"paid {res['stub']['date']}: gross {money(res['stub']['gross'])}, "
+                             f"net {money(res['stub']['net'])}" + (f", {pay.HOW[res['stub']['every']]}" if res['stub'].get('every') else "")))
                 continue
             for part in (res.get("accounts") or [res]):
                 inst = INST_OF_PARSER.get(part["parser"].split("_")[0], part["parser"])
@@ -218,7 +225,25 @@ def propose(root, inbox):
             fx_note = f"median of {len(by_day[day])} 'FX Rate:' rows on {day}"
     # --- accounts from the statements
     holders = collections.Counter()
-    payroll_key, pay_amounts = None, []
+    # Pay, measured (pay.py, 2026-12-08): every pay deposit in every statement brought, of every
+    # account that is not a card, one source a payer into an account. It was the commonest
+    # amount of the newest statement of one account, doubled.
+    pay_rows, spans = [], {}
+    for k, parts in every.items():
+        if (stmts[k].get("kind") or "Chequing") in scaffold.DEBT_KINDS:
+            continue
+        seen_row = set()
+        for part in parts:
+            for r in part["rows"]:
+                key = (r["date"], r["amount"], r["description"])
+                if key not in seen_row:
+                    seen_row.add(key)
+                    pay_rows.append({**r, "account": k})
+        ends = [(q["period"].get("from") or q["period"]["to"], q["period"]["to"]) for q in parts if q.get("period")]
+        if ends:
+            spans[k] = (min(e[0] for e in ends), max(e[1] for e in ends))
+    paid = pay.match(pay.sources(pay_rows, spans), stubs)
+    index_of = {}
     # Within a bank: chequing, then savings, then cards — the order a user thinks of them in.
     KORDER = {"Chequing": 0, "Savings": 1, "Credit card": 2}
     for (inst, digits), s in sorted(stmts.items(), key=lambda kv: (kv[0][0], KORDER.get(kv[1].get("kind"), 3), kv[0][1])):
@@ -226,7 +251,6 @@ def propose(root, inbox):
         name = s.get("product") or (kind if s.get("_nodigits") else f"{kind} {digits[-4:] if s.get('_ofx') else digits}")
         card = kind in scaffold.DEBT_KINDS
         rows = s["rows"]
-        pays = [r["amount"] for r in rows if r["amount"] > 0 and PAY.search(r["description"].upper())]
         debit = any(DEBIT_PURCHASE.search(r["description"]) for r in rows)
         ledger = None if card or kind != "Chequing" else re.sub(r"\W+", "_", f"{inst}_{kind}_{digits}").lower() + ".csv"
         if s.get("holder"):
@@ -249,10 +273,11 @@ def propose(root, inbox):
                       "into": "spending.csv" if card else (ledger or "banks.json"),
                       "reconcile": s["reconcile"]["rule"] if (card or ledger) else "balance and as-of only"}
         acc.update({k: v for k, v in scaffold.default_axes({**acc, "src": "banks.json"}).items() if k in ("role", "reach")})
-        if pays and len(pays) >= len(pay_amounts):
-            payroll_key, pay_amounts = len(accounts), pays
+        index_of[(inst, digits)] = len(accounts)
         accounts.append(acc)
         src(f"accounts.{name}", f"statement {s['_file']} ({s['parser']}, {'reconciled' if s['reconcile']['ok'] else 'NOT reconciled'})")
+    # the ledger pay lands in is the one the largest source is paid into
+    payroll_key = index_of.get(paid[0]["account"]) if paid else None
     if payroll_key is not None:
         a = accounts[payroll_key]
         a["feeds"] = "Income, " + (a["feeds"] or "Cash flow")
@@ -325,13 +350,30 @@ def propose(root, inbox):
 
     # --- the plan
     plan = {}
-    if pay_amounts:
-        per = collections.Counter(round(x, 2) for x in pay_amounts).most_common(1)[0][0]
-        plan["takeHome"] = round(per * 2)
-        plan["takeHomeNote"] = f"Payroll of {money(per)}, twice a month."
-        src("plan.takeHome", f"{len(pay_amounts)} payroll deposit(s) of {money(per)} on {accounts[payroll_key]['inst']} {accounts[payroll_key]['name']} — assumed twice a month")
-        questions.append({"id": "pay", "q": f"Your payroll deposit is {money(per)}. Paid twice a month — income {money(per * 2)} a month?",
+    for x in paid:
+        i = index_of.get(x["account"])
+        x["account"] = f"{accounts[i]['inst']} {accounts[i]['name']}" if i is not None else ""
+    if paid:
+        plan["pay"] = paid                       # the screen says each payer, the one-offs too
+    if stubs:
+        plan["stubs"] = [s["from"] for s in stubs]   # the register files them (scaffold: a paystub document)
+    usual = pay.regular(paid)
+    left = sum(len(x["extra"]) for x in paid)
+    aside = f" ({left} other deposit{'' if left == 1 else 's'} not counted.)" if left else ""
+    if usual:
+        how = pay.HOW
+        said = [f"{money(x['per'])} {how[x['every']]}" + ("" if x["sure"] else " (not sure how often)") for x in usual]
+        plan["takeHome"] = pay.total(paid)
+        plan["takeHomeNote"] = pay.said(paid)
+        src("plan.takeHome", "; ".join(
+            f"{x['n']} pay deposit(s) into {x['account']} ({x['name']}): "
+            + (f"usually {money(x['per'])}, {how[x['every']]}" if x in usual else "no rhythm")
+            + (f", {len(x['extra'])} deposit(s) left out: " + ", ".join(f"{money(e['amount'])} on {e['date']}" for e in x["extra"]) if x["extra"] else "")
+            for x in paid))
+        questions.append({"id": "pay", "q": "Your pay: " + "; ".join(said) + f" — income {money(plan['takeHome'])} a month?" + aside,
                           "suggest": plan["takeHome"]})
+    elif paid:
+        questions.append({"id": "pay", "q": "No regular pay in these statements." + aside + " What is your income a month?"})
     else:
         questions.append({"id": "pay", "q": "No payroll deposit in these statements. What is your income a month?"})
     if activities:

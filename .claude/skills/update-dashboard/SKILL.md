@@ -333,15 +333,20 @@ The report is not written in the chat first. It is **one record appended to
 and asked; you add what you settled by hand — and the message to the user is that record read
 out. Five parts, in this order — the same five keys of the record:
 
-1. **`changed`** — net worth, FIRE progress, spending, dry powder: label, from, to.
+1. **`changed`** — net worth: label, from, to. Since 2026-12-10 nothing else: a month's
+   spending before → after grew because a statement filled in more of the month, not because
+   more was spent, and cash to invest and the number of holdings are the Investing pages' to say.
 2. **`asked`** — new merchants and anything else that needs the user's word. With a fund in
    `funds.json` `funds`, ask once whether what is set aside in it changed; an answer restates
    `saved` (amount and `asof`), and no answer leaves it as it was. Each one is ALSO a
    row in `findata/history/decisions.json` (`status: open`, the `default` applied meanwhile, the `source`
    statement and line it came from); the page header counts them until the user answers.
-3. **`noticed`** — rules kept or broken (pay-yourself-first, the band, the holding count, the
-   everyday, fund claims) and what is still missing (from `GAPS` and the tracker grid), each
-   with `sev` ok / warn / bad. This is the story of the update; the Investing page computes
+3. **`noticed`** — what asks something of the user: pay-yourself-first kept or not; the
+   purchases of the newest month every source has reported in full (`usual.cov_end`, the page's
+   rule — never a month a card has only half reported) against the everyday; cash to invest
+   only when it is outside its band; money moved to an account the register does not have; the
+   register's own gaps. Each with `sev` ok / warn / bad. A statement to fetch is the panel's
+   step 1 to say, not this list's. This is the story of the update; the Investing page computes
    today's status itself and never shows these sentences.
 4. **`judged`** — every default applied and every ambiguity resolved without asking.
 5. **`seconds`** — written by the run itself: how long reading, writing, prices and the history
