@@ -871,6 +871,18 @@ until later the same day; see the two entries below marked *second pass*). What 
   can be changed. Given up: nobody sees the day unless they look for it. The maintainer has said a
   reminder on that day (a system notification) can come later; when it does, that is the moment
   to ask for the day.
+- **Each line of the check on the Build screen can be changed** (2026-12-08, the maintainer: the
+  check could only be read). Every line ends in a small *Change* link that opens the screen the
+  line was answered on: the name and the year on Your details, the accounts on Files and
+  accounts, the four amounts on Money in and out, the goal on Goal. On that visit the screen has
+  one button, *Back to the check*, in place of Back and Next, and it returns straight to the
+  Build screen with what was changed; the rail keeps the later steps ticked. A ticked step in
+  the rail, pressed on the Build screen, is the same visit: the rail was already a way back, by
+  Back and Next, and from the check it now comes straight back too (the maintainer, the same
+  day: "do that one as well"). One other way was drawn and not taken: fields typed into on the
+  Build screen itself (the amounts would have had a second place to be changed, away from the
+  sums beside them, and half the lines are not a field). While the folder is being built, and
+  after, the links are gone.
 - **The Build screen promises nothing the app cannot do** (2026-12-08, the maintainer, on the
   screen: "can these be set later?"). Under the check it listed, to everyone, *You can add these
   later*: anything in another currency, someone paying back, how the holdings are grouped. The

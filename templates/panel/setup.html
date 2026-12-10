@@ -149,6 +149,8 @@ ul.bring li::before{content:"\2022";color:var(--muted);display:inline-block;widt
 .kv .sum{color:var(--ink);border-top:1px solid var(--border);padding-top:3px;margin-top:2px}
 .kv.big{font-size:13px;color:var(--ink);max-width:420px;gap:5px 16px;margin:8px 0 4px}
 .kv.big span:nth-child(odd){color:var(--ink-2)}
+.kv.big .lnk{margin-left:10px;font-size:12px;color:var(--ink-2)}
+.kv.big.still .lnk{display:none}
 details.more{margin-top:10px;font-size:12px;color:var(--muted)}
 details.more summary{cursor:pointer}
 details.more.files{margin-top:8px}
@@ -236,6 +238,10 @@ table.cm input{width:100%}
   // row the change landed on another account (2026-12-04).
   function keyOf(r){ return [r.inst, r.kind, r.id, r.doc, r.name].join('|'); }
   var step = 0, locked = false, ended = null;
+  // "Change" on the last screen's check goes back to the screen a line was answered on, and that
+  // screen's button comes straight back to the check: `ret` says the user is on such a visit
+  var ret = false;
+  function on(n){ step = ret ? 4 : n; ret = false; draw(); }
   var $ = function(id){ return document.getElementById(id); };
   function fmt(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] == null ? '' : o[k]; }); }
   // a count's form by the language's rule (languages.py `one`): W[key_one] or W[key_many]
@@ -288,9 +294,12 @@ table.cm input{width:100%}
     var at = ended == null ? step : ended, back = !locked && ended == null;
     NAMES.forEach(function(n, i){
       // a step already done is a way back to it (the same as pressing Back that many times)
-      var d = el('li', i < at ? 'done' : (i === at ? 'on' : '')), b = el(i < at && back ? 'button' : 'span', null, '<i>' + (i < at ? '\u2713' : '') + '</i>' + esc(n));
+      // on a visit back from the check, the screens after this one are answered too
+      var was = i !== at && (i < at || (ret && i < 4));
+      var d = el('li', was ? 'done' : (i === at ? 'on' : '')), b = el(was && back ? 'button' : 'span', null, '<i>' + (was ? '\u2713' : '') + '</i>' + esc(n));
       d.title = n; if (i === at) d.setAttribute('aria-current', 'step');
-      if (i < at && back) { b.type = 'button'; b.onclick = function(){ step = i; draw(); }; }
+      // pressed on the last screen's check it is a visit like a line's Change: one button comes back
+      if (was && back) { b.type = 'button'; b.onclick = function(){ if (step === 4) ret = true; step = i; draw(); }; }
       d.appendChild(b); s.appendChild(d);
     });
     var sk = $('skip'); if (sk) sk.disabled = locked || ended != null;
@@ -301,9 +310,10 @@ table.cm input{width:100%}
   // disabled, with why beside it — never left out
   function nav(card, back, next, nextLabel, why){
     var a = el('div', 'act nav');
-    if (back) { var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step--; draw(); }; a.appendChild(b); }
+    // on a visit back from the check there is one way on, and it says where it goes
+    if (back && !ret) { var b = el('button', 'btn', esc(W.w_back)); b.type = 'button'; b.onclick = function(){ step--; draw(); }; a.appendChild(b); }
     if (!next && why) a.appendChild(el('span', 'why', esc(why)));
-    var n = el('button', 'btn primary', esc(nextLabel || W.w_next)); n.type = 'button';
+    var n = el('button', 'btn primary', esc(nextLabel || (ret ? W.w_to_check : W.w_next))); n.type = 'button';
     if (next) n.onclick = next; else n.disabled = true;
     a.appendChild(n);
     card.appendChild(a);
@@ -391,7 +401,7 @@ table.cm input{width:100%}
         if (born.value.trim() && !(/^\d{4}$/.test(born.value.trim()) && +born.value > 1900 && +born.value < 2100)) {
           born.focus(); born.style.borderColor = 'var(--bad)'; why(card, W.w_why_born); return;
         }
-        step = 1; draw();
+        on(1);
       });
       own.oninput = function(){ own.style.borderColor = ''; why(card, ''); };
       born.oninput = function(){ born.style.borderColor = ''; why(card, ''); };
@@ -593,7 +603,7 @@ table.cm input{width:100%}
       if (!(S.files || []).length) card.appendChild(qa);
       nav(card, true, ok ? function(){
         if (A.added.some(halfDone)) { showHalf = true; drawAdded(); why(card, W.w_why_added); return; }
-        step = 2; draw();
+        on(2);
       } : null, null, ok ? '' : W.w_need_h);
     } else if (step === 2) {
       // Three amounts, each filled in from the files, and what is left for everyday worked out:
@@ -690,7 +700,7 @@ table.cm input{width:100%}
       [th, inv, ev].forEach(function(x){ x.addEventListener('input', calc); }); calc();
       nav(card, true, function(){
         A.money.takeHome = th.value; A.money.invest = hasInv ? inv.value : ''; A.money.everyday = ev.value;
-        step = 3; draw();
+        on(3);
       });
     } else if (step === 3) {
       // One plain question — no "retiring early", which the arithmetic never defines: the target
@@ -736,7 +746,7 @@ table.cm input{width:100%}
       card.appendChild(pills); card.appendChild(extra); drawExtra();
       nav(card, true, function(){
         if (A.goal !== 'yes') { A.money.imputedRent = ''; A.money.pensions = []; }
-        step = 4; draw();
+        on(4);
       });
       goNext = card.querySelector('.act .btn.primary'); goNext.disabled = !A.goal;
       if (!A.goal) why(card, W.w_why_goal);
@@ -745,19 +755,28 @@ table.cm input{width:100%}
       card.appendChild(el('p', 'q', esc((S.files || []).length ? W.w_build_q : W.w_build_typed_q)));
       var added = A.added.filter(function(x){ return x.inst && x.name; }).length;
       var sum = el('div', 'kv big');
-      function line(k, v){ sum.appendChild(el('span', null, esc(k))); sum.appendChild(el('span', null, esc(v == null || v === '' ? W.w_not_set : v))); }
+      // each line can be changed where it was answered (2026-12-08, the maintainer: the check
+      // on the last screen could only be read; Back, screen by screen, was the way to a typo)
+      ret = false;
+      function line(k, v, to){
+        sum.appendChild(el('span', null, esc(k)));
+        var val = el('span', null, esc(v == null || v === '' ? W.w_not_set : v));
+        var ch = el('button', 'lnk', esc(W.w_change)); ch.type = 'button'; ch.setAttribute('aria-label', W.w_change + ' — ' + k);
+        ch.onclick = function(){ ret = true; step = to; draw(); };
+        val.appendChild(ch); sum.appendChild(val);
+      }
       var fixed = A.money.committed.filter(function(c){ return c.name && c.amount; });
-      line(W.w_sum_name, A.user);
-      line(W.w_sum_born, A.born);
+      line(W.w_sum_name, A.user, 0);
+      line(W.w_sum_born, A.born, 0);
       // an account said to be somebody else's is in no figure, so it is not counted here either
       var mine = scr.accounts.rows.filter(function(r){ return ((A.accounts[keyOf(r)] || {}).role || r.role) !== 'not-mine'; }).length;
-      line(W.w_sum_accounts, String(mine + added));
+      line(W.w_sum_accounts, String(mine + added), 1);
       function whole(v){ return v ? cash(Math.round(+v), 0) : ''; }
-      line(W.w_sum_take, whole(A.money.takeHome));
-      line(W.w_sum_invest, whole(A.money.invest));
-      line(W.w_sum_every, whole(A.money.everyday));
-      line(W.w_sum_fixed, String(fixed.length));
-      line(W.w_sum_fire, A.goal === 'yes' ? W.w_yes : (A.goal === 'no' ? W.w_no : W.w_skipped));
+      line(W.w_sum_take, whole(A.money.takeHome), 2);
+      line(W.w_sum_invest, whole(A.money.invest), 2);
+      line(W.w_sum_every, whole(A.money.everyday), 2);
+      line(W.w_sum_fixed, String(fixed.length), 2);
+      line(W.w_sum_fire, A.goal === 'yes' ? W.w_yes : (A.goal === 'no' ? W.w_no : W.w_skipped), 3);
       card.appendChild(sum);
       // The import day is not asked (2026-12-04: "what is it for? nothing reminds
       // anyone"). It is in no figure: it dates the "next import" card and says from when a source
@@ -791,8 +810,8 @@ table.cm input{width:100%}
       go.onclick = function(){
         // busy on the button itself: its label says what is running, and comes back if it stops
         go.disabled = true; b.disabled = true; go.textContent = W.w_building; hint.textContent = ''; log.textContent = '';
-        locked = true; steps();
-        var idle = function(){ go.textContent = W.w_build_it; go.disabled = false; b.disabled = false; locked = false; steps(); };
+        locked = true; steps(); sum.classList.add('still');      // nothing is changed while it builds, or after
+        var idle = function(){ go.textContent = W.w_build_it; go.disabled = false; b.disabled = false; locked = false; steps(); sum.classList.remove('still'); };
         // the planning figure starts from what the cards really spent when the files say, else
         // from the everyday amount as it stands now (it was fixed the first time the money
         // screen was left, and a change made on going back never reached it)

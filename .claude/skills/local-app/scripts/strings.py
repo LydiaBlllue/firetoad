@@ -754,6 +754,9 @@ W = {
     "w_sum_accounts": {"en": "Accounts", "zh": "账户", "fr": "Comptes"}, "w_sum_take": {"en": "Income a month", "zh": "每月收入", "fr": "Revenus mensuels"},
     "w_sum_invest": {"en": "To the broker a month", "zh": "每月投资", "fr": "Versé au courtier, par mois"}, "w_sum_every": {"en": "Everyday a month", "zh": "每月日常支出", "fr": "Dépenses courantes, par mois"},
     "w_sum_fixed": {"en": "Fixed costs", "zh": "固定支出", "fr": "Dépenses fixes"}, "w_sum_fire": {"en": "Track when investments cover spending", "zh": "跟踪投资何时够花", "fr": "Suivre le moment où les placements couvriront les dépenses"},
+    # the check on the last screen: each line goes back to where it was answered, and that screen's button comes back
+    "w_change": {"en": "Change", "zh": "改", "fr": "Modifier"},
+    "w_to_check": {"en": "Back to the check", "zh": "回到核对", "fr": "Retour à la vérification"},
     "w_over": {"en": "This plan asks for {ask} a month and income is {pay}. The {gap} gap would come from savings.",
                "zh": "这个计划每月要 {ask}，收入是 {pay}。差的 {gap} 要从存款里出。", "fr": "Ce plan demande {ask} par mois, et vos revenus sont de {pay}. L’écart de {gap} serait puisé dans votre épargne."},
     "w_sort_n": {"en": "{what} to categorize first.", "zh": "先归类：{what}。", "fr": "À classer d’abord : {what}."},

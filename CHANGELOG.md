@@ -12,6 +12,9 @@
   add.** Other currencies, someone paying you back and how your holdings are grouped were listed
   there for everyone; the app has no place to set them. Files that were not recognised are still
   listed: the monthly import is where you say which account each belongs to.
+- **The setup's last check can be changed.** Each line on the last screen before the build has a
+  *Change* link: it opens the screen that line was answered on, and one button there brings you
+  straight back to the check. A ticked step on the left does the same from that screen.
 
 ## 1.7.3 — 2026-12-08
 
