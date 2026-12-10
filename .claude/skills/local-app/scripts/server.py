@@ -242,6 +242,7 @@ class App:
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
         self.toast_said = set()       # what the app has said about its version in a toast (launch_toast)
         self.bugs = []                # every bug this launch, newest first: the flag on each page (bug)
+        self.bugs_counted = set()     # the codes counted this launch (updates.count_bug), once each
         conv = (tool or {}).get("converted")
         if conv and conv.get("ok") is False:
             # a conversion that failed is put back as it was, and is the program's to fix: a bug,
@@ -277,6 +278,19 @@ class App:
             return
         self.bugs.insert(0, rep)
         del self.bugs[20:]
+        # counted anonymously, the code and the version only, once a launch for each code, when
+        # counting is on (updates.count_bug); in a thread, since a request never holds a page up
+        code = rep.get("code")
+        if code and code not in self.bugs_counted:
+            self.bugs_counted.add(code)
+            version = (self.tool or {}).get("version")
+            threading.Thread(target=self._count_bug, args=(code, version), name="firetoad-count-bug", daemon=True).start()
+
+    def _count_bug(self, code, version):
+        try:
+            updates.count_bug(self.root, version, code)
+        except Exception:  # noqa: BLE001  a count never stops the app
+            log.exception("bug count")
 
     @property
     def base(self):

@@ -194,6 +194,44 @@ class Check(unittest.TestCase):
         self.assertFalse(s["updates"]["count"])
 
 
+
+class Bug(unittest.TestCase):
+    """A bug the flag shows is counted: its code and the version, under the same switch."""
+    def setUp(self):
+        self.ws = tempfile.mkdtemp(prefix="ft_bug_")
+
+    def tearDown(self):
+        shutil.rmtree(self.ws, ignore_errors=True)
+
+    def sent(self, net):
+        return [urllib.parse.parse_qs(urllib.parse.urlparse(c["url"]).query) for c in net.calls]
+
+    def test_the_code_and_the_version_and_nothing_else(self):
+        net = Net()
+        self.assertTrue(updates.count_bug(self.ws, "1.9.0", "FT-IMPORT-KeyError", opener=net))
+        q = self.sent(net)[0]
+        self.assertEqual(q["p"], ["bug-FT-IMPORT-KeyError-1.9.0"])
+        self.assertEqual(set(q), {"p", "t", "e", "rnd"})
+        log = open(os.path.join(self.ws, ".firetoad", "log", "updates.jsonl")).read()
+        self.assertIn('"what": "bug"', log)
+
+    def test_counting_off_counts_no_bug(self):
+        updates.set_count(self.ws, False)
+        net = Net()
+        self.assertFalse(updates.count_bug(self.ws, "1.9.0", "FT-IMPORT-KeyError", opener=net))
+        self.assertEqual(net.calls, [])
+
+    def test_only_a_code_the_app_made(self):
+        net = Net()
+        for code in ("FT-IMPORT-KeyError ", "FT-IMPORT-Key/../x", "Lunch at Joe's", "", None):
+            self.assertFalse(updates.count_bug(self.ws, "1.9.0", code, opener=net), code)
+        self.assertFalse(updates.count_bug(self.ws, None, "FT-IMPORT-KeyError", opener=net))
+        self.assertEqual(net.calls, [])
+
+    def test_offline_counts_nothing(self):
+        self.assertFalse(updates.count_bug(self.ws, "1.9.0", "FT-IMPORT-KeyError"))
+
+
 if __name__ == "__main__":
     unittest.main()
 

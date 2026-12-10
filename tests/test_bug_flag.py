@@ -65,6 +65,15 @@ class Kept(unittest.TestCase):
                                                                          "from": 25, "to": 26, "step": "migrate_25to26"}})
         self.assertEqual([(b["code"], b["kind"]) for b in app.bugs], [("FT-CONVERT-STOPPED", "broke")])
 
+    def test_each_code_is_counted_once_a_launch(self):
+        seen = []
+        self.app._count_bug = lambda code, version: seen.append(code)
+        for r in (rep(run="aaaa1111"), rep(run="bbbb2222"), rep(verb="check", what="MONEY", run="cccc3333")):
+            self.app.bug(r)
+        import time
+        time.sleep(0.1)
+        self.assertEqual(sorted(seen), ["FT-CHECK-MONEY", "FT-IMPORT-KeyError"])
+
     def test_every_page_sent_carries_the_flag(self):
         self.app.bug(rep())
         page = self.app.dressed(b"<html><body><p>x</p></body></html>", "zh")

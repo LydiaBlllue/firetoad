@@ -298,7 +298,7 @@ start: with updates on, it asks GitHub for the newest release's version, and the
 downloads a newer one, keeps it only if its signature, Team ID, notarisation and version check out
 (`selfupdate.py`) and swaps it in at the next launch; with counting on, it sends counts to the
 site's own GoatCounter: `app-open-<version>` each day, and the first time only `app-week` (ISO week),
-`app-month` and `app-first` — the event name and the version, no id of the copy. A folder whose data
+`app-month` and `app-first` — the event name and the version, no id of the copy — and, once a launch for each error code the bug flag shows, `bug-<code>-<version>` (`updates.count_bug`, 2026-12-10). A folder whose data
 is an older shape is backed up and converted at launch (`convert.py`), and put back if any step
 fails; a failure is a bug. **Every bug is one red flag at the top right of every page**
 (`panel.bug_flag`, 2026-12-10, DESIGN.md): its *Send to us* opens the user's mail app with the

@@ -62,7 +62,13 @@ privacy-friendly counter our website also uses. It sends one count a day, plus o
 time the app is opened in a week, in a month and ever. That way we can tell daily, weekly and
 monthly use apart.
 
-A count carries the app's version number and that it runs on a Mac, nothing else: no amount,
+When something goes wrong and FIRE Toad shows its red flag, it sends one more count: the error's
+code and the version, such as `FT-IMPORT-KeyError` and 1.9.0, once per error each time the app is
+opened. The code says only at which step and what kind of error it was. The full error report
+reaches us only if you send it by email yourself.
+
+A count carries the app's version number, that it runs on a Mac and, for an error, its code,
+nothing else: no amount,
 merchant, account, file or name, and nothing that tells your copy from anyone else's. GoatCounter sees your internet address
 with the request and says it does not store it.
 
