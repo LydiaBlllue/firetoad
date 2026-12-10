@@ -52,6 +52,11 @@ def reg_of(root):
     return json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))
 
 
+def docs(reg):
+    """The register's documents but the pay stub's, which every register has (schema 26)."""
+    return [d for d in reg["documents"] if d.get("parser") != "paystub"]
+
+
 class Candidates(unittest.TestCase):
     def reg(self, *accounts):
         return json.loads(scaffold.build({"user": "T", "accounts": list(accounts)}, TODAY)[layout.rel("accounts.json")])
@@ -115,7 +120,7 @@ class Write(unittest.TestCase):
         self.assertEqual(r["rc"], 1)
         self.assertFalse(r["written"])
         self.assertEqual(len(r["found"][0]["candidates"]), 1)
-        self.assertEqual(len(reg_of(root)["documents"]), 0)
+        self.assertEqual(len(docs(reg_of(root))), 0)
 
     def test_attach_makes_the_typed_row_the_statements(self):
         root = workspace([typed(inst="BMO")])
@@ -130,19 +135,19 @@ class Write(unittest.TestCase):
         self.assertEqual((a["src"], a["value"], a["id"], a["ledger"]), ("banks.json", "statement", "…4471", "bank_chequing_4471.csv"))
         self.assertTrue(a["stmtTag"] and a["spendTag"])
         self.assertIsNone(a["asof"])                          # the statement's balance wins, older or not
-        self.assertEqual(len(reg["documents"]), 1)
-        self.assertEqual(reg["documents"][0]["covers"], [key])
+        self.assertEqual(len(docs(reg)), 1)
+        self.assertEqual(docs(reg)[0]["covers"], [key])
         banks = json.load(open(layout.path(root, "banks.json"), encoding="utf-8"))
         self.assertEqual([x["account"] for x in banks["assets"]], ["Everyday"])
         self.assertIsNone(banks["assets"][0]["asof"])
         filed = json.load(open(layout.path(root, "filings.json"), encoding="utf-8"))["filed"]
-        self.assertIn(reg["documents"][0]["key"], filed)
+        self.assertIn(docs(reg)[0]["key"], filed)
         self.assertTrue(os.path.exists(layout.path(root, "bank_chequing_4471.csv")))
         # the import finds the account by the statement's own number
         import update
         ws = update.Workspace(root)
-        self.assertEqual(ws.account_for(reg["documents"][0], "4471")["key"], key)
-        self.assertEqual(ws.doc_for_account(key)["key"], reg["documents"][0]["key"])
+        self.assertEqual(ws.account_for(docs(reg)[0], "4471")["key"], key)
+        self.assertEqual(ws.doc_for_account(key)["key"], docs(reg)[0]["key"])
 
     def test_a_card_attached_files_its_spending_under_its_tag(self):
         root = workspace([typed(inst="BMO", name="Visa", kind="Credit card", bal=-50.0)])
@@ -151,7 +156,7 @@ class Write(unittest.TestCase):
         a = reg_of(root)["accounts"][0]
         self.assertEqual((a["side"], a["value"]), ("liability", "statement"))
         self.assertTrue(a["spendTag"])
-        self.assertEqual(reg_of(root)["documents"][0]["into"], "spending.csv")
+        self.assertEqual(docs(reg_of(root))[0]["into"], "spending.csv")
 
     def test_new_never_takes_a_key_in_use(self):
         root = workspace([typed(inst="Bank", name="Chequing 4471")])
@@ -160,13 +165,13 @@ class Write(unittest.TestCase):
         self.assertEqual(r["done"], "added")
         self.assertEqual(len(keys), 2)
         self.assertEqual(len(set(keys)), 2)
-        self.assertEqual(reg_of(root)["documents"][0]["covers"], [r["key"]])
+        self.assertEqual(docs(reg_of(root))[0]["covers"], [r["key"]])
 
     def test_attach_refuses_a_row_that_is_not_typed(self):
         root = workspace([typed(inst="BMO")])
         r = self.run_it(root, "attach:nope", drafted(inst="BMO"))
         self.assertEqual(r["rc"], 1)
-        self.assertEqual(len(reg_of(root)["documents"]), 0)
+        self.assertEqual(len(docs(reg_of(root))), 0)
 
 
 if __name__ == "__main__":

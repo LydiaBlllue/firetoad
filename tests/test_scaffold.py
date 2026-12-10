@@ -7,6 +7,7 @@ import unittest
 
 import _paths  # noqa: F401
 import layout
+import rebuild
 import scaffold
 
 TODAY = "2026-11-29"
@@ -71,10 +72,10 @@ class Typed(unittest.TestCase):
         a = acc["home-house"]
         self.assertEqual((a["src"], a["value"], a["role"], a["reach"]), ("none", "stated", "none", "locked"))
 
-    def test_the_schema_is_25_with_a_home_currency(self):
+    def test_the_schema_is_the_tools_with_a_home_currency(self):
         out, _, _, _ = build([covered_chequing()])
         prof = json.loads(out[layout.rel("profile.json")])
-        self.assertEqual((prof["schema"], prof["home"]), (25, "CAD"))
+        self.assertEqual((prof["schema"], prof["home"]), (rebuild.SCHEMA, "CAD"))
 
 
 if __name__ == "__main__":

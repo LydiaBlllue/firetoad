@@ -167,6 +167,19 @@ def total(found):
 # deductions and net (2026-12-10). The figures are per pay, never a month; `from` is the stub's
 # file (its archive tag once filed) or "typed". A part the user did not type is None.
 PARTS = ("gross", "tax", "cpp", "ei", "pension", "other", "net")
+
+
+def stub_doc():
+    """The register's row for pay stubs. Every workspace has it (schema 26): a stub is named by
+    what it says, and a document is what a file is named to, so a register without this row
+    called a stub dropped after the setup "not recognised" (2026-12-10, the maintainer's own
+    stub, in a folder set up before stubs existed). It covers no account and is never due: it
+    is asked for only when the pay changes (drift)."""
+    return {"key": "Pay stub", "ep": "Pay stub", "file": "<pay stub PDF>", "closes": "when it changes",
+            "optional": True, "feeds": "Income: gross pay and the deductions", "covers": [],
+            "tags": ["PAYSTUB"], "parser": "paystub", "into": "funds.json",
+            "reconcile": "gross less the deductions is net",
+            "translations": {"zh": {"key": "工资单"}, "fr": {"key": "Bulletin de paie"}}}
 DEDUCTIONS = ("tax", "cpp", "ei", "pension", "other")
 NEAR_DAYS = 3        # a stub's pay date and the deposit it paid may be this many days apart
 

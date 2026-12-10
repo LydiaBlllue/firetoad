@@ -3395,8 +3395,10 @@ def nofiles_shape(ws):
         a = acc[n]
         if (a.get("src"), a.get("value"), a.get("balance")) != (src, "stated", bal):
             bad.append(f"{n}: src {a.get('src')}, value {a.get('value')}, balance {a.get('balance')}")
-    if reg.get("documents"):
-        bad.append(f"{len(reg['documents'])} document(s) in a register no file made")
+    # every register has the pay stub document (schema 26); any other is a file's
+    made = [d for d in reg.get("documents", []) if d.get("parser") != "paystub"]
+    if made:
+        bad.append(f"{len(made)} document(s) in a register no file made")
     if json.load(open(layout.path(ws, "imports.json"), encoding="utf-8")).get("imports"):
         bad.append("an import was recorded with nothing to import")
     return bad
@@ -3414,8 +3416,9 @@ def attached_shape(ws, key, closing):
     a = rows[0]
     if a.get("value") != "statement" or not a.get("ledger") or not a.get("stmtTag"):
         bad.append(f"the attached row: value {a.get('value')}, ledger {a.get('ledger')}, tag {a.get('stmtTag')}")
-    if [d.get("covers") for d in reg.get("documents", [])] != [[key]]:
-        bad.append("the documents cover " + str([d.get("covers") for d in reg.get("documents", [])]))
+    covers = [d.get("covers") for d in reg.get("documents", []) if d.get("parser") != "paystub"]
+    if covers != [[key]]:
+        bad.append("the documents cover " + str(covers))
     banks = json.load(open(layout.path(ws, "banks.json"), encoding="utf-8"))
     line = [x for x in banks.get("assets", []) if x.get("account") == a.get("name")]
     if len(line) != 1 or abs((line[0].get("balance") or 0) - closing) > 0.005:
