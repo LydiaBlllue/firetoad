@@ -13,6 +13,8 @@
   top.
 - **A skipped question is not asked again, and the import now says so.** Step 2 reads "Skipped
   ones stay as they are and won't be asked again."
+- **A pay stub is recognised whenever you add it.** In 1.8.0 it was recognised only if you had
+  added one during the setup; otherwise it was listed as not recognised.
 
 ## 1.8.0 — 2026-12-10
 

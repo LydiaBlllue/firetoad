@@ -208,6 +208,8 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
     keys = {x["key"] for x in reg["accounts"]}
     built = S.build({**draft, "user": "—", "accounts": new, "funds": [], "notOwned": []}, datetime.date.today().isoformat())
     rows = json.loads(built[layout.rel("accounts.json")])
+    # the scaffold gives every register the pay stub document (schema 26); this one has it already
+    rows["documents"] = [d for d in rows["documents"] if d.get("parser") != "paystub"]
     target = None
     if choice.startswith("attach:"):
         key = choice.split(":", 1)[1]

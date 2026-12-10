@@ -27,6 +27,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                                 "update-dashboard", "scripts"))
 import layout  # noqa: E402  where each findata file lives (schema 6)
+import pay  # noqa: E402  the register's row for pay stubs (schema 26)
 import money  # noqa: E402  the home currency and the table of exchange rates (schema 22)
 import verbs  # noqa: E402  the shape run() returns
 
@@ -210,7 +211,7 @@ def build(a, today):
     out[layout.rel("profile.json")] = json.dumps({
         "note": "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                 "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting.",
-        "schema": 25,
+        "schema": 26,
         "user": a["user"],
         # the home currency every cross-currency total is in (money.py, schema 22)
         "home": cur,
@@ -357,14 +358,11 @@ def build(a, today):
                 "tags": ["".join(ch for ch in cpa["name"].upper() if ch.isalnum()) + "_LEDGER"],
                 "into": cpa["ledger"], "reconcile": "counterparty only; never counted as income",
                 "counterparty": cpa["name"]})
-    # A pay stub brought at the setup (2026-12-10) is filed like a statement and writes no row:
-    # a document of its own, optional, asked for only when the pay changes (pay.drift).
-    if (a.get("plan") or {}).get("stubs") and not any(d.get("parser") == "paystub" for d in documents):
-        documents.append({
-            "key": "Pay stub", "ep": "Pay stub", "file": "<pay stub PDF>", "closes": "when it changes",
-            "optional": True, "feeds": "Income: gross pay and the deductions", "covers": [],
-            "tags": ["PAYSTUB"], "parser": "paystub", "into": "funds.json",
-            "reconcile": "gross less the deductions is net"})
+    # A pay stub is filed like a statement and writes no row: a document of its own, in every
+    # register whether or not one came at the setup (schema 26), asked for only when the pay
+    # changes (pay.drift).
+    if not any(d.get("parser") == "paystub" for d in documents):
+        documents.append(pay.stub_doc())
     out[layout.rel("accounts.json")] = json.dumps({
         "asof_note": "The one register of accounts and of the files dropped each month. `balance` "
                      "and `asof` are COPIES of the source files; change the source, not this. "

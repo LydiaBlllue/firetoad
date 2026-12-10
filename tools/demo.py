@@ -30,6 +30,7 @@ from check_data import merchant_key  # one normalisation, owned by the checker
 _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                  ".claude", "skills", "setup", "scripts"))
 from scaffold import default_axes, flow_feeds  # the five axes, owned by setup
+import pay  # the register's row for pay stubs (schema 26)
 _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                  ".claude", "skills", "update-dashboard", "scripts"))
 from update import SPENT, payee_of  # which chequing rows are spending, and who was paid: the import's
@@ -394,6 +395,7 @@ def build(out):
         doc(f"MasterCard {ID['bmo_mc']}", "BMO", "<Month D, YYYY>.pdf", "20th", "Spending, plan, baseline", ["bmo-mc-5518"], ["BMO_MC5518"], "spending.csv", "parsed total = Purchases and other charges + interest + Fees", parser="bmo_mastercard"),
         doc("Holdings", "Wealthsimple", "holdings-report-<date>.csv", "any time", "Portfolio, net worth", ["ws-tfsa", "ws-rrsp"], ["WS_HOLDINGS"], "holdings_latest.csv", "replaced wholesale", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="持仓报告"), "fr": OrderedDict(key="Rapport des placements")}),
         doc("Activities", "Wealthsimple", "activities-export-<date>.csv", "any time", "Dividends, trades, deposits", ["ws-tfsa", "ws-rrsp"], ["WS"], "ws_activities.csv", "deposits, distributions and trades", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="交易记录导出"), "fr": OrderedDict(key="Historique des opérations")}),
+        pay.stub_doc(),                       # every register has it (schema 26)
     ]
     J("accounts.json", OrderedDict([
         ("asof_note", "The register of every place money sits (`accounts`) and every file dropped each month (`documents`). Balances here are COPIES of banks.json / holdings_latest.csv; check_data D14 re-derives them. Change the source file, not this one."),
@@ -459,7 +461,7 @@ def build(out):
     J("profile.json", OrderedDict([
         ("note", "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                  "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting."),
-        ("schema", 25), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
+        ("schema", 26), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
     J("plan.json", OrderedDict([
         ("note", "Your planning assumptions. `planBase` is the monthly planning spend the FIRE target is built on (× 12 × 25); `skipMonths` are months excluded from every comparison, each with the reason the page shows. `retirement` holds the projection scenarios and the late-life care model; `descriptions` are your own one-liners under the net-worth parts (leave them out and the page describes each part from the register)."),
         ("planBase", int(P["rent"] + P["everyday"])),
