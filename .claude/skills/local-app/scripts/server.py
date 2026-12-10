@@ -3,8 +3,8 @@
 
 Claude Code is one way into a workspace; this is the other (decided 2026-11-05).
 It is a standard-library HTTP server with no financial logic of its own: every endpoint is one
-call into a script that already exists — status.run(), update.run(), update.undo(),
-confirm.run() — and returns what that script returns. If the app can do something Claude cannot,
+call into a script that already exists — status.run(), update.run(), confirm.run() — and
+returns what that script returns. If the app can do something Claude cannot,
 or the reverse, that is a bug; the selftest imports the same month through both doors and expects
 the same findata/.
 
@@ -35,12 +35,14 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                            when it says done; a folder not set up goes to /panel, which is the setup
   GET  /api/status         status.run()                 the panel's rows
   GET  /api/questions      confirm.run()                the open items, numbered as confirm sees them
-  POST /api/import         update.run(write=…)          starts the import as a job; lines on /api/events
-  POST /api/answers        confirm.run(write, ok, sets) {"set": {"id:<n>": "<answer>"}, "ok": bool}; ok false
-                                                        writes only the answers given (a card at a time); rebuilds
+  POST /api/import         update.run(write=…)          starts the import as a job; lines on /api/events. Without
+                                                        write it is the look, kept with what the folder was
+                                                        (fresh_look); with write, {"answers": {key: answer}} are
+                                                        the look's questions answered, written in the same write
+  POST /api/answers        confirm.run(write, ok, sets) {"set": {key: answer}, "ok": bool}: the questions an
+                                                        earlier import left, answered with nothing to import; rebuilds
   GET  /api/merchants      confirm.merchants()          every merchant already filed, biggest first
   POST /api/refile         confirm.refile(match, cat)   a filed merchant into another category; rebuilds
-  POST /api/undo           update.undo()                the last write back
   POST /api/inbox          (multipart)                  files dropped on the panel, saved to inbox/ under
                                                         their own names; each named by what it says
                                                         (identify.py), in the background when not yet read
@@ -234,6 +236,7 @@ class App:
         self.rates_day = None  # the day exchange rates were last asked for (fresh), once a day
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
+        self.look = None              # the last look before an import: {"fp", "result"} (fresh_look)
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
         self.toast_said = set()       # what the app has said about its version in a toast (launch_toast)
         self.last_ping = time.monotonic()
@@ -352,7 +355,7 @@ class App:
             if ask:
                 self.rates_day = today
                 try:
-                    _, line, moved = rates.refresh(self.root, timeout=RATES_WAIT, budget=RATES_WAIT, keep_undo=True)
+                    _, line, moved = rates.refresh(self.root, timeout=RATES_WAIT, budget=RATES_WAIT)
                     log.info("exchange rates: %s", line)
                 except Exception:  # an old rate beats no page
                     log.exception("exchange rates not fetched")
@@ -452,20 +455,58 @@ class App:
     def do_questions(self):
         return verbs.public(confirm.run(self.root))
 
-    def do_import(self, write):
-        return self.start_job("import", bool(write),
-                              lambda say: verbs.public(update.run(self.root, write=bool(write), say=say, loud=say, leave_unnamed=True)))
+    def look_fp(self):
+        """What the folder is, for telling whether a look still holds: every file in inbox/ and
+        findata/ by its name, size and time. A file added or removed, a balance typed, a rate
+        fetched — any of it, and the look is run again."""
+        out = []
+        for top in ("inbox", "findata"):
+            for d, _, fs in os.walk(os.path.join(self.root, top)):
+                for f in sorted(fs):
+                    if not f.startswith("."):
+                        try:
+                            st = os.stat(os.path.join(d, f))
+                        except OSError:
+                            continue
+                        out.append((os.path.relpath(os.path.join(d, f), self.root), st.st_size, st.st_mtime_ns))
+        return tuple(sorted(out))
 
-    def do_undo(self):
-        return self.start_job("undo", True, lambda say: verbs.public(update.undo(self.root, say=say)))
+    def fresh_look(self):
+        """The last look's summary while the folder is still what it looked at, else None. The
+        panel draws step 2 from it — what will be added, and the questions to answer first."""
+        lk = self.look
+        if lk and lk["fp"] == self.look_fp() and not (self.job and not self.job.done.is_set()):
+            return lk["result"]
+        return None
+
+    @staticmethod
+    def _sets(answers):
+        """{key: answer} from the page, as confirm.py's --set strings."""
+        if not isinstance(answers, dict):
+            raise ValueError("answers have to be an object of {key: answer}")
+        return [f"key:{k}={v}" for k, v in answers.items() if str(v).strip()]
+
+    def do_import(self, write, answers=None):
+        """The look (write false), kept with what the folder was; or the import, with the answers
+        to the look's questions (2026-12-10: answered before the write, not after it). Answers
+        given, every question not answered is confirmed as filed, as Finish always did."""
+        if write:
+            sets = None if answers is None else self._sets(answers)
+            self.look = None
+            return self.start_job("import", True, lambda say: verbs.public(update.run(
+                self.root, write=True, say=say, loud=say, leave_unnamed=True, answers=sets, ok=sets is not None)))
+        fp = self.look_fp()
+
+        def look(say):
+            r = verbs.public(update.run(self.root, write=False, say=say, loud=say, leave_unnamed=True))
+            self.look = {"fp": fp, "result": r}
+            return r
+        return self.start_job("import", False, look)
 
     def do_answers(self, sets, ok=True):
-        """Answers, confirm's way (id:<n>=answer). With ok, every other open item is confirmed as
-        filed — the Save at the end; without, only the answers given are written — one card at a
-        time, so a closed tab loses nothing."""
-        if not isinstance(sets, dict):
-            raise ValueError("set has to be an object of {n: answer}")
-        args = [f"{n}={v}" for n, v in sets.items() if str(v).strip()]
+        """The questions an earlier import left, answered when there is nothing to import. With
+        ok, every other open item is confirmed as filed (Finish); without, only the answers given."""
+        args = self._sets(sets)
         if not args and not ok:
             raise ValueError("nothing to save")
         return self.start_job("answers", True,
@@ -989,7 +1030,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 page = panel.render(app.base, app.root, app.do_status(), app.do_questions(),
                                     app.last_import(), app.job.public() if app.job else None,
                                     app.lock.holder(), app.tool, lang,
-                                    first=(q.get("first", [""])[0] == "1"))
+                                    first=(q.get("first", [""])[0] == "1"), look=app.fresh_look())
                 return self._send(200, app.launch_toast(page, lang),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
@@ -1060,9 +1101,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             body = self._body()
             if path == "/api/import":
-                job, busy = app.do_import(body.get("write", False))
-            elif path == "/api/undo":
-                job, busy = app.do_undo()
+                job, busy = app.do_import(body.get("write", False), body.get("answers"))
             elif path == "/api/answers":
                 job, busy = app.do_answers(body.get("set") or {}, body.get("ok", True))
             elif path == "/api/refile":

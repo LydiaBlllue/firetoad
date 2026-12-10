@@ -53,9 +53,9 @@ What the panel can do today (1b + 1c): show what is left to bring (the rows `sta
 draws); take files dropped onto it into `inbox/` under their own names, each named by its contents
 (`identify.py`) in the background — the panel shows *reading…* until it is, and never reads a
 PDF itself; a file nothing names gets a question beside it — which account it is, or not to be
-imported — and the answer is kept by the file's hash (`POST /api/identify`); run the import as a dry run and then for real with its
-lines streaming in; undo the last import; answer the open questions with pills and save them all
-at once; type a balance no file carries (`balance.py` behind it — banks.json and foreign.json
+imported — and the answer is kept by the file's hash (`POST /api/identify`); run the import as a dry run, answer its questions with pills on the same step, and
+then run it for real — the files and the answers in one write — with its lines streaming in;
+answer the questions an earlier import left and save them all at once; type a balance no file carries (`balance.py` behind it — banks.json and foreign.json
 rows with no ledger; the register's copy follows); read such a balance off a phone screenshot
 (`ocr.py`: Apple Vision on this computer, the amounts ranked by the account's `capture` line,
 offered as pills, never written until tapped; the image is kept under .firetoad/shots/); open the

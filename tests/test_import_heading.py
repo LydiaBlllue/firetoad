@@ -72,7 +72,7 @@ class TheHeading(unittest.TestCase):
         # the step had only the bar at the top to leave by (2026-12-07); step 1's rule, one function
         import panel
         asks = panel.way_on("zh", [{"id": 1}], "归类 1 项", "/t/x")
-        self.assertIn('data-go="3"', asks)
+        self.assertIn('data-go="2"', asks)
         self.assertIn("归类 1 项", asks)
         none = panel.way_on("zh", [], "没有要归类的", "/t/x")
         self.assertIn('href="/t/x/"', none)
@@ -82,17 +82,19 @@ class TheHeading(unittest.TestCase):
         self.assertIn("head('none', 0); if (v2next) v2next.hidden = false; return; }", page,
                       "the look that finds nothing no longer shows the way on")
 
-    def test_with_nothing_to_categorize_the_way_on_is_a_button(self):
+    def test_the_questions_end_on_import_or_on_finish(self):
+        # 2026-12-10: the questions are on step 2, answered before the import writes. With files
+        # to import, the step's one button is Import and the cards add none; with none, the
+        # questions an earlier import left end on Finish
         import panel
-        done = panel.step4("zh", {"items": []}, {"date": "2026-09-05"}, "/t/x")
-        self.assertIn('data-go="4"', done)
-        self.assertIn(">" + strings.S["save_answers"]["zh"] + "</button>", done)
-        never = panel.step4("zh", {"items": []}, None, "/t/x")      # the Done view would say only "no import yet"
-        self.assertNotIn("data-go", never)
-        self.assertIn('href="/t/x/"', never)
-        self.assertIn(strings.S["open_dash"]["zh"], never)
-        asks = panel.step4("zh", {"items": [{"id": 1}]}, None, "/t/x")
-        self.assertNotIn("v3next", asks, "the cards have their own button at the end")
+        q = {"items": [{"n": 1, "key": "m:X"}]}
+        importing = panel.questions("zh", q, True)
+        self.assertIn('id="qdeck"', importing)
+        self.assertNotIn('id="save"', importing)
+        left = panel.questions("zh", q, False)
+        self.assertIn('id="save"', left)
+        self.assertIn(">" + strings.S["save_answers"]["zh"] + "</button>", left)
+        self.assertEqual(panel.questions("zh", {"items": []}, True), "")
 
     def test_the_label_of_held_files_says_nothing_of_the_others(self):
         # it is shown in the look too, before anything is written

@@ -2262,9 +2262,10 @@ def missing_statements_check(root, base):
         did.append(f"2 a gap of {g[0]['diff']:+,.2f} recorded, {', '.join(months)} left out, one question")
     # 8. "can't get it": not listed to fetch, the months still out
     fetch = os.path.normpath(os.path.join(scripts, "..", "..", "fetch-statements", "scripts", "fetch.py"))
-    q = next((i for i, d in enumerate(json.load(open(layout.path(ws, "decisions.json"), encoding="utf-8"))["decisions"])
-              if d.get("kind") == "statement" and d.get("status") == "open"), -1)
-    cf = subprocess.run([sys.executable, os.path.join(scripts, "confirm.py"), ".", "--write", "--set", f"id:{q}=Unavailable"],
+    import confirm
+    q = next((confirm.key_of(d) for d in json.load(open(layout.path(ws, "decisions.json"), encoding="utf-8"))["decisions"]
+              if d.get("kind") == "statement" and d.get("status") == "open"), "")
+    cf = subprocess.run([sys.executable, os.path.join(scripts, "confirm.py"), ".", "--write", "--set", f"key:{q}=Unavailable"],
                         cwd=ws, capture_output=True, text=True)
     listed = subprocess.run([sys.executable, fetch, "missing"], cwd=ws, capture_output=True, text=True).stdout
     skip = page(ws, "MONTH_SKIP")
@@ -2537,16 +2538,17 @@ def statement_review_check(root, base):
     return ["  ✓ statement review: " + "; ".join(did)]
 
 
-def undo_check(root, base):
+def write_check(root, base):
     """A write is all or nothing (2026-10-25: a run died after the ledgers were written, and the
     books had to be taken apart by hand). Make the last step of a run fail — archive/ read-only,
     so the files cannot be moved once findata/ is written — and expect findata/ back byte for
-    byte and the file still in inbox/. Then let a run finish, take it back with --undo, and
-    expect the same; and expect --undo to refuse once findata/ has been edited by hand."""
+    byte and the file still in inbox/. Then the questions before the write (2026-12-10): the
+    look returns them and changes nothing; an answer the write refuses takes the whole write
+    back with it; an answer it takes is written with the import, and no copy is left behind."""
     upd = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "update.py"))
     if not os.path.exists(upd):
         return []
-    ws = os.path.join(base, "undo"); os.makedirs(ws); stage(root, ws)
+    ws = os.path.join(base, "write"); os.makedirs(ws); stage(root, ws)
     hold = layout.path(ws, "holdings_latest.csv")
     if not os.path.exists(hold):
         return []
@@ -2586,25 +2588,42 @@ def undo_check(root, base):
     if rc != 1 or "nothing was written" not in out or torn or not os.path.exists(os.path.join(ws, "inbox", name)):
         bad.append(f"a run that failed at its last step: exit {rc}, findata/ changed in {torn[:3]}, "
                    f"file in inbox/ {os.path.exists(os.path.join(ws, 'inbox', name))}")
-    rc, out = go("--write")
-    moved = not os.path.exists(os.path.join(ws, "inbox", name))
-    if rc not in (0, 2) or not moved or hashes() == before:
-        bad.append(f"the run itself: exit {rc}, file archived {moved}")
-    rc, out = go("--undo")
-    torn = sorted(k for k in set(before) | set(hashes()) if before.get(k) != hashes().get(k))
-    if rc != 0 or torn or not os.path.exists(os.path.join(ws, "inbox", name)):
-        bad.append(f"--undo after a finished run: exit {rc}, findata/ still differs in {torn[:3]}")
-    go("--write")
-    tasks = layout.path(ws, "tasks.json")
-    open(tasks, "a", encoding="utf-8").write("\n")              # an edit by hand after the import
-    edited = hashes()
-    rc, out = go("--undo")
-    if rc != 1 or "would throw those edits away" not in out or hashes() != edited:
-        bad.append(f"--undo over a hand edit: exit {rc} (expected a refusal that changes nothing)")
+    # the questions, answered before the write: a statement taken out of the demo and read again
+    # asks about its e-Transfers
+    man = fixtures_for(ws) or []
+    pdfs = [m for m in man if m.get("doc") and m["file"].endswith(".pdf")]
+    if not pdfs:
+        return ["  ✗ update.py all-or-nothing: " + b for b in bad] if bad else []
+    os.remove(os.path.join(ws, "inbox", name))
+    strip_statement(ws, max(pdfs, key=lambda m: os.path.basename(m["file"])))
+    inbox = sorted(os.listdir(os.path.join(ws, "inbox")))
+    before = hashes()
+    rc, out = go("--json")
+    try:
+        qs = ((json.loads(out[out.index("{"):]) or {}).get("questions") or {}).get("items") or []
+    except ValueError:
+        qs = []
+    if rc != 0 or not qs or hashes() != before or sorted(os.listdir(os.path.join(ws, "inbox"))) != inbox:
+        bad.append(f"the look: exit {rc}, {len(qs)} question(s), findata/ changed {hashes() != before}")
+    elif not all(q.get("key") for q in qs):
+        bad.append("the look's questions carry no key to answer them by")
+    else:
+        rc, out = go("--write", "--set", f"key:{qs[0]['key']}=Not a category")
+        torn = sorted(k for k in set(before) | set(hashes()) if before.get(k) != hashes().get(k))
+        if rc == 0 or torn or sorted(os.listdir(os.path.join(ws, "inbox"))) != inbox:
+            bad.append(f"an answer the write refused: exit {rc}, findata/ changed in {torn[:3]}, inbox/ as it was "
+                       f"{sorted(os.listdir(os.path.join(ws, 'inbox'))) == inbox}")
+        rc, out = go("--write", "--ok")
+        dec = json.load(open(layout.path(ws, "decisions.json"), encoding="utf-8"))["decisions"]
+        still = [d for d in dec if d.get("status") == "open"]
+        if rc not in (0, 2) or still or os.path.exists(os.path.join(ws, ".undo")):
+            bad.append(f"the write with its answers: exit {rc}, {len(still)} still open, "
+                       f"copy left in .undo/ {os.path.exists(os.path.join(ws, '.undo'))}")
     if bad:
         return ["  ✗ update.py all-or-nothing: " + b for b in bad]
-    return ["  ✓ update.py all-or-nothing: a run that failed at its last step left findata/ and inbox/ as they were, "
-            "--undo took a finished run back, and refused once findata/ had been edited by hand"]
+    return ["  ✓ update.py all-or-nothing: a run that failed at its last step left findata/ and inbox/ as they were; "
+            f"the look returned {len(qs)} question(s) and changed nothing, an answer the write refused took it all back, "
+            "and the answers were written with the import"]
 
 
 def drift_check(root, base):
@@ -3256,7 +3275,7 @@ def local_app_setup_check(root, base):
         # the page checker's Playwright is here, otherwise through the same API the page calls
         st, qq = req("GET", tok + "/api/questions")
         items = (qq.get("data") or {}).get("items") or []
-        first = next((i for i in items if i.get("kind") == "merchant" and i.get("id") is not None), None)
+        first = next((i for i in items if i.get("kind") == "merchant" and i.get("key")), None)
         if first:
             cat = "Travel" if first.get("default") != "Travel" else "Dining"
             try:
@@ -3277,16 +3296,16 @@ def local_app_setup_check(root, base):
                         card.first.click()
                     pg.wait_for_timeout(1500)
                     pg.locator("#save").click()
-                    pg.wait_for_selector("#qdeck .cq, #step4 .foot", timeout=120000)
+                    pg.wait_for_selector('.card.view.show[data-view="3"]', timeout=120000)
                     pg.wait_for_timeout(2500)
                     br.close()
                 if errs:
                     bad.append("step 4 raised in the browser: " + errs[0][:120])
             else:
-                st, body = req("POST", tok + "/api/answers", {"set": {f"id:{first['id']}": cat}, "ok": False})
+                st, body = req("POST", tok + "/api/answers", {"set": {first["key"]: cat}, "ok": False})
                 job = wait_job() if st == 202 else {}
                 if st != 202 or (job.get("result") or {}).get("closed") != 1:
-                    bad.append(f"a single answer by id was not written ({st}, {(job.get('result') or {}).get('closed')})")
+                    bad.append(f"a single answer by key was not written ({st}, {(job.get('result') or {}).get('closed')})")
                 st, body = req("POST", tok + "/api/answers", {"set": {}, "ok": True})
                 job = wait_job() if st == 202 else {}
             st, qq2 = req("GET", tok + "/api/questions")
@@ -3653,7 +3672,7 @@ def panel_stays_check(root, base):
                                + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator(".rcard .kv").count() else ", the result gone"))
                 left = len(os.listdir(inbox))
                 pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
-                want = pg.evaluate("() => document.querySelectorAll('#qdeck').length ? 3 : 4")
+                want = 3          # Done: the questions were answered before the import (2026-12-10)
                 if shown() != want:
                     bad.append(f"the way on after the import led to step {shown()}, not {want}")
                 # 6. the page loaded again, whatever for (Back from the dashboard, a balance saved): the same step
@@ -3914,7 +3933,7 @@ def main(argv):
         # the parsers, on statements: the demo user's, rendered back into PDFs (tools/fixtures.py),
         # and in a user's workspace every real statement in archive/ that names a parser.
         runs = []
-        for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, undo_check, drift_check,
+        for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
                     demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, ai_sidecar_check):
             try:
