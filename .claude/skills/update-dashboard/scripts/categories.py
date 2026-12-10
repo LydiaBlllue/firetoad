@@ -104,6 +104,16 @@ PLACES = {"ON", "QC", "BC", "AB", "MB", "SK", "NS", "NB", "NL", "PE", "TORONTO",
 # Not a subscription however regularly it comes: what a home costs, cash and a bank's own charges.
 NEVER_RECURRING = {"Housing", "Cash", "Fees"}
 
+# A bank's own charge says what it is: a line that names interest, a fee, an overdraft or NSF is
+# Fees by this rule, without a merchant row. The import files by it and D6 accepts it, from here
+# (2026-12-10: D6 warned on a card's "INTEREST ADJUSTMENT" the import itself had filed by it).
+BANK_CHARGE = re.compile(r"\bINTEREST\b|\bFEES?\b|\bOVERDRAFT\b|\bNSF\b")
+
+
+def bank_charge(key):
+    """True when a merchant key is a bank's own charge, filed as Fees by rule (BANK_CHARGE)."""
+    return bool(key and BANK_CHARGE.search(key.upper()))
+
 
 def _brand(note):
     """The merchant of a spending row, without the statement tag, store numbers, web suffixes or

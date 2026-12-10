@@ -20,6 +20,11 @@ stay in the workspace. One megabyte, three files kept.
 the log. `report()` builds the block the panel shows and the user copies:
 the version, the system, the time, the code, one line of what happened, the run's own ✗ lines
 and where the log is.
+
+**Sent to the maintainer.** Every bug the app shows is one flag at the top right of the page
+(panel.bug_flag, 2026-12-10), and its *Send to us* opens the user's own mail app with `mail`,
+this report written into an email to TELL. The user reads every line and presses Send; the app
+sends nothing itself.
 """
 import datetime
 import logging
@@ -27,8 +32,11 @@ import logging.handlers
 import os
 import platform
 import sys
+import urllib.parse
 
 APP_NAME = "FIRE Toad"
+TELL = "hello@firetoad.app"     # "Contact us" (2026-11-28): forwarded to the maintainer
+MAIL_MAX = 1800                 # a mailto: link longer than this is cut by some mail apps
 log = logging.getLogger("firetoad")         # server.py's "firetoad.app" is its child: one line, both logs
 _ready = False
 
@@ -94,7 +102,25 @@ def report(verb, run_id, what, message, lines=(), version=None, now=None):
                      + (["Lines:"] + marked if marked else [])
                      + [f"Log: {shown_path()}"])
     log.error("%s (%s): %s", c, run_id, message.strip()[:300])
+    mail = mailto(f"{APP_NAME} {version or '?'} — {c}", text)
     # two kinds, and the screen treats them apart: the program stopped on purpose and its own
     # sentence says why (`stopped` — something the user can usually put right), or it broke
     return {"code": c, "id": run_id, "message": message.strip().lstrip("✗ ").strip()[:300], "text": text, "log": shown_path(),
+            "mail": mail, "verb": (verb or "app").lower(),
             "kind": "stopped" if what == "STOPPED" else "broke"}
+
+
+def mailto(subject, body):
+    """A mailto: link to TELL with the subject and the body written in. A body that would make the
+    link longer than MAIL_MAX loses lines from its end, then characters, and says it was cut."""
+    def link(b):
+        return f"mailto:{TELL}?" + urllib.parse.urlencode({"subject": subject, "body": b}, quote_via=urllib.parse.quote)
+    if len(link(body)) <= MAIL_MAX:
+        return link(body)
+    cut, lines = "\n…", body.splitlines()
+    while len(lines) > 1 and len(link("\n".join(lines) + cut)) > MAIL_MAX:
+        lines.pop()
+    body = "\n".join(lines)
+    while body and len(link(body + cut)) > MAIL_MAX:
+        body = body[:-1]
+    return link(body + cut)

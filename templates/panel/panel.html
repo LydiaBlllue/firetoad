@@ -386,6 +386,9 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   function press(v){ if (running) return; if (stale) goTo('v' + v); else show(v); }
   document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(parseInt(a.getAttribute('data-go'), 10)); }; });
 
+  // what a refused request says: nothing when it carries a report, since the flag says it then
+  // (panel.bug_flag: a request that raised is a bug), else the server's own line
+  function errSaid(r, dflt){ var e = r.error || {}; return e.report ? '' : (e.text || dflt); }
   function api(method, path, body){
     return fetch(base + path, {method: method, headers: body instanceof FormData ? {} : {'Content-Type': 'application/json'},
                                body: body instanceof FormData ? body : (body ? JSON.stringify(body) : undefined)})
@@ -471,7 +474,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
         if (running) return;
         b.disabled = true;
         api('POST', '/api/account/close', {key: b.getAttribute('data-reopen'), reopen: true, write: true}).then(function(j){
-          if (j.ok) goTo('v2'); else again(b, (j.error || {}).text || ('HTTP ' + j.status));
+          if (j.ok) goTo('v2'); else again(b, errSaid(j, 'HTTP ' + j.status));
         }).catch(function(e){ again(b, String(e)); });
       }; });
       hb.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick = function(){
@@ -492,10 +495,10 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       var day = (res.record || {}).date || new Date().toISOString().slice(0, 10);
       (res.changed || []).forEach(function(c){ rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(recSay(c, c.label, day)) + '</span><span class="v">' + esc(c.from) + ' → ' + esc(c.to) + '</span>')); });
       (res.noticed || []).forEach(function(n){ rbox.appendChild(el('div', 'nt ' + (n.sev || 'ok'), '<span class="ic">' + (n.sev === 'ok' ? '✓' : '!') + '</span>' + esc(recSay(n, n.text, day)))); });
-      // the checks are said only when one found something (2026-12-10): a clean run needs no line
-      if ((res.findings || []).length) { rbox.appendChild(el('div', 'qh', esc(T.r_findings))); res.findings.forEach(function(f){ rbox.appendChild(el('div', 'nt warn', '<span class="ic">!</span>' + esc(f))); }); }
+      // the checks' lines are not the user's to read (2026-12-10, the maintainer): a ✗ is a bug,
+      // the flag (job.bug, panel.bug_flag); a ⚠ stays in the run's lines, for the log and the chat
     }
-    if (err) rbox.appendChild(el('div', 'nt bad', '<span class="ic">✗</span>' + esc(err.text || err)));
+    // a run that broke is said by the flag (panel.bug_flag), not in the program's own words here
     var d = el('details', 'more'); d.appendChild(el('summary', null, esc(T.r_raw))); d.appendChild(log); rbox.appendChild(d);
   }
   // A run that stopped, in a dialog over the page so nothing on the page moves. Two kinds
@@ -546,10 +549,13 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     if (running) return;
     ierr.textContent = ''; ihint.textContent = hint; setBusy(true);
     api('POST', path, body).then(function(r){
-      if (!r.ok) { setBusy(false); ierr.textContent = r.error && r.error.text || ('HTTP ' + r.status); return; }
+      if (!r.ok) { setBusy(false); ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
       follow(function(job){
         setBusy(false);
-        if (job.report) errDialog(job.report, {h: T.err_h, stopped_h: T.err_stopped_h, safe: T.err_safe, try_: T.err_try, copy: T.err_copy, copied: T.err_copied, close: T.err_close, code: T.err_code, run: T.err_run, log: T.err_log, show: T.err_show, details: T.err_details}, job.lines, null);
+        // stopped on purpose: what to do, in a dialog; broke, or the money not adding up after: the flag
+        if (job.report && job.report.kind === 'stopped') errDialog(job.report, {h: T.err_stopped_h, stopped_h: T.err_stopped_h, safe: T.err_safe, try_: T.err_try, copy: T.err_copy, copied: T.err_copied, close: T.err_close, code: T.err_code, run: T.err_run, log: T.err_log, show: T.err_show, details: T.err_details}, job.lines, null);
+        else if (job.report && window.FTBug) FTBug.add(job.report);
+        if (job.bug && window.FTBug) FTBug.add(job.bug);
         onDone(job);
       });
     }).catch(function(e){ setBusy(false); ierr.textContent = String(e); });
@@ -994,7 +1000,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     sel.onchange = function(){
       var row = sel.closest('.mrow'), msg = row.querySelector('.mmsg'); msg.textContent = T.q_saving_one;
       var post = function(){ api('POST', '/api/refile', {match: row.getAttribute('data-match'), category: sel.value}).then(function(r){
-        if (!r.ok) { if (r.status === 409) { setTimeout(post, 1200); return; } msg.textContent = r.error && r.error.text || 'failed'; return; }
+        if (!r.ok) { if (r.status === 409) { setTimeout(post, 1200); return; } msg.textContent = errSaid(r, 'failed'); return; }
         var wait = function(){ api('GET', '/api/job').then(function(j){ if (j.ok && j.data && j.data.done) { var res = j.data.result || {}; msg.textContent = j.data.error || !res.written ? T.q_save_failed : TN('m_moved', {n: res.changed}); } else setTimeout(wait, 400); }); };
         wait();
       }); };
@@ -1011,7 +1017,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     dropped.textContent = '…';
     api('POST', '/api/inbox', fd).then(function(r){
       dropped.textContent = '';
-      if (!r.ok) { dropped.innerHTML = '<div class="no">' + (r.error && r.error.text || 'failed') + '</div>'; return; }
+      if (!r.ok) { dropped.innerHTML = '<div class="no">' + (errSaid(r, 'failed')) + '</div>'; return; }
       r.data.forEach(function(f){
         var d = document.createElement('div');
         d.className = f.state === 'refused' ? 'no' : '';
@@ -1063,14 +1069,14 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       if (choice.indexOf('doc:') === 0) {
         msg.textContent = T.ask_saving;
         api('POST', '/api/identify', {file: file, choice: choice}).then(function(r){
-          if (!r.ok) { again(r.error && r.error.text || ('HTTP ' + r.status)); return; }
+          if (!r.ok) { again(errSaid(r, 'HTTP ' + r.status)); return; }
           goTo('v1');                 // the next question is on the same view
         }).catch(function(e){ again(String(e)); });
         return;
       }
       msg.textContent = T.attach_running; setBusy(true);
       api('POST', '/api/account', {file: file, choice: choice}).then(function(p){
-        if (!p.ok) { setBusy(false); again(p.error && p.error.text || ('HTTP ' + p.status)); return; }
+        if (!p.ok) { setBusy(false); again(errSaid(p, 'HTTP ' + p.status)); return; }
         follow(function(job){
           setBusy(false);
           var res = job.result || {};
@@ -1123,7 +1129,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       cands.innerHTML = '<span class="note">…</span>';
       api('POST', '/api/ocr', fd).then(function(r){
         cands.innerHTML = '';
-        if (!r.ok) { cands.innerHTML = '<span class="note">' + (r.error && r.error.text || 'failed') + '</span>'; return; }
+        if (!r.ok) { cands.innerHTML = '<span class="note">' + (errSaid(r, 'failed')) + '</span>'; return; }
         var d = r.data;
         if (d.error) { cands.innerHTML = '<span class="note">' + d.error + '</span>'; return; }
         if (!d.candidates.length) { cands.innerHTML = '<span class="note">' + T.cands_none + '</span>'; return; }

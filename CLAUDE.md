@@ -300,7 +300,10 @@ downloads a newer one, keeps it only if its signature, Team ID, notarisation and
 site's own GoatCounter: `app-open-<version>` each day, and the first time only `app-week` (ISO week),
 `app-month` and `app-first` — the event name and the version, no id of the copy. A folder whose data
 is an older shape is backed up and converted at launch (`convert.py`), and put back if any step
-fails. The choices and what was already counted in `.firetoad/settings.json` under `updates`, every
+fails; a failure is a bug. **Every bug is one red flag at the top right of every page**
+(`panel.bug_flag`, 2026-12-10, DESIGN.md): its *Send to us* opens the user's mail app with the
+report (`applog.report`, `applog.mailto`) addressed to the maintainer, and nothing is sent
+without the user pressing Send. The choices and what was already counted in `.firetoad/settings.json` under `updates`, every
 request in `.firetoad/log/updates.jsonl` (Settings shows no list of them; Software Update says what the last check found and when); a failure waits for
 the next day and never stops the app. **What is sent, to whom and on what terms is written only in
 `PRIVACY.md` / `PRIVACY.zh.md`** (隐私与条款 / Privacy & Terms, on the site at /privacy/): Settings, the

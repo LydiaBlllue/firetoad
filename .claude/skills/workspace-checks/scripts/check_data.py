@@ -22,7 +22,7 @@ import live                                                     # whether an acc
 import pay                                                      # how often pay comes and what a pay stub says (D34)
 import money                                                    # the home currency and the table of exchange rates
 
-from categories import CATEGORIES as _CATS                       # the categories, defined once
+from categories import CATEGORIES as _CATS, bank_charge                      # the categories, defined once
 CATEGORIES = set(_CATS)
 # SOURCES and LEDGERS are read from findata/accounts.json, not written out here. A table
 # copied into a script drifts exactly like one copied into a document: accounts.json
@@ -474,7 +474,8 @@ def check(root):
                 if len(cats) > 1:
                     err("D6", f'"{mk}" is filed under {sorted(cats)} in different rows — '
                               "one merchant, one category")
-                if mk and mk not in table and len(rs) >= 2:
+                # a bank's own charge is Fees by rule, not by a merchant row (categories.bank_charge)
+                if mk and mk not in table and len(rs) >= 2 and not bank_charge(mk):
                     warn("D6", f'"{mk}" appears {len(rs)} times but is not in merchants.json — '
                                "every merchant should be decided once, there")
             for e in mj.get("merchants", []):
