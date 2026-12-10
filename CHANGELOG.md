@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The monthly costs that start once you stop working can be changed in Settings.** The setup
+  asks for them beside the pensions and said you could fill them in later; until now nothing
+  could. One row under Set a goal: rent you will pay, say, or insurance your job pays today. The
+  FIRE page adds it to the actual spending it sets beside your planning spend.
+
 ## 1.8.0 — 2026-12-10
 
 - **The setup's pension question says what it asks.** It read like a record of the CPP and OAS
