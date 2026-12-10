@@ -446,8 +446,12 @@ def propose(root, inbox):
     # and the page reads that as yes only for someone already investing.
     questions.append({"id": "fire", "q": "Is retiring early — reaching the point where work is optional (FIRE) — something "
                                          "you are working toward? Yes, no, or skip."})
-    questions.append({"id": "pensions", "q": "If you know them: the CPP and OAS your My Service Canada account estimates, "
-                                             "a month, and from what age? They pay part of what retirement takes. Skip if not."})
+    # Asked as what the government will pay after retirement, not money held today, and age first:
+    # the amount follows from the age each starts (2026-12-10).
+    questions.append({"id": "pensions", "q": "Government pensions after you retire, if you know them: at what age will CPP "
+                                             "and OAS each start, and what will each pay a month from then (CPP: your My "
+                                             "Service Canada estimate; OAS: the full amount × your years in Canada after 18 "
+                                             "÷ 40)? They pay part of what retirement takes. Skip if not."})
     questions.append({"id": "planBase", "q": "Your planning spend for the FIRE target, a month, rent after FIRE included?",
                       "suggest": plan.get("everyday")})
     plan["planBase"] = plan.get("everyday")

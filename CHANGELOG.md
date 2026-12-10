@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **The setup's pension question says what it asks.** It read like a record of the CPP and OAS
+  you hold; it asks what the government will pay you each month after you retire. It now asks
+  the age each starts first, then what it pays a month from then, and *How do I fill this in?*
+  says what it changes (the drawdown only), where CPP's figure comes from, how OAS is worked out
+  from your years in Canada, and that the two may start at different ages.
+- **CPP and OAS can be added or changed in Settings.** Four rows under After FIRE: the age each
+  starts and what it pays a month from then. The setup said they could be filled in later, and
+  until now nothing could. The drawdown's *Not counted* links there.
+- **OAS is no longer said to come from your My Service Canada account.** That account estimates
+  CPP; OAS follows from your years in Canada. The drawdown names each source by the pension.
+
 - **What an import says when it is done is shorter, and its spending line judges a whole
   month.** It says how net worth moved, whether last month's saving reached the broker, and
   the newest month's purchases against your everyday amount — now the newest month every

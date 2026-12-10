@@ -108,6 +108,47 @@ class ThePagesRows(unittest.TestCase):
             self.assertIn(r["stage"], settings.STAGES)
 
 
+class ThePensions(unittest.TestCase):
+    """CPP and OAS: the age each starts, then what it pays a month from then (2026-12-10)."""
+
+    def test_none_given_is_no_amount_and_age_65(self):
+        f = files()
+        self.assertEqual([settings.value(k, f) for k in ("cpp", "cppFrom", "oas", "oasFrom")], [None, 65, None, 65])
+
+    def test_an_amount_makes_the_entry_starting_at_65(self):
+        f = files()
+        self.assertEqual(settings.write("cpp", 850, f, "2026-12-10"), ["plan.json"])
+        self.assertEqual(f["plan.json"]["retirement"]["pensions"],
+                         [{"name": "CPP", "monthly": 850, "from": 65, "asof": "2026-12-10"}])
+        self.assertEqual(f["plan.json"]["changed"]["cpp"], "2026-12-10")
+
+    def test_an_age_changes_only_the_age(self):
+        f = files({"retirement": {"pensions": [{"name": "OAS", "monthly": 600, "from": 65, "asof": "2026-01-01"}]}})
+        settings.write("oasFrom", 70, f, "2026-12-10")
+        self.assertEqual(f["plan.json"]["retirement"]["pensions"][0],
+                         {"name": "OAS", "monthly": 600, "from": 70, "asof": "2026-01-01"})
+
+    def test_a_new_amount_drops_an_old_source_label(self):
+        p = {"name": "OAS", "monthly": 740, "from": 65, "source": "My Service Canada estimate",
+             "translations": {"zh": {"source": "x"}, "fr": {"name": "SV", "source": "y"}}}
+        f = files({"retirement": {"pensions": [p]}})
+        settings.write("oas", 600, f, "2026-12-10")
+        self.assertNotIn("source", p)
+        self.assertEqual(p["translations"], {"zh": {}, "fr": {"name": "SV"}})
+
+    def test_the_two_may_start_at_different_ages(self):
+        f = files()
+        settings.write("cppFrom", 60, f, "2026-12-10")
+        settings.write("oasFrom", 70, f, "2026-12-10")
+        self.assertEqual((settings.value("cppFrom", f), settings.value("oasFrom", f)), (60, 70))
+
+    def test_the_ages_each_pension_allows(self):
+        self.assertEqual(settings.check("cppFrom", "60"), (60, None))
+        self.assertIsNone(settings.check("oasFrom", "64")[0])
+        self.assertIsNone(settings.check("cppFrom", "71")[0])
+        self.assertIsNone(settings.check("oasFrom", "66.5")[0])
+
+
 class TheReturn(unittest.TestCase):
 
     def test_it_is_five_percent_until_the_user_says_otherwise(self):

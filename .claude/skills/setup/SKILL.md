@@ -244,10 +244,14 @@ the page shows is a sum of them.
 - **Whether retiring early is something they are working toward** — asked once, in plain words.
   Yes or no goes in as `plan.fire` `{"goal": true|false, "asked": "<today>"}`; skipped is left
   out. The FIRE pages show only for yes (for a user already investing, unanswered reads as yes).
-- **CPP and OAS, if they know them** — the monthly estimates their My Service Canada account
-  shows, and the age each starts. They go in as top-level `pensions`:
-  `[{"name":"CPP","monthly":850,"from":65,"asof":"<today>","source":"My Service Canada estimate"}]`.
-  Skipped is left out; the Drawdown page then says they are not counted. Never estimate them.
+- **CPP and OAS, if they know them** — what the government will pay after they retire, not money
+  held today. Ask the age each starts first (CPP 60–70, OAS 65–70; they may differ), then what it
+  pays a month from then, in today's dollars: CPP from their My Service Canada account's estimate,
+  OAS as the full amount × their years in Canada after 18 ÷ 40 (at most 40). They go in as
+  `retirement.pensions`: `[{"name":"CPP","monthly":850,"from":65,"asof":"<today>"}]`, with no
+  source label (the page names it by the pension). Skipped is left out; the Drawdown page then
+  says they are not counted and links to Settings, where the four numbers can be added later.
+  Never estimate them.
 
 ### 5 · The one investing question
 

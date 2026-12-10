@@ -533,14 +533,14 @@ def derive(d):
     growth = settings.value("growth", _files) if settings.stored("growth", _files) is not None else round(ret.get("coastR", 0.05) * 100, 2)
     out["COAST_R"] = growth / 100
     out["HOME_CARE"] = ret.get("homeCare", {})
-    # Government pensions (1.0.1): CPP and OAS as the user's own statement estimates them, in
-    # today's dollars a month, from the age each starts. They pay part of what the drawdown takes.
+    # Government pensions (1.0.1): CPP and OAS as the user gives them, in today's dollars a month,
+    # from the age each starts (at setup, or in Settings since 2026-12-10). They pay part of what the drawdown takes.
     # A user label may carry its translations beside it ({"translations": {"zh": {"source": "…"}}},
     # DESIGN.md §5b″); the page's own() picks the page's language. Renamed fields keep theirs
     # under the page's names.
     out["PENSIONS"] = [{"k": p["name"], "v": p["monthly"], "from": p.get("from", 65), "asof": p.get("asof", ""),
                         "src": p.get("source", ""), **tr_as(p, {"name": "k", "source": "src"})}
-                       for p in ret.get("pensions", []) if p.get("monthly") is not None]
+                       for p in ret.get("pensions", []) if p.get("monthly")]   # 0 or none: not counted
     out["LTC_TIERS"] = ret.get("ltcTiers", [])
 
     out["NW_HISTORY"] = [{k: v for k, v in h.items() if k in ("ym", "v", "cadOnly")}

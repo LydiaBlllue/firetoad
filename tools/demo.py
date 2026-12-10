@@ -459,20 +459,22 @@ def build(out):
     J("profile.json", OrderedDict([
         ("note", "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                  "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting."),
-        ("schema", 24), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
+        ("schema", 25), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
     J("plan.json", OrderedDict([
         ("note", "Your planning assumptions. `planBase` is the monthly planning spend the FIRE target is built on (× 12 × 25); `skipMonths` are months excluded from every comparison, each with the reason the page shows. `retirement` holds the projection scenarios and the late-life care model; `descriptions` are your own one-liners under the net-worth parts (leave them out and the page describes each part from the register)."),
         ("planBase", int(P["rent"] + P["everyday"])),
         ("skipMonths", OrderedDict([("2025-12", "Only the tail of the first card statement — 11 days, not a month"),
                                    ("translations", {"zh": {"2025-12": "仅有第一份信用卡对账单的最后 11 天，不足一个月"},
                                                     "fr": {"2025-12": "Seulement la fin du premier relevé de carte : 11 jours, pas un mois"}})])),
-        # She said yes to FIRE at setup, and gave the estimates her My Service Canada account shows.
+        # She said yes to FIRE at setup, and gave her pensions: CPP from the estimate her My Service
+        # Canada account shows, OAS worked out from her years in Canada. No source label: the page
+        # names where each comes from by the pension's name.
         ("fire", OrderedDict([("goal", True), ("asked", "2025-12-20")])),
         ("retirement", OrderedDict(list(RETIREMENT_DEFAULTS.items()) + [("pensions", [
-            OrderedDict([("name", "CPP"), ("monthly", 760), ("from", 65), ("asof", "2025-12-20"), ("source", "My Service Canada estimate"),
-                         ("translations", {"zh": {"source": PENSION_SRC_ZH}, "fr": {"name": "RPC", "source": PENSION_SRC_FR}})]),
-            OrderedDict([("name", "OAS"), ("monthly", 740), ("from", 65), ("asof", "2025-12-20"), ("source", "My Service Canada estimate"),
-                         ("translations", {"zh": {"source": PENSION_SRC_ZH}, "fr": {"name": "SV", "source": PENSION_SRC_FR}})])])])),
+            OrderedDict([("name", "CPP"), ("monthly", 760), ("from", 65), ("asof", "2025-12-20"),
+                         ("translations", {"fr": {"name": "RPC"}})]),
+            OrderedDict([("name", "OAS"), ("monthly", 740), ("from", 65), ("asof", "2025-12-20"),
+                         ("translations", {"fr": {"name": "SV"}})])])])),
     ]))
     J("foreign.json", OrderedDict([("asof", TODAY), ("currency", None), ("symbol", ""), ("label", "Foreign"),
                                    ("total", 0),
@@ -587,10 +589,6 @@ def build(out):
             open(os.path.join(arc, f"{stamp}_{d['tags'][0]}_{orig}"), "w").close()
     return dict(P=P, net_worth=net_worth, invested=r2(invested), dry_pct=dry_pct, tickers=tickers, n_acts=len(acts))
 
-
-# Where her CPP and OAS estimates come from, in Chinese (a user label's optional zh, DESIGN.md §5b″).
-PENSION_SRC_ZH = "加拿大服务局 My Service Canada 账户中的估算"
-PENSION_SRC_FR = "Estimation de Mon dossier Service Canada"
 
 # The late-life care model and the projection scenarios a new workspace starts with. These are
 # published Canadian figures, not anybody's decision; the user changes them in plan.json.

@@ -2823,6 +2823,7 @@ function changeSetting(k, v, reset){
       .then(() => { setPending--; reloadWhenIdle(); }));
 }
 const setShow = (r, v) => v === null ? T("set.not_set") : r.kind === "day" ? T("set.show_day", {day: ordinal(v)})
+  : r.kind === "age" ? T("set.show_age", {age: v})
   : r.kind === "percent" ? T("set.show_percent", {pct: num(v)}) : fmt(v);
 function setControl(r){
   if(r.locked) return '<span class="num">' + setShow(r, r.v) + '</span>';
@@ -2830,6 +2831,7 @@ function setControl(r){
     + '" min="'+r.min+'" max="'+r.max+'" '+more+(cantChange(r.key) ? " disabled" : "")+' aria-label="'+setName(r)+'">';
   if(r.kind === "day") return T("set.ctl_day", {input: inp(0, r.v, "w-m", 'step="1"')});
   if(r.kind === "percent") return T("set.ctl_percent", {input: inp(0, r.v, "w-m", 'step="0.5"')});
+  if(r.kind === "age") return T("set.ctl_age", {input: inp(0, r.v, "w-m", 'step="1"')});
   return T("set.ctl_money", {input: inp(0, r.v, "w-c", 'step="50" placeholder="'+T("set.not_set")+'"')});
 }
 function setMeta(r){
@@ -2844,7 +2846,7 @@ function setMeta(r){
 function wireSettings(root){
   root.querySelectorAll("input.set-in").forEach(inp => inp.onchange = () => {
     const r = SET[inp.dataset.sk], n = Number(inp.value);
-    if(inp.value === "" || !isFinite(n) || n < r.min || n > r.max || (r.kind === "day" && n !== Math.round(n))){ render(); return; }
+    if(inp.value === "" || !isFinite(n) || n < r.min || n > r.max || ((r.kind === "day" || r.kind === "age") && n !== Math.round(n))){ render(); return; }
     // take-home worked out from each pay's breakdown: a new figure clears it, said first (2026-12-10)
     if(r.detail && n !== r.v && !confirm(T("set.pay_confirm", {value: fmt(n)}))){ render(); return; }
     changeSetting(r.key, n);
@@ -3658,8 +3660,10 @@ function renderCoast(target, annualSpend){
   ].concat(PENSIONS.length
     ? PENSIONS.map(p => [term(p.k === "OAS" ? "oas" : p.k === "CPP" ? "cpp" : "", T("money.pension_label", {pension: own(p, "k"), age: p.from})),
         numx(T("common.a_month", {amount: fmt(p.v)}), [], T(p.asof ? "money.pension_note_dated" : "money.pension_note",
-          {source: own(p, "src") || T("money.pension_source_default"), date: p.asof ? dFull(p.asof) : ""}))])
-    : [[T("money.pensions_label"), numx(T("money.pensions_not_counted"), [], T("money.pensions_not_counted_note"))]]));
+          {source: own(p, "src") || T(p.k === "CPP" ? "money.pension_source_cpp" : p.k === "OAS" ? "money.pension_source_oas" : "money.pension_source_default"),
+           date: p.asof ? dFull(p.asof) : ""}))])
+    : [[T("money.pensions_label"), numx(T("money.pensions_not_counted"), [], T("money.pensions_not_counted_note"))
+        + ' · <a href="#" onclick="setSec=\'num\';setPage(\'set\');return false">' + T("money.pensions_to_settings") + '</a>']]));
 
   // What the care assumption actually costs, in today's money.
   {

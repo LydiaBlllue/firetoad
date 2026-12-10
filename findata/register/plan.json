@@ -110,14 +110,9 @@
         "monthly": 760,
         "from": 65,
         "asof": "2025-12-20",
-        "source": "My Service Canada estimate",
         "translations": {
-          "zh": {
-            "source": "加拿大服务局 My Service Canada 账户中的估算"
-          },
           "fr": {
-            "name": "RPC",
-            "source": "Estimation de Mon dossier Service Canada"
+            "name": "RPC"
           }
         }
       },
@@ -126,14 +121,9 @@
         "monthly": 740,
         "from": 65,
         "asof": "2025-12-20",
-        "source": "My Service Canada estimate",
         "translations": {
-          "zh": {
-            "source": "加拿大服务局 My Service Canada 账户中的估算"
-          },
           "fr": {
-            "name": "SV",
-            "source": "Estimation de Mon dossier Service Canada"
+            "name": "SV"
           }
         }
       }
