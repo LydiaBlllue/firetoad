@@ -30,6 +30,12 @@ more, each the first time only, the same kind of message with no version in its 
                  matters for a tool opened once a month)
      app-first   the first count ever in this folder  (copies newly counted)
 
+A bug is counted too (2026-12-10, the maintainer chose it over sending the report itself): when
+the app shows its bug flag (panel.bug_flag), one more count with the error code and the version
+in its name — bug-FT-IMPORT-KeyError-1.8.1 — once a launch for each code, under the same switch
+(count_bug). The code names only the step and the kind of error, never anything the run read;
+the report itself goes only by the user's own mail, when they send it.
+
 What was already counted is remembered beside the choice ("week", "month", "first") and is written
 only once the count went through: one that fails goes again with the next day's requests, since a
 lost one would leave this copy out of the whole week or month. Turning counting off keeps the
@@ -258,6 +264,21 @@ def _count(root, version, path, title, what, opener):
     except Exception as e:  # noqa: BLE001
         _log(root, {"to": "GoatCounter", "what": what, "ok": False, "version": version, "why": type(e).__name__})
         return False
+
+
+CODE = re.compile(r"FT-[A-Z]+-[A-Za-z0-9_]+")
+
+
+def count_bug(root, version, code, opener=None):
+    """One count of a bug the app showed: `bug-<code>-<version>`, under the counting switch.
+    Only a code applog.code made (FT-<VERB>-<WHAT>, letters and digits), only for a released
+    version. True when it went through. The caller counts each code once a launch (server.App.bug)."""
+    if os.environ.get("FIRETOAD_OFFLINE") and opener is None:
+        return False
+    if not (code and CODE.fullmatch(code)) or not vtuple(version) or not counting(root):
+        return False
+    return _count(root, version, f"bug-{code}-{version}", f"Bug {code}, version {version}", "bug",
+                  opener or urllib.request.urlopen)
 
 
 # what a check keeps about the newest release, beside `latest`

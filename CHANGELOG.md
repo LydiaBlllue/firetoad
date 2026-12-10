@@ -8,6 +8,10 @@
   been brought up to a new version is gone, and so are the check lines after an import: there
   was nothing to do about either. A bank's interest or fee line is no longer reported as a
   merchant missing from your list.
+- **When the red flag appears, the anonymous usage count also counts the error's code.** Only the
+  code and the version, such as `FT-IMPORT-KeyError` and 1.9.0, so we know which errors happen
+  and how often. It is under the same switch in Settings → About FIRE Toad. The full report still
+  reaches us only if you send it.
 - **The monthly costs that start once you stop working can be changed in Settings.** The setup
   asks for them beside the pensions and said you could fill them in later; until now nothing
   could. One row under Set a goal: rent you will pay, say, or insurance your job pays today. The
