@@ -49,7 +49,9 @@ for; an account that stopped altogether is `closed`, on its own row, and `live.p
 both), `into` (which findata file it lands in), `reconcile` (what has to balance before it is
   allowed in), `covers` (which accounts) and `tags` (how it is named in `archive/`). A
   counterparty's ledger (someone repaying a loan) is a document like any other, with
-  `counterparty` naming the person; D10 reads it there.
+  `counterparty` naming the person; D10 reads it there. Every register has one *Pay stub*
+  document (`pay.stub_doc`, schema 26): it covers no account and is never due, so a stub is
+  named whenever it arrives.
 - **A file is not an account**: one holdings export covers several accounts, and an investment
   account has no monthly statement at all.
 - ⚠ It is **a register, not a second set of books**. Its `balance` and `asof` are copies of

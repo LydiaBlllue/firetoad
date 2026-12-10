@@ -123,7 +123,9 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # (2026-12-07).
 # 25 = the income flow may carry `pay`, each payer's deposit and what a pay stub says (gross, the
 # deductions, net), and a pay stub is a document filed in archive/ (pay.py, 2026-12-10).
-SCHEMA = 25
+# 26 = every register has the pay stub document (pay.stub_doc): at 25 only a setup that brought a
+# stub had it, and a stub dropped later was "not recognised" (2026-12-10).
+SCHEMA = 26
 
 
 def same(a, b):

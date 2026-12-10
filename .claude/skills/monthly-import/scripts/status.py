@@ -177,6 +177,10 @@ def status(root, today, read=True):
                     "state": "inbox" if have else ("todo" if ag is None or ag >= CYCLE_DAYS else "ok")})
             continue
         if when in ("any time", "when it changes") or not d.get("file", "").lower().endswith(".pdf"):
+            if not d.get("covers"):
+                # a document about no account (a pay stub) has no balance to go stale: it is
+                # never due, only asked for by a question (pay.drift)
+                continue
             asofs = [accts[k].get("asof") for k in d.get("covers") or []
                      if accts.get(k, {}).get("asof") and not live.is_closed(accts[k])]
             newest = max(asofs) if asofs else None

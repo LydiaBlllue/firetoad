@@ -236,6 +236,42 @@ class Step24to25(unittest.TestCase):
         self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
 
 
+class Step25to26(unittest.TestCase):
+    """Schema 26 (2026-12-10): every register has the pay stub document. A folder set up before
+    stubs, or without one, named a stub dropped later to nothing."""
+
+    def folder(self, docs):
+        ws = tempfile.mkdtemp()
+        reg = os.path.join(ws, "findata", "register"); os.makedirs(reg)
+        write_json(os.path.join(reg, "profile.json"), {"schema": 25})
+        write_json(os.path.join(reg, "accounts.json"), {"accounts": [], "documents": docs})
+        return ws, os.path.join(reg, "accounts.json")
+
+    def test_a_register_without_it_gets_it_once(self):
+        other = {"key": "Chequing 1", "parser": "bmo_banking", "covers": ["k"], "tags": ["C1"]}
+        ws, ap = self.folder([other])
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_25to26.py"), ws)
+        self.assertEqual(rc, 0, out)
+        docs = read_json(ap)["documents"]
+        self.assertEqual(docs[0], other)
+        self.assertEqual((docs[1]["key"], docs[1]["parser"], docs[1]["covers"], docs[1]["optional"]),
+                         ("Pay stub", "paystub", [], True))
+        self.assertEqual(docs[1]["translations"]["zh"]["key"], "工资单")
+        self.assertEqual(schema_of(ws), 26)
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_25to26.py"), ws)
+        self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
+        self.assertEqual(len(read_json(ap)["documents"]), 2)
+
+    def test_the_row_a_25_setup_wrote_is_kept_and_named(self):
+        row = {"key": "Pay stub", "ep": "Pay stub", "parser": "paystub", "covers": [], "tags": ["PAYSTUB"]}
+        ws, ap = self.folder([row])
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_25to26.py"), ws)
+        self.assertEqual(rc, 0, out)
+        docs = read_json(ap)["documents"]
+        self.assertEqual(len(docs), 1)
+        self.assertEqual(docs[0]["translations"]["fr"]["key"], "Bulletin de paie")
+
+
 STEP = os.path.join(ROOT, "tools", "migrate_23to24.py")
 STUB = os.path.join(ROOT, ".claude", "skills", "setup", "data", "user_stub.md")
 

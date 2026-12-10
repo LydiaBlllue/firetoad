@@ -244,6 +244,29 @@
           "key": "Historique des opérations"
         }
       }
+    },
+    {
+      "key": "Pay stub",
+      "ep": "Pay stub",
+      "file": "<pay stub PDF>",
+      "closes": "when it changes",
+      "optional": true,
+      "feeds": "Income: gross pay and the deductions",
+      "covers": [],
+      "tags": [
+        "PAYSTUB"
+      ],
+      "parser": "paystub",
+      "into": "funds.json",
+      "reconcile": "gross less the deductions is net",
+      "translations": {
+        "zh": {
+          "key": "工资单"
+        },
+        "fr": {
+          "key": "Bulletin de paie"
+        }
+      }
     }
   ],
   "archive_note": "Processed files are moved to archive/ as YYYYMMDD_<tag>_<original name>; the tag is documents[].tags."

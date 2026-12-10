@@ -108,7 +108,8 @@ the day work stops: past it, working is a choice.
   twice the income of someone paid once a month, about 8% short for someone paid every two
   weeks, and a second job not seen. The figure is a draft of a declaration (§8b): what the user
   types is what is kept, and what actually arrived is the year by source, a fact.
-- **A pay stub says what a deposit is made of** (schema 25, `parsers/paystub.py`, 2026-12-10).
+- **A pay stub says what a deposit is made of** (schema 25, `parsers/paystub.py`, 2026-12-10; every register
+  has the pay stub document since schema 26, `pay.stub_doc`).
   It is read for gross pay, income tax (federal and provincial together), CPP or QPP, EI, a
   pension or group RRSP, the rest of the deductions, net pay, the pay date and the pay period,
   and nothing else (never the SIN, the address or the employer). It is read only if gross less
