@@ -31,7 +31,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jlock  # noqa: E402  one writer at a time, both doors
 import layout  # noqa: E402
 import money  # noqa: E402
-import snapshots  # noqa: E402  the copy in .undo/ the last import can be undone from
 from clock import clock  # noqa: E402
 
 VALET = "https://www.bankofcanada.ca/valet/observations/FX{cur}CAD/json?start_date={a}&end_date={b}"
@@ -95,23 +94,12 @@ def copy_holdings(root, day):
     return changed
 
 
-def _keeping_undo(root, write):
-    """Run `write()` — rates.json and the register's copies — without taking Undo away from the
-    last import: a rate fetched when the app opens the next day is not an edit of the user's, so
-    the files it changes follow in the import's note (snapshots.follow). A file the user did edit
-    since is left out of that, and Undo still refuses."""
-    before = snapshots.findata_hashes(root)
-    write()
-    snapshots.follow(root, before)
-
-
-def refresh(root, write=True, timeout=30, today=None, budget=None, keep_undo=False):
+def refresh(root, write=True, timeout=30, today=None, budget=None):
     """Fetch what plan() says is missing and merge it in. Returns (exit code, one line, how many
     rates were added or changed).
 
     `timeout` is the most one request may wait; `budget`, when given, the most all of them may
-    take together (the app, which holds the page until they are done). `keep_undo` is for a fetch
-    outside an import (the app, this script by hand): Undo of the last import keeps working.
+    take together (the app, which holds the page until they are done).
 
     The table's `asof` is brought to the newest day the bank answered for, and at least to
     yesterday: the bank publishes a day's rate in its afternoon, so a morning fetch that found
@@ -125,8 +113,7 @@ def refresh(root, write=True, timeout=30, today=None, budget=None, keep_undo=Fal
     todo = plan(root, today)
     if not todo:
         if write:   # a rate the user typed: the register's copies follow it too (D14)
-            _keeping_undo(root, lambda: copy_holdings(root, today.isoformat())) if keep_undo \
-                else copy_holdings(root, today.isoformat())
+            copy_holdings(root, today.isoformat())
         return 0, "exchange rates up to date", 0
     if not write:
         return 0, "would fetch " + ", ".join(f"{c} {a} → {b}" for c, a, b in todo), 0
@@ -160,7 +147,7 @@ def refresh(root, write=True, timeout=30, today=None, budget=None, keep_undo=Fal
         if got or failed is None:
             money.write(root, doc)
         copy_holdings(root, today.isoformat())
-    _keeping_undo(root, put) if keep_undo else put()
+    put()
     parts = [f"{c} +{n}" for c, n in sorted(got.items()) if n]
     if missing:
         parts.append("not published by the Bank of Canada, type its rate: " + ", ".join(sorted(missing)))
@@ -178,7 +165,7 @@ def main(argv):
     other = jlock.held_by_other(root) if write else None
     if other:
         print("  " + jlock.refusal(other)); return 1
-    rc, line, _ = refresh(root, write=write, today=today, keep_undo=True)
+    rc, line, _ = refresh(root, write=write, today=today)
     print("  " + line)
     return rc
 

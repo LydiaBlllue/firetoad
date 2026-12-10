@@ -10,7 +10,8 @@ import confirm
 import layout
 
 
-class NotSure(unittest.TestCase):
+class Workspace(unittest.TestCase):
+    """Five files: two merchants and two transfers waiting."""
 
     def setUp(self):
         self.ws = tempfile.mkdtemp(prefix="jt_confirm_")
@@ -42,6 +43,10 @@ class NotSure(unittest.TestCase):
 
     def load(self, n):
         return json.load(open(layout.path(self.ws, n), encoding="utf-8"))
+
+
+
+class NotSure(Workspace):
 
     def test_a_merchant_not_sure_is_filed_other_marked_and_closed(self):
         r = confirm.run(self.ws, write=True, sets=["SHOP=not sure"])
@@ -120,6 +125,51 @@ class NotSure(unittest.TestCase):
         r = confirm.run(self.ws)
         self.assertEqual(r["openOther"], 105.0)
         self.assertEqual(r["catUse"], {"Dining": 1})
+
+
+class ByKey(Workspace):
+    """The questions are answered before the import writes (2026-12-10): an answer reaches its
+    question by what the question is about (confirm.key_of), not by its place in the file."""
+
+    def test_each_question_has_a_key_and_an_answer_finds_it(self):
+        items = confirm.run(self.ws)["items"]
+        keys = [i["key"] for i in items]
+        self.assertEqual(len(set(keys)), len(keys), keys)
+        self.assertIn("m:CAFE", keys)
+        r = confirm.run(self.ws, write=True, sets=["key:m:CAFE=Dining"])
+        self.assertEqual((r["rc"], r["closed"]), (0, 1), r["lines"])
+        d = {x.get("match"): x for x in self.load("decisions.json")["decisions"]}
+        self.assertEqual((d["CAFE"]["status"], d["CAFE"]["answer"]), ("confirmed", "Dining"))
+
+    def test_the_same_question_twice_is_told_apart_by_its_turn(self):
+        a = {"kind": "transfer", "row": {"ledger": "chq.csv", "date": "2026-02-02", "amount": 5.0, "statement": "S", "note": "x"}}
+        self.assertEqual(confirm.keys_of([a, dict(a), {"kind": "merchant", "what": "SHOP, seen"}])[:2],
+                         [confirm.key_of(a), confirm.key_of(a) + "#2"])
+
+    def test_a_key_no_question_has_is_refused(self):
+        r = confirm.run(self.ws, write=True, sets=["key:m:NOBODY=Dining"])
+        self.assertEqual(r["rc"], 1)
+        self.assertTrue(r["bad"])
+
+    def test_ok_never_takes_an_ai_suggestion(self):
+        dj = self.load("decisions.json")
+        for d in dj["decisions"]:
+            if d.get("match") == "SHOP":
+                d["suggest"], d["suggestBy"] = "Shopping", "model"
+            if d.get("match") == "CAFE":
+                d["suggest"] = "Dining"                    # the tool's own, from the rows
+        json.dump(dj, open(layout.path(self.ws, "decisions.json"), "w", encoding="utf-8"))
+        r = confirm.run(self.ws, write=True, ok=True)
+        self.assertEqual(r["rc"], 0, r["lines"])
+        m = {e["match"]: e["category"] for e in self.load("merchants.json")["merchants"]}
+        self.assertEqual(m["SHOP"], "Other", "an AI suggestion joined an accept-all")
+        self.assertEqual(m["CAFE"], "Dining")
+
+    def test_answering_inside_the_import_leaves_the_page_to_it(self):
+        called = []
+        confirm._after_write = lambda root: called.append(root)
+        confirm.run(self.ws, write=True, sets=["key:m:CAFE=Dining"], rebuild=False)
+        self.assertEqual(called, [])
 
 
 if __name__ == "__main__":

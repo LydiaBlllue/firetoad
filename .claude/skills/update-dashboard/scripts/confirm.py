@@ -32,7 +32,6 @@ from check_data import merchant_key  # noqa: E402  the one definition
 import categories  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import recall  # noqa: E402  what helps a person remember a charge
-import snapshots  # noqa: E402  what Undo of the last import takes back
 import verbs  # noqa: E402
 from update import jload, jsave, csv_rows, sender_of, income_flow  # noqa: E402
 import pay  # noqa: E402  the plan's pay, after a question about it (pay.py)
@@ -51,6 +50,39 @@ def merchant_of(item):
         return item["match"]
     m = SEEN.match(item.get("what") or "")
     return m.group(1) if m else None
+
+
+def key_of(d):
+    """What a question is about, as a handle that stays the same between the look before an
+    import and the import itself (2026-12-10: the questions are answered before anything is
+    written, so the answers are carried to the write by this, not by a row's place in the file).
+    A merchant by its name, money moved by its row, a missing statement by its gap, the FIRE goal
+    by itself."""
+    kind = d.get("kind")
+    if kind == "merchant":
+        return "m:" + (merchant_of(d) or "")
+    row = d.get("row") or d.get("credit")
+    if row:
+        return "t:" + "|".join(str(row.get(k) or "") for k in ("ledger", "date", "amount", "statement", "note"))
+    if d.get("gap"):
+        g = d["gap"]
+        return "g:" + str(g.get("id") or "|".join(str(g.get(k) or "") for k in ("account", "from", "to")))
+    if kind == "pay":
+        return "p:" + str((d.get("facts") or {}).get("key") or "")
+    if kind == "fire":
+        return "fire"
+    return f"{kind}:{d.get('what') or ''}"
+
+
+def keys_of(items):
+    """key_of for each open item, in order; the same thing asked twice (two e-Transfers of one
+    amount on one day in one statement) is told apart by its turn: the second is "…#2"."""
+    seen, out = {}, []
+    for d in items:
+        k = key_of(d)
+        seen[k] = seen.get(k, 0) + 1
+        out.append(k if seen[k] == 1 else f"{k}#{seen[k]}")
+    return out
 
 
 def _file_merchant(k, ans, table, merchants, spend):
@@ -203,22 +235,22 @@ def refile(root, match, category, write=False, say=None):
     if not write:
         emit("  nothing written. Run with --write to apply.")
         return verbs.result(res, 0, lines)
-    before = snapshots.findata_hashes(root)
     jsave(fd("merchants.json"), merchants_)
     with open(fd("spending.csv"), "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"])
         w.writeheader(); w.writerows(spend)
     _after_write(root)
-    snapshots.follow(root, before)
     res["written"] = True
     emit("  written; the page is rebuilt.")
     return verbs.result(res, 0, lines)
 
 
-def run(root, write=False, ok=False, sets=(), say=None):
+def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
     """The table of open items, the answers checked, and — with write — applied (verbs.py).
-    `sets` are the `--set` strings. Returns rc, lines, `items` (the table rows), `bad` (what was
-    refused), `closed` and `changed` (how many items and purchases moved)."""
+    `sets` are the `--set` strings: a row number, a merchant, or `key:<key_of>`, then
+    `=answer`. Returns rc, lines, `items` (the table rows, each with its `key`), `bad` (what was
+    refused), `closed` and `changed` (how many items and purchases moved). `rebuild` false is the
+    import's own call, inside its write: the import rebuilds the page once, at its end."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
     fd = lambda n: layout.path(root, n)
@@ -226,9 +258,6 @@ def run(root, write=False, ok=False, sets=(), say=None):
 
     dec = jload(fd("decisions.json"), {"decisions": []})
     items = [d for d in dec.get("decisions", []) if d.get("status") == "open"]
-    # the item's place in decisions.json: a stable handle for a caller that answers one item at a
-    # time (the panel saves each card as it is answered, 2026-11-07) — row numbers shift as items close
-    ids = {id(d): i for i, d in enumerate(dec.get("decisions", []))}
     if not items:
         emit("Nothing is waiting to be confirmed.")
         return verbs.result(res, 0, lines)
@@ -267,6 +296,7 @@ def run(root, write=False, ok=False, sets=(), say=None):
 
     # Questions about money first, then merchants by how often they appear: the first rows settle the most.
     items.sort(key=lambda d: count.get(merchant_of(d), 0) * -1 if d.get("kind") == "merchant" else -10 ** 6)
+    keys = keys_of(items)
 
     emit(f"=== to confirm — {len(items)} item(s) ===")
     emit(f"  {'#':>3}  {'what':<38} {'filed as':<14} {'suggested':<14} {'seen':>4}  why")
@@ -283,7 +313,7 @@ def run(root, write=False, ok=False, sets=(), say=None):
         # earlier answer for the brand, offered first (update.categorise's "brand" rule, for the panel)
         first = k.split()[0] if k else ""
         kin = {e["category"] for kk, e in table.items() if first and kk.split()[0] == first and kk != k}
-        res["items"].append({"n": i, "id": ids[id(d)], "kind": d.get("kind"), "what": what, "default": d.get("default"),
+        res["items"].append({"n": i, "key": keys[i - 1], "kind": d.get("kind"), "what": what, "default": d.get("default"),
                              "suggest": d.get("suggest"), "seen": count.get(k, 0) if k else None, "why": why,
                              # what the item can be answered with (the panel's pills, local-app/panel.py):
                              # money in from no named sender, or a transfer out that may be spending
@@ -311,8 +341,8 @@ def run(root, write=False, ok=False, sets=(), say=None):
         said, _, paid_to = said.partition("|")
         said, paid_to = said.strip(), paid_to.strip()
         cat = next((k for k, n, *_ in categories.TABLE if said.lower() in (k.lower(), n.lower())), None)
-        if who.startswith("id:") and who[3:].isdigit():
-            idx = next((i for i, d in enumerate(items) if ids[id(d)] == int(who[3:])), None)
+        if who.startswith("key:"):
+            idx = keys.index(who[4:]) if who[4:] in keys else None
         else:
             idx = int(who) - 1 if who.isdigit() else next((i for i, d in enumerate(items) if merchant_of(d) == who.upper()), None)
         if idx is not None and 0 <= idx < len(items) and items[idx].get("kind") == "pay":
@@ -395,8 +425,6 @@ def run(root, write=False, ok=False, sets=(), say=None):
     if other:
         emit(jlock.refusal(other)); return verbs.result(res, 1, lines)
 
-    # the answers belong with the import that asked: Undo takes them back with it (snapshots.py)
-    before = snapshots.findata_hashes(root)
     today = datetime.date.today().isoformat()
     changed, closed = 0, 0
     # "my own account", said of one transfer, answers every open one to or from the same
@@ -412,7 +440,10 @@ def run(root, write=False, ok=False, sets=(), say=None):
     for i, d in enumerate(items):
         if i not in want and not ok:
             continue
-        ans = want.get(i, d.get("suggest") or d.get("default"))
+        # --ok takes a suggestion the tool made from the rows, never one AI assist made: that one
+        # is only ever taken by the user's own answer (CLAUDE.md). Import presses --ok since
+        # 2026-12-10, so a card skipped with an AI suggestion on it stays as it is filed
+        ans = want.get(i, (d.get("suggest") if d.get("suggestBy") != "model" else None) or d.get("default"))
         if ans == UNSURE:
             if d.get("kind") == "merchant":
                 changed += _file_merchant(merchant_of(d), "Other", table, merchants, spend)
@@ -474,9 +505,10 @@ def run(root, write=False, ok=False, sets=(), say=None):
         w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"])
         w.writeheader()
         w.writerows(spend)
-    _after_write(root)
-    snapshots.follow(root, before)
-    emit(f"\n  {closed} confirmed, {changed} purchase(s) moved to the category given; the page is rebuilt.")
+    if rebuild:
+        _after_write(root)
+    emit(f"\n  {closed} confirmed, {changed} purchase(s) moved to the category given"
+         + ("; the page is rebuilt." if rebuild else "."))
     res.update(closed=closed, changed=changed)
     return verbs.result(res, 0, lines)
 

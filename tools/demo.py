@@ -757,8 +757,9 @@ def screenshots(out):
             f.write("\n")
 
 
-# The monthly panel's four views, in English and Chinese, for the front page's "Once a month,
-# four steps" (2026-11-17). They are taken from the app itself on a throwaway copy of
+# The monthly panel, in English and Chinese, for the front page's "Once a month, three things to
+# do" (2026-11-17): four pictures of its three views since 2026-12-10 — the files, what the import
+# will add, the question it asks first (step 2's card, cut out), and Done. They are taken from the app itself on a throwaway copy of
 # the demo set one month back — the newest statement of every document taken out of findata/
 # and dropped into inbox/ as the bank would send it, the way the selftest does — so each view
 # shows what it really shows: the files to get, what the import will add, what it asks, what
@@ -768,6 +769,9 @@ def screenshots(out):
 PANEL_LANGS = (("en", "panel"), ("zh", "panel-zh"))
 PANEL_BOX = """() => { const c = [...document.querySelectorAll('.card.view')].find(c => c.offsetParent !== null).getBoundingClientRect();
   return [c.x, c.y, c.width, c.height]; }"""
+# the question step 2 asks before the import writes (the deck, without the rows above it)
+PANEL_ASK = """() => { const c = document.getElementById('step4').getBoundingClientRect();
+  return [c.x - 16, c.y - 12, c.width + 32, c.height + 24]; }"""
 
 
 def panel_shots(out, dst, browser):
@@ -815,9 +819,9 @@ def panel_shots(out, dst, browser):
             url = m.group(1)
             threading.Thread(target=proc.stdout.read, daemon=True).start()   # keep its log from filling the pipe
 
-            def shot(pg, name):
+            def shot(pg, name, box=PANEL_BOX):
                 pg.wait_for_timeout(1200)          # the card fades in
-                x, y, w, h = pg.evaluate(PANEL_BOX)
+                x, y, w, h = pg.evaluate(box)
                 pg.screenshot(path=os.path.join(dst, name), clip={"x": x, "y": max(y, 0), "width": w, "height": h})
 
             def view(pg, i):
@@ -828,22 +832,22 @@ def panel_shots(out, dst, browser):
                 pg = browser.new_page(viewport={"width": 640, "height": 1000}, device_scale_factor=2)   # narrow, so it reads at half a page
                 pg.goto(f"{url}?lang={lang}"); pg.wait_for_selector("#go", state="visible", timeout=120000)
                 shot(pg, f"{stem}-2.png")
+                pg.locator("#step4").scroll_into_view_if_needed(); shot(pg, f"{stem}-3.png", PANEL_ASK)
                 view(pg, 1); shot(pg, f"{stem}-1.png")
                 pages[lang] = pg
             pg = pages["en"]; view(pg, 2); pg.wait_for_timeout(500)
             # the result stays until Continue is pressed (#81, 2026-12-07); before it, the page moved on by itself
             pg.click("#go"); pg.wait_for_selector("#goon", state="visible", timeout=300000)
-            pg.click("#goon"); pg.wait_for_selector("#step4.show", timeout=60000)
+            pg.click("#goon"); pg.wait_for_selector('.card.view.show[data-view="3"]', timeout=60000)
             # The import dated its record with the real today; the Done view names that month
             # ("December's import is done" beside data to September). The demo's day is pinned.
             ij = json.load(open(fd("imports.json"), encoding="utf-8"))
             recs = ij.get("imports") if isinstance(ij, dict) else ij
             recs[-1]["date"] = pin
             json.dump(ij, open(fd("imports.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-            for lang, stem in PANEL_LANGS:             # after it: what it asks, what changed
-                pg = pages[lang]; pg.goto(f"{url}?lang={lang}"); pg.wait_for_selector("#step4.show", timeout=60000)
-                shot(pg, f"{stem}-3.png")
-                view(pg, 4); shot(pg, f"{stem}-4.png")
+            for lang, stem in PANEL_LANGS:             # after it: what changed
+                pg = pages[lang]; pg.goto(f"{url}?lang={lang}"); pg.wait_for_selector('.card.view.show[data-view="3"]', timeout=60000)
+                shot(pg, f"{stem}-4.png")
                 shutil.copy(os.path.join(dst, f"{stem}-3.png"), os.path.join(dst, f"{stem}.png"))
                 pg.close()
             return 8

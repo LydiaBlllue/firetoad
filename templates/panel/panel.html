@@ -123,7 +123,6 @@ pre.log.on{display:block}
 .nt .ic{width:14px;flex-shrink:0;text-align:center;color:var(--ok)}
 .nt.warn .ic{color:var(--warn)}.nt.bad .ic{color:var(--bad)}
 .err{color:var(--bad);font-size:12.5px;margin-top:8px}
-.undonote{margin-top:8px}
 .bf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
 .bf input{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink)}
 .bf .amt{width:170px;font-variant-numeric:tabular-nums}
@@ -315,25 +314,23 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     {{BALANCES}}
   </div>
 
+  <!-- step 2 (2026-12-10): what the import will add, the questions it leaves, then Import — the
+       answers are written with the files, so nothing has to be undone afterwards -->
   <div class="card view" data-view="2" id="step3">
     <h2 id="v2h">{{V2_H}}</h2>
     <p class="hint" id="ihint">{{DRY_HINT}}</p>
     <pre class="log" id="log"></pre>
+    <div id="step4">{{QUESTIONS}}<div class="err" id="qerr"></div></div>
     <div class="act">
       <button type="button" class="btn primary big" id="go" style="display:none">{{GO}}</button>
       {{V2_NEXT}}
     </div>
     <div class="err" id="ierr"></div>
-  </div>
-
-  <div class="card view" data-view="3" id="step4">
-    <h2>{{V3_H}}</h2>
-    {{STEP4}}<div class="err" id="qerr"></div>
     {{FILED}}
   </div>
 
-  <div class="card view" data-view="4" id="step5">
-    {{V4_HEAD}}{{STEP5}}
+  <div class="card view" data-view="3" id="step5">
+    {{V3_HEAD}}{{STEP5}}
   </div>
 
   <!-- AI assist is set in the dashboard's Settings, not here: the panel only asks once, above
@@ -349,8 +346,11 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // In any language but English, the dashboard's words for the lines an import writes (strings.json
   // upd.rec.*, the month names, the categories): {} in English, where the line stays the sentence it stored.
   var REC = {{REC}};
+  // the look before the import, while the folder is still what it looked at (server.py
+  // fresh_look): step 2 is drawn from it and the look is not run again
+  var LOOK = {{LOOK}};
   var $ = function(id){ return document.getElementById(id); };
-  var log = $('log'), go = $('go'), undo = $('undo'), ihint = $('ihint'), ierr = $('ierr');
+  var log = $('log'), go = $('go'), ihint = $('ihint'), ierr = $('ierr');
   var running = false;
   var cur = parseInt(document.body.getAttribute('data-cur'), 10) || 1;
   // one view at a time: the one the user is at, or the one the bar was asked for
@@ -359,12 +359,12 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   var stepOf = document.body.getAttribute('data-stepof') || '';
   // The step changes only when the user presses something (2026-12-06: files dropped
   // on step 1 threw the page to step 2, files read threw it from step 3 back to step 2, and an
-  // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v4): the
+  // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v3): the
   // page loading again — files read, a balance saved, Back from the dashboard, another
   // language chosen — comes back to the step it was on, and nothing can forget it. Only an address with
   // no step, the panel just opened, lands on the first thing left to do (panel.py current_step).
   function show(v){
-    if (FIRST && v !== 3) { show(3); return; }
+    if (FIRST && v !== 2) { show(2); return; }
     view = v;
     document.querySelectorAll('.card.view').forEach(function(c){ c.classList.toggle('show', parseInt(c.getAttribute('data-view'), 10) === v); });
     document.querySelectorAll('#bars a').forEach(function(a){ var i = parseInt(a.getAttribute('data-go'), 10); a.className = i < v ? 'done' : (i === v ? 'on' : ''); });
@@ -373,13 +373,13 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     document.querySelectorAll('.langs-list a').forEach(function(a){ a.hash = 'v' + v; });
     if (v === 2) autoDry();
   }
-  // A step asked for by name: the page loads again, there. 'after' is what follows an import —
-  // what it left to categorize, or Done; 'finish' is Done reached by the last answer saved.
+  // A step asked for by name: the page loads again, there. 'after' is Done after an import;
+  // 'finish' is Done reached by the answers saved.
   function goTo(tag){ location.hash = tag; location.reload(); }
   // What the page shows is older than the folder or the data (an import has written, files were
   // read while the user was on another step): the next press loads the page again, into the step
   // pressed. Until then nothing moves.
-  // And while something is running — the look, the import, an undo, a save — no press changes the
+  // And while something is running — the look, the import, a save — no press changes the
   // step (2026-12-06: no going on while it imports): the page would be drawn
   // from what the run is still changing. setBusy turns the bar and the step buttons off.
   var stale = false;
@@ -392,7 +392,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       .then(function(r){ return r.json().then(function(j){ j.status = r.status; return j; }); });
   }
   function setBusy(on){
-    running = on; [go, undo, $('save')].forEach(function(b){ if (b) b.disabled = on; });
+    running = on; [go, $('save')].forEach(function(b){ if (b) b.disabled = on; });
     document.body.classList.toggle('running', on);
     document.querySelectorAll('#bars a, button[data-go]').forEach(function(a){ if (on) a.setAttribute('aria-disabled', 'true'); else a.removeAttribute('aria-disabled'); });
     if (go && go.getAttribute('data-busy')) {
@@ -486,7 +486,6 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     if ((res.gaps || []).length) notes.push(['warn', TN('r_gaps', {n: res.gaps.length})]);
     if ((res.by_hand || []).length) notes.push(['warn', TN('r_by_hand', {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
     if ((res.untyped || []).length) notes.push(['warn', TN('r_untyped', {n: res.untyped.length})]);
-    if ((res.asked || []).length) notes.push(['ok', TN('r_asked', {n: res.asked.length})]);
     notes.forEach(function(n){ rbox.appendChild(el('div', 'nt ' + n[0], '<span class="ic">' + (n[0] === 'ok' ? '✓' : '!') + '</span>' + esc(n[1]))); });
     if (!written && (res.stopped || []).length) rbox.appendChild(el('p', 'hint', esc(T.r_nothing_written)));
     if (written) {
@@ -543,19 +542,17 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     es.addEventListener('done', function(ev){ es.close(); var j = {}; try { j = JSON.parse(ev.data); } catch (e) {} onDone(j); });
     es.onerror = function(){ es.close(); api('GET', '/api/job').then(function(r){ if (r.ok && r.data && r.data.done) { log.textContent = r.data.lines.join('\n') + '\n'; onDone(r.data); } }); };
   }
-  // `out` is where the run is said: step 2's two lines unless a step has its own (Undo, on step 4)
-  function start(path, body, hint, onDone, out){
+  function start(path, body, hint, onDone){
     if (running) return;
-    var sayHint = out || ihint, sayErr = out || ierr;
-    sayErr.textContent = ''; sayHint.textContent = hint; setBusy(true);
+    ierr.textContent = ''; ihint.textContent = hint; setBusy(true);
     api('POST', path, body).then(function(r){
-      if (!r.ok) { setBusy(false); sayErr.textContent = r.error && r.error.text || ('HTTP ' + r.status); return; }
+      if (!r.ok) { setBusy(false); ierr.textContent = r.error && r.error.text || ('HTTP ' + r.status); return; }
       follow(function(job){
         setBusy(false);
         if (job.report) errDialog(job.report, {h: T.err_h, stopped_h: T.err_stopped_h, safe: T.err_safe, try_: T.err_try, copy: T.err_copy, copied: T.err_copied, close: T.err_close, code: T.err_code, run: T.err_run, log: T.err_log, show: T.err_show, details: T.err_details}, job.lines, null);
         onDone(job);
       });
-    }).catch(function(e){ setBusy(false); sayErr.textContent = String(e); });
+    }).catch(function(e){ setBusy(false); ierr.textContent = String(e); });
   }
   // the look before the import runs by itself when this view opens: what will be added is shown
   // as rows, and the one button is Import (2026-11-12: "See what would happen" then "Import
@@ -577,17 +574,33 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     else v2h.textContent = stage === 'run' ? T.go_busy : stage === 'done' ? T.r_done_h : stage === 'none' ? T.v2_none_h : T.go;
   }
   function reading(){ return !!document.querySelector('#infolder tr.wait'); }
+  // What the look found, said on the step: the rows, then — the page drawn from it (LOOK) — its
+  // questions and Import. A look that leaves questions loads the page again, which the server
+  // then draws from it (fresh_look): the questions are the server's to say, in the user's words.
+  function looked(res, err){
+    resultCard(res, false, err);
+    if (err) { ihint.textContent = T.failed_lines; return; }
+    if ((res.stopped || []).length) { ihint.textContent = T.dry_stop; return; }
+    if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) { ihint.textContent = ''; head('none', 0); if (v2next) v2next.hidden = false; return; }
+    lookN = res.filed || 0; head('idle', lookN);
+    // the questions are the page's (Q, drawn by the server from the look), under the rows
+    ihint.textContent = (Q.items || []).length ? T.dry_plan : '';
+    go.style.display = '';
+  }
   function autoDry(){
-    if (dried || running || stale || reading() || !(parseInt(document.body.getAttribute('data-infolder'), 10) > 0)) return;
+    if (FIRST || dried || running || stale || reading() || !(parseInt(document.body.getAttribute('data-infolder'), 10) > 0)) return;
     dried = true;
+    if (LOOK) { looked(LOOK, null); return; }
     start('/api/import', {write: false}, T.dry_hint, function(job){
       var res = job.result || {};
-      resultCard(res, false, job.error);
-      if (job.error) { ihint.textContent = T.failed_lines; return; }
-      if ((res.stopped || []).length) { ihint.textContent = T.dry_stop; return; }
-      if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) { ihint.textContent = ''; head('none', 0); if (v2next) v2next.hidden = false; return; }
-      lookN = res.filed || 0; head('idle', lookN);
-      ihint.textContent = T.dry_plan; go.style.display = '';
+      // once only: should the server not keep the look (the folder changed under it), the rows
+      // are said here and the page does not go round loading itself again
+      var again = 0; try { again = Date.now() - Number(sessionStorage.getItem('firetoad-looked') || 0) < 15000; } catch (e) {}
+      if (!job.error && !again && ((res.questions || {}).items || []).length) {
+        try { sessionStorage.setItem('firetoad-looked', String(Date.now())); } catch (e) {}
+        goTo('v2'); return;
+      }
+      looked(res, job.error);
     });
   }
   go.onclick = function(){
@@ -595,7 +608,12 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     // busy on the button itself while the import runs, its label back when it ends or fails
     // (DESIGN.md 6a rule 9; setBusy puts it back)
     if (!running) { go.setAttribute('data-idle', go.textContent); go.setAttribute('data-busy', T.go_busy); head('run', lookN); }
-    start('/api/import', {write: true}, T.go_running, function(job){
+    // the answers given on the cards go with the files, in the same write; whatever was not
+    // answered stays as it was filed (confirm.py --ok, what Finish always did)
+    start('/api/import', {write: true, answers: pending}, T.go_running, function(job){
+      // written (exit 1 is a write refused and put back): the answers went with it, so the cards
+      // go too; refused, they stay, with what the user gave
+      if (!job.error && (job.result || {}).rc !== 1) { forget(); $('step4').style.display = 'none'; }
       resultCard(job.result || {}, true, job.error);
       ihint.textContent = job.error ? T.go_failed : T.go_done;
       if (job.error) head('idle', lookN); else head('done', (job.result || {}).filed || 0);
@@ -609,37 +627,19 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       }
     });
   };
-  // Undo says what it did beside itself, on step 4 (2026-12-10: it said it on step 2, out of
-  // sight, so a refused undo looked like nothing at all). Done, the files are back: the page
-  // goes to the step that lists them.
-  if (undo) undo.onclick = function(){
-    if (!confirm(T.undo_q)) return;
-    var note = $('undonote');
-    start('/api/undo', {}, T.undo_running, function(job){
-      var r = job.result || {};
-      if (r.undone) { note.textContent = T.undo_done; goTo('v1'); return; }
-      note.textContent = r.why === 'edited' ? T.undo_edited : r.why === 'none' ? T.undo_none : T.undo_failed;
-    }, note);
-  };
-  // ---- step 4: the open questions, drawn here from Q
+  // ---- the questions, drawn here from Q: the look's (to be written with the import), or the
+  // ones an earlier import left (saved by Finish)
   var Q = {{QDATA}};
   var answers = {};            // n -> the answer chosen (merchants, money questions, accepted suggestions)
-  var pending = {};            // id -> answer not yet written
-  var saving = false, saveMsg = null;
-  // each answer is written as it is given (one job at a time, so they queue); the Save at the
-  // end confirms whatever is left as filed and reloads
-  function flush(){
-    if (saving) return;
-    var ids = Object.keys(pending); if (!ids.length) return;
-    var set = {}; ids.forEach(function(k){ set[k] = pending[k]; }); pending = {};
-    saving = true; if (saveMsg) saveMsg.textContent = T.q_saving_one;
-    api('POST', '/api/answers', {set: set, ok: false}).then(function(r){
-      if (!r.ok) { if (r.status === 409) { Object.assign(pending, set); setTimeout(function(){ saving = false; flush(); }, 1200); return; } saving = false; if (saveMsg) saveMsg.textContent = T.q_save_failed; return; }
-      var wait = function(){ api('GET', '/api/job').then(function(j){ if (j.ok && j.data && j.data.done) { saving = false; if (saveMsg) saveMsg.textContent = T.q_saved_one; flush(); } else setTimeout(wait, 400); }); };
-      wait();
-    }).catch(function(){ saving = false; Object.assign(pending, set); setTimeout(flush, 2000); });
-  }
-  function keep(it, c){ answers[it.n] = c; if (it.id != null) { pending['id:' + it.id] = c; flush(); } }
+  // key (confirm.py key_of) -> answer, sent with Import or Finish. Kept in this tab until then,
+  // so the page loading again — a file read, Back from the dashboard — loses no answer.
+  var KEPT = 'firetoad-answers';
+  var pending = {};
+  try { pending = JSON.parse(sessionStorage.getItem(KEPT) || '{}') || {}; } catch (e) { pending = {}; }
+  (function(){ var known = {}; (Q.items || []).forEach(function(it){ known[it.key] = it; });
+    Object.keys(pending).forEach(function(k){ if (!known[k]) delete pending[k]; else answers[known[k].n] = pending[k]; }); })();
+  function forget(){ pending = {}; try { sessionStorage.removeItem(KEPT); } catch (e) {} }
+  function keep(it, c){ answers[it.n] = c; pending[it.key] = c; try { sessionStorage.setItem(KEPT, JSON.stringify(pending)); } catch (e) {} }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fmtS(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] == null ? '' : o[k]; }); }
   // a count says its own plural: `key_one` or `key_many` by the language's rule (LROW.one: 1 in
@@ -697,8 +697,8 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // is sorted, then a card that says so and offers what is left — money moved with no name on
   // it (the same amount moved several times is one card) and the small merchants. Each card
   // carries what the rows say that helps a person remember (recall.py): the days with their
-  // weekdays, a rhythm, what else was paid those days. Each answer is written as it is given;
-  // "Not sure" is an answer; Skip leaves the item as it is filed and it is asked again.
+  // weekdays, a rhythm, what else was paid those days. The answers are written together, with the
+  // import (or by Finish); "Not sure" is an answer; Skip leaves the item as it is filed.
   if (Q.items && Q.items.length) {
     var LINE = 0.95, WD = String(T.q_weekdays).split(',');
     // facts are joined the way the language joins them, with a comma; never a middle dot (the maintainer)
@@ -744,7 +744,9 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       aa.appendChild(on); aa.appendChild(no); ask.appendChild(aa);
       ask.appendChild(el('div', 'hint', esc(T.ai_nothing_sent)));
       qof.parentNode.insertBefore(ask, qof);
-    } else if (noSug.length && AI.on) {
+    } else if (noSug.length && AI.on && !LOOK) {
+      // the look asked AI assist already for the questions it found (update.py ask_ai); this is
+      // for the questions an earlier import left, when it was turned on since
       var wait0 = el('p', 'hint', esc(T.ai_asking)); qof.parentNode.insertBefore(wait0, qof);
       // A request that failed marks nothing as asked, so loading the page again would ask
       // again, and again: on a failure the page stays, says why and what to do, and asks
@@ -773,7 +775,6 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     }
     var prog = el('div', 'prog'); qd.appendChild(prog);
     var deck = el('div', 'deck'); qd.appendChild(deck);
-    saveMsg = el('span', 'hint');
     // The bar is the road to "enough": how many of the cards before it are behind you. It used
     // to be the share of spending, which reached its line after the merchants while the money
     // questions were still to come — the page looked finished and went on asking (2026-11-15).
@@ -909,7 +910,6 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       if (it.kind === 'pay' && it.choices.indexOf('Stub') >= 0) c.appendChild(el('div', 'for stubnext', esc(T.q_pay_stub_next)));
       if (it.default && it.kind !== 'merchant' && it.kind !== 'pay') c.appendChild(el('div', 'for', esc(fmtS(T.q_for_now, {cat: L(it.default)}))));
       if (idx > 0) { var back = el('button', 'nav', '← ' + esc(T.q_undo_card)); back.type = 'button'; back.onclick = function(){ idx = Math.max(0, idx - 1); next(true); }; f.appendChild(back); }
-      f.appendChild(saveMsg);
       var skip = el('button', 'nav skip', esc(it.choices.length ? T.q_skip : T.q_next) + ' →'); skip.type = 'button'; skip.onclick = function(){ answer(it, null); };
       f.appendChild(skip);
       c.appendChild(f);
@@ -982,13 +982,12 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   }
   var save = $('save');
   if (save) save.onclick = function(){
-    var set = {}; Object.keys(pending).forEach(function(k){ set[k] = pending[k]; }); pending = {};
     $('qerr').textContent = '';
-    var go2 = function(){ start('/api/answers', {set: set, ok: true}, T.saving, function(job){
+    start('/api/answers', {set: pending, ok: true}, T.saving, function(job){
       if (job.error || (job.result && job.result.rc)) { $('qerr').textContent = T.not_saved; return; }
+      forget();
       if (FIRST) location.href = base + '/'; else goTo('finish');
-    }); };
-    var waitIdle = function(){ if (saving) setTimeout(waitIdle, 300); else go2(); }; waitIdle();
+    });
   };
   // merchants already filed: change one, every purchase of it follows
   document.querySelectorAll('.mrow .mcat').forEach(function(sel){
@@ -1053,7 +1052,8 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // (add_account.py behind /api/account, 2026-11-29): its balance then replaces the typed one, and
   // the difference is said. The tool never decides.
   function money2(v){ var n = Number(v); return (n < 0 ? '−' : '') + cash(n, 2); }
-  document.querySelectorAll('.ask').forEach(function(box){
+  // .ask[data-file]: a question card says its own question in a div.ask too ("What did you buy here?")
+  document.querySelectorAll('.ask[data-file]').forEach(function(box){
     var file = box.getAttribute('data-file'), sel = box.querySelector('select'), go = box.querySelector('button'), msg = box.querySelector('.note');
     go.onclick = function(){
       var choice = sel.value;
@@ -1178,13 +1178,13 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   // Where the page lands: the step its address names, else the first thing left to do. show()
   // then writes the step into the address, so 'after' and 'finish' are read once.
   var asked = location.hash.replace('#', '');
-  var landed = asked === 'after' ? ((Q.items || []).length ? 3 : 4) : asked === 'finish' ? 4 : (/^v[1-4]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
+  var landed = asked === 'after' || asked === 'finish' ? 3 : (/^v[1-3]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
   show(landed);
   // An import has just ended and this is Done: the toad hops once. Only then — not each time
   // the page loads on Done.
   (function(){
     var toad = document.querySelector('#step5 .donehd .toad');
-    if (!toad || landed !== 4 || (asked !== 'after' && asked !== 'finish')) return;
+    if (!toad || landed !== 3 || (asked !== 'after' && asked !== 'finish')) return;
     if (!toad.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     toad.animate([{transform: 'translateY(0) scale(1,1)'}, {transform: 'translateY(4px) scale(1.12,.86)', offset: .18},
       {transform: 'translateY(-18px) scale(.94,1.08)', offset: .5}, {transform: 'translateY(0) scale(1.08,.92)', offset: .82},

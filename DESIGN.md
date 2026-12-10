@@ -820,8 +820,7 @@ every step's heading. The number is the files the import files away, never the f
 folder: one kept back is not counted, and with nothing to file the heading says so — once: no line
 under it, no *This will be added*, no Files row repeating it, only a file kept back with its
 reason and its buttons, and under them the way on as a button, by step 1's rule: what is
-waiting to be categorized, else the page. Step 3 with nothing to categorize has one too: *Finish*,
-to the Done view, or the page when no import is on record. These two buttons are for a screen
+waiting to be categorized, else the page. These buttons are for a screen
 reached anyway, by the bar or a reload: a button that already leads past a step with nothing to do
 still does (step 1's, *Continue* after an import), and nothing moves on by itself — the step changes
 only at a press (the maintainer, 2026-12-07, asked whether to go on by a button or automatically:
@@ -992,7 +991,7 @@ onto the dashboard tells no one.
 **In the panel the step changes only when the user presses something** (2026-12-06: in
 real use steps 2 and 3 moved by themselves). The page forgot which step the user was on: nine
 things made it load again — files read in the background, files dropped, a balance saved, a
-statement attached, AI assist's suggestions back, an import undone, the tool's copy refreshed,
+statement attached, AI assist's suggestions back, the tool's copy refreshed,
 Back from the dashboard — and each time it came back on the first thing left to do. Files dropped
 on step 1 threw the page to step 2; files read threw the user from step 3 back to step 2; Import
 pressed as the reading ended ran, and its result was never shown; and an import's result was on
@@ -1002,12 +1001,21 @@ with no step in its address, lands on the first thing left to do. While files ar
 two steps that show them come back named, in place; on the other two nothing happens, and the
 next press loads the page again. The look before an import waits until the files are read, so
 Import is never offered over a page about to load again. An import's result stays until
-*Continue* is pressed, as the sentence after a statement is attached always did. An import undone
-leads to step 1, where the files it put back are listed; one that cannot be undone says why on
-step 4, beside the button (2026-12-10: it was said on step 2's line, out of sight, so the press
-looked like nothing). The answers given on step 3 are part of the import and are undone with it —
-before that date each one made Undo refuse; only a change of another kind, a setting or a typed
-balance, still does, and the sentence names it. *Finish* moves at once: it is a press.
+*Continue* is pressed, as the sentence after a statement is attached always did. *Finish* moves
+at once: it is a press.
+
+**The questions come before the import writes** (2026-12-10, the maintainer: why is anything
+written before it is reviewed?). The panel is three steps — *get the files, check and import,
+done* — and the second shows what the import will add, then the questions it will leave, one card
+at a time, then one button: *Import* writes the files and the answers together, and a card
+skipped stays as it is filed. The look writes the import into a temporary copy to ask them, so a
+card shows on the look exactly what it would after the write (`update.look_questions`); the app
+keeps that look while the folder is what it looked at, and draws the step from it. The answers
+wait in the tab until Import — the page loading again loses none. With nothing to import, step 2
+asks the questions an earlier import left and ends on *Finish*. Undo of the last import is gone
+with this: a wrong answer was its main use, and it refused once anything had changed since, which
+a user saw as a button that did nothing. A file not meant for the import is removed before it
+(*Remove*); a write that fails partway still puts everything back.
 **While something runs the steps are off** (the same day: no going on while
 it imports): the bar and every button that leads to a step, as the setup's rail is off while it
 builds. The look before an import counts too; it is a few seconds.
@@ -1027,8 +1035,8 @@ the app. `python3 app.py`, `--no-browser`, the online demo and the site keep the
 
 **The Done screen is three lines** (1.0.7, the maintainer: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the
-dashboard (with *Undo the last import*). The import's full record — what was noticed, decided,
-asked — is the tool's: for undo, a report, the chat and the Updates page. The three lines are
+dashboard. The import's full record — what was noticed, decided, asked — is the tool's: for a
+report, the chat and the Updates page. The three lines are
 said from facts the record keeps (`facts`), so they read the same in either language; a
 question card's source line is said from its parts in Chinese too.
 

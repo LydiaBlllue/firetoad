@@ -10,15 +10,18 @@ strings.py, in English or Chinese; the markup is templates/panel/panel.html.
 The first version (2026-11-06) was four cards named after the skill's internals — Bring,
 Import, Questions, Result — and the user could not tell what to do first (2026-11-07). The
 second showed the month's five steps, all at once in two columns, each with a paragraph. Since
-2026-11-12 it is one step at a time (DESIGN.md 6a), four views under the setup's bar:
+2026-11-12 it is one step at a time (DESIGN.md 6a), and since 2026-12-10 three views under the
+setup's bar — the questions are answered before the import writes, not after:
 
   1  Get this month's files    a table — the account, what is still needed — then one "How do I
                                download from <bank>?" a bank, the drop zone, what is in the
                                folder as a table, and the balances typed by hand under a fold
-  2  Import N files            the look runs by itself; what will be added as rows; one button
-  3  Categorize …              one item at a time: the likeliest three answers and More, Skip,
-                               Back; Finish closes what is left
-  4  Done                      what changed as rows, what was noticed, open the dashboard, undo
+  2  Import N files            the look runs by itself; what will be added as rows, then the
+                               questions it leaves, one at a time (the likeliest three answers and
+                               More, Skip, Back), then one button: Import writes the files and the
+                               answers together. With nothing to import, the questions an earlier
+                               import left, and Finish
+  3  Done                      what changed as rows, what was noticed, open the dashboard
 
 The ids step1 … step5 stay in the markup: they are the five states `current_step` knows.
 
@@ -373,19 +376,15 @@ def qdata(q, lang="en", names=None, root=None):
             "ai": {"on": ai.enabled(root) if root else False, "declined": bool(ai.settings(root).get("declined")) if root else False}}
 
 
-def step4(lang, q, rec=None, base=""):
-    items = (q or {}).get("items") or []
-    if not items:
-        # the way on is a button here too (2026-12-07; the step had only the bar at the top): the
-        # button the step ends on when there was something to categorize, to the Done view; with
-        # no import on record that view has nothing to say, so the page
-        on = (f'<button type="button" class="btn primary" data-go="4">{e(t(lang, "save_answers"))}</button>' if rec
-              else way_on(lang, [], "", base))
-        return f'<p class="foot">{e(t(lang, "q_none"))}</p><div class="act" id="v3next">{on}</div>'
-    # one item at a time, drawn by the page from {{QDATA}}; this is the frame it fills
+def questions(lang, q, importing):
+    """Step 2's questions: one item at a time, drawn by the page from {{QDATA}}; this is the frame
+    it fills. With files to import, Import (the step's one button) writes the answers with them;
+    with none, the questions an earlier import left end on Finish, which saves them."""
+    if not (q or {}).get("items"):
+        return ""
+    end = "" if importing else f'<button type="button" class="btn primary" id="save">{e(t(lang, "save_answers"))}</button>'
     return (f'<p class="q-of" id="qof"></p><div id="qdeck"></div>'
-            f'<div class="act" id="qend" style="display:none">'
-            f'<button type="button" class="btn primary" id="save">{e(t(lang, "save_answers"))}</button>'
+            f'<div class="act" id="qend" style="display:none">{end}'
             f'<span class="hint">{e(t(lang, "unanswered_keep"))}</span></div>')
 
 
@@ -444,7 +443,7 @@ def step5(lang, rec, base):
     if not rec:
         return f'<p class="foot">{e(t(lang, "no_import"))}</p>'
     # Three lines, said from facts in the panel's language (1.0.7; the
-    # record is the tool's — for undo, a report, the chat, the Updates page — not the Done screen's):
+    # record is the tool's — for a report, the chat, the Updates page — not the Done screen's):
     # what was read and how far it reaches, what net worth did, and the way to the page.
     f = rec.get("facts") or {}
     n = f.get("files", len(rec.get("files") or []))
@@ -456,10 +455,7 @@ def step5(lang, rec, base):
     if nw:
         out.append(f'<tr><td>{e(t(lang, "done_nw"))}</td><td>{e(nw.get("from"))} → {e(nw.get("to"))}</td></tr>')
     out.append('</table>')
-    out.append(f'<div class="act"><a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
-               f'<button type="button" class="lnk hint" id="undo">{e(t(lang, "undo"))}</button></div>'
-               # what Undo did, said beside it: it used to go to step 2's line, out of sight
-               '<p class="hint undonote" id="undonote" role="status"></p>')
+    out.append(f'<div class="act"><a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a></div>')
     return "".join(out)
 
 
@@ -553,12 +549,12 @@ def current_step(st, q):
     return 5, "lead_done", {}
 
 
-VIEW_OF = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4}     # the five states the user can be in → the four views
+VIEW_OF = {1: 1, 2: 1, 3: 2, 4: 2, 5: 3}     # the five states the user can be in → the three views
 
 
 def bars(view):
     """The setup's own progress bar: four segments, done, here, to come. Each is a link to its view."""
-    return "".join(f'<a href="#v{i}" data-go="{i}" class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, 5))
+    return "".join(f'<a href="#v{i}" data-go="{i}" class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, 4))
 
 
 def template(root, name="panel.html"):
@@ -628,11 +624,11 @@ def way_on(lang, items, v3_h, base):
     page. One rule for step 1 and for step 2 with nothing to import (2026-12-07: step 2 had no
     button there, only the bar at the top)."""
     if items:
-        return f'<button type="button" class="btn primary" data-go="3">{e(v3_h)}</button>'
+        return f'<button type="button" class="btn primary" data-go="2">{e(v3_h)}</button>'
     return f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
 
 
-def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False):
+def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, look=None):
     """The monthly panel, one step at a time (2026-11-12: four cards in two columns
     showed every step at once, each with a paragraph). Four views — get the files, import,
     categorize, done — each with a heading that says the one thing to do, one sentence at most,
@@ -640,8 +636,14 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False)
 
     `first` is the last step of the setup (2026-11-15, 1.0.5): the setup has just imported
     and what it could not file is asked here, in the same window, without the monthly bar or the
-    word "import"; the way out is the dashboard."""
+    word "import"; the way out is the dashboard.
+
+    `look` is the look before an import while the folder is still what it looked at
+    (server.py fresh_look): step 2 is drawn from it — what will be added, and its questions in
+    place of the open ones, which they include. Without it the page runs the look and comes back."""
     tpl = template(root)
+    if look and look.get("questions"):
+        q = look["questions"]
     items = (q or {}).get("items") or []
     cur, _lead, _kw = current_step(st, q)
     view = VIEW_OF[cur]
@@ -657,16 +659,16 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False)
     v1_s = t(lang, "v1_s") if need else (t(lang, "v1_none_s") if not in_folder else "")
     if not need and not in_folder and day:
         need_html += f'<table class="tbl"><tr><td>{e(t(lang, "v1_day"))}</td><td>{e(str(day))}</td></tr></table>'
-    v2_h = t(lang, "v2_h", n=ready) if ready else t(lang, "v2_none_h")
     what = waiting_words(lang, items)
     v3_h = t(lang, "v3_h_n", what=what) if items else t(lang, "v3_none_h")
+    v2_h = t(lang, "v2_h", n=ready) if ready else (v3_h if items else t(lang, "v2_none_h"))
     # the way on is always a button under the view, never only the bar at the top: the files
     # that can be read, else what is waiting to be categorized, else the page
     on = way_on(lang, items, v3_h, base)
     v1_next = f'<button type="button" class="btn primary" data-go="2">{e(v2_h)}</button>' if ready else on
     # step 2 carries the same way on, shown when there is nothing to import: from the start when
     # nothing in the folder can be read, else by the page once its look finds nothing
-    v2_next = f'<span id="v2next"{" hidden" if ready else ""}>{on}</span>'
+    v2_next = f'<span id="v2next"{" hidden" if ready or items else ""}>{on if not items else ""}</span>'
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)), "{{TITLE}}": "FIRE Toad",
             "{{SUBTITLE}}": e(t_w(lang, "w_title") if first else t(lang, "subtitle")),
             # As the setup's last step the view has one way out, Finish, which goes to the dashboard
@@ -680,14 +682,16 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False)
             "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?first=1&amp;") if first else "",
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
             "{{BARS}}": bars(view), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
-            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=4)),
+            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=3)),
             "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
-            "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_H}}": e(v3_h), "{{V4_HEAD}}": done_head(lang, rec, import_days(root)),
+            "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_HEAD}}": done_head(lang, rec, import_days(root)),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>', "{{V2_NEXT}}": v2_next,
-            "{{STEP4}}": step4(lang, q, rec, base), "{{FILED}}": merchants_list(lang, root),
+            "{{QUESTIONS}}": questions(lang, q, bool(ready)), "{{FILED}}": merchants_list(lang, root),
             "{{STEP5}}": step5(lang, rec, base),
+            # what the look found, for the rows on step 2; its questions are QDATA's
+            "{{LOOK}}": json.dumps({k: v for k, v in look.items() if k != "questions"}, ensure_ascii=False).replace("</", "<\\/") if look else "null",
             "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint")) if ready else "",
             "{{BUSY}}": busy,
             "{{SETTINGS}}": e(t(lang, "settings")), "{{MORE}}": e(t(lang, "more_h")),

@@ -212,7 +212,8 @@ report template are all in that file. **Do not work from memory.**
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
 the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
-step at a time under a four-part bar, *get the files, import, categorize, done*, each a heading
+step at a time under a three-part bar, *get the files, check and import, done* — the questions an
+import raises are answered on the second, before it writes (2026-12-10) — each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
 and each missing file's *how do I get it* read from `parsers/support.py` (2026-11-07, after the
@@ -220,9 +221,9 @@ first version's four internal names left the user not knowing what to do). Every
 import raises carries `facts` (kind, amount, date, sender, merchant) beside its English `what`:
 the panel says the question in the user's language from the facts (`panel.say`), the chat
 reads `what`; the categories keep English keys and get a screen name per language
-(`categories.label`); step 3 draws the import's returned summary as a card, the lines folded. The server
+(`categories.label`); step 2 draws the look's returned summary as a card, the lines folded. The server
 (`local-app/scripts/server.py`) holds **no financial logic**: each route is one call into a
-script's `run()` — `status`, `update`, `update.undo`, `confirm` — and the import still rebuilds
+script's `run()` — `status`, `update`, `confirm` — and the import still rebuilds
 through `rebuild.py`; the browser reloads the file. One lock file (`.firetoad.lock`, `jlock.py` in the
 update-dashboard scripts) makes it one writer at a time **through either door** — the app takes
 it around every verb, and `update`, `confirm` and `balance` refuse to write while another live
