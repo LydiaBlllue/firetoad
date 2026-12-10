@@ -43,7 +43,10 @@ LABELS = (
     ("total", re.compile(r"^(total\s+deductions?|deductions?\s+total|total\s+des\s+(retenues|d[ée]ductions))\b", re.I)),
     ("gross", re.compile(r"^(gross(\s+(pay|earnings|amount))?|total\s+(gross|earnings)|salaire\s+brut|gains\s+bruts|r[ée]mun[ée]ration\s+brute|brut)\b", re.I)),
     ("net", re.compile(r"^(net(\s+(pay|amount|deposit))?|take[- ]home|salaire\s+net|paie\s+nette|montant\s+net|net\s+[àa]\s+payer)\b", re.I)),
-    ("cpp", re.compile(r"^(cpp2?|qpp2?|canada\s+pension(\s+plan)?|rrq2?|r[ée]gime\s+de\s+(pensions?\s+du\s+canada|rentes\s+du\s+qu[ée]bec))\b", re.I)),
+    # the second additional contribution (CPP2, 2024) is a line of its own on some stubs: it is CPP too
+    ("cpp", re.compile(r"^(((second|2nd)\s+)?additional\s+(cpp|qpp)(\s+contribution)?|cpp2?|qpp2?|canada\s+pension(\s+plan)?|rrq2?|"
+                       r"r[ée]gime\s+de\s+(pensions?\s+du\s+canada|rentes\s+du\s+qu[ée]bec)|"
+                       r"(deuxi[èe]me\s+)?cotisation\s+suppl[ée]mentaire\s+(au\s+|[àa]\s+la\s+)?(rpc|rrq))\b", re.I)),
     ("ei", re.compile(r"^(ei|employment\s+insurance|e\.i\.|assurance[- ]emploi|a\.-e\.)\b", re.I)),
     ("tax", re.compile(r"^((federal|provincial|fed\.?|prov\.?|quebec|qu[ée]bec)\s+(income\s+)?tax|income\s+tax|"
                        r"imp[ôo]t(\s+(f[ée]d[ée]ral|provincial|du\s+qu[ée]bec|sur\s+le\s+revenu))?)\b", re.I)),
@@ -102,7 +105,9 @@ def parse(path):
     lines = [french_amounts(l) for l in text_lines(path)]
     text = "\n".join(lines)
     found = {}
-    taxes = []
+    # income tax is federal and provincial, CPP is CPP and CPP2: each the sum of its lines, a line
+    # printed twice (a summary and the detail) counted once
+    many = {"tax": [], "cpp": []}
     for l in lines:
         raw = re.split(r"\s*\(?" + AMOUNT, l, maxsplit=1)[0]
         label = raw.strip(" :($")
@@ -114,15 +119,17 @@ def parse(path):
         v = abs(money(amt.group(1)))
         for key, rx in LABELS:
             if rx.search(label):
-                if key == "tax":
-                    if (label.lower(), v) not in taxes:
-                        taxes.append((label.lower(), v))
+                if key in many:
+                    if (label.lower(), v) not in many[key]:
+                        many[key].append((label.lower(), v))
                 elif key not in found:
                     found[key] = v
                 break
     if "gross" not in found or "net" not in found:
         raise ParseError("no gross pay and net pay lines; not a pay stub")
-    tax = round(sum(v for _, v in taxes), 2) if taxes else 0.0
+    tax = round(sum(v for _, v in many["tax"]), 2)
+    if many["cpp"]:
+        found["cpp"] = round(sum(v for _, v in many["cpp"]), 2)
     named = round(tax + found.get("cpp", 0) + found.get("ei", 0) + found.get("pension", 0), 2)
     gross, net = found["gross"], found["net"]
     if "total" in found:

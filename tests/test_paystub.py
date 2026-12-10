@@ -65,6 +65,19 @@ class PayStub(unittest.TestCase):
         self.assertEqual((s["gross"], s["tax"], s["cpp"], s["ei"], s["other"], s["net"], s["every"]),
                          (3000.0, 650.0, 180.0, 40.0, 15.0, 2115.0, "twice"))
 
+    def test_cpp2_on_a_line_of_its_own_is_cpp(self):
+        # one payroll site's layout (2026-12-10, a real stub read on the maintainer's computer, its
+        # figures not kept): m/d/y dates, a "Taxes" line that is the sum of the four below it, and
+        # the second additional CPP contribution printed apart. The figures here are made up.
+        s = self.read(["Pay Period 11/16/2026 to 11/30/2026", "Pay Date 12/02/2026", "Pay Total $4,368.00",
+                       "Gross income $6,500.00 $71,500.00", "Regular Pay $156,000.00/year $6,500.00 $71,500.00",
+                       "Taxes ($2,132.00) ($23,452.00)", "Canada Pension Plan ($361.50) ($3,976.50)",
+                       "Employment Insurance ($68.90) ($757.90)", "Federal Tax ($1,100.00) ($12,100.00)",
+                       "Provincial Tax ($560.00) ($6,160.00)", "Second additional CPP contribution ($41.60) ($41.60)",
+                       "Net income $4,368.00"])
+        self.assertEqual((s["date"], s["every"], s["gross"], s["tax"], s["cpp"], s["ei"], s["net"]),
+                         ("2026-12-02", "twice", 6500.0, 1660.0, 403.1, 68.9, 4368.0))
+
     def test_a_stub_that_does_not_close_is_refused(self):
         with self.assertRaises(ParseError):
             self.read(["Pay Date: 2026-08-29", "Gross Pay 4,100.00", "CPP 232.00", "Net Pay 2,900.00"])
