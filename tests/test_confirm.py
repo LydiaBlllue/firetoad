@@ -127,6 +127,42 @@ class NotSure(Workspace):
         self.assertEqual(r["catUse"], {"Dining": 1})
 
 
+class Lent(Workspace):
+    """Money out answered "I lent it" (2026-12-10): the row is typed Lent, the borrower's loan is
+    made the first time and found by name after, and what is owed is read from the ledger."""
+
+    def transfers(self):
+        return [i["n"] for i in confirm.run(self.ws)["items"] if i["kind"] == "transfer"]
+
+    def loans_(self):
+        return [a for a in self.load("accounts.json")["accounts"] if a.get("role") == "owed"]
+
+    def test_the_first_answer_makes_the_loan_and_the_row_is_lent(self):
+        n = self.transfers()[0]
+        r = confirm.run(self.ws, write=True, sets=[f"{n}=Lent|小王"])
+        self.assertEqual(r["rc"], 0, r["lines"])
+        [loan] = self.loans_()
+        self.assertEqual((loan["name"], loan["kind"], loan["reach"], loan["side"]), ("小王", "Lent", "lent", "asset"))
+        self.assertEqual((loan["agreed"], loan["balance"]), ({"amount": 0.0, "asof": "2026-02-01"}, 650.0))
+        led = list(csv.DictReader(open(layout.path(self.ws, "chq.csv"), encoding="utf-8")))
+        self.assertEqual((led[0]["type"], led[0]["label"]), ("Lent", "Lent to 小王"))
+        self.assertEqual(led[2]["type"], "Transfer")             # the other one is its own question
+        rows = list(csv.DictReader(open(layout.path(self.ws, "spending.csv"), encoding="utf-8")))
+        self.assertEqual(len(rows), 4)                          # lending is not spending
+
+    def test_a_second_answer_for_the_same_name_adds_to_that_loan(self):
+        a, b = self.transfers()[:2]
+        confirm.run(self.ws, write=True, sets=[f"{a}=Lent|Alex", f"{b}=lent|alex"])
+        [loan] = self.loans_()
+        self.assertEqual(loan["balance"], 1300.0)
+
+    def test_who_has_to_be_said(self):
+        n = self.transfers()[0]
+        r = confirm.run(self.ws, write=True, sets=[f"{n}=Lent"])
+        self.assertEqual(r["rc"], 1)
+        self.assertEqual(self.loans_(), [])
+
+
 class ByKey(Workspace):
     """The questions are answered before the import writes (2026-12-10): an answer reaches its
     question by what the question is about (confirm.key_of), not by its place in the file."""

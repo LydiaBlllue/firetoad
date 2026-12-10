@@ -84,6 +84,8 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   are fine" — and `confirm.py . --write --ok --set 3=Shopping` applies it: `merchants.json`, every
   `spending.csv` row of that merchant, the item closed in `decisions.json`, the page rebuilt. A
   transfer is confirmed there only as it was assumed; changing one is the ledger's `type` column.
+  Money out that was lent to someone is answered `--set 3="Lent|<who>"`: the row is typed `Lent`
+  and the borrower's loan is found by that name, or made (`confirm.lend`).
 - **The record.** It has appended one to `imports.json` — `files`, `changed`, `noticed`,
   `judged`, `asked` — and the report to the user is that record read out. Add to it what you
   decided by hand; never write the report in the chat first.

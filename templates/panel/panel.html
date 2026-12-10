@@ -276,6 +276,8 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
 .bal b{font-size:13px}.bal small{display:block;font-size:11.5px;color:var(--muted)}
 .q-of{font-size:13px;color:var(--muted);margin:2px 0 8px;display:flex;justify-content:space-between;gap:12px}
 .cq .for{font-size:13px;color:var(--muted);margin-top:8px}
+.lentrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lentrow .paid{margin:6px 0;flex:1;min-width:160px}
+.lenterr{color:var(--bad);font-size:12.5px;min-height:0}
 .cq .stubg{display:grid;grid-template-columns:1fr;gap:4px;font-size:13px;margin:10px 0 6px;max-width:300px}
 .cq .stubg label{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .cq .stubg label span{color:var(--muted)}
@@ -888,7 +890,27 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
           c.insertBefore(el('div', 'for', esc(T.spent_on)), f);
           c.insertBefore(pills(it, null, true, function(ch){ answer(it, ch); }), f);
         };
-        two.appendChild(own); two.appendChild(sp); two.appendChild(notSure()); c.appendChild(two);
+        // lent to someone (2026-12-10): who, then the answer "Lent|<who>" — the loan is theirs
+        var ln = el('button', 'pl big', esc(T.lent_it)); ln.type = 'button';
+        ln.onclick = function(){
+          two.remove();
+          c.insertBefore(el('div', 'for', esc(T.lent_to)), f);
+          var row = el('div', 'lentrow');
+          var who = el('input', 'paid'); who.type = 'text'; who.placeholder = T.lent_ph; who.setAttribute('aria-label', T.lent_to);
+          var go = el('button', 'pl big', esc(T.lent_save)); go.type = 'button';
+          var err = el('div', 'lenterr', '');
+          var save = function(){
+            var name = who.value.replace(/[|=]/g, ' ').trim();
+            if (!name) { err.textContent = T.lent_need; who.focus(); return; }
+            it.paidTo = name; answer(it, 'Lent');
+          };
+          go.onclick = save;
+          who.oninput = function(){ err.textContent = ''; };
+          who.onkeydown = function(e){ if (e.key === 'Enter') save(); };
+          row.appendChild(who); row.appendChild(go); c.insertBefore(row, f); c.insertBefore(err, f);
+          who.focus();
+        };
+        two.appendChild(own); two.appendChild(ln); two.appendChild(sp); two.appendChild(notSure()); c.appendChild(two);
       } else if (it.choices.length) {
         // a bank often prints only "BILL PMT": who it was paid to is asked beside the category, and
         // remembered, so the same bill on a card and from the bank is one subscription

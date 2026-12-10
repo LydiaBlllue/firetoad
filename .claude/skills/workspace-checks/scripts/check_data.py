@@ -903,6 +903,10 @@ def check(root):
             return bool(cjk_punct.search(t)) or (n and n / len(t) > 0.30)
         for a in aj["accounts"]:
             for k in ("name", "kind", "feeds", "note"):
+                # a borrower's name is a person's, kept as the user typed it (an import's "I
+                # lent it", 2026-12-10): a name is not prose, and it has no English
+                if k == "name" and a.get("role") == "owed":
+                    continue
                 if chinese_prose(a.get(k)):
                     err("D14", f"accounts.json {a['inst']} {a['name']}.{k} reads as Chinese prose "
                                f"on an English-only page", "conform")

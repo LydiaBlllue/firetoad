@@ -22,7 +22,8 @@ STALE_DAYS = 180   # no money back for this long and the page says so, with what
 
 
 def _norm(s):
-    return re.sub(r"[^A-Z0-9]", "", (s or "").upper())
+    # letters of any script: a borrower named in the app may be named in Chinese (2026-12-10)
+    return re.sub(r"[\W_]", "", (s or "").upper())
 
 
 def is_loan(a):
