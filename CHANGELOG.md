@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The monthly costs that start once you stop working can be changed in Settings.** The setup
+  asks for them beside the pensions and said you could fill them in later; until now nothing
+  could. One row under Set a goal: rent you will pay, say, or insurance your job pays today. The
+  FIRE page adds it to the actual spending it sets beside your planning spend.
 - **The pension rows in Settings behave as they say.** Emptying the CPP or OAS amount now clears
   it, the same as typing 0, and the pension is not counted; before, the old amount quietly came
   back. A folder set up before 1.8.0 no longer shows OAS as coming from your My Service Canada

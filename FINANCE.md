@@ -575,7 +575,9 @@ and `settings.py` is the one table of them — each row a key, where the value a
   not editable as one: which line a new total would change is the user's to say.
 - D31 holds every stored value to the table's range.
 - The rows: the import day, planning spend, the return after inflation
-  (`growth`, §1a), take-home pay, what goes to the broker, the everyday amount; and, after FIRE,
+  (`growth`, §1a), the monthly costs that start once work stops (`laterCosts`, 2026-12-10: the
+  committed flow with `starts: "fire"`, §8b; a first value makes the row the setup makes), take-home
+  pay, what goes to the broker, the everyday amount; and, after FIRE,
   the two government pensions as four rows (2026-12-10) — the age CPP starts (60–70) and what it
   pays a month from then, the same for OAS (65–70). The age comes first because the amount
   follows from it. They live in `plan.json` `retirement.pensions` (§8d); a new amount drops the

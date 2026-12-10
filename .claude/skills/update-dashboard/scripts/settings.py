@@ -15,6 +15,7 @@ The table points at where each value already lives — it moves no data:
     takeHome    funds.json plan.flows, the income flow paid today
     invest      funds.json plan.flows, the saving flow to the broker
     everyday    funds.json plan.flows, the everyday flow
+    laterCosts  funds.json plan.flows, the committed flow that starts at FIRE
     cppFrom     plan.json retirement.pensions, CPP `from`     the age it starts
     cpp         plan.json retirement.pensions, CPP `monthly`  today's dollars a month
     oasFrom     plan.json retirement.pensions, OAS `from`
@@ -49,6 +50,15 @@ TABLE = [
      "why": {"en": "What your investments grow a year after inflation, in the years-to-go figures.",
              "zh": "算还要几年时，投资每年扣掉通胀后长多少。",
              "fr": "Croissance annuelle de vos placements après inflation, utilisée pour estimer les années restantes."}},
+    # Costs that start once work stops (2026-12-10): asked at setup beside the pensions, with "you
+    # can fill it in later", and nothing could. It is the committed flow that starts at FIRE
+    # (FINANCE.md §8b); the FIRE page adds it to the measured month beside the planning spend.
+    {"key": "laterCosts", "kind": "money", "stage": "goal", "default": None, "min": 0, "max": 1_000_000,
+     "name": {"en": "Monthly costs that start once you stop working", "zh": "不工作之后每月新增的开销",
+              "fr": "Frais mensuels qui commencent quand vous cessez de travailler"},
+     "why": {"en": "Not paid today: rent, say, or insurance your job pays. Added to the actual spending the FIRE page sets beside the planning spend.",
+             "zh": "现在不用付的，比如房租，或现在由工作支付的保险。FIRE 页会把它加进「实际支出」，和每月规划支出对照。",
+             "fr": "Rien à payer aujourd’hui : un loyer, par exemple, ou une assurance que votre employeur paie. Ajouté aux dépenses réelles que la page FIRE met à côté des dépenses prévues."}},
     {"key": "takeHome", "kind": "money", "stage": "track", "default": None, "min": 0, "max": 1_000_000,
      "name": {"en": "Take-home pay a month", "zh": "每月税后收入", "fr": "Salaire net par mois"},
      "why": {"en": "What reaches your account after tax.",
@@ -101,6 +111,11 @@ _FLOW = {
                {"key": "invest", "kind": "saving", "name": "Invest", "to": "broker"}),
     "everyday": (lambda f: f.get("kind") == "everyday" and flows.active(f),
                  {"key": "everyday", "kind": "everyday", "name": "Everyday"}),
+    # the row the setup's scaffold makes for the same answer
+    "laterCosts": (lambda f: f.get("kind") == "committed" and f.get("starts") == "fire",
+                   {"key": "rent-after-fire", "kind": "committed", "name": "Costs that start later",
+                    "starts": "fire", "afterFire": "keep",
+                    "note": "Not paid today. Part of the planning figure from the day FIRE begins."}),
 }
 
 
