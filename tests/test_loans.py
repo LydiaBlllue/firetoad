@@ -25,6 +25,11 @@ class Outstanding(unittest.TestCase):
         r = loans.outstanding(LOAN, [row("2026-02-01", "e-Transfer A FRIEND", 50, "Repayment")])
         self.assertEqual(r["owed"], 1000)
 
+    def test_a_name_in_chinese_is_a_name(self):
+        loan = dict(LOAN, name="小王", names=["小王"])
+        r = loans.outstanding(loan, [row("2026-02-01", "Canadian Draft", -300, "Lent", label="Lent to 小王")])
+        self.assertEqual(r["owed"], 1300)
+
     def test_the_name_may_sit_in_the_label_instead_of_the_description(self):
         r = loans.outstanding(LOAN, [row("2026-02-01", "INTERAC E-TRF", 100, "Repayment", label="Repayment — Borrower Co")])
         self.assertEqual(r["owed"], 900)

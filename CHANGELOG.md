@@ -11,6 +11,9 @@
   back. A folder set up before 1.8.0 no longer shows OAS as coming from your My Service Canada
   account. And the drawdown's *Add in Settings* opens Settings at the pension rows, not at the
   top.
+- **Money you lent can be said at the import.** When money goes out to someone the import does
+  not know, *I lent it* is now an answer beside *My own account* and *I spent it*: you say who,
+  and it is kept as money owed to you, in your net worth, not as spending.
 - **A skipped question is not asked again, and the import now says so.** Step 2 reads "Skipped
   ones stay as they are and won't be asked again."
 

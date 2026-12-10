@@ -413,6 +413,9 @@ and needs no special case.
   import writes and D23 re-derives. It counts in net worth ("Owed to you", "Lent out"), not in
   Portfolio, not in dry powder, and a repayment is never income nor a loan spending. Settling
   a new amount with the borrower means a new `agreed`; nothing before it is counted again.
+  Money out answered *I lent it* at an import (2026-12-10) makes the borrower's row the first
+  time, by the name typed: owed nothing the day before the row, so the row itself is what is
+  owed; the next answer with the same name adds to it. A name may be in any script.
 - An account a broker export shows that is not the user's money — opened in their login for
   someone else — is not a row. It goes in the register's `notOwned` list (`id`, `whose`, `why`,
   `asof`), and every read of a broker export drops it, so it reaches no total, position or

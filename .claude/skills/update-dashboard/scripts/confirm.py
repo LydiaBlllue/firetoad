@@ -35,6 +35,7 @@ import recall  # noqa: E402  what helps a person remember a charge
 import verbs  # noqa: E402
 from update import jload, jsave, csv_rows, sender_of, income_flow  # noqa: E402
 import pay  # noqa: E402  the plan's pay, after a question about it (pay.py)
+import loans  # noqa: E402  money lent, and what is still owed on it
 
 SEEN = re.compile(r"^(.*?), seen for the first time\.")
 # what money coming in from no named sender can be: the ledger type, and how it is said
@@ -43,6 +44,45 @@ SEEN = re.compile(r"^(.*?), seen for the first time\.")
 # reminder stops. Either way its months stay out of comparisons until the statement is filed.
 STATEMENT = {"Download": "download", "Unavailable": "unavailable"}
 INCOMING = {"Payroll": "Pay", "Gift": "Family or gift", "Other": "Other income", "Transfer": "Own money", "Repayment": "Paid back"}
+
+
+def lend(root, row, who):
+    """Money out lent to `who`: its ledger row is typed Lent and labelled with the name, and the
+    borrower's loan is found by that name or made — owed nothing the day before, so what is owed
+    is read from the ledgers, this row first (loans.outstanding). Every loan's balance copy is
+    then derived again, as the import does (D23). Returns 1 when the row was retyped."""
+    fd = lambda n: layout.path(root, n)
+    lp, hit = fd(row["ledger"]), 0
+    rows = csv_rows(lp)
+    for r in rows:
+        if (r.get("date") == row["date"] and abs(float(r["amount"]) + float(row["amount"])) < 0.005
+                and (not row.get("statement") or r.get("statement") == row["statement"])):
+            r["type"], r["label"] = LENT, f"Lent to {who}"
+            hit = 1
+            break
+    if hit:
+        with open(lp, "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+    reg = jload(fd("accounts.json"), {})
+    accts = reg.setdefault("accounts", [])
+    same = lambda a: who.casefold() in [str(x).casefold() for x in [a.get("name")] + list(a.get("names") or [])]
+    if not any(loans.is_loan(a) and same(a) for a in accts):
+        day = (datetime.date.fromisoformat(row["date"]) - datetime.timedelta(days=1)).isoformat()
+        keys, base = {a.get("key") for a in accts}, "loan-" + (re.sub(r"[^a-z0-9]+", "-", who.lower()).strip("-") or "lent")
+        key, n = base, 2
+        while key in keys:
+            key, n = f"{base}-{n}", n + 1
+        accts.append({"key": key, "inst": "Owed to you", "id": "—", "name": who, "kind": "Lent",
+                      "cur": row.get("cur") or "CAD", "balance": 0.0, "asof": day, "src": None,
+                      "side": "asset", "role": "owed", "reach": "lent", "value": "stated", "ledger": None,
+                      "feeds": "", "agreed": {"amount": 0.0, "asof": day}, "names": [who]})
+    ledgers = [r for a in accts if a.get("ledger") and os.path.exists(fd(a["ledger"])) for r in csv_rows(fd(a["ledger"]))]
+    for a in accts:
+        if loans.is_loan(a) and (a.get("agreed") or {}).get("asof"):
+            o = loans.outstanding(a, ledgers)
+            a["balance"], a["asof"] = o["owed"], max([o["since"]] + [r["date"] for r in o["rows"]])
+    jsave(fd("accounts.json"), reg)
+    return hit
 
 
 def merchant_of(item):
@@ -115,6 +155,11 @@ OWN = "Transfer"     # the answer "my own money, moved" to a transfer out: it st
 # (2026-11-15). Small and seen once, it waits with the small merchants.
 ASK_FIRST = 500
 UNSURE = "Not sure"
+# the answer "I lent it" to a transfer out (2026-12-10: $25,000 lent to someone had no answer:
+# own account, spent or not sure all left net worth short). "Lent|<who>": the ledger row is typed
+# Lent and the borrower's loan is the register's row for them, made the first time (loans.py)
+LENT = "Lent"
+LENT_SAID = ("lent", "lent it", "loan", "借给别人", "借出")
 UNSURE_SAID = ("not sure", "unsure", "i don't know", "i do not know", "不确定", "不知道")
 
 
@@ -331,7 +376,7 @@ def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
             rc["match"]["name"] = ledger_name.get(rc["match"]["ledger"], rc["match"]["ledger"])
 
     # what the user said
-    want, bad, brand_of, typed_pay = {}, res["bad"], {}, {}
+    want, bad, brand_of, typed_pay, lent_to = {}, res["bad"], {}, {}, {}
     for s in sets:
         if "=" not in s:
             bad.append(f"--set {s!r}: write it as N=Category or MERCHANT=Category"); continue
@@ -397,6 +442,14 @@ def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
                 want[idx] = t
             continue
         if (idx is not None and 0 <= idx < len(items) and items[idx].get("kind") == "transfer" and items[idx].get("row")
+                and said.lower() in LENT_SAID):
+            who_ = re.sub(r"[|=]", " ", paid_to).strip()[:60]
+            if not who_:
+                bad.append(f"--set {s!r}: say who it was lent to, as {LENT}|<name>")
+            else:
+                want[idx], lent_to[idx] = LENT, who_
+            continue
+        if (idx is not None and 0 <= idx < len(items) and items[idx].get("kind") == "transfer" and items[idx].get("row")
                 and said.lower() in ("transfer", "own money", "my own account", "own")):
             # a transfer out that was the user's own money moving: it stays a transfer
             want[idx] = OWN
@@ -449,6 +502,11 @@ def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
                 changed += _file_merchant(merchant_of(d), "Other", table, merchants, spend)
                 table[merchant_of(d)]["unsure"] = today
             d["answer"], d["resolved"], d["status"] = UNSURE, today, "confirmed"
+            closed += 1
+            continue
+        if d.get("kind") == "transfer" and ans == LENT and d.get("row"):
+            changed += lend(root, d["row"], lent_to[i])
+            d["answer"], d["resolved"], d["status"] = f"{LENT}|{lent_to[i]}", today, "confirmed"
             closed += 1
             continue
         if d.get("kind") == "transfer" and i in want and d.get("row") and ans != OWN:
