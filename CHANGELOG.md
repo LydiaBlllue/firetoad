@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 — 2026-12-10
 
 - **When something goes wrong, a small red flag says so, and you can send it to us.** It sits at
   the top right of every page and the page keeps working. *Send to us* opens your mail app with
