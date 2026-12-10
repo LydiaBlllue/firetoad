@@ -145,5 +145,19 @@ class Monthly(unittest.TestCase):
         self.assertFalse(C._monthly(["2026-01", "2026-02", "2026-06"], 3))       # three missed in six
 
 
+
+class BankCharge(unittest.TestCase):
+    """A bank's own charge is Fees by rule: the import files by it and D6 accepts it."""
+
+    def test_interest_and_fees_are_bank_charges(self):
+        for key in ("INTEREST ADJUSTMENT", "PURCHASE INTEREST", "MONTHLY FEE", "SERVICE FEES",
+                    "OVERDRAFT HANDLING", "NSF CHARGE", "interest adjustment"):
+            self.assertTrue(C.bank_charge(key), key)
+
+    def test_a_shop_is_not(self):
+        for key in ("", None, "INTERESTING BOOKS", "COFFEE HOUSE", "FEEDME"):
+            self.assertFalse(C.bank_charge(key), key)
+
+
 if __name__ == "__main__":
     unittest.main()
