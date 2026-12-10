@@ -187,7 +187,7 @@ class SetUp(Asks, unittest.TestCase):
         st, loc, page = self.get("/panel")          # the dashboard's "Monthly import"
         self.assertEqual((st, loc), (200, None))
         self.assertIn('data-cur="5"', page)
-        self.assertIn('data-view="4"', page)
+        self.assertIn('data-view="3"', page)
 
     def test_the_last_step_of_the_setup_is_still_the_panel(self):
         st, _, page = self.get("/panel?first=1")

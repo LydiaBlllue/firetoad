@@ -15,10 +15,14 @@
 - **The setup's last check can be changed.** Each line on the last screen before the build has a
   *Change* link: it opens the screen that line was answered on, and one button there brings you
   straight back to the check. A ticked step on the left does the same from that screen.
-- **Undo the last import works after you answer its questions.** Answering the questions on
-  step 3 used to stop *Undo the last import* from working, and pressing it on step 4 seemed to do
-  nothing. Now your answers are undone together with the import, and when an import cannot be
-  undone — say you changed a setting since — step 4 says why, beside the button.
+- **The monthly import asks its questions before it imports, in three steps instead of four.**
+  Once the app has checked your files, the same step shows what they will add and asks what the
+  files cannot say — which category a new shop belongs in, what an e-Transfer was. *Import* then
+  writes the files and your answers together; a question you skip keeps the category it has.
+  Nothing is written before you press Import, so *Undo the last import* is gone. An import that
+  fails partway still puts everything back as it was.
+- **A category AI assist suggests is used only when you pick it.** Skipping its question, or
+  finishing with questions left, keeps the category the import gave.
 
 ## 1.7.3 — 2026-12-08
 

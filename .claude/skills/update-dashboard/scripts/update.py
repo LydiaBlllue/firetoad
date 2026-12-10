@@ -7,7 +7,7 @@
     ... --hand rows.json    # statements read by the model, transcribed: [{file, doc, account,
                             #   period{from,to}, opening, closing, rows[{date, description,
                             #   amount, balance}], totals{...}}]; amounts signed the ledger's way
-    python3 .claude/skills/update-dashboard/scripts/update.py . --undo     # take the last --write back
+    ... --write --set 3=Shopping --ok   # with the answers to the look's questions (confirm.py's --set)
 
 WHY. Until 2026-09-14 the import was: a script parsed each statement and PRINTED every row, and
 the model then categorised the rows, typed them, and wrote the ledgers by hand. So the model read
@@ -31,14 +31,18 @@ What it never does: infer an account from a filename (identify.py names each fil
 says, and anything it cannot name stops the run or waits for the user's word), write a row that does not reconcile, or type a repayment as income
 (the counterparty ledger is checked first, the way D10 checks it afterwards).
 
-A write is all or nothing. Before the first byte, findata/ is copied to .undo/<time>/ with the
-list of files the run will move out of inbox/; if anything fails before the update record is
-appended, that copy is put back and the files return to inbox/. On 2026-10-25 a run died after
-the ledgers were written and before the activities merge, and the books had to be taken apart
-by hand. `--undo` puts back the newest copy after a run that did finish — and refuses if
-findata/ has been edited since, because that would throw the edits away; the answers to the
-import's questions and the rest of what belongs with it move that check along (snapshots.py).
-The last three copies are kept.
+The questions come before the write (2026-12-10). The look (no --write) writes the import into
+a copy of findata/ in a temporary folder and returns the questions as confirm.py would ask them
+afterwards — every fact and memory a card shows included — so the user answers them first, and
+--write applies the answers (`--set`, `--ok`, confirm.py's own) inside the same write. Until
+then the import wrote first and asked after, and an Undo had to exist for a wrong answer or an
+unwanted file; it was taken out the same day.
+
+A write is all or nothing. Before the first byte, findata/ is copied to .undo/ with the list of
+files the run will move out of inbox/ (snapshots.py); if anything fails before the update record
+is appended — the answers included — that copy is put back and the files return to inbox/. On
+2026-10-25 a run died after the ledgers were written and before the activities merge, and the
+books had to be taken apart by hand. The copy is dropped once the run has finished.
 
 Exit 0: done (or, without --write, the plan). 1: stopped before writing — an unnamed file, an
 identical pair that classifies as two documents, a statement that does not follow its ledger —
@@ -77,7 +81,8 @@ import statements  # noqa: E402  one row per statement, and the gaps between the
 import live  # noqa: E402  whether an account is still in use (live.py)
 import money as currency  # noqa: E402  money.py, the table of exchange rates (schema 22); money() below formats an amount
 import rates  # noqa: E402  the Bank of Canada's rates, fetched into that table
-import snapshots  # noqa: E402  the copy in .undo/ an import can be undone from
+import snapshots  # noqa: E402  the copy in .undo/ a failed write is put back from
+import tempfile
 from clock import clock  # noqa: E402
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the user turned it on)
 sys.path.insert(0, CHECKS)
@@ -1729,34 +1734,27 @@ def record(ws, plan, changed, noticed, seconds=None):
     return rec
 
 
-# ---------------------------------------------------------------- all or nothing
-# The copy kept in .undo/ is snapshots.py's: taken before the first write, put back if the write
-# fails, and noted once the import has finished.
-
-
-def undo(root, say=None):
-    """The last --write taken back (verbs.py): rc and lines, `undone` (the import's date) and,
-    when nothing was undone, `why`: "none" (no finished import to take back) or "edited"
-    (findata/ changed since in a way that is not the import's own — a setting, a typed balance —
-    and undoing would throw that away), with the files in `edited`."""
-    emit, lines = verbs.speaker(say)
-    root = os.path.abspath(root)
-    d = snapshots.newest(root)
-    if d is None:
-        emit("  ✗ nothing to undo: no finished import has a copy in .undo/")
-        return verbs.result({"undone": None, "why": "none"}, 1, lines)
-    name = os.path.basename(d)
-    edited = snapshots.edited(root, d)
-    if edited:
-        emit(f"  ✗ findata/ has changed since the import of {name[:8]}: {', '.join(edited[:6])}"
-             + (" …" if len(edited) > 6 else "") + " — undoing it would throw those edits away. Nothing was changed.")
-        return verbs.result({"undone": None, "why": "edited", "edited": edited}, 1, lines)
-    snapshots.restore(root, d)
-    shutil.rmtree(d, ignore_errors=True)
-    _script(os.path.join(HERE, "rebuild.py"), [".", "--write"], root)
-    _script(os.path.join(HERE, "preflight.py"), [".", "--reseed"], root)
-    emit(f"  ✓ the import of {name[:8]} is undone: findata/ is as it was before it, and its files are back in inbox/")
-    return verbs.result({"undone": name[:8]}, 0, lines)
+# ---------------------------------------------------------------- the questions, before the write
+def look_questions(ws, plan):
+    """The questions this import will leave, as confirm.py asks them once it is written: the plan
+    written into a copy of findata/ in a temporary folder — the inbox is not touched, nothing is
+    archived — and confirm's table read from there. So a card on the look shows what it will show
+    after the write (the days, a rhythm, the day's other charges), from one piece of code."""
+    import confirm   # confirm imports this module
+    tmp = tempfile.mkdtemp(prefix="firetoad-look-")
+    real = ws.root, ws.fd
+    staged = Plan()
+    staged.__dict__.update(plan.__dict__)
+    staged.archive, staged.delete = [], []
+    try:
+        shutil.copytree(os.path.join(ws.root, "findata"), os.path.join(tmp, "findata"))
+        ws.root, ws.fd = tmp, (lambda n: layout.path(tmp, n))
+        write_plan(ws, staged)
+        ws.root, ws.fd = real
+        return verbs.public(confirm.run(tmp))
+    finally:
+        ws.root, ws.fd = real
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def _script(script, args, root):
@@ -1765,11 +1763,13 @@ def _script(script, args, root):
 
 
 # ---------------------------------------------------------------- run / main
-def run(root, write=False, hand=None, balance=None, undo_last=False, say=None, loud=None, leave_unnamed=False):
+def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_unnamed=False, answers=None, ok=False):
     """The import (verbs.py). `hand` is the list of transcriptions --hand reads from its file;
-    `balance` is {account key: amount} for a download with no running balance; `undo_last` is
-    --undo. Returns the summary --json prints, plus rc and lines. `loud` receives the lines that
-    reach the terminal even in --json mode (a refusal, a failure).
+    `balance` is {account key: amount} for a download with no running balance. Without write it
+    is the look, and its summary carries `questions` (look_questions). With write, `answers` are
+    confirm.py's --set strings for those questions and `ok` its --ok, applied in the same write;
+    None leaves the questions open. Returns the summary --json prints, plus rc and lines. `loud`
+    receives the lines that reach the terminal even in --json mode (a refusal, a failure).
 
     `leave_unnamed` is the local app's way with a file nobody can name: in the chat the run
     stops and Claude asks; in the app there is nobody to ask, so the file is left in the folder,
@@ -1777,18 +1777,17 @@ def run(root, write=False, hand=None, balance=None, undo_last=False, say=None, l
     it one screenshot in the folder left a whole first import undone, and the setup said the
     page was ready (2026-11-12: 28 files, 6 screenshots, nothing imported)."""
     root = os.path.abspath(root)
-    if undo_last:
-        return undo(root, say=say)
     emit, lines = verbs.speaker(say, loud)
     other = jlock.held_by_other(root) if write else None
     if other:
         emit(jlock.refusal(other), loud_line=True)
         return verbs.result({"date": datetime.date.today().isoformat(), "written": False, "busy": other}, 1, lines)
-    rc, summary = _import(root, write, hand or [], balance or {}, emit, leave_unnamed)
+    rc, summary = _import(root, write, hand or [], balance or {}, emit, leave_unnamed,
+                          None if answers is None and not ok else (list(answers or []), bool(ok)))
     return verbs.result(summary, rc, lines)
 
 
-def _import(root, write, hand, balance, say, leave_unnamed=False):
+def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     """(rc, summary) — the import itself, printing through `say`."""
     ws = Workspace(root)
     plan = Plan()
@@ -1890,16 +1889,25 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
     if not (plan.archive or plan.delete):
         say("  nothing to import.")
         return 0, summary
-    if not write:
-        say("\n  Nothing written. Re-run with --write to apply.")
-        return 0, summary
-
     summary["ai"] = ask_ai(root, plan, say)
     summary["asked"] = [d["what"] for d in plan.decisions]
+    if not write:
+        summary["questions"] = look_questions(ws, plan)
+        say("\n  Nothing written. Answer the questions, then re-run with --write (and --set / --ok) to apply.")
+        return 0, summary
+
     snap = snapshots.take(root, plan.archive, plan.delete)
     try:
         before, sp_before = derive(root), spending_by_month(root)
         write_plan(ws, plan)
+        if answers is not None:
+            # the answers the user gave on the look, in this write: a refused one undoes it all
+            import confirm
+            sets, ok = answers
+            ar = confirm.run(root, write=True, ok=ok, sets=sets, rebuild=False)
+            if ar["rc"]:
+                raise RuntimeError("the answers were refused: " + "; ".join(ar.get("bad") or ar["lines"][-1:]))
+            summary["answered"] = {"closed": ar.get("closed", 0), "changed": ar.get("changed", 0)}
         lap("write")
         # The benchmark's prices, for the Performance page: the one step that goes online, so a
         # failure is said and the import goes on — the last prices stay, and D27 says how old.
@@ -1923,7 +1931,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         rec = record(ws, plan, changed, noticed, dict(secs))
     except BaseException as e:            # a crash, a SystemExit, Ctrl-C: none of it may leave the books torn
         snapshots.restore(root, snap)
-        shutil.rmtree(snap, ignore_errors=True)
+        snapshots.drop(root)
         run(os.path.join(HERE, "rebuild.py"), [".", "--write"], root)
         say(f"  ✗ the write failed ({type(e).__name__}: {e}). findata/ and inbox/ are back as they were — nothing was written.",
             loud_line=True)
@@ -1942,8 +1950,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
     lap("checks")
     summary["seconds"] = secs
     run(os.path.join(HERE, "preflight.py"), [".", "--reseed"], root)
-    # findata/ as this run left it: --undo puts the copy back only while this is still what is there
-    snapshots.stamp(root, snap)
+    snapshots.drop(root)     # finished: the copy was only for a write that fails
     say("")
     for c in changed:
         say(f"  {c['label']}: {c['from']} → {c['to']}")
@@ -1967,10 +1974,10 @@ def main(argv):
     ap.add_argument("--hand", help="JSON of statements the model read and transcribed (see above)")
     ap.add_argument("--balance", action="append", default=[], metavar="KEY=AMOUNT",
                     help="the balance the banking app shows, for a download with no running balance (repeatable)")
-    ap.add_argument("--undo", action="store_true", help="put findata/ and inbox/ back as they were before the last --write")
+    ap.add_argument("--set", action="append", default=None, metavar="N=ANSWER",
+                    help="an answer to one of the look's questions, as confirm.py takes it (repeatable; with --write)")
+    ap.add_argument("--ok", action="store_true", help="with --write: every question not --set as suggested, or as filed")
     a = ap.parse_args(argv)
-    if a.undo:
-        return undo(a.root, say=print)["rc"]
     balance = {}
     for b in a.balance:
         k, _, v = b.partition("=")
@@ -1987,7 +1994,8 @@ def main(argv):
         except (ValueError, KeyError, TypeError, OSError) as e:
             print(f"  ✗ --hand {a.hand}: not a list of transcriptions ({e})"); return 1
     # --json prints the summary alone; a refusal or a failure still reaches the terminal (loud).
-    r = run(a.root, write=a.write, hand=hand, balance=balance, say=None if a.json else print, loud=print)
+    r = run(a.root, write=a.write, hand=hand, balance=balance, say=None if a.json else print, loud=print,
+            answers=a.set, ok=a.ok)
     if a.json:
         print(json.dumps(verbs.public(r), ensure_ascii=False, indent=1))
     return r["rc"]

@@ -16,7 +16,6 @@ import unittest
 
 import _paths
 import layout
-import snapshots
 import money
 import rates
 
@@ -158,29 +157,6 @@ class Fetch(unittest.TestCase):
         self.assertEqual((rc, n, self.asked), (1, 0, []))
         self.assertIn("stopped", line)
         self.assertIsNone(money.read(self.ws)["asof"])
-
-    def undo_record(self):
-        """An import's record of findata/ as it left it, the way update.py writes it."""
-        after = snapshots.findata_hashes(self.ws)
-        p = os.path.join(self.ws, ".undo", "20261203-090000-000000", "undo.json")
-        os.makedirs(os.path.dirname(p))
-        json.dump({"moved": [], "after": after}, open(p, "w"))
-        return p
-
-    def test_a_fetch_when_the_app_opens_leaves_undo_of_the_last_import_working(self):
-        p = self.undo_record()
-        rates.refresh(self.ws, today=D(2026, 12, 4), keep_undo=True)
-        after = json.load(open(p))["after"]
-        key = os.path.relpath(layout.path(self.ws, "rates.json"), os.path.join(self.ws, "findata"))
-        self.assertEqual(after[key], snapshots.findata_hashes(self.ws)[key])
-
-    def test_but_not_over_an_edit_of_the_users(self):
-        p = self.undo_record()
-        before = json.load(open(p))["after"]
-        with open(layout.path(self.ws, "rates.json"), "a") as f:
-            f.write(" ")
-        rates.refresh(self.ws, today=D(2026, 12, 4), keep_undo=True)
-        self.assertEqual(json.load(open(p))["after"], before)
 
 
 class NoRate(unittest.TestCase):

@@ -105,13 +105,16 @@ and every file is read by hand this month.
 
 **A write is all or nothing.** The run copies `findata/` to `.undo/` first; if it fails partway,
 `findata/` and `inbox/` come back exactly as they were, and it says so. **Never take a torn run
-apart by hand** (2026-10-25 had to). To take back a run that finished — a wrong file dropped,
-an answer that changes everything — `update.py . --undo`; it refuses if `findata/` was edited
-after the run, because putting the copy back would throw those edits away. What belongs with the
-run is not such an edit: the answers to its questions (`confirm.py`, either door), a merchant
-filed again, AI suggestions and the exchange rates fetched afterwards move the run's record along
-(`snapshots.follow`), so Undo still works after them and takes them back too. A setting, a typed
-balance or a hand edit still stops it.
+apart by hand** (2026-10-25 had to). The copy is dropped once the run finishes: there is no undo
+of a finished run.
+
+**The questions come before the write** (2026-12-10). The run without `--write` (the look) also
+returns `questions`: the import written into a temporary copy of `findata/` and `confirm.py`'s
+table read from there, each row with a `key`. Settle them with the user first, then write the
+answers in the same run — `update.py . --write --set key:<key>=<answer> --ok` (or a row number,
+as confirm.py takes it); `--ok` confirms what was not answered as it is filed, never taking an AI
+suggestion. An answer refused takes the whole write back. A file the user did not mean to import
+is taken out before the write (`trash.py`), not undone after it.
 
 ---
 
