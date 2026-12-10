@@ -86,6 +86,7 @@ import tempfile
 from clock import clock  # noqa: E402
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the user turned it on)
 import pay  # noqa: E402  pay held to the plan's (pay.py, schema 25)
+import usual  # noqa: E402  the newest month every source has reported in full
 sys.path.insert(0, CHECKS)
 from check_data import merchant_key, refund_pool  # noqa: E402  the one definition of "the same merchant"
 
@@ -107,9 +108,6 @@ NEW_MERCHANT_CATEGORY = "Other"      # a merchant nobody has decided, until the 
 # map knows is filed under its category instead of Other, and is still asked (a user's
 # first import put every purchase in Other, 2026-10).
 STARTER = os.path.join(os.path.dirname(SKILL), "setup", "data", "starter_merchants.json")
-
-
-TECH_MAX_HOLDINGS = 500   # a page limit, not a user's: no limit is set on how many they hold
 
 
 def _words(s):
@@ -1702,40 +1700,32 @@ def write_history(ws, out):
     jsave(np_, nw)
 
 
-def changed_lines(before, after, sp_before, sp_after):
+def changed_lines(before, after):
+    """What the import changed, as before → after: net worth only (2026-12-10, the maintainer cut
+    the summary to what is worth reading). A month's spending before → after went: it grew
+    because a statement filled in more of the month, not because more was spent, and it counted
+    the rent the line under it leaves out. Cash to invest and the number of holdings went too —
+    the Investing pages say both."""
     out = []
     b, a = before["INVEST"], after["INVEST"]
     if b["netWorth"] != a["netWorth"]:
         out.append(keyed({"label": "Net worth", "from": money(b["netWorth"]), "to": money(a["netWorth"])}, "upd.rec.chg_net_worth"))
-    if b["dryPct"] != a["dryPct"]:
-        out.append(keyed({"label": "Cash to invest", "from": f"{b['dryPct']}%", "to": f"{a['dryPct']}%"}, "upd.rec.chg_dry_powder"))
-    if b["holdings"] != a["holdings"]:
-        out.append(keyed({"label": "Holdings", "from": b["holdings"], "to": a["holdings"]}, "upd.rec.chg_holdings"))
-    for ym in sorted(set(sp_after) | set(sp_before)):
-        if round(sp_before.get(ym, 0)) != round(sp_after.get(ym, 0)):
-            d = datetime.date(int(ym[:4]), int(ym[5:]), 1)
-            out.append(keyed({"label": f"Spending in {LONG[d.month - 1]}", "from": money(sp_before.get(ym, 0)),
-                              "to": money(sp_after.get(ym, 0))}, "upd.rec.chg_spending", month=ym))
     return out
 
 
 def noticed_lines(ws, out, plan):
     inv, rules = out["INVEST"], jload(ws.fd("rules.json"), {})
     lines = []
+    # what the import noticed, said only where it asks something of the user (2026-12-10): cash to
+    # invest only outside its band; a statement to fetch is step 1's to say, not this list's
     for bkt in rules.get("buckets", []):
         if bkt.get("target") and bkt.get("key") == "dry":
             lo, hi = bkt["target"]
-            ok = lo <= inv["dryPct"] <= hi
-            lines.append(keyed({"sev": "ok" if ok else "warn",
-                                "text": f"Cash to invest is {inv['dryPct']}% of the portfolio, {'inside' if ok else 'outside'} your {lo}–{hi}% band."
-                                        + ("" if ok else " Rebalance when you next add money.")},
-                               "upd.rec.dry_inside" if ok else "upd.rec.dry_outside", pct=inv['dryPct'], lo=lo, hi=hi))
-    # No limit on how many holdings is the maintainer's (2026-10-26, again 2026-11-16): the page says
-    # how many and judges nothing. Only a count no page was built for is said, as a fact about
-    # the page, never as a rule about the portfolio.
-    if inv["holdings"] > TECH_MAX_HOLDINGS:
-        lines.append(keyed({"sev": "warn", "text": f"{inv['holdings']} holdings: past {TECH_MAX_HOLDINGS} the Holdings page draws slowly."},
-                           "upd.rec.holdings_many", n=inv['holdings'], max=TECH_MAX_HOLDINGS))
+            if not lo <= inv["dryPct"] <= hi:
+                lines.append(keyed({"sev": "warn",
+                                    "text": f"Cash to invest is {inv['dryPct']}% of the portfolio, outside your {lo}–{hi}% band."
+                                            " Rebalance when you next add money."},
+                                   "upd.rec.dry_outside", pct=inv['dryPct'], lo=lo, hi=hi))
     dep = out.get("WSDEP") or []
     ym = (ws.today.replace(day=1) - datetime.timedelta(days=1)).strftime("%Y-%m")
     last = next((d for d in dep if d["ym"] == ym), None)
@@ -1755,8 +1745,11 @@ def noticed_lines(ws, out, plan):
                                "upd.rec.broker_short", month=ym, amount=money(got), planned=money(plan_m)))
     everyday = rebuild.flow_totals(ws.funds["plan"]).get("everyday")
     sp = spending_by_month(ws.root, rebuild.flow_totals(ws.funds["plan"])["committedNow"], jload(ws.fd("plan.json"), {}))
-    if everyday and sp:
-        m = max(sp)
+    # the newest month every source has reported to its last day (usual.cov_end, the page's own
+    # rule): the newest month with any spending was often half in — a card closing the 20th —
+    # and was judged against a whole month's allowance (2026-12-10)
+    m = usual.cov_end(out.get("STMT_END"))
+    if everyday and m and m in sp:
         mon = LONG[int(m[5:]) - 1]
         over = sp[m] > everyday
         lines.append(keyed({"sev": "warn" if over else "ok",
@@ -1774,15 +1767,6 @@ def noticed_lines(ws, out, plan):
     for g in ws.reg.get("gaps", []):
         if g.get("sev") in ("warn", "bad"):
             lines.append({"sev": g["sev"], "text": f"{g.get('what', '')}. {g.get('fix', '')}".strip()})
-    by_key = {x.get("key"): x for x in ws.accounts}
-    for a in ws.accounts:
-        # no next statement is coming for an account that is closed, or whose statements have ended (live.py)
-        if a.get("src") == "banks.json" and a.get("asof") and a.get("kind") != "Savings" \
-                and live.acct_asked(a, ws.reg.get("documents", []), by_key, ws.today.isoformat()):
-            age = (ws.today - iso_to_date(a["asof"])).days
-            if age > 45:
-                lines.append(keyed({"sev": "warn", "text": f"The {a['inst']} {a['name']} statement is {age} days old. The next one is ready to download."},
-                                   "upd.rec.stale_statement", inst=a['inst'], name=a['name'], n=age))
     return lines
 
 
@@ -1978,7 +1962,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
 
     snap = snapshots.take(root, plan.archive, plan.delete)
     try:
-        before, sp_before = derive(root), spending_by_month(root)
+        before = derive(root)
         write_plan(ws, plan)
         if answers is not None:
             # the answers the user gave on the look, in this write: a refused one undoes it all
@@ -2002,10 +1986,10 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
             rout = f"✗ exchange rates not fetched ({type(e).__name__}: {e}); the last ones stay"
         say("  rates: " + rout)
         lap("prices")
-        after, sp_after = derive(root), spending_by_month(root)
+        after = derive(root)
         write_history(ws, after)
         after = derive(root)
-        changed = changed_lines(before, after, sp_before, sp_after)
+        changed = changed_lines(before, after)
         noticed = noticed_lines(ws, after, plan)
         lap("history")
         rec = record(ws, plan, changed, noticed, dict(secs))

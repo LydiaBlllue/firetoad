@@ -168,7 +168,6 @@ S = {
     "r_changed": {"en": "What changed", "zh": "变了什么", "fr": "Ce qui a changé"},
     "r_noticed": {"en": "Noticed", "zh": "顺带发现", "fr": "Observations"},
     "r_findings": {"en": "The checks ask you to look at", "zh": "检查要你看一眼的", "fr": "Points à vérifier selon les contrôles"},
-    "r_clean": {"en": "every check clean", "zh": "所有检查都过了", "fr": "tous les contrôles sont réussis"},
     "r_raw": {"en": "Details", "zh": "详情", "fr": "Détails"},
     # — the questions, said from their facts
     "qs_credit_named": {"en": "{amount} came in by e-Transfer on {date} from {who}. What was it?", "zh": "{date}收到 {who} 的 e-Transfer {amount}。这是什么？", "fr": "{amount} reçu par virement Interac le {date} de {who}. De quoi s’agissait-il ?"},
@@ -578,7 +577,7 @@ def js_strings(lang):
     keys = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
             "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
             "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
-            "r_findings", "r_clean", "r_raw",
+            "r_findings", "r_raw",
             "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
             "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "own_account", "spent_it", "spent_on", "save_answers", "unanswered_keep", "go", "dry_hint",
             "q_undo_card", "q_saved_one", "q_saving_one", "q_save_failed", "q_resume", "m_moved", "q_change",
