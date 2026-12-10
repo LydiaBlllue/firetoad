@@ -153,6 +153,7 @@ ul.bring li::before{content:"\2022";color:var(--muted);display:inline-block;widt
 .kv.big.still .lnk{display:none}
 details.more{margin-top:10px;font-size:12px;color:var(--muted)}
 details.more summary{cursor:pointer}
+table.acc td details.more p{margin:4px 0 0;line-height:1.5}
 details.more.files{margin-top:8px}
 details.more.files summary{font-size:13px}
 details.more.files ul.files{margin-top:4px}
@@ -724,13 +725,21 @@ table.cm input{width:100%}
         var rent = text(A.money.imputedRent || '', W.w_amonth, 'amt'); rent.inputMode = 'decimal'; rent.oninput = function(){ A.money.imputedRent = rent.value; };
         a2.appendChild(rent); r1.appendChild(a1); r1.appendChild(a2); tb.appendChild(r1);
         if (!A.money.pensions.length) A.money.pensions = [{name: 'CPP'}, {name: 'OAS'}];
-        var r0 = el('tr'), b0 = el('td'); b0.colSpan = 2; b0.appendChild(el('small', null, esc(W.w_pens_q))); r0.appendChild(b0); tb.appendChild(r0);
+        // What the pensions are asked as (2026-12-10, the owner chose it from three drawn candidates):
+        // what the government will pay after retirement, not money held today, which is how
+        // "a month" beside CPP read. The age comes first: the amount is not chosen, it follows
+        // from the rules and from the age each starts. How to find the two numbers folds away.
+        var r0 = el('tr'), b0 = el('td'); b0.colSpan = 2;
+        b0.appendChild(el('span', null, esc(W.w_pens_q))); b0.appendChild(el('small', null, esc(W.w_pens_sub)));
+        var how = el('details', 'more', '<summary>' + esc(W.w_pens_how) + '</summary>');
+        [W.w_pens_how_effect, W.w_pens_how_cpp, W.w_pens_how_oas, W.w_pens_how_age].forEach(function(t){ how.appendChild(el('p', null, esc(t))); });
+        b0.appendChild(how); r0.appendChild(b0); tb.appendChild(r0);
         A.money.pensions.forEach(function(p){
           var tr = el('tr'), c1 = el('td'), c2 = el('td', 'num');
           c1.appendChild(el('span', null, esc(p.name)));
-          var mo = text(p.monthly || '', W.w_amonth, 'amt'); mo.inputMode = 'decimal'; mo.oninput = function(){ p.monthly = mo.value; };
-          var fr = text(p.from || '', W.w_from_age, 'amt'); fr.inputMode = 'numeric'; fr.style.marginLeft = '6px'; fr.oninput = function(){ p.from = fr.value; };
-          c2.appendChild(mo); c2.appendChild(fr); tr.appendChild(c1); tr.appendChild(c2); tb.appendChild(tr);
+          var fr = text(p.from || '', W.w_from_age, 'amt'); fr.inputMode = 'numeric'; fr.oninput = function(){ p.from = fr.value; };
+          var mo = text(p.monthly || '', W.w_pens_amount, 'amt'); mo.inputMode = 'decimal'; mo.style.marginLeft = '6px'; mo.style.width = mo.style.maxWidth = '130px'; mo.oninput = function(){ p.monthly = mo.value; };
+          c2.appendChild(fr); c2.appendChild(mo); tr.appendChild(c1); tr.appendChild(c2); tb.appendChild(tr);
         });
         qa.appendChild(tb); extra.appendChild(qa);
       }

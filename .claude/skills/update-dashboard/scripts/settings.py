@@ -15,6 +15,10 @@ The table points at where each value already lives — it moves no data:
     takeHome    funds.json plan.flows, the income flow paid today
     invest      funds.json plan.flows, the saving flow to the broker
     everyday    funds.json plan.flows, the everyday flow
+    cppFrom     plan.json retirement.pensions, CPP `from`     the age it starts
+    cpp         plan.json retirement.pensions, CPP `monthly`  today's dollars a month
+    oasFrom     plan.json retirement.pensions, OAS `from`
+    oas         plan.json retirement.pensions, OAS `monthly`
 
 and the day a value was last changed is beside it in plan.json `changed` {key: date}.
 
@@ -60,6 +64,30 @@ TABLE = [
      "why": {"en": "The guilt-free amount, no categories.",
              "zh": "随便花、不分类别的额度。",
              "fr": "Le montant à dépenser librement, sans catégories."}},
+    # Government pensions (2026-12-10): the age each starts and what it pays a month from then,
+    # the user's own figures, never estimated here (FINANCE.md §8d). The age comes first: the
+    # amount is not chosen, it follows from the rules and from the age the pension starts. They
+    # live in plan.json retirement.pensions, one entry per pension, as the setup writes them.
+    {"key": "cppFrom", "kind": "age", "stage": "after", "default": 65, "min": 60, "max": 70,
+     "name": {"en": "CPP: age it starts", "zh": "CPP：几岁开始领", "fr": "RPC : âge du début"},
+     "why": {"en": "Between 60 and 70. The later it starts, the more it pays a month.",
+             "zh": "60 到 70 岁之间。越晚开始领，每月发得越多。",
+             "fr": "Entre 60 et 70 ans. Plus elle commence tard, plus elle verse chaque mois."}},
+    {"key": "cpp", "kind": "money", "stage": "after", "default": None, "min": 0, "max": 5_000,
+     "name": {"en": "CPP: paid a month from then", "zh": "CPP：那时每月发多少", "fr": "RPC : montant mensuel à partir de là"},
+     "why": {"en": "In today’s dollars; your My Service Canada account shows an estimate. Used only for the drawdown.",
+             "zh": "按今天的币值，My Service Canada 账户里有估算。只用于提取期。",
+             "fr": "En dollars d’aujourd’hui ; votre compte Mon dossier Service Canada en donne une estimation. Sert seulement au décaissement."}},
+    {"key": "oasFrom", "kind": "age", "stage": "after", "default": 65, "min": 65, "max": 70,
+     "name": {"en": "OAS: age it starts", "zh": "OAS：几岁开始领", "fr": "SV : âge du début"},
+     "why": {"en": "Between 65 and 70, and it may differ from CPP’s. The later it starts, the more it pays a month.",
+             "zh": "65 到 70 岁之间，可以和 CPP 不同。越晚开始领，每月发得越多。",
+             "fr": "Entre 65 et 70 ans, et peut différer de celle du RPC. Plus elle commence tard, plus elle verse chaque mois."}},
+    {"key": "oas", "kind": "money", "stage": "after", "default": None, "min": 0, "max": 5_000,
+     "name": {"en": "OAS: paid a month from then", "zh": "OAS：那时每月发多少", "fr": "SV : montant mensuel à partir de là"},
+     "why": {"en": "In today’s dollars: the full amount × your years in Canada after 18 ÷ 40, at most 40. Used only for the drawdown.",
+             "zh": "按今天的币值：全额 × 18 岁以后在加拿大住的年数 ÷ 40，最多算 40 年。只用于提取期。",
+             "fr": "En dollars d’aujourd’hui : le montant complet × vos années au Canada après 18 ans ÷ 40, au plus 40. Sert seulement au décaissement."}},
 ]
 BY_KEY = {r["key"]: r for r in TABLE}
 
@@ -83,6 +111,29 @@ def _plan(files):
     return files.get("plan.json") or {}
 
 
+# The pension rows: which pension, and which field of its entry in plan.json retirement.pensions.
+_PENSION = {"cppFrom": ("CPP", "from"), "cpp": ("CPP", "monthly"),
+            "oasFrom": ("OAS", "from"), "oas": ("OAS", "monthly")}
+
+
+def _pension(files, name, make=False):
+    """The entry of one pension in plan.json retirement.pensions, or None. With make, the entry
+    is made when missing: starting at 65, with no amount yet."""
+    if make:
+        ret = files.setdefault("plan.json", {}).setdefault("retirement", {})
+        pens = ret.setdefault("pensions", [])
+    else:
+        pens = (_plan(files).get("retirement") or {}).get("pensions") or []
+    for p in pens:
+        if p.get("name") == name:
+            return p
+    if not make:
+        return None
+    p = {"name": name, "monthly": None, "from": 65}
+    pens.append(p)
+    return p
+
+
 def _flow_rows(files, key):
     pred = _FLOW[key][0]
     return [f for f in ((files.get("funds.json") or {}).get("plan") or {}).get("flows") or [] if pred(f)]
@@ -103,6 +154,9 @@ def stored(key, files):
         return (files.get("profile.json") or {}).get("importDay")
     if key in ("planBase", "growth"):
         return _plan(files).get(key)
+    if key in _PENSION:
+        name, field = _PENSION[key]
+        return (_pension(files, name) or {}).get(field)
     rows = _flow_rows(files, key)
     if not rows or any(f.get("amount") is None for f in rows):
         return None
@@ -140,6 +194,8 @@ def check(key, raw):
         return None, f"{row['name']['en']}: {raw!r} is not a number"
     if row["kind"] == "day" and v != int(v):
         return None, f"{row['name']['en']}: a whole day of the month"
+    if row["kind"] == "age" and v != int(v):
+        return None, f"{row['name']['en']}: a whole age in years"
     if not lo <= v <= hi:
         return None, f"{row['name']['en']}: between {lo:,} and {hi:,}"
     return v, None
@@ -158,6 +214,17 @@ def write(key, v, files, today):
         touched.add("profile.json")
     elif key in ("planBase", "growth"):
         plan[key] = v
+    elif key in _PENSION:
+        # A new amount is the user's own figure as of today; the page names where such a figure
+        # comes from by the pension's name, so a label stored before it is dropped.
+        name, field = _PENSION[key]
+        p = _pension(files, name, make=True)
+        p[field] = int(v)
+        if field == "monthly":
+            p["asof"] = today
+            p.pop("source", None)
+            for t in (p.get("translations") or {}).values():
+                t.pop("source", None)
     else:
         fl = files.setdefault("funds.json", {}).setdefault("plan", {}).setdefault("flows", [])
         rows = _flow_rows(files, key)

@@ -507,8 +507,11 @@ Debts → liability; a foreign-currency account → asset · abroad, role per ac
   stands out*, and an amber dot on Year while the newest statement of any card charged interest.
   No rate is read, and the page never says what to do.
 - **Government pensions** in the drawdown: `plan.json` `retirement.pensions`, each
-  `{name, monthly, from, asof, source}` — CPP and OAS as the user's own My Service Canada
-  statement estimates them, in today's dollars, said by the user and never estimated here. From
+  `{name, monthly, from, asof}` — CPP and OAS as the user gives them, in today's dollars, said by
+  the user and never estimated here: CPP from their My Service Canada estimate, OAS from their
+  years in Canada after 18. Asked at setup, and four rows of Settings (§8e: `cppFrom`, `cpp`,
+  `oasFrom`, `oas`) change them later. A `source` label written before 2026-12-10 is still shown;
+  without one the page names the source by the pension. A monthly of 0 is not counted. From
   the age each starts they pay part of what is taken out (spending and care), so the portfolio
   takes only the rest; a pension that starts before the drawdown does not add to the pot. The FIRE
   target is unchanged: it still has to carry the years before the pensions start.
@@ -539,4 +542,8 @@ and `settings.py` is the one table of them — each row a key, where the value a
   not editable as one: which line a new total would change is the user's to say.
 - D31 holds every stored value to the table's range.
 - The rows: the import day, planning spend, the return after inflation
-  (`growth`, §1a), take-home pay, what goes to the broker, the everyday amount.
+  (`growth`, §1a), take-home pay, what goes to the broker, the everyday amount; and, after FIRE,
+  the two government pensions as four rows (2026-12-10) — the age CPP starts (60–70) and what it
+  pays a month from then, the same for OAS (65–70). The age comes first because the amount
+  follows from it. They live in `plan.json` `retirement.pensions` (§8d); a new amount drops the
+  entry's old `source` label and dates it `asof`.

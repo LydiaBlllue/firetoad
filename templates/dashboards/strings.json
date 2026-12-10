@@ -4359,10 +4359,20 @@
   "zh": "来源：{source}（{date}）。按当前币值计算。从该年龄起，养老金支付部分支出和护理费用，从投资组合中提取的金额相应减少。",
   "fr": "Selon {source}, {date}, en dollars d’aujourd’hui. À partir de cet âge, cette rente paie une partie de vos dépenses et de vos soins ; vous retirez donc moins de votre portefeuille."
  },
+ "money.pension_source_cpp": {
+  "en": "your My Service Canada estimate",
+  "zh": "My Service Canada 账户中的估算",
+  "fr": "l’estimation de votre compte Mon dossier Service Canada"
+ },
  "money.pension_source_default": {
-  "en": "your own statement",
-  "zh": "个人养老金估算单",
-  "fr": "votre relevé personnel"
+  "en": "your own figure",
+  "zh": "自行填写",
+  "fr": "votre propre chiffre"
+ },
+ "money.pension_source_oas": {
+  "en": "your own figure, from your years in Canada",
+  "zh": "按在加拿大居住年数自行计算",
+  "fr": "votre propre calcul, d’après vos années au Canada"
  },
  "money.pensions_label": {
   "en": "Government pensions",
@@ -4375,9 +4385,14 @@
   "fr": "Non incluses"
  },
  "money.pensions_not_counted_note": {
-  "en": "CPP and OAS are not included in this plan yet. Once the estimates from your My Service Canada account are added, each pays part of your spending from the age it starts.",
-  "zh": "CPP 和 OAS 尚未计入本计划。加入 My Service Canada 账户中的估算金额后，两者将从各自的起领年龄起支付部分支出。",
-  "fr": "Le RPC et la SV ne sont pas encore inclus dans ce plan. Une fois les estimations de votre compte Mon dossier Service Canada ajoutées, chacun paiera une partie de vos dépenses à partir de l’âge où il commence à être versé."
+  "en": "CPP and OAS are not included in this plan yet. Once you add the age each starts and what it pays a month from then, in Settings, each pays part of your spending from that age.",
+  "zh": "CPP 和 OAS 尚未计入本计划。在「设置」中填上各自几岁开始领、那时每月发多少后，从那岁起支付部分支出。",
+  "fr": "Le RPC et la SV ne sont pas encore inclus dans ce plan. Une fois indiqués dans Réglages l’âge où chacun commence et son montant mensuel à partir de là, chacun paie une partie de vos dépenses dès cet âge."
+ },
+ "money.pensions_to_settings": {
+  "en": "Add in Settings",
+  "zh": "去设置填写",
+  "fr": "Ajouter dans Réglages"
  },
  "money.pot": {
   "en": "Portfolio",
@@ -5239,6 +5254,11 @@
   "zh": "修改于 {date}",
   "fr": "Modifié le {date}"
  },
+ "set.ctl_age": {
+  "en": "Age {input}",
+  "zh": "{input} 岁",
+  "fr": "{input} ans"
+ },
  "set.ctl_day": {
   "en": "Day {input}",
   "zh": "每月 {input} 日",
@@ -5333,6 +5353,11 @@
   "en": "Software Update",
   "zh": "软件更新",
   "fr": "Mise à jour du logiciel"
+ },
+ "set.show_age": {
+  "en": "age {age}",
+  "zh": "{age} 岁",
+  "fr": "{age} ans"
  },
  "set.show_day": {
   "en": "the {day}",

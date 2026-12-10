@@ -305,7 +305,9 @@ def merge(draft, answers, today):
     for p in m.get("pensions") or []:
         mo, fr = _num(p.get("monthly")), _num(p.get("from"))
         if p.get("name") and mo and fr:
-            pens.append({"name": p["name"], "monthly": int(round(mo)), "from": int(fr), "asof": today, "source": "My Service Canada estimate"})
+            # no source label: the page names where each pension's figure comes from by its
+            # name (CPP: My Service Canada; OAS: worked out from years in Canada)
+            pens.append({"name": p["name"], "monthly": int(round(mo)), "from": int(fr), "asof": today})
     if pens:
         a["pensions"] = pens
     return a

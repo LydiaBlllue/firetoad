@@ -42,6 +42,10 @@ def show(v, kind):
         return "not set"
     if kind == "day":
         return f"day {int(v)}"
+    if kind == "age":
+        return f"age {int(v)}"
+    if kind == "percent":
+        return f"{v}%"
     return f"${v:,.2f}".replace(".00", "")
 
 
