@@ -322,8 +322,6 @@ def payee_of(desc):
     return s.strip(" ,-") or desc.strip()
 
 
-FEES = re.compile(r"\bINTEREST\b|\bFEES?\b|\bOVERDRAFT\b|\bNSF\b")
-
 # The chequing rows that are spending as well (FINANCE.md §3a): written to spending.csv too, so the
 # chain still closes in the ledger and the money is counted once, where purchases are. A purchase
 # at a till is categorised by its merchant; the rest by type, the payee first where there is one.
@@ -483,8 +481,8 @@ def categorise(ws, merchant, table):
     cat = starter_category(key)
     if cat:
         return cat, "starter", key
-    if FEES.search(key):
-        return "Fees", "rules", key      # a bank's own charge says what it is
+    if categories.bank_charge(key):
+        return "Fees", "rules", key      # a bank's own charge says what it is (categories.BANK_CHARGE)
     return NEW_MERCHANT_CATEGORY, "new", key
 
 

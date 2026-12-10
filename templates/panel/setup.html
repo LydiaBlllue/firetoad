@@ -323,6 +323,9 @@ table.cm input{width:100%}
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   // money is written one way (DESIGN.md 5b′): a real minus before the dollar sign, −$991.30, never $-991.30
   function money(v){ return v == null ? '' : cash(v, 2); }
+  // what a refused request says: nothing when it carries a report, since the flag says it then
+  // (panel.bug_flag: a request that raised is a bug), else the server's own line
+  function errSaid(r, dflt){ var e = r.error || {}; return e.report ? '' : (e.text || dflt); }
   function api(method, path, body){
     return fetch(base + path, {method: method, headers: body instanceof FormData ? {} : {'Content-Type': 'application/json'},
                                body: body instanceof FormData ? body : (body ? JSON.stringify(body) : undefined)})
@@ -514,7 +517,7 @@ table.cm input{width:100%}
         for (var i = 0; i < files.length; i++) fd.append('file', files[i], files[i].name);
         msg.textContent = W.w_saving;
         api('POST', '/api/inbox', fd).then(function(r){
-          if (!r.ok) { msg.textContent = r.error && r.error.text || 'failed'; return; }
+          if (!r.ok) { msg.textContent = errSaid(r, 'failed'); return; }
           // a kind of file nothing reads was not let in: said by name, after the screen is drawn again
           var no = (r.data || []).filter(function(f){ return f.code === 'format'; }).map(function(f){ return fmt(W.w_refused_format, {name: f.name}); });
           msg.textContent = W.w_reading;
@@ -699,7 +702,7 @@ table.cm input{width:100%}
             var fd = new FormData(); fd.append('file', f, f.name);
             msg.textContent = W.w_reading;
             api('POST', '/api/inbox', fd).then(function(r){
-              if (!r.ok) { msg.textContent = r.error && r.error.text || 'failed'; return; }
+              if (!r.ok) { msg.textContent = errSaid(r, 'failed'); return; }
               return api('GET', '/api/setup').then(function(r2){
                 msg.textContent = '';
                 if (r2.ok) S = r2.data;
@@ -993,7 +996,7 @@ table.cm input{width:100%}
                                pensions: A.money.pensions.filter(function(p){ return p.monthly && p.from; })},
                        goal: A.goal, ofx: A.ofx || {}};
         api('POST', '/api/setup', {answers: answers}).then(function(r){
-          if (!r.ok) { hint.textContent = r.error && r.error.text || ('HTTP ' + r.status); idle(); return; }
+          if (!r.ok) { hint.textContent = errSaid(r, 'HTTP ' + r.status); idle(); return; }
           var es = new EventSource(base + '/api/events');
           es.addEventListener('line', function(ev){ log.textContent += JSON.parse(ev.data) + '\n'; log.scrollTop = log.scrollHeight; });
           es.addEventListener('done', function(ev){
@@ -1003,7 +1006,10 @@ table.cm input{width:100%}
               hint.textContent = W.w_not_finished; idle();
               // a refusal the wizard names is said in the user's language, not the run's English line
               if (j.report && res.refused && W['w_refused_' + res.refused]) j.report.message = W['w_refused_' + res.refused];
-              if (j.report) errDialog(j.report, DL, j.lines, function(){ go.click(); });
+              // stopped on purpose: what to do, in a dialog; broke: the flag (panel.bug_flag)
+              if (j.report && j.report.kind === 'stopped') errDialog(j.report, DL, j.lines, function(){ go.click(); });
+              else if (j.report && window.FTBug) FTBug.add(j.report);
+              if (j.bug && window.FTBug) FTBug.add(j.bug);
               return;
             }
             // why the first import stopped, in the user's language (update.py plan.stop, 1.4.0)
@@ -1015,7 +1021,8 @@ table.cm input{width:100%}
               // import is where they are imported from now on.
               hint.textContent = W.w_not_finished; go.style.display = 'none'; b.style.display = 'none';
               locked = false; ended = CHECK + 1; steps();
-              if (j.report) errDialog(j.report, DL, j.lines, null);
+              if (j.report && j.report.kind === 'stopped') errDialog(j.report, DL, j.lines, null);
+              else if (j.report && window.FTBug) FTBug.add(j.report);
               var pan0 = el('a', 'btn primary push', esc(W.w_panel)); pan0.href = base + '/panel'; a.appendChild(pan0);
               return;
             }

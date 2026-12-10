@@ -505,16 +505,13 @@ def toast(lang, text, link=None):
 
 
 def tool_notice(lang, tool):
-    """A launch's line that the user has something to do about, or that says what was done to
-    their data: above the steps, on the panel and the setup. That the app updated itself is not
-    one (2026-12-08, the maintainer: not on the import page, and able to be closed): it is a
-    toast on whatever page opens (toast, above)."""
-    conv = (tool or {}).get("converted")
-    if conv and conv.get("ok"):
-        path = (conv.get("backup") or "").replace(os.path.expanduser("~"), "~", 1)
-        return f'<p class="newv">{e(t(lang, "convert_done", path=path))}</p>'
-    if conv:
-        return f'<p class="busy bad">{e(t(lang, "convert_failed", code=conv.get("code") or "FT-CONVERT-STOPPED"))}</p>'
+    """A launch's line that the user has something to do about: above the steps, on the panel and
+    the setup. That the app updated itself is not one (2026-12-08, the maintainer: not on the
+    import page, and able to be closed): it is a toast on whatever page opens (toast, above).
+    Nor is a conversion (2026-12-10, the maintainer): one that worked says nothing, and one that
+    failed is a bug, the flag on every page (bug_flag)."""
+    if (tool or {}).get("converted"):
+        return ""
     if not tool or tool.get("state") == "same":
         return ""
     st = tool.get("state"); sc = tool.get("schema") or {}
@@ -525,6 +522,94 @@ def tool_notice(lang, tool):
     n = len(tool.get("changed") or [])
     return (f'<p class="busy">{e(t(lang, "tool_differs", n=n))} '
             f'<button type="button" class="btn sm" id="syncbtn">{e(t(lang, "refresh_copy"))}</button></p>')
+
+
+def bug_flag(lang, bugs):
+    """Every bug the app shows, in one place and one look (2026-12-10, the maintainer): a small red
+    flag at the top right of the window, on the dashboard, the panel and the setup alike, put
+    into the page as it is sent (server.dressed). The page keeps working. The flag opens a box:
+    each bug newest first, one sentence, *Send to us* (the user's own mail app with the report
+    written in: applog.mailto) and *Copy report*. The first time a bug is shown the box opens by
+    itself; after that only the flag stays, for the launch.
+
+    `bugs` are the reports the server kept (App.bug). A page learns of a new one from the reply
+    that carries it: a request that raised (`error.report`), a run that broke (`report`, kind
+    broke) or that ended with the money not adding up (`bug`); the flag reads every reply the
+    page gets, so no page has to pass them on. window.FTBug.add(report) is the same, by hand."""
+    say = {"convert": t(lang, "bug_convert"), "check": t(lang, "bug_check"), "": t(lang, "bug_other")}
+    words = {"flag": t(lang, "bug_flag"), "send": t(lang, "bug_send"), "copy": t(lang, "err_copy"),
+             "copied": t(lang, "err_copied"), "close": t(lang, "dismiss"), "say": say}
+    data = json.dumps({"bugs": [{k: b.get(k) for k in ("code", "id", "verb", "mail", "text", "kind")} for b in bugs or []],
+                       "w": words}, ensure_ascii=False).replace("</", "<\\/")
+    return ("""<style>
+.ftbug{position:fixed;top:12px;right:14px;z-index:60;font:13px/1.45 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.ftbug[hidden]{display:none}
+.ftbug .ftb-f{width:30px;height:30px;border-radius:50%;border:1px solid rgba(179,38,30,.35);background:#fbeaea;color:#b3261e;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ftbug .ftb-f svg{width:16px;height:16px}
+.ftbug .ftb-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#b3261e;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 4px}
+.ftbug .ftb-n[hidden]{display:none}
+.ftbug .ftb-box{position:absolute;top:38px;right:0;width:300px;background:#fcfcfb;color:#1c1b1a;border:1px solid rgba(28,27,26,.14);border-radius:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.12);padding:10px 12px}
+.ftbug .ftb-box[hidden]{display:none}
+.ftbug .ftb-i{padding:8px 0;border-top:1px solid rgba(28,27,26,.08)}
+.ftbug .ftb-i:first-child{border-top:0;padding-top:2px}
+.ftbug .ftb-c{color:#75736d;font-size:11px;margin-top:2px}
+.ftbug .ftb-a{display:flex;gap:8px;margin-top:8px;align-items:center}
+.ftbug .ftb-a a,.ftbug .ftb-a button{font:inherit;font-size:12px;border-radius:7px;padding:4px 10px;cursor:pointer;text-decoration:none}
+.ftbug .ftb-a a{background:#1c1b1a;color:#fff;border:1px solid #1c1b1a}
+.ftbug .ftb-a button{background:none;border:1px solid rgba(28,27,26,.18);color:#1c1b1a}
+.ftbug .ftb-x{display:block;margin:6px 0 0 auto;background:none;border:0;color:#75736d;font:inherit;font-size:12px;cursor:pointer}
+</style>
+<div class="ftbug" id="ftbug" hidden><button type="button" class="ftb-f" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3" stroke="currentColor"
+ stroke-width="2" stroke-linecap="round"/><path d="M7 4h11l-3 4.5 3 4.5H7z" fill="currentColor"/></svg><span class="ftb-n" hidden></span></button>
+<div class="ftb-box" role="dialog" hidden><div class="ftb-l"></div><button type="button" class="ftb-x"></button></div></div>
+<script>(function(){
+var D=""" + data + """,W=D.w,bugs=[],root=document.getElementById("ftbug"),flag=root.querySelector(".ftb-f"),
+    box=root.querySelector(".ftb-box"),list=root.querySelector(".ftb-l"),num=root.querySelector(".ftb-n"),x=root.querySelector(".ftb-x");
+flag.setAttribute("aria-label",W.flag);flag.title=W.flag;x.textContent=W.close;
+function key(b){return (b.code||"")+"/"+(b.id||"");}
+function seen(){try{return JSON.parse(sessionStorage.getItem("ft-bugs-seen")||"[]");}catch(e){return [];}}
+function see(){try{sessionStorage.setItem("ft-bugs-seen",JSON.stringify(bugs.map(key)));}catch(e){}}
+function open(on){box.hidden=!on;flag.setAttribute("aria-expanded",on?"true":"false");if(on)see();}
+function draw(){
+  list.textContent="";
+  bugs.forEach(function(b){
+    var i=document.createElement("div");i.className="ftb-i";
+    var p=document.createElement("div");p.textContent=W.say[b.verb]||W.say[""];i.appendChild(p);
+    var c=document.createElement("div");c.className="ftb-c";c.textContent=b.code||"";i.appendChild(c);
+    var a=document.createElement("div");a.className="ftb-a";
+    var m=document.createElement("a");m.href=b.mail||"";m.textContent=W.send;a.appendChild(m);
+    var k=document.createElement("button");k.type="button";k.textContent=W.copy;
+    k.onclick=function(){function ok(){k.textContent=W.copied;}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b.text||"").then(ok,function(){});
+      else{var t=document.createElement("textarea");t.value=b.text||"";i.appendChild(t);t.select();try{document.execCommand("copy");ok();}catch(e){}i.removeChild(t);}};
+    a.appendChild(k);i.appendChild(a);list.appendChild(i);
+  });
+  root.hidden=!bugs.length;num.hidden=bugs.length<2;num.textContent=bugs.length;
+}
+function add(b){
+  if(!b||b.kind==="stopped"||!b.mail)return;
+  if(bugs.some(function(o){return key(o)===key(b);}))return;
+  bugs.unshift(b);draw();
+  if(seen().indexOf(key(b))<0)open(true);
+}
+flag.onclick=function(){open(box.hidden);};
+x.onclick=function(){open(false);};
+window.FTBug={add:add};
+D.bugs.slice().reverse().forEach(add);
+var f=window.fetch;
+if(f)window.fetch=function(){
+  return f.apply(this,arguments).then(function(r){
+    var ct=r.headers&&r.headers.get("Content-Type")||"";
+    if(ct.indexOf("application/json")>=0)r.clone().json().then(function(j){
+      var d=j&&(j.ok?j.data:j.error)||{};
+      if(d.report)add(d.report);if(d.bug)add(d.bug);
+    },function(){});
+    return r;
+  });
+};
+})();</script>""")
 
 
 def current_step(st, q):

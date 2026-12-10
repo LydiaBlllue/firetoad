@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **When something goes wrong, a small red flag says so, and you can send it to us.** It sits at
+  the top right of every page and the page keeps working. *Send to us* opens your mail app with
+  the error report already written in; you read it and press Send. The note that your data had
+  been brought up to a new version is gone, and so are the check lines after an import: there
+  was nothing to do about either. A bank's interest or fee line is no longer reported as a
+  merchant missing from your list.
 - **The monthly costs that start once you stop working can be changed in Settings.** The setup
   asks for them beside the pensions and said you could fill them in later; until now nothing
   could. One row under Set a goal: rent you will pay, say, or insurance your job pays today. The
