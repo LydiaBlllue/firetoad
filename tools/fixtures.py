@@ -179,7 +179,10 @@ def bmo_mastercard(last4, start, end, previous, rows, holder, overpay=0.0):
     for r in rows:
         dt = d(r["date"]); post = dt + datetime.timedelta(days=1)
         amount = f"{money(-r['amount'])} CR" if r["amount"] < 0 else money(r["amount"])
-        body.append(f"{ds(dt)} {ds(post)} {r['description']:<25} OTTAWA       ON {amount}")
+        # the description as the books have it, which is what the statement printed — the place
+        # included when there was one. A place added here came back doubled ("OTTAWA ON OTTAWA
+        # ON"), or invented for an online shop, and changed its merchant (2026-12-10)
+        body.append(f"{ds(dt)} {ds(post)} {r['description']:<25} {amount}")
     if overpay:
         body.append(f"{ds(end)} {ds(end)} TRSF FROM/DE ACCT/CPT    0006-XXXX-471 {money(paid - max(previous, 0.0))} CR")
     tail = [f"Subtotal for {holder.upper()} {money(purchases)}",
