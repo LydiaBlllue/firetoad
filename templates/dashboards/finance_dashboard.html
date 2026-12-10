@@ -135,7 +135,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 /* Settings (FINANCE.md §8e): a row is a name, one line of what it is, and the control */
 .set-grp{margin-top:18px}
 .set-grp:first-child{margin-top:0}
-.set-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 0;border-top:1px solid var(--grid)}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 0;border-top:1px solid var(--grid)}.set-row.hit{background:var(--grid)}
 .set-row .n{font-weight:600}
 .set-row .why{font-size:12.5px;color:var(--ink-2);margin-top:2px}
 .set-ctl{text-align:right;white-space:nowrap;flex-shrink:0;font-size:13px;color:var(--ink-2)}
@@ -2827,7 +2827,8 @@ const setShow = (r, v) => v === null ? T("set.not_set") : r.kind === "day" ? T("
   : r.kind === "percent" ? T("set.show_percent", {pct: num(v)}) : fmt(v);
 function setControl(r){
   if(r.locked) return '<span class="num">' + setShow(r, r.v) + '</span>';
-  const inp = (i, v, cls, more) => '<input class="set-in '+cls+'" type="number" data-sk="'+r.key+'" data-si="'+i+'" value="'+(v === null ? "" : v)
+  // a row whose emptied box means a value (a pension: 0, not counted) shows that value as the empty box
+  const inp = (i, v, cls, more) => '<input class="set-in '+cls+'" type="number" data-sk="'+r.key+'" data-si="'+i+'" value="'+(v === null || v === r.empty ? "" : v)
     + '" min="'+r.min+'" max="'+r.max+'" '+more+(cantChange(r.key) ? " disabled" : "")+' aria-label="'+setName(r)+'">';
   if(r.kind === "day") return T("set.ctl_day", {input: inp(0, r.v, "w-m", 'step="1"')});
   if(r.kind === "percent") return T("set.ctl_percent", {input: inp(0, r.v, "w-m", 'step="0.5"')});
@@ -2845,13 +2846,20 @@ function setMeta(r){
 // The controls of one setting on the Settings page.
 function wireSettings(root){
   root.querySelectorAll("input.set-in").forEach(inp => inp.onchange = () => {
-    const r = SET[inp.dataset.sk], n = Number(inp.value);
-    if(inp.value === "" || !isFinite(n) || n < r.min || n > r.max || ((r.kind === "day" || r.kind === "age") && n !== Math.round(n))){ render(); return; }
+    const r = SET[inp.dataset.sk], n = inp.value === "" && r.empty !== undefined ? r.empty : Number(inp.value);
+    if((inp.value === "" && r.empty === undefined) || !isFinite(n) || n < r.min || n > r.max || ((r.kind === "day" || r.kind === "age") && n !== Math.round(n))){ render(); return; }
     // take-home worked out from each pay's breakdown: a new figure clears it, said first (2026-12-10)
     if(r.detail && n !== r.v && !confirm(T("set.pay_confirm", {value: fmt(n)}))){ render(); return; }
     changeSetting(r.key, n);
   });
   root.querySelectorAll("[data-sreset]").forEach(b => b.onclick = () => changeSetting(b.dataset.sreset, null, true));
+}
+// Opens Your numbers at one row (the drawdown's "Add in Settings" lands on the pension rows,
+// 2026-12-10: it used to land at the top of the section).
+function openSetting(key){
+  setSec = "num"; setPage("set"); renderSettings();
+  const el = document.getElementById("set-" + key);
+  if(el){ el.scrollIntoView({block: "start"}); el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 1400); }
 }
 // Settings in sections (1.1.0): Your numbers — the rows above, under the four stage names — and
 // AI assist. The section shown is kept with the page's state (ss), so the panel can link to AI assist.
@@ -2872,7 +2880,7 @@ function renderSettings(){
     const rows = SETTINGS.filter(r => r.stage === st);
     return rows.length ? '<div class="set-grp"><h3>' + SET_STAGE[st] + '</h3>' + rows.map(r => {
       const meta = setMeta(r);
-      return '<div class="set-row"><div><div class="n">' + setName(r) + '</div><div class="why">' + setWhy(r) + (r.key === "growth" ? mixPast() : "") + '</div></div>'
+      return '<div class="set-row" id="set-' + r.key + '"><div><div class="n">' + setName(r) + '</div><div class="why">' + setWhy(r) + (r.key === "growth" ? mixPast() : "") + '</div></div>'
         + '<div class="set-ctl">' + setControl(r) + (meta ? '<div class="set-meta">' + meta + '</div>' : "") + '</div></div>';
     }).join("") + '</div>' : "";
   }).join("");
@@ -3660,10 +3668,10 @@ function renderCoast(target, annualSpend){
   ].concat(PENSIONS.length
     ? PENSIONS.map(p => [term(p.k === "OAS" ? "oas" : p.k === "CPP" ? "cpp" : "", T("money.pension_label", {pension: own(p, "k"), age: p.from})),
         numx(T("common.a_month", {amount: fmt(p.v)}), [], T(p.asof ? "money.pension_note_dated" : "money.pension_note",
-          {source: own(p, "src") || T(p.k === "CPP" ? "money.pension_source_cpp" : p.k === "OAS" ? "money.pension_source_oas" : "money.pension_source_default"),
+          {source: T(p.k === "CPP" ? "money.pension_source_cpp" : p.k === "OAS" ? "money.pension_source_oas" : "money.pension_source_default"),
            date: p.asof ? dFull(p.asof) : ""}))])
     : [[T("money.pensions_label"), numx(T("money.pensions_not_counted"), [], T("money.pensions_not_counted_note"))
-        + ' · <a href="#" onclick="setSec=\'num\';setPage(\'set\');return false">' + T("money.pensions_to_settings") + '</a>']]));
+        + ' · <a href="#" onclick="openSetting(\'cppFrom\');return false">' + T("money.pensions_to_settings") + '</a>']]));
 
   // What the care assumption actually costs, in today's money.
   {

@@ -83,7 +83,9 @@ TABLE = [
      "why": {"en": "Between 60 and 70. The later it starts, the more it pays a month.",
              "zh": "60 到 70 岁之间。越晚开始领，每月发得越多。",
              "fr": "Entre 60 et 70 ans. Plus elle commence tard, plus elle verse chaque mois."}},
-    {"key": "cpp", "kind": "money", "stage": "after", "default": None, "min": 0, "max": 5_000,
+    # `empty`: what an emptied box means. A pension of 0 is not counted, the same as none, so an
+    # emptied box is 0 (2026-12-10: emptying it quietly brought the old amount back).
+    {"key": "cpp", "kind": "money", "stage": "after", "default": None, "min": 0, "max": 5_000, "empty": 0,
      "name": {"en": "CPP: paid a month from then", "zh": "CPP：那时每月发多少", "fr": "RPC : montant mensuel à partir de là"},
      "why": {"en": "In today’s dollars; your My Service Canada account shows an estimate. Used only for the drawdown.",
              "zh": "按今天的币值，My Service Canada 账户里有估算。只用于提取期。",
@@ -93,7 +95,7 @@ TABLE = [
      "why": {"en": "Between 65 and 70, and it may differ from CPP’s. The later it starts, the more it pays a month.",
              "zh": "65 到 70 岁之间，可以和 CPP 不同。越晚开始领，每月发得越多。",
              "fr": "Entre 65 et 70 ans, et peut différer de celle du RPC. Plus elle commence tard, plus elle verse chaque mois."}},
-    {"key": "oas", "kind": "money", "stage": "after", "default": None, "min": 0, "max": 5_000,
+    {"key": "oas", "kind": "money", "stage": "after", "default": None, "min": 0, "max": 5_000, "empty": 0,
      "name": {"en": "OAS: paid a month from then", "zh": "OAS：那时每月发多少", "fr": "SV : montant mensuel à partir de là"},
      "why": {"en": "In today’s dollars: the full amount × your years in Canada after 18 ÷ 40, at most 40. Used only for the drawdown.",
              "zh": "按今天的币值：全额 × 18 岁以后在加拿大住的年数 ÷ 40，最多算 40 年。只用于提取期。",
@@ -230,8 +232,9 @@ def write(key, v, files, today):
     elif key in ("planBase", "growth"):
         plan[key] = v
     elif key in _PENSION:
-        # A new amount is the user's own figure as of today; the page names where such a figure
-        # comes from by the pension's name, so a label stored before it is dropped.
+        # A new amount is the user's own figure as of today. The page names where such a figure
+        # comes from by the pension's name and never reads a stored `source` (2026-12-10), so a
+        # label an older setup wrote is dropped here rather than kept unread.
         name, field = _PENSION[key]
         p = _pension(files, name, make=True)
         p[field] = int(v)
@@ -277,6 +280,7 @@ def rows(files):
         out.append({"key": r["key"], "kind": r["kind"], "stage": r["stage"], "n": r["name"]["en"], "why": r["why"]["en"],
                     **({"translations": tr} if tr else {}),
                     "v": v, "def": r["default"], "min": r["min"], "max": r["max"],
+                    **({"empty": r["empty"]} if "empty" in r else {}),
                     "isDef": r["default"] is not None and (s is None or s == r["default"]),
                     "changed": changed.get(r["key"]), "locked": locked(r["key"], files),
                     # take-home made of each payer's pay (schema 25): a new figure clears that

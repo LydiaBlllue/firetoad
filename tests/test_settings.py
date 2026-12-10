@@ -142,6 +142,29 @@ class ThePensions(unittest.TestCase):
         settings.write("oasFrom", 70, f, "2026-12-10")
         self.assertEqual((settings.value("cppFrom", f), settings.value("oasFrom", f)), (60, 70))
 
+    def test_an_emptied_amount_box_is_0_for_a_pension_only(self):
+        # 2026-12-10: emptying the box quietly brought the old amount back; a pension of 0 is not
+        # counted, so the page sends 0 for an emptied pension box, and only for those rows
+        rows = {r["key"]: r for r in settings.rows(files())}
+        self.assertEqual((rows["cpp"].get("empty"), rows["oas"].get("empty")), (0, 0))
+        self.assertTrue(all("empty" not in rows[k] for k in ("takeHome", "invest", "everyday", "planBase")))
+        f = files({"retirement": {"pensions": [{"name": "CPP", "monthly": 850, "from": 65}]}})
+        settings.write("cpp", settings.check("cpp", 0)[0], f, "2026-12-10")
+        self.assertEqual(settings.value("cpp", f), 0)
+
+    def test_the_page_is_never_handed_a_stored_source(self):
+        # a 1.7.x folder keeps "My Service Canada estimate" on OAS; the page names the source by
+        # the pension, so PENSIONS carries no stored label to show
+        import os
+        import rebuild
+        d = rebuild.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+        oas = next(p for p in d["plan"]["retirement"]["pensions"] if p["name"] == "OAS")
+        oas["source"] = "My Service Canada estimate"
+        oas.setdefault("translations", {})["zh"] = {"source": "My Service Canada 估算"}
+        pens = {p["k"]: p for p in rebuild.derive(d)["PENSIONS"]}
+        self.assertNotIn("src", pens["OAS"])
+        self.assertNotIn("src", (pens["OAS"].get("translations") or {}).get("zh") or {})
+
     def test_the_ages_each_pension_allows(self):
         self.assertEqual(settings.check("cppFrom", "60"), (60, None))
         self.assertIsNone(settings.check("oasFrom", "64")[0])
