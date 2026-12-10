@@ -450,7 +450,9 @@ def step5(lang, rec, base):
         out.append(f'<tr><td>{e(t(lang, "done_nw"))}</td><td>{e(nw.get("from"))} → {e(nw.get("to"))}</td></tr>')
     out.append('</table>')
     out.append(f'<div class="act"><a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
-               f'<button type="button" class="lnk hint" id="undo">{e(t(lang, "undo"))}</button></div>')
+               f'<button type="button" class="lnk hint" id="undo">{e(t(lang, "undo"))}</button></div>'
+               # what Undo did, said beside it: it used to go to step 2's line, out of sight
+               '<p class="hint undonote" id="undonote" role="status"></p>')
     return "".join(out)
 
 

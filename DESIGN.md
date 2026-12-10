@@ -969,7 +969,11 @@ two steps that show them come back named, in place; on the other two nothing hap
 next press loads the page again. The look before an import waits until the files are read, so
 Import is never offered over a page about to load again. An import's result stays until
 *Continue* is pressed, as the sentence after a statement is attached always did. An import undone
-leads to step 1, where the files it put back are listed. *Finish* moves at once: it is a press.
+leads to step 1, where the files it put back are listed; one that cannot be undone says why on
+step 4, beside the button (2026-12-10: it was said on step 2's line, out of sight, so the press
+looked like nothing). The answers given on step 3 are part of the import and are undone with it —
+before that date each one made Undo refuse; only a change of another kind, a setting or a typed
+balance, still does, and the sentence names it. *Finish* moves at once: it is a press.
 **While something runs the steps are off** (the same day: no going on while
 it imports): the bar and every button that leads to a step, as the setup's rail is off while it
 builds. The look before an import counts too; it is a few seconds.

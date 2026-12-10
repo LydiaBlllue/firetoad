@@ -49,6 +49,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from categories import CATEGORIES  # noqa: E402
 import layout  # noqa: E402  where the app's own files live in a workspace
+import snapshots  # noqa: E402  what Undo of the last import takes back
 
 SERVICE = "Jade Toad"   # not renamed with the product (2026-11-12): saved keys live under it
 # The services the user chooses from, by name. `kind` is the shape of the request; `cloud` says
@@ -589,7 +590,10 @@ def suggest_open(root, say=None):
         if c and c != d.get("default"):
             d["suggest"], d["suggestBy"] = c, "model"
             n += 1
+    # suggestions for the import's questions belong with it: Undo takes them back too
+    before = snapshots.findata_hashes(root)
     _write_json(p, dec)
+    snapshots.follow(root, before)
     say(f"  AI assist: {info['sent']} merchant(s) asked, {n} with a suggestion")
     if info["error"] or info["cut"]:
         say("  AI assist: " + why_text(info["error"] or "cut", info["label"]))

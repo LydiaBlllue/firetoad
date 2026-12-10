@@ -16,6 +16,7 @@ import unittest
 
 import _paths
 import layout
+import snapshots
 import money
 import rates
 
@@ -160,11 +161,7 @@ class Fetch(unittest.TestCase):
 
     def undo_record(self):
         """An import's record of findata/ as it left it, the way update.py writes it."""
-        base = os.path.join(self.ws, "findata")
-        after = {}
-        for d, _, fs in os.walk(base):
-            for f in fs:
-                after[os.path.relpath(os.path.join(d, f), base)] = rates._sha(os.path.join(d, f))
+        after = snapshots.findata_hashes(self.ws)
         p = os.path.join(self.ws, ".undo", "20261203-090000-000000", "undo.json")
         os.makedirs(os.path.dirname(p))
         json.dump({"moved": [], "after": after}, open(p, "w"))
@@ -174,8 +171,8 @@ class Fetch(unittest.TestCase):
         p = self.undo_record()
         rates.refresh(self.ws, today=D(2026, 12, 4), keep_undo=True)
         after = json.load(open(p))["after"]
-        self.assertEqual(after[os.path.relpath(layout.path(self.ws, "rates.json"), os.path.join(self.ws, "findata"))],
-                         rates._sha(layout.path(self.ws, "rates.json")))
+        key = os.path.relpath(layout.path(self.ws, "rates.json"), os.path.join(self.ws, "findata"))
+        self.assertEqual(after[key], snapshots.findata_hashes(self.ws)[key])
 
     def test_but_not_over_an_edit_of_the_users(self):
         p = self.undo_record()
