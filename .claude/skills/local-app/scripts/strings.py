@@ -167,7 +167,6 @@ S = {
     "r_nothing_written": {"en": "Nothing was written.", "zh": "什么都没有写入。", "fr": "Rien n’a été enregistré."},
     "r_changed": {"en": "What changed", "zh": "变了什么", "fr": "Ce qui a changé"},
     "r_noticed": {"en": "Noticed", "zh": "顺带发现", "fr": "Observations"},
-    "r_findings": {"en": "The checks ask you to look at", "zh": "检查要你看一眼的", "fr": "Points à vérifier selon les contrôles"},
     "r_raw": {"en": "Details", "zh": "详情", "fr": "Détails"},
     # — the questions, said from their facts
     "qs_credit_named": {"en": "{amount} came in by e-Transfer on {date} from {who}. What was it?", "zh": "{date}收到 {who} 的 e-Transfer {amount}。这是什么？", "fr": "{amount} reçu par virement Interac le {date} de {who}. De quoi s’agissait-il ?"},
@@ -267,10 +266,6 @@ S = {
     # — the folder's tool copy
     "tool_newer": {"en": "This folder was made by a newer FIRE Toad. Update the app to use it. Nothing is changed until then.", "zh": "这个文件夹是更新版的 FIRE蛙 建的。请先更新应用。在那之前不会改动任何东西。", "fr": "Ce dossier a été créé par une version plus récente de FIRE Toad. Mettez l’application à jour pour l’utiliser. Rien n’est modifié d’ici là."},
     "tool_migrate": {"en": "This folder was made by an older FIRE Toad and has to be converted first. Your data stays as it is.", "zh": "这个文件夹是旧版 FIRE蛙 建的，要先转换。你的数据不会动。", "fr": "Ce dossier a été créé par une version antérieure de FIRE Toad et doit d’abord être converti. Vos données restent intactes."},
-    "convert_done": {"en": "This folder was converted to this version of FIRE Toad. A copy of your data from before is kept in {path}.",
-                     "zh": "已把这个文件夹转换到这一版 FIRE蛙。转换前的数据另存了一份，在 {path}。", "fr": "Ce dossier a été converti pour cette version de FIRE Toad. Une copie de vos données antérieures est conservée dans {path}."},
-    "convert_failed": {"en": "This folder could not be converted to this version, so nothing was changed: your data is as it was. Please send us the code {code} (Settings, About FIRE Toad, Contact us).",
-                       "zh": "这个文件夹没能转换到这一版，所以什么都没有改，你的数据和原来一样。请把错误代码 {code} 发给我们（「设置」里的「关于 FIRE蛙」，点「联系我们」）。", "fr": "Ce dossier n’a pas pu être converti pour cette version ; rien n’a donc été modifié et vos données sont intactes. Veuillez nous envoyer le code {code} (Réglages, À propos de FIRE Toad, Nous joindre)."},
     "tool_differs": {"en": "This folder was made by an older FIRE Toad. Update it to match this version. Your data stays as it is.", "zh": "这个文件夹是旧版 FIRE蛙 建的。把它更新到这个版本，你的数据不会动。", "fr": "Ce dossier a été créé par une version antérieure de FIRE Toad. Mettez-le à jour pour qu’il corresponde à cette version. Vos données restent intactes."},
     "refresh_copy": {"en": "Update", "zh": "更新", "fr": "Mettre à jour"},
     "refresh_running": {"en": "updating this folder…", "zh": "正在更新这个文件夹…", "fr": "mise à jour du dossier…"},
@@ -295,7 +290,16 @@ S = {
                    "zh": "FIRE蛙 {latest} 已下载，下次打开 FIRE蛙 时自动更新。", "fr": "FIRE Toad {latest} est téléchargé. La mise à jour sera installée à la prochaine ouverture de FIRE Toad."},
     "upd_done": {"en": "FIRE Toad was updated to {to}.",
                  "zh": "FIRE蛙 已更新到 {to}。", "fr": "FIRE Toad a été mis à jour à la version {to}."},
-    "dismiss": {"en": "Dismiss", "zh": "关闭", "fr": "Fermer"},      # the toast's x, read aloud
+    "dismiss": {"en": "Dismiss", "zh": "关闭", "fr": "Fermer"},
+    # — a bug: the flag at the top right of every page (panel.bug_flag, 2026-12-10, the maintainer)
+    "bug_flag": {"en": "Something went wrong", "zh": "出错了", "fr": "Un problème est survenu"},
+    "bug_other": {"en": "Something went wrong in FIRE Toad.", "zh": "FIRE蛙 出了错。", "fr": "Un problème est survenu dans FIRE Toad."},
+    "bug_convert": {"en": "Your data could not be brought up to this version. Nothing was changed: it is as it was.",
+                    "zh": "你的数据没能升级到这一版。什么都没有改，数据和原来一样。",
+                    "fr": "Vos données n’ont pas pu être mises à niveau pour cette version. Rien n’a été modifié : elles sont intactes."},
+    "bug_check": {"en": "The import finished, but the numbers do not add up.", "zh": "导入完成了，但账没有对上。",
+                  "fr": "L’importation est terminée, mais les montants ne concordent pas."},
+    "bug_send": {"en": "Send to us", "zh": "发给我们", "fr": "Nous l’envoyer"},      # the toast's x, read aloud
     # while it downloads, and when the download did not go through (2026-12-01: what the app does is said)
     "upd_downloading": {"en": "FIRE Toad {latest} is being downloaded. It is installed the next time you open FIRE Toad.",
                         "zh": "正在下载 FIRE蛙 {latest}，下次打开 FIRE蛙 时自动更新。", "fr": "FIRE Toad {latest} est en cours de téléchargement. La mise à jour sera installée à la prochaine ouverture de FIRE Toad."},
@@ -401,7 +405,6 @@ S = {
     "more_h": {"en": "More", "zh": "更多", "fr": "Autres options"},
     "filed_before": {"en": "Change a merchant filed earlier", "zh": "修改以前归过类的商户", "fr": "Modifier un commerçant déjà classé"},
     # — a run that stopped: a code, one line, the text to copy (applog.report), where the log is
-    "err_h": {"en": "That did not finish.", "zh": "没有完成。", "fr": "Le traitement n’a pas abouti."},
     "err_copy": {"en": "Copy report", "zh": "复制报告", "fr": "Copier le rapport"}, "err_copied": {"en": "Copied", "zh": "已复制", "fr": "Copié"},
     "err_log": {"en": "Log", "zh": "日志", "fr": "Journal"},
     "err_code": {"en": "Error code", "zh": "错误代码", "fr": "Code d’erreur"}, "err_run": {"en": "Run", "zh": "运行编号", "fr": "N° d’exécution"},
@@ -578,7 +581,7 @@ def js_strings(lang):
     keys = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
             "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
             "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
-            "r_findings", "r_raw",
+            "r_raw",
             "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
             "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "own_account", "spent_it", "spent_on", "save_answers", "unanswered_keep", "go", "dry_hint",
             "q_undo_card", "q_saved_one", "q_saving_one", "q_save_failed", "q_resume", "m_moved", "q_change",
@@ -592,7 +595,7 @@ def js_strings(lang):
             "cands_note", "cands_none", "near", "date_read", "refresh_running", "refresh_done", "refresh_failed",
             "ai_ask", "ai_ask1", "ai_turn_on", "ai_not_now", "ai_nothing_sent", "ai_asking", "ai_sug",
             "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
-            "err_h", "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
+            "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
             "err_try", "err_close", "err_show", "err_details",
             "attach_q", "attach_new", "attach_go", "ask_saving",
             "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next",

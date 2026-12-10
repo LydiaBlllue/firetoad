@@ -843,9 +843,26 @@ in another form, and one that can be closed; of three drawn — a toast, a banne
 Settings only — the maintainer chose the toast, the same everywhere). The app puts it into the first page it serves after
 replacing itself, once (`server.launch_toast`); the built dashboard is not changed. The lines
 that a newer version is downloaded, being downloaded, or out followed the same day (the
-maintainer's decision). A line about the user's data or folder — the data converted, the folder's
-copy of the tool behind or ahead, an import running — is not a toast and stays above the
-steps.
+maintainer's decision). A line about the user's data or folder — the folder's copy of the tool
+behind or ahead, an import running — is not a toast and stays above the steps. That the data was
+converted says nothing at all (2026-12-10, the maintainer): there was nothing to do about it.
+
+**One bug flag** (2026-12-10, the maintainer). Every bug — the program broke, not something the
+user can put right — is said one way, in one place: a small red flag at the top right of the
+window, the same on the dashboard, the panel and the setup, over the page, which keeps working.
+It opens a box with each bug newest first: one sentence in the user's language (a conversion
+that failed, an import whose numbers do not add up, or anything else), the error code, *Send to
+us* and *Copy report*. *Send to us* opens the user's own mail app with the report written into an
+email to the maintainer (`applog.mailto`); the user reads it and presses Send, and the app sends
+nothing itself. The box opens by itself the first time a bug is shown, then only the flag stays,
+for the launch. Bugs are: a run that broke (a report of kind `broke`), a request that raised, a
+conversion that failed, a ✗ of the money checks after a run that wrote, and a launch that failed
+(the system dialog, the same two buttons). A run that stopped on purpose says what to do in its
+own amber dialog and is not one; a ⚠ of the checks is not shown at all (it stays in the run's
+lines, for the log and the chat). Of three drawn — the flag, a line at the top of the page, a
+dialog — the maintainer chose the flag. The server keeps the launch's bugs (`server.App.bug`)
+and puts the flag into each page it sends (`server.dressed`, `panel.bug_flag`); the flag reads
+every reply the page gets, so a page passes nothing on.
 
 **The setup has a Skip** (1.3.0, 2026-12-02, the maintainer: so a test need not go through the setup every time):
 beside the language switch on every setup screen. It opens the dashboard of the folder as it is —

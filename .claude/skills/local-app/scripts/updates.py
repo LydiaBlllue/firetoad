@@ -78,7 +78,7 @@ LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 COUNT = "https://firetoad.goatcounter.com/count"
 # the site's home in each language it has pages in (languages.py `site`); the downloads are on each
 SITE = {c: "https://firetoad.app/" + r["site"] for c, r in languages.LANGS.items() if r["site"] is not None}
-TELL = "hello@firetoad.app"     # "Contact us" (2026-11-28): forwarded to the maintainer
+from applog import TELL  # noqa: E402  "Contact us", the one address (applog.py)
 TIMEOUT = 6
 
 

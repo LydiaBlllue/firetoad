@@ -180,6 +180,7 @@ class Job:
         self.id = secrets.token_hex(4)
         self.verb, self.write = verb, write
         self.lines, self.result, self.error, self.report = [], None, None, None
+        self.bug = None     # the run finished, and the money checks after it found a ✗ (App.bug)
         self.done = threading.Event()
         self.started = time.monotonic()
         self.waiters = []
@@ -219,6 +220,8 @@ class Job:
             out["error"] = self.error
         if self.report is not None:
             out["report"] = self.report     # applog.report: a code, one line, the text to copy
+        if self.bug is not None:
+            out["bug"] = self.bug
         return out
 
 
@@ -238,6 +241,17 @@ class App:
         self.look = None              # the last look before an import: {"fp", "result"} (fresh_look)
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
         self.toast_said = set()       # what the app has said about its version in a toast (launch_toast)
+        self.bugs = []                # every bug this launch, newest first: the flag on each page (bug)
+        conv = (tool or {}).get("converted")
+        if conv and conv.get("ok") is False:
+            # a conversion that failed is put back as it was, and is the program's to fix: a bug,
+            # whether it failed at this launch (its report) or at an earlier one (convert.last,
+            # which keeps only the code; not tried again by this version)
+            r = conv.get("report") or applog.report(
+                "convert", (str(conv.get("at") or "").replace(":", "")[-6:] or "before"), "STOPPED",
+                f"converting schema {conv.get('from')} to {conv.get('to')} stopped at {conv.get('step')} (an earlier launch)",
+                conv.get("lines") or (), (tool or {}).get("version"))
+            self.bug(dict(r, kind="broke"))
         self.last_ping = time.monotonic()
         self.port = None
         self.httpd = None
@@ -251,6 +265,18 @@ class App:
             h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
             log.addHandler(h)
             log.setLevel(logging.INFO)
+
+    def bug(self, rep):
+        """Keep a bug for the flag every page carries (panel.bug_flag, 2026-12-10, the maintainer:
+        every bug in one place, one look, sent to the maintainer the same way). A bug is a report
+        (applog.report) of the program breaking; one that stopped on purpose (`stopped`) says
+        what to do in its own place and is not kept."""
+        if not rep or rep.get("kind") == "stopped":
+            return
+        if any(b.get("code") == rep.get("code") and b.get("id") == rep.get("id") for b in self.bugs):
+            return
+        self.bugs.insert(0, rep)
+        del self.bugs[20:]
 
     @property
     def base(self):
@@ -268,11 +294,12 @@ class App:
         to do" is the panel's own judgement, panel.current_step on the same status and questions
         /panel draws from; nothing here decides it a second time. Two things go to /panel
         whatever it says: a folder not set up, where /panel is the setup (or, after Skip, sends
-        on to the empty dashboard); and a launch with a line of its own to say — the data
-        converted, the folder's copy of the tool not the app's (panel.tool_notice) — which only
-        the panel and the setup carry, so the first screen of that launch is one of them and the
-        line is not lost on the way to the dashboard. That the app updated itself sends it
-        nowhere: it is a toast on whichever page this opens (launch_toast)."""
+        on to the empty dashboard); and a launch with a line of its own to say — the folder's
+        data newer than the app, or its copy of the tool not the app's (panel.tool_notice) —
+        which only the panel and the setup carry, so the first screen of that launch is one of
+        them and the line is not lost on the way to the dashboard. That the app updated itself
+        sends it nowhere: it is a toast on whichever page this opens (launch_toast); nor does a
+        bug, a conversion that failed among them: it is the flag on every page (bug)."""
         if self.is_demo():
             return "/panel"
         if not self.notice_said and panel.tool_notice("en", self.tool):
@@ -280,6 +307,17 @@ class App:
         if panel.current_step(self.do_status(), self.do_questions())[0] != 5:
             return "/panel"
         return "/?lang=" + self.lang(q)
+
+    def dressed(self, page, lang):
+        """A page as it is sent: the launch's toast (launch_toast) and the bug flag (panel.bug_flag)
+        put into the copy, never into the file. The flag is on every page the app serves, so a
+        bug found on one is there on the next."""
+        page = self.launch_toast(page, lang)
+        html = page.decode("utf-8") if isinstance(page, bytes) else page
+        at = html.rfind("</body>")
+        if at < 0:
+            return page
+        return html[:at] + panel.bug_flag(lang, self.bugs) + html[at:]
 
     def launch_toast(self, page, lang):
         """`page` with what the app has to say about its own version in it, as a toast, each
@@ -399,11 +437,19 @@ class App:
                     job.report = applog.report(verb, job.id, "STOPPED", why, job.lines, version)
                 else:
                     log.info("%s finished (%s)", verb, job.id)
+                # a run that wrote and then found the money not adding up (the ✗ of the money
+                # checks it ends with) is a bug, not the user's to put right (2026-12-10); the
+                # ⚠ lines stay in the run's lines, for the log and the chat
+                bad = [f for f in (result.get("findings") or []) if f.startswith("✗")] if isinstance(result, dict) else []
+                if bad:
+                    job.bug = applog.report("check", job.id, "MONEY", bad[0], bad, version)
+                    self.bug(job.bug)
                 job.finish(result=result)
             except BaseException as e:  # a core failure reaches the panel whole, never a dead page
                 log.exception("%s failed (%s)", verb, job.id)
                 job.say(f"  ✗ {type(e).__name__}: {e}", loud_line=True)
                 job.report = applog.report(verb, job.id, type(e).__name__, f"{type(e).__name__}: {e}", job.lines, version)
+                self.bug(job.report)
                 job.finish(error={"type": type(e).__name__, "text": str(e)})
             finally:
                 self.lock.release()
@@ -1013,7 +1059,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 # browser. The page never has the choice built in (DESIGN.md §5b″).
                 if not languages.known(q.get("lang", [None])[0]):
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
-                return self._send(200, app.launch_toast(open(p, "rb").read(), q["lang"][0]))
+                return self._send(200, app.dressed(open(p, "rb").read(), q["lang"][0]))
             if path == "/open":
                 return self._send(302, b"", extra=(("Location", app.base + app.opens_on(q)),))
             if path == "/panel" and app.is_demo():
@@ -1023,7 +1069,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
                 app.notice_said = True
                 lang = app.lang(q)
-                return self._send(200, app.launch_toast(panel.render_setup(app.base, app.root, app.do_setup_state(),
+                return self._send(200, app.dressed(panel.render_setup(app.base, app.root, app.do_setup_state(),
                                                                            app.job.public() if app.job else None, app.tool, lang), lang),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
@@ -1035,7 +1081,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                     app.last_import(), app.job.public() if app.job else None,
                                     app.lock.holder(), app.tool, lang,
                                     first=(q.get("first", [""])[0] == "1"), look=app.fresh_look())
-                return self._send(200, app.launch_toast(page, lang),
+                return self._send(200, app.dressed(page, lang),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
                                           "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")])
@@ -1066,7 +1112,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._not_found()
         except Exception as e:  # noqa: BLE001  one page, one error, never a dead socket
             log.exception("GET %s", path)
-            return self._json(500, False, {"type": type(e).__name__, "text": str(e)}, t0)
+            return self._json(500, False, self._broke(e), t0)
 
     def _events(self):
         job = self.app.job
@@ -1179,7 +1225,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._json(400, False, {"type": "BadRequest", "text": str(e)}, t0)
         except Exception as e:  # noqa: BLE001
             log.exception("POST %s", path)
-            return self._json(500, False, {"type": type(e).__name__, "text": str(e)}, t0)
+            return self._json(500, False, self._broke(e), t0)
+
+    def _broke(self, e):
+        """A request that raised: its error, with a report kept as a bug (App.bug) and sent back,
+        so the page that asked raises the flag at once."""
+        rep = applog.report("api", secrets.token_hex(4), type(e).__name__, f"{type(e).__name__}: {e}",
+                            version=(self.app.tool or {}).get("version"))
+        self.app.bug(rep)
+        return {"type": type(e).__name__, "text": str(e), "report": rep}
 
 
 def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None, idle_exit=IDLE_EXIT):

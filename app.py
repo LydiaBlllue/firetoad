@@ -491,7 +491,8 @@ def main(argv):
         tool["updated"] = s.pop("updated")
         save_settings(s)
     if converted:
-        tool["converted"] = {k: converted.get(k) for k in ("ok", "from", "to", "backup", "step")}
+        # the report goes with it: a failure is a bug on every page (server.App.bug)
+        tool["converted"] = {k: converted.get(k) for k in ("ok", "from", "to", "backup", "step", "at", "report")}
         tool["converted"]["code"] = (converted.get("report") or {}).get("code") or converted.get("code")
     here = {}
     shell = own_window(a, slog, lambda: here["app"].busy() if "app" in here else None)
@@ -584,7 +585,8 @@ def run_as_mac_app(serve, reopen):
 
 def start_failed(e):
     """A launch that raised: its code and traceback in the system log, and — packaged, on macOS,
-    where there is no terminal to read — a dialog that says the code and offers to copy it."""
+    where there is no terminal to read — a dialog that says the code and offers to send it to the
+    maintainer by mail, or to copy it."""
     import datetime
     import traceback
     try:
@@ -599,8 +601,12 @@ def start_failed(e):
     if FROZEN and sys.platform == "darwin":
         from strings import t, languages
         lang = languages.system()
-        copy = t(lang, "err_copy")
-        if ask_choice(t(lang, "err_start", code=rep["code"], message=rep["message"]), [copy, t(lang, "quit")]) == copy:
+        # the same two ways as the flag on a page (panel.bug_flag): to the maintainer by mail, or copied
+        send, copy = t(lang, "bug_send"), t(lang, "err_copy")
+        said = ask_choice(t(lang, "err_start", code=rep["code"], message=rep["message"]), [send, copy, t(lang, "quit")])
+        if said == send and rep.get("mail"):
+            subprocess.run(["open", rep["mail"]])
+        elif said == copy:
             subprocess.run(["pbcopy"], input=rep["text"].encode("utf-8"))
     return 1
 
