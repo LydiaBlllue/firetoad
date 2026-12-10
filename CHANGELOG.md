@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.0 — 2026-12-10
 
 - **The setup's pension question says what it asks.** It read like a record of the CPP and OAS
   you hold; it asks what the government will pay you each month after you retire. It now asks
