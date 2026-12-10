@@ -49,8 +49,8 @@ download each: [Supported banks and brokers](docs/banks.md).
 
 - **[How it works](docs/how-it-works.md)**: every page, the monthly run, the folder, and the
   checkers that keep the numbers honest.
-<!-- LINT:FAULTS n=83 -->
-  A selftest plants 83 faults to prove the checkers still catch them.
+<!-- LINT:FAULTS n=84 -->
+  A selftest plants 84 faults to prove the checkers still catch them.
 - **[Release roadmap](RELEASE-ROADMAP.md)** and **[Changelog](CHANGELOG.md)**.
 
 <!-- LINT:NAV main=18/4 minwidth=800 -->

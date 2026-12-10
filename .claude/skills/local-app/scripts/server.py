@@ -142,7 +142,6 @@ PING_EVERY = 30          # seconds between the page's pings
 IDLE_EXIT = 300          # seconds without a ping before the server exits
 MAX_BODY = 1 << 20       # a JSON body larger than this is refused
 MAX_UPLOAD = 64 << 20    # and a multipart one larger than this (a month of statements is a few MB)
-IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
 RATES_WAIT = 5           # seconds the exchange rates may take, all requests together, before the page goes on without
 
 import applog  # noqa: E402  the system log and the error a user can copy
@@ -593,6 +592,11 @@ class App:
             name = safe_name(name)
             if not name:
                 out.append({"name": name, "state": "refused", "why": "no usable filename"}); continue
+            if not identify.accepted(name):
+                # a kind nothing here reads never reaches inbox/ (identify.ACCEPTS); `code` is for
+                # the page to say it in the user's language
+                out.append({"name": name, "state": "refused", "code": "format",
+                            "why": "not a kind of file FIRE Toad reads (PDF, CSV, OFX or a screenshot)"}); continue
             dest = os.path.join(inbox, name)
             if os.path.exists(dest):
                 if open(dest, "rb").read() == data:
@@ -617,7 +621,7 @@ class App:
         if acc is None:
             raise ValueError(f"no account with key {key!r}")
         ext = os.path.splitext(safe_name(name) or "")[1].lower() or ".png"
-        if ext not in IMAGES:
+        if ext not in identify.IMAGES:
             raise ValueError("not an image")
         shots = os.path.join(layout.state_dir(self.root), "shots")
         os.makedirs(shots, exist_ok=True)

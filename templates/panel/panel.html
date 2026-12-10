@@ -276,6 +276,13 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
 .bal b{font-size:13px}.bal small{display:block;font-size:11.5px;color:var(--muted)}
 .q-of{font-size:13px;color:var(--muted);margin:2px 0 8px;display:flex;justify-content:space-between;gap:12px}
 .cq .for{font-size:13px;color:var(--muted);margin-top:8px}
+.cq .stubg{display:grid;grid-template-columns:1fr;gap:4px;font-size:13px;margin:10px 0 6px;max-width:300px}
+.cq .stubg label{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.cq .stubg label span{color:var(--muted)}
+.cq .stubg input{width:96px;font-size:13px;padding:3px 6px;text-align:right}
+.cq .stubg .net{border-top:1px solid var(--border);padding-top:4px;font-weight:600}
+.cq .stubg .net span{color:var(--ink)}
+.cq .warn{font-size:13px;color:var(--warn);margin-bottom:6px}
 /* the language list, on the setup's last step only (DESIGN.md §5b″; afterwards Settings › Language on the dashboard):
    the globe and this page's language; open, each full language in its own name */
 .langs{display:inline-block;position:relative;margin-right:14px}
@@ -665,7 +672,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     var first = [];
     // the likeliest first: the brand's earlier answer, a suggestion, the current filing — but on a
     // card "Other" is never the first choice (it is what skipping means), it goes last
-    [it.brand, it.suggest, it.default].forEach(function(c){ if (c && c !== (big ? 'Other' : null) && order.indexOf(c) >= 0 && first.indexOf(c) < 0) first.push(c); });
+    [it.brand, it.suggest, it.kind === 'pay' ? null : it.default].forEach(function(c){ if (c && c !== (big ? 'Other' : null) && order.indexOf(c) >= 0 && first.indexOf(c) < 0) first.push(c); });
     // then the categories the user uses most — their own habit, never a guess from the merchant's name
     var use = Q.catUse || {};
     var rest = order.filter(function(c){ return first.indexOf(c) < 0 && !(big && c === 'Other'); });
@@ -884,7 +891,11 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
           pt.value = it.paidTo || ''; pt.oninput = function(){ it.paidTo = pt.value.trim(); };
           c.appendChild(pt);
         }
-        var ps = pills(it, answers[it.n] || null, true, function(ch){ answer(it, ch); });
+        var ps = pills(it, answers[it.n] || null, true, function(ch){
+          // pay (pay.drift): "Type it" opens the stub's parts, answered when they are saved
+          if (it.kind === 'pay' && ch === 'Typed') { payGrid(it, c, f); return; }
+          answer(it, ch);
+        });
         if (it.kind === 'merchant' || it.kind === 'transfer') ps.appendChild(notSure());
         c.appendChild(ps);
         // AI assist's answer is a suggestion: its button first and marked, and said under the
@@ -896,12 +907,39 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
         }
       } else c.appendChild(el('div', 'for', esc(T.in_ledger)));
       if (it.members) c.appendChild(el('div', 'for', esc(fmtS(T.q_one_answer, {n: it.members.length}))));
-      if (it.default && it.kind !== 'merchant') c.appendChild(el('div', 'for', esc(fmtS(T.q_for_now, {cat: L(it.default)}))));
+      if (it.kind === 'pay' && it.choices.indexOf('Stub') >= 0) c.appendChild(el('div', 'for stubnext', esc(T.q_pay_stub_next)));
+      if (it.default && it.kind !== 'merchant' && it.kind !== 'pay') c.appendChild(el('div', 'for', esc(fmtS(T.q_for_now, {cat: L(it.default)}))));
       if (idx > 0) { var back = el('button', 'nav', '← ' + esc(T.q_undo_card)); back.type = 'button'; back.onclick = function(){ idx = Math.max(0, idx - 1); next(true); }; f.appendChild(back); }
       var skip = el('button', 'nav skip', esc(it.choices.length ? T.q_skip : T.q_next) + ' →'); skip.type = 'button'; skip.onclick = function(){ answer(it, null); };
       f.appendChild(skip);
       c.appendChild(f);
       return c;
+    }
+    // the parts of one pay as on a stub, typed; net worked out as they are, and held to the pay
+    // that arrived. Saved as "Typed|gross:2900;cpp:165" (confirm.py)
+    function payGrid(it, c, f){
+      if (c.querySelector('.stubg')) return;
+      var sn = c.querySelector('.stubnext'); if (sn) sn.remove();   // typed, there is no stub to add
+      var g = el('div', 'stubg'), parts = ['gross', 'tax', 'cpp', 'ei', 'pension', 'other'], ins = {};
+      var per = Number((it.facts || {}).new || 0), out = el('b', null, ''), warn = el('div', 'warn', '');
+      parts.forEach(function(p){
+        var l = el('label', null, '<span>' + esc(T['w_stub_' + p]) + '</span>');
+        var i = el('input'); i.type = 'text'; i.inputMode = 'decimal'; i.oninput = sum; ins[p] = i; l.appendChild(i); g.appendChild(l);
+      });
+      var nl = el('label', 'net', '<span>' + esc(T.w_stub_net) + '</span>'); nl.appendChild(out); g.appendChild(nl);
+      var num = function(p){ var v = String(ins[p].value).replace(/[,\s$]/g, ''); return v === '' || isNaN(Number(v)) ? null : Number(v); };
+      function sum(){
+        var gr = num('gross'), net = gr == null ? null : gr - ['tax', 'cpp', 'ei', 'pension', 'other'].reduce(function(s, p){ return s + (num(p) || 0); }, 0);
+        out.textContent = net == null ? '' : money2(net);
+        warn.textContent = net != null && per && Math.abs(net - per) > 0.01 ? fmtS(T.w_stub_off, {net: money2(net), per: money2(per)}) : '';
+      }
+      var sv = el('button', 'btn sm primary', esc(T.save)); sv.type = 'button';
+      sv.onclick = function(){
+        var said = parts.filter(function(p){ return num(p) != null; }).map(function(p){ return p + ':' + num(p); }).join(';');
+        if (said) answer(it, 'Typed|' + said);
+      };
+      c.insertBefore(g, f); c.insertBefore(warn, f); c.insertBefore(sv, f);
+      ins.gross.focus();
     }
     function answer(it, ch){
       if (ch) {
@@ -978,7 +1016,8 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
         var d = document.createElement('div');
         d.className = f.state === 'refused' ? 'no' : '';
         var word = f.state === 'saved' ? T.saved : (f.state === 'already there' ? T.already : T.refused);
-        d.textContent = f.name + '\n' + word + (f.label ? ': ' + f.label : (f.why || f.note ? ': ' + (f.why || f.note) : ''));
+        var why = f.code === 'format' ? T.refused_format : (f.why || f.note);
+        d.textContent = f.name + '\n' + word + (f.label ? ': ' + f.label : (why ? ': ' + why : ''));
         d.style.whiteSpace = 'pre-line';
         dropped.appendChild(d);
       });

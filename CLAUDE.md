@@ -68,7 +68,7 @@ The rest of `findata/`, and what each carries:
 | `holdings_latest.csv`, `ws_activities.csv` | the broker's exports |
 | `banks.json` | one balance and one as-of date per bank account |
 | `profile.json` | the user's name (shown under the FIRE Toad wordmark and in the tab), the year of birth, the import day, the home currency (`home`, schema 22) |
-| `funds.json` | the monthly plan as **flows** — `income`, `committed` (rent, a mortgage, a loan), `saving` (to the broker), `everyday`, each with an amount and, where it applies, `until`, `afterFire`, `pays`, `starts`, `to`; and `funds`, the user's own funds, each a label on money in one account |
+| `funds.json` | the monthly plan as **flows** — `income`, `committed` (rent, a mortgage, a loan), `saving` (to the broker), `everyday`, each with an amount and, where it applies, `until`, `afterFire`, `pays`, `starts`, `to` — the income flow may carry `pay`, one entry a payer (how often, the deposit, and a pay stub's gross and deductions with the stub it was read from, or `typed`: schema 25, `pay.py`, D34); and `funds`, the user's own funds, each a label on money in one account |
 | `plan.json` | planning spend, months excluded from comparisons, deposits into the broker that were gifts (`brokerGifts`), the retirement assumptions, the user's one-line descriptions of the net-worth parts; and, since 1.0.5, the user's settings that live nowhere else: `changed` (the day each setting was last changed); an `emergency` `{low, high}` left from before 2026-11-24 is kept and read by nothing |
 | `rules.json` | the investing buckets and their target bands, the user's theses (`notes`) and `checkpoints`, `assetClass` — what each ETF holds (stocks / bonds / cash / gold / crypto), the one thing the broker's export cannot say — and `principles`, the user's high-level rules, each naming a check the Investing overview runs today (with `placement`, which account each holding belongs in) |
 | `merchants.json` | merchant → category |
@@ -261,7 +261,7 @@ rules) — the packaged app brings the copy up to its own version by itself, wit
 that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. Inside
 the app the binary doubles as the interpreter for the core's own subprocess calls. Released
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
-wizard — the setup skill's interview in six screens, in the panel's language, drafted by `setup/scripts/wizard.py` from
+wizard — the setup skill's interview in six screens and a seventh step, categorizing, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
 import. No file is needed (2026-11-29): with nothing in `inbox/` the user types the accounts and
 today's balances, each one `stated` until a statement is attached to it in the monthly panel

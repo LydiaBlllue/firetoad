@@ -259,7 +259,7 @@ def drop_zone(lang, st, root):
             items.append(f'<tr class="bad"><td>{e(n)}</td><td class="is">{e(t(lang, "not_read"))}<small>{e(why)}</small>'
                          f'{ask(lang, r, reg)}</td>{rm}</tr>')
     out = (f'<div class="drop" id="drop"><b>{e(t(lang, "drop"))}</b>'
-           f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick"></label>'
+           f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick" accept="{e(",".join(identify.ACCEPTS))}"></label>'
            f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')
     if items:
         out += (f'<table class="tbl" id="infolder"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th><th></th></tr>'
@@ -274,6 +274,8 @@ def choices_for(item):
         return ["Yes", "No"]
     if kind == "statement":
         return list(confirm.STATEMENT)
+    if kind == "pay":
+        return list(confirm.pay.ANSWERS.get((item.get("facts") or {}).get("ask"), ()))
     if item.get("credit"):
         return list(confirm.INCOMING.values())
     if kind == "merchant" or (kind == "transfer" and item.get("spent")):
@@ -313,6 +315,11 @@ def say(lang, it):
     if k == "statement":
         return t(lang, "qs_statement", doc=f.get("doc") or "", **{"from": day_s(lang, f.get("from")), "to": day_s(lang, f.get("to"))},
                  diff=money_s(f.get("diff"), lang))
+    if k == "pay":
+        # pay is said the way the setup said it: whole dollars unless there are cents
+        pay_s = lambda v: "" if v is None else languages.cash(lang, v, 0 if float(v) == int(float(v)) else 2)
+        return t(lang, "qs_pay_" + f.get("ask", "changed"), payer=f.get("payer") or "", old=pay_s(f.get("old")),
+                 new=pay_s(f.get("new")), date=day_s(lang, f.get("last")))
     if k == "fire" or it.get("kind") == "fire":
         return t(lang, "qs_fire")
     return it.get("what") or ""
@@ -602,10 +609,10 @@ TOAD = ('<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-lin
 
 
 def setup_rail(lang):
-    """The setup's six steps, on the view that is its sixth (2026-12-04: categorizing is
-    a step of the setup the user can see). Five ticked, Categorize the one they are on; nothing
+    """The setup's seven steps, on the view that is its seventh (2026-12-04: categorizing is
+    a step of the setup the user can see). Six ticked, Categorize the one they are on; nothing
     in it is a link, because the folder is built and there is no going back into the screens."""
-    names = [t_w(lang, k) for k in ("w_s1", "w_s2", "w_s4", "w_s5", "w_s7", "w_s8")]
+    names = [t_w(lang, k) for k in ("w_s1", "w_s2", "w_s_income", "w_s_spend", "w_s5", "w_s7", "w_s8")]
     li = "".join(f'<li class="done"><span><i>\u2713</i>{e(n)}</span></li>' for n in names[:-1])
     li += f'<li class="on" aria-current="step"><span><i></i>{e(names[-1])}</span></li>'
     return (f'<div class="rail"><div class="rbrand"><b>FIRE Toad</b><small>{e(t_w(lang, "w_title"))}</small></div>'

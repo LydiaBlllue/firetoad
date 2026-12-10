@@ -57,6 +57,16 @@ import layout  # noqa: E402
 STORE = "identified.json"
 IGNORE = {".DS_Store", "README.txt", "Icon\r", ".gitkeep"}
 IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
+# What a file may be to come in at all (2026-12-10): what something here reads — a PDF statement
+# or pay stub, a bank's or the broker's CSV, an OFX/QFX download, a screenshot of a balance. The
+# app's upload refuses anything else before it reaches inbox/ (server.save_inbox), and both pages'
+# file pickers offer only these; a Word file or a spreadsheet used to go in and sit there unread.
+ACCEPTS = (".pdf", ".csv", ".ofx", ".qfx") + IMAGES
+
+
+def accepted(name):
+    """Whether a file of this name is one of ACCEPTS."""
+    return str(name or "").lower().endswith(ACCEPTS)
 PDF_PARSERS = tuple(n for n in PARSERS if n not in ("csv", "ofx"))
 MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 # Broker exports are recognised by their column set. These two are the column sets the tool's

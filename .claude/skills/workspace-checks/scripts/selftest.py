@@ -545,6 +545,15 @@ def m_until_not_a_month(r):
     def f(d):
         next(x for x in d["documents"] if (x.get("file") or "").lower().endswith(".pdf"))["until"] = "2026-08-20"
     edit_json(r, layout.rel("accounts.json"), f)
+def m_pay_does_not_add_up(r):
+    # A pay stub's breakdown edited so gross less the deductions is no longer net (schema 25):
+    # the page would show a gross and deductions that do not make the pay that arrives.
+    def f(d):
+        inc = next(x for x in d["plan"]["flows"] if x.get("kind") == "income")
+        per = float(inc.get("amount") or 4000) / 2
+        inc["pay"] = [{"payer": "ACME PAYROLL", "every": "twice", "per": per, "gross": per + 900, "tax": 500,
+                       "cpp": 200, "ei": 60, "pension": 0, "other": 0, "net": per, "from": "typed"}]
+    edit_json(r, layout.rel("funds.json"), f)
 def m_decision_no_default(r):
     # An empty queue (a user with nothing waiting) gets one item planted without its default;
     # this used to index [0] and crash the whole selftest in such a workspace (2026-09-10).
@@ -690,6 +699,7 @@ CASES = [
     ("D32", "a statement's opening edited so it meets nothing", m_statement_edited, "find"),
     ("D33", "an account closed before its own ledger ends", m_closed_account_with_rows_after, "find"),
     ("D33", "a document's last month that is not a month", m_until_not_a_month, "find"),
+    ("D34", "a pay breakdown whose gross less deductions is not net", m_pay_does_not_add_up, "find"),
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
     ("S11", "a sentence typed into the page code",          m_typed_english,      "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),

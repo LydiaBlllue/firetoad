@@ -23,6 +23,21 @@
   fails partway still puts everything back as it was.
 - **A category AI assist suggests is used only when you pick it.** Skipping its question, or
   finishing with questions left, keeps the category the import gave.
+- **Pay stubs in the setup, and income and spending on two screens.** *Monthly income* shows
+  one card for each pay: what arrives each time and how often, read from your deposits (every
+  week, every two weeks, twice a month or once a month; a second job counts, a bonus is named
+  and left out). Add a PDF pay stub from your payroll site and the card shows gross pay, income
+  tax, CPP, EI, pension or RRSP and other deductions, and how often you are paid is certain; or
+  type any of them yourself. The stub is kept with your statements. *Monthly spending* shows
+  everyday spending and what goes to the broker, with what you keep and your savings rate.
+  Before, one deposit was doubled and "twice a month" said to everyone, and rent and loans were
+  asked though what you pay today is already in your spending.
+- **The import asks when your pay changes, and only then.** When two deposits in a row differ
+  from your plan by more than 3%, a new payer pays twice, or a pay stops for two pay periods,
+  the import asks once. The months your CPP or EI is paid in full for the year are not a
+  change. In Settings, changing take-home pay says first that it clears each pay's breakdown.
+- **Only files FIRE Toad can read can be added**: PDF, CSV, OFX and screenshots, in the setup
+  and the monthly import alike. Any other file is refused at once, with the reason.
 
 ## 1.7.3 — 2026-12-08
 

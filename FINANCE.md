@@ -95,6 +95,39 @@ the day work stops: past it, working is a choice.
 ## 2. Income: in the system
 
 - **Payroll** is what lands in the account whose `feeds` include "Income" (`accounts.json`).
+- **Income a month, as the setup drafts it** (`pay.py`, 2026-12-08), is measured from the pay
+  deposits in every statement the user brings, never assumed. Each payer into each account is a
+  source (the bank's description with its digits taken out). A source's usual deposit is the
+  median, after any deposit more than 1.5 times the rest is set aside (a bonus, back pay: said,
+  and counted in no month). How often it pays is read from the days between deposits: every week
+  (52 a year), every two weeks (26 a year, told by three deposits a fortnight apart), twice a
+  month (24), once a month (12). A month of income is the sum over the sources. One deposit that
+  nothing followed for 45 days is a one-off and is set aside too. Where the days cannot tell
+  (two deposits fourteen days apart; one deposit and less than a month of statements) the
+  screen says it is not sure. It was the commonest deposit of the newest statement, doubled:
+  twice the income of someone paid once a month, about 8% short for someone paid every two
+  weeks, and a second job not seen. The figure is a draft of a declaration (§8b): what the user
+  types is what is kept, and what actually arrived is the year by source, a fact.
+- **A pay stub says what a deposit is made of** (schema 25, `parsers/paystub.py`, 2026-12-10).
+  It is read for gross pay, income tax (federal and provincial together), CPP or QPP, EI, a
+  pension or group RRSP, the rest of the deductions, net pay, the pay date and the pay period,
+  and nothing else (never the SIN, the address or the employer). It is read only if gross less
+  the deductions is net to the cent; a stub that does not add up is typed instead. It is tied
+  to the payer whose deposit is its net, to the cent, within three days of its pay date, and
+  then how often that payer pays is the stub's, not a guess from the days. The parts are kept
+  per pay on the income flow's `pay` (§8b) with the stub they came from, or `typed`; a part not
+  typed is `null`, and only a breakdown with every part is held to the sum (D34). The stub is
+  filed in `archive/` like a statement (`filings.json`, T2). What the employer takes into a
+  pension or RRSP before pay arrives is saving no bank row shows; it is kept, and not yet
+  counted in the savings rate.
+- **After the setup, pay is held to the plan each month** (`pay.drift`). A deposit within 3% of
+  the plan's is the plan's. A rise equal to the stub's CPP, its EI or both, to within 1%, is the
+  year's maximum paid, not a raise. The import asks, once each: when a payer's last two
+  deposits are both more than 3% off; when a payer not in the plan pays twice; when a payer in
+  it has paid nothing for two of its pay periods. The answers write `pay` and take-home
+  (`confirm.py`); a stub added after *Add the new pay stub* fills the pay whose deposit is its
+  net. A take-home with no `pay` (typed as one figure, or changed in Settings, which clears
+  `pay` and says so first) is held to nothing.
 - **Not income**: transfers between your own accounts; a counterparty paying you back (their
   ledger is the register document that carries `counterparty`, and D10 checks that every
   matching e-Transfer is typed Repayment); dividends and interest that stay with the broker.
