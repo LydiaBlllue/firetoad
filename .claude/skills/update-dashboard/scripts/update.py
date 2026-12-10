@@ -36,8 +36,9 @@ list of files the run will move out of inbox/; if anything fails before the upda
 appended, that copy is put back and the files return to inbox/. On 2026-10-25 a run died after
 the ledgers were written and before the activities merge, and the books had to be taken apart
 by hand. `--undo` puts back the newest copy after a run that did finish — and refuses if
-findata/ has been edited since, because that would throw the edits away. The last UNDO_KEEP
-copies are kept.
+findata/ has been edited since, because that would throw the edits away; the answers to the
+import's questions and the rest of what belongs with it move that check along (snapshots.py).
+The last three copies are kept.
 
 Exit 0: done (or, without --write, the plan). 1: stopped before writing — an unnamed file, an
 identical pair that classifies as two documents, a statement that does not follow its ledger —
@@ -76,6 +77,7 @@ import statements  # noqa: E402  one row per statement, and the gaps between the
 import live  # noqa: E402  whether an account is still in use (live.py)
 import money as currency  # noqa: E402  money.py, the table of exchange rates (schema 22); money() below formats an amount
 import rates  # noqa: E402  the Bank of Canada's rates, fetched into that table
+import snapshots  # noqa: E402  the copy in .undo/ an import can be undone from
 from clock import clock  # noqa: E402
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the user turned it on)
 sys.path.insert(0, CHECKS)
@@ -1728,77 +1730,33 @@ def record(ws, plan, changed, noticed, seconds=None):
 
 
 # ---------------------------------------------------------------- all or nothing
-UNDO_KEEP = 3
-
-
-def findata_hashes(root):
-    base = os.path.join(root, "findata")
-    out = {}
-    for d, _, fs in os.walk(base):
-        for f in fs:
-            if not f.startswith("."):
-                p = os.path.join(d, f)
-                out[os.path.relpath(p, base)] = hashlib.sha256(open(p, "rb").read()).hexdigest()
-    return out
-
-
-def snapshot(ws, plan):
-    """findata/ as it is, and every file the run will move or delete — taken before the first write."""
-    top = os.path.join(ws.root, ".undo")
-    d = os.path.join(top, datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
-    shutil.copytree(os.path.join(ws.root, "findata"), os.path.join(d, "findata"))
-    os.makedirs(os.path.join(d, "deleted"))
-    for p in plan.delete:
-        shutil.copy2(p, os.path.join(d, "deleted", os.path.basename(p)))
-    rel = lambda p: os.path.relpath(p, ws.root)
-    jsave(os.path.join(d, "undo.json"), {"moved": [[rel(s), rel(t)] for s, t in plan.archive],
-                                         "deleted": [rel(p) for p in plan.delete], "after": None})
-    for old in sorted(os.listdir(top))[:-UNDO_KEEP]:
-        shutil.rmtree(os.path.join(top, old), ignore_errors=True)
-    return d
-
-
-def restore(root, d):
-    """Put findata/ back from the copy, and every moved or deleted file back in inbox/."""
-    m = jload(os.path.join(d, "undo.json"))
-    for src, dst in m["moved"]:
-        if os.path.exists(os.path.join(root, dst)) and not os.path.exists(os.path.join(root, src)):
-            shutil.move(os.path.join(root, dst), os.path.join(root, src))
-    for p in m["deleted"]:
-        if not os.path.exists(os.path.join(root, p)):
-            shutil.copy2(os.path.join(d, "deleted", os.path.basename(p)), os.path.join(root, p))
-    # swap rather than delete-then-copy, so there is never a moment with no findata/ at all
-    live, back, old = (os.path.join(root, "findata"), os.path.join(root, "findata.restoring"),
-                       os.path.join(root, "findata.replaced"))
-    shutil.rmtree(back, ignore_errors=True); shutil.rmtree(old, ignore_errors=True)
-    shutil.copytree(os.path.join(d, "findata"), back)
-    os.rename(live, old); os.rename(back, live)
-    shutil.rmtree(old, ignore_errors=True)
+# The copy kept in .undo/ is snapshots.py's: taken before the first write, put back if the write
+# fails, and noted once the import has finished.
 
 
 def undo(root, say=None):
-    """The last --write taken back (verbs.py): rc and lines, and `undone` (the import's date)."""
+    """The last --write taken back (verbs.py): rc and lines, `undone` (the import's date) and,
+    when nothing was undone, `why`: "none" (no finished import to take back) or "edited"
+    (findata/ changed since in a way that is not the import's own — a setting, a typed balance —
+    and undoing would throw that away), with the files in `edited`."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
-    top = os.path.join(root, ".undo")
-    done = [d for d in sorted(os.listdir(top)) if (jload(os.path.join(top, d, "undo.json")) or {}).get("after")] \
-        if os.path.isdir(top) else []
-    if not done:
+    d = snapshots.newest(root)
+    if d is None:
         emit("  ✗ nothing to undo: no finished import has a copy in .undo/")
-        return verbs.result({"undone": None}, 1, lines)
-    d = os.path.join(top, done[-1])
-    after, now = jload(os.path.join(d, "undo.json"))["after"], findata_hashes(root)
-    edited = sorted(k for k in set(after) | set(now) if after.get(k) != now.get(k))
+        return verbs.result({"undone": None, "why": "none"}, 1, lines)
+    name = os.path.basename(d)
+    edited = snapshots.edited(root, d)
     if edited:
-        emit(f"  ✗ findata/ has changed since the import of {done[-1][:8]}: {', '.join(edited[:6])}"
+        emit(f"  ✗ findata/ has changed since the import of {name[:8]}: {', '.join(edited[:6])}"
              + (" …" if len(edited) > 6 else "") + " — undoing it would throw those edits away. Nothing was changed.")
-        return verbs.result({"undone": None}, 1, lines)
-    restore(root, d)
+        return verbs.result({"undone": None, "why": "edited", "edited": edited}, 1, lines)
+    snapshots.restore(root, d)
     shutil.rmtree(d, ignore_errors=True)
     _script(os.path.join(HERE, "rebuild.py"), [".", "--write"], root)
     _script(os.path.join(HERE, "preflight.py"), [".", "--reseed"], root)
-    emit(f"  ✓ the import of {done[-1][:8]} is undone: findata/ is as it was before it, and its files are back in inbox/")
-    return verbs.result({"undone": done[-1][:8]}, 0, lines)
+    emit(f"  ✓ the import of {name[:8]} is undone: findata/ is as it was before it, and its files are back in inbox/")
+    return verbs.result({"undone": name[:8]}, 0, lines)
 
 
 def _script(script, args, root):
@@ -1938,7 +1896,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
 
     summary["ai"] = ask_ai(root, plan, say)
     summary["asked"] = [d["what"] for d in plan.decisions]
-    snap = snapshot(ws, plan)
+    snap = snapshots.take(root, plan.archive, plan.delete)
     try:
         before, sp_before = derive(root), spending_by_month(root)
         write_plan(ws, plan)
@@ -1964,7 +1922,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
         lap("history")
         rec = record(ws, plan, changed, noticed, dict(secs))
     except BaseException as e:            # a crash, a SystemExit, Ctrl-C: none of it may leave the books torn
-        restore(root, snap)
+        snapshots.restore(root, snap)
         shutil.rmtree(snap, ignore_errors=True)
         run(os.path.join(HERE, "rebuild.py"), [".", "--write"], root)
         say(f"  ✗ the write failed ({type(e).__name__}: {e}). findata/ and inbox/ are back as they were — nothing was written.",
@@ -1985,8 +1943,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False):
     summary["seconds"] = secs
     run(os.path.join(HERE, "preflight.py"), [".", "--reseed"], root)
     # findata/ as this run left it: --undo puts the copy back only while this is still what is there
-    m = jload(os.path.join(snap, "undo.json")); m["after"] = findata_hashes(root)
-    jsave(os.path.join(snap, "undo.json"), m)
+    snapshots.stamp(root, snap)
     say("")
     for c in changed:
         say(f"  {c['label']}: {c['from']} → {c['to']}")

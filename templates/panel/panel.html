@@ -123,6 +123,7 @@ pre.log.on{display:block}
 .nt .ic{width:14px;flex-shrink:0;text-align:center;color:var(--ok)}
 .nt.warn .ic{color:var(--warn)}.nt.bad .ic{color:var(--bad)}
 .err{color:var(--bad);font-size:12.5px;margin-top:8px}
+.undonote{margin-top:8px}
 .bf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
 .bf input{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink)}
 .bf .amt{width:170px;font-variant-numeric:tabular-nums}
@@ -535,17 +536,19 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     es.addEventListener('done', function(ev){ es.close(); var j = {}; try { j = JSON.parse(ev.data); } catch (e) {} onDone(j); });
     es.onerror = function(){ es.close(); api('GET', '/api/job').then(function(r){ if (r.ok && r.data && r.data.done) { log.textContent = r.data.lines.join('\n') + '\n'; onDone(r.data); } }); };
   }
-  function start(path, body, hint, onDone){
+  // `out` is where the run is said: step 2's two lines unless a step has its own (Undo, on step 4)
+  function start(path, body, hint, onDone, out){
     if (running) return;
-    ierr.textContent = ''; ihint.textContent = hint; setBusy(true);
+    var sayHint = out || ihint, sayErr = out || ierr;
+    sayErr.textContent = ''; sayHint.textContent = hint; setBusy(true);
     api('POST', path, body).then(function(r){
-      if (!r.ok) { setBusy(false); ierr.textContent = r.error && r.error.text || ('HTTP ' + r.status); return; }
+      if (!r.ok) { setBusy(false); sayErr.textContent = r.error && r.error.text || ('HTTP ' + r.status); return; }
       follow(function(job){
         setBusy(false);
         if (job.report) errDialog(job.report, {h: T.err_h, stopped_h: T.err_stopped_h, safe: T.err_safe, try_: T.err_try, copy: T.err_copy, copied: T.err_copied, close: T.err_close, code: T.err_code, run: T.err_run, log: T.err_log, show: T.err_show, details: T.err_details}, job.lines, null);
         onDone(job);
       });
-    }).catch(function(e){ setBusy(false); ierr.textContent = String(e); });
+    }).catch(function(e){ setBusy(false); sayErr.textContent = String(e); });
   }
   // the look before the import runs by itself when this view opens: what will be added is shown
   // as rows, and the one button is Import (2026-11-12: "See what would happen" then "Import
@@ -599,13 +602,17 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       }
     });
   };
+  // Undo says what it did beside itself, on step 4 (2026-12-10: it said it on step 2, out of
+  // sight, so a refused undo looked like nothing at all). Done, the files are back: the page
+  // goes to the step that lists them.
   if (undo) undo.onclick = function(){
     if (!confirm(T.undo_q)) return;
+    var note = $('undonote');
     start('/api/undo', {}, T.undo_running, function(job){
-      ihint.textContent = job.error || (job.result && job.result.undone == null) ? T.undo_none : T.undo_done;
-      // the files are back in the folder: the press leads to the step that lists them
-      if (job.result && job.result.undone) goTo('v1');
-    });
+      var r = job.result || {};
+      if (r.undone) { note.textContent = T.undo_done; goTo('v1'); return; }
+      note.textContent = r.why === 'edited' ? T.undo_edited : r.why === 'none' ? T.undo_none : T.undo_failed;
+    }, note);
   };
   // ---- step 4: the open questions, drawn here from Q
   var Q = {{QDATA}};

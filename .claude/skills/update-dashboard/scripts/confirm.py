@@ -32,6 +32,7 @@ from check_data import merchant_key  # noqa: E402  the one definition
 import categories  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import recall  # noqa: E402  what helps a person remember a charge
+import snapshots  # noqa: E402  what Undo of the last import takes back
 import verbs  # noqa: E402
 from update import jload, jsave, csv_rows, sender_of  # noqa: E402
 
@@ -201,11 +202,13 @@ def refile(root, match, category, write=False, say=None):
     if not write:
         emit("  nothing written. Run with --write to apply.")
         return verbs.result(res, 0, lines)
+    before = snapshots.findata_hashes(root)
     jsave(fd("merchants.json"), merchants_)
     with open(fd("spending.csv"), "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"])
         w.writeheader(); w.writerows(spend)
     _after_write(root)
+    snapshots.follow(root, before)
     res["written"] = True
     emit("  written; the page is rebuilt.")
     return verbs.result(res, 0, lines)
@@ -371,6 +374,8 @@ def run(root, write=False, ok=False, sets=(), say=None):
     if other:
         emit(jlock.refusal(other)); return verbs.result(res, 1, lines)
 
+    # the answers belong with the import that asked: Undo takes them back with it (snapshots.py)
+    before = snapshots.findata_hashes(root)
     today = datetime.date.today().isoformat()
     changed, closed = 0, 0
     # "my own account", said of one transfer, answers every open one to or from the same
@@ -441,6 +446,7 @@ def run(root, write=False, ok=False, sets=(), say=None):
         w.writeheader()
         w.writerows(spend)
     _after_write(root)
+    snapshots.follow(root, before)
     emit(f"\n  {closed} confirmed, {changed} purchase(s) moved to the category given; the page is rebuilt.")
     res.update(closed=closed, changed=changed)
     return verbs.result(res, 0, lines)

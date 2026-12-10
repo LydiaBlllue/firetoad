@@ -107,7 +107,11 @@ and every file is read by hand this month.
 `findata/` and `inbox/` come back exactly as they were, and it says so. **Never take a torn run
 apart by hand** (2026-10-25 had to). To take back a run that finished — a wrong file dropped,
 an answer that changes everything — `update.py . --undo`; it refuses if `findata/` was edited
-after the run, because putting the copy back would throw those edits away.
+after the run, because putting the copy back would throw those edits away. What belongs with the
+run is not such an edit: the answers to its questions (`confirm.py`, either door), a merchant
+filed again, AI suggestions and the exchange rates fetched afterwards move the run's record along
+(`snapshots.follow`), so Undo still works after them and takes them back too. A setting, a typed
+balance or a hand edit still stops it.
 
 ---
 

@@ -20,7 +20,6 @@ page goes on with the newest rate it has, and D9 says how old that is.
 Exit 0 written or nothing to do, 1 a fetch failed (whatever did arrive is kept).
 """
 import datetime as dt
-import hashlib
 import json
 import os
 import sys
@@ -32,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jlock  # noqa: E402  one writer at a time, both doors
 import layout  # noqa: E402
 import money  # noqa: E402
+import snapshots  # noqa: E402  the copy in .undo/ the last import can be undone from
 from clock import clock  # noqa: E402
 
 VALET = "https://www.bankofcanada.ca/valet/observations/FX{cur}CAD/json?start_date={a}&end_date={b}"
@@ -95,37 +95,14 @@ def copy_holdings(root, day):
     return changed
 
 
-def _sha(p):
-    return hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else None
-
-
 def _keeping_undo(root, write):
     """Run `write()` — rates.json and the register's copies — without taking Undo away from the
-    last import. update.py's undo refuses when findata/ changed since the import, and a rate
-    fetched when the app opens the next day is not an edit of the user's: so when both files are
-    still what the import left, the import's record of them follows the new rates. A file the
-    user did edit since is left out of that, and Undo still refuses."""
-    entry = None
-    top = os.path.join(root, ".undo")
-    for d in sorted(os.listdir(top), reverse=True) if os.path.isdir(top) else []:
-        p = os.path.join(top, d, "undo.json")
-        try:
-            j = json.load(open(p, encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if j.get("after"):
-            entry = (p, j)
-            break
-    base = os.path.join(root, "findata")
-    files = [layout.path(root, "rates.json"), layout.path(root, "accounts.json")]
-    untouched = entry is not None and all(entry[1]["after"].get(os.path.relpath(f, base)) == _sha(f) for f in files)
+    last import: a rate fetched when the app opens the next day is not an edit of the user's, so
+    the files it changes follow in the import's note (snapshots.follow). A file the user did edit
+    since is left out of that, and Undo still refuses."""
+    before = snapshots.findata_hashes(root)
     write()
-    if untouched:
-        p, j = entry
-        for f in files:
-            if os.path.exists(f):
-                j["after"][os.path.relpath(f, base)] = _sha(f)
-        json.dump(j, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    snapshots.follow(root, before)
 
 
 def refresh(root, write=True, timeout=30, today=None, budget=None, keep_undo=False):
