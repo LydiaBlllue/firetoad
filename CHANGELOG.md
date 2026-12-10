@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **The pension rows in Settings behave as they say.** Emptying the CPP or OAS amount now clears
+  it, the same as typing 0, and the pension is not counted; before, the old amount quietly came
+  back. A folder set up before 1.8.0 no longer shows OAS as coming from your My Service Canada
+  account. And the drawdown's *Add in Settings* opens Settings at the pension rows, not at the
+  top.
+- **A skipped question is not asked again, and the import now says so.** Step 2 reads "Skipped
+  ones stay as they are and won't be asked again."
+
 ## 1.8.0 — 2026-12-10
 
 - **The setup's pension question says what it asks.** It read like a record of the CPP and OAS

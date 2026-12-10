@@ -535,11 +535,12 @@ def derive(d):
     out["HOME_CARE"] = ret.get("homeCare", {})
     # Government pensions (1.0.1): CPP and OAS as the user gives them, in today's dollars a month,
     # from the age each starts (at setup, or in Settings since 2026-12-10). They pay part of what the drawdown takes.
-    # A user label may carry its translations beside it ({"translations": {"zh": {"source": "…"}}},
-    # DESIGN.md §5b″); the page's own() picks the page's language. Renamed fields keep theirs
-    # under the page's names.
+    # Where each figure comes from is named by the pension (CPP: the My Service Canada estimate;
+    # OAS: worked out from years in Canada), never read from a stored `source`: a folder from
+    # 1.7.x still carries "My Service Canada" on OAS, which estimates CPP only (2026-12-10).
+    # A name may carry its translations beside it (DESIGN.md §5b″); the page's own() picks them.
     out["PENSIONS"] = [{"k": p["name"], "v": p["monthly"], "from": p.get("from", 65), "asof": p.get("asof", ""),
-                        "src": p.get("source", ""), **tr_as(p, {"name": "k", "source": "src"})}
+                        **tr_as(p, {"name": "k"})}
                        for p in ret.get("pensions", []) if p.get("monthly")]   # 0 or none: not counted
     out["LTC_TIERS"] = ret.get("ltcTiers", [])
 
