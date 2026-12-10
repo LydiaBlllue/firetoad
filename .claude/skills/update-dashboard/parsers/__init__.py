@@ -29,7 +29,7 @@ does not guess.
 """
 import importlib
 
-NAMES = ("rbc_banking", "rbc_visa", "bmo_banking", "bmo_mastercard", "csv", "ofx")
+NAMES = ("rbc_banking", "rbc_visa", "bmo_banking", "bmo_mastercard", "csv", "ofx", "paystub")
 
 
 class ParserUnavailable(Exception):

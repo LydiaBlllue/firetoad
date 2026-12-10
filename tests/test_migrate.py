@@ -218,6 +218,24 @@ class Step22to23(unittest.TestCase):
         self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
 
 
+class Step24to25(unittest.TestCase):
+    """Schema 25 (2026-12-10): the income flow may carry each payer's pay stub. Nothing changes
+    shape; the number moves so a tool at 24 refuses a folder whose take-home has a breakdown."""
+
+    def test_only_the_number_moves(self):
+        ws = tempfile.mkdtemp()
+        reg = os.path.join(ws, "findata", "register"); os.makedirs(reg)
+        write_json(os.path.join(reg, "profile.json"), {"schema": 24, "name": "X", "home": "CAD"})
+        funds = {"plan": {"flows": [{"key": "pay", "kind": "income", "amount": 5000}]}}
+        write_json(os.path.join(reg, "funds.json"), funds)
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_24to25.py"), ws)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(read_json(os.path.join(reg, "profile.json")), {"schema": 25, "name": "X", "home": "CAD"})
+        self.assertEqual(read_json(os.path.join(reg, "funds.json")), funds)
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_24to25.py"), ws)
+        self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
+
+
 STEP = os.path.join(ROOT, "tools", "migrate_23to24.py")
 STUB = os.path.join(ROOT, ".claude", "skills", "setup", "data", "user_stub.md")
 

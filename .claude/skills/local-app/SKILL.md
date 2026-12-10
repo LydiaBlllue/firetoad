@@ -65,7 +65,7 @@ accounts it could be, `POST /api/account` does what was chosen and imports it, s
 statement's balance, the typed one and the difference); and show the last import's result. **A fresh folder gets the
 setup as screens** (2026-11-06): while `findata/` is not set up (the demo's in a clone, or the blank one *Create my folder* writes:
 no data, profile.json marked `blank`), `/panel` draws the
-wizard instead — Files · Accounts · Money in and out · Goal · Day · Build — from
+wizard instead — Your details · Files and accounts · Monthly income · Monthly spending · Goal · Build — from
 `setup/scripts/wizard.py`, which drafts the screens with `propose.py` from the files dropped
 and, on *Build it*, writes `setup-answers.json` in the skill's own shape, runs the scaffold, the
 rebuild and the first import. A question skipped stays unanswered (the skill's rule). What the

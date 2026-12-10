@@ -2835,6 +2835,7 @@ function setControl(r){
 function setMeta(r){
   if(r.locked) return cantChange(r.key);
   const parts = [];
+  if(r.detail && !cantChange(r.key)) parts.push(T("set.pay_detail"));
   if(r.changed && !r.isDef) parts.push(T("set.changed", {date: dLong(r.changed)}));
   if(r.def !== null && !r.isDef && !cantChange(r.key)) parts.push('<button data-sreset="'+r.key+'">' + T("set.back_to", {value: setShow(r, r.def)}) + '</button>');
   return parts.join("<br>");
@@ -2844,6 +2845,8 @@ function wireSettings(root){
   root.querySelectorAll("input.set-in").forEach(inp => inp.onchange = () => {
     const r = SET[inp.dataset.sk], n = Number(inp.value);
     if(inp.value === "" || !isFinite(n) || n < r.min || n > r.max || (r.kind === "day" && n !== Math.round(n))){ render(); return; }
+    // take-home worked out from each pay's breakdown: a new figure clears it, said first (2026-12-10)
+    if(r.detail && n !== r.v && !confirm(T("set.pay_confirm", {value: fmt(n)}))){ render(); return; }
     changeSetting(r.key, n);
   });
   root.querySelectorAll("[data-sreset]").forEach(b => b.onclick = () => changeSetting(b.dataset.sreset, null, true));

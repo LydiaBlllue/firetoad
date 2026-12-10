@@ -856,9 +856,10 @@ reads *Set up →* (开始建账 →) and brings the setup back. Nothing is writ
 dashboard is built from the register the setup would write for no account, held in memory
 (`rebuild.blank`), and check_data has nothing to check.
 
-**The setup is five screens and a sixth step, each about one thing** (2026-12-04, the maintainer: "the
+**The setup is six screens and a seventh step, each about one thing** (2026-12-04, the maintainer: "the
 flow first, then the look"; the order was the maintainer's choice). Your details, Files
-and accounts, Money in and out, Goal, Build, Categorize (the first two were Files and Accounts
+and accounts, Monthly income, Monthly spending, Goal, Build, Categorize (income and spending
+were one screen, Money each month, until 2026-12-10; the first two were Files and Accounts
 until later the same day; see the two entries below marked *second pass*). What changed, and why:
 
 - **The import day is not asked.** It had a screen to itself; for a few hours it was a row on
@@ -874,7 +875,7 @@ until later the same day; see the two entries below marked *second pass*). What 
 - **Each line of the check on the Build screen can be changed** (2026-12-08, the maintainer: the
   check could only be read). Every line ends in a small *Change* link that opens the screen the
   line was answered on: the name and the year on Your details, the accounts on Files and
-  accounts, the four amounts on Money in and out, the goal on Goal. On that visit the screen has
+  accounts, income on Monthly income, spending and the broker on Monthly spending, the goal on Goal. On that visit the screen has
   one button, *Back to the check*, in place of Back and Next, and it returns straight to the
   Build screen with what was changed; the rail keeps the later steps ticked. A ticked step in
   the rail, pressed on the Build screen, is the same visit: the rail was already a way back, by
@@ -888,7 +889,40 @@ until later the same day; see the two entries below marked *second pass*). What 
   later*: anything in another currency, someone paying back, how the holdings are grouped. The
   app has no place for any of the three; only the chat does. They are not listed. A file nobody
   could name still is, because the monthly import asks which account it belongs to.
-- **Categorizing is the sixth step and the user presses it.** The Build screen ended on two
+- **Income and spending are two screens** (2026-12-10, the maintainer: "split the income and
+  spending pages"; the income screen is the one she chose of three drawn, one card a pay).
+  *Monthly income* has a card for each payer: the bank's description without the word a bank
+  puts before a comma, how often and where it was read from in small type ("from the Aug 31
+  pay stub", "read from the bank deposits"), *Each time* and the deposit on the right with
+  *Change*. *Change* opens the deposit and how often it comes, a choice of four set to what the
+  days between deposits show (`pay.py`, FINANCE.md §2); a payer whose rhythm the days cannot
+  tell has it open from the start, outlined, with "Your files do not show clearly how often —
+  please check". A card with a pay stub lists gross, income tax, CPP, EI, pension or RRSP,
+  other deductions and net. A card without one has two buttons the same size, *Add a pay stub*
+  and *Type it* (the maintainer: recommend the stub, it is easier and exact, but typing is not
+  a hidden link), the reason under them, and *How do I get a pay stub?* folded below. A stub is
+  read where it is added: PDF only; one that cannot be read goes to the Trash and the fields
+  open, saying so. Typed, any part may be left empty (CPP alone is fine); net is worked out as
+  it is typed and, when it is not the deposit, "Gross less the deductions is {net}, not the
+  {per} you are paid. Please check" is said under it. The CPP here is what each pay deducts,
+  not the pension the Goal screen asks about. A deposit set aside (a bonus, a deposit that came
+  once) is one grey line under the cards; income a month is the sum of the cards, the last
+  line. *Monthly spending* has everyday spending and what goes to the broker, each with where
+  it came from and *Change*, income a month in grey from the screen before, then kept each
+  month and the savings rate; that these are a plan, and that the dashboard shows what happens
+  from the statements, is said once, above the rows. Not drawn: a screen that subtracts down
+  from income (its bars look surer than a draft is), and one question at a time. Taken off
+  (2026-12-08): rent, mortgage and loans; what is paid today is in the spending already.
+- **After the setup, pay is asked about only when it changed** (2026-12-10, the maintainer's
+  choice of two). The monthly import holds each deposit to the plan's pay: within 3% is the
+  plan; a rise that is the stub's CPP, EI or both, once the year's maximum is paid, is the plan
+  too. A question card is raised, once, when a payer's last two deposits are both off ("{payer}'s
+  pay went from {old} to {new}. Has it changed?": *Add the new pay stub*, *Type it*, *No, only
+  this once*), when a payer not in the plan pays twice (the same, and *It isn't pay*), and when
+  a payer in it has paid nothing for two periods (*It stopped*, *Still paid*). *Type it* opens
+  the stub's parts on the card. In Settings, take-home made of each pay says so under it, and a
+  new figure asks first, because it clears the breakdown.
+- **Categorizing is the seventh step and the user presses it.** The Build screen ended on two
   buttons, the dashboard and categorizing, and a timer pressed the second (it had been made the
   only way on because the setup once ended on the dashboard with 27 answers waiting,
   2026-11-12). Now there is one button: *Categorize them* when something waits, *Open the
@@ -924,13 +958,13 @@ until later the same day; see the two entries below marked *second pass*). What 
 
 Judgements, not measurements: nobody outside has been watched going through either order.
 
-**The setup's six steps are a rail down the left** (2026-12-04, the maintainer's choice from three drawn
+**The setup's steps are a rail down the left** (2026-12-04, the maintainer's choice from three drawn
 candidates: the bar as it was with the step names under it, the rail, and no card with the toad
 beside each heading). The six screens were a narrow form on an empty page and the two that ask
 one question looked unfinished. From 860px wide the steps are a list that stays in the window:
 each named, the one you are on marked, one already done ticked and a way back to it (the same as
 pressing Back), and the toad at the foot with the time the whole setup takes. In a narrower
-window they are the six strokes and the one line they were, with the toad beside the name.
+window they are the strokes and the one line they were, with the toad beside the name.
 Nothing in the rail moves. The first screen says beside each file the account it was read as and
 the day its statement ends, or that nothing reads it (the monthly panel always did). Given up:
 the day is not the month the mock-up showed — a statement ending 5 September is mostly August,

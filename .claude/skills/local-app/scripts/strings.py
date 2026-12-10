@@ -120,6 +120,10 @@ S = {
     "saved": {"en": "saved", "zh": "已保存", "fr": "enregistré"},
     "already": {"en": "already here", "zh": "已经有了", "fr": "déjà présent"},
     "refused": {"en": "refused", "zh": "没放进去", "fr": "refusé"},
+    # a file of a kind nothing reads, refused at the upload (identify.ACCEPTS, 2026-12-10)
+    "refused_format": {"en": "FIRE Toad cannot read this kind of file. It takes PDF, CSV, OFX and screenshots.",
+                       "zh": "这种格式读不了，只收 PDF、CSV、OFX 和截图",
+                       "fr": "FIRE Toad ne lit pas ce type de fichier. Il accepte PDF, CSV, OFX et captures d’écran."},
     # — step 3
     "dry": {"en": "See what would happen", "zh": "先看看会发生什么", "fr": "Aperçu de l’importation"},
     "go": {"en": "Import", "zh": "导入", "fr": "Importer"},
@@ -187,6 +191,25 @@ S = {
     "qs_merchant_starter": {"en": "{merchant} — the first time it appears; a known chain, filed as {cat}.", "zh": "{merchant}——第一次出现；常见连锁店，暂记为 {cat}。", "fr": "{merchant} — première apparition ; chaîne connue, classée dans {cat}."},
     "qs_statement": {"en": "{doc}: no statement from {from} to {to} ({diff} moved with no detail). Download it, or say it cannot be had.", "zh": "{doc}缺少 {from} 至 {to} 的对账单（其间净变动 {diff}，无交易明细）。请下载补齐，或确认无法取得。", "fr": "{doc} : aucun relevé entre {from} et {to} (variation de {diff} sans détail). Téléchargez-le, ou indiquez qu’il est impossible à obtenir."},
     "opt_Download": {"en": "I'll download it", "zh": "去下载", "fr": "Je vais le télécharger"}, "opt_Unavailable": {"en": "Can't get it", "zh": "拿不到了", "fr": "Impossible de l’obtenir"},
+    # pay held to the plan after the setup (pay.drift, 2026-12-10): asked only when it changed
+    "qs_pay_changed": {"en": "Pay from {payer} went from {old} to {new}. Has it changed?",
+                       "zh": "{payer} 的工资从 {old} 变成 {new}，变了吗？",
+                       "fr": "La paie de {payer} est passée de {old} à {new}. A-t-elle changé ?"},
+    "qs_pay_new": {"en": "Another pay? {payer} paid {new} more than once.",
+                   "zh": "多了一份工资？{payer} 入账不止一次，每次 {new}。",
+                   "fr": "Une autre paie ? {payer} a versé {new} plus d’une fois."},
+    "qs_pay_stopped": {"en": "Has pay from {payer} stopped? Nothing has come in since {date}.",
+                       "zh": "{payer} 的工资停了吗？{date}以后没有入账。",
+                       "fr": "La paie de {payer} s’est-elle arrêtée ? Rien n’est arrivé depuis le {date}."},
+    "opt_Stub": {"en": "Add the new pay stub", "zh": "放新工资单", "fr": "Ajouter le nouveau bulletin"},
+    "opt_Typed": {"en": "Type it", "zh": "自己改", "fr": "La saisir"},
+    "opt_Once": {"en": "No, only this once", "zh": "不是，只这一次", "fr": "Non, seulement cette fois"},
+    "opt_NotPay": {"en": "It isn't pay", "zh": "不是工资", "fr": "Ce n’est pas une paie"},
+    "opt_Stopped": {"en": "It stopped", "zh": "停了", "fr": "Elle s’est arrêtée"},
+    "opt_Still": {"en": "Still paid", "zh": "还在", "fr": "Toujours versée"},
+    "q_pay_stub_next": {"en": "Add the pay stub with next month's statements; the import reads it.",
+                        "zh": "把工资单和下个月的对账单一起放进来，导入时会读它。",
+                        "fr": "Ajoutez le bulletin avec les relevés du mois prochain ; l’importation le lira."},
     "qs_fire": {"en": "Is retiring early (FIRE) something you are working toward? The FIRE pages show only for yes.", "zh": "提前退休（FIRE）是你在努力的方向吗？FIRE 页面只在「是」时出现。", "fr": "Visez-vous une retraite anticipée (FIRE) ? Les pages FIRE ne s’affichent que si vous répondez oui."},
     "opt_Pay": {"en": "Pay", "zh": "工资", "fr": "Salaire"}, "opt_Family or gift": {"en": "Family or gift", "zh": "家人或礼物", "fr": "Famille ou cadeau"},
     "opt_Other income": {"en": "Other income", "zh": "其他收入", "fr": "Autre revenu"}, "opt_Own money": {"en": "Own money", "zh": "自己的钱", "fr": "Mon propre argent"},
@@ -576,19 +599,24 @@ def js_strings(lang):
             "q_left_small", "q_left_unsure", "q_left_money", "q_do_money", "q_do_small", "q_finish",
             "filed_as", "tab_newer", "tab_closed", "q_paid1", "q_paid1_na", "q_paidn", "q_paidn_na", "q_into", "q_out_of", "q_for_now", "q_ask_buy", "q_ask_for", "q_same_day1", "seen_n", "in_ledger",
             "dry_running", "dry_stop", "dry_plan", "v2_h", "v2_none_h", "v2_run", "v2_done", "go_running", "go_busy", "go_done", "go_failed", "undo_q", "undo_running",
-            "undo_done", "undo_none", "undo_edited", "undo_failed", "failed_lines", "saving", "saved_rebuilt", "not_saved", "saved", "already", "refused",
+            "undo_done", "undo_none", "undo_edited", "undo_failed", "failed_lines", "saving", "saved_rebuilt", "not_saved", "saved", "already", "refused", "refused_format",
             "cands_note", "cands_none", "near", "date_read", "refresh_running", "refresh_done", "refresh_failed",
             "ai_ask", "ai_ask1", "ai_turn_on", "ai_not_now", "ai_nothing_sent", "ai_asking", "ai_sug",
             "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
             "err_h", "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
             "err_try", "err_close", "err_show", "err_details",
             "attach_q", "attach_new", "attach_go", "ask_saving",
-            "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next")
+            "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next",
+            "q_pay_stub_next", "save")
     keys += ("list_sep", "comma", "sentence_gap", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
              *(f"month_{i}" for i in range(1, 13)))
     # a count's two forms travel together; the page picks one by the language's rule (TN)
     forms = [f for k in keys for f in (k, k + "_one", k + "_many") if f in S]
-    return {k: languages.text(S[k], lang) for k in forms}
+    out = {k: languages.text(S[k], lang) for k in forms}
+    # a pay question answered by typing shows the setup's own names for a stub's parts
+    out.update({k: languages.text(W[k], lang) for k in W if k.startswith("w_stub_") and k[7:] in
+                ("gross", "tax", "cpp", "ei", "pension", "other", "net", "off")})
+    return out
 
 
 # ---------------------------------------------------------------- the setup wizard
@@ -597,7 +625,7 @@ W = {
     "w_step": {"en": "Step {i} of {n}: {name}", "zh": "第 {i} 步，共 {n} 步：{name}", "fr": "Étape {i} sur {n} : {name}"},
     "w_s1": {"en": "Your details", "zh": "基本信息", "fr": "Vos renseignements"}, "w_s2": {"en": "Files and accounts", "zh": "文件和账户", "fr": "Fichiers et comptes"},
     "w_basic_h": {"en": "Enter your details", "zh": "填写你的基本信息", "fr": "Saisissez vos renseignements"},
-    "w_s4": {"en": "Money in and out", "zh": "收支", "fr": "Entrées et sorties"}, "w_s5": {"en": "Goal", "zh": "目标", "fr": "Objectif"},
+    "w_s5": {"en": "Goal", "zh": "目标", "fr": "Objectif"},
     "w_s7": {"en": "Build", "zh": "生成", "fr": "Génération"},
     # the sixth step is the categorizing the panel shows after the build (2026-12-04)
     "w_s8": {"en": "Categorize", "zh": "归类", "fr": "Classement"},
@@ -607,7 +635,6 @@ W = {
     "w_why_born": {"en": "Enter the year of birth as four digits, for example 1993", "zh": "出生年要填四位数，例如 1993", "fr": "Entrez l’année de naissance en quatre chiffres, par exemple 1993"},
     "w_why_added": {"en": "Enter this account's bank and name first", "zh": "先填这个账户的银行和名字", "fr": "Entrez d’abord la banque et le nom de ce compte"},
     # the example of a cost that starts later, for someone who already said they pay rent
-    "w_rent_eg_paid": {"en": "For example insurance your job pays today", "zh": "比如现在由工作支付的保险", "fr": "Par exemple, une assurance que votre employeur paie aujourd’hui"},
     "w_back": {"en": "Back", "zh": "上一步", "fr": "Retour"}, "w_next": {"en": "Next", "zh": "下一步", "fr": "Suivant"},
     # the readiness check, shown on the files screen only when something is missing
     "w_need_h": {"en": "Before the statements can be read", "zh": "读对账单之前还缺一样东西", "fr": "Avant de pouvoir lire les relevés"},
@@ -626,6 +653,9 @@ W = {
     "w_long_2": {"en": "These five screens", "zh": "这里的五屏", "fr": "Ces cinq écrans"}, "w_long_2v": {"en": "5–8 min", "zh": "5–8 分钟", "fr": "5 à 8 min"},
     "w_long_3": {"en": "Categorize what is left", "zh": "给剩下的归类", "fr": "Classer ce qui reste"}, "w_long_3v": {"en": "5–10 min", "zh": "5–10 分钟", "fr": "5 à 10 min"},
     "w_long_sum": {"en": "One bank and a broker", "zh": "一家银行加一家券商", "fr": "Une banque et un courtier"}, "w_long_sumv": {"en": "20–30 min", "zh": "20–30 分钟", "fr": "20 à 30 min"},
+    "w_refused_format": {"en": "{name}: FIRE Toad cannot read this kind of file. It takes PDF, CSV, OFX and screenshots.",
+                         "zh": "{name}：这种格式读不了，只收 PDF、CSV、OFX 和截图",
+                         "fr": "{name} : FIRE Toad ne lit pas ce type de fichier. Il accepte PDF, CSV, OFX et captures d’écran."},
     "w_drop": {"en": "Drop files here", "zh": "把文件拖到这里", "fr": "Déposez les fichiers ici"}, "w_or_choose": {"en": "or choose files", "zh": "或选择文件", "fr": "ou choisissez des fichiers"},
     "w_none_yet": {"en": "nothing yet", "zh": "还没有文件", "fr": "rien pour l’instant"},
     # Remove, beside a file on the setup's screen: the panel's words (file_remove and the three after it)
@@ -666,20 +696,56 @@ W = {
     "role_set-aside": {"en": "Set aside", "zh": "专款专用", "fr": "Mis de côté"}, "role_set-aside_why": {"en": "already has a purpose: a first home, an emergency fund", "zh": "已经有用途：首付、应急金", "fr": "déjà affecté à un but : une première maison, un fonds d’urgence"},
     "role_none": {"en": "Non-financial assets", "zh": "非金融资产", "fr": "Actifs non financiers"}, "role_none_why": {"en": "a home, a car — counted, neither growing nor spent", "zh": "房产、汽车等，计入净值，不算投资，也不算日常资金", "fr": "une maison, une voiture — comptées dans la valeur nette, sans être ni placées ni dépensées"},
     # 4 money
-    "w_money_h": {"en": "Check your month", "zh": "核对你的一个月", "fr": "Vérifiez votre mois"},
-    "w_money_q": {"en": "Each amount is filled in from your files. Change what is wrong.", "zh": "每个数都从你的文件里填好了，只改不对的。", "fr": "Chaque montant est tiré de vos fichiers. Modifiez ce qui est inexact."},
+    # income and spending, two screens (2026-12-10); income is a card a pay, with its pay stub
+    "w_s_income": {"en": "Income", "zh": "每月收入", "fr": "Revenus"},
+    "w_s_spend": {"en": "Spending", "zh": "每月支出", "fr": "Dépenses"},
+    "w_income_h": {"en": "Check your income each month", "zh": "核对每月收入", "fr": "Vérifiez vos revenus du mois"},
+    "w_income_q": {"en": "One card for each pay. Add a pay stub and you see the gross pay and the deductions.",
+                   "zh": "每份工资一行。有工资单就放进来，看得到税前和扣款。",
+                   "fr": "Une carte par paie. Ajoutez un talon de paie pour voir le salaire brut et les retenues."},
+    "w_spend_h": {"en": "Check your spending each month", "zh": "核对每月支出", "fr": "Vérifiez vos dépenses du mois"},
+    "w_income_prev": {"en": "Income a month (previous step)", "zh": "每月收入（上一步）", "fr": "Revenus mensuels (étape précédente)"},
+    "w_per_time": {"en": "{amt} a pay", "zh": "每次 {amt}", "fr": "{amt} par paie"},
+    "w_from_stub": {"en": "from your pay stub of {day}", "zh": "来自 {day}的工资单", "fr": "selon votre talon de paie du {day}"},
+    "w_from_bank": {"en": "read from your bank deposits", "zh": "从银行入账读出", "fr": "lu dans vos dépôts bancaires"},
+    "w_stub_payer": {"en": "Pay on your pay stub", "zh": "工资单上的工资", "fr": "Paie du talon de paie"},
+    "w_stub_put": {"en": "Add a pay stub", "zh": "放工资单", "fr": "Ajouter un talon de paie"},
+    "w_stub_type": {"en": "Type it", "zh": "自己填", "fr": "Le saisir"},
+    "w_stub_why": {"en": "Add your latest pay stub: the gross pay, the deductions and how often you are paid are read in one go.",
+                   "zh": "放一张最近的工资单，税前、扣款和多久发一次都能一次读准",
+                   "fr": "Ajoutez votre dernier talon de paie : le brut, les retenues et la fréquence de paie sont lus d’un coup."},
+    "w_stub_how": {"en": "How do I get a pay stub?", "zh": "怎么拿到工资单", "fr": "Comment obtenir un talon de paie ?"},
+    "w_stub_how_a": {"en": "On your employer's payroll site (ADP, Ceridian Dayforce, Workday and the like), open Pay statements and download the latest one as a PDF.",
+                     "zh": "在公司的发薪网站（如 ADP、Ceridian Dayforce、Workday）打开“Pay statements”或“工资单”，下载最近一张 PDF。",
+                     "fr": "Sur le site de paie de votre employeur (ADP, Ceridian Dayforce, Workday, etc.), ouvrez les relevés de paie et téléchargez le dernier en PDF."},
+    "w_stub_pdf_only": {"en": "Only a PDF pay stub downloaded from the payroll site. For a photo or a scan, choose Type it.",
+                        "zh": "只收发薪网站下载的 PDF 工资单；照片或扫描件请点「自己填」",
+                        "fr": "Seulement un talon de paie PDF téléchargé du site de paie. Pour une photo ou un scan, choisissez « Le saisir »."},
+    "w_stub_unread": {"en": "This pay stub could not be read. Please type it.", "zh": "这张工资单读不出来，请自己填",
+                      "fr": "Ce talon de paie n’a pas pu être lu. Veuillez le saisir."},
+    "w_stub_off": {"en": "Gross less the deductions is {net}, not the {per} you are paid. Please check.",
+                   "zh": "税前减扣款是 {net}，和到手 {per} 对不上，请核对",
+                   "fr": "Le brut moins les retenues donne {net}, et non les {per} reçus. Veuillez vérifier."},
+    "w_stub_gross": {"en": "Gross", "zh": "税前", "fr": "Brut"},
+    "w_stub_tax": {"en": "Income tax", "zh": "所得税", "fr": "Impôt sur le revenu"},
+    "w_stub_cpp": {"en": "CPP", "zh": "CPP", "fr": "RPC"},
+    "w_stub_ei": {"en": "EI", "zh": "EI", "fr": "AE"},
+    "w_stub_pension": {"en": "Pension or RRSP", "zh": "养老金或 RRSP", "fr": "Régime de retraite ou REER"},
+    "w_stub_other": {"en": "Other deductions", "zh": "其他扣款", "fr": "Autres retenues"},
+    "w_stub_net": {"en": "Net", "zh": "到手", "fr": "Net"},
+    "w_files_stub": {"en": "A pay stub too, if you have one: then the next steps need nothing more",
+                     "zh": "有工资单也一起放进来，下一步就不用再放",
+                     "fr": "Un talon de paie aussi, si vous en avez un : les étapes suivantes n’en demanderont pas d’autre"},
+    "w_told_stub": {"en": "Pay stub", "zh": "工资单", "fr": "Talon de paie"},
+    "w_money_q": {"en": "This is your plan for a month, worked out from your files. Change what is wrong. The dashboard shows what actually happens, from your statements.", "zh": "这些是你每月的计划，从你的文件里算好了，只改不对的。看板上显示的实际数，按你的流水算。", "fr": "Voici votre plan pour un mois, calculé à partir de vos fichiers. Modifiez ce qui est faux. Le tableau de bord montre ce qui se passe vraiment, d’après vos relevés."},
     "w_take": {"en": "Income a month", "zh": "每月收入", "fr": "Revenus mensuels"},
-    "w_take_sug": {"en": "Your payroll deposit is {per}. Paid twice a month — income {sum} a month?", "zh": "工资入账 {per}，一个月两次——每月收入 {sum}？", "fr": "Votre dépôt de paie est de {per}. Versé deux fois par mois — des revenus de {sum} par mois ?"},
     "w_take_none": {"en": "No payroll deposit in these statements. What is your income a month?", "zh": "这些对账单里没有工资入账。你每月收入多少？", "fr": "Aucun dépôt de paie dans ces relevés. Quels sont vos revenus par mois ?"},
     "w_invest": {"en": "To the broker", "zh": "转去券商", "fr": "Versé au courtier"},
     "w_everyday": {"en": "The everyday amount — guilt-free, no categories", "zh": "日常支出额度：不分类别，自由支配", "fr": "Le budget courant — à dépenser librement, sans catégories"},
     "w_everyday_sug": {"en": "From what your cards spent, an everyday amount of {sug} a month is suggested. Keep it, or change it",
                        "zh": "按卡上的消费，每月日常额度建议 {sug}。就这个，或者改掉", "fr": "D’après les dépenses de vos cartes, un budget courant de {sug} par mois est suggéré. Gardez-le ou modifiez-le"},
     "w_amonth": {"en": "a month", "zh": "每月", "fr": "par mois"},
-    "w_committed": {"en": "Rent, mortgage or loans", "zh": "房租、房贷或贷款", "fr": "Loyer, hypothèque ou prêts"},
-    "w_committed_ph": {"en": "rent, mortgage, car loan …", "zh": "房租、房贷、车贷…", "fr": "loyer, hypothèque, prêt auto…"},
     "w_keep": {"en": "continues after FIRE", "zh": "退休后还要付", "fr": "se poursuit après FIRE"}, "w_ends": {"en": "ends by then", "zh": "到那时已付完", "fr": "prend fin d’ici là"},
-    "w_add_one": {"en": "+ Add one", "zh": "+ 加一项", "fr": "+ Ajouter"},
     "w_rent": {"en": "Monthly costs that start once you stop working", "zh": "不工作之后每月新增的开销", "fr": "Frais mensuels qui commencent quand vous cessez de travailler"},
     "w_planbase": {"en": "Planning spend a month, for the FIRE target (the everyday figure is the usual start)", "zh": "算 FIRE 目标用的每月规划支出（通常从日常额度起步）", "fr": "Dépenses prévues par mois, pour la cible FIRE (on part habituellement du budget courant)"},
     # 5 goal
@@ -688,8 +754,6 @@ W = {
     "w_goal_h": {"en": "See when your investments could pay for your spending", "zh": "看看投资什么时候够你花", "fr": "Voyez quand vos placements pourraient couvrir vos dépenses"},
     "w_goal_show": {"en": "Show me", "zh": "要看", "fr": "Afficher"},
     # rent is asked, not looked for: the files seldom show it in a form a program can name
-    "w_fixed_q": {"en": "Do you pay rent or a mortgage each month?", "zh": "你每月付房租或房贷吗？", "fr": "Payez-vous un loyer ou une hypothèque chaque mois ?"},
-    "w_fixed_yes": {"en": "Yes", "zh": "付", "fr": "Oui"}, "w_fixed_no": {"en": "No", "zh": "不付", "fr": "Non"},
     "w_yes": {"en": "Yes", "zh": "是", "fr": "Oui"}, "w_no": {"en": "No", "zh": "不是", "fr": "Non"}, "w_goal_skip": {"en": "Not now", "zh": "先不用", "fr": "Pas maintenant"},
     "w_goal_hint": {"en": "You can turn it on later.", "zh": "以后可以再打开。", "fr": "Vous pourrez l’activer plus tard."},
     "w_pens_q": {"en": "Government pensions, if you know them", "zh": "政府养老金（知道的话）", "fr": "Prestations de retraite gouvernementales, si vous les connaissez"},
@@ -722,9 +786,8 @@ W = {
     "w_bal_typed": {"en": "Today's balance. Leave it blank to fill in later.", "zh": "填写当前余额；暂不填写的，可于月度导入时补填。", "fr": "Le solde d’aujourd’hui. Laissez vide pour le remplir plus tard."},
     "w_typed_note": {"en": "A balance typed here is asked for again each month in the monthly import, until a statement for the account arrives. The statement's balance then replaces it.",
                      "zh": "手动填写的余额将在每月导入时再次询问，直至收到该账户的对账单；届时以对账单余额为准。", "fr": "Un solde saisi ici est redemandé chaque mois lors de l’importation mensuelle, jusqu’à l’arrivée d’un relevé pour ce compte. Le solde du relevé le remplace alors."},
-    "w_money_typed_q": {"en": "Type each amount a month. Leave blank what you do not know.", "zh": "请填写各项每月金额；不确定的可留空。", "fr": "Saisissez chaque montant mensuel. Laissez vide ce que vous ne savez pas."},
+    "w_money_typed_q": {"en": "This is your plan for a month. Type each amount; leave blank what you do not know. The dashboard shows what actually happens, from your statements.", "zh": "这些是你每月的计划。请填写各项每月金额，不确定的可留空。看板上显示的实际数，按你的流水算。", "fr": "Voici votre plan pour un mois. Saisissez chaque montant ; laissez vide ce que vous ne savez pas. Le tableau de bord montre ce qui se passe vraiment, d’après vos relevés."},
     "w_build_typed_q": {"en": "Check these, then build. Your page is made from the balances you typed.", "zh": "请核对以上信息后生成。页面将依据手动填写的余额生成。", "fr": "Vérifiez ces renseignements, puis lancez la génération. Votre page est créée à partir des soldes saisis."},
-    "w_take_typed": {"en": "Type your take-home pay a month", "zh": "请填写每月税后收入", "fr": "Saisissez votre salaire net par mois"},
     "w_spend_typed": {"en": "Type what a usual month costs you", "zh": "请填写通常每月的日常支出", "fr": "Saisissez ce que vous coûte un mois habituel"},
     "w_invest_typed": {"en": "What you move to your broker a month, if any", "zh": "每月转入券商的金额（如有）", "fr": "Ce que vous versez à votre courtier chaque mois, s’il y a lieu"},
     "w_not_finished": {"en": "That did not finish.", "zh": "没有完成。", "fr": "Le traitement n’a pas abouti."},
@@ -732,7 +795,18 @@ W = {
     "w_open_dash": {"en": "Open the dashboard", "zh": "打开看板", "fr": "Ouvrir le tableau de bord"}, "w_panel": {"en": "Monthly import", "zh": "月度导入", "fr": "Importation mensuelle"},
     "w_details": {"en": "Details", "zh": "详情", "fr": "Détails"},
     # the money screen: three amounts filled in, and what is left worked out (2026-11-12)
-    "w_take_hint": {"en": "{per} arrives twice a month", "zh": "{per} 每月到账两次", "fr": "{per} est versé deux fois par mois"},
+    # Pay as the files show it, one line a payer; {every} is where the page puts the choice of
+    # how often, filled in from the days between deposits (pay.py). The amount box is the sum.
+    "w_every_week": {"en": "every week", "zh": "每周一次", "fr": "chaque semaine"},
+    "w_every_2weeks": {"en": "every two weeks", "zh": "每两周一次", "fr": "toutes les deux semaines"},
+    "w_every_twice": {"en": "twice a month", "zh": "每月两次", "fr": "deux fois par mois"},
+    "w_every_month": {"en": "once a month", "zh": "每月一次", "fr": "une fois par mois"},
+    "w_pay_each": {"en": "Each time", "zh": "每次", "fr": "Chaque fois"},
+    "w_pay_left_day": {"en": "Another deposit of {amt} on {day} is not counted", "zh": "{day}另有一笔 {amt}，没算进来", "fr": "Un autre dépôt de {amt} le {day} n’est pas compté"},
+    "w_pay_left_n": {"en": "{n} other deposits ({amt}) are not counted", "zh": "另有 {n} 笔（{amt}）没算进来", "fr": "{n} autres dépôts ({amt}) ne sont pas comptés"},
+    "w_to_broker": {"en": "To the broker", "zh": "转去券商", "fr": "Versé au courtier"},
+    "w_pay_unsure": {"en": "Your files do not show clearly how often — please check", "zh": "从文件里看不准多久一次，请核对", "fr": "Vos fichiers ne montrent pas clairement la fréquence — vérifiez-la"},
+    "w_take_typed": {"en": "Type your take-home pay a month", "zh": "请填写每月税后收入", "fr": "Saisissez votre salaire net par mois"},
     "w_take_nohint": {"en": "No pay found in your files", "zh": "文件里没找到工资", "fr": "Aucune paie trouvée dans vos fichiers"},
     "w_none_found": {"en": "None found in your files", "zh": "文件里没找到", "fr": "Aucun élément trouvé dans vos fichiers"},
     "w_from_files": {"en": "From your files", "zh": "从你的文件里算出", "fr": "D’après vos fichiers"},
@@ -742,10 +816,7 @@ W = {
     "w_kept_neg": {"en": "You spend more than your income", "zh": "花的比收入多", "fr": "Vous dépensez plus que vos revenus"},
     # the plan's rate: what the numbers typed here leave. The dashboard's Savings rate is measured
     # from what was really spent, so the two are named apart (2026-11-15)
-    "w_rate": {"en": "Planned savings rate", "zh": "计划储蓄率", "fr": "Taux d’épargne prévu"},
-    "w_rate_hint": {"en": "From the numbers above. Your dashboard measures it from what you really spend.",
-                    "zh": "按上面这几个数算。看板上的储蓄率按你实际花的算。", "fr": "Calculé à partir des chiffres ci-dessus. Votre tableau de bord le mesure d’après vos dépenses réelles."},
-    "w_invest_of": {"en": "Of that, to the broker", "zh": "其中转去券商", "fr": "Dont versé au courtier"},
+    "w_rate": {"en": "Savings rate", "zh": "储蓄率", "fr": "Taux d’épargne"},
     "w_invest_over": {"en": "More than you keep", "zh": "比留下的多", "fr": "Plus que ce que vous épargnez"},
     "w_goal_means": {"en": "Reached when your investments can pay 4% a year of what you spend.", "zh": "投资每年取 4% 就够你花时，就算达到。", "fr": "Atteint quand un retrait annuel de 4 % de vos placements couvre vos dépenses."},
     "w_goal_more": {"en": "Two more, both optional", "zh": "另外两项，都可以不填", "fr": "Deux autres éléments, tous deux facultatifs"},
@@ -756,8 +827,7 @@ W = {
     "w_err_safe": {"en": "Your files are still here.", "zh": "你的文件都还在。", "fr": "Vos fichiers sont toujours là."}, "w_err_stopped_h": {"en": "The program stopped here.", "zh": "程序在这里停下了。", "fr": "Le programme s’est arrêté ici."}, "w_err_try": {"en": "Try again", "zh": "再试一次", "fr": "Réessayer"}, "w_err_close": {"en": "Close", "zh": "关闭", "fr": "Fermer"}, "w_err_show": {"en": "Show log", "zh": "显示日志", "fr": "Afficher le journal"}, "w_err_details": {"en": "Details", "zh": "详情", "fr": "Détails"},
     "w_sum_name": {"en": "Name", "zh": "名字", "fr": "Nom"}, "w_sum_born": {"en": "Born", "zh": "出生年", "fr": "Année de naissance"},
     "w_sum_accounts": {"en": "Accounts", "zh": "账户", "fr": "Comptes"}, "w_sum_take": {"en": "Income a month", "zh": "每月收入", "fr": "Revenus mensuels"},
-    "w_sum_invest": {"en": "To the broker a month", "zh": "每月投资", "fr": "Versé au courtier, par mois"}, "w_sum_every": {"en": "Everyday a month", "zh": "每月日常支出", "fr": "Dépenses courantes, par mois"},
-    "w_sum_fixed": {"en": "Fixed costs", "zh": "固定支出", "fr": "Dépenses fixes"}, "w_sum_fire": {"en": "Track when investments cover spending", "zh": "跟踪投资何时够花", "fr": "Suivre le moment où les placements couvriront les dépenses"},
+    "w_sum_invest": {"en": "To the broker a month", "zh": "每月投资", "fr": "Versé au courtier, par mois"}, "w_sum_every": {"en": "Everyday a month", "zh": "每月日常支出", "fr": "Dépenses courantes, par mois"}, "w_sum_fire": {"en": "Track when investments cover spending", "zh": "跟踪投资何时够花", "fr": "Suivre le moment où les placements couvriront les dépenses"},
     # the check on the last screen: each line goes back to where it was answered, and that screen's button comes back
     "w_change": {"en": "Change", "zh": "改", "fr": "Modifier"},
     "w_to_check": {"en": "Back to the check", "zh": "回到核对", "fr": "Retour à la vérification"},

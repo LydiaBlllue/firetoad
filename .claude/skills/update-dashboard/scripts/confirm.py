@@ -34,7 +34,8 @@ import jlock  # noqa: E402  one writer at a time, both doors
 import recall  # noqa: E402  what helps a person remember a charge
 import snapshots  # noqa: E402  what Undo of the last import takes back
 import verbs  # noqa: E402
-from update import jload, jsave, csv_rows, sender_of  # noqa: E402
+from update import jload, jsave, csv_rows, sender_of, income_flow  # noqa: E402
+import pay  # noqa: E402  the plan's pay, after a question about it (pay.py)
 
 SEEN = re.compile(r"^(.*?), seen for the first time\.")
 # what money coming in from no named sender can be: the ledger type, and how it is said
@@ -300,7 +301,7 @@ def run(root, write=False, ok=False, sets=(), say=None):
             rc["match"]["name"] = ledger_name.get(rc["match"]["ledger"], rc["match"]["ledger"])
 
     # what the user said
-    want, bad, brand_of = {}, res["bad"], {}
+    want, bad, brand_of, typed_pay = {}, res["bad"], {}, {}
     for s in sets:
         if "=" not in s:
             bad.append(f"--set {s!r}: write it as N=Category or MERCHANT=Category"); continue
@@ -314,6 +315,26 @@ def run(root, write=False, ok=False, sets=(), say=None):
             idx = next((i for i, d in enumerate(items) if ids[id(d)] == int(who[3:])), None)
         else:
             idx = int(who) - 1 if who.isdigit() else next((i for i, d in enumerate(items) if merchant_of(d) == who.upper()), None)
+        if idx is not None and 0 <= idx < len(items) and items[idx].get("kind") == "pay":
+            # pay that changed, a new payer or one that stopped (pay.drift): one of its answers;
+            # "Typed|gross:2900;cpp:165" carries the figures typed
+            ask = (items[idx].get("facts") or {}).get("ask")
+            ch = next((c for c in pay.ANSWERS.get(ask, ()) if c.lower() == said.lower()), None)
+            if ch is None:
+                bad.append(f"--set {s!r}: #{idx + 1} is a question about pay; say {' or '.join(pay.ANSWERS.get(ask, ()))}")
+                continue
+            want[idx] = ch
+            if ch == "Typed":
+                got = {}
+                for part in paid_to.split(";"):
+                    k, _, v = part.partition(":")
+                    try:
+                        if k.strip() in pay.PARTS and v.strip():
+                            got[k.strip()] = round(float(v.replace(",", "").strip()), 2)
+                    except ValueError:
+                        bad.append(f"--set {s!r}: {part!r} is not a figure")
+                typed_pay[idx] = got
+            continue
         if idx is not None and 0 <= idx < len(items) and said.lower() in UNSURE_SAID:
             if items[idx].get("kind") in ("merchant", "transfer"):
                 want[idx] = UNSURE
@@ -432,6 +453,14 @@ def run(root, write=False, ok=False, sets=(), say=None):
                 with open(lp, "w", encoding="utf-8", newline="") as fh:
                     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
                 remember_sender(root, d.get("sender") or sender_of(c.get("description") or ""), t, today)
+        if d.get("kind") == "pay" and ans not in ("Once", "NotPay", "Still"):
+            funds = jload(fd("funds.json"), {})
+            flow = income_flow(funds)
+            if flow:
+                flow["pay"] = pay.apply(flow["pay"], d.get("facts") or {}, ans, typed_pay.get(i))
+                flow["amount"], flow["note"] = pay.month_of(flow["pay"])
+                jsave(fd("funds.json"), funds)
+                changed += 1
         if d.get("kind") == "fire":
             pj = jload(fd("plan.json"), {})
             pj["fire"] = {"goal": ans == "Yes", "asked": today}

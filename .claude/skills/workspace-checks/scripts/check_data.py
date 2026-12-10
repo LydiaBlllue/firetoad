@@ -19,6 +19,7 @@ import languages                                                # the languages 
 import debts                                                    # when a debt has to be paid: now, or over time
 import statements as stmts                                      # one row per statement, and the gaps between them
 import live                                                     # whether an account is still in use, one place
+import pay                                                      # how often pay comes and what a pay stub says (D34)
 import money                                                    # the home currency and the table of exchange rates
 
 from categories import CATEGORIES as _CATS                       # the categories, defined once
@@ -164,7 +165,7 @@ def check(root):
             "D3":"rules", "D6":"rules", "D10":"rules", "D13":"rules", "D14":"rules",
             "D11":"build", "D12":"build", "D17":"build", "T1":"build", "T2":"hygiene", "D15":"build", "D16":"conform",
             "D2":"hygiene", "D4":"hygiene", "D9":"hygiene", "D18":"hygiene",
-            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D33":"rules", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
+            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D33":"rules", "D34":"reconcile", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
     F = []          # (severity, rule, message, category)
     def err(r, m, cat=None):  F.append(("ERROR", r, m, cat or HOME.get(r, "rules")))
     def warn(r, m, cat=None): F.append(("WARN",  r, m, cat or HOME.get(r, "rules")))
@@ -382,6 +383,28 @@ def check(root):
         if late:
             warn("D33", f"document {doc.get('key')!r} says its last statement was {u} (until), and one for {late[-1]} is filed — "
                         f"move `until` to that month, or take it out", "hygiene")
+
+    # -- D34 each payer's pay adds up, and a pay stub it names is in archive/ ----------------
+    # (schema 25, pay.py, FINANCE.md §2). Take-home with `pay` under it is their sum; a breakdown
+    # whose parts are all there has gross less the deductions as net; one read from a stub names
+    # the stub, and the stub is the evidence, filed in archive/ (under its tag, `from` its name
+    # as it came in or as filed).
+    arc34 = set(os.listdir(os.path.join(root, "archive"))) if os.path.isdir(os.path.join(root, "archive")) else set()
+    for fl in ((funds32.get("plan") or {}).get("flows") or []):
+        if fl.get("kind") != "income" or not fl.get("pay"):
+            continue
+        sum34 = sum(pay.monthly(e.get("per"), e.get("every")) or 0 for e in fl["pay"])
+        if fl.get("amount") is not None and abs(float(fl["amount"]) - sum34) > len(fl["pay"]):
+            err("D34", f"funds.json {fl.get('key')!r}: take-home is {float(fl['amount']):,.0f} but its pay adds up to {sum34:,.0f} a month")
+        for e in fl["pay"]:
+            who = e.get("payer") or "a pay stub's pay"
+            if e.get("every") not in pay.EVERY:
+                err("D34", f"funds.json pay {who!r}: how often is {e.get('every')!r}, not one of {', '.join(pay.ORDER)}")
+            if pay.closes(e) is False:
+                err("D34", f"funds.json pay {who!r}: gross {e['gross']:,.2f} less the deductions is not net {e['net']:,.2f}")
+            src = e.get("from")
+            if src and src != "typed" and not any(a == src or a.endswith("_" + src) for a in arc34):
+                err("D34", f"funds.json pay {who!r} was read from the pay stub {src!r}, which is not in archive/")
 
     # -- spending.csv ---------------------------------------------------------
     p = load(root, "spending.csv")
