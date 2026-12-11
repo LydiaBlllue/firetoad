@@ -7,7 +7,7 @@ The detail behind the [README](../README.md).
 | Section | Page | What it answers |
 |---|---|---|
 | — | Home | Where you stand, and what you are worth |
-| Get started | Accounts | Every place the money sits |
+| Get started | Accounts | Every place the money sits, and which statement is still missing |
 | | This month | How much is still free to spend, and where the money went |
 | | Year | How the year went, by category and month by month |
 | | Income & chequing | What came in, by source, how much of it you kept, and every row in chequing |
@@ -18,7 +18,6 @@ The detail behind the [README](../README.md).
 | | Performance | How it did against one benchmark fund bought on the same days |
 | | Investment income | What the portfolio paid you before you sold anything, and which holding pays when |
 | After FIRE | Drawdown & care | Whether the money lasts, care included, and in how many real stretches of history it would have |
-| — | Statements | Which statement arrived which month, and what is missing |
 | — | Glossary | Every finance term, and every word the page coined |
 
 ## Who it is for
@@ -44,8 +43,8 @@ The detail behind the [README](../README.md).
    to you what a program cannot decide — a merchant it has not seen, a statement no parser could
    read — and you get a short report: what changed, what was noticed, what was decided without
    asking, what needs your word.
-3. **Open the page.** Statements shows which month got which file, so a gap is
-   visible at a glance.
+3. **Open the page.** Accounts says beside each account which month's statement is still
+   missing, and opening an account shows its year.
 
 For Emma the monthly drop is five files: three BMO PDFs (chequing, savings, MasterCard) and two
 Wealthsimple exports. Yours is whatever your register says.
@@ -137,6 +136,6 @@ tool's data shape moves ahead of your folder, `tools/migrate.py <workspace>` bri
 up one step at a time.
 
 The page is 17 pages in 4 sidebar groups —
-Home · Get started · Set a goal · Stay on track · After FIRE · Statements · Glossary
+Home · Get started · Set a goal · Stay on track · After FIRE · Glossary
 — desktop only, at least 800px wide.
 </details>

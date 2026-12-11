@@ -572,8 +572,8 @@ def m_decision_no_default(r):
 # real sentence the maintainer rejected on 2026-09-10.
 def m_first_person(r):
     edit(r, "templates/dashboards/finance_dashboard.html",
-         lambda s: s.replace('<div class="lab" data-t="src.filed_each_month">Filed each month</div>',
-                             '<div class="lab">What you dropped in, and when I last got it</div>', 1))
+         lambda s: s.replace('<div class="lab" data-t="trends.by_category">Spending by category</div>',
+                             '<div class="lab">What I saw you spend on, by category</div>', 1))
 
 def m_brand_mark_gone(r):
     edit(r, main_dash(r),
@@ -607,10 +607,10 @@ def m_render_spending_shown(r):
     # the Categories page no longer waits for a statement: a user with balances only opens an empty frame
     edit(r, main_dash(r), lambda s: s.replace('  cat:    () => SPENDING.length ? "" : "shell.wait_statement",\n', "", 1))
 def m_render_one_plural(r):
-    # the Accounts card counts without looking: one account is "1 accounts"
-    # (the sentence is a key since 2026-11-25: the page always picks the plural one)
-    edit(r, main_dash(r), lambda s: s.replace('T("acct.card_net_worth_status_" + (A.length === 1 && insts.length <= 1 ? "one" : insts.length === 1 ? "one_inst" : "many")',
-                                              'T("acct.card_net_worth_status_many"', 1))
+    # a count said without looking at it: one of a thing is "1 accounts". Planted in TN, which
+    # every counted sentence goes through (the Accounts card it was planted in went, 2026-12-11)
+    edit(r, main_dash(r), lambda s: s.replace('const f = (L.one || [1]).includes(Number(n)) ? "one" : "many";',
+                                              'const f = "many";', 1))
 def m_render_this_year(r):
     # a sentence that says "this year" whatever year the page is showing
     edit(r, main_dash(r), lambda s: s.replace('T("trends.total_spent_note")', '"This year only, open months included. "', 1))

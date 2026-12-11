@@ -99,8 +99,8 @@
     away** (1.0.6, the maintainer, after a round of folds that made pages shorter and served nobody):
     what does not serve the page's question moves to the page that asks it, or goes; a long
     table starts with its newest rows and offers the rest.
-  - **Statements and the Glossary sit at the foot**, under no heading: which statements are in,
-    and a reference for reading the page. **Settings is the
+  - **The Glossary sits at the foot**, under no heading: a reference for reading the page
+    (which statements are in is Accounts', since 2026-12-11). **Settings is the
     last row of the sidebar**, on its own with a gear, below the way to the monthly import and
     above the version (1.1.0, the maintainer: "like the Claude app"): what is the user's to choose is
     not a page to read. None of them belongs to a stage.
@@ -126,8 +126,8 @@
   hand-aligned table heading written outside them; the one grouped table not yet moved (Accounts)
   says so on its line. In 2.0 the two become the component library's Card and Table.
 
-<!-- LINT:PAGES pages=15 sections=4 -->
-- **The pages**: 15 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
+<!-- LINT:PAGES pages=14 sections=4 -->
+- **The pages**: 14 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
   `NAV`**, so changing the navigation means changing this table too — and the page count, the
   sidebar list and the minimum width stated in `README.md`, and every path the README hands the
   reader:
@@ -138,7 +138,7 @@
   | Set a goal | FIRE |
   | Stay on track | Budget · Portfolio · Performance · Investment income |
   | After FIRE | Drawdown & care |
-  | — | Statements and the Glossary: records and reference, for every stage, at the foot of the sidebar, under the pages still waiting for their data; then Settings, alone, with a gear, where the language is chosen (Settings › Language) |
+  | — | The Glossary: reference, for every stage, at the foot of the sidebar, under the pages still waiting for their data; then Settings, alone, with a gear, where the language is chosen (Settings › Language) |
 
   **What a page waits for** (`WAITS`): Income a chequing statement; Portfolio,
   Performance a broker's holdings; Investment income a broker's activity; FIRE a FIRE
@@ -332,8 +332,10 @@
 ### Accounts, and the Monthly import
 
 - **Accounts sits under Home**, right below it in the sidebar (2026-11-03, 2026-11-05): it answers
-  *where is my money*, which is net worth opened up, while Statements answers *is the data in*. Its four cards are Home's money cut the same way —
-  Net worth · Cash · Invested · You owe — never the tool's own counts.
+  *where is my money*, which is net worth opened up, and *is the data in* — Statements was a page
+  of its own until 2026-12-11 (the maintainer: one table answers both). **No cards above the
+  table**: the header carries net worth and Home cuts the money by purpose; the four it had
+  (Net worth · Cash · Invested · You owe) repeated both.
 
 - **An account has one name, on every screen** (2026-12-11, the maintainer): the name the user
   gave it, as typed, then ` ·` and the last four digits of its number — *Primary Chequing ·4471*.
@@ -362,10 +364,12 @@
   is kept for what is unaccounted for), the balance, the heaviest thing on the row; a balance under a
   dollar is muted. **The balance column is in the home currency throughout**: an institution is
   one figure, and an account held in another currency shows its dollar value with its own amount
-  beneath and the rate on hover (§7). **A grouped table taller than the window folds to its group
-  rows** — Accounts by institution, Portfolio's holdings by role or account — each saying how many rows it
-  holds ("Wealthsimple ▸ 10 accounts"); a click opens or closes one. Decided the first time the
-  table is seen; a short one stays open. The **last row is all accounts in the home currency**,
+  beneath and the rate on hover (§7). **No table folds** (2026-12-11, the maintainer: the
+  triangle was ugly): a group row is its name and its sum, nothing to click — Accounts by
+  institution, Portfolio's holdings by role or account. **A statement still missing is said on its
+  account's row**, under the date, in the amber of the ring that marks it: *August statement
+  missing*, two months by name, more as a count with every month on hover; with nothing missing,
+  nothing (§5c). The **last row is all accounts in the home currency**,
   and beside it what is owned outside accounts and that the two make the header's net worth (⚠
   when they do not); its explanation states each rate. Money lent is a row like any other; its
   balance opens what was agreed and what has come back. No card for money abroad and none for
@@ -387,7 +391,8 @@
 - **One account opens beside the list** (the maintainer, 2026-12-06: *where a thing is seen is
   where it is changed*; the window's structure is hers too, a list with the opened thing beside
   it). A click on a row puts that account in a card to the right of the table — its balance, the
-  balance's date, its newest statement, what it is for — and the table stays. Under 1120px there
+  balance's date, its newest statement, what it is for, and **this year's statements**, twelve
+  months of marks with their key (§5c) — and the table stays. Under 1120px there
   is no room beside it, so the account takes the table's place, with *All accounts* above it as
   the way back. Two things can be changed there, both shown only when the app serves the page.
   **Change what it is for** (2026-12-11) turns the card into the four purposes, the current one
@@ -409,11 +414,9 @@
   window the card stays open until another row is chosen; an account's name, what it is for and
   its number cannot be changed here yet; adding an account is still the setup's and the monthly
   import's.
-- **Statements** — *is everything in, and what do I still bring?* A key to the marks first, each
-  mark drawn beside its meaning; then the filing grid (§5c), its last column the date the newest file
-  of each source came, in amber past a month. How each file is named and what it feeds is the
-  setup's to know, not this page's. What no file shows yet (`GAPS`) is a card on **Accounts**,
-  where the accounts it is about are.
+- **No Statements page** (taken off 2026-12-11). What arrived each month is the account's: a month
+  still missing on its row, this year's twelve in the card it opens (§5c). An old link, and the
+  header's dates, open Accounts.
 
 ### Settings
 
@@ -530,7 +533,7 @@
     nothing else** — *Complete to* (the oldest of every required source's newest statement: the
     day all accounts are in up to), *Updated* (the last update) and the next import day — and,
     when the app serves the page, how many answers are waiting. Clicking the dates opens
-    Statements. What is missing is said once, on Statements. No line gives today's date: the
+    Accounts. What is missing is said once, on the account's row there. No line gives today's date: the
     computer's clock does (the maintainer, 2026-12-11).
   - **Once the header has scrolled away, a slim bar keeps its right side** (`#pgBar`, 44px, the
     page's colour with a 1px rule under it): net worth and the same line of dates, drawn by the
@@ -543,7 +546,7 @@
     Change the variable, never one side of it.
 - The top of the sidebar holds only the coin mark and **FIRE Toad** with the user's name
   beneath (it clicks back to Home): flat colour, no gradients or shadows. No data date there —
-  freshness belongs to Statements and the sidebar dots.
+  freshness belongs to Accounts and the sidebar dots.
 - **A number in the page header is not repeated in the page**: no page has a Net worth card.
 - **Checks never appear on the page.** A page whose checks fail is not built.
 - **The page's day is today's** (2026-12-04). Its "today" is the day it was built,
@@ -679,41 +682,33 @@ these jobs is deleted, not shortened.
   right", not "Projected from each subscription's own rhythm since your newest statement".
 - **No subtitles**, on a card or under a page title.
 
-## 5c. The filing grid
+## 5c. What arrived, per account
 
-- The first card on Statements is **Filed each month**: one row per source going down, twelve
-  months across, a mark when it has been filed.
-- Three marks, their meanings in one line below rather than beside the cells:
-  - **Filled black dot** = filed for that month
-  - **Hollow amber ring** = due, and never arrived
-  - **Small grey dot** = not due yet: that month's statement has not closed. Nothing else
-  - **A mark has one meaning** (2026-12-06, the maintainer). A month the source has no statement for
-    at all — before its first (`from`), after its last (`until`), its accounts closed — is left
-    empty; until then those were grey dots too, and the line below the grid explained only one
-    of the three
-- **"Due" is judged by each source's own closing day** (`documents[]` in the register), not by
-  the calendar month; a source with no statement uses `IMPORT_DAY`. The current month shows as
-  missing only once its closing day has passed.
-- The current month's column has a deeper background (`td.now`); the year pills are derived from
-  `SUBMITTED`, never written down.
-- The last column, **Last in**, is the date the newest file of that source came, and nothing
-  else: until 2026-12-10 its age stood beside it in amber past 30 days, which said what the amber
-  ring in the next month already says (the maintainer). Which months are missing the amber rings already say, so **no sentence
-  lists what is still to bring** (2026-12-10, the maintainer: until then one did, above the grid,
-  naming the same sources the rings showed). **The key sits above the grid** and draws the three
-  marks — received, due and not received, not due yet — each beside two or three words; it
-  replaced a paragraph under the grid that described them in prose.
-- **With no statement owed at all** — every account typed by hand at setup — the card is one
-  sentence saying so: no year to pick, no empty grid, no key to its marks.
-- **A source whose accounts are all closed** (2026-12-06) keeps its row and what it filed, says
-  *Closed* after its name, and owes nothing: its unfiled months are empty, its date is never
-  amber, it is not in the sentence above the grid, and it does not hold back *Data as of* under
-  the net worth. **A source with a last month** (`until`: a card replaced, its account still
-  there) is owed up to that month and not after: later months are empty, a missing earlier
-  one is still an amber ring and still named above the grid, and once its last statement is in
-  its date is never amber and it holds back nothing. It carries no word after its name. Where
-  each source ends is `DOC_ENDED`, worked out by `live.py` through `rebuild.py`; the page does
-  not decide for itself whether an account is still in use or a document still printed.
+Statements had a page of its own, one row per file and twelve months across, until 2026-12-11; a
+file is the tool's unit, an account is the user's, and one broker export carries several accounts.
+So it is read per account now, by one rule (`docMonth`) over the files that carry it (`docsOf`).
+
+- **A month is one of four things for a file**: filed; due and never arrived; not due yet (that
+  month's statement has not closed); or nothing — a month it has no statement for at all, before
+  its first (`from`), after its last (`until`), its accounts closed (`docOwes`). **A mark has one
+  meaning** (2026-12-06, the maintainer). For an account, a month is missing when any file that
+  carries it is; a file asked for on demand is never owed.
+- **"Due" is judged by each file's own closing day** (`documents[]` in the register), not by the
+  calendar month; one with no statement uses `IMPORT_DAY`. The current month is missing only once
+  its closing day has passed.
+- **The account's row says only what is missing** (§4, Accounts), from the first month any of its
+  files is owed or was filed. **No sentence lists what is still to bring** (2026-12-10): the row
+  says it once.
+- **The account's card draws this year**: twelve months across, three marks — **filled black dot**
+  = filed, **hollow amber ring** = due and never arrived, **small grey dot** = not due yet — and
+  under them the key, each mark beside two or three words. The current month's column has a deeper
+  background (`td.now`). Earlier years are not drawn: what is missing from them is on the row.
+- **An account no file carries** — typed by hand at setup — shows no year and nothing missing.
+- **A file whose accounts are all closed** owes nothing, and does not hold back *Data as of* under
+  the net worth; **a file with a last month** (`until`: a card replaced, its account still there)
+  is owed up to that month and not after. Where each file ends is `DOC_ENDED`, worked out by
+  `live.py` through `rebuild.py`; the page does not decide for itself whether an account is still
+  in use or a document still printed.
 
 ## 5d. Measured constraints
 
@@ -930,7 +925,7 @@ until later the same day; see the two entries below marked *second pass*). What 
 - **The import day is not asked.** It had a screen to itself; for a few hours it was a row on
   the Build screen; then the maintainer asked what it is for (2026-12-04: "nothing reminds anyone to
   import. Does it need to be in the setup?"). It is in no figure. It dates the "next import"
-  card, is said once on Statements and once in the panel, and for a source with no closing day
+  card, is said in the page's header and once in the panel, and for a source with no closing day
   (a broker export) it is the day from which the month counts as due. The panel decides what is
   due from how old each account's data is, not from this day. So the setup keeps the day it
   works out (the day after the last statement closes, else the 1st) and Settings is where it

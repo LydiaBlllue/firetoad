@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Statements is part of Accounts.** An account's row says which month's statement is still
+  missing; open the account to see its year. The cards above the table and the triangles that
+  folded a table are gone.
 - **An account has one name everywhere.** Every page and the monthly import call an account by
   the name you gave it and the last four digits of its number, such as "Primary Chequing ·4471".
   One account used to appear under up to four names on different pages. A credit card's

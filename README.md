@@ -53,9 +53,9 @@ download each: [Supported banks and brokers](docs/banks.md).
   A selftest plants 85 faults to prove the checkers still catch them.
 - **[Release roadmap](RELEASE-ROADMAP.md)** and **[Changelog](CHANGELOG.md)**.
 
-<!-- LINT:NAV main=15/4 minwidth=800 -->
-The page is 15 pages in 4 sidebar groups —
-Home · Get started · Set a goal · Stay on track · After FIRE · Statements · Glossary · Settings
+<!-- LINT:NAV main=14/4 minwidth=800 -->
+The page is 14 pages in 4 sidebar groups —
+Home · Get started · Set a goal · Stay on track · After FIRE · Glossary · Settings
 — desktop only, at least 800px wide.
 
 MIT licence: see [`LICENSE`](LICENSE).
