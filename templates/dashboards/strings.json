@@ -5654,11 +5654,6 @@
   "zh": "该月的对账单尚未收齐",
   "fr": "Certains relevés de ce mois ne sont pas encore arrivés"
  },
- "shell.sections_toggle": {
-  "en": "Sections of this page",
-  "zh": "本页目录",
-  "fr": "Sections de cette page"
- },
  "shell.term_example": {
   "en": "Example",
   "zh": "示例",

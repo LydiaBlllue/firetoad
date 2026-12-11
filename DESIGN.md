@@ -90,21 +90,15 @@
     (`WAITS` — Income without a chequing ledger, Investing and FIRE with nothing invested) is
     listed there with what it waits for, closed by default, and returns to its section by itself
     the day the data arrives. A workspace with only a credit card is then a complete product.
-  - **A long page lists its sections under it** (1.0.5, after the way a session lists
-    its branches in Claude Code's sidebar). The current page, when it has sections
-    (`PAGE_SECS`), shows them indented under its name on one thin line down; the one in view is in
-    ink; clicking one goes there. A thin chevron beside the page
-    folds the list, and the same chevron beside a stage's name folds the stage — never the one
-    the current page is in. What is folded is remembered with the page's state. Only a page that
-    needs it has sections: today Drawdown & care (*The money*, *Care*, *Would it have lasted?*)
-    and Accounts (*Every account, by institution*, *What no file shows yet*, *Every row in your
-    bank accounts*) — each name is that card's own heading on the page, never a second vocabulary.
-  - **Past a screen and a half, a page says what is further down** (R9): its sections are listed
-    under it in the sidebar. Its first screen answers the page's question. **Nothing is folded
+  - **A thin chevron beside a stage's name folds the stage** — never the one the current page is
+    in. What is folded is remembered with the page's state.
+  - **The sidebar lists pages, never a page's sections** (2026-12-10, the maintainer: under
+    Accounts it read as a drop-down nobody asked for). From 1.0.5 a long page listed its cards
+    under its name; a page too long to read is made shorter instead. Its first screen answers the
+    page's question. **Nothing is folded
     away** (1.0.6, the maintainer, after a round of folds that made pages shorter and served nobody):
     what does not serve the page's question moves to the page that asks it, or goes; a long
-    table starts with its newest rows and offers the rest. A reference page (the Glossary) is
-    exempt and marked `ref`.
+    table starts with its newest rows and offers the rest.
   - **Statements and the Glossary sit at the foot**, under no heading: which statements are in,
     and a reference for reading the page. **Settings is the
     last row of the sidebar**, on its own with a gear, below the way to the monthly import and
