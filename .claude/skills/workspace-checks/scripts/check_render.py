@@ -178,7 +178,7 @@ async () => {
     for (const m of text.matchAll(/[\u2019']\d\d,? \d{4}\b/g)) add('"' + m[0] + '" (a year twice)');
     if (earlier) for (const m of text.matchAll(/[^.\n]{0,40}\bthis year\b[^.\n]{0,20}/gi)) add('"' + m[0].trim() + '" (an earlier year)');
   };
-  // every entry in the sidebar, the ones outside a group (Updates) too
+  // every entry in the sidebar, the ones outside a group (Statements) too
   const every = [...new Set(main.concat(fold, [...document.querySelectorAll('#sideNav button[data-k]')].map(b => b.dataset.k)))];
   for (const k of every) {
     setPage(k);

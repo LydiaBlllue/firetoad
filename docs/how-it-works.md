@@ -20,7 +20,6 @@ The detail behind the [README](../README.md).
 | | Holdings | Every position, by role or by account |
 | | Investment income | What the portfolio paid you before you sold anything, and which holding pays when |
 | After FIRE | Drawdown & care | Whether the money lasts, care included, and in how many real stretches of history it would have |
-| — | Updates | What each update changed |
 | — | Statements | Which statement arrived which month, and what is missing |
 | — | Glossary | Every finance term, and every word the page coined |
 
@@ -139,7 +138,7 @@ the templates and the governing documents into it and touches nothing that is yo
 tool's data shape moves ahead of your folder, `tools/migrate.py <workspace>` brings the folder
 up one step at a time.
 
-The page is 18 pages in 4 sidebar groups —
-Home · Get started · Set a goal · Stay on track · After FIRE · Updates · Statements · Glossary
+The page is 17 pages in 4 sidebar groups —
+Home · Get started · Set a goal · Stay on track · After FIRE · Statements · Glossary
 — desktop only, at least 800px wide.
 </details>

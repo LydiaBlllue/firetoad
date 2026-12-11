@@ -3839,10 +3839,25 @@
   "zh": "所有用于长期增值的账户，不包括专款专用账户和银行现金。",
   "fr": "Tous les comptes que vous détenez pour faire fructifier votre argent. Les comptes mis de côté et les liquidités bancaires n’en font pas partie."
  },
+ "home.since_decided": {
+  "en": "Decided without asking: {what}",
+  "zh": "未经询问即决定：{what}",
+  "fr": "Décidé sans vous consulter : {what}"
+ },
  "home.since_label": {
   "en": "Since the last update ({date})",
   "zh": "上次导入以来（{date}）",
   "fr": "Depuis la dernière importation ({date})"
+ },
+ "home.since_more_decided_many": {
+  "en": "and {n} more",
+  "zh": "另有 {n} 项",
+  "fr": "et {n} autres"
+ },
+ "home.since_more_decided_one": {
+  "en": "and {n} more",
+  "zh": "另有 {n} 项",
+  "fr": "et {n} autre"
  },
  "home.spent_label": {
   "en": "Total spent in {month}",
@@ -4533,11 +4548,6 @@
   "en": "The year",
   "zh": "全年",
   "fr": "L’année"
- },
- "nav.upd": {
-  "en": "Updates",
-  "zh": "导入记录",
-  "fr": "Importations"
  },
  "nav.wsinc": {
   "en": "Investment income",
@@ -5559,6 +5569,11 @@
   "zh": "数据截至 {date}",
   "fr": "Données au {date}"
  },
+ "shell.header_next": {
+  "en": "Next update {date}",
+  "zh": "下次导入 {date}",
+  "fr": "Prochaine importation le {date}"
+ },
  "shell.header_nothing_filed": {
   "en": "No statements have been imported yet. Import your first statements in the FIRE Toad app.",
   "zh": "尚未导入对账单。请在 FIRE蛙 应用中导入第一批对账单。",
@@ -6024,101 +6039,6 @@
   "zh": "{month}<br>{category} {amount}<br>占当月 {pct}%",
   "fr": "{month}<br>{category} {amount}<br>{pct} % de ce mois"
  },
- "upd.asked_latest_none_many": {
-  "en": "Asked you {n} questions — none still waiting.",
-  "zh": "提出 {n} 个问题，均已回答。",
-  "fr": "{n} questions posées — aucune en attente."
- },
- "upd.asked_latest_none_one": {
-  "en": "Asked you {n} question — none still waiting.",
-  "zh": "提出 {n} 个问题，均已回答。",
-  "fr": "{n} question posée — aucune en attente."
- },
- "upd.asked_latest_waiting_many": {
-  "en": "Asked you {n} questions — {w} still waiting.",
-  "zh": "提出 {n} 个问题，尚有 {w} 个待回答。",
-  "fr": "{n} questions posées — {w} encore en attente."
- },
- "upd.asked_latest_waiting_one": {
-  "en": "Asked you {n} question — {w} still waiting.",
-  "zh": "提出 {n} 个问题，尚有 {w} 个待回答。",
-  "fr": "{n} question posée — {w} encore en attente."
- },
- "upd.asked_older_many": {
-  "en": "Asked you {n} questions.",
-  "zh": "提出 {n} 个问题。",
-  "fr": "{n} questions posées."
- },
- "upd.asked_older_one": {
-  "en": "Asked you {n} question.",
-  "zh": "提出 {n} 个问题。",
-  "fr": "{n} question posée."
- },
- "upd.choose_hint": {
-  "en": "Choose an update to read it above.",
-  "zh": "选择一次导入，在上方查看。",
-  "fr": "Choisissez une importation pour l’afficher ci-dessus."
- },
- "upd.col_date": {
-  "en": "Date",
-  "zh": "日期",
-  "fr": "Date"
- },
- "upd.col_files": {
-  "en": "Files",
-  "zh": "文件",
-  "fr": "Fichiers"
- },
- "upd.col_net_worth": {
-  "en": "Net worth",
-  "zh": "净值",
-  "fr": "Valeur nette"
- },
- "upd.decided": {
-  "en": "Decided without asking",
-  "zh": "未经询问即决定的事项",
-  "fr": "Décisions prises sans vous consulter"
- },
- "upd.empty": {
-  "en": "No updates yet. Updates appear here after your first statements are imported.",
-  "zh": "暂无导入记录。导入第一批对账单后，记录将显示在此处。",
-  "fr": "Aucune importation pour l’instant. Elles s’affichent ici après l’importation de vos premiers relevés."
- },
- "upd.every": {
-  "en": "Every update",
-  "zh": "全部导入记录",
-  "fr": "Toutes les importations"
- },
- "upd.files_many": {
-  "en": "Imported {n} files: {files}",
-  "zh": "本次导入 {n} 个文件：{files}",
-  "fr": "{n} fichiers importés : {files}"
- },
- "upd.files_one": {
-  "en": "Imported {n} file: {files}",
-  "zh": "本次导入 {n} 个文件：{files}",
-  "fr": "{n} fichier importé : {files}"
- },
- "upd.newest_suffix": {
-  "en": "{date} — the newest update",
-  "zh": "{date}，最近一次导入",
-  "fr": "{date} — l’importation la plus récente"
- },
- "upd.next_all_in": {
-  "en": "Everything due is in",
-  "zh": "应到对账单均已到齐",
-  "fr": "Tous les relevés attendus sont arrivés"
- },
- "upd.next_owe_many": {
-  "en": "{n} statements still to bring",
-  "zh": "尚缺 {n} 份对账单",
-  "fr": "{n} relevés encore à fournir"
- },
- "upd.next_owe_one": {
-  "en": "{n} statement still to bring",
-  "zh": "尚缺 {n} 份对账单",
-  "fr": "{n} relevé encore à fournir"
- },
  "upd.rec.all_arrived": {
   "en": "Every statement due has arrived. The next to close is the {doc} on {on}.",
   "zh": "应到对账单均已到齐。下一份对账单为 {doc}，将于 {on}截止。",
@@ -6313,36 +6233,6 @@
   "en": "Money moved to or from account …{acct} ({n} time, {amt_out} out), which is not one of your accounts. If it is yours, add it, so net worth counts it.",
   "zh": "有资金进出账户 …{acct}（{n} 次，转出 {amt_out}），该账户不在您的账户中。如属于您，请添加该账户，以便计入净值。",
   "fr": "De l’argent a circulé vers ou depuis le compte …{acct} ({n} fois, {amt_out} en sortie), qui ne fait pas partie de vos comptes. S’il vous appartient, ajoutez-le pour qu’il soit compté dans la valeur nette."
- },
- "upd.stat_last": {
-  "en": "Last update",
-  "zh": "上次导入",
-  "fr": "Dernière importation"
- },
- "upd.stat_last_days_ago_many": {
-  "en": "{n} days ago",
-  "zh": "{n} 天前",
-  "fr": "il y a {n} jours"
- },
- "upd.stat_last_days_ago_one": {
-  "en": "{n} day ago",
-  "zh": "{n} 天前",
-  "fr": "il y a {n} jour"
- },
- "upd.stat_last_none": {
-  "en": "Nothing filed yet",
-  "zh": "尚无导入",
-  "fr": "Rien d’importé pour l’instant"
- },
- "upd.stat_last_today": {
-  "en": "Today",
-  "zh": "今天",
-  "fr": "Aujourd’hui"
- },
- "upd.stat_next": {
-  "en": "Next update",
-  "zh": "下次导入",
-  "fr": "Prochaine importation"
  },
  "wsinc.by_holding": {
   "en": "By holding",

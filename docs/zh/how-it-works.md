@@ -20,7 +20,6 @@
 | | Holdings | 每个持仓，按角色或按账户 |
 | | Investment income | 不卖任何东西，投资组合付给你多少，哪只持仓什么时候付 |
 | After FIRE | Drawdown & care | 钱够不够用（含养老护理），历史上多少段真实年份里撑得住 |
-| — | Updates | 每次更新改了什么 |
 | — | Statements | 哪份对账单哪个月到了，还缺什么 |
 | — | Glossary | 每个金融术语，以及页面自己起的每个词 |
 
@@ -118,7 +117,7 @@ tools/        demo 数据、迁移脚本、同步进工作区
 —— 是它的一个实例。`tools/sync.py <workspace>` 把技能、模板和纲领文件复制进去，不碰任何属于你
 的东西；工具的数据形状比你的文件夹新时，`tools/migrate.py <workspace>` 会一步一步把文件夹迁上来。
 
-页面共 18 页、4 个侧栏分组 ——
-Home · Get started · Set a goal · Stay on track · After FIRE · Updates · Statements · Glossary
+页面共 17 页、4 个侧栏分组 ——
+Home · Get started · Set a goal · Stay on track · After FIRE · Statements · Glossary
 —— 仅桌面，窗口至少 800px 宽。
 </details>

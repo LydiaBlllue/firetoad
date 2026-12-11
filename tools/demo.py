@@ -19,7 +19,7 @@ crypto, no foreign money, nobody owing her anything. Nothing here is copied from
 """
 import csv, json, os, random, datetime as dt, math
 
-NOTE_IMPORTS = "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the user was asked (`asked`). Data → Updates renders it; the import report IS this record. Every sentence here reaches the page: write it about the user's money, never about the tool — no 'I', no rule numbers, no file names."
+NOTE_IMPORTS = "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the user was asked (`asked`). Home shows the newest one; the import report IS this record. Every sentence here reaches the page: write it about the user's money, never about the tool — no 'I', no rule numbers, no file names."
 NOTE_DEC = "What is waiting for the user to confirm, written by the import: a merchant seen for the first time, an e-Transfer typed by default, a transfer whose other side is unknown, a file nobody could name. Each item: `added`, `kind` (merchant / transfer / file / classification), `what` (one sentence, about the money), `default` (what was assumed meanwhile), `source` (which statement, which line), `status` open / confirmed, and once confirmed `answer` and `resolved`. Data → Updates lists the open ones and the page header counts them. Separate from tasks.json: these are produced by an import and disappear on a word; tasks are the user's own."
 
 from collections import defaultdict, OrderedDict
@@ -151,7 +151,7 @@ def gen_ledgers(rng, spend):
         if mt: A((D(y, m, 22), f"OnlineTransfer,TF0005519880045{ID['bmo_mc']}", -r2(mt), "MasterCard payment", "CC payment"))
         A((D(y, m, last), "DirectDeposit,ADP CANADA PAY/PAY", P["pay"], "Payroll deposit (ADP)", "Payroll"))
         A((D(y, m, last), "PerformancePlanFee", -16.95, "Plan fee", "Fee"))
-    # The $200 nobody named: the open item on Updates, typed Other income meanwhile.
+    # The $200 nobody named: the open item the panel asks about, typed Other income meanwhile.
     A((D(2026, 8, 11), "INTERACe-TransferReceived", 200.0, "e-Transfer received", "Other"))
     for ds, short, amt, cat in (("2026-03-25", "SHOPPERS DRUG MART 0781", 24.60, "Health"),
                                 ("2026-05-09", "FARM BOY #17", 18.35, "Grocery"),
@@ -501,7 +501,7 @@ def build(out):
             (f"Savings {ID['bmo_sav']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in sav})),
             ("Holdings", ["2026-06", "2026-07", "2026-08", "2026-09"]), ("Activities", ["2026-06", "2026-07", "2026-08", "2026-09"])]))]))
     # The record of the last update and the queue of what it left for the user to confirm.
-    # Every sentence reaches the page (Updates), so it is written about the money, not about the
+    # Every sentence reaches the page (Home), so it is written about the money, not about the
     # tool: no "I", no rule numbers, no file names.
     aug = sum(r["amount"] for r in allspend if iso(r["date"]).startswith("2026-08"))
     J("imports.json", OrderedDict([
