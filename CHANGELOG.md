@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Statements is part of Accounts.** An account's row says which month's statement is still
+  missing; open the account to see its year. The cards above the table and the triangles that
+  folded a table are gone.
 - **Settings says when a number is out of range.** Type a value a setting cannot take, such as
   an import day of 40, and it stays in the box with a red line under it saying what the setting
   takes; nothing is saved until you change it. It used to go back to the old value without a word.

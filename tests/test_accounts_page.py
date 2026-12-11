@@ -56,21 +56,14 @@ class ThePage(unittest.TestCase):
 
     def test_every_reader_of_what_is_owed_passes_an_ended_document(self):
         # month by month for what is missing; whether it reports anything further for the header
-        for name in ("renderTracker",):
-            self.assertIn("!docOwes(r, ym)", fn(name), name)
+        self.assertIn("!docOwes(r, ym)", fn("docMonth"))
         self.assertIn("!docDone(r)", fn("headerLine"))
-
-    def test_the_grids_last_column_is_the_date_alone(self):
-        # its age in amber said what the ring in the next month says (2026-12-10)
-        trk = fn("renderTracker")
-        self.assertNotIn("src.age_days", trk)
-        self.assertNotIn("#c98500", trk)
 
     def test_the_page_does_not_decide_which_documents_ended(self):
         self.assertRegex(PAGE, r"(?m)^const DOC_ENDED = \{\};$")          # rebuild.py fills it (live.py)
         self.assertNotIn("covers.every", PAGE)
         self.assertNotIn("r.until", PAGE)                                 # nor reads a document's last month itself
-        self.assertEqual(PAGE.count("DOC_ENDED["), 4)                     # the two questions, and "closed" after a name
+        self.assertEqual(PAGE.count("DOC_ENDED["), 3)                     # the two questions, each asking it
 
     def test_an_empty_card_is_not_shown(self):
         self.assertIn('$("secGaps").hidden = !GAPS.length', PAGE)
@@ -94,44 +87,33 @@ class NothingToSay(unittest.TestCase):
         self.assertIn("'</button>';", nav)
 
     def test_no_sentence_lists_what_is_still_to_bring(self):
-        # the amber rings say it; a sentence naming the same sources said it twice (2026-12-10)
-        trk = fn("renderTracker")
-        self.assertIn('$("trackBring").hidden = !typed;', trk)            # only the typed-by-hand sentence
-        for k in ("src.still_to_bring", "src.all_in", "src.legend"):
+        # what is missing is said once, on the account's row (2026-12-11; a sentence naming the same
+        # sources said it twice, 2026-12-10)
+        for k in ("src.still_to_bring", "src.all_in", "src.legend", "src.none_typed"):
             self.assertNotIn(k, WORDS, k)
         self.assertNotIn("function missingSources", PAGE)
+        self.assertIn("missLine(a) + '</td>'", PAGE)
+        self.assertIn('if(!ms.length) return "";', PAGE)                  # nothing missing, nothing said
 
-    def test_the_key_is_drawn_above_the_grid_with_the_grids_own_marks(self):
-        html = PAGE[PAGE.index('<section data-pg="src"'):]
-        self.assertLess(html.index('id="trackKey"'), html.index('id="tracker"'))
-        trk = fn("renderTracker")
+    def test_the_accounts_year_is_drawn_with_the_grids_own_marks_and_its_key(self):
+        yr = fn("acctYear")
         for cls, key in (("done", "src.key_done"), ("miss", "src.key_miss"), ("na", "src.key_na")):
-            self.assertIn('["%s", "%s"]' % (cls, key), trk)
-            self.assertIn('cell(ym,"%s",nowYM)' % cls, trk)               # a mark the grid really draws
+            self.assertIn('["%s", "%s"]' % (cls, key), yr)
+            self.assertIn('"%s"' % cls, fn("docMonth"))                    # a mark the rule really gives
             for lang in ("en", "zh", "fr"):
                 self.assertTrue(WORDS[key][lang], (key, lang))
 
-    def test_with_no_statement_owed_the_card_is_one_sentence(self):
-        trk = fn("renderTracker")
-        said, grid = trk.index('T("src.none_typed"); return;'), trk.index('<table class="trk">')
-        self.assertLess(said, grid)                                       # said, and nothing drawn after it
-        self.assertIn('["srcYears", "tracker", "trackKey"].forEach(id => { $(id).hidden = typed; })', trk)
-        # the sentence stands alone, so it names no table (the maintainer, 2026-12-06)
-        self.assertNotIn("table", WORDS["src.none_typed"]["en"])
-        self.assertNotIn("此表", WORDS["src.none_typed"]["zh"])
-        # typed by hand means no document at all, not documents whose accounts are all closed
-        self.assertIn("const typed = !SOURCES.some(r => !r.optional);", trk)
+    def test_an_account_no_statement_carries_shows_no_year_and_nothing_missing(self):
+        # set up from typed balances alone (2026-11-29): no statement is owed, so nothing is drawn
+        self.assertIn('if(!docsOf(a).length) return "";', fn("acctYear"))
+        self.assertIn("const docsOf = a => SOURCES.filter(r => !r.optional && (r.covers || []).includes(a.key));", PAGE)
 
     def test_a_grey_dot_means_not_due_yet_and_nothing_else(self):
-        """A month the source has no statement for (before its first, after its last, its accounts
-        closed) is an empty cell: the key above the grid gives the grey dot one meaning."""
-        trk = fn("renderTracker")
-        self.assertEqual(trk.count('cell(ym,"na",nowYM)'), 1)
-        self.assertIn('else if(pending)       cells += cell(ym,"na",nowYM);', trk)
-        gone = trk.index("if(before || !docOwes(r, ym))")
-        self.assertLess(gone, trk.index("else if(pending)"))              # asked first: empty wins over "not due yet"
-        self.assertIn("""cells += '<td class="'+(ym === nowYM ? "now" : "")+'"></td>';""", trk[gone:])
-        self.assertEqual(WORDS["src.key_na"]["en"], "Not due yet")        # the key gives it that one meaning
+        """A month the document has no statement for (before its first, after its last, its accounts
+        closed) is no mark at all: the key gives the grey dot one meaning."""
+        dm = fn("docMonth")
+        self.assertLess(dm.index("!docOwes(r, ym)) return \"\";"), dm.index('return "na";'))   # asked first
+        self.assertEqual(WORDS["src.key_na"]["en"], "Not due yet")
 
     def test_the_page_no_longer_asks_for_the_sentences_taken_out(self):
         for k in ("acct.gaps_empty", "acct.no_statement", "src.all_in"):
@@ -178,6 +160,27 @@ class TheWords(unittest.TestCase):
         self.assertEqual(said("file_remove"), {"en": "Remove", "zh": "移除"})       # the other way on, as beside any file
         for k in ("h_closed", "held_reopen", "file_remove"):
             self.assertIn(k, strings.js_strings("zh"), k)
+
+
+class TheStatementsMoved(unittest.TestCase):
+    """Statements is part of Accounts (2026-12-11): no page of its own, no fold, no cards above."""
+    def test_there_is_no_statements_page(self):
+        self.assertNotIn('data-pg="src"', PAGE)
+        self.assertNotIn('{k:"src"', PAGE)
+        self.assertIn('src:"acct"', PAGE)                                    # an old link opens Accounts
+        self.assertIn('setPage("acct"); };', PAGE)                            # and so do the header's dates
+        self.assertNotIn("nav.src", WORDS)
+
+    def test_no_table_folds(self):
+        # the triangle was ugly, and a fold hid what the table is for (the maintainer, 2026-12-11)
+        for gone in ("foldGroups", "fitFolds", "fold-c", "\\u25be"):
+            self.assertNotIn(gone, PAGE, gone)
+        self.assertFalse([k for k in WORDS if k.startswith("common.fold_count")])
+
+    def test_accounts_has_no_cards_above_the_table(self):
+        # the header gives net worth, Home the rest (DESIGN.md: no page has a Net worth card)
+        self.assertNotIn("acctStats", PAGE)
+        self.assertFalse([k for k in WORDS if k.startswith("acct.card_")])
 
 
 class ThePanel(unittest.TestCase):

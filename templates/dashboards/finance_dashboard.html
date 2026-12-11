@@ -449,6 +449,15 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .acct-side .an{font-size:15px;font-weight:700;letter-spacing:-.1px}
 .acct-side .as{color:var(--muted);font-size:12px;margin-top:2px}
 .acct-side .meta{margin-top:12px;max-width:none}
+.acct-side .yr{margin-top:12px;border-top:1px solid var(--grid);padding-top:10px}
+.acct-side .yr-l{font-size:12.5px;color:var(--ink-2);margin-bottom:4px}
+.trk.mini th,.trk.mini td{width:auto;padding:0;height:20px;font-size:10px}
+.trk.mini .mk{width:11px;height:11px}
+.trk.mini .na{width:4px;height:4px;margin-bottom:3px}
+.acct-side .trk-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin-top:6px}
+.acct-side .trk-key .mk{width:9px;height:9px;margin-right:4px;vertical-align:-1px}
+.acct-side .trk-key .na{width:4px;height:4px;vertical-align:1px}
+.miss-l{color:#c98500;font-size:11.5px;font-weight:400;margin-top:2px;white-space:nowrap}
 .acct-side .act{margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .acct-side .say{font-size:13px;line-height:1.55;margin:12px 0 0}
 .acct-side .fine{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 0}
@@ -476,11 +485,6 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .alert-row .tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--pill);border-radius:4px;padding:1px 5px;vertical-align:1px;margin-right:2px}
 .unset{color:var(--muted);font-weight:500}
 /* A grouped table taller than the window folds to its group rows; a click opens one (2026-11-03). */
-tr.folded{display:none}
-tr.grp.foldable{cursor:pointer}
-tr.grp.foldable:hover td{filter:brightness(.97)}
-.fold-c{display:inline-block;width:14px;color:var(--muted);font-weight:400}
-.fold-n{color:var(--muted);font-weight:400;font-size:11.5px;margin-left:6px}
 /* Narrower than 1120px (2026-11-03, the maintainer: "if a card runs past the page, collapse part of
    it"): side-by-side cards stack, and a table drops its .opt columns -- secondary detail that the
    row's hover or another page still carries. Below 800px the page scrolls. */
@@ -752,7 +756,6 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
 
 
 <section data-pg="acct" hidden>
-  <div class="grid-stats" id="acctStats"></div>
   <div class="card" id="secAccts" style="margin-bottom:10px">
     <div class="lab" data-t="acct.every_account">Every account, by institution</div>
     <div class="acct-wrap" id="acctWrap">
@@ -785,15 +788,6 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   <div class="lab" data-t="gloss.own_words">Words this page uses</div>
   <div id="glossOwn"></div>
 </div>
-</section>
-<section data-pg="src" hidden>
-  <div class="card" style="margin-bottom:10px">
-    <div class="lab" data-t="src.filed_each_month">Filed each month</div>
-    <div class="pills" id="srcYears" style="margin:0 0 12px"></div>
-    <div class="say" id="trackBring" style="margin-bottom:10px"></div>
-    <div class="trk-key" id="trackKey"></div>
-    <div id="tracker"></div>
-  </div>
 </section>
 
 
@@ -1227,8 +1221,7 @@ const NAV = [
   // waiting for their data: what each update changed, which statements are in, the Glossary, and
   // Settings — what is the user's to choose. Settings is drawn on its own at the very foot of
   // the sidebar, with a gear, below the way to the monthly import (1.1.0, #sideSet).
-  {sec:"",          items:[{k:"src",   n:T("nav.src"),       t:T("nav.src"),           d:""},
-                           {k:"gloss", n:T("nav.gloss"),     t:T("nav.gloss"),         d:""},
+  {sec:"",          items:[{k:"gloss", n:T("nav.gloss"),     t:T("nav.gloss"),         d:""},
                            {k:"set",   n:T("nav.set"),       t:T("nav.set"),           d:""}]}
 ];
 const PAGES = NAV.flatMap(g => g.items);
@@ -1325,7 +1318,7 @@ function drawNav(){
   });
 }
 // A page merged into another or taken off: an old link or saved state still lands.
-const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port", base:"trends", hold:"port"};
+const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port", base:"trends", hold:"port", src:"acct"};
 function setPage(p){
   p = MOVED[p] || p;
   if(!PAGES.some(x => x.k === p)) p = "home";
@@ -1344,49 +1337,9 @@ function setPage(p){
   $("partNote").style.display = PILL_PAGES.includes(p) ? "block" : "none";
   drawNav();
   saveState();
-  fitFolds();
   document.querySelector(".main").scrollTop = 0;   // the content scrolls, never the window (2026-12-11)
 }
 
-// A grouped table (Accounts by institution, Holdings by role or account) that is taller than the
-// window folds to its group rows, each with how many rows it holds; a click opens or closes one
-// (the maintainer, 2026-11-03: "if a card runs past the page, collapse part of it"). Decided once,
-// the first time the table is seen, because a hidden page has no height to measure.
-function foldGroups(tbl, noun){
-  if(!tbl) return;
-  const groups = []; let cur = null;
-  [...tbl.querySelectorAll("tr")].forEach(r => {
-    if(r.classList.contains("grp")){ cur = {head:r, members:[]}; groups.push(cur); }
-    else if(r.classList.contains("gap") || r.classList.contains("tot") || r.querySelector("th")) cur = null;
-    else if(cur) cur.members.push(r);
-  });
-  groups.filter(g => g.members.length).forEach(g => {
-    const c = g.head.cells[0];
-    c.insertAdjacentHTML("afterbegin", '<span class="fold-c">\u25be</span>');
-    const k = g.members.length, n = '<span class="fold-n">' + TN("common.fold_count_" + noun, k) + '</span>', gp = c.querySelector(".gp");
-    if(gp) gp.insertAdjacentHTML("beforebegin", n); else c.insertAdjacentHTML("beforeend", n);
-    g.head.classList.add("foldable");
-    g.head.onclick = () => setFold(g, !g.head.classList.contains("shut"));
-  });
-  tbl._groups = groups.filter(g => g.members.length);
-  tbl.dataset.fold = "1";
-  delete tbl.dataset.decided;
-  fitFolds();
-}
-function setFold(g, shut){
-  g.head.classList.toggle("shut", shut);
-  g.members.forEach(m => m.classList.toggle("folded", shut));
-  g.head.querySelector(".fold-c").textContent = shut ? "\u25b8" : "\u25be";
-}
-function fitFolds(){
-  document.querySelectorAll('section[data-pg]:not([hidden]) table[data-fold]:not([data-decided])').forEach(t => {
-    const h = t.getBoundingClientRect().height;
-    if(!h) return;
-    const tall = h > innerHeight * 0.75;
-    (t._groups || []).forEach(g => setFold(g, tall));
-    t.dataset.decided = "1";
-  });
-}
 
 
 // ===== Glossary: one dictionary entry per term, the same for anyone (DESIGN.md §5b′) =====
@@ -3966,17 +3919,6 @@ function renderAccounts(){
   const ALL = ACCT.accounts.filter(a => a.role !== "none"), A = ALL.filter(a => !a.closed), SHUT = ALL.filter(a => a.closed);
   const OWN = ACCT.accounts.filter(a => a.role === "none" && !a.closed), G = ACCT.gaps;
   const known = A.filter(a => a.balance !== null);
-  const insts = [...new Set(A.map(a => a.inst))].filter(i => i !== "Unconfirmed bank");   // S11: a register value, never shown
-  const stale = known.filter(a => acctAge(a) > 30);
-  const bad = G.filter(g => g.sev === "bad").length;
-  $("acctStats").innerHTML =
-    // The money, cut the way Home cuts it (1.0.1): the four numbers this table opens up. How
-    // many accounts and how old a balance is are in the table itself, not in a card.
-    StatCard(term("net_worth", T("acct.card_net_worth")), fmt(NW_GLOBAL),
-      T("acct.card_net_worth_status_" + (A.length === 1 && insts.length <= 1 ? "one" : insts.length === 1 ? "one_inst" : "many"), {n: A.length, m: insts.length}))
-    + StatCard(term("cash", T("acct.card_cash")), fmt(NWPARTS.filter(r => r.role === "buffer").reduce((s, r) => s + r.v, 0)))
-    + StatCard(term("portfolio", T("acct.card_invested")), fmt(PORTFOLIO))
-    + StatCard(T("acct.card_you_owe"), fmt(NW_DEBT), bad ? TN("acct.card_gaps", bad) : "");
 
   // Grouped by institution, biggest first, and inside each the biggest account first (2026-11-03,
   // the maintainer asked for a table that reads at a glance). Four columns: the account, with its type
@@ -4000,6 +3942,15 @@ function renderAccounts(){
   const flag = g => '<span class="gap-f" style="color:' + SYM[g.sev][1] + '">' + numx(SYM[g.sev][0], [], story(g)) + '</span> ';
   const quietOf = l => l && l.quiet ? {sev:"warn", text:T("acct.loan_quiet", {name: l.name, n: l.quiet, amount: money2(l.owed, l.cur)})} : null;
   const gapsOf = a => G.filter(g => g.k === a.gap).concat(quietOf(loanOf(a)) || []);
+  // A statement still missing is said on the account's row, under its date, in the amber of the
+  // ring that marks it (2026-12-11: Statements folded into Accounts). One or two months by name,
+  // more as a count with every month on hover; nothing at all when nothing is missing.
+  const missLine = a => {
+    const ms = acctMissing(a);
+    if(!ms.length) return "";
+    const say = ms.length <= 2 ? T("acct.stmt_missing", {months: listJoin(ms.map(ymLabel))}) : T("acct.stmt_missing_n", {n: ms.length});
+    return '<div class="miss-l" title="' + esc(listJoin(ms.map(ymLabel))) + '">' + say + '</div>';
+  };
   let out = '<tr><th style="text-align:left">'+T("acct.th_account")+'</th><th class="opt" style="text-align:left">'+T("acct.th_for")+'</th>'   // S10: a grouped table, kept until 2.0
           + '<th>'+T("acct.th_as_of")+'</th><th>'+T("acct.th_balance")+'</th></tr>';
   const groups = [...new Set(A.map(a => a.inst))]
@@ -4027,7 +3978,7 @@ function renderAccounts(){
         // An old balance is the date in amber, with how old on hover; the mark ⚠ is kept for what
         // is still unaccounted for, so the two never look alike (2026-11-03, the maintainer).
         + '<td class="num"' + (old ? ' style="color:#c98500" title="' + T("acct.age_tip", {n: age}) + '"' : '') + '>'
-          + (a.asof ? dShort(a.asof) : T("acct.no_date")) + '</td>'
+          + (a.asof ? dShort(a.asof) : T("acct.no_date")) + missLine(a) + '</td>'
         + '<td class="num bal"' + (a.balance === null ? ' style="color:#c98500;font-weight:700"' : '') + '>'
           + gapsOf(a).map(flag).join("")
           // a balance the user left blank at setup is theirs to type, not lost (2026-11-29)
@@ -4065,7 +4016,6 @@ function renderAccounts(){
     });
   }
   $("acctTable").innerHTML = out;
-  foldGroups($("acctTable"), "account");
   $("acctCap").innerHTML = "";
   $("acctTable").querySelectorAll("tr.pick").forEach(tr => {
     const open = () => { acctOpen = tr.dataset.ak; acctAsk = null; roleAsk = null; saveState(); renderAccounts(); };
@@ -4189,6 +4139,7 @@ function renderAcctSide(byKey, roleOf){
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) : T("acct.no_date")],
                   [T("acct.statements"), last ? dFull(last) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("src.no_date")],
                   [T("acct.th_for"), roleOf(a, "<br>"), "mut"]])
+      + acctYear(a)
       + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn") + '</button>' : "")
                                     + '<button class="pill" data-close>' + T("acct.close_btn") + '</button></div>'
                                 : '<p class="fine">' + T("set.need_app") + '</p>');
@@ -4230,67 +4181,48 @@ const GAPS = [];
 // Facts about the cash-flow table that only a person knows. Shown under the table.
 // Footnotes under the cash-flow table, from cashflow.json `notes`: a label, the text, and an
 // optional tip behind a ? mark. They used to be typed here with the formatting calls inline.
-// A bullet-journal style grid: filled dot = that month is in, hollow amber = due but not filed,
-// tiny grey dot = before this source existed or still in the future.
-let trackYear = TODAY.slice(0,4);
+// ===== Statements, read per account (a page of their own until 2026-12-11) =====
+// One rule says what a month is for a document: filed; due and never arrived; not due yet (its
+// statement has not closed: each on its own closing day, an export on IMPORT_DAY); or nothing, a
+// month it has no statement for at all (before its first, after its last, its accounts closed —
+// docOwes). A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
+// is missing; the account opened beside the list draws this year's twelve.
+function docMonth(r, ym){
+  if((SUBMITTED[r.src] || []).includes(ym)) return "done";
+  if((r.from && ym < r.from) || !docOwes(r, ym)) return "";
+  const nowYM = TODAY.slice(0,7), closeDay = parseInt(r.closes) || IMPORT_DAY;
+  if(ym > nowYM || (ym === nowYM && Number(TODAY.slice(8)) < closeDay)) return "na";
+  return "miss";
+}
+// The documents that carry an account (one broker export may carry several accounts). An account's
+// month is missing when any of them is; on demand documents are never owed.
+const docsOf = a => SOURCES.filter(r => !r.optional && (r.covers || []).includes(a.key));
+function acctMonth(a, ym){
+  const k = docsOf(a).map(r => docMonth(r, ym));
+  return k.includes("miss") ? "miss" : k.includes("done") ? "done" : k.includes("na") ? "na" : "";
+}
+const nextYM = ym => { const y = +ym.slice(0,4), m = +ym.slice(5,7); return m === 12 ? (y+1)+"-01" : y+"-"+String(m+1).padStart(2,"0"); };
+// every month still missing, from the first month any of its documents is owed or was filed
+function acctMissing(a){
+  const docs = docsOf(a), nowYM = TODAY.slice(0,7);
+  const first = docs.map(r => r.from).concat(docs.flatMap(r => SUBMITTED[r.src] || [])).filter(Boolean).sort()[0];
+  const out = [];
+  for(let ym = first; ym && ym <= nowYM; ym = nextYM(ym)) if(acctMonth(a, ym) === "miss") out.push(ym);
+  return out;
+}
 const cell = (ym,cls,nowYM) => '<td class="'+(ym===nowYM?"now":"")+'"><span class="mk '+cls+'" title="'+ym+'"></span></td>';
-function renderTracker(){
-  // Set up from typed balances alone (2026-11-29): no statement is owed, so there is no grid to
-  // draw. One sentence says so, with no year to pick, no empty grid and no key to its marks.
-  const typed = !SOURCES.some(r => !r.optional);
-  ["srcYears", "tracker", "trackKey"].forEach(id => { $(id).hidden = typed; });
-  $("trackBring").hidden = !typed;
-  if(typed){ $("trackBring").innerHTML = T("src.none_typed"); return; }
-  const years = [...new Set(Object.values(SUBMITTED).flat().map(m => m.slice(0,4)))].sort();
-  if(!years.length) years.push(TODAY.slice(0,4));      // nothing filed yet: this year, empty
-  if(!years.includes(trackYear)) trackYear = years[years.length-1];
-  $("srcYears").innerHTML = years.map(y =>
-    '<button class="pill num'+(y===trackYear?" sel":"")+'" data-y="'+y+'">'+y+'</button>').join("");
-  $("srcYears").querySelectorAll(".pill").forEach(b => b.onclick = () => { trackYear = b.dataset.y; renderTracker(); });
-  const nowYM = TODAY.slice(0,7);
-  let ep = "", out = '<table class="trk"><tr><th class="nm">'+T("src.th_source")+'</th>'
-    + MN1.map((m,i) => '<th class="'+(trackYear+"-"+String(i+1).padStart(2,"0") === nowYM ? "now":"")+'">'+m+'</th>').join("")
-    + '<th class="nm" style="text-align:right;padding-right:2px">'+T("src.th_last_in")+'</th></tr>';
-  SOURCES.forEach(r => {
-    if(r.optional) return;          // on demand, not monthly — a grid of empty circles says nothing
-    const shut = DOC_ENDED[r.src] === "";      // every account it covers is closed: what it filed stays, nothing more is owed
-    if(r.ep !== ep){ ep = r.ep; out += '<tr class="grp"><td colspan="14">'+ep+'</td></tr>'; }
-    const got = new Set(SUBMITTED[r.src] || []);
-    let n = 0, miss = 0;
-    let cells = "";
-    // The month in progress only counts as owed once that source's statement has closed:
-    // each statement on its own closing day, and IMPORT_DAY
-    // for the exports that are not tied to a statement.
-    const closeDay = parseInt(r.closes) || IMPORT_DAY;
-    const dayNow = Number(TODAY.slice(8));
-    for(let i=0;i<12;i++){
-      const ym = trackYear+"-"+String(i+1).padStart(2,"0");
-      const before = r.from && ym < r.from;
-      const pending = ym > nowYM || (ym === nowYM && dayNow < closeDay);
-      if(got.has(ym)){ cells += cell(ym,"done",nowYM); n++; continue; }
-      // A grey dot says one thing: this month's statement is not out yet. A month the source has
-      // no statement for at all (before its first, after its last, its accounts closed) is left
-      // empty (the maintainer, 2026-12-06: one mark, one meaning).
-      if(before || !docOwes(r, ym))  cells += '<td class="'+(ym === nowYM ? "now" : "")+'"></td>';
-      else if(pending)       cells += cell(ym,"na",nowYM);
-      else if(r.optional)    cells += cell(ym,"opt",nowYM);
-      else { cells += cell(ym,"miss",nowYM); miss++; }
-    }
-    // The last column is the date alone. Its age in amber past 30 days said what the amber ring in
-    // the month after already says, so it went (the maintainer, 2026-12-10).
-    const last = DOC_LATEST[r.src];
-    out += '<tr><td class="nm">'+r.nm+(shut ? ' <span style="color:var(--muted);font-weight:400">'+T("acct.closed_group")+'</span>' : '')+'</td>'+cells
-        +  '<td class="cnt" style="text-align:right;white-space:nowrap">'+(last ? dLong(last) : T("src.no_date"))+'</td></tr>';
-  });
-  out += '</table>';
-  $("tracker").innerHTML = out;
-  // The key above the grid draws each mark beside what it means. No sentence lists what is still
-  // to bring: the amber rings already say it (the maintainer, 2026-12-10).
-  $("trackKey").innerHTML = [["done", "src.key_done"], ["miss", "src.key_miss"], ["na", "src.key_na"]]
-    .map(([c, k]) => '<span><span class="mk '+c+'"></span>'+T(k)+'</span>').join("");
+// this year's twelve months for one account, the marks' meanings under them
+function acctYear(a){
+  if(!docsOf(a).length) return "";
+  const y = TODAY.slice(0,4), nowYM = TODAY.slice(0,7);
+  const yms = MN1.map((_, i) => y + "-" + String(i+1).padStart(2,"0"));
+  return '<div class="yr"><div class="yr-l">' + T("acct.stmt_year", {year: y}) + '</div><table class="trk mini"><tr>'
+    + yms.map((ym, i) => '<th class="' + (ym === nowYM ? "now" : "") + '">' + MN1[i] + '</th>').join("") + '</tr><tr>'
+    + yms.map(ym => { const k = acctMonth(a, ym); return k ? cell(ym, k, nowYM) : '<td class="' + (ym === nowYM ? "now" : "") + '"></td>'; }).join("")
+    + '</tr></table><div class="trk-key">' + [["done", "src.key_done"], ["miss", "src.key_miss"], ["na", "src.key_na"]]
+      .map(([c, k]) => '<span><span class="mk ' + c + '"></span>' + T(k) + '</span>').join("") + '</div></div>';
 }
 function renderSources(){
-  renderTracker();
   // A statement gap (statements.py, 1.4.0): which account, the days missing, the balance on each
   // side and what moved between them with no rows; one the user said cannot be had says so.
   const gapRow = g => g.kind === "statement"
@@ -4682,7 +4614,6 @@ const IV = (function(){
   function drawHoldings(){
     $("holdTable").innerHTML = positions.length ? (view==="role" ? roleView() : accountView())
       : '<div class="empty">'+T("inv.holdings_empty")+'</div>';
-    foldGroups($("holdTable").querySelector("table"), "holding");
     $("holdPick").innerHTML = pickBy ? '<button class="tab pick" id="holdPickX" aria-label="'+T("port.pick_clear")+'">'+T("port.pick_only", {name: pickBy.name})+' \u00d7</button>' : "";
     if(pickBy) $("holdPickX").onclick = () => { pickBy = null; renderBarbell(); drawHoldings(); };
     const held = [...new Set(positions.filter(p => p.cur && !p.cn).map(p => p.cur))].sort();
@@ -4716,7 +4647,7 @@ function drawHeaderMeta(box){
   box.querySelector(".v").innerHTML = numx(fmt(NW_GLOBAL), [[T("shell.nw_you_own"), fmt(owned)], [T("shell.nw_you_owe"), "\u2212"+fmt(NW_DEBT)]], 
     FOREIGN_HOME ? T("shell.nw_abroad_note", {amount: fmt(FOREIGN_HOME), date: dLong(FOREIGN.asof || TODAY).replace(" ", "\u00a0")}) : "", true);
   box.querySelector(".s").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
-  box.querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("src"); };
+  box.querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("acct"); };
 }
 (function(){
   drawHeaderMeta($("hdrMeta"));

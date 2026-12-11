@@ -364,7 +364,7 @@ a warning ends with what the user can do. When the user answers an item, write `
 (`merchants.json`, the ledger's `type` column).
 
 Then update the register's `documents[]` if what the user is expected to drop has changed;
-the Statements page reads what arrives each month from there.
+the Accounts page reads what arrives each month from there.
 
 ---
 
