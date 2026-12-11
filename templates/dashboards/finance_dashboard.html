@@ -4250,10 +4250,11 @@ function renderTracker(){
       else if(r.optional)    cells += cell(ym,"opt",nowYM);
       else { cells += cell(ym,"miss",nowYM); miss++; }
     }
-    const last = DOC_LATEST[r.src], age = last ? Math.round((new Date(TODAY) - new Date(last))/864e5) : null;
+    // The last column is the date alone. Its age in amber past 30 days said what the amber ring in
+    // the month after already says, so it went (the maintainer, 2026-12-10).
+    const last = DOC_LATEST[r.src];
     out += '<tr><td class="nm">'+r.nm+(shut ? ' <span style="color:var(--muted);font-weight:400">'+T("acct.closed_group")+'</span>' : '')+'</td>'+cells
-        +  '<td class="cnt" style="text-align:right;white-space:nowrap">'+(last ? dLong(last) : T("src.no_date"))
-        +  (age !== null && age > 30 && !docDone(r) ? ' <span style="color:#c98500;font-weight:700">'+T("src.age_days", {n: age})+'</span>' : '')+'</td></tr>';
+        +  '<td class="cnt" style="text-align:right;white-space:nowrap">'+(last ? dLong(last) : T("src.no_date"))+'</td></tr>';
   });
   out += '</table>';
   $("tracker").innerHTML = out;
