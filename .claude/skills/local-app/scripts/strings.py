@@ -251,8 +251,11 @@ S = {
     "m_more": {"en": "show all {n}", "zh": "显示全部 {n} 个", "fr": "tout afficher ({n})"},
     "m_moved_one": {"en": "moved: {n} purchase", "zh": "已改：{n} 笔", "fr": "déplacé : {n} achat"},
     "m_moved_many": {"en": "moved: {n} purchases", "zh": "已改：{n} 笔", "fr": "déplacés : {n} achats"},
-    "unanswered_keep": {"en": "Skipped ones stay as they are and won't be asked again.", "zh": "跳过的保持原样，以后不会再问。",
-                        "fr": "Les éléments passés restent tels quels et ne seront plus demandés."},
+    # said only when one was skipped, with how many (2026-12-11: it showed with none skipped)
+    "unanswered_keep_one": {"en": "You skipped {n}. It stays as it is and won't be asked again.", "zh": "跳过了 {n} 个，保持原样，以后不会再问。",
+                            "fr": "Vous en avez passé {n}. Il reste tel quel et ne sera plus demandé."},
+    "unanswered_keep_many": {"en": "You skipped {n}. They stay as they are and won't be asked again.", "zh": "跳过了 {n} 个，保持原样，以后不会再问。",
+                             "fr": "Vous en avez passé {n}. Ils restent tels quels et ne seront plus demandés."},
     "saving": {"en": "saving answers…", "zh": "正在保存答案…", "fr": "enregistrement des réponses…"},
     "saved_rebuilt": {"en": "answers saved — the page is rebuilt", "zh": "答案已保存——页面已重建", "fr": "réponses enregistrées — la page a été régénérée"},
     "not_saved": {"en": "not saved; the lines under step 3 say which answer was refused", "zh": "没保存；第 3 步下面的行说了哪条被拒绝", "fr": "non enregistré ; les lignes sous l’étape 3 indiquent quelle réponse a été refusée"},
@@ -327,7 +330,14 @@ S = {
     "settings": {"en": "Settings", "zh": "设置", "fr": "Réglages"},
     # — the panel, one step at a time (2026-11-12): what each view is called and says
     "first_last": {"en": "Last step: what the files could not say", "zh": "最后一步：文件里看不出来的", "fr": "Dernière étape : ce que les fichiers n’indiquaient pas"},
-    "v_step": {"en": "Step {i} of {n}", "zh": "第 {i} 步，共 {n} 步", "fr": "Étape {i} sur {n}"},
+    "v_step": {"en": "Step {i} of {n}: {name}", "zh": "第 {i} 步，共 {n} 步：{name}", "fr": "Étape {i} sur {n} : {name}"},
+    # the three steps by name: the line above the card says which one this is (the bar has no words)
+    "v_name_1": {"en": "Get the files", "zh": "取文件", "fr": "Obtenir les fichiers"},
+    "v_name_2": {"en": "Check and import", "zh": "检查并导入", "fr": "Vérifier et importer"},
+    "v_name_3": {"en": "Done", "zh": "完成", "fr": "Terminé"},
+    # step 1's button: it opens step 2, which looks at the files before anything is written
+    "v1_go_one": {"en": "Check {n} file", "zh": "检查 {n} 个文件", "fr": "Vérifier {n} fichier"},
+    "v1_go_many": {"en": "Check {n} files", "zh": "检查 {n} 个文件", "fr": "Vérifier {n} fichiers"},
     "v1_h": {"en": "Get this month's files", "zh": "拿到这个月的文件", "fr": "Obtenir les fichiers du mois"},
     "v1_s": {"en": "Download these from your bank, then drop them below.", "zh": "从银行下载这些文件，然后拖到下面。", "fr": "Téléchargez-les auprès de votre banque, puis déposez-les ci-dessous."},
     "v1_none_h": {"en": "Nothing to get this month", "zh": "这个月没有要拿的", "fr": "Rien à obtenir ce mois-ci"},
@@ -349,6 +359,12 @@ S = {
     # Done after an import: said for the doing, and the run of months from the second on
     # (streak.py). Never a word about the numbers here (2026-12-02).
     "done_h": {"en": "{month}'s import is done.", "zh": "{month}的导入完成了。", "fr": "{month} : importation terminée."},
+    # the import ran, but something step 1 lists is still to come: said first, not "done" (2026-12-11)
+    "done_short_h_one": {"en": "Imported. {n} thing is still missing.", "zh": "导入好了，还缺 {n} 项。",
+                         "fr": "Importation faite. Il manque encore {n} élément."},
+    "done_short_h_many": {"en": "Imported. {n} things are still missing.", "zh": "导入好了，还缺 {n} 项。",
+                          "fr": "Importation faite. Il manque encore {n} éléments."},
+    "done_short_back": {"en": "Back to step 1", "zh": "回到第 1 步", "fr": "Retour à l’étape 1"},
     "done_run": {"en": "You have kept it up to date {n} months in a row.", "zh": "你已经连续 {n} 个月按时更新。",
                  "fr": "Vous tenez vos comptes à jour depuis {n} mois consécutifs."},
     "month_names": {"en": "January,February,March,April,May,June,July,August,September,October,November,December",
@@ -589,7 +605,7 @@ def js_strings(lang):
             "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
             "r_raw",
             "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
-            "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "own_account", "spent_it", "lent_it", "lent_to", "lent_ph", "lent_save", "lent_need", "spent_on", "save_answers", "unanswered_keep", "go", "dry_hint",
+            "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "unanswered_keep", "own_account", "spent_it", "lent_it", "lent_to", "lent_ph", "lent_save", "lent_need", "spent_on", "save_answers", "unanswered_keep", "go", "dry_hint",
             "q_undo_card", "q_saved_one", "q_saving_one", "q_save_failed", "q_resume", "m_moved", "q_change",
             "q_sorted", "q_line", "q_to_line", "q_lookup", "q_lookup_tip", "q_when", "q_each", "q_more_n", "q_same_days", "q_same_day_acct",
             "q_nothing_else", "q_match", "q_every_week", "q_every_2weeks", "q_every_month", "q_on_weekday", "q_same_amount", "q_about",
@@ -648,7 +664,7 @@ W = {
     "w_files_2": {"en": "Broker exports (CSV)", "zh": "券商导出（CSV）", "fr": "Exportations de courtier (CSV)"},
     "w_files_3": {"en": "Screenshots of accounts abroad", "zh": "境外账户的截图", "fr": "Captures d’écran de comptes à l’étranger"},
     "w_long_1": {"en": "Download from each bank", "zh": "从每家银行下载", "fr": "Téléchargement auprès de chaque banque"}, "w_long_1v": {"en": "5–10 min", "zh": "5–10 分钟", "fr": "5 à 10 min"},
-    "w_long_2": {"en": "These five screens", "zh": "这里的五屏", "fr": "Ces cinq écrans"}, "w_long_2v": {"en": "5–8 min", "zh": "5–8 分钟", "fr": "5 à 8 min"},
+    "w_long_2": {"en": "These {n} screens", "zh": "这里的 {n} 屏", "fr": "Ces {n} écrans"}, "w_long_2v": {"en": "5–8 min", "zh": "5–8 分钟", "fr": "5 à 8 min"},
     "w_long_3": {"en": "Categorize what is left", "zh": "给剩下的归类", "fr": "Classer ce qui reste"}, "w_long_3v": {"en": "5–10 min", "zh": "5–10 分钟", "fr": "5 à 10 min"},
     "w_long_sum": {"en": "One bank and a broker", "zh": "一家银行加一家券商", "fr": "Une banque et un courtier"}, "w_long_sumv": {"en": "20–30 min", "zh": "20–30 分钟", "fr": "20 à 30 min"},
     "w_refused_format": {"en": "{name}: FIRE Toad cannot read this kind of file. It takes PDF, CSV, OFX and screenshots.",

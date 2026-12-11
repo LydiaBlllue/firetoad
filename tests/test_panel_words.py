@@ -1,0 +1,102 @@
+"""What the monthly panel and the setup say is what is true on the screen (DESIGN.md 6a, 2026-12-11).
+
+The usability review found five sentences that had stopped being true, each left behind by a
+later change: Done said "December's import is done" over three accounts' missing statements;
+"2 answered" under one card that stood for two e-Transfers; the note about skipped cards shown
+with none skipped; step 1's button said "Import 3 files" and opened the step that looks first;
+the setup said "these five screens" after a sixth was added. Each is now worked out from what the
+screen draws. The selftest's panel_words_check reads the same things back in a browser.
+"""
+import html
+import os
+import re
+import sys
+import unittest
+
+import _paths
+
+SCRIPTS = os.path.join(_paths.SKILLS, "local-app", "scripts")
+for _skill in ("local-app", "fetch-statements", "monthly-import"):
+    sys.path.insert(0, os.path.join(_paths.SKILLS, _skill, "scripts"))
+import panel  # noqa: E402
+import strings  # noqa: E402
+
+TEMPLATES = os.path.join(_paths.ROOT, "templates", "panel")
+REC = {"date": "2026-12-11"}
+SHORT = {"statements": [{"bank": "BMO", "state": "todo", "docs": [
+    {"key": "Chequing 4471", "shown": "Primary Chequing ·4471", "missing": ["2026-10", "2026-11"], "gaps": []},
+    {"key": "MasterCard 5518", "shown": "MasterCard ·5518", "missing": [], "gaps": [{"from": "2026-05-21", "to": "2026-06-20"}]},
+    {"key": "Savings 9032", "shown": "Savings Amplifier ·9032", "missing": [], "gaps": []}]}]}
+
+
+def read(name):
+    with open(os.path.join(TEMPLATES, name), encoding="utf-8") as fh:
+        return fh.read()
+
+
+class Done(unittest.TestCase):
+
+    def test_a_month_with_nothing_missing_says_done(self):
+        h = html.unescape(panel.done_head("en", REC, [], []))
+        self.assertIn("December's import is done.", h)
+        self.assertNotIn("doneshort", h)
+
+    def test_what_is_still_missing_is_said_first_and_named(self):
+        _, need, _ = panel.need_table("en", SHORT)
+        self.assertEqual([n for n, _ in need], ["Primary Chequing \u00b74471", "MasterCard \u00b75518"])
+        h = html.unescape(panel.done_head("en", REC, [], need))
+        self.assertIn("Imported. 2 things are still missing.", h)
+        self.assertNotIn("is done", h)
+        self.assertIn('data-go="1"', h)                 # the way back to step 1
+
+    def test_done_lists_exactly_step_1s_rows_still_needed(self):
+        st = dict(SHORT, exports=[{"from": "Wealthsimple", "key": "Holdings", "state": "todo"}])
+        step1, need, _ = panel.need_table("zh", st)
+        done = panel.done_head("zh", REC, [], need)
+        todo = lambda h: re.findall(r'<tr class="todo"><td>(.*?)</td><td>(.*?)</td></tr>', h)
+        self.assertEqual(todo(step1), todo(done))
+        self.assertEqual(len(todo(done)), 3)
+        self.assertIn("还缺 3 项", done)
+
+
+class Steps(unittest.TestCase):
+
+    def test_the_step_line_names_the_step_and_the_bar_names_each_segment(self):
+        self.assertEqual(strings.t("zh", "v_step", i=2, n=3, name=strings.t("zh", "v_name_2")), "第 2 步，共 3 步：检查并导入")
+        bars = panel.bars(2, "zh")
+        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["取文件", "检查并导入", "完成"])
+
+    def test_step_1s_button_says_it_checks(self):
+        self.assertEqual(strings.t("zh", "v1_go", n=3), "检查 3 个文件")
+        self.assertEqual(strings.t("en", "v1_go", n=1), "Check 1 file")
+
+
+class Cards(unittest.TestCase):
+    """The deck is drawn by the page; these hold the lines the count and the note depend on."""
+
+    def setUp(self):
+        self.page = read("panel.html")
+
+    def test_answered_counts_cards_not_rows(self):
+        m = re.search(r"function answer\(it, ch\)\{.*?\n    \}", self.page, re.S)
+        self.assertIsNotNone(m, "answer(it, ch) is gone")
+        body = m.group(0)
+        self.assertIn("if (!it.done) { it.done = true; answered++; }", body)
+        self.assertNotRegex(body, r"members \|\| \[it\]\)\.forEach\(function\(m\)\{[^}]*answered\+\+",
+                            "the count is of rows again: one card for two e-Transfers says 2 answered")
+
+    def test_the_skip_note_is_said_only_with_something_skipped(self):
+        self.assertIn("skipped ? TN('unanswered_keep', {n: skipped}) : ''", self.page)
+        self.assertIsNone(re.search(r'id="qkeep">[^<]', panel.questions("en", {"items": [{"kind": "merchant"}]}, False)),
+                          "the note is in the frame before anything was skipped")
+
+
+class Setup(unittest.TestCase):
+
+    def test_the_screens_are_counted_from_the_rail(self):
+        self.assertIn("fmt(W.w_long_2, {n: NAMES.length - 1})", read("setup.html"))
+        self.assertNotRegex(strings.t("zh", "w_long_2"), r"[一二三四五六七八九]屏")
+
+
+if __name__ == "__main__":
+    unittest.main()

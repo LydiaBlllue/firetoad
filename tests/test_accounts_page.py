@@ -194,7 +194,7 @@ class ThePanel(unittest.TestCase):
 
     def test_a_row_that_asks_leads_to_its_account(self):
         html, need, _ = panel.need_table("zh", self.ST, "/t/abc")
-        self.assertEqual(need, 2)
+        self.assertEqual(len(need), 2)
         self.assertIn('<a href="/t/abc/?lang=zh#p=acct&amp;ak=bmo-mc-5518">不再使用该账户？</a>', html)
         self.assertIn("ak=ws%20tfsa%2F1", html)                    # a typed balance asked for each month, too
         self.assertNotIn("bmo-chq-4471", html)                     # a row that asks for nothing has no link

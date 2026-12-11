@@ -128,13 +128,16 @@ def need_table(lang, st, base=""):
     """What is still needed, one account a row: the account left, what is missing right. Then
     one "How do I download from <bank>?" a bank, and the balances typed by hand under a fold.
     A table, not sentences (DESIGN.md 6a): "Primary Chequing 471: 2 missing (Oct, Nov)" was a
-    line of prose a row per account (2026-11-12). Returns (html, how many are needed)."""
+    line of prose a row per account (2026-11-12). Returns (html, the rows still needed, the
+    balances fold): the rows as (name, what) pairs, which Done says again (done_head)."""
     today = st.get("today") or ""
     stated = {x["account"]: x for x in st.get("stated") or []}
-    rows, hows, done, forms, shown, need = [], {}, [], [], set(), 0
+    rows, hows, done, forms, shown, need = [], {}, [], [], set(), []
 
     def line(name, what, cls=""):
         rows.append(f'<tr class="{cls}"><td>{e(name)}</td><td>{what}</td></tr>')
+        if cls == "todo":
+            need.append((name, what))
 
     def no_longer(key):
         # A row that asks for something every month is where an account no longer used shows up:
@@ -152,10 +155,7 @@ def need_table(lang, st, base=""):
             gaps = r.get("gaps") or []
             # what is still to fetch, the files already in the folder counted (status.still_missing)
             if r.get("missing") or gaps:
-                # the months after the last statement, then each stretch missing in between (1.4.0)
-                said = [months(lang, r["missing"])] if r.get("missing") else []
-                said += [t(lang, "gap_between", **{"from": day_s(lang, g["from"]), "to": day_s(lang, g["to"])}) for g in gaps]
-                line(r.get("shown") or r["key"], e(t(lang, "list_sep").join(said)) + no_longer(next(iter(r.get("accounts") or []), None)), "todo"); need += 1
+                line(r.get("shown") or r["key"], e(missing_said(lang, r)) + no_longer(next(iter(r.get("accounts") or []), None)), "todo")
                 parser = parser or r.get("parser")
             elif r.get("inbox"):
                 line(r.get("shown") or r["key"], e(t(lang, "in_folder")), "ok")
@@ -168,7 +168,7 @@ def need_table(lang, st, base=""):
             done.append(x["from"]); continue
         if x["state"] == "inbox":
             line(f'{x["from"]} {x["key"]}', e(t(lang, "in_folder")), "ok"); continue
-        line(f'{x["from"]} {x["key"]}', e(t(lang, "need_newer")), "todo"); need += 1
+        line(f'{x["from"]} {x["key"]}', e(t(lang, "need_newer")), "todo")
         if x["state"] == "todo":
             hows.setdefault(x["from"], []).append(e(x["key"]) + ": " + export_how(lang, x["from"], x["key"]))
     for kind in ("screenshots", "balances"):
@@ -177,7 +177,7 @@ def need_table(lang, st, base=""):
             if s["state"] == "ok":
                 done.append(s.get("inst") or s.get("name")); continue
             shown.add(s.get("account"))
-            line(name, e(t(lang, "need_balance")) + no_longer(s.get("account")), "todo"); need += 1
+            line(name, e(t(lang, "need_balance")) + no_longer(s.get("account")), "todo")
             if s.get("account") in stated:
                 forms.append(f'<div class="bal"><b>{e(name)}</b>'
                              + balance_form(lang, s.get("account"), s.get("capture"), today, bool(s.get("capture"))) + '</div>')
@@ -388,7 +388,7 @@ def questions(lang, q, importing):
     end = "" if importing else f'<button type="button" class="btn primary" id="save">{e(t(lang, "save_answers"))}</button>'
     return (f'<p class="q-of" id="qof"></p><div id="qdeck"></div>'
             f'<div class="act" id="qend" style="display:none">{end}'
-            f'<span class="hint">{e(t(lang, "unanswered_keep"))}</span></div>')
+            f'<span class="hint" id="qkeep"></span></div>')
 
 
 def merchants_list(lang, root):
@@ -425,15 +425,33 @@ def import_days(root):
     return [r.get("date") for r in recs or [] if isinstance(r, dict) and r.get("date")]
 
 
-def done_head(lang, rec, days):
+def missing_said(lang, r):
+    """What one document still lacks, as step 1 and Done both say it: the months after its last
+    statement, then each stretch missing in between (1.4.0)."""
+    said = [months(lang, r["missing"])] if r.get("missing") else []
+    said += [t(lang, "gap_between", **{"from": day_s(lang, g["from"]), "to": day_s(lang, g["to"])}) for g in r.get("gaps") or []]
+    return t(lang, "list_sep").join(said)
+
+
+def done_head(lang, rec, days, short=()):
     """The Done view's heading. After an import it is said for the doing, with the toad of the
     logo beside it (the page hops it once, panel.html): which month's import is done, and from
     the second month in a row, how long the run is. The numbers stay rows below, the same size
     whether they rose or fell (2026-12-02; DESIGN.md 5e). A run of one says nothing,
-    and a broken run is never mentioned."""
+    and a broken run is never mentioned.
+
+    With something still to come it says that instead, first, and what (2026-12-11): "the
+    import is done" over a month with three accounts' statements missing read as the month
+    being complete. `short` is step 1's own rows still needed (need_table), so the two screens
+    cannot list different things; the way back to step 1 is a link."""
     d = (rec or {}).get("date") or ""
     if not re.match(r"\d{4}-\d{2}-\d{2}$", d):
         return f'<h2>{e(t(lang, "v4_h"))}</h2>'
+    if short:
+        rows = "".join(f'<tr class="todo"><td>{e(name)}</td><td>{what}</td></tr>' for name, what in short)
+        return (f'<h2 id="doneshort">{e(t(lang, "done_short_h", n=len(short)))}</h2>'
+                f'<table class="tbl">{rows}</table>'
+                f'<p class="q"><a class="back1" href="#v1" data-go="1">{e(t(lang, "done_short_back"))}</a></p>')
     m = int(d[5:7])
     name = t(lang, "month_names").split(",")[m - 1]      # "September", "9月", "septembre"
     n = streak.months(days)
@@ -640,9 +658,11 @@ def current_step(st, q):
 VIEW_OF = {1: 1, 2: 1, 3: 2, 4: 2, 5: 3}     # the five states the user can be in → the three views
 
 
-def bars(view):
-    """The setup's own progress bar: four segments, done, here, to come. Each is a link to its view."""
-    return "".join(f'<a href="#v{i}" data-go="{i}" class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, 4))
+def bars(view, lang="en"):
+    """The panel's progress bar: three segments, done, here, to come. Each is a link to its view,
+    named for a screen reader; the line under it says the step's name (`v_step`)."""
+    return "".join(f'<a href="#v{i}" data-go="{i}" aria-label="{e(t(lang, f"v_name_{i}"))}" '
+                   f'class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, 4))
 
 
 def template(root, name="panel.html"):
@@ -753,7 +773,8 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     # the way on is always a button under the view, never only the bar at the top: the files
     # that can be read, else what is waiting to be categorized, else the page
     on = way_on(lang, items, v3_h, base)
-    v1_next = f'<button type="button" class="btn primary" data-go="2">{e(v2_h)}</button>' if ready else on
+    # it opens step 2, which looks first: it says so ("Check 3 files"), not "Import" (2026-12-11)
+    v1_next = f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "v1_go", n=ready))}</button>' if ready else on
     # step 2 carries the same way on, shown when there is nothing to import: from the start when
     # nothing in the folder can be read, else by the page once its look finds nothing
     v2_next = f'<span id="v2next"{" hidden" if ready or items else ""}>{on if not items else ""}</span>'
@@ -769,10 +790,11 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             # last step, when there is no dashboard yet to reach it from, does the panel carry the menu
             "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?first=1&amp;") if first else "",
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
-            "{{BARS}}": bars(view), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
-            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=3)),
+            "{{BARS}}": bars(view, lang), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
+            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=3, name="{name}")),
+            "{{STEP_NAMES}}": e(json.dumps([t(lang, f"v_name_{i}") for i in range(1, 4)], ensure_ascii=False)),
             "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
-            "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_HEAD}}": done_head(lang, rec, import_days(root)),
+            "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_HEAD}}": done_head(lang, rec, import_days(root), need),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>', "{{V2_NEXT}}": v2_next,

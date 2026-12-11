@@ -3722,6 +3722,119 @@ def panel_stays_check(root, base):
             "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
 
 
+def panel_words_check(root, base):
+    """What the monthly panel says is what its screen shows (2026-12-11, the usability review):
+    "2 answered" under one card that stood for two e-Transfers; the note about skipped cards with
+    none skipped; Done saying "December's import is done" over three accounts' missing statements;
+    step 1's button saying Import and opening the step that looks first; a bar with no words.
+    Walked in a real browser on a staged copy with the newest statements in inbox/: every card is
+    answered Not sure where it offers that and skipped where not, and the words are read back."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · panel words — not run: playwright is not installed"]
+    ws = os.path.join(base, "panel_words"); os.makedirs(ws); stage(root, ws)
+    man = fixtures_for(ws)
+    if not man:
+        return []
+    newest = {}
+    for m in man:
+        newest[m["doc"]] = max(newest.get(m["doc"], m), m, key=lambda x: os.path.basename(x["file"]))
+    for m in newest.values():
+        strip_statement(ws, m)
+    pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["demo"] = False
+    json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    subprocess.run([sys.executable, os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py")), ".", "--write"],
+                   cwd=ws, capture_output=True)
+    srv = os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py")
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            env=dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1"))
+    bad, said = [], ""
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ panel words: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 900, "height": 1000})
+            errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            text = lambda sel: pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; }", sel)
+            pg.goto(url + "/panel?lang=en#v1"); pg.wait_for_selector(".card.view.show")
+            # 1. the line over the card names the step; each segment of the bar is named
+            if text("#stepof") != "Step 1 of 3: Get the files":
+                bad.append(f"step 1's line says {text('#stepof')!r}")
+            names = pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.getAttribute('aria-label'))")
+            if names != ["Get the files", "Check and import", "Done"]:
+                bad.append(f"the bar's segments are named {names}")
+            # 2. step 1's button says what it does: it opens the step that looks first
+            go1 = text('.card.view.show [data-go="2"]') or ""
+            if not re.match(r"Check \d+ files?$", go1):
+                bad.append(f"step 1's button says {go1!r}")
+            pg.locator('.card.view.show [data-go="2"]').click()
+            pg.wait_for_selector("#qdeck .cq", timeout=180000)
+            # 3. every card: Not sure where offered, else skipped; then the count and the note
+            answered = skipped = 0
+            for _ in range(200):
+                if pg.locator("#qdeck .foot").count():          # the deck's end: the count under it
+                    break
+                pg.wait_for_selector("#qdeck .cq .nav.skip, #qdeck .cq .pl.big.sel, #qdeck .foot", timeout=20000)
+                if pg.locator("#qdeck .foot").count():
+                    break
+                ns, sk = pg.locator("#qdeck .cq .unsure"), pg.locator("#qdeck .cq .skip")
+                if ns.count():
+                    ns.first.click(); answered += 1
+                elif sk.count():
+                    sk.first.click(); skipped += 1
+                else:                          # "that's enough for now": the cards after it are not drawn
+                    pg.locator("#qdeck .cq .pl.big.sel").first.click()
+                pg.wait_for_timeout(200)
+            foot, keep = text("#qdeck .foot"), text("#qkeep") or ""
+            if foot != f"{answered} answered":
+                bad.append(f"{answered} card(s) answered, and the deck says {foot!r}")
+            if bool(keep) != bool(skipped) or (skipped and f"skipped {skipped}." not in keep):
+                bad.append(f"{skipped} card(s) skipped, and the note says {keep!r}")
+            # 4. the import; then Done and step 1 say the same about what is still missing
+            pg.locator("#go").click()
+            pg.wait_for_selector("#goon", state="visible", timeout=300000)
+            pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
+            todo = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"1\"] tr.todo td:first-child')].map(t => t.textContent.trim())")
+            done = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"3\"] tr.todo td:first-child')].map(t => t.textContent.trim())")
+            head = text('.card.view[data-view="3"] h2') or ""
+            if todo != done:
+                bad.append(f"step 1 lists {todo} as still missing, Done lists {done}")
+            if todo and ("is done" in head or str(len(todo)) not in head):
+                bad.append(f"{len(todo)} thing(s) still missing, and Done says {head!r}")
+            if not todo and "is done" not in head:
+                bad.append(f"nothing missing, and Done says {head!r}")
+            if not answered:
+                bad.append("no card offered Not sure, so the count of answers was not read")
+            said = (f"{answered} answered and {skipped} skipped were counted as such; "
+                    f"Done named the {len(todo)} thing(s) step 1 lists as missing")
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:
+        bad.append("the walk stopped at " + str(e_).strip().split("\n")[0][:140])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ panel words: " + "; ".join(bad)]
+    return ["  ✓ panel words: the step line and the bar name the step; step 1's button says Check; " + said]
+
+
 def ai_sidecar_check(root, base):
     """AI assist (ai.py; 1.1.0). On a fresh workspace built from two card statements (every
     merchant new), a mock OpenAI-shaped server on loopback answers every merchant "Travel" — and,
@@ -3956,7 +4069,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above
