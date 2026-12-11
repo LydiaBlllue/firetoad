@@ -9,51 +9,6 @@
   "zh": "⚠ 未知",
   "fr": "⚠ Inconnu"
  },
- "acct.card_cash": {
-  "en": "Cash on hand",
-  "zh": "日常资金",
-  "fr": "Liquidités disponibles"
- },
- "acct.card_gaps_many": {
-  "en": "{n} unknown amounts affect net worth",
-  "zh": "{n} 项金额不明，影响净值",
-  "fr": "{n} montants inconnus ont une incidence sur la valeur nette"
- },
- "acct.card_gaps_one": {
-  "en": "1 unknown amount affects net worth",
-  "zh": "1 项金额不明，影响净值",
-  "fr": "{n} montant inconnu a une incidence sur la valeur nette"
- },
- "acct.card_invested": {
-  "en": "Portfolio",
-  "zh": "投资组合",
-  "fr": "Portefeuille"
- },
- "acct.card_net_worth": {
-  "en": "Net worth",
-  "zh": "净值",
-  "fr": "Valeur nette"
- },
- "acct.card_net_worth_status_many": {
-  "en": "{n} accounts at {m} institutions",
-  "zh": "{m} 家机构的 {n} 个账户",
-  "fr": "{n} comptes dans {m} institutions"
- },
- "acct.card_net_worth_status_one": {
-  "en": "1 account at 1 institution",
-  "zh": "1 家机构的 1 个账户",
-  "fr": "{n} compte dans une institution"
- },
- "acct.card_net_worth_status_one_inst": {
-  "en": "{n} accounts at 1 institution",
-  "zh": "1 家机构的 {n} 个账户",
-  "fr": "{n} comptes dans une institution"
- },
- "acct.card_you_owe": {
-  "en": "You owe",
-  "zh": "负债",
-  "fr": "Vous devez"
- },
  "acct.close_after": {
   "en": "Earlier months stay as they are. Its statements are no longer asked for.",
   "zh": "此前各月的记录保持不变。此后不再需要该账户的对账单。",
@@ -209,16 +164,6 @@
   "zh": "全部",
   "fr": "Tous"
  },
- "acct.fold_count_many": {
-  "en": "{n} accounts",
-  "zh": "{n} 个账户",
-  "fr": "{n} comptes"
- },
- "acct.fold_count_one": {
-  "en": "1 account",
-  "zh": "1 个账户",
-  "fr": "{n} compte"
- },
  "acct.for_none": {
   "en": "—",
   "zh": "—",
@@ -343,6 +288,21 @@
   "en": "You said this statement cannot be had; its months stay out of comparisons.",
   "zh": "已确认无法取得该对账单，相关月份仍不参与月度对比。",
   "fr": "Vous avez indiqué que ce relevé ne peut pas être obtenu ; les mois concernés restent exclus des comparaisons."
+ },
+ "acct.stmt_missing": {
+  "en": "{months} statement missing",
+  "zh": "缺{months}对账单",
+  "fr": "Relevé de {months} manquant"
+ },
+ "acct.stmt_missing_n": {
+  "en": "{n} months of statements missing",
+  "zh": "缺 {n} 个月的对账单",
+  "fr": "{n} mois de relevés manquants"
+ },
+ "acct.stmt_year": {
+  "en": "Statements in {year}",
+  "zh": "{year} 年对账单",
+  "fr": "Relevés de {year}"
  },
  "acct.th_account": {
   "en": "Account",
@@ -1413,26 +1373,6 @@
   "en": "Nothing yet.",
   "zh": "暂无数据。",
   "fr": "Rien pour l’instant."
- },
- "common.fold_count_account": {
-  "en": "{n} accounts",
-  "zh": "{n} 个账户",
-  "fr": "{n} comptes"
- },
- "common.fold_count_account_one": {
-  "en": "1 account",
-  "zh": "1 个账户",
-  "fr": "{n} compte"
- },
- "common.fold_count_holding": {
-  "en": "{n} holdings",
-  "zh": "{n} 项持仓",
-  "fr": "{n} placements"
- },
- "common.fold_count_holding_one": {
-  "en": "1 holding",
-  "zh": "1 项持仓",
-  "fr": "{n} placement"
  },
  "common.full_stop": {
   "en": ". ",
@@ -4524,11 +4464,6 @@
   "zh": "设置",
   "fr": "Réglages"
  },
- "nav.src": {
-  "en": "Statements",
-  "zh": "对账单",
-  "fr": "Relevés"
- },
  "nav.subs": {
   "en": "Subscriptions",
   "zh": "订阅",
@@ -5794,11 +5729,6 @@
   "zh": "{n} 天",
   "fr": "{n} j"
  },
- "src.filed_each_month": {
-  "en": "Filed each month",
-  "zh": "每月归档情况",
-  "fr": "Réception mensuelle"
- },
  "src.key_done": {
   "en": "Received",
   "zh": "已收到",
@@ -5818,26 +5748,6 @@
   "en": "—",
   "zh": "—",
   "fr": "—"
- },
- "src.none_typed": {
-  "en": "No statement is owed yet: every account is typed by hand. Once a statement is added in the monthly import, each month’s arrival is recorded here.",
-  "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，此处按月记录是否收到。",
-  "fr": "Aucun relevé n’est attendu pour l’instant : tous les comptes sont saisis à la main. Dès qu’un relevé est ajouté lors de l’importation mensuelle, l’arrivée de chaque mois est notée ici."
- },
- "src.th_last_in": {
-  "en": "Last received",
-  "zh": "最近收到",
-  "fr": "Dernière réception"
- },
- "src.th_month_initial": {
-  "en": "J F M A M J J A S O N D",
-  "zh": "1 2 3 4 5 6 7 8 9 10 11 12",
-  "fr": "J F M A M J J A S O N D"
- },
- "src.th_source": {
-  "en": "Statement",
-  "zh": "对账单",
-  "fr": "Relevé"
  },
  "subs.active_badge": {
   "en": "● Active",
