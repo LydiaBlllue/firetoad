@@ -285,5 +285,58 @@ class TheRoute(unittest.TestCase):
             self.app.do_close("")
 
 
+
+class TheRoleScreen(unittest.TestCase):
+    """What an account is for, changed beside the list (set_role.py, 2026-12-11)."""
+    def test_it_asks_the_app_what_would_move_before_it_writes(self):
+        self.assertIn('fetch("api/account/role"', PAGE)
+        self.assertIn("roleCall({key: ask.key, role: ask.role})", PAGE)        # the look, no write
+        self.assertIn("write: true", fn("roleWrite"))
+
+    def test_the_button_is_on_money_the_user_owns_and_only_in_the_app(self):
+        self.assertIn('canRole = canWrite && a.side !== "liability" && !isLoan && !a.closed', PAGE)
+
+    def test_the_four_purposes_are_the_net_worth_parts_names(self):
+        for k in ("nw.part.cash", "nw.part.for_fire", "nw.part.set_aside", "nw.part.other"):
+            self.assertIn('"' + k + '"', PAGE)
+
+    def test_the_set_aside_card_is_not_shown_with_nothing_set_aside(self):
+        self.assertIn('!EARMARK.length ? "" : stat(term("set_aside"', PAGE)
+
+
+class TheRoleRoute(unittest.TestCase):
+    """POST /api/account/role: shaped like closing — a look takes no lock, a write is one at a time."""
+    setUp, row = TheRoute.setUp, TheRoute.row
+    def test_a_look_says_what_would_move_and_writes_nothing(self):
+        res, busy = self.app.do_role("ws-tfsa", "set-aside")
+        self.assertIsNone(busy)
+        self.assertFalse(res["written"])
+        self.assertLess(res["after"]["portfolio"], res["before"]["portfolio"])
+        self.assertEqual(self.row("ws-tfsa")["role"], "grow")
+        self.assertIsNone(self.app.lock.acquire("test")); self.app.lock.release()
+
+    def test_a_write_changes_it_and_a_second_changes_it_back(self):
+        done = mock.Mock(stdout="", returncode=0)
+        with mock.patch.object(close_account.subprocess, "run", return_value=done):
+            res, busy = self.app.do_role("ws-tfsa", "set-aside", write=True)
+            self.assertTrue(res["written"] and busy is None)
+            self.assertEqual((self.row("ws-tfsa")["role"], self.row("ws-tfsa")["reach"]), ("set-aside", "spoken"))
+            self.app.do_role("ws-tfsa", "grow", write=True)
+        self.assertEqual((self.row("ws-tfsa")["role"], self.row("ws-tfsa")["reach"]), ("grow", "today"))
+
+    def test_a_role_write_waits_while_something_else_runs(self):
+        self.assertIsNone(self.app.lock.acquire("import"))
+        try:
+            res, busy = self.app.do_role("ws-tfsa", "set-aside", write=True)
+        finally:
+            self.app.lock.release()
+        self.assertEqual((res, busy), (None, "import"))
+        self.assertEqual(self.row("ws-tfsa")["role"], "grow")
+
+    def test_no_key_or_role_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.app.do_role("ws-tfsa", "")
+
+
 if __name__ == "__main__":
     unittest.main()
