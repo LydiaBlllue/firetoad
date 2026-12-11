@@ -42,8 +42,10 @@ def years_to(portfolio, target, monthly, r):
     return math.log((target + c / r) / (portfolio + c / r)) / math.log(1 + r)
 
 
-def months_used(cashflow, spending, stmt_end, skip, today):
-    """[{m, income, spend}] for the full, closed months before this one that have both."""
+def months_all(cashflow, spending, stmt_end, skip, today):
+    """[{m, income, spend}] for every full, closed month before this one that has both, oldest
+    first. Income's *Kept each month* lists them by the year on the pills; the rate is the last
+    twelve (months_used)."""
     inc = {r["ym"]: (r.get("payroll") or 0) + (r.get("other") or 0) for r in cashflow or []}
     out = []
     for m in usual.usable(spending, stmt_end, skip):
@@ -52,7 +54,12 @@ def months_used(cashflow, spending, stmt_end, skip, today):
         s = usual.compared(spending, m)
         if s > 0:
             out.append({"m": m, "income": inc[m], "spend": s})
-    return out[-usual.WINDOW:]
+    return out
+
+
+def months_used(cashflow, spending, stmt_end, skip, today):
+    """The months the rate is the ratio of: the last twelve of months_all."""
+    return months_all(cashflow, spending, stmt_end, skip, today)[-usual.WINDOW:]
 
 
 def pace(wsdep, today, plan_invest):
@@ -68,15 +75,18 @@ def measured(cashflow, spending, stmt_end, skip, today, portfolio, plan_base=Non
              plan_invest=0, set_aside=(), growth=5):
     """The SAVINGS constant (FINANCE.md §1a): the years to financial independence at the pace
     money really reaches the broker, the table the slider reads, and — with three full months of
-    income and spending — the savings rate and what the money kept each month does.
-    {} when there is no target to count to: no planning figure and nothing measured."""
-    rows = months_used(cashflow, spending, stmt_end, skip, today)
+    income and spending — the savings rate and what the money kept each month does. `months` is
+    every full month with both, whatever else there is: Income lists it by year.
+    {"months": …} alone when there is no target to count to: no planning figure and nothing measured."""
+    every = months_all(cashflow, spending, stmt_end, skip, today)
+    months = [{"m": r["m"], "income": round(r["income"], 2), "spend": round(r["spend"], 2)} for r in every]
+    rows = every[-usual.WINDOW:]
     have = len(rows) >= usual.ENOUGH
     inc = sum(r["income"] for r in rows) / len(rows) if have else None
     spend = sum(r["spend"] for r in rows) / len(rows) if have else None
     target = (plan_base or spend or 0) * 12 * YEARS
     if not target:
-        return {}
+        return {"months": months} if months else {}
     rs = [round((growth - 1) / 100, 4), round(growth / 100, 4), round((growth + 1) / 100, 4)]
     inv, n = pace(wsdep, today, plan_invest)
     p = portfolio or 0
@@ -88,7 +98,8 @@ def measured(cashflow, spending, stmt_end, skip, today, portfolio, plan_base=Non
            "returns": rs, "growth": growth, "fromPlan": not plan_base,
            "years": yrs(inv),
            # the slider: investing this much more a month, from nothing to MORE_TOP
-           "more": [{"more": m, "years": yrs(inv + m)} for m in range(0, MORE_TOP + 1, MORE_STEP)]}
+           "more": [{"more": m, "years": yrs(inv + m)} for m in range(0, MORE_TOP + 1, MORE_STEP)],
+           "months": months}
     if have:
         keep = inc - spend
         jobs = [["Invested", inv]] + [[n_, float(a)] for n_, a in set_aside]
