@@ -129,6 +129,7 @@ import panel  # noqa: E402
 import identify  # noqa: E402  which document a file in inbox/ is, by what it says
 import rates  # noqa: E402  the Bank of Canada's exchange rates, at most once a day
 import rebuild  # noqa: E402  MAIN_NAMES
+import set_role  # noqa: E402  what an account's money is for, changed
 import setting  # noqa: E402  one of the user's numbers, changed
 import skip_month  # noqa: E402  a month left out of a usual month, or counted again
 import status  # noqa: E402
@@ -658,6 +659,29 @@ class App:
         finally:
             self.lock.release()
         log.info("account %s %s: %s", key, "reopened" if reopen else "closed", "written" if res.get("written") else "refused")
+        return res, None
+
+    def do_role(self, key, role, write=False):
+        """What an account's money is for, changed from the dashboard's Accounts page
+        (set_role.py). Shaped like do_close: without `write` a look only — the portfolio, the
+        money set aside and the FIRE progress before and after — and no lock taken; with it,
+        answered when the purpose is written and the page rebuilt. Returns (result, busy)."""
+        if not key or not role:
+            raise ValueError("an account's key and a purpose are needed")
+        if not write:
+            return set_role.run(self.root, str(key), str(role)), None
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire("role")
+        if held:
+            return None, held
+        try:
+            res = set_role.run(self.root, str(key), str(role), write=True)
+        finally:
+            self.lock.release()
+        log.info("account %s purpose %s: %s", key, role, "written" if res.get("written") else "refused")
         return res, None
 
     def save_inbox(self, parts):
@@ -1219,6 +1243,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
                     return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
                                                    "tied": res.get("tied")}, t0)
+                return self._json(200, True, verbs.public(res), t0)
+            elif path == "/api/account/role":
+                res, busy = app.do_role(body.get("key"), body.get("role"), body.get("write", False))
+                if busy:
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                if body.get("write") and not res.get("written"):
+                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused")}, t0)
                 return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/lang":
                 if not languages.known(body.get("lang")):

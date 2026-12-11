@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Change what an account is for.** Open an account on Accounts and choose cash on hand,
+  portfolio, set aside or non-financial; before anything is saved it says how the portfolio, the
+  money set aside and FIRE progress change. Portfolio shows no Set aside card when nothing is.
 - **Holdings is part of Portfolio.** The table of every holding sits under the three rings; click
   a slice, or its name, to list only the holdings in it, and × to see them all again.
 - **Monthly spending is gone; leave out an unusual month on Year.** Its monthly average and chart

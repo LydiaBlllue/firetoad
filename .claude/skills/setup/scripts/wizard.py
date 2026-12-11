@@ -42,7 +42,6 @@ ROLES = [("buffer", "Cash on hand", "cash I spend from or keep on hand"),
          ("grow", "Long-term investments", "invested for the long run — the portfolio"),
          ("set-aside", "Set aside", "already has a purpose: a first home, an emergency fund"),
          ("none", "Non-financial assets", "a home, a car — counted, neither growing nor spent")]
-REACH_OF_ROLE = {"buffer": "today", "set-aside": "spoken", "none": "locked"}
 IGNORE = {"README.txt", ".gitkeep", ".DS_Store"}
 
 
@@ -239,7 +238,7 @@ def merge(draft, answers, today):
             continue
         if row.get("role") in dict((k, l) for k, l, _ in ROLES) and acc.get("kind") not in scaffold.DEBT_KINDS:
             acc["role"] = row["role"]
-            acc["reach"] = REACH_OF_ROLE.get(row["role"], acc.get("reach") or "today")
+            acc["reach"] = scaffold.reach_for(acc, row["role"])
         if row.get("cur") in ("CAD", "USD") and (acc.get("doc") or {}).get("parser") == "csv":
             acc["cur"] = row["cur"]
         bal = _num(row.get("balance"))
@@ -269,8 +268,8 @@ def merge(draft, answers, today):
             acc["asof"] = today
         if kind not in scaffold.DEBT_KINDS:
             acc.update({k: v for k, v in scaffold.default_axes(acc).items() if k in ("role", "reach")})
-            if row.get("role") in REACH_OF_ROLE or row.get("role") == "grow":
-                acc["role"] = row["role"]; acc["reach"] = REACH_OF_ROLE.get(row["role"], acc["reach"])
+            if row.get("role") in scaffold.CHOSEN_ROLES:
+                acc["role"] = row["role"]; acc["reach"] = scaffold.reach_for(acc, row["role"])
         a.setdefault("accounts", []).append(acc)
     # the plan: flows
     plan = a.setdefault("plan", {})

@@ -109,6 +109,36 @@
   "zh": "该账户余额为 0，停用后净值不变。",
   "fr": "Le solde de ce compte est de 0. Le fermer ne change pas la valeur nette."
  },
+ "acct.role_btn": {
+  "en": "Change what it is for",
+  "zh": "更改用途",
+  "fr": "Changer l’usage"
+ },
+ "acct.role_title": {
+  "en": "What {account} is for",
+  "zh": "{account} 的用途",
+  "fr": "Usage de {account}"
+ },
+ "acct.role_now": {
+  "en": "now",
+  "zh": "当前",
+  "fr": "actuel"
+ },
+ "acct.role_pick": {
+  "en": "Choose what this account's money is for. Net worth does not change; what changes is which totals count it.",
+  "zh": "请选择该账户资金的用途。净值不变，变化的是它计入哪一项合计。",
+  "fr": "Choisissez l’usage de l’argent de ce compte. La valeur nette ne change pas ; ce qui change, ce sont les totaux qui le comptent."
+ },
+ "acct.role_after": {
+  "en": "Net worth does not change. The portfolio figures recorded at earlier updates stay as they were.",
+  "zh": "净值不变。此前各次导入记录的投资组合金额保持不变。",
+  "fr": "La valeur nette ne change pas. Les montants du portefeuille enregistrés lors des mises à jour précédentes restent inchangés."
+ },
+ "acct.role_do": {
+  "en": "Change",
+  "zh": "确定更改",
+  "fr": "Changer"
+ },
  "acct.closed_before": {
   "en": "Balance before",
   "zh": "停用前的余额",

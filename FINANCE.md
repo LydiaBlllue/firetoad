@@ -381,6 +381,17 @@ it holds, and it shows "—" in the percentage column. It is one value of one ax
 `exclude.accounts` list `rules.json` used to carry said the same thing twice and is gone since
 findata schema 7.
 
+What an account is for is the user's to say, at the setup and at any time after: the Accounts
+page opens an account and offers the four purposes a user owns money for — cash on hand,
+portfolio, set aside, non-financial — and `set_role.py` writes the choice (2026-12-11). It
+writes `role` and the `reach` that follows from it (`scaffold.reach_for`, the interview's own
+rule: set aside is spoken for, non-financial is locked, an RRSP in the portfolio costs, money
+abroad stays abroad), and nothing else. Net worth does not move; the portfolio, the money set
+aside and FIRE progress do, and the screen says by how much before anything is written. The
+snapshots earlier updates recorded are history and keep the portfolio they had. A debt has no
+purpose of its own, money lent stays a loan, and a closed account is in no total — all three are
+refused.
+
 ## 8. The model: balance items and flows
 
 > **Both halves are live**: 8a since findata schema 4, 8b since schema 5 (2026-09-10;
