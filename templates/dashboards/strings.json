@@ -6278,5 +6278,15 @@
   "en": "Property",
   "zh": "房产",
   "fr": "Immobilier"
+ },
+ "shell.side_hide": {
+  "en": "Hide the sidebar",
+  "zh": "收起侧栏",
+  "fr": "Masquer la barre latérale"
+ },
+ "shell.side_show": {
+  "en": "Show the sidebar",
+  "zh": "展开侧栏",
+  "fr": "Afficher la barre latérale"
  }
 }

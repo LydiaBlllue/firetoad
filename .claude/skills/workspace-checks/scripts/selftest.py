@@ -599,6 +599,9 @@ def m_render_account_by_key(r):
     # the Accounts page's transactions name their account by its key again, not by its one name
     # ("bmo-chq-4471" beside "Primary Chequing ·4471": four names for one account, 2026-12-11)
     edit(r, main_dash(r), lambda s: s.replace('{h:T("acct.col_account"), c: r => esc(acctName(r.acct)),', '{h:T("acct.col_account"), c: r => esc(r.acct),', 1))
+def m_render_side_no_strip(r):
+    # the sidebar's toggle is pressed and nothing folds: the column stays 210px and the content as narrow
+    edit(r, main_dash(r), lambda s: s.replace("body.side-mini .side{width:44px}", "body.side-mini .side{width:210px}", 1))
 def m_render_empty_card(r):
     # Home fills a card even when it has no number for it
     edit(r, main_dash(r), lambda s: s.replace("    const html = C[k]();\n    if(html) shown.push({k, html});",
@@ -713,6 +716,7 @@ CASES = [
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),
+    ("R12", "the sidebar does not fold to a strip",          m_render_side_no_strip, "render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),
     ("R7", "a spending page shown with no statement",       m_render_spending_shown, "render"),
     ("R7", "one of a thing, said with a plural",            m_render_one_plural,  "render"),

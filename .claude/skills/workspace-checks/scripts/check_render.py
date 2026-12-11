@@ -369,6 +369,58 @@ def states(src):
     return out
 
 
+# R12: the sidebar folds to a strip and opens again (2026-12-11, DESIGN.md §5a). Folded, it is
+# a strip no wider than 60px whose buttons — open it, the monthly import, Settings — are inside
+# the window and are what a click there lands on; the content column is wider, its charts are
+# drawn again for that width, and nothing scrolls sideways. The page loaded again is still
+# folded, and opened again the pages are back.
+FOLD = r"""
+async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const main = document.querySelector('.main'), side = document.querySelector('.side');
+  const chart = () => Math.max(0, ...[...main.querySelectorAll('svg[viewBox]')]
+    .filter(s => s.getClientRects().length).map(s => +s.getAttribute('viewBox').split(' ')[2] || 0));
+  const w0 = main.clientWidth, c0 = chart();
+  document.getElementById('sideTog').click(); await wait(450);
+  const out = {side: side.getBoundingClientRect().width, grew: main.clientWidth - w0, chart0: c0, chart1: chart(),
+               sideways: main.scrollWidth - main.clientWidth, missed: []};
+  ['sideTog', 'toPanel', 'sideSet'].forEach(id => {
+    const b = document.getElementById(id);
+    if (!b || b.hidden) return;
+    const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!r.width || r.top < 0 || r.bottom > innerHeight || r.right > innerWidth || !hit || !b.contains(hit)) out.missed.push(id);
+  });
+  return out;
+}
+"""
+UNFOLD = r"""
+async () => {
+  const folded = document.querySelector('.side').getBoundingClientRect().width;
+  document.getElementById('sideTog').click(); await new Promise(r => setTimeout(r, 450));
+  return {folded, open: document.querySelector('.side').getBoundingClientRect().width,
+          pages: document.querySelectorAll('#sideNav button').length && document.getElementById('sideNav').offsetHeight > 0};
+}
+"""
+
+
+def probe_fold(path):
+    """R12 in its own browser: fold the sidebar in the narrowest and a wide window, short."""
+    from playwright.sync_api import sync_playwright
+    out = {}
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for w in (WIDTHS[0], WIDTHS[-2]):
+            pg = b.new_page(viewport={"width": w, "height": SHORT[0]})
+            pg.goto("file://" + os.path.abspath(path)); pg.wait_for_timeout(300)
+            r = pg.evaluate(FOLD)
+            pg.reload(); pg.wait_for_timeout(300)                 # the state is in the address too
+            r.update(pg.evaluate(UNFOLD))
+            out[w] = r
+            pg.close()
+        b.close()
+    return out
+
+
 def probe_more(path):
     """R6 and R7, in their own browser: the sidebar in short windows, then each kind of user."""
     import tempfile
@@ -520,6 +572,26 @@ def check(path):
                 err("R6", f"1120×{h}: the sidebar entry '{k}' cannot be scrolled into the window", "conform")
     if not any(reach.values()):
         note("R6", f"every sidebar entry reachable at {' and '.join(map(str, SHORT))}px tall")
+    # -- R12 the sidebar folds to a strip and opens again ------------------------------------
+    fold, bad12 = probe_fold(path), 0
+    for w, r in fold.items():
+        at = f"{w}×{SHORT[0]}"
+        if r["side"] > 60:
+            err("R12", f"{at}: the sidebar folded is {r['side']:.0f}px wide, not a strip", "conform"); bad12 += 1
+        if r["grew"] < 120:
+            err("R12", f"{at}: folding the sidebar widened the content by {r['grew']}px", "conform"); bad12 += 1
+        if r["chart0"] and r["chart1"] <= r["chart0"]:
+            err("R12", f"{at}: the charts were not drawn again for the wider column ({r['chart0']} → {r['chart1']}px)", "conform"); bad12 += 1
+        if r["sideways"] > 1:
+            err("R12", f"{at}: folded, the content scrolls sideways by {r['sideways']}px", "conform"); bad12 += 1
+        for m in r["missed"]:
+            err("R12", f"{at}: the strip's button #{m} is outside the window or under something else", "conform"); bad12 += 1
+        if r["folded"] > 60:
+            err("R12", f"{at}: the page loaded again opened the sidebar it had folded", "conform"); bad12 += 1
+        if r["open"] < 150 or not r["pages"]:
+            err("R12", f"{at}: opened again, the sidebar is {r['open']:.0f}px wide and its pages are not back", "conform"); bad12 += 1
+    if not bad12:
+        note("R12", f"the sidebar folds to a strip and opens again at {' and '.join(map(str, fold))}px wide")
     # -- R7 every kind of user gets a page that draws, cards with numbers, and the right pages ---
     told = set()
     for name, waits, r in made:

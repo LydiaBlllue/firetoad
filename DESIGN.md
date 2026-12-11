@@ -120,6 +120,15 @@
     above a 1px rule) — the way to the monthly import, Settings and the version — which never
     moves. Both ways out of the page are in the window at any height (2026-12-11: in a 820px
     window they were below its bottom edge; R6 holds it at 700 and 800px).
+  - **The sidebar folds to a strip** (2026-12-11, the maintainer's choice of three drawn
+    candidates). A button beside the wordmark folds it to 44px; what stays is that button,
+    to open it again, and the foot's two ways out — the monthly import and Settings — as icons,
+    each named by a tooltip. The pages come back only with the sidebar: an icon for each of 14
+    pages would be 14 pictures to learn. The content column takes the width, and the charts
+    are drawn again for it once the sidebar has moved (180ms; none under reduced motion).
+    Folded is page state like a shut group (`side=1` in the address and localStorage), so the
+    page loaded again is still folded; nothing folds by itself at any window width. R12 holds
+    it at 800 and 1440px wide.
   - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
     it — amber `#c98500` = look at this, red `#d03b3b` = a rule is broken or something is due.
     A new rule is wired into it.
