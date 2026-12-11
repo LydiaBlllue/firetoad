@@ -140,8 +140,11 @@ the day work stops: past it, working is a choice.
   rate. **Government** money (a tax refund, the
   GST/HST credit, a benefit) is counted with Other income. Rent, a bill, cash taken
   out and a bank's fee are money out, never income: they are spending (§3a).
-- Investment income (dividends, interest, stock lending, withholding tax) is shown on its own on
-  the Income → Investment income page and is not part of the income figure.
+- Investment income (dividends, interest, stock lending, withholding tax) is the Investment line
+  of the year's income on the Income page, split into those four under it, with the holdings that
+  paid the dividends; every figure is the year's (2026-12-11: its own page summed every year, and
+  averaged only the months that paid). It is not part of the income the savings rate is measured
+  on (§1a), which is what work delivered.
 - **Rewards** — a card's cash back, points turned into money — are income, on a line of their
   own in the year by source and never pay. The import files a card credit that names cash back
   or a redemption into `rewards.csv` (a fact, tagged with its statement like every row); like

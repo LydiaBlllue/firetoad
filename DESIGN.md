@@ -137,8 +137,8 @@
   hand-aligned table heading written outside them; the one grouped table not yet moved (Accounts)
   says so on its line. In 2.0 the two become the component library's Card and Table.
 
-<!-- LINT:PAGES pages=14 sections=4 -->
-- **The pages**: 14 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
+<!-- LINT:PAGES pages=13 sections=4 -->
+- **The pages**: 13 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
   `NAV`**, so changing the navigation means changing this table too — and the page count, the
   sidebar list and the minimum width stated in `README.md`, and every path the README hands the
   reader:
@@ -147,12 +147,12 @@
   | — | Home (four cards, net worth in one card, net worth over time). It belongs to no stage |
   | Get started | Accounts · Income · Monthly spending · Yearly spending · Subscriptions |
   | Set a goal | FIRE |
-  | Stay on track | Budget · Portfolio · Performance · Investment income |
+  | Stay on track | Budget · Portfolio · Performance |
   | After FIRE | Drawdown & care |
   | — | The Glossary: reference, for every stage, at the foot of the sidebar, under the pages still waiting for their data; then Settings, alone, with a gear, where the language is chosen (Settings › Language) |
 
   **What a page waits for** (`WAITS`): Income a chequing statement; Portfolio,
-  Performance a broker's holdings; Investment income a broker's activity; FIRE a FIRE
+  Performance a broker's holdings; FIRE a FIRE
   goal or a number for it (years to financial independence: a target and money reaching the
   broker, 1.0.5); Drawdown & care a FIRE goal and something invested. A page that waits is folded under
   *Waiting for data*, saying what it waits for, and comes back by itself.
@@ -245,12 +245,18 @@
   a borrower paid back, which is never income, and the months by source. No *Kept* here (1.0.6):
   the one share of income on the page is the savings rate, on FIRE, measured on what work
   brought in; a share that counted gifts as earned said something else under the same word.
-- **Investment income**: what was paid, a month on average, its share of spending, the tax
-  withheld; the months, each split into dividends, interest, lending and tax; and **By holding**
-  — which funds paid the dividends, how often each pays (every month, every quarter), and its
-  share — because the months swing with the funds' rhythms. It lists the holdings that together
-  paid nine-tenths, then one line for the others together: they do not matter, so they are not
-  listed, and there is nothing to open.
+- **Investment income is part of Income** (2026-12-11, the maintainer; it was a page under Stay on
+  track). The page is a record of what the broker paid in the year on the pills, nothing more:
+  - the **Investment row** of the income card carries its split under it — dividends, interest,
+    lending, tax withheld, each only when not zero, and only when there is more than dividends to
+    say — and, when some was paid in another currency, the rate it was converted at;
+  - **Investment income in {year}, by holding**, a card under the chart: which funds paid the
+    dividends, how often each pays (every month, every quarter) and its share — because the months
+    swing with the funds' rhythms. It lists the holdings that together paid nine-tenths, then one
+    line for the others together. With no dividend in the year, no card.
+  - **No average a month and no share of spending**: the average counted only the months that
+    paid (#148), and what investment income covers is a FIRE question. **Nothing is summed across
+    years** (#147). No month-by-month table: the chart above shows each month's investment income.
 
 ### Investing
 
@@ -332,7 +338,7 @@
   American history and the stretches overlap. Only the years of taking money out are replayed;
   the first day's pot is the steady path's.
 - **One name for a month's spending** (2026-11-05, the maintainer): **A usual month** is the average of
-  up to twelve full months, unusual ones left out — on Year, Investment income and This
+  up to twelve full months, unusual ones left out — on Year and This
   month's comparison, and the only average of a month's spending the page shows (2026-12-11: the
   year's own average beside it on Year was a second figure, and is gone). The **Planning figure**
   is the one the FIRE target is built on.
