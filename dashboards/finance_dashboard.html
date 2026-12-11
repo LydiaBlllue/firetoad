@@ -4487,7 +4487,11 @@ const IV = (function(){
                       .filter(x => x.v > 0 || !x.r);   // a currency with no rate counts as 0 but is still held: the card says so
 
   // ----- the four stat cards, with the change since the previous import
-  const prev = HIST.length>1 ? HIST[HIST.length-2] : null;
+  // An account's purpose changed on or after the previous update's day (set_role.py): that record
+  // counted it the old way, so a change since then would be the change of purpose, not the
+  // market's — no comparison until an update made after it (2026-12-11).
+  const prev = HIST.length>1 && !(ACCT.accounts || []).some(a => a.roleChanged && a.roleChanged >= HIST[HIST.length-2].date)
+    ? HIST[HIST.length-2] : null;
   const deltaLine = (now, was, unit) => {
     if(was==null) return "";
     const d = now-was, cls = Math.abs(d)<0.05 ? "flat" : (d>0?"up":"down"), arr = Math.abs(d)<0.05 ? "\u2192" : (d>0?"\u25b2":"\u25bc");

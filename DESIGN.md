@@ -247,7 +247,8 @@
   is the group's only denominator; dry powder is measured on its home-currency part, and holdings
   in other currencies are listed separately.
 - **Portfolio**: the stat cards (Set aside only when an account at the broker is set aside — never
-  a card that can only say $0, 2026-12-11), the three ways the portfolio splits — by currency, by kind of
+  a card that can only say $0, 2026-12-11; the change since the previous update only when no
+  account's purpose changed on or after that update's day, FINANCE.md §7), the three ways the portfolio splits — by currency, by kind of
   asset, by account (each as the broker names it, a fund abroad by its institution; 1.0.9, in place
   of the buckets) — the holdings table under them, and the exchange-rate card that goes with the
   by-currency split. The dry-powder card is there only when a holding group has a target band.

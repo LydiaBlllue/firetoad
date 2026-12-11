@@ -11,8 +11,10 @@ long-term money is the portfolio, the FIRE target is measured against it, and mo
     python3 .claude/skills/update-dashboard/scripts/set_role.py . ws-fhsa-1 set-aside --write
 
 The account is named by its register key, the purpose by its role: buffer, grow, set-aside,
-none. It writes two things on the account's row in accounts.json: `role`, and `reach`, which
-follows from it (scaffold.reach_for, the interview's own rule). Net worth does not move; what
+none. It writes three things on the account's row in accounts.json: `role`; `reach`, which
+follows from it (scaffold.reach_for, the interview's own rule); and `roleChanged`, the day. An
+update recorded before that day counted the account the old way, so the Portfolio page does not
+compare today's figures with it. Net worth does not move; what
 moves is said first, from the same sums the page is built with: the portfolio, the money set
 aside, and the progress to the FIRE target.
 
@@ -39,6 +41,7 @@ import loans  # noqa: E402
 import rebuild  # noqa: E402
 import scaffold  # noqa: E402  the purposes, and how soon each is reached
 import verbs  # noqa: E402
+from clock import clock  # noqa: E402
 from update import jload, jsave  # noqa: E402
 
 CHECKS = close_account.CHECKS
@@ -113,6 +116,9 @@ def run(root, key, role, write=False, say=None):
         res["refused"] = "busy"
         return verbs.result(res, 1, lines)
     acc["role"], acc["reach"] = role, scaffold.reach_for(acc, role)
+    # the day it changed: an update recorded before it counted this account the old way, and the
+    # page does not compare today's portfolio with such a record (DESIGN.md, Portfolio)
+    acc["roleChanged"] = clock(root)[0].isoformat()
     jsave(fd("accounts.json"), reg)
     res["written"] = True
     res["rebuilt"], _, why = close_account.ran(root, os.path.join(HERE, "rebuild.py"), [".", "--write"])
