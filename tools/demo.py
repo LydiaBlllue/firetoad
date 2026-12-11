@@ -612,7 +612,7 @@ RETIREMENT_DEFAULTS = OrderedDict([
 # README and the live demo's front page (docs/site/) show these. They are of the demo user, so they are generated here; S4 checks every
 # image README shows resolves, so a missing shot fails the checks rather than leaving a broken image.
 SHOTS = [("home.png", "main", "home"), ("spending.png", "main", "trends"), ("plan.png", "main", "budget"),
-         ("sources.png", "main", "src"), ("portfolio.png", "main", "port"),
+         ("sources.png", "main", "acct"), ("portfolio.png", "main", "port"),
          ("fire.png", "main", "fire"), ("fire-zh.png", "main-zh", "fire")]
 
 
@@ -620,7 +620,12 @@ SHOTS = [("home.png", "main", "home"), ("spending.png", "main", "trends"), ("pla
 # are big enough to read at half size: each page's first `n` blocks (0 = all), 16px around them
 # (less above, where the month or year pills end).
 CROPS = [("crop-fire.png", "fire", 2), ("crop-home.png", "home", 2), ("crop-year.png", "trends", 2),
-         ("crop-port.png", "port", 0), ("crop-src.png", "src", 0)]
+         ("crop-port.png", "port", 0), ("crop-src.png", "acct", 1)]
+# What is clicked once a page is open, before its picture: which statements arrived each month is
+# an account's since Statements became part of Accounts (2026-12-11), so the first account is
+# opened beside the list, its year of marks in view. sources.png and crop-src.png keep their names,
+# which the guide and the front page use.
+OPEN = {"acct": "#acctTable tr.pick"}
 CROP_BOX = """([k, n]) => { const s = document.querySelector('section[data-pg="' + k + '"]');
   const kids = [...s.children].filter(c => c.offsetParent !== null && c.getBoundingClientRect().height > 0);
   const last = n ? kids[Math.min(n, kids.length) - 1] : kids[kids.length - 1];
@@ -642,6 +647,7 @@ def crops(browser, url, dst):
             pg = browser.new_page(viewport={"width": 1180, "height": 1400}, device_scale_factor=2)
             pg.goto(f"{url}?lang={lang}"); pg.wait_for_timeout(500)
             pg.eval_on_selector(f'[data-k="{key}"]', "el => el.click()"); pg.wait_for_timeout(400)
+            if key in OPEN: pg.eval_on_selector(OPEN[key], "el => el.click()"); pg.wait_for_timeout(300)
             x, y, w, h = pg.evaluate(CROP_BOX, [key, n]); m = 16
             pg.screenshot(path=os.path.join(dst, fn.replace(".png", suffix + ".png")),
                           clip={"x": x - m, "y": y, "width": w + 2 * m, "height": h + 6})
@@ -734,6 +740,7 @@ def screenshots(out):
             pg = b.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
             pg.goto(paths[which]); pg.wait_for_timeout(500)
             pg.eval_on_selector(f'[data-k="{key}"]', "el => el.click()"); pg.wait_for_timeout(400)
+            if key in OPEN: pg.eval_on_selector(OPEN[key], "el => el.click()"); pg.wait_for_timeout(300)
             pg.screenshot(path=os.path.join(dst, fn)); pg.close()
         crops(b, url, dst)
         video = hero_videos(b, url, dst)
