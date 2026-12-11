@@ -592,8 +592,9 @@ def m_render_fire_drift(r):
     # The page's own FIRE sum changed and fire.py not: twenty-six years of spending, not twenty-five.
     edit(r, main_dash(r), lambda s: s.replace("  const target = PLAN_BASE * 12 * 25;\n  return {target,", "  const target = PLAN_BASE * 12 * 26;\n  return {target,", 1))
 def m_render_sidebar_stuck(r):
-    # the sidebar loses its own scroll: in a short window its foot is out of reach (2026-11-05)
-    edit(r, main_dash(r), lambda s: s.replace(";max-height:calc(100vh - 38px);overflow-y:auto", "", 1))
+    # the sidebar's pages lose their own scroll: in a short window they push its foot, the monthly
+    # import and Settings, out of the window (2026-11-05; the pinned foot, 2026-12-11)
+    edit(r, main_dash(r), lambda s: s.replace(".side #sideNav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;", ".side #sideNav{", 1))
 def m_render_empty_card(r):
     # Home fills a card even when it has no number for it
     edit(r, main_dash(r), lambda s: s.replace("    const html = C[k]();\n    if(html) shown.push({k, html});",

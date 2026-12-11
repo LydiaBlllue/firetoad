@@ -150,10 +150,10 @@ REACH = r"""
   document.querySelectorAll('#toPanel, #sideSet').forEach(b => {
     if (!b.getClientRects().length) return;
     const r = b.getBoundingClientRect();
-    if (r.top < -1 || r.bottom > innerHeight + 1) out.push('(not in the window unscrolled) ' + b.innerText.trim());
+    if (r.top < -1 || r.bottom > innerHeight + 1) out.push('foot:' + b.innerText.trim());
   });
   const se = document.scrollingElement;
-  if (se.scrollHeight > se.clientHeight + 1) out.push('(the window itself scrolls ' + (se.scrollHeight - se.clientHeight) + 'px)');
+  if (se.scrollHeight > se.clientHeight + 1) out.push('window:' + (se.scrollHeight - se.clientHeight));
   return out;
 }
 """
@@ -444,7 +444,14 @@ def check(path):
     # -- R6 every sidebar entry can be reached in a short window -----------------
     for h, missed in reach.items():
         for k in missed:
-            err("R6", f"1120×{h}: the sidebar entry '{k}' cannot be scrolled into the window", "conform")
+            if k.startswith("foot:"):
+                err("R6", f"1120×{h}: '{k[5:]}' at the foot of the sidebar is outside the window "
+                          f"with nothing scrolled", "conform")
+            elif k.startswith("window:"):
+                err("R6", f"1120×{h}: the window itself scrolls {k[7:]}px; only the sidebar and the "
+                          f"content may", "conform")
+            else:
+                err("R6", f"1120×{h}: the sidebar entry '{k}' cannot be scrolled into the window", "conform")
     if not any(reach.values()):
         note("R6", f"every sidebar entry reachable at {' and '.join(map(str, SHORT))}px tall")
     # -- R7 every kind of user gets a page that draws, cards with numbers, and the right pages ---
