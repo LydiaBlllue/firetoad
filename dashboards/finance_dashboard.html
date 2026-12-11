@@ -32,28 +32,40 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .shell{display:flex;gap:28px;align-items:stretch;height:100vh}
 /* The sidebar in three parts: the wordmark, the pages (which scroll when the window is short),
    and the foot — the monthly import, Settings, the version — which never moves. */
-.side{width:210px;flex-shrink:0;display:flex;flex-direction:column;min-height:0;padding-top:38px;position:relative}
-/* The sidebar folds to a strip (2026-12-11, the maintainer's choice of three drawn): what stays is
-   the button that opens it again, the monthly import and Settings, as icons; the pages come back
-   with it. The wordmark's box stays, empty, so its rule still lines up with the page header's. */
-.side .side-tog{position:absolute;top:calc(38px + var(--headh) - 15px - 28px);right:0;width:28px;height:28px;padding:0;
-  justify-content:center;color:var(--muted)}
-.side .side-tog svg,.to-panel svg{width:16px;height:16px;flex-shrink:0}
+/* The sidebar is a panel, open or folded (2026-12-11, the maintainer's choice of three drawn): the
+   cards' white, a hairline on its right, from the window's left edge (into the body's 28px) and
+   its full height. Open, it holds the wordmark, the pages and the foot at 210px, as before; the
+   button that folds it shows only while the pointer is over it, or it has the keyboard's focus,
+   so the wordmark stands alone. Folded, it is a 64px strip: the toad (Home), the button that
+   opens it, and at its foot the monthly import and Settings as icons, each named by a tooltip.
+   The pages come back with it: an icon for each of 14 pages would be 14 pictures to learn. */
+.side{width:238px;margin-left:-28px;padding:38px 10px 0 18px;flex-shrink:0;display:flex;flex-direction:column;min-height:0;
+  position:relative;background:var(--surface);border-right:1px solid var(--border)}
+/* past the page's 1760px the page is centred and the panel no longer starts at the window's edge */
+@media (min-width:1817px){.side{border-left:1px solid var(--border)}}
+.side .side-tog{position:absolute;top:calc(38px + var(--headh) - 15px - 30px);right:10px;width:30px;height:30px;padding:0;
+  justify-content:center;color:var(--muted);opacity:0;transition:opacity .12s}
+.side:hover .side-tog,.side .side-tog:focus-visible,body.side-mini .side .side-tog{opacity:1}
+.side .side-tog svg{width:17px;height:17px;flex-shrink:0}
 .side .side-tog:hover{color:var(--ink)}
 .to-panel svg{display:none}
-body.anim .side{transition:width .18s ease-out;overflow:hidden}
+body.anim .side{transition:width .18s ease-out,padding .18s ease-out;overflow:hidden}
 /* while it opens, what it holds is laid out at its full width and uncovered, never wrapped to
    the width the sidebar has reached ("月/度/导/入" one character a line, 2026-12-11) */
 body:not(.side-mini) .side .brand,body:not(.side-mini) #sideNav,body:not(.side-mini) .side-foot{min-width:210px}
-@media (prefers-reduced-motion: reduce){body.anim .side{transition:none}}
-body.side-mini .side{width:44px}
-body.side-mini .side .brand{pointer-events:none}
-body.side-mini .side .brand>*,body.side-mini #sideNav,body.side-mini .ver{display:none}
-body.side-mini .side .side-tog{right:auto;left:8px}
-body.side-mini .side-foot{margin-top:auto}
-body.side-mini .to-panel{display:flex;justify-content:center;align-items:center;width:28px;height:28px;margin:0 auto 8px;padding:0;font-size:0}
-body.side-mini .to-panel svg{display:block}
-body.side-mini .side .side-set{justify-content:center;width:28px;height:28px;padding:0;margin:0 auto}
+@media (prefers-reduced-motion: reduce){body.anim .side,.side .side-tog{transition:none}}
+body.side-mini .side{width:64px;padding:38px 0 0}
+body.side-mini .side .brand{justify-content:center;padding:0 0 15px}
+body.side-mini .side .brand .wm,body.side-mini #sideNav,body.side-mini .ver{display:none}
+body.side-mini .side .side-tog{top:calc(38px + var(--headh) + 12px);right:auto;left:15px;width:34px;height:34px}
+body.side-mini .side .side-tog svg{width:19px;height:19px}
+body.side-mini .side-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 18px}
+body.side-mini .to-panel{display:flex;justify-content:center;align-items:center;width:34px;height:34px;margin:0;padding:0;font-size:0;
+  border:none;background:none;color:var(--ink-2);border-radius:8px}
+body.side-mini .to-panel:hover{background:var(--pill)}
+body.side-mini .to-panel svg{display:block;width:19px;height:19px}
+body.side-mini .side .side-set{justify-content:center;width:34px;height:34px;padding:0;margin:0}
+body.side-mini .side .side-set svg{width:19px;height:19px}
 body.side-mini .side .side-set span{display:none}
 .side #sideNav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .side-foot{flex:none;border-top:1px solid var(--border);padding:12px 0 18px}
@@ -69,7 +81,7 @@ body.side-mini .side .side-set span{display:none}
 .side .brand .coin{width:23px;height:23px;flex-shrink:0;margin-bottom:1px}
 .side .brand .wm{display:flex;flex-direction:column;line-height:1.05;min-width:0}
 .side .brand small{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.side .brand:hover{color:var(--ink-2)}
+.side .brand:hover{color:var(--ink-2);background:none}
 .side .brand:hover .coin{opacity:.82}
 .side .sec{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:15px 0 5px 10px}
 .side .sec:first-child{margin-top:0}

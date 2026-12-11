@@ -370,7 +370,7 @@ def states(src):
 
 
 # R12: the sidebar folds to a strip and opens again (2026-12-11, DESIGN.md §5a). Folded, it is
-# a strip no wider than 60px whose buttons — open it, the monthly import, Settings — are inside
+# a strip no wider than 72px whose buttons — open it, the monthly import, Settings — are inside
 # the window and are what a click there lands on; the content column is wider, its charts are
 # drawn again for that width, and nothing scrolls sideways. The page loaded again is still
 # folded, and opened again the pages are back.
@@ -576,7 +576,7 @@ def check(path):
     fold, bad12 = probe_fold(path), 0
     for w, r in fold.items():
         at = f"{w}×{SHORT[0]}"
-        if r["side"] > 60:
+        if r["side"] > 72:
             err("R12", f"{at}: the sidebar folded is {r['side']:.0f}px wide, not a strip", "conform"); bad12 += 1
         if r["grew"] < 120:
             err("R12", f"{at}: folding the sidebar widened the content by {r['grew']}px", "conform"); bad12 += 1
@@ -586,7 +586,7 @@ def check(path):
             err("R12", f"{at}: folded, the content scrolls sideways by {r['sideways']}px", "conform"); bad12 += 1
         for m in r["missed"]:
             err("R12", f"{at}: the strip's button #{m} is outside the window or under something else", "conform"); bad12 += 1
-        if r["folded"] > 60:
+        if r["folded"] > 72:
             err("R12", f"{at}: the page loaded again opened the sidebar it had folded", "conform"); bad12 += 1
         if r["open"] < 150 or not r["pages"]:
             err("R12", f"{at}: opened again, the sidebar is {r['open']:.0f}px wide and its pages are not back", "conform"); bad12 += 1
