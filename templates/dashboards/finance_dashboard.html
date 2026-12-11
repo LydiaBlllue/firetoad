@@ -61,16 +61,10 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 /* A long page lists its sections under it (DESIGN.md §4): indented, on one line down, the one in
    view in ink. A thin chevron folds them; the same chevron folds a stage. */
 .side .chev{width:9px;height:9px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.side .shut>.chev,.side .chev.shut{transform:rotate(-90deg)}
+.side .shut>.chev{transform:rotate(-90deg)}
 .side .sec.tog{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
 .side .sec.tog:hover{color:var(--ink-2)}
-.side button .tw{margin-left:auto;display:flex;padding:3px;border-radius:4px}
-.side .subs{position:relative;margin:1px 0 3px 16px;padding-left:15px}
-.side .subs::before{content:"";position:absolute;left:0;top:0;bottom:13px;width:9px;border-left:1.5px solid #c9c7bf;border-bottom:1.5px solid #c9c7bf;border-bottom-left-radius:7px}
-.side .subs button{font-size:12.5px;height:26px;padding:0 8px;color:var(--ink-2);border-radius:6px}
-.side .subs button.on{color:var(--ink);font-weight:600}
 /* A section of a long page folded to one line: its name, what it comes to, and the way in. */
-.anchor{scroll-margin-top:16px}
 .side button .dot-n{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-left:auto}
 .main{flex:1;min-width:0}
 .pghead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;height:var(--headh);
@@ -700,10 +694,10 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div id="coastNote"></div>
   </div>
   <div class="paths" style="margin-bottom:10px">
-    <div class="card anchor" id="secMoney"><div class="lab" data-t="coast.sec_money">The money</div><div id="coastMeta"></div></div>
-    <div class="card anchor" id="secCare"><div class="lab" data-t="coast.sec_care">Care</div><div id="careMeta"></div></div>
+    <div class="card" id="secMoney"><div class="lab" data-t="coast.sec_money">The money</div><div id="coastMeta"></div></div>
+    <div class="card" id="secCare"><div class="lab" data-t="coast.sec_care">Care</div><div id="careMeta"></div></div>
   </div>
-  <div class="card anchor" id="secLasted" style="margin-bottom:10px">
+  <div class="card" id="secLasted" style="margin-bottom:10px">
     <div class="lab" id="btLab" data-t="coast.sec_lasted">Would it have lasted?</div>
     <div class="grid-stats" id="btStats" style="margin:8px 0 4px"></div>
     <svg class="year-svg" id="btChart" viewBox="0 0 940 220" preserveAspectRatio="xMidYMid meet"></svg>
@@ -743,7 +737,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
 
 <section data-pg="acct" hidden>
   <div class="grid-stats" id="acctStats"></div>
-  <div class="card anchor" id="secAccts" style="margin-bottom:10px">
+  <div class="card" id="secAccts" style="margin-bottom:10px">
     <div class="lab" data-t="acct.every_account">Every account, by institution</div>
     <div class="acct-wrap" id="acctWrap">
       <div class="acct-list">
@@ -754,11 +748,11 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
       <aside class="acct-side" id="acctSide" hidden></aside>
     </div>
   </div>
-  <div class="card anchor" id="secGaps" style="margin-bottom:10px">
+  <div class="card" id="secGaps" style="margin-bottom:10px">
     <div class="lab" data-t="acct.no_file">What no file shows yet</div>
     <div id="gapList"></div>
   </div>
-  <div class="card anchor" id="secRows" style="margin-bottom:10px">
+  <div class="card" id="secRows" style="margin-bottom:10px">
     <div class="lab" id="chqLab" data-t="acct.every_row">Every row in your bank accounts</div>
     <div class="chq-ctl"><input type="search" id="chqQ" placeholder="Search by merchant or description" aria-label="Search bank rows" data-t-ph="acct.search_ph" data-t-aria="acct.search_aria"><div class="pills" id="chqAcct"></div></div>
     <table class="dt" id="chqTable"></table>
@@ -1220,24 +1214,10 @@ const NAV = [
   // Settings — what is the user's to choose. Settings is drawn on its own at the very foot of
   // the sidebar, with a gear, below the way to the monthly import (1.1.0, #sideSet).
   {sec:"",          items:[{k:"src",   n:T("nav.src"),       t:T("nav.src"),           d:""},
-                           {k:"gloss", n:T("nav.gloss"),     t:T("nav.gloss"),         d:"", ref:1},
+                           {k:"gloss", n:T("nav.gloss"),     t:T("nav.gloss"),         d:""},
                            {k:"set",   n:T("nav.set"),       t:T("nav.set"),           d:""}]}
 ];
 const PAGES = NAV.flatMap(g => g.items);
-// The sections of a long page, listed under it in the sidebar (DESIGN.md §4): [the id of the
-// element on the page, the section's own heading]. Kept beside NAV, not in it, so NAV stays one
-// flat list of pages.
-const PAGE_SECS = {
-  coast: [["secMoney", T("coast.sec_money")], ["secCare", T("coast.sec_care")], ["secLasted", T("coast.sec_lasted")]],
-  acct:  [["secAccts", T("acct.every_account")], ["secGaps", T("acct.no_file")], ["secRows", T("acct.every_row")]]
-
-};
-PAGES.forEach(p => { p.secs = PAGE_SECS[p.k] || []; });
-// A section that has nothing to say is not on the page, and not in the sidebar's list either
-// (2026-12-06, the maintainer: an empty card is a wasted place).
-const SEC_SHOWN = {secGaps: () => GAPS.length > 0, secRows: () => CHEQUING.length > 0};
-// One section left is the page itself: a list of one is not a list, so nothing is listed.
-const secsOf = p => { const on = (p.secs || []).filter(x => !SEC_SHOWN[x[0]] || SEC_SHOWN[x[0]]()); return on.length > 1 ? on : []; };
 const PILL_PAGES = ["cat","budget"];                          // driven by the month cursor
 const YEAR_PAGES = ["cat","income","trends","budget"];                 // driven by the year container
 let curPage = "home";   // real starting page is chosen at boot from ST.p
@@ -1297,19 +1277,15 @@ const WAITS = {
 // a WAITS entry is the key of the line under the page name ("with a chequing statement"), or ""
 const waitsFor = k => WAITS[k] ? WAITS[k]() : "";
 let waitOpen = false;
-// What is folded in the sidebar: a stage ("g:<name>") or the current page's sections ("p:<key>").
+// What is folded in the sidebar: a stage ("g:<name>").
 // Kept with the rest of the page's state, so a stage folded away stays folded.
 const navShut = new Set(String(ST.shut || "").split(",").filter(Boolean));
 const CHEV = '<svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>';
 function drawNav(){
   const f = pageFlags();
-  // The current page, when it is long enough to have sections (PAGE_SECS), lists them under it.
-  const subs = i => i.k !== curPage || !secsOf(i).length || navShut.has("p:"+i.k) ? ""
-    : '<div class="subs">' + secsOf(i).map(x => '<button class="sub" data-sec="'+x[0]+'"><span>'+x[1]+'</span></button>').join("") + '</div>';
   const btn = i => '<button data-k="'+i.k+'" class="'+(i.k===curPage?"sel":"")+'"><span>'+i.n+'</span>'
     + (f[i.k] ? '<span class="dot-n" style="background:'+f[i.k]+'"></span>' : '')
-    + (i.k === curPage && secsOf(i).length ? '<span class="tw'+(navShut.has("p:"+i.k) ? " shut" : "")+'" data-tog="p:'+i.k+'" title="'+T("shell.sections_toggle")+'">'+CHEV+'</span>' : '')
-    + '</button>' + subs(i);
+    + '</button>';
   const waiting = PAGES.filter(i => waitsFor(i.k));
   if(waiting.some(i => i.k === curPage)) waitOpen = true;
   const fold = !waiting.length ? "" : '<details class="wait"'+(waitOpen ? " open" : "")+'><summary class="sec">'+T("shell.waiting_fold")+'</summary>'
@@ -1335,27 +1311,7 @@ function drawNav(){
     const k = t.dataset.tog; if(navShut.has(k)) navShut.delete(k); else navShut.add(k);
     drawNav(); saveState();
   });
-  $("sideNav").querySelectorAll("button.sub").forEach(b => b.onclick = () => {
-    const el = document.getElementById(b.dataset.sec); if(!el) return;
-    el.scrollIntoView({block: "start"});
-  });
-  markSection();
 }
-// The section in view: the last one whose top has passed the upper part of the window.
-function markSection(){
-  const subs = [...$("sideNav").querySelectorAll("button.sub")];
-  if(!subs.length) return;
-  let on = null;
-  const atFoot = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-  subs.forEach((b, i) => {
-    const el = document.getElementById(b.dataset.sec); if(!el) return;
-    const r = el.getBoundingClientRect(), line = window.innerHeight * 0.35;
-    // at the foot of the page the last section is the one in view, however short the page
-    if(i === 0 || r.top < line || (atFoot && r.top < window.innerHeight)) on = b.dataset.sec;
-  });
-  subs.forEach(b => b.classList.toggle("on", b.dataset.sec === on));
-}
-window.addEventListener("scroll", markSection, {passive: true});
 // A page merged into another or taken off: an old link or saved state still lands.
 const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port"};
 function setPage(p){

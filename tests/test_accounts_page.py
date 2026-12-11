@@ -74,7 +74,6 @@ class ThePage(unittest.TestCase):
 
     def test_an_empty_card_is_not_shown(self):
         self.assertIn('$("secGaps").hidden = !GAPS.length', PAGE)
-        self.assertIn("secGaps: () => GAPS.length > 0", PAGE)             # nor named in the sidebar
         self.assertNotIn("acct.gaps_empty", WORDS)
 
 
@@ -85,11 +84,14 @@ class NothingToSay(unittest.TestCase):
 
     def test_the_bank_rows_are_there_only_when_there_is_a_row(self):
         self.assertIn('$("secRows").hidden = !CHEQUING.length', fn("renderChq"))
-        self.assertIn("secRows: () => CHEQUING.length > 0", PAGE)        # nor named in the sidebar
         self.assertNotIn("acct.no_statement", WORDS)
 
-    def test_one_section_left_is_not_listed(self):
-        self.assertIn("return on.length > 1 ? on : [];", PAGE)
+    def test_the_sidebar_lists_pages_never_a_pages_sections(self):
+        # under Accounts the list read as a drop-down (the maintainer, 2026-12-10)
+        nav = fn("drawNav")
+        for gone in ("secsOf", "PAGE_SECS", 'class="subs"', "button.sub", "markSection"):
+            self.assertNotIn(gone, PAGE, gone)
+        self.assertIn("'</button>';", nav)
 
     def test_no_sentence_lists_what_is_still_to_bring(self):
         # the amber rings say it; a sentence naming the same sources said it twice (2026-12-10)

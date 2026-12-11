@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The sidebar lists pages only.** Accounts and Drawdown & care no longer list their cards under
+  their names in the sidebar; it looked like a drop-down menu.
 - **The Updates page is gone.** Home's *Since the last update* card already showed what the newest
   update changed; it now also shows the first thing that update decided without asking you. The
   next import day is in the page header, under the day of the last one.
