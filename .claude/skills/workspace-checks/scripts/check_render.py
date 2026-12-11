@@ -72,7 +72,10 @@ async () => {
         c.viewBox.baseVal && c.viewBox.baseVal.width && c.getScreenCTM() &&
         c.getBoundingClientRect().width > 200).filter(c =>
         c.viewBox.baseVal.width * c.getScreenCTM().a < c.getBoundingClientRect().width - 2).length,
-      hscroll: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      // The window does not scroll (2026-12-11): the content column does, so what is too wide
+      // shows as the column's sideways scroll, not the document's. Both are measured.
+      hscroll: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                        (m => m ? m.scrollWidth - m.clientWidth : 0)(document.querySelector('.main')))
     });
   }
   const sections = [...document.querySelectorAll('section[data-pg]')].map(s => s.dataset.pg);
@@ -127,7 +130,9 @@ def probe(path):
 
 # R6: with the page at its top in a short window, every sidebar entry can be scrolled to and is inside the
 # window. The sidebar is sticky, so when it was taller than the window its foot could not be
-# reached at all (2026-11-05, Statements and Glossary on a 13-inch screen).
+# reached at all (2026-11-05, Statements and Glossary on a 13-inch screen). And the sidebar's foot —
+# the way to the monthly import and Settings — is in the window with nothing scrolled, and the
+# window itself does not scroll (2026-12-11: in a 820px window both were below its bottom edge).
 REACH = r"""
 () => {
   // The page stays at its top: reaching an entry by scrolling the whole page to its foot is not
@@ -142,6 +147,13 @@ REACH = r"""
     const r = b.getBoundingClientRect();
     if (r.top < -1 || r.bottom > innerHeight + 1) out.push(b.innerText.split('\\n')[0].trim());
   });
+  document.querySelectorAll('#toPanel, #sideSet').forEach(b => {
+    if (!b.getClientRects().length) return;
+    const r = b.getBoundingClientRect();
+    if (r.top < -1 || r.bottom > innerHeight + 1) out.push('(not in the window unscrolled) ' + b.innerText.trim());
+  });
+  const se = document.scrollingElement;
+  if (se.scrollHeight > se.clientHeight + 1) out.push('(the window itself scrolls ' + (se.scrollHeight - se.clientHeight) + 'px)');
   return out;
 }
 """
@@ -216,7 +228,8 @@ async () => {
     if (!s) continue;
     const t = s.innerText;
     pages.push({k, junk: [...new Set(t.match(/\b(undefined|NaN|\[object Object\])\b/g) || [])],
-                raw: rawOf(t), side: document.documentElement.scrollWidth - innerWidth});
+                raw: rawOf(t), side: Math.max(document.documentElement.scrollWidth - innerWidth,
+                    (m => m ? m.scrollWidth - m.clientWidth : 0)(document.querySelector('.main')))});
   }
   setPage('home');
   const chrome = (document.querySelector('.side') || {}).innerText + ' ' + (document.querySelector('.pghead') || {}).innerText;

@@ -682,10 +682,10 @@ def hero_videos(browser, url, dst):
           d.style.cssText = 'position:fixed;left:0;top:0;z-index:99;pointer-events:none;opacity:0;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))';
           document.body.appendChild(d); }""", HERO_POINTER)
         X = lambda v: s["x"] + s["w"] * (v - s["min"]) / (s["max"] - s["min"])
-        # On the front page only the top of the window is on the first screen, so the page first
-        # scrolls the slider up near the top, where it and the line under it can be seen, and back.
-        sc = min(s["y"] - 70, pg.evaluate("document.scrollingElement.scrollHeight - innerHeight"))
-        pg.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
+        # On the front page only the top of the window is on the first screen, so the content column
+        # (the window itself does not scroll) first scrolls the slider up near the top, where it and the line under it can be seen, and back.
+        sc = min(s["y"] - 70, pg.evaluate("(m => m.scrollHeight - m.clientHeight)(document.querySelector('.main'))"))
+        pg.evaluate("document.querySelector('.main').style.scrollBehavior = 'auto'")
         y = s["y"] - sc
         rest, at = (X(s["v"]) + 170, y + 120), (X(s["v"]), y)
         # (second, x, y, opacity, whether the slider follows the pointer on the way here, page scrolled)
@@ -699,7 +699,7 @@ def hero_videos(browser, url, dst):
                 a, b = next((a, b) for a, b in zip(keys, keys[1:]) if a[0] <= t < b[0])
                 u = ease((t - a[0]) / (b[0] - a[0]))
                 x, y, o, top = (a[i] + (b[i] - a[i]) * u for i in (1, 2, 3, 5))
-                pg.evaluate("t => { document.scrollingElement.scrollTop = t; }", round(top))
+                pg.evaluate("t => { document.querySelector('.main').scrollTop = t; }", round(top))
                 if b[4]:
                     v = s["min"] + (x - s["x"]) / s["w"] * (s["max"] - s["min"])
                     pg.evaluate("""v => { const i = document.getElementById('fiMore');

@@ -21,17 +21,25 @@
   --headh:92px;   /* sidebar wordmark and page header share this so their rules line up */
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;padding:38px 28px 72px;min-width:800px;max-width:1760px;margin:0 auto}
+/* The window itself never scrolls (2026-12-11, the maintainer: "like the Claude app"): the
+   sidebar and the content are two columns the height of the window, and each scrolls on its own.
+   The window used to scroll, and in a 820px-tall window the way to the monthly import and
+   Settings, at the foot of the sidebar, sat below its bottom edge. */
+body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;padding:0 28px;min-width:800px;max-width:1760px;margin:0 auto;height:100vh;overflow:hidden}
 /* Desktop-only layout (2026-09-06: the maintainer dropped the mobile view). Sidebar left, content right. */
-.shell{display:flex;gap:28px;align-items:flex-start}
-/* Taller than a short window (18 pages, 1.0.1): the sidebar scrolls on its own, so the foot of it
-   is never out of reach while the page stays put. */
-.side{width:210px;flex-shrink:0;position:sticky;top:38px;max-height:calc(100vh - 38px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
-.ver{margin-top:18px;font-size:10.5px;letter-spacing:.04em;color:var(--muted)}
-.to-panel{display:block;margin:18px 10px 0;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--surface)}
+/* The 38px above both columns is inside each, so the header's right side, when its lines are more
+   than its 92px hold, still shows above the rule instead of being cut at the column's edge. */
+.shell{display:flex;gap:28px;align-items:stretch;height:100vh}
+/* The sidebar in three parts: the wordmark, the pages (which scroll when the window is short),
+   and the foot — the monthly import, Settings, the version — which never moves. */
+.side{width:210px;flex-shrink:0;display:flex;flex-direction:column;min-height:0;padding-top:38px}
+.side #sideNav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.side-foot{flex:none;border-top:1px solid var(--border);padding:12px 0 18px}
+.ver{margin:12px 10px 0;font-size:10.5px;letter-spacing:.04em;color:var(--muted)}
+.to-panel{display:block;margin:0 10px 10px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--surface)}
 .to-panel:hover{background:var(--pill)}
 /* Settings on its own at the foot of the sidebar, with a gear (1.1.0) */
-.side .side-set{margin-top:12px}
+.side .side-set{margin-top:0}
 .side .side-set svg{width:16px;height:16px;flex-shrink:0}
 .side .brand{display:flex;align-items:flex-end;gap:9px;width:100%;height:var(--headh);padding:0 10px 15px;
   background:none;border:none;border-bottom:1px solid var(--border);font-family:inherit;font-size:21px;
@@ -66,7 +74,7 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .side .sec.tog:hover{color:var(--ink-2)}
 /* A section of a long page folded to one line: its name, what it comes to, and the way in. */
 .side button .dot-n{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-left:auto}
-.main{flex:1;min-width:0}
+.main{flex:1;min-width:0;min-height:0;overflow-y:auto;padding:38px 0 72px;scrollbar-width:thin;scroll-padding-top:96px}
 .pghead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;height:var(--headh);
   padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--border)}
 .pghead h2{font-size:25px;font-weight:700;letter-spacing:-.5px;margin-top:1px}
@@ -77,6 +85,20 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .ph-r .v{font-size:22px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums;margin-top:1px}
 .ph-r .s{font-size:11.5px;color:var(--muted);margin-top:1px}
 .hdr-line{cursor:pointer}.hdr-line:hover,.hdr-line:focus-visible{color:var(--ink-2)}
+/* Once the page header has scrolled away, a slim bar at the top of the content keeps net worth and
+   its dates (2026-12-11, the maintainer: "only net worth and the dates"). It takes no room in the
+   flow (sticky, 0 high, its bar laid over the content), so nothing below it moves when it shows. */
+/* It sticks at the window's top edge, over the column's 38px margin too, so nothing scrolls past
+   above it; its line is the 44px under that. */
+.pgbar{position:sticky;top:-38px;height:0;z-index:30}
+.pgbar-in{position:absolute;left:0;right:0;top:0;height:82px;padding-top:38px;display:flex;justify-content:flex-end;align-items:center;
+  background:var(--page);border-bottom:1px solid var(--border);opacity:0;visibility:hidden;transition:opacity .12s,visibility .12s}
+.pgbar.on .pgbar-in{opacity:1;visibility:visible}
+.ph-r.mini{display:flex;align-items:baseline;gap:10px;min-width:0}
+.ph-r.mini .v{font-size:16px;margin-top:0}
+.ph-r.mini .s{margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* one line: the dates side by side, and what waits for an answer stays the header's to say */
+.ph-r.mini .hdr-next{display:inline;margin:0 0 0 14px}.ph-r.mini .hdr-wait{display:none}
 /* what waits for an answer: its own line, so a long header never pushes the page sideways (R2) */
 .hdr-next{display:block;margin-top:2px}.hdr-wait{display:block;color:var(--ink);font-weight:600;margin-top:2px}a.hdr-wait{text-decoration:underline dotted}
 .num{font-variant-numeric:tabular-nums}
@@ -147,7 +169,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 /* Settings in sections (1.1.0, the maintainer: "like the Claude app"): the list on the left, on a
    narrow window a row of tabs on top; each section a title and rows. Your numbers, AI assist. */
 .set-wrap{display:flex;gap:32px;align-items:flex-start}
-.set-nav{width:184px;flex:none;display:flex;flex-direction:column;gap:2px;position:sticky;top:16px}
+.set-nav{width:184px;flex:none;display:flex;flex-direction:column;gap:2px;position:sticky;top:60px}
 .set-nav button{text-align:left;font:inherit;font-size:13.5px;padding:7px 11px;border-radius:8px;border:0;background:none;color:var(--ink-2);cursor:pointer}
 .set-nav button:hover{background:var(--pill)}
 .set-nav button.on{background:var(--pill);color:var(--ink);font-weight:600}
@@ -419,7 +441,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
    narrow window there is no room beside, so the account takes the list's place. */
 .acct-wrap{display:flex;gap:24px;align-items:flex-start}
 .acct-list{flex:1;min-width:0}
-.acct-side{width:320px;flex:none;position:sticky;top:16px;border:1px solid var(--grid);border-radius:12px;padding:14px 16px}
+.acct-side{width:320px;flex:none;position:sticky;top:60px;border:1px solid var(--grid);border-radius:12px;padding:14px 16px}
 .acct-side .an{font-size:15px;font-weight:700;letter-spacing:-.1px}
 .acct-side .as{color:var(--muted);font-size:12px;margin-top:2px}
 .acct-side .meta{margin-top:12px;max-width:none}
@@ -478,15 +500,18 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <span class="wm"><span id="brandText" data-t="shell.brand">FIRE Toad</span><small id="brandUser"></small></span>
   </button>
   <nav id="sideNav"></nav>
+  <div class="side-foot">
     <a id="toPanel" class="to-panel" href="panel" hidden data-t="shell.to_panel">Monthly import →</a>
     <button id="sideSet" class="side-set" data-k="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-t="nav.set">Settings</span></button>
     <div id="ver" class="ver"></div>
+  </div>
 </aside>
 <main class="main">
+  <div class="pgbar" id="pgBar" aria-hidden="true"><div class="pgbar-in"><div class="ph-r mini"><div class="k"></div><div class="v"></div><div class="s"></div></div></div></div>
   <div id="appGone" hidden style="margin:0 0 10px"></div>
   <div class="pghead">
     <div><div class="eyebrow" id="pgSec"></div><h2 id="pgTitle"></h2><div class="pgsub" id="pgSub"></div></div>
-    <div class="ph-r"><div class="k" data-t="shell.hdr_net_worth">Net worth</div><div class="v" id="hdrNW"></div><div class="s" id="hdrSub"></div></div>
+    <div class="ph-r" id="hdrMeta"><div class="k" data-t="shell.hdr_net_worth">Net worth</div><div class="v"></div><div class="s"></div></div>
   </div>
   <div id="dayNote" hidden style="margin:0 0 10px"></div>
   <div class="pills" id="yearPills"></div>
@@ -1317,7 +1342,7 @@ function setPage(p){
   drawNav();
   saveState();
   fitFolds();
-  window.scrollTo(0,0);
+  document.querySelector(".main").scrollTop = 0;   // the content scrolls, never the window (2026-12-11)
 }
 
 // A grouped table (Accounts by institution, Holdings by role or account) that is taller than the
@@ -4581,15 +4606,24 @@ IV.renderAll();
 renderFire();
 renderTasks();
 renderGlossary();
-// header band: the one number worth carrying on every page
-(function(){
+// header band: the one number worth carrying on every page, drawn the same way in the page header
+// and in the slim bar that stands in for it once the header has scrolled away (2026-12-11)
+function drawHeaderMeta(box){
   const owned = NWPARTS.reduce((a,r) => a + r.v, 0);
-  document.querySelector(".ph-r .k").innerHTML = term("net_worth", T("shell.nw_label"));
-  $("hdrNW").innerHTML = numx(fmt(NW_GLOBAL), [[T("shell.nw_you_own"), fmt(owned)], [T("shell.nw_you_owe"), "\u2212"+fmt(NW_DEBT)]], 
+  box.querySelector(".k").innerHTML = term("net_worth", T("shell.nw_label"));
+  box.querySelector(".v").innerHTML = numx(fmt(NW_GLOBAL), [[T("shell.nw_you_own"), fmt(owned)], [T("shell.nw_you_owe"), "\u2212"+fmt(NW_DEBT)]], 
     FOREIGN_HOME ? T("shell.nw_abroad_note", {amount: fmt(FOREIGN_HOME), date: dLong(FOREIGN.asof || TODAY).replace(" ", "\u00a0")}) : "", true);
-  $("hdrSub").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
-  $("hdrSub").querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("src"); };
+  box.querySelector(".s").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
+  box.querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("src"); };
+}
+(function(){
+  drawHeaderMeta($("hdrMeta"));
+  drawHeaderMeta(document.querySelector("#pgBar .ph-r"));
   $("brand").onclick = () => setPage("home");
+  // the bar shows once the page header is wholly under it, and goes when the header comes back
+  if("IntersectionObserver" in window)
+    new IntersectionObserver(es => $("pgBar").classList.toggle("on", !es[0].isIntersecting),
+      {root: document.querySelector(".main"), rootMargin: "-82px 0px 0px 0px"}).observe(document.querySelector(".pghead"));
 })();
 setPage(ST.p || "home");
 </script>

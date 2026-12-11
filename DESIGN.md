@@ -78,7 +78,7 @@
     0.72 and 1.1), redrawn when the window changes. A `viewBox` of fixed width scaled up with
     the window — a wide screen got a tall chart and text larger than the page's, and a laptop
     screen got the chart below the fold.
-- **One left sidebar** (`aside.side`, 210px, sticky) beside `main.main`, rendered from the `NAV`
+- **One left sidebar** (`aside.side`, 210px, the height of the window) beside `main.main`, rendered from the `NAV`
   constant. Home sits above the sections under no heading. **The four sections are the four
   stages**, in order: *Get started* (where the money is and where it went), *Set a goal* (how
   much is needed), *Stay on track* (the monthly plan and the investments), *After FIRE* (living
@@ -104,6 +104,11 @@
     last row of the sidebar**, on its own with a gear, below the way to the monthly import and
     above the version (1.1.0, the maintainer: "like the Claude app"): what is the user's to choose is
     not a page to read. None of them belongs to a stage.
+  - **The sidebar is three parts**: the wordmark at the top, the pages (`#sideNav`), which
+    scroll on their own when the window is too short for them, and the foot (`.side-foot`,
+    above a 1px rule) — the way to the monthly import, Settings and the version — which never
+    moves. Both ways out of the page are in the window at any height (2026-12-11: in a 820px
+    window they were below its bottom edge; R6 holds it at 700 and 800px).
   - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
     it — amber `#c98500` = look at this, red `#d03b3b` = a rule is broken or something is due.
     A new rule is wired into it.
@@ -485,15 +490,27 @@
 
 ## 5a. The top of the page, and the page header
 
-- `body` has **38px** of top margin, 24px sides, 72px bottom; the sidebar is sticky at
-  `top:38px`. Content never touches the top of the window.
+- **The window itself never scrolls** (2026-12-11, the maintainer: like the Claude app). The sidebar
+  and `main.main` are the height of the window, each with **38px** above it inside it, and each
+  scrolls on its own — the content column with 72px at its foot. (Inside, so that the header's
+  right side, when its lines are more than its 92px hold, still shows above the rule.) Content never touches the top of the window. A page change puts the content column back
+  at its top; anything that jumps to a place in the page (the Glossary, a Settings row) scrolls
+  the column, never the window.
 - **Every page has a `.pghead`**, a 1px rule below it and `margin-bottom:20px`:
   - Left: an **eyebrow** (its section, 10.5px uppercase grey) and the **title at 25px**. No
     line of description under it.
-  - Right: **Net worth**, on every page, a tappable sum, and under it **two dates, nothing
-    else** — *Complete to* (the oldest of every required source's newest statement: the day all
-    accounts are in up to) and *Updated* (the last update). Clicking them opens Statements. What
-    is missing is said once, on Statements.
+  - Right: **Net worth**, on every page, a tappable sum, and under it **one line of dates,
+    nothing else** — *Complete to* (the oldest of every required source's newest statement: the
+    day all accounts are in up to), *Updated* (the last update) and the next import day — and,
+    when the app serves the page, how many answers are waiting. Clicking the dates opens
+    Statements. What is missing is said once, on Statements. No line gives today's date: the
+    computer's clock does (the maintainer, 2026-12-11).
+  - **Once the header has scrolled away, a slim bar keeps its right side** (`#pgBar`, 44px, the
+    page's colour with a 1px rule under it): net worth and the same line of dates, drawn by the
+    same `drawHeaderMeta()`, and nothing else — the title goes with the page (2026-12-11, the
+    maintainer: "only net worth and the dates"). It takes no room in the flow, so nothing moves
+    when it comes and goes; a sticky panel in the page (Settings' list, an account's side) sits
+    below it.
   - **The two rules line up**: the sidebar wordmark and `.pghead` share `--headh:92px` and are
     both fixed-height with a bottom border, so both rules land on the same y on every page.
     Change the variable, never one side of it.
