@@ -384,117 +384,122 @@
   "zh": "+ 非金融资产 {amount} = 净值 ✓",
   "fr": "+ {amount} en actifs non financiers = valeur nette ✓"
  },
- "base.chart_axis_month": {
-  "en": "{month}",
-  "zh": "{month}",
-  "fr": "{month}"
- },
- "base.chart_axis_month_left_out": {
-  "en": "× Excluded from the average",
-  "zh": "× 未计入平均值",
-  "fr": "× Exclu de la moyenne"
- },
- "base.chart_cap": {
-  "en": "{month_full} was the highest month, at {amount}.",
-  "zh": "支出最高的月份为 {month_full}，共 {amount}。",
-  "fr": "Le mois le plus élevé a été {month_full}, avec {amount}."
- },
- "base.chart_empty": {
-  "en": "No full months of spending yet.",
-  "zh": "尚无完整月份的支出记录。",
-  "fr": "Aucun mois complet de dépenses pour l’instant."
- },
- "base.chart_tip_counted": {
-  "en": "counted in the average",
-  "zh": "计入平均值",
-  "fr": "inclus dans la moyenne"
- },
- "base.chart_tip_left_out": {
-  "en": "left out — {reason}",
-  "zh": "未计入：{reason}",
-  "fr": "exclu — {reason}"
- },
- "base.chart_usual_line": {
+ "usual.line": {
   "en": "monthly average {amount}",
   "zh": "月均支出 {amount}",
   "fr": "moyenne mensuelle : {amount}"
  },
- "base.every_month": {
-  "en": "Every month, and which ones the average came from",
-  "zh": "各月支出及计入平均值的月份",
-  "fr": "Chaque mois, et ceux qui ont servi au calcul de la moyenne"
- },
- "base.month_row": {
-  "en": "{month_full}",
-  "zh": "{month_full}",
-  "fr": "{month_full}"
- },
- "base.months_left_out_tip": {
-  "en": "{month}: {reason}",
-  "zh": "{month}：{reason}",
-  "fr": "{month} : {reason}"
- },
- "base.planning_figure": {
-  "en": "Planned spending",
-  "zh": "规划支出",
-  "fr": "Dépenses prévues"
- },
- "base.ready_after_one": {
+ "usual.ready_after_one": {
   "en": "Ready after one more full month",
   "zh": "尚需 1 个完整月份",
   "fr": "Disponible après le prochain mois complet"
  },
- "base.ready_after_three": {
+ "usual.ready_after_three": {
   "en": "Ready after three more full months",
   "zh": "尚需 3 个完整月份",
   "fr": "Disponible après trois mois complets de plus"
  },
- "base.ready_after_two": {
+ "usual.ready_after_two": {
   "en": "Ready after two more full months",
   "zh": "尚需 2 个完整月份",
   "fr": "Disponible après deux mois complets de plus"
  },
- "base.skip_gap": {
+ "usual.skip_gap": {
   "en": "A statement is missing ({accounts}), so this month's money is incomplete",
   "zh": "缺少对账单（{accounts}），本月收支不完整",
   "fr": "Il manque un relevé ({accounts}) ; les montants de ce mois sont donc incomplets"
  },
- "base.skip_partial_first": {
+ "usual.skip_partial_first": {
   "en": "Some statements begin after the first of the month ({accounts})",
   "zh": "部分对账单并非从当月1日开始（{accounts}）",
   "fr": "Certains relevés commencent après le premier jour du mois ({accounts})"
  },
- "base.so_far_none": {
-  "en": "{ready_after}. None so far.",
-  "zh": "{ready_after}。目前尚无完整月份。",
-  "fr": "{ready_after}. Aucun mois complet pour l’instant."
- },
- "base.so_far_one": {
-  "en": "{ready_after}. One full month so far.",
-  "zh": "{ready_after}。目前已有 1 个完整月份。",
-  "fr": "{ready_after}. Un seul mois complet pour l’instant."
- },
- "base.so_far_two": {
-  "en": "{ready_after}. Two full months so far.",
-  "zh": "{ready_after}。目前已有 2 个完整月份。",
-  "fr": "{ready_after}. Deux mois complets pour l’instant."
- },
- "base.usual_label": {
+ "usual.label": {
   "en": "Monthly average",
   "zh": "月均支出",
   "fr": "Moyenne mensuelle"
  },
- "base.usual_note": {
+ "usual.label_now": {
+  "en": "Monthly average today",
+  "zh": "当前月均支出",
+  "fr": "Moyenne mensuelle actuelle"
+ },
+ "usual.status_left_out": {
+  "en": "{months} left out",
+  "zh": "{months}未计入",
+  "fr": "sans {months}"
+ },
+ "usual.skip_user": {
+  "en": "you left it out",
+  "zh": "由你排除",
+  "fr": "vous l’avez exclu"
+ },
+ "usual.left_out_line": {
+  "en": "× {month} is not counted in the monthly average: {reason}",
+  "zh": "× {month}未计入月均支出：{reason}",
+  "fr": "× {month} n’est pas compté dans la moyenne mensuelle : {reason}"
+ },
+ "usual.click_hint": {
+  "en": "Click a month's bar to compare it with the monthly average, or to leave it out.",
+  "zh": "点击某月的柱子，可与月均支出对比，或将该月排除在外。",
+  "fr": "Cliquez sur la barre d’un mois pour la comparer à la moyenne mensuelle, ou pour l’exclure."
+ },
+ "usual.pop_more": {
+  "en": "{pct}% above the monthly average ({amount})",
+  "zh": "比月均支出（{amount}）高 {pct}%",
+  "fr": "{pct} % au-dessus de la moyenne mensuelle ({amount})"
+ },
+ "usual.pop_less": {
+  "en": "{pct}% below the monthly average ({amount})",
+  "zh": "比月均支出（{amount}）低 {pct}%",
+  "fr": "{pct} % au-dessous de la moyenne mensuelle ({amount})"
+ },
+ "usual.pop_same": {
+  "en": "About the monthly average ({amount})",
+  "zh": "与月均支出（{amount}）基本持平",
+  "fr": "Proche de la moyenne mensuelle ({amount})"
+ },
+ "usual.pop_open": {
+  "en": "This month is not over yet.",
+  "zh": "本月尚未结束。",
+  "fr": "Ce mois n’est pas encore terminé."
+ },
+ "usual.pop_left_out": {
+  "en": "Not counted in the monthly average: {reason}",
+  "zh": "未计入月均支出：{reason}",
+  "fr": "Non compté dans la moyenne mensuelle : {reason}"
+ },
+ "usual.pop_counted": {
+  "en": "Counted in the monthly average.",
+  "zh": "已计入月均支出。",
+  "fr": "Compté dans la moyenne mensuelle."
+ },
+ "usual.pop_outside": {
+  "en": "Not one of the months the monthly average is taken from.",
+  "zh": "不在月均支出所取的月份之内。",
+  "fr": "Ne fait pas partie des mois de la moyenne mensuelle."
+ },
+ "usual.leave_out": {
+  "en": "Leave out of the monthly average",
+  "zh": "不计入月均支出",
+  "fr": "Exclure de la moyenne mensuelle"
+ },
+ "usual.count_again": {
+  "en": "Count in the monthly average again",
+  "zh": "重新计入月均支出",
+  "fr": "Compter de nouveau dans la moyenne mensuelle"
+ },
+ "usual.note": {
   "en": "Everything spent, averaged over your last full months, unusual ones left out.",
   "zh": "全部支出按最近几个完整月份取平均值，异常月份不计入。",
   "fr": "Toutes les dépenses, en moyenne sur vos derniers mois complets, sans les mois inhabituels."
  },
- "base.usual_status": {
+ "usual.status": {
   "en": "From {n} full months",
   "zh": "按 {n} 个完整月份计算",
   "fr": "Calculée sur {n} mois complets"
  },
- "base.usual_sum_months": {
+ "usual.sum_months": {
   "en": "Months",
   "zh": "月数",
   "fr": "Mois"
@@ -1894,21 +1899,6 @@
   "zh": "设置",
   "fr": "votre réglage"
  },
- "fire.click_to_change": {
-  "en": "Click to change",
-  "zh": "点击修改",
-  "fr": "Cliquez pour modifier"
- },
- "fire.comparable_month": {
-  "en": "Actual spending",
-  "zh": "实际支出",
-  "fr": "Dépenses réelles"
- },
- "fire.demo_changed": {
-  "en": "Changed here to {amount}. This is the demo, so the change is not kept.",
-  "zh": "已改为 {amount}。当前为演示版本，修改不会保存。",
-  "fr": "Remplacé ici par {amount}. Comme il s’agit de la démo, la modification n’est pas conservée."
- },
  "fire.draw_need_born": {
   "en": "The drawdown is planned by age, and your year of birth is not set yet.",
   "zh": "提取期按年龄规划，出生年份尚未设置。",
@@ -1938,11 +1928,6 @@
   "en": "Real spending is {pct}% below the planning figure. Setting it to {amount} would make the target {target}.",
   "zh": "实际支出比规划支出低 {pct}%。若改为 {amount}，目标将变为 {target}。",
   "fr": "Les dépenses réelles sont inférieures de {pct} % aux dépenses prévues. Les fixer à {amount} porterait la cible à {target}."
- },
- "fire.fixed_costs": {
-  "en": "Fixed costs",
-  "zh": "固定支出",
-  "fr": "Dépenses fixes"
  },
  "fire.fixed_not_in_spending": {
   "en": "Fixed costs not in spending",
@@ -1993,16 +1978,6 @@
   "en": "Now",
   "zh": "现在",
   "fr": "Maintenant"
- },
- "fire.months_left_out": {
-  "en": "Months left out",
-  "zh": "未计入的月份",
-  "fr": "Mois exclus"
- },
- "fire.months_used": {
-  "en": "Months used",
-  "zh": "计入的月份",
-  "fr": "Mois utilisés"
  },
  "fire.more_ctl": {
   "en": "Invest more each month",
@@ -2064,25 +2039,25 @@
   "zh": "月份尚不足",
   "fr": "Pas encore assez de mois"
  },
- "fire.on_average": {
-  "en": "On average",
-  "zh": "平均",
-  "fr": "En moyenne"
- },
  "fire.overcommit": {
   "en": "You set aside {amount} a month more than you keep; it comes out of what you already have.",
   "zh": "每月计划分配的金额比结余多 {amount}，差额将从现有资金中支出。",
   "fr": "Vous réservez chaque mois {amount} de plus que votre surplus ; la différence est prise sur ce que vous avez déjà."
  },
- "fire.per_month": {
-  "en": "{amount} / mo",
-  "zh": "{amount} / 月",
-  "fr": "{amount} / mois"
- },
  "fire.planning_figure": {
   "en": "Planned spending",
   "zh": "规划支出",
   "fr": "Dépenses prévues"
+ },
+ "fire.target_calc": {
+  "en": "{amount} a month × 12 × 25 = {target}",
+  "zh": "每月 {amount} × 12 × 25 = {target}",
+  "fr": "{amount} par mois × 12 × 25 = {target}"
+ },
+ "fire.change_in_settings": {
+  "en": "Change the planned spending in Settings →",
+  "zh": "在设置中修改规划支出 →",
+  "fr": "Modifier les dépenses prévues dans les Réglages →"
  },
  "fire.portfolio": {
   "en": "Portfolio",
@@ -4444,11 +4419,6 @@
   "zh": "账户",
   "fr": "Comptes"
  },
- "nav.base": {
-  "en": "Monthly spending",
-  "zh": "每月支出",
-  "fr": "Dépenses mensuelles"
- },
  "nav.budget": {
   "en": "Budget",
   "zh": "月度计划",
@@ -5968,31 +5938,6 @@
   "en": "Each month, by category",
   "zh": "每月各类支出",
   "fr": "Chaque mois, par catégorie"
- },
- "trends.per_month_label": {
-  "en": "Average monthly spending, {span}",
-  "zh": "{span}平均每月支出",
-  "fr": "Dépenses mensuelles moyennes, {span}"
- },
- "trends.per_month_note": {
-  "en": "{year} only, months not complete yet included.",
-  "zh": "仅统计 {year}年，包括尚不完整的月份。",
-  "fr": "{year} seulement, y compris les mois pas encore terminés."
- },
- "trends.per_month_note_usual": {
-  "en": "The monthly average, from your last full months, is {amount}.",
-  "zh": "月均支出（按最近几个完整月份计算）为 {amount}。",
-  "fr": "La moyenne mensuelle, calculée sur vos derniers mois complets, est de {amount}."
- },
- "trends.per_month_sum_months": {
-  "en": "Months",
-  "zh": "月数",
-  "fr": "Mois"
- },
- "trends.per_month_sum_spent": {
-  "en": "Spent",
-  "zh": "总支出",
-  "fr": "Dépensé"
  },
  "trends.stands_out": {
   "en": "What stands out",

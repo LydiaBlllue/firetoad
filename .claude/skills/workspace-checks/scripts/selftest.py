@@ -532,6 +532,9 @@ def m_statement_edited(r):
 def m_setting_out_of_range(r):
     # A return after inflation no setting allows, typed into the file past setting.py's own check.
     edit_json(r, layout.rel("plan.json"), lambda d: d.update(growth=50))
+def m_skip_month_not_a_month(r):
+    # A month left out typed by hand as "2026-6": it matches no month, so nothing is left out.
+    edit_json(r, layout.rel("plan.json"), lambda d: d.setdefault("skipMonths", {}).update({"2026-6": "away"}))
 def m_closed_account_with_rows_after(r):
     # An account marked closed on a day before its own ledger's last rows: typed into the register
     # past close_account.py's check, it would drop money the books still show moving.
@@ -605,7 +608,7 @@ def m_render_one_plural(r):
                                               'T("acct.card_net_worth_status_many"', 1))
 def m_render_this_year(r):
     # a sentence that says "this year" whatever year the page is showing
-    edit(r, main_dash(r), lambda s: s.replace('T("trends.per_month_note", {year: viewYear})', '"This year only, open months included. "', 1))
+    edit(r, main_dash(r), lambda s: s.replace('T("trends.total_spent_note")', '"This year only, open months included. "', 1))
 def m_render_chart_capped(r):
     edit(r, main_dash(r),
          lambda s: s.replace("year-svg{width:100%;height:auto", "year-svg{width:100%;height:190px", 1))
@@ -696,6 +699,7 @@ CASES = [
     ("D33", "an account closed before its own ledger ends", m_closed_account_with_rows_after, "find"),
     ("D33", "a document's last month that is not a month", m_until_not_a_month, "find"),
     ("D34", "a pay breakdown whose gross less deductions is not net", m_pay_does_not_add_up, "find"),
+    ("D35", "a month left out that is not a month",         m_skip_month_not_a_month, "find"),
     ("S11", "a page sentence with no Chinese",              m_string_no_zh,       "dash"),
     ("S11", "a sentence typed into the page code",          m_typed_english,      "dash"),
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
@@ -2263,7 +2267,7 @@ def missing_statements_check(root, base):
              if d.get("kind") == "statement" and d.get("status") == "open"]
     filed3 = len({r["statement"] for r in ledger(ws, chq) if r["statement"] in t[:4]})
     if rc != 0 or filed3 != 3 or len(g) != 1 or abs(g[0]["diff"] - diff) > 0.005 \
-            or not months or any((skip.get(mo) or {}).get("t") != "base.skip_gap" for mo in months) or len(asked) != 1:
+            or not months or any((skip.get(mo) or {}).get("t") != "usual.skip_gap" for mo in months) or len(asked) != 1:
         bad.append(f"case 2: Jan, Feb, Apr: exit {rc}, {filed3} of 3 filed, gaps {g}, want difference {diff:,.2f}, "
                    f"skipped {[skip.get(mo) for mo in months]}, {len(asked)} question(s)")
     else:
@@ -2278,7 +2282,7 @@ def missing_statements_check(root, base):
     listed = subprocess.run([sys.executable, fetch, "missing"], cwd=ws, capture_output=True, text=True).stdout
     skip = page(ws, "MONTH_SKIP")
     if cf.returncode != 0 or "missing in between" in listed or not months \
-            or any((skip.get(mo) or {}).get("t") != "base.skip_gap" for mo in months):
+            or any((skip.get(mo) or {}).get("t") != "usual.skip_gap" for mo in months):
         bad.append(f"case 8: can't get it: confirm exit {cf.returncode} {cf.stdout.strip().splitlines()[-1:]}, "
                    f"still listed {'missing in between' in listed}, skipped {[skip.get(mo) for mo in months]}")
     else:
@@ -2289,7 +2293,7 @@ def missing_statements_check(root, base):
     skip = page(ws, "MONTH_SKIP")
     want = [r for r in full_chq if r["statement"] in t[:4]]
     now = [r for r in ledger(ws, chq) if r["statement"] in t[:4]]
-    if rc != 0 or gaps_of(ws, chq["key"]) or any((skip.get(mo) or {}).get("t") == "base.skip_gap" for mo in months) \
+    if rc != 0 or gaps_of(ws, chq["key"]) or any((skip.get(mo) or {}).get("t") == "usual.skip_gap" for mo in months) \
             or not same_rows(want, now):
         bad.append(f"case 3: Mar after the gap: exit {rc}, gaps {gaps_of(ws, chq['key'])}, "
                    f"skipped {[skip.get(mo) for mo in months]}, rows in order {same_rows(want, now)}")
@@ -2349,7 +2353,7 @@ def missing_statements_check(root, base):
     gc = gaps_of(ws, card["key"])
     skip = page(ws, "MONTH_SKIP")
     cm = st_mod.months(gc[0]) if len(gc) == 1 else []
-    if len(gc) != 1 or not cm or any((skip.get(mo) or {}).get("t") != "base.skip_gap" for mo in cm) \
+    if len(gc) != 1 or not cm or any((skip.get(mo) or {}).get("t") != "usual.skip_gap" for mo in cm) \
             or not any(card["name"] in " ".join((skip.get(mo) or {}).get("accounts") or []) for mo in cm):
         bad.append(f"case 7: the card's missing month: gaps {gc}, skipped {[skip.get(mo) for mo in cm]}")
     else:

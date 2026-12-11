@@ -12,7 +12,6 @@
 | | Year | 这一年按分类、按月怎么样 |
 | | Income & chequing | 收入从哪来，留下了多少，支票账户的每一笔 |
 | | Subscriptions | 哪些在重复扣钱、一年多少、下一笔什么时候 |
-| | Monthly spending | 平常一个月花多少，计划用的是哪个数 |
 | Set a goal | FIRE | 离目标还有多远，哪年到 |
 | Stay on track | Budget | 每份工资做什么用，基金里有多少 |
 | | Portfolio | 投了多少，按币种、资产类别、账户怎么分布 |

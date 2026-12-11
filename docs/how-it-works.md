@@ -12,7 +12,6 @@ The detail behind the [README](../README.md).
 | | Year | How the year went, by category and month by month |
 | | Income & chequing | What came in, by source, how much of it you kept, and every row in chequing |
 | | Subscriptions | What repeats, what it costs a year, what is due next |
-| | Monthly spending | A usual month, and the figure your plan is built on |
 | Set a goal | FIRE | How far the portfolio is from the target, and when it gets there |
 | Stay on track | Budget | What each month's income is for, and what the funds hold |
 | | Portfolio | What is invested, by currency, by kind of asset and by account |

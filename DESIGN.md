@@ -121,15 +121,15 @@
   hand-aligned table heading written outside them; the one grouped table not yet moved (Accounts)
   says so on its line. In 2.0 the two become the component library's Card and Table.
 
-<!-- LINT:PAGES pages=17 sections=4 -->
-- **The pages**: 17 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
+<!-- LINT:PAGES pages=16 sections=4 -->
+- **The pages**: 16 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
   `NAV`**, so changing the navigation means changing this table too — and the page count, the
   sidebar list and the minimum width stated in `README.md`, and every path the README hands the
   reader:
   | Section | Pages |
   |---|---|
   | — | Home (four cards, net worth in one card, net worth over time). It belongs to no stage |
-  | Get started | Accounts · This month · Year · Income · Subscriptions · Monthly spending |
+  | Get started | Accounts · This month · Year · Income · Subscriptions |
   | Set a goal | FIRE |
   | Stay on track | Budget · Portfolio · Performance · Holdings · Investment income |
   | After FIRE | Drawdown & care |
@@ -208,8 +208,16 @@
   sentence, what the month cost in all, split into the parts it has); *Against a usual month* as
   a card once the month has closed; the category list and the line-by-line of the chosen category.
   The biggest category is the list's first row, not a card of its own.
-- **Year** — *where did this year's money go?* The year pills, the yearly stat cards, "What
-  stands out" and the year by category side by side, and the monthly stacked chart.
+- **Year** — *where did this year's money go?* The year pills, the yearly stat cards — the
+  second is the monthly average, today's whatever year is shown, with the months it left out —
+  "What stands out" and the year by category side by side, and the monthly stacked chart, with the
+  monthly average a red dashed line (over all categories only) and the months it leaves out greyed
+  and marked ×, each with its reason under the chart.
+- **A month is left out on Year** (2026-12-11): a click on a month's bar opens the month against
+  the monthly average and one button, *Leave out of the monthly average* or *Count in the monthly
+  average again* (`skip_month.py`, `POST /api/month/skip`). A month the tool leaves out by itself
+  — a first statement covering part of it, a gap between statements — says why and has no
+  button; nor does a month not over yet. Opened as a file, the box says to open the app.
 - **Subscriptions** follows no time.
 - No transactions page: a month's purchases are reached through a category on This month.
 
@@ -279,6 +287,9 @@
   savings rate as the reason (FINANCE.md §1a). Then *Invest more each month*, a slider in dollars,
   the years it saves, and a chart of what is invested growing to the target's dashed line, now and
   with the extra, each line named where it arrives and shaded one point of return either side.
+  The target in the first sentence opens where it comes from: the planning figure, what a
+  month really costs after FIRE, fixed costs when there are any, the gap between the two (amber
+  past 10%), the sum × 12 × 25, and a link to change the figure in Settings.
   Then the stat cards and the progress bar, and *If you stopped adding today* — the age today's
   money reaches the target alone, with the year and the return assumed.
 - **Drawdown & care** answers *will the money last as long as I do?* First the answer, two
@@ -298,12 +309,13 @@
   American history and the stretches overlap. Only the years of taking money out are replayed;
   the first day's pot is the steady path's.
 - **One name for a month's spending** (2026-11-05, the maintainer): **A usual month** is the average of
-  up to twelve full months, unusual ones left out — on Monthly spending, Investment
-  income and This month's comparison. *Spent a month in <year>* (Year) is only that year's
-  average and says so; the **Planning figure** is the one the FIRE target is built on.
-- **Monthly spending** (was Spending baseline): *A usual month* on top, then the planning figure against what is really spent, with a 12-month bar
-  chart, the months in the average highlighted, the average of up to twelve usable months a red
-  dashed line.
+  up to twelve full months, unusual ones left out — on Year, Investment income and This
+  month's comparison, and the only average of a month's spending the page shows (2026-12-11: the
+  year's own average beside it on Year was a second figure, and is gone). The **Planning figure**
+  is the one the FIRE target is built on.
+- **There is no Monthly spending page** (2026-12-11, the maintainer: it was two halves of other
+  pages). Its usual month and bar chart are Year's; its planning figure against what is really
+  spent opens from the target on FIRE. An old link lands on Year.
 
 ### Accounts, and the Monthly import
 
@@ -439,8 +451,9 @@
   nothing is being typed. A row that differs from its default says the day it was changed and
   offers the way back; a refused or unsaved change puts the old number back and says why in one
   line at the foot of the window.
-- **The same control on the number's own page.** Planning spend is changed on Monthly spending, the two plan figures on Budget — one value, one
-  script, wherever it is typed.
+- **The same control on the number's own page.** The two plan figures are changed on Budget —
+  one value, one script, wherever it is typed. Planning spend is changed in Settings only: FIRE
+  shows it with what is really spent, and links there.
 - **Opened as a file, the numbers are read, not changed**: the controls are greyed and one line
   says to open the page with the app. The demo is nobody's data, so there a change is shown and
   not kept, and the page says so.
