@@ -389,7 +389,9 @@ python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
   earlier year called "this year" (R7). And the page's own FIRE sums — it keeps them to redraw while a number
   is being changed — and its drawdown at the ages it starts from are the ones `fire.py` and `drawdown.py` computed
   at build time (R8). And an account is called by its one name on every page, in English and
-  Chinese — never its key, "<bank> <digits>" or its document's key (R11, `names.py`). Needs
+  Chinese — never its key, "<bank> <digits>" or its document's key (R11, `names.py`). And the
+  sidebar folds to a strip and opens again: the strip narrow, its three buttons in reach, the
+  content wider and its charts drawn again, the page loaded again still folded (R12). Needs
   `pip3 install --user playwright && python3 -m playwright install chromium`.
 - `selftest.py` — the checker of the checkers. It plants specific faults in a copy of the
   workspace and asserts the matching rule fires for each; the count is in README's `LINT:FAULTS`.

@@ -32,7 +32,41 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .shell{display:flex;gap:28px;align-items:stretch;height:100vh}
 /* The sidebar in three parts: the wordmark, the pages (which scroll when the window is short),
    and the foot — the monthly import, Settings, the version — which never moves. */
-.side{width:210px;flex-shrink:0;display:flex;flex-direction:column;min-height:0;padding-top:38px}
+/* The sidebar is a panel, open or folded (2026-12-11, the maintainer's choice of three drawn): the
+   cards' white, a hairline on its right, from the window's left edge (into the body's 28px) and
+   its full height. Open, it holds the wordmark, the pages and the foot at 210px, as before; the
+   button that folds it shows only while the pointer is over it, or it has the keyboard's focus,
+   so the wordmark stands alone. Folded, it is a 64px strip: the toad (Home), the button that
+   opens it, and at its foot the monthly import and Settings as icons, each named by a tooltip.
+   The pages come back with it: an icon for each of 14 pages would be 14 pictures to learn. */
+.side{width:238px;margin-left:-28px;padding:38px 10px 0 18px;flex-shrink:0;display:flex;flex-direction:column;min-height:0;
+  position:relative;background:var(--surface);border-right:1px solid var(--border)}
+/* past the page's 1760px the page is centred and the panel no longer starts at the window's edge */
+@media (min-width:1817px){.side{border-left:1px solid var(--border)}}
+.side .side-tog{position:absolute;top:calc(38px + var(--headh) - 15px - 30px);right:10px;width:30px;height:30px;padding:0;
+  justify-content:center;color:var(--muted);opacity:0;transition:opacity .12s}
+.side:hover .side-tog,.side .side-tog:focus-visible,body.side-mini .side .side-tog{opacity:1}
+.side .side-tog svg{width:17px;height:17px;flex-shrink:0}
+.side .side-tog:hover{color:var(--ink)}
+.to-panel svg{display:none}
+body.anim .side{transition:width .18s ease-out,padding .18s ease-out;overflow:hidden}
+/* while it opens, what it holds is laid out at its full width and uncovered, never wrapped to
+   the width the sidebar has reached ("月/度/导/入" one character a line, 2026-12-11) */
+body:not(.side-mini) .side .brand,body:not(.side-mini) #sideNav,body:not(.side-mini) .side-foot{min-width:210px}
+@media (prefers-reduced-motion: reduce){body.anim .side,.side .side-tog{transition:none}}
+body.side-mini .side{width:64px;padding:38px 0 0}
+body.side-mini .side .brand{justify-content:center;padding:0 0 15px}
+body.side-mini .side .brand .wm,body.side-mini #sideNav,body.side-mini .ver{display:none}
+body.side-mini .side .side-tog{top:calc(38px + var(--headh) + 12px);right:auto;left:15px;width:34px;height:34px}
+body.side-mini .side .side-tog svg{width:19px;height:19px}
+body.side-mini .side-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 18px}
+body.side-mini .to-panel{display:flex;justify-content:center;align-items:center;width:34px;height:34px;margin:0;padding:0;font-size:0;
+  border:none;background:none;color:var(--ink-2);border-radius:8px}
+body.side-mini .to-panel:hover{background:var(--pill)}
+body.side-mini .to-panel svg{display:block;width:19px;height:19px}
+body.side-mini .side .side-set{justify-content:center;width:34px;height:34px;padding:0;margin:0}
+body.side-mini .side .side-set svg{width:19px;height:19px}
+body.side-mini .side .side-set span{display:none}
 .side #sideNav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .side-foot{flex:none;border-top:1px solid var(--border);padding:12px 0 18px}
 .ver{margin:12px 10px 0;font-size:10.5px;letter-spacing:.04em;color:var(--muted)}
@@ -47,7 +81,7 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .side .brand .coin{width:23px;height:23px;flex-shrink:0;margin-bottom:1px}
 .side .brand .wm{display:flex;flex-direction:column;line-height:1.05;min-width:0}
 .side .brand small{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.side .brand:hover{color:var(--ink-2)}
+.side .brand:hover{color:var(--ink-2);background:none}
 .side .brand:hover .coin{opacity:.82}
 .side .sec{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:15px 0 5px 10px}
 .side .sec:first-child{margin-top:0}
@@ -514,9 +548,10 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
     </svg>
     <span class="wm"><span id="brandText" data-t="shell.brand">FIRE Toad</span><small id="brandUser"></small></span>
   </button>
+  <button id="sideTog" class="side-tog" type="button" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
   <nav id="sideNav"></nav>
   <div class="side-foot">
-    <a id="toPanel" class="to-panel" href="panel" hidden data-t="shell.to_panel">Monthly import →</a>
+    <a id="toPanel" class="to-panel" href="panel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M12 11v6"/><path d="M9 14l3 3 3-3"/></svg><span id="toPanelText" data-t="shell.to_panel">Monthly import →</span></a>
     <button id="sideSet" class="side-set" data-k="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-t="nav.set">Settings</span></button>
     <div id="ver" class="ver"></div>
   </div>
@@ -1011,6 +1046,7 @@ function saveState(){
   const st = {p:curPage, ym:viewYM, stop:stopAge, draw:drawAge,
               care:careAge, ltc:ltcAge, home:ltcTier};
   if(navShut.size) st.shut = [...navShut].join(",");
+  if(sideMini) st.side = "1";
   if(setSec !== "num") st.ss = setSec;
   if(acctOpen) st.ak = acctOpen;
   Object.entries(stBuilt).forEach(([k,v]) => { st["of_"+k] = v; });
@@ -1184,7 +1220,9 @@ addEventListener("DOMContentLoaded", () => {
   const tp = document.getElementById("toPanel");
   if(tp && location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname)) tp.hidden = false;
   // not set up yet (the setup's Skip, 1.3.0): the same place leads back to the setup
-  if(tp && PROFILE.blank){ tp.textContent = T("shell.to_setup"); tp.href = "panel?setup=1"; }
+  if(tp && PROFILE.blank){ $("toPanelText").textContent = T("shell.to_setup"); tp.href = "panel?setup=1"; }
+  sideFold(sideMini, false);
+  $("sideTog").onclick = () => sideFold(!sideMini, true);
   // Served by the app, the page tells it every 30 s that it is open (2026-12-04). The app quits
   // five minutes after the last request, and a dashboard left open and read made none: Settings
   // and the way to the panel died under it with nothing said (measured: only the dashboard open,
@@ -1290,6 +1328,26 @@ let waitOpen = false;
 // What is folded in the sidebar: a stage ("g:<name>").
 // Kept with the rest of the page's state, so a stage folded away stays folded.
 const navShut = new Set(String(ST.shut || "").split(",").filter(Boolean));
+// The sidebar folded to a strip, or open (2026-12-11): kept with the rest of the page's state.
+// Folded, the strip's buttons are named by a tooltip, since their words are hidden; the charts are
+// drawn again for the wider column once the sidebar has finished moving.
+let sideMini = ST.side === "1";
+function sideFold(mini, moved){
+  sideMini = mini;
+  document.body.classList.toggle("side-mini", mini);
+  const tog = $("sideTog"), tp = $("toPanel"), ss = $("sideSet");
+  const name = T(mini ? "shell.side_show" : "shell.side_hide");
+  tog.setAttribute("aria-label", name); tog.title = name; tog.setAttribute("aria-expanded", String(!mini));
+  [[tp, tp && $("toPanelText").textContent.replace(/\s*→\s*$/, "")], [ss, T("nav.set")]].forEach(([el, t]) => {
+    if(!el) return;
+    if(mini){ el.title = t; el.setAttribute("aria-label", t); } else { el.removeAttribute("title"); el.removeAttribute("aria-label"); }
+  });
+  if(moved){
+    document.body.classList.add("anim");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => { render(); saveState(); }, reduced ? 0 : 200);
+  }
+}
 const CHEV = '<svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>';
 function drawNav(){
   const f = pageFlags();

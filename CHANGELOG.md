@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The sidebar folds away.** A button beside the name at the top folds the sidebar to a narrow strip
+  that keeps the monthly import and Settings, and the page takes the room. It stays folded
+  until you open it again.
 - **Investment income is part of Income.** The Investment line shows what it is made of, and a
   card below the chart shows which holdings paid it in the year. Its figures no longer add up every
   year, and the averages that counted only the months that paid are gone.
