@@ -378,8 +378,8 @@
   window the card stays open until another row is chosen; an account's name, what it is for and
   its number cannot be changed here yet; adding an account is still the setup's and the monthly
   import's.
-- **Statements** — *is everything in, and what do I still bring?* One sentence first, what is
-  still to bring this year; then the filing grid (§5c), its last column the date the newest file
+- **Statements** — *is everything in, and what do I still bring?* A key to the marks first, each
+  mark drawn beside its meaning; then the filing grid (§5c), its last column the date the newest file
   of each source came, in amber past a month. How each file is named and what it feeds is the
   setup's to know, not this page's. What no file shows yet (`GAPS`) is a card on **Accounts**,
   where the accounts it is about are.
@@ -650,10 +650,12 @@ these jobs is deleted, not shortened.
 - The current month's column has a deeper background (`td.now`); the year pills are derived from
   `SUBMITTED`, never written down.
 - The last column, **Last in**, is the date the newest file of that source came, in amber with
-  its age past 30 days. Which months are missing the dots already say; the sentence above the
-  grid names what is still to bring, **and is not there when everything is in** (2026-12-06, the
-  maintainer: what takes a place and says nothing goes; until then it said *Everything due in 2026 is
-  in* over a grid of filled dots).
+  its age past 30 days. Which months are missing the amber rings already say, so **no sentence
+  lists what is still to bring** (2026-12-10, the maintainer: until then one did, above the grid,
+  naming the same sources the rings showed). **The key sits above the grid** and draws the three
+  marks — received, due and not received, not due yet — each beside two or three words; it
+  replaced a paragraph under the grid that described them in prose. The amber day count needs no
+  key: it stands beside a date.
 - **With no statement owed at all** — every account typed by hand at setup — the card is one
   sentence saying so: no year to pick, no empty grid, no key to its marks.
 - **A source whose accounts are all closed** (2026-12-06) keeps its row and what it filed, says

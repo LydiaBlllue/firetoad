@@ -5764,10 +5764,20 @@
   "zh": "每月归档情况",
   "fr": "Réception mensuelle"
  },
- "src.legend": {
-  "en": "A filled dot means that month’s statement has been received. A hollow amber ring means it is due and not yet received. A small grey dot means it is not due yet. An amber day count beside the date means the latest statement is more than 30 days old.",
-  "zh": "实心圆点表示当月对账单已收到；空心黄圈表示已到期但尚未收到；灰色小点表示尚未到期。日期旁的黄色天数表示最近一份对账单已超过 30 天。",
-  "fr": "Un point plein signifie que le relevé du mois a été reçu. Un anneau ambre vide signifie qu’il est attendu, mais pas encore reçu. Un petit point gris signifie qu’il n’est pas encore attendu. Un nombre de jours en ambre à côté de la date signifie que le dernier relevé date de plus de 30 jours."
+ "src.key_done": {
+  "en": "Received",
+  "zh": "已收到",
+  "fr": "Reçu"
+ },
+ "src.key_miss": {
+  "en": "Due, not received",
+  "zh": "已到期未收到",
+  "fr": "Attendu, non reçu"
+ },
+ "src.key_na": {
+  "en": "Not due yet",
+  "zh": "未到期",
+  "fr": "Pas encore attendu"
  },
  "src.no_date": {
   "en": "—",
@@ -5778,11 +5788,6 @@
   "en": "No statement is owed yet: every account is typed by hand. Once a statement is added in the monthly import, each month’s arrival is recorded here.",
   "zh": "暂无应交的对账单：所有账户均为手动填写。在月度导入中添加对账单后，此处按月记录是否收到。",
   "fr": "Aucun relevé n’est attendu pour l’instant : tous les comptes sont saisis à la main. Dès qu’un relevé est ajouté lors de l’importation mensuelle, l’arrivée de chaque mois est notée ici."
- },
- "src.still_to_bring": {
-  "en": "Still to bring for {year}: {sources}.",
-  "zh": "{year}年尚未收到：{sources}。",
-  "fr": "Reste à fournir pour {year} : {sources}."
  },
  "src.th_last_in": {
   "en": "Last received",
