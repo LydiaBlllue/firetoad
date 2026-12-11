@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Clearer page names.** This month and Year are now Monthly spending and Yearly spending, and
+  Income comes before them in the sidebar.
 - **Statements is part of Accounts.** An account's row says which month's statement is still
   missing; open the account to see its year. The cards above the table and the triangles that
   folded a table are gone.

@@ -4395,9 +4395,9 @@
   "fr": "Budget"
  },
  "nav.cat": {
-  "en": "This month",
-  "zh": "本月",
-  "fr": "Ce mois-ci"
+  "en": "Monthly spending",
+  "zh": "月度支出",
+  "fr": "Dépenses mensuelles"
  },
  "nav.coast": {
   "en": "Drawdown & care",
@@ -4470,14 +4470,9 @@
   "fr": "Abonnements"
  },
  "nav.trends": {
-  "en": "Year",
-  "zh": "全年",
-  "fr": "Année"
- },
- "nav.trends_title": {
-  "en": "The year",
-  "zh": "全年",
-  "fr": "L’année"
+  "en": "Yearly spending",
+  "zh": "年度支出",
+  "fr": "Dépenses annuelles"
  },
  "nav.wsinc": {
   "en": "Investment income",

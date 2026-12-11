@@ -1211,11 +1211,13 @@ const NAV = [
   // sorted the product another way. Page keys never change, so an old link or a saved state
   // still lands. Home belongs to no stage: everyone opens on it.
   {sec:"",          items:[{k:"home",  n:T("nav.home"),      t:T("nav.home"),          d:""}]},
-  // Get started: where the money is and where it went.
+  // Get started: where the money is, where it comes from and where it goes. Every name is what
+  // the page is about, never only a stretch of time: "This month" and "Year" sat beside Income and
+  // said neither that they were spending nor which month (each page picks one; 2026-12-11).
   {sec:T("nav.group_get_started"), items:[{k:"acct", n:T("nav.acct"), t:T("nav.acct"), d:""},
-                           {k:"cat",   n:T("nav.cat"),       t:T("nav.cat"),           d:""},
-                           {k:"trends",n:T("nav.trends"),    t:T("nav.trends_title"),  d:""},
                            {k:"income",n:T("nav.income"),    t:T("nav.income"),        d:""},
+                           {k:"cat",   n:T("nav.cat"),       t:T("nav.cat"),           d:""},
+                           {k:"trends",n:T("nav.trends"),    t:T("nav.trends"),        d:""},
                            {k:"subs",  n:T("nav.subs"),      t:T("nav.subs"),          d:""}]},
   // Set a goal: how much is needed, and how far off it is.
   {sec:T("nav.group_set_goal"), items:[{k:"fire", n:T("nav.fire"), t:T("nav.fire"),    d:""}]},
