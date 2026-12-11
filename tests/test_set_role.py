@@ -12,6 +12,7 @@ import unittest
 from unittest import mock
 
 import _paths  # noqa: F401  puts the scripts on the path
+import clock
 import close_account
 import layout
 import scaffold
@@ -62,14 +63,16 @@ class Look(Demo):
 
 
 class Writes(Demo):
-    def test_a_write_changes_role_and_its_reach_and_nothing_else(self):
+    def test_a_write_changes_role_its_reach_and_the_day_and_nothing_else(self):
         k = self.key(lambda a: a.get("role") == "grow" and a.get("kind") == "TFSA")
         r = self.write(k, "set-aside")
         self.assertEqual((r["rc"], r["written"]), (0, True))
         old, new = self.row(k, self.before), self.row(k)
         self.assertEqual((new["role"], new["reach"]), ("set-aside", "spoken"))
-        self.assertEqual({x: y for x, y in new.items() if x not in ("role", "reach")},
-                         {x: y for x, y in old.items() if x not in ("role", "reach")})
+        self.assertEqual(new["roleChanged"], clock.clock(self.tmp)[0].isoformat())
+        mine = ("role", "reach", "roleChanged")
+        self.assertEqual({x: y for x, y in new.items() if x not in mine},
+                         {x: y for x, y in old.items() if x not in mine})
         # every other row is as it was
         self.assertEqual([a for a in self.reg()["accounts"] if a["key"] != k],
                          [a for a in self.before["accounts"] if a["key"] != k])
@@ -79,7 +82,8 @@ class Writes(Demo):
         self.write(k, "buffer")
         self.assertEqual(self.row(k)["reach"], "today")
         self.write(k, "grow")
-        self.assertEqual(self.row(k), self.row(k, self.before))     # an RRSP's reach is "costs" again
+        back = dict(self.row(k)); back.pop("roleChanged")
+        self.assertEqual(back, self.row(k, self.before))     # an RRSP's reach is "costs" again
 
 
 class Refuses(Demo):

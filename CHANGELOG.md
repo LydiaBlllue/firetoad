@@ -7,7 +7,9 @@
   takes; nothing is saved until you change it. It used to go back to the old value without a word.
 - **Change what an account is for.** Open an account on Accounts and choose cash on hand,
   portfolio, set aside or non-financial; before anything is saved it says how the portfolio, the
-  money set aside and FIRE progress change. Portfolio shows no Set aside card when nothing is.
+  money set aside and FIRE progress change. Until the second update after it, Portfolio shows no
+  change since the previous one, which counted the account the old way. Portfolio shows no Set aside card when
+  nothing is.
 - **Holdings is part of Portfolio.** The table of every holding sits under the three rings; click
   a slice, or its name, to list only the holdings in it, and × to see them all again.
 - **Settings and the monthly import are always in view.** The window no longer scrolls as a

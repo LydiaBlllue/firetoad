@@ -386,9 +386,12 @@ page opens an account and offers the four purposes a user owns money for — cas
 portfolio, set aside, non-financial — and `set_role.py` writes the choice (2026-12-11). It
 writes `role` and the `reach` that follows from it (`scaffold.reach_for`, the interview's own
 rule: set aside is spoken for, non-financial is locked, an RRSP in the portfolio costs, money
-abroad stays abroad), and nothing else. Net worth does not move; the portfolio, the money set
-aside and FIRE progress do, and the screen says by how much before anything is written. The
-snapshots earlier updates recorded are history and keep the portfolio they had. A debt has no
+abroad stays abroad), and `roleChanged`, the day, and nothing else. Net worth does not move; the
+portfolio, the money set aside and FIRE progress do, and the screen says by how much before
+anything is written. The snapshots earlier updates recorded are history and keep the portfolio
+they had, so Portfolio does not compare today's figures with an update made on or before
+`roleChanged` — the difference would be the change of purpose, not the market's — until an
+update made after it. A debt has no
 purpose of its own, money lent stays a loan, and a closed account is in no total — all three are
 refused.
 
