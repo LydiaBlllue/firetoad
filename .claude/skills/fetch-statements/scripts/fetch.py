@@ -148,7 +148,7 @@ def collect(root, src, minutes, write):
             skipped.append((n, "still downloading"))
             continue
         key = identify.name_file(p, reg)["doc"]
-        label = identify.label(docs[key]) if key else None
+        label = identify.label(docs[key], reg.get("accounts") or []) if key else None
         if not label:
             skipped.append((n, "not a registered document — left where it is"))
             continue

@@ -45,7 +45,7 @@ norm = lambda s: re.sub(r"[^a-z0-9]", "", (s or "").lower())
 # What an account is, broadly: a statement for a card is never a chequing account's.
 FAMILIES = (S.CASH_KINDS, S.DEBT_KINDS, S.INVEST_KINDS)
 # The fields a typed row takes from the row the scaffold builds for its statement.
-FROM_STATEMENT = ("id", "ofxId", "ledger", "stmtTag", "stmtLabel", "spendTag", "feeds", "src", "value")
+FROM_STATEMENT = ("id", "ofxId", "ledger", "stmtTag", "spendTag", "feeds", "src", "value")
 
 
 def family(kind):

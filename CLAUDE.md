@@ -41,6 +41,10 @@ Every place money sits and every file that arrives is registered in
   for a counterparty's ledger); `ledger` names its CSV; `label` is what the Investing pages call
   it; `capture`, on an account read off a phone screenshot, says which app and page carries its
   balance — the monthly import panel shows that line, so the user can take it without asking.
+- An account is shown by one name everywhere — its `name`, as typed and never translated, and
+  the last four digits of its `id` ("Primary Chequing ·4471", `names.py` in the update-dashboard
+  scripts, schema 27). Spending rows, "complete to" and the statement gaps name an account by
+  its `key`; the page names it.
 - `documents[]` — one row per file dropped each month, with the bank's filename pattern (what the
   panel says the bank calls the file — nothing is named by it: `identify.py` names a file by what
   it says, below), the closing day, `from` and `until` (the first and the last month a statement is
@@ -356,7 +360,7 @@ Three levels (2026-11-05, the maintainer: most checks are run when asked, not af
 |---|---|---|
 | **① the money** — by itself | after any edit to `findata/` (the `PostToolUse` hook) and at the end of an import | `check_data.py . --money`: the `reconcile` and `rules` findings only. Under a second, **silent when clean** |
 | **② check the page** — 检查页面 | when the user says so, and **before saying a change to the page, a template, DESIGN.md, README or the data's shape is done** | `checks.py . --level page`: check_data in full, check_design, check_render (widths, a short window, every kind of user). About 20 seconds |
-| **③ check before a release** — 发版前检查 | when the maintainer says so, and before a release PR | `checks.py . --level release`: the unit tests in `tests/` (one per rule in a pure module — `flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`; standard-library `unittest`, see `tests/README.md`), level ② and the selftest; and check_design's S14 becomes an error: the pictures of the app in `docs/screens/` (the website's) must have been taken from the page as it is — `tools/demo.py` writes `docs/screens-made-from.json` when it has retaken them all, and a page, panel or string changed since fails the release until `python3 tools/demo.py . --shots-only` is run |
+| **③ check before a release** — 发版前检查 | when the maintainer says so, and before a release PR | `checks.py . --level release`: the unit tests in `tests/` (one per rule in a pure module — `flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`, `names.py`; standard-library `unittest`, see `tests/README.md`), level ② and the selftest; and check_design's S14 becomes an error: the pictures of the app in `docs/screens/` (the website's) must have been taken from the page as it is — `tools/demo.py` writes `docs/screens-made-from.json` when it has retaken them all, and a page, panel or string changed since fails the release until `python3 tools/demo.py . --shots-only` is run |
 
 ⚠ Level ② is manual for the user, **not optional for you**: a change to the page is not done
 until it has run, and the reply says what it found.
@@ -384,7 +388,8 @@ python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
   update made yesterday, an earlier year — with no "1 accounts", no year printed twice, and no
   earlier year called "this year" (R7). And the page's own FIRE sums — it keeps them to redraw while a number
   is being changed — and its drawdown at the ages it starts from are the ones `fire.py` and `drawdown.py` computed
-  at build time (R8). Needs
+  at build time (R8). And an account is called by its one name on every page, in English and
+  Chinese — never its key, "<bank> <digits>" or its document's key (R11, `names.py`). Needs
   `pip3 install --user playwright && python3 -m playwright install chromium`.
 - `selftest.py` — the checker of the checkers. It plants specific faults in a copy of the
   workspace and asserts the matching rule fires for each; the count is in README's `LINT:FAULTS`.

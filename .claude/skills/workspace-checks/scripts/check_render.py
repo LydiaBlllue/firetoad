@@ -238,6 +238,58 @@ async () => {
 """
 
 
+# R11: an account is called one thing on every screen -- the user's name for it and the last four
+# digits of its number, "Primary Chequing ·4471" (names.py, built in as ACCT.accounts[].shown).
+# Until 2026-12-11 one chequing account was "Primary Chequing", "BMO 4471", "BMO chq" and
+# "Chequing 4471" on four pages, each built in a different place. Every page is read, in English
+# and Chinese, for the other forms: the account's key, "<bank> <digits>", "<name> <digits>", and
+# the key of a one-account document in any language.
+NAME_PROBE = r"""
+async () => {
+  const four = id => { const s = String(id || '').replace(/[\s.\u2026*xX#-]/g, ''); return /^\d+$/.test(s) ? s.slice(-4) : ''; };
+  const forms = [];
+  for (const a of (ACCT.accounts || [])) {
+    const d = four(a.id), shown = a.shown || a.name;
+    if (a.key && a.key.includes('-')) forms.push([a.key, shown]);
+    if (d && a.inst) forms.push([a.inst + ' ' + d, shown]);
+    if (d && a.name) forms.push([a.name + ' ' + d, shown]);
+  }
+  for (const doc of (ACCT.documents || [])) {
+    if ((doc.covers || []).length !== 1 || !doc.shown) continue;
+    const keys = [doc.key].concat(Object.values(doc.translations || {}).map(t => t && t.key));
+    for (const k of keys) if (k && /\d/.test(k) && k !== doc.shown) forms.push([k, doc.shown]);
+  }
+  const ks = [...new Set([...document.querySelectorAll('#sideNav button[data-k], #sideSet')].map(b => b.dataset.k))];
+  const found = [];
+  for (const k of ks) {
+    setPage(k);
+    await new Promise(r => setTimeout(r, 40));
+    const s = document.querySelector('section[data-pg="' + k + '"]');
+    if (!s) continue;
+    const t = s.innerText;
+    for (const [f, shown] of forms) if (t.includes(f)) found.push({k, form: f, shown});
+  }
+  setPage('home');
+  return {forms: forms.length, found};
+}
+"""
+
+
+def probe_names(path):
+    from playwright.sync_api import sync_playwright
+    out = {}
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for lang in ("en", "zh"):
+            pg = b.new_page(viewport={"width": WIDTHS[1], "height": TALL})
+            pg.goto("file://" + os.path.abspath(path) + "?lang=" + lang)
+            pg.wait_for_timeout(400)
+            out[lang] = pg.evaluate(NAME_PROBE)
+            pg.close()
+        b.close()
+    return out
+
+
 def probe_lang(path, lang):
     from playwright.sync_api import sync_playwright
     out, console = {}, []
@@ -394,6 +446,20 @@ def check(path):
                 + " — drawdown.py and the page's drawNow() no longer agree", "build")
         else:
             note("R8", "the page's own drawdown at the starting ages is the one the build computed", "build")
+
+    # -- R11 an account is called one thing on every screen (names.py) ---------
+    try:
+        named = probe_names(path)
+    except Exception as ex:                     # the probe itself failing is a finding, not a pass
+        err("R11", f"could not read the pages for account names — {str(ex)[:120]}")
+        named = {}
+    bad = [(lang, f) for lang, r in named.items() for f in (r or {}).get("found") or []]
+    for lang, f in bad[:8]:
+        err("R11", f"page '{f['k']}' ({lang}) calls an account \"{f['form']}\"; every screen says "
+                   f"\"{f['shown']}\" (names.py, ACCT.accounts[].shown)", "conform")
+    if named and not bad:
+        note("R11", f"every account is called by its one name on every page, in English and Chinese "
+                    f"({max((r or {}).get('forms', 0) for r in named.values())} other forms looked for)")
 
     base = res[WIDTHS[0]]
     reached = {p["k"] for p in base["pages"]}

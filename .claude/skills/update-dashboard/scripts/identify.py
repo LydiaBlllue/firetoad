@@ -53,6 +53,7 @@ sys.path.insert(0, HERE)
 from parsers import parse as parse_file, ParserUnavailable, ParseError, NAMES as PARSERS  # noqa: E402
 from parsers import csv_bank  # noqa: E402
 import layout  # noqa: E402
+import names  # noqa: E402  what a document is called to the user
 
 STORE = "identified.json"
 IGNORE = {".DS_Store", "README.txt", "Icon\r", ".gitkeep"}
@@ -215,8 +216,12 @@ def register_hash(root):
         return ""
 
 
-def label(doc):
-    """How a document is said in the chat's report and on the panel: '<bank> <key>'."""
+def label(doc, accounts=()):
+    """How a document is said in the chat's report and on the panel: a statement of one account
+    is that account ("Primary Chequing ·4471", names.py); any other is '<bank> <key>'
+    ("Wealthsimple Holdings"). Shown only: a file is matched to its document by `key`."""
+    if len(doc.get("covers") or []) == 1 and any(a.get("key") == doc["covers"][0] for a in accounts or ()):
+        return names.document(doc, accounts)
     return f"{doc.get('ep', '')} {doc['key']}".strip()
 
 
@@ -485,7 +490,7 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
         res.update(key=mine["doc"], by="user", pending=False)
     if res["key"]:
         res["doc"] = docs[res["key"]]
-        res["label"] = label(res["doc"])
+        res["label"] = label(res["doc"], reg.get("accounts") or [])
         res["why"] = res["code"] = None
     return res
 

@@ -48,6 +48,7 @@ import categories  # noqa: E402
 import confirm  # noqa: E402  INCOMING: what money in from no named sender can be
 import identify  # noqa: E402  which document each file in inbox/ is, by what it says
 import layout  # noqa: E402  where a register file lives
+import names as naming  # noqa: E402  what an account is called on every screen
 from strings import t, months, js_strings, wizard_strings, day, day_s, wday, full_stop  # noqa: E402
 import languages  # noqa: E402  the language list and each language's row
 import streak  # noqa: E402  months in a row with an import
@@ -154,12 +155,12 @@ def need_table(lang, st, base=""):
                 # the months after the last statement, then each stretch missing in between (1.4.0)
                 said = [months(lang, r["missing"])] if r.get("missing") else []
                 said += [t(lang, "gap_between", **{"from": day_s(lang, g["from"]), "to": day_s(lang, g["to"])}) for g in gaps]
-                line(r["key"], e(t(lang, "list_sep").join(said)) + no_longer(next(iter(r.get("accounts") or []), None)), "todo"); need += 1
+                line(r.get("shown") or r["key"], e(t(lang, "list_sep").join(said)) + no_longer(next(iter(r.get("accounts") or []), None)), "todo"); need += 1
                 parser = parser or r.get("parser")
             elif r.get("inbox"):
-                line(r["key"], e(t(lang, "in_folder")), "ok")
+                line(r.get("shown") or r["key"], e(t(lang, "in_folder")), "ok")
             else:
-                line(r["key"], e(t(lang, "up_to_date")), "ok")
+                line(r.get("shown") or r["key"], e(t(lang, "up_to_date")), "ok")
         if b["state"] == "todo":
             hows.setdefault(b["bank"], []).append(bank_how(lang, b["bank"], parser))
     for x in st.get("exports") or []:
@@ -172,7 +173,7 @@ def need_table(lang, st, base=""):
             hows.setdefault(x["from"], []).append(e(x["key"]) + ": " + export_how(lang, x["from"], x["key"]))
     for kind in ("screenshots", "balances"):
         for s in st.get(kind) or []:
-            name = " ".join(x for x in (s.get("inst"), s.get("name")) if x)
+            name = s.get("shown") or s.get("name") or ""          # names.py: one name on every screen
             if s["state"] == "ok":
                 done.append(s.get("inst") or s.get("name")); continue
             shown.add(s.get("account"))
@@ -188,7 +189,7 @@ def need_table(lang, st, base=""):
         line(d, e(t(lang, "up_to_date")), "ok")
     for x in stated.values():
         if x["account"] not in shown:
-            name = " ".join(y for y in (x.get("inst"), x.get("name")) if y)
+            name = x.get("shown") or x.get("name") or ""
             forms.append(f'<div class="bal"><b>{e(name)}</b>'
                          f'<small>{e(t(lang, "asof", date=x.get("asof") or t(lang, "never")))}</small>'
                          + balance_form(lang, x["account"], x.get("capture"), today, bool(x.get("capture"))) + '</div>')
@@ -216,11 +217,11 @@ def ask(lang, r, reg):
         if rows:
             opts.append(f'<optgroup label="{e(label)}">' + "".join(f'<option value="{e(v)}">{e(x)}</option>' for v, x in rows) + '</optgroup>')
     if r["code"] == "new_account":
-        group(t(lang, "ask_typed"), [("attach:" + a["key"], " ".join(x for x in (a.get("inst"), a.get("name")) if x))
+        group(t(lang, "ask_typed"), [("attach:" + a["key"], naming.account(a))
                                      for a in add_account.typed_rows(reg)])
         opts.append(f'<option value="new">{e(t(lang, "attach_new"))}</option>')
     elif r["kind"] != "image":
-        group(t(lang, "ask_docs"), [("doc:" + d["key"], identify.label(d)) for d in reg.get("documents", [])
+        group(t(lang, "ask_docs"), [("doc:" + d["key"], identify.label(d, reg.get("accounts") or [])) for d in reg.get("documents", [])
                                     if identify.fits(d, r["name"])])
     return (f'<div class="ask" data-file="{e(r["name"])}"><select aria-label="{e(t(lang, "attach_q"))}">'
             f'<option value="" selected disabled>{e(t(lang, "attach_q"))}</option>{"".join(opts)}</select>'
@@ -334,8 +335,8 @@ def option_label(lang, c):
 
 def doc_names(root):
     """The import names a statement by its document without the number ("Chequing statement to
-    Sep 5"); the panel names it the way step 1 does, number and all ("Chequing 4471"), so a card
-    says which account, not which kind (2026-11-17)."""
+    Sep 5"); the panel names it the way step 1 does, as its account ("Primary Chequing ·4471",
+    names.py), so a card says which account, not which kind (2026-11-17, 2026-12-11)."""
     try:
         reg = json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))
     except (OSError, ValueError):
@@ -344,8 +345,10 @@ def doc_names(root):
     for d in reg.get("documents") or []:
         k = str(d.get("key") or "")
         short = re.sub(r"\s*\d+$", "", k)
-        out.setdefault(short, []).append(k)
-    return {short: ks[0] for short, ks in out.items() if len(ks) == 1 and ks[0] != short}
+        out.setdefault(short, []).append(d)
+    accounts = reg.get("accounts") or []
+    return {short: identify.label(ds[0], accounts) for short, ds in out.items()
+            if len(ds) == 1 and identify.label(ds[0], accounts) != short}
 
 
 def qdata(q, lang="en", names=None, root=None):

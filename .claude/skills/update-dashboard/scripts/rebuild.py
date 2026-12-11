@@ -37,6 +37,7 @@ import savings                             # the savings rate and the years it t
 import drawdown                            # living on the portfolio and late-life care, at the plan's own ages
 import statements                          # one row per statement, and the gaps between them -- worked out there
 import live                                # whether an account is still in use -- one place
+import names as naming                     # what an account and a document are called on every screen -- one place
 import money                               # the home currency and the table of exchange rates -- one place
 
 MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # a user's copy, or the template's
@@ -125,7 +126,10 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # deductions, net), and a pay stub is a document filed in archive/ (pay.py, 2026-12-10).
 # 26 = every register has the pay stub document (pay.stub_doc): at 25 only a setup that brought a
 # stub had it, and a stub dropped later was "not recognised" (2026-12-10).
-SCHEMA = 26
+# 27 = an account is named one way on every screen (names.py): `stmtLabel`, its second name, is
+# gone, and so are an account's translated name and kind; spending rows, "complete to" and the
+# statement gaps name an account by its key (2026-12-11).
+SCHEMA = 27
 
 
 def same(a, b):
@@ -139,11 +143,6 @@ def same(a, b):
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
     return a == b
-
-
-def trailing_digits(s):
-    m = re.search(r'(\d+)\D*$', s or "")
-    return m.group(1) if m else ""
 
 
 # ---------------------------------------------------------------- source data
@@ -438,7 +437,8 @@ def derive(d):
     label_of = lambda acct_id: (by_id.get(acct_id) or {}).get("label") or (by_id.get(acct_id) or {}).get("name") or acct_id
 
     # --- SPENDING: a straight copy of the ledger, with the statement tag split off the note
-    ACCT_OF = {a["spendTag"]: a["stmtLabel"] for a in accs if a.get("spendTag") and a.get("stmtLabel")}
+    # a row's account is the account's key; the page names it (names.py, ACCT.accounts[].shown)
+    ACCT_OF = {a["spendTag"]: a["key"] for a in accs if a.get("spendTag")}
     spend = []
     for r in d["spending"]:
         m = re.search(r'\s*\[([A-Za-z]+\d+)/\d{8}\]\s*$', r["note"])
@@ -461,12 +461,11 @@ def derive(d):
     for a in accs:
         if not a.get("ledger"):
             continue
-        src = a["inst"] + " " + trailing_digits(a.get("id"))
         for r in d["ledgers"].get(a["key"], []):
             if r.get("type"):
                 # `raw` is the bank's own words, kept beside a label so a search by merchant finds it
                 chq.append({"date": r["date"], "desc": r.get("label") or r["description"],
-                            "type": r["type"], "amount": float(r["amount"]), "src": src,
+                            "type": r["type"], "amount": float(r["amount"]), "acct": a["key"],
                             **({"raw": r["description"]} if r.get("label") and r["label"] != r["description"] else {})})
     chq.sort(key=lambda r: r["date"])
     out["CHEQUING"] = chq
@@ -511,7 +510,12 @@ def derive(d):
     broker = next((a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export"), None) or "your broker"
     out["BROKER"] = broker
     out["BORN"] = prof.get("born")
-    out["ACCT"] = d["accounts"]
+    # The register, with each account's and each one-account document's name on every screen
+    # (`shown`, names.py): the page reads it and never makes a name of its own (2026-12-11).
+    out["ACCT"] = dict(d["accounts"],
+                       accounts=[dict(a, shown=naming.account(a)) for a in accs],
+                       documents=[dict(x, **({"shown": naming.document(x, accs)} if len(x.get("covers") or []) == 1 else {}))
+                                  for x in d["accounts"].get("documents", [])])
     out["FUNDS"] = d["funds"]
 
     # --- the user's plan: the figure the FIRE target is built on, the months excluded from
@@ -616,16 +620,19 @@ def derive(d):
             continue
         if a.get("ledger") and a.get("stmtTag"):
             thru[a["key"]] = iso(newest(d["ledgers"].get(a["key"], []), "statement", a["stmtTag"]))
-        if not a.get("stmtLabel"):
+        # the sources of spending (a spendTag), by account key: a month is fully reported when each
+        # of them reaches its end. Until 2026-12-11 this read stmtLabel, which the setup wrote on
+        # every account with a ledger and never on a card, so a set-up user's card held nothing back.
+        if not a.get("spendTag"):
             continue
         if a.get("ledger") and a.get("stmtTag"):
-            stmt[a["stmtLabel"]] = thru[a["key"]]
-        elif a.get("spendTag"):
-            stmt[a["stmtLabel"]] = iso(newest(d["spending"], "note", a["spendTag"]))
+            stmt[a["key"]] = thru[a["key"]]
+        else:
+            stmt[a["key"]] = iso(newest(d["spending"], "note", a["spendTag"]))
         # its last statement is in (a document's `until`, live.py): it reports nothing further
         # either, and holds nothing back from then on
         if live.acct_reached(a, d["accounts"].get("documents", []), {x.get("key"): x for x in accs}, d["filings"].get("filed")):
-            stmt.pop(a["stmtLabel"], None)
+            stmt.pop(a["key"], None)
     out["STMT_END"] = stmt
     out["LEDGER_THRU"] = thru
     # A first month is a full month only if every source with spending in it covers its first day
@@ -638,7 +645,7 @@ def derive(d):
         return min(ds) if ds else None
     start = {}
     for a in accs:
-        if not a.get("stmtLabel"):
+        if not a.get("spendTag"):
             continue
         o = oldest(d["ledgers"].get(a["key"], []), "statement", a["stmtTag"]) if a.get("ledger") and a.get("stmtTag") \
             else oldest(d["spending"], "note", a["spendTag"]) if a.get("spendTag") else None
@@ -646,7 +653,7 @@ def derive(d):
             y, m, dd = int(o[:4]), int(o[4:6]), int(o[6:])
             py, pm = (y, m - 1) if m > 1 else (y - 1, 12)
             opened = datetime.date(py, pm, min(dd, calendar.monthrange(py, pm)[1])) + datetime.timedelta(days=1)
-            start[a["stmtLabel"]] = opened.isoformat()
+            start[a["key"]] = opened.isoformat()
     if spend:
         m0 = spend[0]["date"][:7]
         late = sorted({e["acct"] for e in spend if e["date"].startswith(m0) and e.get("acct") and start.get(e["acct"], "") > m0 + "-01"})
@@ -663,7 +670,7 @@ def derive(d):
     stmt_gaps = []
     for g in statements.gaps(d["statements"]):
         a = next((x for x in accs if x["key"] == g["account"]), {})
-        name = " ".join(x for x in (a.get("inst"), a.get("name")) if x) or g["account"]
+        name = g["account"]          # the account's key: the page names it (names.py)
         for m in statements.months(g):
             had = out["MONTH_SKIP"].get(m)
             if had is None or (isinstance(had, dict) and had.get("t") == "usual.skip_partial_first"):
@@ -839,7 +846,7 @@ def derive(d):
     # The line under "Less what you owe": the user's words if plan.json carries them, else the
     # debts by name. It used to read "MasterCard and Visa, both inside the grace period" for
     # everyone, mortgage holders included (2026-09-10, found by a test user with a mortgage).
-    debts = [a["name"] for a, _ in liabs]
+    debts = [naming.account(a) for a, _ in liabs]
     # Without the user's words it is a key and the names, so the page says it in its language.
     out["DEBT_NOTE"] = plan.get("descriptions", {}).get("debt") or ({"t": "nw.debt_note", "debts": debts} if debts else {"t": "nw.debt_none"})
     if isinstance(out["DEBT_NOTE"], str) and tr_as(plan.get("descriptions"), {"debt": "s"}):
@@ -909,7 +916,7 @@ def derive(d):
     def one_account(a, v):
         cur = (a.get("cur") or d["rates"].home)
         # a card paid past zero is listed as money with why (1.0.7: "a credit card counted as money")
-        return {"n": a.get("label") or a["name"], "i": "" if a.get("role") == "owed" else a.get("inst", ""),
+        return {"n": naming.account(a), "i": "" if a.get("role") == "owed" else a.get("inst", ""),
                 "v": round(v), "asof": a.get("asof") or "", "cur": cur if cur != d["rates"].home else "",
                 **({"nt": "nw.credit_note"} if a.get("credit") else {})}
     def part_accounts(role, where, total):
@@ -950,7 +957,7 @@ def derive(d):
     out["SETTINGS"] = settings.rows({"plan.json": plan, "funds.json": d["funds"], "profile.json": prof})
     # What each card statement charged in interest (1.0.1): a fact the import keeps, one row per
     # statement, from the Interest total the statement prints. Never read off a merchant name.
-    names = {a["key"]: a.get("label") or a.get("name") for a in accs}
+    names = {a["key"]: naming.account(a) for a in accs}
     out["CARD_INTEREST"] = sorted(({"d": r["date"], "k": r["account"], "n": names.get(r["account"], r["account"]),
                                     "v": round(float(r["interest"]), 2)}
                                    for r in d["card_interest"] if r["account"] in names), key=lambda x: (x["d"], x["k"]))

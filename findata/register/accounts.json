@@ -18,18 +18,7 @@
       "feeds": "Income, Cash flow, Spending",
       "key": "bmo-chq-4471",
       "spendTag": "BMO4471",
-      "stmtTag": "BMOCHQ4471",
-      "stmtLabel": "BMO chq",
-      "translations": {
-        "zh": {
-          "kind": "支票账户",
-          "stmtLabel": "BMO 支票账户"
-        },
-        "fr": {
-          "kind": "Compte chèques",
-          "stmtLabel": "BMO chèques"
-        }
-      }
+      "stmtTag": "BMOCHQ4471"
     },
     {
       "inst": "BMO",
@@ -47,15 +36,7 @@
       "ledger": "bmo_savings.csv",
       "feeds": "Cash flow",
       "key": "bmo-sav-9032",
-      "stmtTag": "BMOSAV9032",
-      "translations": {
-        "zh": {
-          "kind": "储蓄账户"
-        },
-        "fr": {
-          "kind": "Compte d’épargne"
-        }
-      }
+      "stmtTag": "BMOSAV9032"
     },
     {
       "inst": "BMO",
@@ -71,16 +52,7 @@
       "ledger": null,
       "feeds": "Spending",
       "key": "bmo-mc-5518",
-      "spendTag": "BMO5518",
-      "stmtLabel": "MC",
-      "translations": {
-        "zh": {
-          "kind": "信用卡"
-        },
-        "fr": {
-          "kind": "Carte de crédit"
-        }
-      }
+      "spendTag": "BMO5518"
     },
     {
       "inst": "Wealthsimple",
@@ -97,12 +69,7 @@
       "reach": "today",
       "ledger": null,
       "feeds": "",
-      "key": "ws-tfsa",
-      "translations": {
-        "fr": {
-          "kind": "CELI"
-        }
-      }
+      "key": "ws-tfsa"
     },
     {
       "inst": "Wealthsimple",
@@ -119,12 +86,7 @@
       "reach": "costs",
       "ledger": null,
       "feeds": "",
-      "key": "ws-rrsp",
-      "translations": {
-        "fr": {
-          "kind": "REER"
-        }
-      }
+      "key": "ws-rrsp"
     }
   ],
   "gaps": [],

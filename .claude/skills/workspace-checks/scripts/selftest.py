@@ -595,6 +595,10 @@ def m_render_sidebar_stuck(r):
     # the sidebar's pages lose their own scroll: in a short window they push its foot, the monthly
     # import and Settings, out of the window (2026-11-05; the pinned foot, 2026-12-11)
     edit(r, main_dash(r), lambda s: s.replace(".side #sideNav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;", ".side #sideNav{", 1))
+def m_render_account_by_key(r):
+    # the Accounts page's transactions name their account by its key again, not by its one name
+    # ("bmo-chq-4471" beside "Primary Chequing ·4471": four names for one account, 2026-12-11)
+    edit(r, main_dash(r), lambda s: s.replace('{h:T("acct.col_account"), c: r => esc(acctName(r.acct)),', '{h:T("acct.col_account"), c: r => esc(r.acct),', 1))
 def m_render_empty_card(r):
     # Home fills a card even when it has no number for it
     edit(r, main_dash(r), lambda s: s.replace("    const html = C[k]();\n    if(html) shown.push({k, html});",
@@ -708,6 +712,7 @@ CASES = [
     ("S14", "the app changed after its pictures were taken", m_screens_stale,     "release"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
+    ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),
     ("R7", "a spending page shown with no statement",       m_render_spending_shown, "render"),
     ("R7", "one of a thing, said with a plural",            m_render_one_plural,  "render"),
@@ -2355,7 +2360,7 @@ def missing_statements_check(root, base):
     skip = page(ws, "MONTH_SKIP")
     cm = st_mod.months(gc[0]) if len(gc) == 1 else []
     if len(gc) != 1 or not cm or any((skip.get(mo) or {}).get("t") != "usual.skip_gap" for mo in cm) \
-            or not any(card["name"] in " ".join((skip.get(mo) or {}).get("accounts") or []) for mo in cm):
+            or not any(card["key"] in ((skip.get(mo) or {}).get("accounts") or []) for mo in cm):   # by key: the page names it (names.py)
         bad.append(f"case 7: the card's missing month: gaps {gc}, skipped {[skip.get(mo) for mo in cm]}")
     else:
         did.append(f"7 the card's missing month a gap, {', '.join(cm)} left out")

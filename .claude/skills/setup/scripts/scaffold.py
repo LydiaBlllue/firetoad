@@ -232,7 +232,7 @@ def build(a, today):
     out[layout.rel("profile.json")] = json.dumps({
         "note": "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                 "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting.",
-        "schema": 26,
+        "schema": 27,
         "user": a["user"],
         # the home currency every cross-currency total is in (money.py, schema 22)
         "home": cur,
@@ -272,7 +272,6 @@ def build(a, today):
         # ledger carries stmtTag; one whose charges land in spending.csv carries spendTag.
         if acc.get("ledger"):
             rec["stmtTag"] = tag
-            rec["stmtLabel"] = acc["name"]
         # Chequing always: a bill or cash taken out is spending, whether or not the first statements
         # showed one (FINANCE.md §3a), and without the tag the import has nowhere to file it.
         if "Spending" in (acc.get("feeds") or "") or (acc.get("ledger") and acc["kind"] == "Chequing"):

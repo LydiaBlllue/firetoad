@@ -373,16 +373,11 @@ def build(out):
         d.update(extra); return d
     accounts = [
         acc("BMO", f"…{ID['bmo_chq']}", "Primary Chequing", "Chequing", "CAD", bmo_bal, "2026-09-05", "banks.json", "chequing.csv", "Income, Cash flow, Spending, Bank cash", "bmo-chq-4471",
-            spendTag=f"BMO{ID['bmo_chq']}", stmtTag=f"BMOCHQ{ID['bmo_chq']}", stmtLabel="BMO chq",
-            translations={"zh": OrderedDict(kind="支票账户", stmtLabel="BMO 支票账户"), "fr": OrderedDict(kind="Compte chèques", stmtLabel="BMO chèques")}),
-        acc("BMO", f"…{ID['bmo_sav']}", "Savings Amplifier", "Savings", "CAD", sav_bal, "2026-09-05", "banks.json", "bmo_savings.csv", "Cash flow, Bank cash", "bmo-sav-9032", stmtTag=f"BMOSAV{ID['bmo_sav']}",
-            translations={"zh": OrderedDict(kind="储蓄账户"), "fr": OrderedDict(kind="Compte d’épargne")}),
-        acc("BMO", f"…{ID['bmo_mc']}", "MasterCard", "Credit card", "CAD", -mc_bal, "2026-08-20", "banks.json", None, "Spending, Debts", "bmo-mc-5518", spendTag=f"BMO{ID['bmo_mc']}", stmtLabel="MC",
-            translations={"zh": OrderedDict(kind="信用卡"), "fr": OrderedDict(kind="Carte de crédit")}),
-        acc("Wealthsimple", ID["tfsa"], "TFSA", "TFSA", "CAD", r2(by_acct["TFSA"]), "2026-09-06", "holdings_latest.csv", None, "Portfolio, Dry powder, Net worth", "ws-tfsa",
-            translations={"fr": OrderedDict(kind="CELI")}),
-        acc("Wealthsimple", ID["rrsp"], "RRSP", "RRSP", "CAD", r2(by_acct["RRSP"]), "2026-09-06", "holdings_latest.csv", None, "Portfolio, Dry powder, Net worth", "ws-rrsp",
-            translations={"fr": OrderedDict(kind="REER")}),
+            spendTag=f"BMO{ID['bmo_chq']}", stmtTag=f"BMOCHQ{ID['bmo_chq']}"),
+        acc("BMO", f"…{ID['bmo_sav']}", "Savings Amplifier", "Savings", "CAD", sav_bal, "2026-09-05", "banks.json", "bmo_savings.csv", "Cash flow, Bank cash", "bmo-sav-9032", stmtTag=f"BMOSAV{ID['bmo_sav']}"),
+        acc("BMO", f"…{ID['bmo_mc']}", "MasterCard", "Credit card", "CAD", -mc_bal, "2026-08-20", "banks.json", None, "Spending, Debts", "bmo-mc-5518", spendTag=f"BMO{ID['bmo_mc']}"),
+        acc("Wealthsimple", ID["tfsa"], "TFSA", "TFSA", "CAD", r2(by_acct["TFSA"]), "2026-09-06", "holdings_latest.csv", None, "Portfolio, Dry powder, Net worth", "ws-tfsa"),
+        acc("Wealthsimple", ID["rrsp"], "RRSP", "RRSP", "CAD", r2(by_acct["RRSP"]), "2026-09-06", "holdings_latest.csv", None, "Portfolio, Dry powder, Net worth", "ws-rrsp"),
     ]
     def doc(key, ep, file, closes, feeds, covers, tags, into, reconcile, **extra):
         d = OrderedDict(key=key, ep=ep, file=file, closes=closes, feeds=feeds, covers=covers, tags=tags, into=into, reconcile=reconcile)
@@ -461,7 +456,7 @@ def build(out):
     J("profile.json", OrderedDict([
         ("note", "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                  "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting."),
-        ("schema", 26), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
+        ("schema", 27), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
     J("plan.json", OrderedDict([
         ("note", "Your planning assumptions. `planBase` is the monthly planning spend the FIRE target is built on (× 12 × 25); `skipMonths` are months excluded from every comparison, each with the reason the page shows. `retirement` holds the projection scenarios and the late-life care model; `descriptions` are your own one-liners under the net-worth parts (leave them out and the page describes each part from the register)."),
         ("planBase", int(P["rent"] + P["everyday"])),
