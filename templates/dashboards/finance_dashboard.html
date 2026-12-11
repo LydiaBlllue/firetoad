@@ -260,7 +260,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .donut-center .t{font-size:17px;font-weight:700}
 .donut-center .s{font-size:10.5px;color:var(--muted)}
-.legend{flex:1;min-width:200px}
+.legend{flex:1;min-width:200px}.tab.pick{border-color:var(--bar);color:var(--bar);background:none;font-weight:600}.legend .leg-row[data-i]{border-radius:6px}.legend .leg-row[data-i]:hover{background:var(--pill)}.legend .leg-row.on{font-weight:600}.legend .leg-row.dim{opacity:.4}
 .leg-row{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:13px}
 .leg-row .dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
 .leg-row .nm{flex:1;color:var(--ink-2)}
@@ -632,6 +632,17 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div class="lab" data-t="port.split">How the portfolio splits</div>
     <div id="barbell"></div>
   </div>
+  <div class="card" style="margin-bottom:10px">
+    <div class="pill-row">
+      <button class="tab on" data-v="role" data-t="hold.by_role">By role</button>
+      <button class="tab" data-v="account" data-t="hold.by_account">By account</button>
+      <span id="holdPick"></span>
+      <span class="spacer"></span>
+      <button class="tab" id="plToggle" data-t="hold.pl">P&amp;L</button>
+    </div>
+    <div id="holdTable"></div>
+    <div class="foot" id="tblFoot"></div>
+  </div>
   <div class="card" style="margin-bottom:10px" id="usdCard">
     <div class="lab" data-t="port.other_cur">Other currencies</div>
     <div id="invMeta"></div>
@@ -652,19 +663,6 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div id="bookStack"></div>
     <div id="bookRows"></div>
     <div id="bookNote" style="margin-top:10px"></div>
-  </div>
-</section>
-
-<section data-pg="hold" hidden>
-  <div class="card">
-    <div class="pill-row">
-      <button class="tab on" data-v="role" data-t="hold.by_role">By role</button>
-      <button class="tab" data-v="account" data-t="hold.by_account">By account</button>
-      <span class="spacer"></span>
-      <button class="tab" id="plToggle" data-t="hold.pl">P&amp;L</button>
-    </div>
-    <div id="holdTable"></div>
-    <div class="foot" id="tblFoot"></div>
   </div>
 </section>
 
@@ -1215,7 +1213,6 @@ const NAV = [
   {sec:T("nav.group_on_track"), items:[{k:"budget",n:T("nav.budget"), t:T("nav.budget"), d:""},
                            {k:"port",  n:T("nav.port"),      t:T("nav.port"),          d:""},
                            {k:"perf",  n:T("nav.perf"),      t:T("nav.perf"),          d:""},
-                           {k:"hold",  n:T("nav.hold"),      t:T("nav.hold"),          d:""},
                            {k:"wsinc", n:T("nav.wsinc"),     t:T("nav.wsinc"),         d:""}]},
   // After FIRE: living on it.
   {sec:T("nav.group_after_fire"), items:[{k:"coast",n:T("nav.coast"), t:T("nav.coast_title"), d:""}]},
@@ -1268,7 +1265,6 @@ const WAITS = {
   // page can show, so they wait for the broker's holdings export (2026-11-29).
   port:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
   perf:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
-  hold:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
   // The spending pages and the plan against it wait for the first statement: a user set up
   // from balances alone has net worth and accounts, and nothing yet spent (2026-11-29).
   cat:    () => SPENDING.length ? "" : "shell.wait_statement",
@@ -1322,7 +1318,7 @@ function drawNav(){
   });
 }
 // A page merged into another or taken off: an old link or saved state still lands.
-const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port", base:"trends"};
+const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port", base:"trends", hold:"port"};
 function setPage(p){
   p = MOVED[p] || p;
   if(!PAGES.some(x => x.k === p)) p = "home";
@@ -2666,8 +2662,10 @@ addEventListener("DOMContentLoaded", () => {
 });
 
 
-function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct, fmtV){
+function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct, fmtV, pick){
   // fmtV: how an amount is written, for a donut that is not in dollars (the yuan one)
+  // pick: {sel, on} — a slice or its legend row is clicked to pick it (sel, its index, is drawn
+  // and the others dimmed); on(i) is called with the index, or null when the picked one is clicked again
   const fT = fmtV || fmt, fV = fmtV || fmt2;
   $(centerId).textContent = rows.length ? fT(totalVal) : T("donut.empty_center");
   const svg = $(svgId);
@@ -2687,17 +2685,25 @@ function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct,
     const xm = cx + r*Math.cos(a0 + Math.PI), ym = cy + r*Math.sin(a0 + Math.PI);
     const d = rows.length === 1 ? 'M '+x0+' '+y0+' A '+r+' '+r+' 0 1 1 '+xm+' '+ym+' A '+r+' '+r+' 0 1 1 '+x0+' '+y0
                                 : 'M '+x0+' '+y0+' A '+r+' '+r+' 0 '+large+' 1 '+x1+' '+y1;
-    paths += '<path d="'+d+'" fill="none" stroke="'+seg.col+'" stroke-width="'+sw+'" data-i="'+i+'"/>';
+    const dim = pick && pick.sel != null && pick.sel !== i ? ' opacity=".3"' : '';
+    paths += '<path d="'+d+'" fill="none" stroke="'+seg.col+'" stroke-width="'+sw+'"'+dim+' data-i="'+i+'"/>';
     a += span;
   });
   svg.innerHTML = paths;
+  const choose = i => pick.on(pick.sel === i ? null : i);
   svg.querySelectorAll("path").forEach((p,i) => {
     const seg = rows[i];
     hoverable(p, T("donut.slice_tip", {name: seg.k, amount: fV(seg.v), pct: Math.round(pc(seg.v, total))}));
+    if(pick){ p.style.cursor = "pointer"; p.addEventListener("click", () => { hideTip(); choose(i); }); }
   });
-  $(legendId).innerHTML = rows.map(seg =>
-    '<div class="leg-row"><span class="dot" style="background:'+seg.col+'"></span><span class="nm">'+seg.k+'</span><span class="v num">'+fV(seg.v)+'</span>'
+  $(legendId).innerHTML = rows.map((seg, i) =>
+    '<div class="leg-row'+(pick ? (pick.sel === i ? " on" : pick.sel != null ? " dim" : "") : "")+'"'+(pick ? ' data-i="'+i+'" role="button" tabindex="0"' : '')+'><span class="dot" style="background:'+seg.col+'"></span><span class="nm">'+seg.k+'</span><span class="v num">'+fV(seg.v)+'</span>'
     + (withPct ? '<span class="v num" style="color:var(--muted);min-width:44px">'+Math.round(pc(seg.v, total))+'%</span>' : '') + '</div>').join("");
+  if(pick) $(legendId).querySelectorAll(".leg-row[data-i]").forEach(el => {
+    el.style.cursor = "pointer";
+    el.onclick = () => choose(Number(el.dataset.i));
+    el.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); choose(Number(el.dataset.i)); } };
+  });
 }
 
 
@@ -4489,7 +4495,7 @@ const IV = (function(){
     const cut = (keyOf, order) => {
       const m = {};
       port.forEach(p => { const k = keyOf(p); m[k] = (m[k] || 0) + p.mv; });
-      return order.filter(o => m[o.id] > 0).map(o => ({k:o.n, v:m[o.id], col:o.c}));
+      return order.filter(o => m[o.id] > 0).map(o => ({k:o.n, v:m[o.id], col:o.c, ids:[o.id]}));
     };
     // the home currency first, then the others as they first appear, money abroad among them
     const CCOL = ["#2a78d6","#1baf7a","#4a3aa7","#eda100","#c96f9b","#7a5cd6"];
@@ -4501,11 +4507,12 @@ const IV = (function(){
        {id:"none", n:T("inv.kind_none"), c:"#d8dcd9"}]);
     const ACOL = ["#2a78d6","#1baf7a","#eda100","#7a5cd6","#c96f9b","#b7bfba"];
     const byAcctM = {};
-    port.forEach(p => { const k = p.cn ? (p.inst || FGN.label) : p.account; byAcctM[k] = (byAcctM[k] || 0) + p.mv; });
+    port.forEach(p => { const k = acctOf(p); byAcctM[k] = (byAcctM[k] || 0) + p.mv; });
     let byAcct = Object.entries(byAcctM).filter(x => x[1] > 0).sort((a,b) => b[1] - a[1]);
     // six slices at most: the rest are one, named for how many they are
-    if(byAcct.length > 6){ const rest = byAcct.slice(5); byAcct = byAcct.slice(0, 5).concat([[T("inv.acct_other", {n: rest.length}), rest.reduce((s,x) => s + x[1], 0)]]); }
-    byAcct = byAcct.map((x, i) => ({k:x[0], v:x[1], col:ACOL[i % ACOL.length]}));
+    byAcct = byAcct.map(x => [x[0], x[1], [x[0]]]);
+    if(byAcct.length > 6){ const rest = byAcct.slice(5); byAcct = byAcct.slice(0, 5).concat([[T("inv.acct_other", {n: rest.length}), rest.reduce((s,x) => s + x[1], 0), rest.map(x => x[0])]]); }
+    byAcct = byAcct.map((x, i) => ({k:x[0], v:x[1], col:ACOL[i % ACOL.length], ids:x[2]}));
     const block = (id, title, centre) =>
       `<div><div class="sub">${title}</div><div class="donut-wrap"><div class="donut-box"><svg id="${id}" viewBox="0 0 170 170" width="170" height="170"></svg>`
       + `<div class="donut-center"><div class="t num" id="${id}T"></div><div class="s">${centre}</div></div></div>`
@@ -4517,12 +4524,30 @@ const IV = (function(){
       + block("spType", T("inv.cut_kind"), T("inv.donut_centre"))
       + block("bbDonut", T("inv.cut_account"), T("inv.donut_centre"))
       + `</div>`
-      + (unclassed.length ? noteBox(TN("inv.unclassed", unclassed.length, {symbols: listJoin(unclassed)})) : "");
+      + (unclassed.length ? noteBox(TN("inv.unclassed", unclassed.length, {symbols: listJoin(unclassed)})) : "")
+      + (port.length ? '<div class="cap">'+T("port.pick_hint")+'</div>' : "");
     const empty = T("inv.donut_empty");
-    drawDonut("spCur", "spCurT", "spCurL", byCur, portfolio, empty, true);
-    drawDonut("spType", "spTypeT", "spTypeL", byType, portfolio, empty, true);
-    drawDonut("bbDonut", "bbDonutT", "bbDonutL", byAcct, portfolio, empty, true);
+    // A slice picks the holdings in it, for the table below (2026-12-11, the maintainer: the
+    // Holdings page became Portfolio's table, and the rings its filter). One pick at a time.
+    const cuts = {cur: [byCur, p => p.cur || HOME], type: [byType, p => p.class || "none"], acct: [byAcct, acctOf]};
+    const at = c => pickBy && pickBy.cut === c ? cuts[c][0].findIndex(r => r.k === pickBy.name) : null;
+    const on = c => i => {
+      const r = i == null ? null : cuts[c][0][i];
+      pickBy = r ? {cut: c, name: r.k, ids: r.ids, keyOf: cuts[c][1]} : null;
+      renderBarbell(); drawHoldings();
+    };
+    if(pickBy && at(pickBy.cut) < 0) pickBy = null;    // the slice is gone (the data moved)
+    drawDonut("spCur", "spCurT", "spCurL", byCur, portfolio, empty, true, null, {sel: at("cur"), on: on("cur")});
+    drawDonut("spType", "spTypeT", "spTypeL", byType, portfolio, empty, true, null, {sel: at("type"), on: on("type")});
+    drawDonut("bbDonut", "bbDonutT", "bbDonutL", byAcct, portfolio, empty, true, null, {sel: at("acct"), on: on("acct")});
   }
+  // where a position sits, the way the account ring names it: an account, or a fund abroad by its institution
+  function acctOf(p){ return p.cn ? (p.inst || FGN.label) : p.account; }
+  let pickBy = null;   // {cut, name, ids, keyOf}: the slice picked on a ring, or none
+  // the holdings the table shows: every one, or the picked slice's — which, like the rings, leaves
+  // out what is set aside
+  const listed = () => !pickBy ? positions
+    : positions.filter(p => !EARMARK.includes(p.account) && pickBy.ids.includes(pickBy.keyOf(p)));
 
 
   // ----- holdings: by role or by account; P&L off by default because cost is not a decision input
@@ -4531,7 +4556,7 @@ const IV = (function(){
     const order=[...BUCKETS.map(b=>[own(b,"name"),b.key]),[T("inv.grp_cash_broker"),"cash"],[T("inv.grp_held_abroad"),"cn"],[T("inv.grp_set_aside"),"earm"]];
     const buckets={cash:[],cn:[],earm:[]}; BUCKETS.forEach(b=>buckets[b.key]=[]);
     const agg={};
-    for(const p of positions){
+    for(const p of listed()){
       let b;
       if(EARMARK.includes(p.account)) b="earm";
       else if(p.cn) b="cn";
@@ -4562,7 +4587,7 @@ const IV = (function(){
   }
   function accountView(){
     const accs={};
-    for(const p of positions){ (accs[p.account]=accs[p.account]||[]).push(p); }
+    for(const p of listed()){ (accs[p.account]=accs[p.account]||[]).push(p); }
     let h=`<table class="ht"><tr><th>${T("inv.col_position")}</th><th class="opt">${T("inv.col_qty")}</th><th>${T("inv.col_value_cad")}</th>${showPL?`<th>${T("inv.col_unrealized")}</th>`:""}<th>${T("inv.col_pct_portfolio")}</th></tr>`;
     for(const a of Object.keys(accs).sort((x,y)=>accs[y].reduce((s,p)=>s+p.mv,0)-accs[x].reduce((s,p)=>s+p.mv,0))){
       const rows=accs[a].sort((x,y)=>y.mv-x.mv);
@@ -4583,6 +4608,8 @@ const IV = (function(){
     $("holdTable").innerHTML = positions.length ? (view==="role" ? roleView() : accountView())
       : '<div class="empty">'+T("inv.holdings_empty")+'</div>';
     foldGroups($("holdTable").querySelector("table"), "holding");
+    $("holdPick").innerHTML = pickBy ? '<button class="tab pick" id="holdPickX" aria-label="'+T("port.pick_clear")+'">'+T("port.pick_only", {name: pickBy.name})+' \u00d7</button>' : "";
+    if(pickBy) $("holdPickX").onclick = () => { pickBy = null; renderBarbell(); drawHoldings(); };
     const held = [...new Set(positions.filter(p => p.cur && !p.cn).map(p => p.cur))].sort();
     const shown = held.map(rateLine).filter(Boolean), none = held.filter(c => !rateLine(c)).map(curName);
     $("tblFoot").textContent = sentences([shown.length ? T("inv.cur_foot", {rates: listJoin(shown)}) : "",

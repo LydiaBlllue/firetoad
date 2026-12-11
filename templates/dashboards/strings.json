@@ -4469,11 +4469,6 @@
   "zh": "定目标",
   "fr": "Fixer un objectif"
  },
- "nav.hold": {
-  "en": "Holdings",
-  "zh": "持仓",
-  "fr": "Placements"
- },
  "nav.home": {
   "en": "Home",
   "zh": "首页",
@@ -4783,6 +4778,21 @@
   "en": "How the portfolio splits",
   "zh": "投资组合分布",
   "fr": "Répartition du portefeuille"
+ },
+ "port.pick_hint": {
+  "en": "Click a slice or its name to list only the holdings in it.",
+  "zh": "点击环形图的某一块或其名称，下表只列出其中的持仓。",
+  "fr": "Cliquez sur une part ou sur son nom pour n’afficher que les positions qu’elle contient."
+ },
+ "port.pick_only": {
+  "en": "Only {name}",
+  "zh": "只看：{name}",
+  "fr": "Seulement : {name}"
+ },
+ "port.pick_clear": {
+  "en": "Show every holding",
+  "zh": "显示全部持仓",
+  "fr": "Afficher toutes les positions"
  },
  "port.stale": {
   "en": "Holdings are as of {date}, {n} days ago. To update them, export your holdings from {broker} again.",
@@ -6080,9 +6090,9 @@
   "fr": "relevé {doc} (jusqu’au {upto}, soumis de nouveau)"
  },
  "upd.rec.holdings_many": {
-  "en": "{n} holdings: past {max} the Holdings page draws slowly.",
-  "zh": "共 {n} 项持仓。超过 {max} 项时，持仓页面加载较慢。",
-  "fr": "{n} placements : au-delà de {max}, la page Placements s’affiche lentement."
+  "en": "{n} holdings: past {max} the Portfolio page draws slowly.",
+  "zh": "共 {n} 项持仓。超过 {max} 项时，投资组合页面加载较慢。",
+  "fr": "{n} placements : au-delà de {max}, la page Portefeuille s’affiche lentement."
  },
  "upd.rec.j_already": {
   "en": "The {doc} statement to {upto} was already in the books; nothing was written twice.",

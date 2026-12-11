@@ -66,7 +66,7 @@
 - **Desktop, down to 800px**: `body` is `min-width:800px; max-width:1760px`. Below 1120px one
   `@media` block collapses what would run past the page (2026-11-03, the maintainer): cards that sit
   side by side stack, a table drops its `.opt` columns (secondary detail the row's hover or another
-  page still carries — Accounts' *For*, Holdings' *Accounts* and *Qty*), and a long value in a
+  page still carries — Accounts' *For*, Portfolio's holdings table's *Accounts* and *Qty*), and a long value in a
   `.meta` row wraps. A new wide table marks its secondary columns `.opt`. **What widens is the charts and the wide tables, not everything**:
   - Stat cards and long text are capped (§5d); charts and wide tables are not.
   - ⚠ **A chart is `width:100%; height:auto`, never a fixed pixel height.** With a `viewBox`,
@@ -126,8 +126,8 @@
   hand-aligned table heading written outside them; the one grouped table not yet moved (Accounts)
   says so on its line. In 2.0 the two become the component library's Card and Table.
 
-<!-- LINT:PAGES pages=16 sections=4 -->
-- **The pages**: 16 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
+<!-- LINT:PAGES pages=15 sections=4 -->
+- **The pages**: 15 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
   `NAV`**, so changing the navigation means changing this table too — and the page count, the
   sidebar list and the minimum width stated in `README.md`, and every path the README hands the
   reader:
@@ -136,12 +136,12 @@
   | — | Home (four cards, net worth in one card, net worth over time). It belongs to no stage |
   | Get started | Accounts · This month · Year · Income · Subscriptions |
   | Set a goal | FIRE |
-  | Stay on track | Budget · Portfolio · Performance · Holdings · Investment income |
+  | Stay on track | Budget · Portfolio · Performance · Investment income |
   | After FIRE | Drawdown & care |
   | — | Statements and the Glossary: records and reference, for every stage, at the foot of the sidebar, under the pages still waiting for their data; then Settings, alone, with a gear, where the language is chosen (Settings › Language) |
 
   **What a page waits for** (`WAITS`): Income a chequing statement; Portfolio,
-  Performance and Holdings a broker's holdings; Investment income a broker's activity; FIRE a FIRE
+  Performance a broker's holdings; Investment income a broker's activity; FIRE a FIRE
   goal or a number for it (years to financial independence: a target and money reaching the
   broker, 1.0.5); Drawdown & care a FIRE goal and something invested. A page that waits is folded under
   *Waiting for data*, saying what it waits for, and comes back by itself.
@@ -248,21 +248,26 @@
   in other currencies are listed separately.
 - **Portfolio**: the stat cards, the three ways the portfolio splits — by currency, by kind of
   asset, by account (each as the broker names it, a fund abroad by its institution; 1.0.9, in place
-  of the buckets) — and the exchange-rate card that goes with the by-currency split. The dry-powder
-  card is there only when a holding group has a target band.
+  of the buckets) — the holdings table under them, and the exchange-rate card that goes with the
+  by-currency split. The dry-powder card is there only when a holding group has a target band.
+- **The holdings table** (Portfolio's since 2026-12-11; it was the Holdings page): every
+  position, by role or by account, the Accounts column always visible. A fund held in another
+  currency shows that amount beside its home-currency value. **A slice of a ring, or its name,
+  picks the holdings in it**: the ring dims the rest, the table lists only those (what is set
+  aside is in no ring, so in no pick) and says so beside its tabs, with an × to list every one
+  again; a second click on the slice does the same. One pick at a time. An old link to Holdings
+  opens Portfolio.
 - **Performance**: *Against \<benchmark\>* — the same money bought into the fund `rules.json`
   `benchmark` names, on the days it actually went in, drawn as that fund's daily line against the
   growth accounts' snapshots, dashed marks where money moved; three stat cards (your growth
   accounts, the same money in the fund, the difference); under a year of history, a note that it
   is too short to judge. Then *What you put in, and what the market added*.
-- **Holdings**: every position, by role or by account; the Accounts column is always visible.
-  A fund held in another currency shows that amount beside its home-currency value.
 - **No Rules page, and no rule judged anywhere** (taken off 2026-10-28, until the basics are
   finished). `rules.json` still carries the buckets, the band and the principles; the page shows
   the dry-powder share as a number, with no band, mark or dot, and the old link to Rules opens
   Portfolio.
 - Money held in another currency is not a page: its accounts are a card on **Accounts**, its
-  funds are rows in **Holdings**.
+  funds are rows in **Portfolio**'s holdings table.
 
 ### Plan
 
@@ -343,7 +348,7 @@
   dollar is muted. **The balance column is in the home currency throughout**: an institution is
   one figure, and an account held in another currency shows its dollar value with its own amount
   beneath and the rate on hover (§7). **A grouped table taller than the window folds to its group
-  rows** — Accounts by institution, Holdings by role or account — each saying how many rows it
+  rows** — Accounts by institution, Portfolio's holdings by role or account — each saying how many rows it
   holds ("Wealthsimple ▸ 10 accounts"); a click opens or closes one. Decided the first time the
   table is seen; a short one stays open. The **last row is all accounts in the home currency**,
   and beside it what is owned outside accounts and that the two make the header's net worth (⚠

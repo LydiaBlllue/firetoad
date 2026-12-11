@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Holdings is part of Portfolio.** The table of every holding sits under the three rings; click
+  a slice, or its name, to list only the holdings in it, and × to see them all again.
 - **Settings and the monthly import are always in view.** The window no longer scrolls as a
   whole: the sidebar and the page scroll on their own, so the two at the foot of the sidebar stay
   put however short the window is. Scroll down a page and a slim bar at the top keeps your net
