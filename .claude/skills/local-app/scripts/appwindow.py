@@ -308,7 +308,7 @@ class Shell:
 
         for title, items in MENU:
             top = NSMenuItem.alloc().init()
-            sub = NSMenu.alloc().initWithTitle_(strings.t(self.menu_lang, title) if title else "FIRE Toad")
+            sub = NSMenu.alloc().initWithTitle_(strings.t(self.menu_lang, title) if title else strings.t(self.menu_lang, "brand"))
             for spec in items:
                 sub.addItem_(NSMenuItem.separatorItem() if spec is None else item(spec))
             if title == "m_view":

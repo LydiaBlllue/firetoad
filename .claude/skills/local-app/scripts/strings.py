@@ -867,22 +867,28 @@ W = {
 }
 
 
-def _page_kinds():
-    """What kind of account, as the bank calls it (Chequing, TFSA…): the dashboard's words
-    (templates/dashboards/strings.json `acct.kind.*`), so the wizard, the panel and the page say
-    a kind the same way, translated once (2026-12-11). The name itself stays the user's."""
+def _page_table():
+    """The dashboard's own words (templates/dashboards/strings.json), for the few the panel and
+    the setup screens say the same way, translated once."""
     here = os.path.abspath(__file__)          # <tool>/.claude/skills/local-app/scripts/strings.py
     base = here
     for _ in range(5):
         base = os.path.dirname(base)
     try:
-        table = json.load(open(os.path.join(base, "templates", "dashboards", "strings.json"), encoding="utf-8"))
+        return json.load(open(os.path.join(base, "templates", "dashboards", "strings.json"), encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return {"kind_" + k[len("acct.kind."):]: v for k, v in table.items() if k.startswith("acct.kind.") and isinstance(v, dict)}
 
 
-W.update(_page_kinds())
+_PAGE = _page_table()
+# What kind of account, as the bank calls it (Chequing, TFSA…): the dashboard's `acct.kind.*`, so
+# the wizard, the panel and the page say a kind the same way (2026-12-11). The name stays the user's.
+W.update({"kind_" + k[len("acct.kind."):]: v for k, v in _PAGE.items() if k.startswith("acct.kind.") and isinstance(v, dict)})
+# The product's name on a screen: the dashboard's `shell.brand` — FIRE蛙 in Chinese, FIRE Toad in
+# English and French. The panel and the setup used to type "FIRE Toad" in every language while
+# the dashboard beside them said FIRE蛙 (2026-12-11, the maintainer: FIRE蛙 inside the app). The
+# app's file, its folder and its logs keep the one name the system shows.
+S["brand"] = _PAGE.get("shell.brand") or {"en": "FIRE Toad"}
 
 
 def wizard_strings(lang):

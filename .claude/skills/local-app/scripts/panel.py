@@ -703,7 +703,7 @@ def setup_rail(lang):
     names = [t_w(lang, k) for k in ("w_s1", "w_s2", "w_s_income", "w_s_spend", "w_s5", "w_s7", "w_s8")]
     li = "".join(f'<li class="done"><span><i>\u2713</i>{e(n)}</span></li>' for n in names[:-1])
     li += f'<li class="on" aria-current="step"><span><i></i>{e(names[-1])}</span></li>'
-    return (f'<div class="rail"><div class="rbrand"><b>FIRE Toad</b><small>{e(t_w(lang, "w_title"))}</small></div>'
+    return (f'<div class="rail"><div class="rbrand"><b>{e(t(lang, "brand"))}</b><small>{e(t_w(lang, "w_title"))}</small></div>'
             f'<ol class="steps">{li}</ol><div class="mascot">{TOAD}<span>{e(t_w(lang, "w_long_sumv"))}</span></div></div>')
 
 
@@ -757,7 +757,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     # step 2 carries the same way on, shown when there is nothing to import: from the start when
     # nothing in the folder can be read, else by the page once its look finds nothing
     v2_next = f'<span id="v2next"{" hidden" if ready or items else ""}>{on if not items else ""}</span>'
-    fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)), "{{TITLE}}": "FIRE Toad",
+    fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)), "{{TITLE}}": e(t(lang, "brand")),
             "{{SUBTITLE}}": e(t_w(lang, "w_title") if first else t(lang, "subtitle")),
             # As the setup's last step the view has one way out, Finish, which goes to the dashboard
             # (2026-12-04): the header's link to the dashboard was a second one beside
@@ -818,7 +818,7 @@ def render_setup(base, root, st, job, tool=None, lang="en"):
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)),
             "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?"),
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
-            "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{W_SKIP}}": e(t_w(lang, "w_skip")),
+            "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{BRAND}}": e(t(lang, "brand")), "{{W_SKIP}}": e(t_w(lang, "w_skip")),
             "{{STATE}}": json.dumps(st, ensure_ascii=False).replace("</", "<\\/"),
             "{{WS}}": json.dumps(wizard_strings(lang), ensure_ascii=False).replace("</", "<\\/"),
             "{{BUSY}}": tool_notice(lang, tool), "{{INBOX}}": e(os.path.join(root, "inbox")),
