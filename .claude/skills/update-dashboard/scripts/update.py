@@ -79,6 +79,7 @@ import jlock  # noqa: E402  one writer at a time, both doors
 import loans  # noqa: E402  what a borrower still owes (loans.py)
 import statements  # noqa: E402  one row per statement, and the gaps between them (schema 20)
 import live  # noqa: E402  whether an account is still in use (live.py)
+import names as naming  # noqa: E402  what an account is called on every screen
 import money as currency  # noqa: E402  money.py, the table of exchange rates (schema 22); money() below formats an amount
 import rates  # noqa: E402  the Bank of Canada's rates, fetched into that table
 import snapshots  # noqa: E402  the copy in .undo/ a failed write is put back from
@@ -276,6 +277,10 @@ class Workspace:
         return next((d for d in self.docs if key in d.get("covers", []) and d.get("parser")), None)
 
     def doc_name(self, doc):
+        """What the report and the questions call a document: a statement of one account is
+        that account ("Primary Chequing ·4471", names.py); any other, its key less a number."""
+        if len(doc.get("covers") or []) == 1 and doc["covers"][0] in self.by_key:
+            return naming.document(doc, self.accounts)
         return re.sub(r"\s*\d+$", "", doc["key"])
 
 

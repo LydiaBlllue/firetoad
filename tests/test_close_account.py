@@ -110,8 +110,8 @@ class Writes(Demo):
         r = self.write("bmo-mc-5518")
         out1 = rebuild.derive(rebuild.load(self.tmp))
         self.assertEqual(out1["INVEST"]["netWorth"], r["netAfter"])
-        self.assertIn("MC", out0["STMT_END"])
-        self.assertNotIn("MC", out1["STMT_END"])
+        self.assertIn("bmo-mc-5518", out0["STMT_END"])
+        self.assertNotIn("bmo-mc-5518", out1["STMT_END"])
         self.assertGreater(usual.cov_end(out1["STMT_END"]), usual.cov_end(out0["STMT_END"]))
         # and the page is told which document ended, so its own readers of "still owed" pass it
         self.assertEqual((out0["DOC_ENDED"], out1["DOC_ENDED"]), ({}, {"MasterCard 5518": ""}))
@@ -120,7 +120,7 @@ class Writes(Demo):
         """`until` on a document (a card replaced, its account still there): the same answer the
         closed card gets for what is asked, and none of it for what is counted."""
         out0 = rebuild.derive(rebuild.load(self.tmp))
-        last = out0["STMT_END"]["MC"][:7]                       # the month of the card's newest statement
+        last = out0["STMT_END"]["bmo-mc-5518"][:7]                       # the month of the card's newest statement
 
         def until(month):
             reg = self.reg()
@@ -130,13 +130,13 @@ class Writes(Demo):
 
         out1 = until(last)                                      # its last statement is in
         self.assertEqual(out1["DOC_ENDED"], {"MasterCard 5518": last})
-        self.assertNotIn("MC", out1["STMT_END"])                # holds nothing back
+        self.assertNotIn("bmo-mc-5518", out1["STMT_END"])                # holds nothing back
         self.assertGreater(usual.cov_end(out1["STMT_END"]), usual.cov_end(out0["STMT_END"]))
         self.assertEqual(out1["INVEST"]["netWorth"], out0["INVEST"]["netWorth"])      # what it owes still counts
         asked = [d["key"] for b in status.run(self.tmp)["statements"] for d in b["docs"]]
         self.assertNotIn("MasterCard 5518", asked)
         out2 = until(usual.ym_shift(last, 1))                   # one more month is owed, and is not in
-        self.assertEqual(out2["STMT_END"].get("MC"), out0["STMT_END"]["MC"])          # so it still holds "complete to" back
+        self.assertEqual(out2["STMT_END"].get("bmo-mc-5518"), out0["STMT_END"]["bmo-mc-5518"])          # so it still holds "complete to" back
 
     def test_its_statement_is_no_longer_asked_for(self):
         asked = lambda: [d["key"] for b in status.run(self.tmp)["statements"] for d in b["docs"]]

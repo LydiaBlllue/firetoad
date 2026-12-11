@@ -14,6 +14,7 @@ A key missing in one language falls back to English, so a draft language still r
 language has every key (check_design S11).
 """
 
+import json
 import os
 import sys
 
@@ -682,8 +683,6 @@ W = {
                 "zh": "{file} 是银行下载的文件，里面只有账号没有银行名。它来自哪家银行？", "fr": "{file} est un téléchargement bancaire qui désigne ses comptes par numéro, sans nommer la banque. De quelle banque provient-il ?"},
     "w_ofx_ph": {"en": "the bank's name, e.g. RBC", "zh": "银行名，例如 RBC", "fr": "le nom de la banque, p. ex. RBC"},
     "w_inst_ph": {"en": "bank or broker", "zh": "银行或券商", "fr": "banque ou courtier"}, "w_balance_ph": {"en": "balance", "zh": "余额", "fr": "solde"},
-    # what kind of account, as the bank calls it; the name itself stays the bank's
-    "kind_Chequing": {"en": "Chequing", "zh": "支票", "fr": "Chèques"}, "kind_Savings": {"en": "Savings", "zh": "储蓄", "fr": "Épargne"}, "kind_Money market": {"en": "Money market", "zh": "货币市场", "fr": "Marché monétaire"}, "kind_Credit card": {"en": "Credit card", "zh": "信用卡", "fr": "Carte de crédit"}, "kind_Line of credit": {"en": "Line of credit", "zh": "信用额度", "fr": "Marge de crédit"}, "kind_Loan": {"en": "Loan", "zh": "贷款", "fr": "Prêt"}, "kind_Mortgage": {"en": "Mortgage", "zh": "房贷", "fr": "Hypothèque"}, "kind_Investment": {"en": "Investment", "zh": "投资", "fr": "Placement"}, "kind_TFSA": {"en": "TFSA", "zh": "TFSA", "fr": "CELI"}, "kind_RRSP": {"en": "RRSP", "zh": "RRSP", "fr": "REER"}, "kind_FHSA": {"en": "FHSA", "zh": "FHSA", "fr": "CELIAPP"}, "kind_Non-registered": {"en": "Non-registered", "zh": "非注册", "fr": "Non enregistré"}, "kind_Crypto": {"en": "Crypto", "zh": "加密货币", "fr": "Cryptomonnaie"}, "kind_Brokerage": {"en": "Brokerage", "zh": "券商", "fr": "Courtage"}, "kind_Property": {"en": "Property", "zh": "房产", "fr": "Immobilier"},
     "w_col_acc": {"en": "Account", "zh": "账户", "fr": "Compte"}, "w_col_bal": {"en": "Balance", "zh": "余额", "fr": "Solde"}, "w_col_for": {"en": "Used for", "zh": "用途", "fr": "Utilisation"},
     "w_roles_h": {"en": "What do these mean?", "zh": "这些是什么意思？", "fr": "Que signifient ces choix ?"},
     "role_not-mine": {"en": "Not mine", "zh": "不是我的", "fr": "Ne m’appartient pas"}, "role_not-mine_why": {"en": "someone else's money: left out of every figure", "zh": "别人的钱：不算进任何数字", "fr": "l’argent de quelqu’un d’autre : exclu de tous les chiffres"},
@@ -866,6 +865,24 @@ W = {
     "w_told_shot": {"en": "Phone screenshot", "zh": "手机截图", "fr": "Capture d’écran de téléphone"},
     "w_told_no": {"en": "Not recognised", "zh": "未识别", "fr": "Non reconnu"},
 }
+
+
+def _page_kinds():
+    """What kind of account, as the bank calls it (Chequing, TFSA…): the dashboard's words
+    (templates/dashboards/strings.json `acct.kind.*`), so the wizard, the panel and the page say
+    a kind the same way, translated once (2026-12-11). The name itself stays the user's."""
+    here = os.path.abspath(__file__)          # <tool>/.claude/skills/local-app/scripts/strings.py
+    base = here
+    for _ in range(5):
+        base = os.path.dirname(base)
+    try:
+        table = json.load(open(os.path.join(base, "templates", "dashboards", "strings.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {"kind_" + k[len("acct.kind."):]: v for k, v in table.items() if k.startswith("acct.kind.") and isinstance(v, dict)}
+
+
+W.update(_page_kinds())
 
 
 def wizard_strings(lang):

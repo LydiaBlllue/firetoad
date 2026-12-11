@@ -847,6 +847,15 @@ function own(o, f){
   const z = t && typeof t === "object" ? t[f] : null;
   return z != null && z !== "" ? z : o[f];
 }
+// What an account is called on every screen: the user's name for it, as typed, and the last four
+// digits of a bank's number — "Primary Chequing ·4471" (names.py builds it in as `shown`; until
+// 2026-12-11 one account was named four ways on four pages). Rows carry the account's key.
+// Its kind (Chequing, TFSA…) is the tool's word, in the page's language (acct.kind.*).
+// text into HTML: a name the user typed is never markup
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const acctOf = k => (ACCT.accounts || []).find(a => a.key === k);
+const acctName = k => { const a = acctOf(k); return a ? (a.shown || a.name) : (k || ""); };
+const kindName = a => !a || !a.kind ? "" : STR["acct.kind." + a.kind] ? T("acct.kind." + a.kind) : a.kind;
 // ===== The words helpers: every page reads its words and dates through these, never by hand =====
 //   T(key, vars)        the string for LANG, {name} filled from vars.
 //   TN(key, n, vars)    a count: key_one / key.one when the language says n in the singular
@@ -1097,7 +1106,7 @@ const notInYet = ym => {
   // a month that has ended: which statements stop short of its last day, and where
   const last = ym + "-" + String(new Date(Number(ym.slice(0,4)), Number(ym.slice(5,7)), 0).getDate()).padStart(2, "0");
   const short = Object.entries(STMT_END).filter(([k, e]) => e && e < last).map(([k, e]) => e >= ym + "-01"
-    ? T("shell.month_missing_item_to", {account: k, date: dLong(e)}) : T("shell.month_missing_item_none", {account: k}));
+    ? T("shell.month_missing_item_to", {account: esc(acctName(k)), date: dLong(e)}) : T("shell.month_missing_item_none", {account: esc(acctName(k))}));
   return short.length ? T("shell.month_missing_list", {month: ymFull(ym), list: short.join(T("common.comma"))})
     : T("shell.month_missing_nolist", {month: ymFull(ym)});
 };
@@ -1996,7 +2005,7 @@ const FUND_FLOWS = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && FUND_L
 // account's, and it always has a name: a row drawn as "\u2014" with $0 was a flow with none (#38).
 const OTHER_SAVING = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && (f.to || "broker") !== "broker");
 const savingName = f => own(f, "name") || own(FUND_LIST.find(x => x.key === f.to), "name")
-  || ((typeof ACCT === "object" && (ACCT.accounts || []).find(a => a.key === f.to)) || {}).name || T("budget.saving.name_default");
+  || (typeof ACCT === "object" && acctOf(f.to) ? acctName(f.to) : "") || T("budget.saving.name_default");
 const FUND_NOW   = FUND_FLOWS.reduce((s, f) => s + (f.amount || 0), 0);
 PLAN.takeHomeNote = own(FLOWS.find(f => f.kind === "income"), "note") || "";
 // A number the user never gave is null in the plan, not 0: the first setup that skipped its
@@ -2103,7 +2112,7 @@ function renderFunds(){
         [T("budget.fund.added"), monthly > 0 ? fmt(monthly) : T("budget.fund.nothing_yet"), monthly > 0 ? "" : "mut"],
         goal ? [T("budget.fund.goal"), fd.by ? T("budget.fund.goal_by", {amount: fmt(goal), month: ymFull(fd.by)}) : fmt(goal)] : null,
         goal ? [T("budget.fund.at_pace"), at === "reached" ? T("budget.fund.reached") : at ? (late ? T("budget.fund.late", {month: ymFull(at), by: ymFull(fd.by)}) : ymFull(at)) : T("budget.fund.never"), late || (!at && left) ? "hi" : ""] : null,
-        acct ? [T("budget.fund.held_in"), (acct.inst ? acct.inst + " " : "") + acct.name] : null
+        acct ? [T("budget.fund.held_in"), esc(acct.shown || acct.name)] : null
       ]) + '</div>';
   }).join("");
 }
@@ -2500,7 +2509,7 @@ const usualMonth = () => usualMonthAt(TODAY.slice(0, 7));
 const TX_COLS = [
   {h:T("cat.tx_col_date"), c: e => dLong(e.date), m:1, nw:1},
   {h:T("cat.tx_col_description"), c: e => e.note, a:"l", num:false},
-  {h:T("cat.tx_col_account"), c: e => (e.acct && own((ACCT.accounts || []).find(a => a.stmtLabel === e.acct), "stmtLabel")) || e.acct || T("cat.tx_card_fallback"), m:1, nw:1, num:false},
+  {h:T("cat.tx_col_account"), c: e => e.acct ? esc(acctName(e.acct)) : T("cat.tx_card_fallback"), m:1, nw:1, num:false},
   {h:T("cat.tx_col_amount"), c: e => e.amount < 0 ? '<span class="tx-neg">\u2212'+fmt2(Math.abs(e.amount))+'</span>' : fmt2(e.amount), nw:1}];
 
 // A month's spending, each row in exactly one part (FINANCE.md §3a), so the parts add up to the total.
@@ -2644,20 +2653,19 @@ let chqAcct = "", chqQ = "", chqN = 8;   // a long table starts with its newest 
 function renderChq(){
   // no bank statement yet (cards only, or balances typed by hand): no search box over an empty table
   $("secRows").hidden = !CHEQUING.length;
-  const accts = [...new Set(CHEQUING.map(r => r.src))];
+  const accts = [...new Set(CHEQUING.map(r => r.acct))];
   $("chqAcct").innerHTML = accts.length > 1 ? ["", ...accts].map(a =>
-    '<button class="pill'+(a === chqAcct ? " sel" : "")+'" data-a="'+a+'">'+(a || T("acct.filter_all"))+'</button>').join("") : "";
+    '<button class="pill'+(a === chqAcct ? " sel" : "")+'" data-a="'+esc(a)+'">'+(a ? esc(acctName(a)) : T("acct.filter_all"))+'</button>').join("") : "";
   $("chqAcct").querySelectorAll(".pill").forEach(b => b.onclick = () => { chqAcct = b.dataset.a; chqN = 60; renderChq(); });
   const q = chqQ.trim().toLowerCase();
-  const rows = CHEQUING.filter(r => (!chqAcct || r.src === chqAcct)
+  const rows = CHEQUING.filter(r => (!chqAcct || r.acct === chqAcct)
     && (!q || (r.desc + " " + (r.raw || "") + " " + r.type).toLowerCase().includes(q))).slice().reverse();
   $("chqLab").textContent = T("acct.rows_label");
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   $("chqTable").innerHTML = DataTable([
       {h:T("acct.col_date"), c: r => dShort(r.date), nw:1},
       {h:T("acct.col_what"), c: r => r.raw ? '<span title="'+esc(r.raw)+'">'+esc(r.desc)+'</span>' : esc(r.desc), a:"l", num:false},
       {h:T("acct.col_type"), c: r => esc(STR["ledger.type." + r.type] ? T("ledger.type." + r.type) : r.type), a:"l", m:1, num:false}]
-      .concat(accts.length > 1 ? [{h:T("acct.col_account"), c: r => esc(r.src), a:"l", m:1, nw:1, num:false}] : [])
+      .concat(accts.length > 1 ? [{h:T("acct.col_account"), c: r => esc(acctName(r.acct)), a:"l", m:1, nw:1, num:false}] : [])
       .concat([{h:T("acct.col_amount"), c: r => fmt2(r.amount), nw:1}]),
     rows.slice(0, chqN), {inner: true, empty: T("acct.no_match")});
   $("chqMore").innerHTML = rows.length > chqN
@@ -2724,7 +2732,7 @@ function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct,
 const MONTH_SKIP = {};
 const skipped = m => !!MONTH_SKIP[m];
 // why a month is left out: the user's own words, or the page's sentence (a key) written at build time
-const skipReason = m => { const v = MONTH_SKIP[m]; return v && v.t ? T(v.t, {accounts: listJoin(v.accounts || [])}) : own(MONTH_SKIP, m); };
+const skipReason = m => { const v = MONTH_SKIP[m]; return v && v.t ? T(v.t, {accounts: listJoin((v.accounts || []).map(k => esc(acctName(k))))}) : own(MONTH_SKIP, m); };
 // Closed, and worth comparing against.
 const usableMonths = () => MONTHS.filter(m => m <= covEnd && !skipped(m));
 // What a card that needs three full months says until then: how many are still to come, so a
@@ -3986,7 +3994,7 @@ function renderAccounts(){
   const cad = a => a.balance === null ? 0 : toHome(a.balance, a.cur);
   const byKey = {}; ALL.forEach(a => byKey[a.key] = a);
   const roleOf = (a, sep) => a.side === "liability"
-      ? term("liabilities", a.against && byKey[a.against] ? T("acct.for_owed_on", {name: byKey[a.against].name}) : T("acct.for_owed"))
+      ? term("liabilities", a.against && byKey[a.against] ? T("acct.for_owed_on", {name: esc(acctName(a.against))}) : T("acct.for_owed"))
       : [ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : "", REACH_TERM[a.reach] && a.reach !== "today" ? term(REACH_TERM[a.reach]) : ""]
           .filter(Boolean).join(sep || " \u00b7 ") || T("acct.for_none");
   const loanOf = a => LOANS.find(l => l.key === a.key || l.name === a.name);
@@ -4018,10 +4026,10 @@ function renderAccounts(){
       const l = loanOf(a);
       const note = l ? T(l.last ? "acct.loan_note_last" : "acct.loan_note", {amount: money2(l.agreed, l.cur), date: dShort(l.since),
                          back: money2(l.back, l.cur), last: l.last ? dShort(l.last) : ""}) : own(a, "note");
-      // A long number (a broker's account id) is shortened to its last four; the whole one is on hover.
-      const id = a.id && a.id !== "\u2014" ? (a.id.replace(/^[…\.]+/, "").length > 8 ? '<span title="' + a.id + '">\u2026' + a.id.replace(/[^A-Za-z0-9]/g, "").replace(/(CAD|USD|CNY)$/, "").slice(-4) + '</span>' : a.id) : "";
-      const sub = [own(a, "kind"), id].filter(Boolean).join(" \u00b7 ");
-      out += '<tr class="pick' + (tiny ? ' tiny' : '') + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + a.name + '</div>'
+      // the name says the number (names.py); under it, what kind of account it is, unless the
+      // name is already that word ("TFSA" under "TFSA")
+      const sub = kindName(a) !== a.name ? kindName(a) : "";
+      out += '<tr class="pick' + (tiny ? ' tiny' : '') + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + esc(acctName(a.key)) + '</div>'
         + (sub ? '<div class="as">' + sub + '</div>' : '') + '</td>'
         + '<td class="opt" style="text-align:left;font-size:12px">' + roleOf(a) + '</td>'
         // An old balance is the date in amber, with how old on hover; the mark ⚠ is kept for what
@@ -4059,7 +4067,7 @@ function renderAccounts(){
   if(SHUT.length){
     out += '<tr class="gap"><td colspan="4"></td></tr><tr class="grp"><td>' + T("acct.closed_group") + '</td><td class="opt"></td><td></td><td></td></tr>';
     SHUT.forEach(a => {
-      out += '<tr class="pick shut' + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + a.name + '</div>'
+      out += '<tr class="pick shut' + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + esc(acctName(a.key)) + '</div>'
         + '<div class="as">' + a.inst + '</div></td><td class="opt"></td><td class="num">' + dShort(a.closed) + '</td>'
         + '<td class="num bal">' + money2(0, HOME) + '</td></tr>';
     });
@@ -4144,7 +4152,7 @@ function renderAcctSide(byKey, roleOf){
     // what it is for: the four purposes, then what changing it moves — never net worth — then the button
     const r = rask.res, b = r && r.before, f = r && r.after;
     const move = (lab, x, y, show) => [lab, show(x) + ' \u2192 <b>' + show(y) + '</b>'];
-    h = head(T("acct.role_title", {account: a.name}))
+    h = head(T("acct.role_title", {account: esc(acctName(a.key))}))
       + '<div class="pill-row role-pick">' + ROLES.map(([k, t]) => '<button class="pill' + (k === (rask.role || a.role) ? ' on' : '') + '" data-role="' + k + '"'
           + (k === a.role || rask.busy ? ' disabled' : '') + '>' + T(t) + (k === a.role ? ' \u00b7 ' + T("acct.role_now") : '') + '</button>').join("") + '</div>'
       + (!rask.role ? '<p class="fine">' + T("acct.role_pick") + '</p>'
@@ -4167,7 +4175,7 @@ function renderAcctSide(byKey, roleOf){
       : !r.delta && !r.balance ? T("acct.close_zero")
       : T("acct.close_has", {amount: money2(r.balance || 0, cur), change: fmt(Math.abs(r.delta || 0))});
     const tied = r && r.refused === "tied";
-    h = head(T("acct.close_title", {account: a.name}))
+    h = head(T("acct.close_title", {account: esc(acctName(a.key))}))
       + (tied ? "" : '<label class="from">' + T("acct.close_from") + '<input type="date" class="set-in" data-day value="' + esc(ask.day || "") + '"'
           + (r && r.earliest ? ' min="' + r.earliest + '"' : "") + (r && r.today ? ' max="' + r.today + '"' : "") + (ask.busy ? " disabled" : "") + '></label>')
       + (say ? '<p class="say">' + say + '</p>' : "")
@@ -4176,7 +4184,7 @@ function renderAcctSide(byKey, roleOf){
       + (tied ? "" : '<button class="pill go" data-do' + (!r || r.refused || ask.busy ? " disabled" : "") + '>' + T("acct.close_do") + '</button>') + '</div>'
       + (range ? '<p class="why">' + T("acct.close_range", {from: r.earliest ? dFull(r.earliest) : ""}) + '</p>' : "");
   } else if(a.closed){
-    h = head(a.name) + '<div class="as">' + a.inst + '</div>'
+    h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.closed_on"), dFull(a.closed)],
                   [T("acct.closed_before"), a.balance === null || a.balance === undefined ? T("acct.no_date") : money2(a.balance, a.cur || HOME)],
                   [T("acct.statements"), last ? dFull(last) : T("src.no_date")]])
@@ -4184,7 +4192,7 @@ function renderAcctSide(byKey, roleOf){
                   : '<p class="fine">' + T("set.need_app") + '</p>');
   } else {
     const age = last ? Math.round((new Date(TODAY) - new Date(last)) / 864e5) : null;
-    h = head(a.name) + '<div class="as">' + a.inst + '</div>'
+    h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || HOME)],
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) : T("acct.no_date")],
                   [T("acct.statements"), last ? dFull(last) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("src.no_date")],
@@ -4217,8 +4225,7 @@ const SUBMITTED = {};
 // registry of both accounts and the files that feed them. Until 2026-09-08 this same list lived
 // in three places -- ACCT, SOURCES and a dead IMPORTS constant nobody rendered -- and they had
 // already drifted apart. `src` keeps the old field name because SUBMITTED is keyed on it.
-const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: own(d, "key"), file: esc(d.file)}));
+const SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: esc(d.shown || own(d, "key")), file: esc(d.file)}));
 // Where a document stops being expected (DOC_ENDED, worked out by live.py at build time): not in
 // it, the document goes on; "" — every account it covers is closed, nothing more is owed; a
 // month — the last one it printed a statement (`until`), owed up to it and not after. Every
@@ -4294,7 +4301,7 @@ function renderSources(){
   // A statement gap (statements.py, 1.4.0): which account, the days missing, the balance on each
   // side and what moved between them with no rows; one the user said cannot be had says so.
   const gapRow = g => g.kind === "statement"
-    ? '<div class="alert-row"><span class="sym" style="color:#c98500">○</span><span><b>'+T("acct.stmt_gap", {acct: esc(g.acct), from: dLong(g.from), to: dLong(g.to)})+'</b>'
+    ? '<div class="alert-row"><span class="sym" style="color:#c98500">○</span><span><b>'+T("acct.stmt_gap", {acct: esc(acctName(g.acct)), from: dLong(g.from), to: dLong(g.to)})+'</b>'
       +'<div class="cap" style="margin-top:1px">'+T("acct.stmt_gap_detail", {before: fmt2(g.before), after: fmt2(g.after), diff: fmt2(g.diff)})
       +' '+T(g.unavailable ? "acct.stmt_gap_gone" : "acct.stmt_gap_fix")+'</div></span></div>'
     : '<div class="alert-row"><span class="sym" style="color:var(--muted)">○</span><span><b>'+T("acct.gap_item", {source: g.ep, what: g.t})+'</b><div class="cap" style="margin-top:1px">'+g.d+'</div></span></div>';

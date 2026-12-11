@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.join(SKILLS, "fetch-statements", "scripts"))
 import layout  # noqa: E402
 import identify  # noqa: E402  which document each file in inbox/ is, by what it says
 import live  # noqa: E402  whether an account is still in use
+import names  # noqa: E402  what an account is called to the user
 import verbs  # noqa: E402
 import fetch  # noqa: E402
 
@@ -110,7 +111,7 @@ def status(root, today, read=True):
     filed = jload(root, "filings.json", {}).get("filed", {})
     inbox_dir = os.path.join(root, "inbox")
     files = identify.inbox(root, read=read)
-    named = {r["name"]: r["label"] for r in files}
+    named = {r["name"]: r["key"] for r in files}
     out = {"today": today.isoformat(), "importDay": jload(root, "profile.json", {}).get("importDay"),
            "inbox": len(files),
            "unnamed": [r["name"] for r in files if not r["key"] and not r["pending"]],
@@ -131,7 +132,7 @@ def status(root, today, read=True):
         have = waiting.get(d["key"], [])
         gap, holes = still_missing(gap, [{"from": g["from"], "to": g["to"]} for g in holes], have)
         by_bank.setdefault(d["ep"], []).append(
-            {"key": d["key"], "last": last, "inbox": [r["name"] for r in have],
+            {"key": d["key"], "shown": identify.label(d, reg.get("accounts") or []), "last": last, "inbox": [r["name"] for r in have],
              # what is still to fetch once the files already in inbox/ are counted: the months
              # after the last statement filed, and each stretch missing in between (1.4.0)
              "missing": gap, "gaps": holes,
@@ -171,7 +172,7 @@ def status(root, today, read=True):
                 # the panel can read, and then it is one of the "unnamed" files
                 have = [n for n in shots if a.get("inst") and a["inst"] in n]
                 out["screenshots"].append({
-                    "account": k, "inst": a.get("inst"), "name": a.get("name"),
+                    "account": k, "inst": a.get("inst"), "name": a.get("name"), "shown": names.account(a),
                     "capture": a.get("capture") or f"{a.get('inst')} app, the page with the balance",
                     "asof": a.get("asof"), "age": ag, "inbox": have,
                     "state": "inbox" if have else ("todo" if ag is None or ag >= CYCLE_DAYS else "ok")})
@@ -185,7 +186,7 @@ def status(root, today, read=True):
                      if accts.get(k, {}).get("asof") and not live.is_closed(accts[k])]
             newest = max(asofs) if asofs else None
             ag = age(newest, today)
-            have = [n for n, l in named.items() if l == f"{d['ep']} {d['key']}"]
+            have = [n for n, k in named.items() if k == d["key"]]
             out["exports"].append({"from": d["ep"], "key": d["key"], "file": d.get("file"),
                                    "asof": newest, "age": ag, "inbox": have,
                                    "state": "inbox" if have else
@@ -203,7 +204,7 @@ def status(root, today, read=True):
             continue
         ag = age(a.get("asof"), today)
         cycle = YEAR_DAYS if a.get("kind") == "Property" else CYCLE_DAYS
-        out["balances"].append({"account": k, "inst": a.get("inst"), "name": a.get("name"),
+        out["balances"].append({"account": k, "inst": a.get("inst"), "name": a.get("name"), "shown": names.account(a),
                                 "asof": a.get("asof"), "age": ag, "kind": a.get("kind"),
                                 "state": "todo" if a.get("balance") is None or ag is None or ag >= cycle else "ok"})
 
@@ -217,7 +218,7 @@ def status(root, today, read=True):
         typed = a.get("src") in (None, "none") and not (a.get("role") == "owed" or a.get("agreed"))
         if a.get("src") not in ("banks.json", "foreign.json") and not typed:
             continue
-        out["stated"].append({"account": k, "inst": a.get("inst"), "name": a.get("name"), "asof": a.get("asof"),
+        out["stated"].append({"account": k, "inst": a.get("inst"), "name": a.get("name"), "shown": names.account(a), "asof": a.get("asof"),
                               "age": age(a.get("asof"), today), "capture": a.get("capture"),
                               "currency": a.get("currency"), "src": a.get("src")})
 

@@ -272,6 +272,43 @@ class Step25to26(unittest.TestCase):
         self.assertEqual(docs[0]["translations"]["fr"]["key"], "Bulletin de paie")
 
 
+
+class Step26to27(unittest.TestCase):
+    """Schema 27 (2026-12-11): an account is named one way on every screen (names.py). The
+    second name `stmtLabel` goes, and so do an account's translated name and kind: the name is
+    the user's, the kind the tool's to translate. A note in another language stays."""
+
+    def folder(self, accounts, docs=()):
+        ws = tempfile.mkdtemp()
+        reg = os.path.join(ws, "findata", "register"); os.makedirs(reg)
+        write_json(os.path.join(reg, "profile.json"), {"schema": 26})
+        write_json(os.path.join(reg, "accounts.json"), {"accounts": accounts, "documents": list(docs)})
+        return ws, os.path.join(reg, "accounts.json")
+
+    def test_the_second_name_and_the_translated_names_go_once(self):
+        acc = {"key": "k", "name": "Chequing", "kind": "Chequing", "stmtLabel": "BMO chq", "spendTag": "B1",
+               "translations": {"zh": {"kind": "支票账户", "stmtLabel": "BMO 支票账户", "note": "工资进这里"},
+                                "fr": {"name": "Chèques"}}}
+        doc = {"key": "Holdings", "covers": ["k"], "translations": {"zh": {"key": "持仓报告"}}}
+        ws, ap = self.folder([acc], [doc])
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_26to27.py"), ws)
+        self.assertEqual(rc, 0, out)
+        got = read_json(ap)
+        a = got["accounts"][0]
+        self.assertNotIn("stmtLabel", a)
+        self.assertEqual(a["translations"], {"zh": {"note": "工资进这里"}})
+        self.assertEqual((a["name"], a["spendTag"]), ("Chequing", "B1"))
+        self.assertEqual(got["documents"][0], doc)
+        self.assertEqual(schema_of(ws), 27)
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_26to27.py"), ws)
+        self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
+
+    def test_an_account_left_with_no_translation_has_none(self):
+        ws, ap = self.folder([{"key": "k", "name": "Visa", "translations": {"zh": {"kind": "信用卡"}}}])
+        rc, out = run(os.path.join(ROOT, "tools", "migrate_26to27.py"), ws)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("translations", read_json(ap)["accounts"][0])
+
 STEP = os.path.join(ROOT, "tools", "migrate_23to24.py")
 STUB = os.path.join(ROOT, ".claude", "skills", "setup", "data", "user_stub.md")
 

@@ -6373,5 +6373,80 @@
   "en": "Other currencies converted at {rates}.",
   "zh": "外币金额按 {rates} 换算。",
   "fr": "Autres devises converties au taux de {rates}."
+ },
+ "acct.kind.Chequing": {
+  "en": "Chequing",
+  "zh": "支票",
+  "fr": "Chèques"
+ },
+ "acct.kind.Savings": {
+  "en": "Savings",
+  "zh": "储蓄",
+  "fr": "Épargne"
+ },
+ "acct.kind.Money market": {
+  "en": "Money market",
+  "zh": "货币市场",
+  "fr": "Marché monétaire"
+ },
+ "acct.kind.Credit card": {
+  "en": "Credit card",
+  "zh": "信用卡",
+  "fr": "Carte de crédit"
+ },
+ "acct.kind.Line of credit": {
+  "en": "Line of credit",
+  "zh": "信用额度",
+  "fr": "Marge de crédit"
+ },
+ "acct.kind.Loan": {
+  "en": "Loan",
+  "zh": "贷款",
+  "fr": "Prêt"
+ },
+ "acct.kind.Mortgage": {
+  "en": "Mortgage",
+  "zh": "房贷",
+  "fr": "Hypothèque"
+ },
+ "acct.kind.Investment": {
+  "en": "Investment",
+  "zh": "投资",
+  "fr": "Placement"
+ },
+ "acct.kind.TFSA": {
+  "en": "TFSA",
+  "zh": "TFSA",
+  "fr": "CELI"
+ },
+ "acct.kind.RRSP": {
+  "en": "RRSP",
+  "zh": "RRSP",
+  "fr": "REER"
+ },
+ "acct.kind.FHSA": {
+  "en": "FHSA",
+  "zh": "FHSA",
+  "fr": "CELIAPP"
+ },
+ "acct.kind.Non-registered": {
+  "en": "Non-registered",
+  "zh": "非注册",
+  "fr": "Non enregistré"
+ },
+ "acct.kind.Crypto": {
+  "en": "Crypto",
+  "zh": "加密货币",
+  "fr": "Cryptomonnaie"
+ },
+ "acct.kind.Brokerage": {
+  "en": "Brokerage",
+  "zh": "券商",
+  "fr": "Courtage"
+ },
+ "acct.kind.Property": {
+  "en": "Property",
+  "zh": "房产",
+  "fr": "Immobilier"
  }
 }

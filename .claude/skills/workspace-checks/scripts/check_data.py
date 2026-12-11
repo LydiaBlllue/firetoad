@@ -901,7 +901,10 @@ def check(root):
             m2 = re.search(r'^const ACCT = (\{.*?\});$', open(dash, encoding="utf-8").read(), re.M | re.S)
             if not m2:
                 err("D14", "accounts.json exists but the dashboard has no ACCT constant", "build")
-            elif json.loads(m2.group(1)) != aj:
+            # the page's copy carries each name as shown (`shown`, names.py), which the register
+            # never stores: everything else is the register's, as is
+            elif (lambda pa: dict(pa, **{k: [{f: v for f, v in r.items() if f != "shown"} for r in pa.get(k) or []]
+                                         for k in ("accounts", "documents") if k in pa}))(json.loads(m2.group(1))) != aj:
                 err("D14", "dashboard ACCT differs from findata/accounts.json -- rebuild the page", "build")
         # A Chinese proper noun inside an English sentence is fine and already appears elsewhere
         # (a bank's name, a fund house, fund names). A Chinese *sentence* on an English page is not. Judge by

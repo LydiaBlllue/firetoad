@@ -335,6 +335,19 @@
   *where is my money*, which is net worth opened up, while Statements answers *is the data in*. Its four cards are Home's money cut the same way —
   Net worth · Cash · Invested · You owe — never the tool's own counts.
 
+- **An account has one name, on every screen** (2026-12-11, the maintainer): the name the user
+  gave it, as typed, then ` ·` and the last four digits of its number — *Primary Chequing ·4471*.
+  The Accounts list, both transactions tables, the Statements page, Home's lists, the gaps and
+  the monthly import's panel and report all say that, and nothing else; under it the Accounts
+  list says the account's kind. A broker's id with letters in it adds no digits (*TFSA*). The
+  name is the user's and is never translated; the kind (*Chequing*, 支票) is the tool's word, in
+  the page's language (`acct.kind.*`, which the setup screens read too). A document of one
+  account is that account; one of several, or none, keeps its own name (*Holdings*, 工资单).
+  `names.py` in the update-dashboard scripts is the rule; the build writes each name into
+  `ACCT` as `shown`, and the page's `acctName(key)` reads it — no screen puts a name together
+  itself. Until then one account was *Primary Chequing*, *BMO 4471*, *BMO chq* and *Chequing
+  4471* on four pages. **R11** reads every page, in English and Chinese, for those other forms.
+
 - **No To do page** (taken off 2026-10-28). `tasks.json` and `decisions.json` are still
   written and read by the import; nothing on the page lists them, and an old link opens Home.
 - **No Updates page** (taken off 2026-12-10). The newest update is Home's *Since the last update*;
