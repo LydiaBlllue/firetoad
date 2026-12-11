@@ -14,9 +14,8 @@ The detail behind the [README](../README.md).
 | | Subscriptions | What repeats, what it costs a year, what is due next |
 | Set a goal | FIRE | How far the portfolio is from the target, and when it gets there |
 | Stay on track | Budget | What each month's income is for, and what the funds hold |
-| | Portfolio | What is invested, by currency, by kind of asset and by account |
+| | Portfolio | What is invested, by currency, by kind of asset and by account, and every position |
 | | Performance | How it did against one benchmark fund bought on the same days |
-| | Holdings | Every position, by role or by account |
 | | Investment income | What the portfolio paid you before you sold anything, and which holding pays when |
 | After FIRE | Drawdown & care | Whether the money lasts, care included, and in how many real stretches of history it would have |
 | — | Statements | Which statement arrived which month, and what is missing |

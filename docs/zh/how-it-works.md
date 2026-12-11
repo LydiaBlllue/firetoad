@@ -14,9 +14,8 @@
 | | Subscriptions | 哪些在重复扣钱、一年多少、下一笔什么时候 |
 | Set a goal | FIRE | 离目标还有多远，哪年到 |
 | Stay on track | Budget | 每份工资做什么用，基金里有多少 |
-| | Portfolio | 投了多少，按币种、资产类别、账户怎么分布 |
+| | Portfolio | 投了多少，按币种、资产类别、账户怎么分布，以及每个持仓 |
 | | Performance | 和同一天买入一只基准基金相比表现如何 |
-| | Holdings | 每个持仓，按角色或按账户 |
 | | Investment income | 不卖任何东西，投资组合付给你多少，哪只持仓什么时候付 |
 | After FIRE | Drawdown & care | 钱够不够用（含养老护理），历史上多少段真实年份里撑得住 |
 | — | Statements | 哪份对账单哪个月到了，还缺什么 |

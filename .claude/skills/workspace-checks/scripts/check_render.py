@@ -276,8 +276,8 @@ def states(src):
         out.append(("invested, a goal", put(src, "FIRE_GOAL", True), set()))
         out.append(("invested, no goal", put(src, "FIRE_GOAL", False), {"coast"} | fire_waits))
     base = without_investing(src)
-    out.append(("a goal, nothing invested", put(base, "FIRE_GOAL", True), {"port", "perf", "hold", "coast"}))
-    out.append(("no goal, nothing invested", put(base, "FIRE_GOAL", False), {"port", "perf", "hold", "coast"} | fire_waits))
+    out.append(("a goal, nothing invested", put(base, "FIRE_GOAL", True), {"port", "perf", "coast"}))
+    out.append(("no goal, nothing invested", put(base, "FIRE_GOAL", False), {"port", "perf", "coast"} | fire_waits))
     # cards only: no income, nothing reaching a broker — no years, so no FIRE page without a goal
     # Users a sentence forgets (1.1.0): one of a thing, and an update made yesterday. The page was
     # written looking at one user's data, where every count was more than one.
@@ -289,7 +289,7 @@ def states(src):
         import datetime as _d
         nxt = (_d.date.fromisoformat(max(r["date"] for r in imp)) + _d.timedelta(days=1)).isoformat()
         out.append(("updated yesterday", put(src, "TODAY", nxt), None))
-    out.append(("cards only", put(put(card_only(src), "SAVINGS", {}), "FIRE_GOAL", None), {"port", "perf", "hold", "fire", "coast", "income", "safe", "wsinc"}))
+    out.append(("cards only", put(put(card_only(src), "SAVINGS", {}), "FIRE_GOAL", None), {"port", "perf", "fire", "coast", "income", "safe", "wsinc"}))
     # balances only (2026-11-29): set up from typed balances with no statement — no spending, no
     # ledgers, no positions. Accounts and Home's net worth are all there is; every other page waits.
     def balances_only(s):
@@ -299,7 +299,7 @@ def states(src):
         s = put(put(s, "ACCT", dict(get(s, "ACCT"), documents=[])), "SUBMITTED", {})
         s = put(s, "DOC_LATEST", {})
         return put(put(put(s, "SPENDING", []), "SAVINGS", {}), "FIRE_GOAL", None)
-    out.append(("balances only", balances_only(src), {"port", "perf", "hold", "fire", "coast", "income", "safe", "wsinc",
+    out.append(("balances only", balances_only(src), {"port", "perf", "fire", "coast", "income", "safe", "wsinc",
                                                       "cat", "trends", "subs", "base", "budget"}))
     return out
 

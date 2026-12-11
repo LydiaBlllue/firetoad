@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Holdings is part of Portfolio.** The table of every holding sits under the three rings; click
+  a slice, or its name, to list only the holdings in it, and × to see them all again.
 - **Monthly spending is gone; leave out an unusual month on Year.** Its monthly average and chart
   are on Year now, the average a red dashed line; click a month's bar to leave it out of the
   average or count it again. Where the FIRE target comes from opens from the target on FIRE;
