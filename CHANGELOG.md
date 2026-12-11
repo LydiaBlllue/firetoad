@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The Statements page draws its key instead of describing it.** Above the grid, each mark sits
+  beside what it means: received, due and not received, not due yet. The paragraph under the
+  grid and the sentence listing what is still to bring are gone; the amber rings already show
+  that.
+
 ## 1.9.0 — 2026-12-10
 
 - **When something goes wrong, a small red flag says so, and you can send it to us.** It sits at

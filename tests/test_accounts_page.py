@@ -56,7 +56,7 @@ class ThePage(unittest.TestCase):
 
     def test_every_reader_of_what_is_owed_passes_an_ended_document(self):
         # month by month for what is missing; whether it reports anything further for the header
-        for name in ("missingSources", "overdueSources", "renderTracker"):
+        for name in ("overdueSources", "renderTracker"):
             self.assertIn("!docOwes(r, ym)", fn(name), name)
         self.assertIn("!docDone(r)", fn("headerLine"))
         self.assertIn("!docDone(r)", fn("renderTracker"))       # no amber age on a date that will not move
@@ -86,17 +86,29 @@ class NothingToSay(unittest.TestCase):
     def test_one_section_left_is_not_listed(self):
         self.assertIn("return on.length > 1 ? on : [];", PAGE)
 
-    def test_with_everything_in_the_sentence_above_the_grid_is_not_there(self):
+    def test_no_sentence_lists_what_is_still_to_bring(self):
+        # the amber rings say it; a sentence naming the same sources said it twice (2026-12-10)
         trk = fn("renderTracker")
-        self.assertIn('$("trackBring").hidden = !missing.length', trk)
-        self.assertIn('T("src.still_to_bring"', trk)                      # what is missing is still named
-        self.assertNotIn("src.all_in", WORDS)
+        self.assertIn('$("trackBring").hidden = !typed;', trk)            # only the typed-by-hand sentence
+        for k in ("src.still_to_bring", "src.all_in", "src.legend"):
+            self.assertNotIn(k, WORDS, k)
+        self.assertNotIn("function missingSources", PAGE)
+
+    def test_the_key_is_drawn_above_the_grid_with_the_grids_own_marks(self):
+        html = PAGE[PAGE.index('<section data-pg="src"'):]
+        self.assertLess(html.index('id="trackKey"'), html.index('id="tracker"'))
+        trk = fn("renderTracker")
+        for cls, key in (("done", "src.key_done"), ("miss", "src.key_miss"), ("na", "src.key_na")):
+            self.assertIn('["%s", "%s"]' % (cls, key), trk)
+            self.assertIn('cell(ym,"%s",nowYM)' % cls, trk)               # a mark the grid really draws
+            for lang in ("en", "zh", "fr"):
+                self.assertTrue(WORDS[key][lang], (key, lang))
 
     def test_with_no_statement_owed_the_card_is_one_sentence(self):
         trk = fn("renderTracker")
         said, grid = trk.index('T("src.none_typed"); return;'), trk.index('<table class="trk">')
         self.assertLess(said, grid)                                       # said, and nothing drawn after it
-        self.assertIn('["srcYears", "tracker", "trackCap"].forEach(id => { $(id).hidden = typed; })', trk)
+        self.assertIn('["srcYears", "tracker", "trackKey"].forEach(id => { $(id).hidden = typed; })', trk)
         # the sentence stands alone, so it names no table (the maintainer, 2026-12-06)
         self.assertNotIn("table", WORDS["src.none_typed"]["en"])
         self.assertNotIn("此表", WORDS["src.none_typed"]["zh"])
@@ -105,16 +117,14 @@ class NothingToSay(unittest.TestCase):
 
     def test_a_grey_dot_means_not_due_yet_and_nothing_else(self):
         """A month the source has no statement for (before its first, after its last, its accounts
-        closed) is an empty cell: the line under the grid gives the grey dot one meaning."""
+        closed) is an empty cell: the key above the grid gives the grey dot one meaning."""
         trk = fn("renderTracker")
         self.assertEqual(trk.count('cell(ym,"na",nowYM)'), 1)
         self.assertIn('else if(pending)       cells += cell(ym,"na",nowYM);', trk)
         gone = trk.index("if(before || !docOwes(r, ym))")
         self.assertLess(gone, trk.index("else if(pending)"))              # asked first: empty wins over "not due yet"
         self.assertIn("""cells += '<td class="'+(ym === nowYM ? "now" : "")+'"></td>';""", trk[gone:])
-        for lang in ("en", "zh"):
-            said = WORDS["src.legend"][lang]
-            self.assertEqual(said.count("grey") + said.count("灰色"), 1, lang)
+        self.assertEqual(WORDS["src.key_na"]["en"], "Not due yet")        # the key gives it that one meaning
 
     def test_the_page_no_longer_asks_for_the_sentences_taken_out(self):
         for k in ("acct.gaps_empty", "acct.no_statement", "src.all_in"):

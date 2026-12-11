@@ -698,7 +698,7 @@ def derive(d):
     out["DOC_LATEST"] = latest
     # Where each document stops being expected (live.doc_end): "" when every account it covers is
     # closed, nothing more owed; a month when it has an `until`, owed up to it and not after. A
-    # document that goes on is not in it. The page's filing grid, its "still to bring" line and
+    # document that goes on is not in it. The page's filing grid, its overdue count and
     # "complete to" under the net worth read this: the page never works out for itself whether
     # an account is still in use, or a document still printed.
     in_use = {a.get("key"): a for a in accs}
