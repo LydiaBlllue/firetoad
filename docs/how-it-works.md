@@ -8,9 +8,9 @@ The detail behind the [README](../README.md).
 |---|---|---|
 | — | Home | Where you stand, and what you are worth |
 | Get started | Accounts | Every place the money sits, and which statement is still missing |
-| | This month | How much is still free to spend, and where the money went |
-| | Year | How the year went, by category and month by month |
-| | Income & chequing | What came in, by source, how much of it you kept, and every row in chequing |
+| | Income | What came in this year, and from where |
+| | Monthly spending | How much is still free to spend, and where the money went |
+| | Yearly spending | How the year went, by category and month by month |
 | | Subscriptions | What repeats, what it costs a year, what is due next |
 | Set a goal | FIRE | How far the portfolio is from the target, and when it gets there |
 | Stay on track | Budget | What each month's income is for, and what the funds hold |

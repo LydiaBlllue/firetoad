@@ -92,6 +92,11 @@
     the day the data arrives. A workspace with only a credit card is then a complete product.
   - **A thin chevron beside a stage's name folds the stage** — never the one the current page is
     in. What is folded is remembered with the page's state.
+  - **A page is named for what it is about, and the pages of one group are named alike**
+    (2026-12-11, the maintainer): *This month* and *Year* sat beside *Income*, two stretches of
+    time beside a subject, and neither said it was spending. They are *Monthly spending* and
+    *Yearly spending* — true of whichever month or year the page has picked, which "this month"
+    was not — and Income comes before them: where the money comes from, then where it goes.
   - **The sidebar lists pages, never a page's sections** (2026-12-10, the maintainer: under
     Accounts it read as a drop-down nobody asked for). From 1.0.5 a long page listed its cards
     under its name; a page too long to read is made shorter instead. Its first screen answers the
@@ -134,7 +139,7 @@
   | Section | Pages |
   |---|---|
   | — | Home (four cards, net worth in one card, net worth over time). It belongs to no stage |
-  | Get started | Accounts · This month · Year · Income · Subscriptions |
+  | Get started | Accounts · Income · Monthly spending · Yearly spending · Subscriptions |
   | Set a goal | FIRE |
   | Stay on track | Budget · Portfolio · Performance · Investment income |
   | After FIRE | Drawdown & care |
@@ -207,13 +212,13 @@
   asked** (1.0.6, after a round of folding that only made pages shorter: the maintainer, "not serving
   any purpose"). Nothing is folded away; what is not needed for the page's question is moved or
   removed.
-- **This month** — *how much can I still spend this month?* The month on the cursor: **Everyday**
+- **Monthly spending** — *how much can I still spend this month?* The month on the cursor: **Everyday**
   (the headline: the everyday less this month's everyday spending, no categories, a track bar
   with an even-pace marker and what a day can take, for the current month only; under it one
   sentence, what the month cost in all, split into the parts it has); *Against a usual month* as
   a card once the month has closed; the category list and the line-by-line of the chosen category.
   The biggest category is the list's first row, not a card of its own.
-- **Year** — *where did this year's money go?* The year pills, the yearly stat cards — the
+- **Yearly spending** — *where did this year's money go?* The year pills, the yearly stat cards — the
   second is the monthly average, today's whatever year is shown, with the months it left out —
   "What stands out" and the year by category side by side, and the monthly stacked chart, with the
   monthly average a red dashed line (over all categories only) and the months it leaves out greyed

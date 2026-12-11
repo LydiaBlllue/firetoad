@@ -8,9 +8,9 @@
 |---|---|---|
 | — | Home | 你现在在哪儿，值多少 |
 | Get started | Accounts | 钱放在哪些地方，还缺哪份对账单 |
-| | This month | 这个月还能花多少，钱花到哪了 |
-| | Year | 这一年按分类、按月怎么样 |
-| | Income & chequing | 收入从哪来，留下了多少，支票账户的每一笔 |
+| | Income | 今年收入多少，从哪来 |
+| | Monthly spending | 这个月还能花多少，钱花到哪了 |
+| | Yearly spending | 这一年按分类、按月怎么样 |
 | | Subscriptions | 哪些在重复扣钱、一年多少、下一笔什么时候 |
 | Set a goal | FIRE | 离目标还有多远，哪年到 |
 | Stay on track | Budget | 每份工资做什么用，基金里有多少 |
