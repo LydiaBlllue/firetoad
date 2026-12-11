@@ -41,7 +41,10 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .side .side-tog svg,.to-panel svg{width:16px;height:16px;flex-shrink:0}
 .side .side-tog:hover{color:var(--ink)}
 .to-panel svg{display:none}
-body.anim .side{transition:width .18s ease-out}
+body.anim .side{transition:width .18s ease-out;overflow:hidden}
+/* while it opens, what it holds is laid out at its full width and uncovered, never wrapped to
+   the width the sidebar has reached ("月/度/导/入" one character a line, 2026-12-11) */
+body:not(.side-mini) .side .brand,body:not(.side-mini) #sideNav,body:not(.side-mini) .side-foot{min-width:210px}
 @media (prefers-reduced-motion: reduce){body.anim .side{transition:none}}
 body.side-mini .side{width:44px}
 body.side-mini .side .brand{pointer-events:none}
