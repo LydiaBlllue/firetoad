@@ -10,6 +10,12 @@
 - Title: **FIRE Toad · `<user>`**, the user's name from `findata/register/profile.json`, never typed
   into the markup. In the sidebar it is the product name, **FIRE Toad**, with the user's name in
   small type beneath it.
+- **The product's name on a screen is one string, `shell.brand`**: FIRE蛙 in Chinese, FIRE Toad in
+  English and French (2026-12-11, the maintainer: FIRE蛙 inside the app). The dashboard, the
+  monthly import, the setup and the app's menu all read it (the panel as `brand`), so the window,
+  the tab and the header never name the product two ways; `tests/test_brand.py` fails a screen
+  that types it. The app's file, its folder and its logs keep FIRE Toad, the one name the system
+  shows (`app.py` `APP_NAME`); the Chinese site introduces both, FIRE蛙 FIRE Toad.
 - Interface language: **any language in `languages.py`, as the user switches** (English,
   Chinese and French today) — labels, buttons, hints, empty states, every page. Every
   sentence comes from the string table, never from the page code (§5b″).

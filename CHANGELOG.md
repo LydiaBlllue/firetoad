@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **FIRE蛙 is one name in Chinese.** The monthly import and the setup now say FIRE蛙 in their
+  title and header, as the dashboard does; they used to say FIRE Toad.
 - **Clearer page names.** This month and Year are now Monthly spending and Yearly spending, and
   Income comes before them in the sidebar.
 - **Statements is part of Accounts.** An account's row says which month's statement is still
