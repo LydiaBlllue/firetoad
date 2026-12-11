@@ -159,6 +159,10 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .set-in:disabled{background:var(--pill);color:var(--muted)}
 .set-in.w-m{width:62px}.set-in.w-c{width:112px}
 .set-meta{font-size:11.5px;color:var(--muted);margin-top:4px}
+/* A value outside a row's range is kept in the box, ringed red, and said under it (2026-12-11:
+   the box used to go back to the old value without a word) */
+.set-in.bad{border-color:#d03b3b;box-shadow:0 0 0 1px #d03b3b}
+.set-bad{font-size:12px;color:#d03b3b;margin-top:5px;white-space:normal;max-width:260px;margin-left:auto}
 /* Settings › Language: each full language in its own name, the page's ticked */
 .set-langs{display:inline-flex;flex-direction:column;align-items:stretch;gap:2px}
 .set-langs button{font:inherit;font-size:13.5px;text-align:left;padding:6px 12px;border-radius:8px;border:0;background:none;color:var(--ink-2);cursor:pointer;min-width:120px}
@@ -2844,8 +2848,10 @@ const setShow = (r, v) => v === null ? T("set.not_set") : r.kind === "day" ? T("
 function setControl(r){
   if(r.locked) return '<span class="num">' + setShow(r, r.v) + '</span>';
   // a row whose emptied box means a value (a pension: 0, not counted) shows that value as the empty box
-  const inp = (i, v, cls, more) => '<input class="set-in '+cls+'" type="number" data-sk="'+r.key+'" data-si="'+i+'" value="'+(v === null || v === r.empty ? "" : v)
-    + '" min="'+r.min+'" max="'+r.max+'" '+more+(cantChange(r.key) ? " disabled" : "")+' aria-label="'+setName(r)+'">';
+  const bad = setBad && setBad.key === r.key;
+  const inp = (i, v, cls, more) => '<input class="set-in '+cls+(bad ? " bad" : "")+'" type="number" data-sk="'+r.key+'" data-si="'+i+'" value="'+(bad ? setBad.raw : v === null || v === r.empty ? "" : v)
+    + '" min="'+r.min+'" max="'+r.max+'" '+more+(cantChange(r.key) ? " disabled" : "")+' aria-label="'+setName(r)+'"'
+    + (bad ? ' aria-invalid="true" aria-describedby="setbad-'+r.key+'"' : "")+'>';
   if(r.kind === "day") return T("set.ctl_day", {input: inp(0, r.v, "w-m", 'step="1"')});
   if(r.kind === "percent") return T("set.ctl_percent", {input: inp(0, r.v, "w-m", 'step="0.5"')});
   if(r.kind === "age") return T("set.ctl_age", {input: inp(0, r.v, "w-m", 'step="1"')});
@@ -2859,11 +2865,32 @@ function setMeta(r){
   if(r.def !== null && !r.isDef && !cantChange(r.key)) parts.push('<button data-sreset="'+r.key+'">' + T("set.back_to", {value: setShow(r, r.def)}) + '</button>');
   return parts.join("<br>");
 }
+// What is wrong with a value typed in a row's box, in a sentence, or "" when it can be kept. The
+// range is the row's own (settings.py), so a changed range changes the sentence.
+function setProblem(r, raw){
+  if(raw === "" && r.empty !== undefined) return "";
+  const n = Number(raw), whole = r.kind === "day" || r.kind === "age";
+  const end = v => r.kind === "money" ? fmt(v) : num(v);
+  if(raw === "" || !isFinite(n)) return T("set.bad_empty");
+  if(n < r.min || n > r.max || (whole && n !== Math.round(n)))
+    return T(whole ? "set.bad_whole" : "set.bad_range", {min: end(r.min), max: end(r.max)});
+  return "";
+}
+// The one row whose box holds a value that was not kept: {key, raw, msg}. It lives outside the
+// page's drawing so a redraw keeps it; typing in that box again takes it away.
+let setBad = null;
 // The controls of one setting on the Settings page.
 function wireSettings(root){
+  root.querySelectorAll("input.set-in").forEach(inp => inp.oninput = () => {
+    if(!setBad || setBad.key !== inp.dataset.sk) return;
+    setBad = null; inp.classList.remove("bad"); inp.removeAttribute("aria-invalid");
+    const m = document.getElementById("setbad-" + inp.dataset.sk); if(m) m.remove();
+  });
   root.querySelectorAll("input.set-in").forEach(inp => inp.onchange = () => {
     const r = SET[inp.dataset.sk], n = inp.value === "" && r.empty !== undefined ? r.empty : Number(inp.value);
-    if((inp.value === "" && r.empty === undefined) || !isFinite(n) || n < r.min || n > r.max || ((r.kind === "day" || r.kind === "age") && n !== Math.round(n))){ render(); return; }
+    const msg = setProblem(r, inp.value);
+    if(msg){ setBad = {key: r.key, raw: inp.value, msg}; render(); return; }
+    if(setBad && setBad.key === r.key) setBad = null;
     // take-home worked out from each pay's breakdown: a new figure clears it, said first (2026-12-10)
     if(r.detail && n !== r.v && !confirm(T("set.pay_confirm", {value: fmt(n)}))){ render(); return; }
     changeSetting(r.key, n);
@@ -2897,7 +2924,9 @@ function renderSettings(){
     return rows.length ? '<div class="set-grp"><h3>' + SET_STAGE[st] + '</h3>' + rows.map(r => {
       const meta = setMeta(r);
       return '<div class="set-row" id="set-' + r.key + '"><div><div class="n">' + setName(r) + '</div><div class="why">' + setWhy(r) + (r.key === "growth" ? mixPast() : "") + '</div></div>'
-        + '<div class="set-ctl">' + setControl(r) + (meta ? '<div class="set-meta">' + meta + '</div>' : "") + '</div></div>';
+        + '<div class="set-ctl">' + setControl(r)
+        + (setBad && setBad.key === r.key ? '<div class="set-bad" id="setbad-' + r.key + '" role="alert">' + setBad.msg + '</div>' : "")
+        + (meta ? '<div class="set-meta">' + meta + '</div>' : "") + '</div></div>';
     }).join("") + '</div>' : "";
   }).join("");
   wireSettings($("setList"));

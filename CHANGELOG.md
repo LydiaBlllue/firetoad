@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Settings says when a number is out of range.** Type a value a setting cannot take, such as
+  an import day of 40, and it stays in the box with a red line under it saying what the setting
+  takes; nothing is saved until you change it. It used to go back to the old value without a word.
 - **Change what an account is for.** Open an account on Accounts and choose cash on hand,
   portfolio, set aside or non-financial; before anything is saved it says how the portfolio, the
   money set aside and FIRE progress change. Portfolio shows no Set aside card when nothing is.

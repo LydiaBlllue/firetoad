@@ -408,7 +408,10 @@
   each a title and rows: a name, one line of what it is, the control on the right.
 - **Your numbers** (1.0.5, FINANCE.md §8e): the numbers that are the user's to choose, one row
   each, under the four stage names as small headings. The rows are `settings.py`'s table; the
-  page lists nothing itself.
+  page lists nothing itself. **A value outside a row's range is kept in its box**, ringed red,
+  and a red line under the box says the range from that row of the table and that nothing was
+  saved; typing in the box again takes both away (2026-12-11: the box used to go back to the
+  old value without a word, and the user could not tell why).
 - **AI assist** (1.1.0): a switch, and — on — a *Service* menu (Claude (Anthropic), ChatGPT (OpenAI), DeepSeek, and
   *Ollama on this computer* only when it is running here, without its cloud models), the *API
   key* (pasted, then shown as *Saved* with *Replace*; for Ollama a *Model* menu instead),
