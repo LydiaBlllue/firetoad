@@ -105,8 +105,8 @@
     what does not serve the page's question moves to the page that asks it, or goes; a long
     table starts with its newest rows and offers the rest. A reference page (the Glossary) is
     exempt and marked `ref`.
-  - **Updates, Statements and the Glossary sit at the foot**, under no heading: what each update
-    changed, which statements are in, and a reference for reading the page. **Settings is the
+  - **Statements and the Glossary sit at the foot**, under no heading: which statements are in,
+    and a reference for reading the page. **Settings is the
     last row of the sidebar**, on its own with a gear, below the way to the monthly import and
     above the version (1.1.0, the maintainer: "like the Claude app"): what is the user's to choose is
     not a page to read. None of them belongs to a stage.
@@ -127,8 +127,8 @@
   hand-aligned table heading written outside them; the one grouped table not yet moved (Accounts)
   says so on its line. In 2.0 the two become the component library's Card and Table.
 
-<!-- LINT:PAGES pages=18 sections=4 -->
-- **The pages**: 18 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
+<!-- LINT:PAGES pages=17 sections=4 -->
+- **The pages**: 17 pages under 4 sidebar sections, **one per stage of the way to FIRE** (2026-11-13: grouped by how far along the user is, not by topic; until then the sections were Money in & out, Plan, Investing and Monthly import). **Lint rule S4 checks this table against
   `NAV`**, so changing the navigation means changing this table too — and the page count, the
   sidebar list and the minimum width stated in `README.md`, and every path the README hands the
   reader:
@@ -139,7 +139,7 @@
   | Set a goal | FIRE |
   | Stay on track | Budget · Portfolio · Performance · Holdings · Investment income |
   | After FIRE | Drawdown & care |
-  | — | Updates, Statements and the Glossary: records and reference, for every stage, at the foot of the sidebar, under the pages still waiting for their data; then Settings, alone, with a gear, where the language is chosen (Settings › Language) |
+  | — | Statements and the Glossary: records and reference, for every stage, at the foot of the sidebar, under the pages still waiting for their data; then Settings, alone, with a gear, where the language is chosen (Settings › Language) |
 
   **What a page waits for** (`WAITS`): Income a chequing statement; Portfolio,
   Performance and Holdings a broker's holdings; Investment income a broker's activity; FIRE a FIRE
@@ -174,10 +174,13 @@
   net-worth card moves down, below the first screen on a short window — net worth stays in the
   header of every page.
 - **Then what the newest update changed**: *Since the last update (Sep 6)* — up to three changed
-  rows and two noticed lines from the newest record, in the words Updates uses, and the way to
-  Updates. A change from $0 shows only where it got to. Nothing new is worked out: Home shows
-  what Updates already held, so the user back from an import sees what moved without looking
-  for it. Not a list of things to do (below): it says what happened, and asks for nothing.
+  rows and two noticed lines from the newest record, and the first thing it decided without
+  asking (*Decided without asking: …*, with how many more). A change from $0 shows only where it
+  got to. Nothing new is worked out: Home shows what the record holds, so the user back from an
+  import sees what moved without looking for it. Not a list of things to do (below): it says what
+  happened, and asks for nothing. **There is no page of updates** (2026-12-10, the maintainer: the
+  Updates page said again what this card says): every record stays in `imports.json`, which the
+  chat reads, and the next import day is in the header, after the day of the last update.
 - **Four stat cards**, chosen by two signals, something invested and a FIRE goal (1.0.1). Invested
   with a goal: **Portfolio** (with its dry-powder share), **Years to financial independence** (at
   what reaches the broker, linking to the FIRE page; 1.0.5, in place of FIRE progress), **Invested
@@ -311,20 +314,13 @@
 ### Accounts, and the Monthly import
 
 - **Accounts sits under Home**, right below it in the sidebar (2026-11-03, 2026-11-05): it answers
-  *where is my money*, which is net worth opened up, while Updates and Statements answer *is the
-  data in, and what did each update change*. Its four cards are Home's money cut the same way —
+  *where is my money*, which is net worth opened up, while Statements answers *is the data in*. Its four cards are Home's money cut the same way —
   Net worth · Cash · Invested · You owe — never the tool's own counts.
 
 - **No To do page** (taken off 2026-10-28). `tasks.json` and `decisions.json` are still
-  written and read by the import; nothing on the page lists them, and an old link opens Updates.
-- **Updates**: where an update leaves its trace — two stat cards (the last update, and the next one
-  with how many statements are still to bring), then one update in full — the newest, or the one
-  chosen — from `findata/history/imports.json`: what changed (label, from, to), what was noticed,
-  what was decided without asking, and in one line how many questions were asked and how many
-  still wait. Under it **Every update**: one row each, its date, the net worth it moved and how
-  many files, the date choosing it.
-  **The story of an update lives here and nowhere else; every other page shows a status computed
-  today.**
+  written and read by the import; nothing on the page lists them, and an old link opens Home.
+- **No Updates page** (taken off 2026-12-10). The newest update is Home's *Since the last update*;
+  an old link to Updates opens Home.
 - **Accounts**: one row per place money sits — a bank or broker account, a card, a loan, money
   lent. **A home, a car or anything else that is not money (`role: none`) is not an account**: it
   is on Home under Other assets, and here only in the reconciliation (2026-11-03, the maintainer).
@@ -532,12 +528,12 @@
 the user's own prose in the data:
 
 1. **No first person.** The page never says "I": `Last received`, not `Newest I have`.
-2. **Conclusions and actions, not provenance.** How a number was made goes in its sum or on
-   Updates, never in a card.
+2. **Conclusions and actions, not provenance.** How a number was made goes in its sum, never in a
+   card.
 3. **No rule numbers, file names, constant names or account IDs on screen.** A rule is called by
    what it means (`set aside`, not `rule 2`); an account by its name in `accounts.json`.
 4. **A status is a status; a report is a report.** A rule on the Investing pages is one line
-   computed today, ✓ or how far off. What an update noticed lives on Updates.
+   computed today, ✓ or how far off. What an update noticed is Home's to say, once.
 5. **A warning ends with what you can do.** `Not filed yet — the Sep 5 statement is ready to
    download.`
 6. **Numbers about your money, not the pipeline.** Never `10 of 12 sources fresh`; instead
@@ -1055,7 +1051,7 @@ the app. `python3 app.py`, `--no-browser`, the online demo and the site keep the
 **The Done screen is three lines** (1.0.7, the maintainer: "does the user need to see the record?"):
 how many files were read and how far the data reaches; what net worth did; and the way to the
 dashboard. The import's full record — what was noticed, decided, asked — is the tool's: for a
-report, the chat and the Updates page. The three lines are
+report and the chat; Home shows its newest lines. The three lines are
 said from facts the record keeps (`facts`), so they read the same in either language; a
 question card's source line is said from its parts in Chinese too.
 

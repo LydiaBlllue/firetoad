@@ -56,7 +56,7 @@ class ThePage(unittest.TestCase):
 
     def test_every_reader_of_what_is_owed_passes_an_ended_document(self):
         # month by month for what is missing; whether it reports anything further for the header
-        for name in ("overdueSources", "renderTracker"):
+        for name in ("renderTracker",):
             self.assertIn("!docOwes(r, ym)", fn(name), name)
         self.assertIn("!docDone(r)", fn("headerLine"))
 

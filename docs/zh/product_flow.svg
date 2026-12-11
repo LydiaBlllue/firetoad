@@ -79,9 +79,9 @@
 <text x="514" y="756" fill="#1c1c1a">解析器逐份读,对平了才写 → 商户分类 → 写数据</text>
 <text x="514" y="772" fill="#1c1c1a">→ 重建页面 → 归档原件。模型只看摘要。</text>
 <rect x="830" y="810" width="300" height="72" rx="9" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"/>
-<text x="844" y="834" fill="#1c1c1a">Updates 就是报告:变了什么 · 问你什么 · 注意</text>
-<text x="844" y="850" fill="#1c1c1a">到什么 · 替你决定了什么 · 收到哪些文件。页头</text>
-<text x="844" y="866" fill="#1c1c1a">一句话:数据到哪、缺什么、几项待答。</text>
+<text x="844" y="834" fill="#1c1c1a">Home 的「上次更新以来」就是报告:变了什么 ·</text>
+<text x="844" y="850" fill="#1c1c1a">注意到什么 · 替你决定了什么。页头一句话:数据</text>
+<text x="844" y="866" fill="#1c1c1a">到哪、上次和下次导入、几项待答。</text>
 <rect x="170" y="818" width="300" height="56" rx="9" fill="#fcfcfb" stroke="#1c1c1a" stroke-width="2"/>
 <text x="184" y="842" fill="#1c1c1a">读报告;回答待确认项:新商户、没有署名的</text>
 <text x="184" y="858" fill="#1c1c1a">e-Transfer、解析器读不了的文件。</text>

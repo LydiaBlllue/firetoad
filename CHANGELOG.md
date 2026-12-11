@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The Updates page is gone.** Home's *Since the last update* card already showed what the newest
+  update changed; it now also shows the first thing that update decided without asking you. The
+  next import day is in the page header, under the day of the last one.
 - **The Statements page draws its key instead of describing it.** Above the grid, each mark sits
   beside what it means: received, due and not received, not due yet. The paragraph under the
   grid and the sentence listing what is still to bring are gone; the amber rings already show

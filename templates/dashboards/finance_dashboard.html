@@ -84,7 +84,7 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .ph-r .s{font-size:11.5px;color:var(--muted);margin-top:1px}
 .hdr-line{cursor:pointer}.hdr-line:hover,.hdr-line:focus-visible{color:var(--ink-2)}
 /* what waits for an answer: its own line, so a long header never pushes the page sideways (R2) */
-.hdr-wait{display:block;color:var(--ink);font-weight:600;margin-top:2px}a.hdr-wait{text-decoration:underline dotted}
+.hdr-next{display:block;margin-top:2px}.hdr-wait{display:block;color:var(--ink);font-weight:600;margin-top:2px}a.hdr-wait{text-decoration:underline dotted}
 .num{font-variant-numeric:tabular-nums}
 h1{font-size:21px;font-weight:700;letter-spacing:-.2px}
 .subtitle{color:var(--muted);font-size:13px;margin-top:2px}
@@ -737,10 +737,6 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
   </div>
 </section>
 
-<section data-pg="upd" hidden>
-  <div class="grid-stats" id="updStats"></div>
-  <div id="updList"></div>
-</section>
 
 
 
@@ -1223,8 +1219,7 @@ const NAV = [
   // waiting for their data: what each update changed, which statements are in, the Glossary, and
   // Settings — what is the user's to choose. Settings is drawn on its own at the very foot of
   // the sidebar, with a gear, below the way to the monthly import (1.1.0, #sideSet).
-  {sec:"",          items:[{k:"upd",   n:T("nav.upd"),       t:T("nav.upd"),           d:""},
-                           {k:"src",   n:T("nav.src"),       t:T("nav.src"),           d:""},
+  {sec:"",          items:[{k:"src",   n:T("nav.src"),       t:T("nav.src"),           d:""},
                            {k:"gloss", n:T("nav.gloss"),     t:T("nav.gloss"),         d:"", ref:1},
                            {k:"set",   n:T("nav.set"),       t:T("nav.set"),           d:""}]}
 ];
@@ -1362,7 +1357,7 @@ function markSection(){
 }
 window.addEventListener("scroll", markSection, {passive: true});
 // A page merged into another or taken off: an old link or saved state still lands.
-const MOVED = {tasks:"upd", todo:"upd", rules:"port"};
+const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port"};
 function setPage(p){
   p = MOVED[p] || p;
   if(!PAGES.some(x => x.k === p)) p = "home";
@@ -1945,11 +1940,16 @@ function renderHome(){
     + '<div class="cap num">'+T("home.hero_progress", {pct: num(HF.pct), target: fmt(HF.target)})+'</div>'
     + '<div class="cap num">'+T("home.yrs_status", {amount: fmt(SAVINGS.invest)})+' <a href="#" onclick="setPage(\'fire\');return false">'+T("home.yrs_link")+'</a></div></div>';
   const R0 = IMPORTS[0] || null, chg0 = R0 ? (R0.changed || []).slice(0, 3) : [], ntc0 = R0 ? (R0.noticed || []).slice(0, 2) : [];
+  // what the import decided without asking: the first one, and how many more (2026-12-10, from
+  // the Updates page, which is gone)
+  const jdg0 = R0 ? (R0.judged || []) : [];
   const SYM0 = {bad:["\u2717","bad"], warn:["\u26a0","warn"], ok:["\u2713","ok"]};
-  $("homeSince").innerHTML = !(chg0.length || ntc0.length) ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.since_label", {date: dLong(R0.date)})+'</div>'
+  $("homeSince").innerHTML = !(chg0.length || ntc0.length || jdg0.length) ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.since_label", {date: dLong(R0.date)})+'</div>'
     + (chg0.length ? metaList(chg0.map(c => [recT(c, c.label), /^\$0(\.00)?$/.test(c.from) ? recVal("to", c.to) : recVal("from", c.from)+" \u2192 "+recVal("to", c.to)])) : "")
     + ntc0.map(x => { const g = SYM0[x.sev] || SYM0.warn; return '<div class="alert-row"><span class="sym '+g[1]+'">'+g[0]+'</span><span>'+recT(x, x.text)+'</span></div>'; }).join("")
-    + '<div class="cap" style="margin-top:8px"><a href="#" onclick="setPage(\'upd\');return false">'+T("nav.upd")+' \u2192</a></div></div>';
+    + (jdg0.length ? '<div class="alert-row"><span class="sym" style="color:var(--muted)">\u25cf</span><span>'+T("home.since_decided", {what: recT((R0.judgedT || [])[0], jdg0[0])})
+      + (jdg0.length > 1 ? ' <span style="color:var(--muted)">'+TN("home.since_more_decided", jdg0.length - 1)+'</span>' : '')+'</span></div>' : "")
+    + '</div>';
   const first = (INVESTED() ? (GOAL() ? ["port", "yrs", "inv", "spent"] : ["port", "yrs", "inv"]) : ["yrs"]).filter(k => !(heroYrs && k === "yrs"));
   const FILL = ["interest", "spent", "kept", "subs", "bigcat"];
   const shown = [];
@@ -3887,7 +3887,6 @@ function renderTasks(){
   renderWsInc();
   renderSubStats();
   renderInsights();
-  renderUpdates();
 }
 
 // ===== Extra cards for the pages that were a single card floating in an empty screen =====
@@ -4333,34 +4332,25 @@ function renderWsInc(){
 // Coverage scorecard: the five entry points, what is wired in, and what is still missing.
 // "in" columns are counted from the live data so this can never drift from reality.
 
-// ===== Updates: what each "update dashboards" left behind, and what is waiting on you =====
+// ===== What each update left behind, and what is waiting on you =====
 // findata/imports.json is the record (newest first); findata/decisions.json is the queue of things
-// the import could not settle on its own. The story of an update lives on this page and nowhere
-// else: every other page shows a status computed today. (2026-09-10)
+// the import could not settle on its own. Home shows the newest record; there is no page of them
+// (2026-12-10, the maintainer: the Updates page said again what Home's card says). Every record
+// stays in imports.json, and the chat reads it.
 const IMPORTS = [];
-let updAt = 0;   // which update is read in full on the Updates page
 const DECISIONS = [];
 
-// The sources whose most recent owed month has not been filed -- behind right now, as opposed
-// to a gap earlier in the year, which the filing grid shows and this does not count.
-function overdueSources(){
-  const nowYM = TODAY.slice(0,7), dayNow = Number(TODAY.slice(8)), yr = TODAY.slice(0,4);
-  return SOURCES.filter(r => {
-    if(r.optional) return false;
-    const closeDay = parseInt(r.closes) || IMPORT_DAY;
-    let last = null;
-    for(let i=0;i<12;i++){
-      const ym = yr+"-"+String(i+1).padStart(2,"0");
-      if(ym > nowYM || (ym === nowYM && dayNow < closeDay) || (r.from && ym < r.from) || !docOwes(r, ym)) continue;
-      last = ym;
-    }
-    return !!last && !(SUBMITTED[r.src]||[]).includes(last);
-  });
+// The next import day: this month's when it is still ahead, else next month's.
+function nextImport(){
+  const [y, m, d] = TODAY.split("-").map(Number);
+  const next = d < IMPORT_DAY ? new Date(y, m - 1, IMPORT_DAY) : new Date(y, m, IMPORT_DAY);
+  return next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-"+String(next.getDate()).padStart(2,"0");
 }
 
-// Two dates under the net worth, nothing else: the day every account's numbers are complete
-// to (the oldest of the newest statements, optional ones left out), and the day of the last
-// update. What is missing or waiting is the To do page's to say (the maintainer, 2026-10-27).
+// Three dates under the net worth, nothing else: the day every account's numbers are complete
+// to (the oldest of the newest statements, optional ones left out), the day of the last update
+// and the next import day (from the Updates page, 2026-12-10). What is missing or waiting is the
+// panel's to say (the maintainer, 2026-10-27).
 function headerLine(){
   const req = SOURCES.filter(r => !r.optional && !docDone(r)).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
@@ -4380,7 +4370,8 @@ function headerLine(){
     : '<span class="hdr-wait">' + T("shell.header_wait_file", {n: open}) + '</span>');
   return (req.length ? term("complete_to", T("shell.header_complete_to", {date: dLong(req[0])})) : "")
     + (req.length && last ? '<span class="gap"></span>' : "")
-    + (last ? T("shell.header_updated", {date: dLong(last)}) : "") + waiting;
+    + (last ? T("shell.header_updated", {date: dLong(last)}) : "")
+    + (last && IMPORT_DAY ? '<span class="hdr-next">' + T("shell.header_next", {date: dLong(nextImport())}) + '</span>' : "") + waiting;
 }
 
 // A sentence an import wrote: by its key and values when the record carries them (records since
@@ -4393,42 +4384,6 @@ const recVal = (k, v) => typeof v === "number" ? num(v) : typeof v !== "string" 
   : /^\d{4}-\d{2}-\d{2}$/.test(v) ? dLong(v) : /^\d{4}-\d{2}$/.test(v) ? ymLabel(v) : recMoney(v) || v;
 const recT = (o, en) => o && o.t && STR[o.t]
   ? T(o.t, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, recVal(k, v)]))) : en;
-
-function renderUpdates(){
-  if(!$("updStats")) return;
-  setTimeout(() => document.querySelectorAll(".upd-pick").forEach(a => a.onclick = e => { e.preventDefault(); updAt = Number(a.dataset.i); renderUpdates(); window.scrollTo({top: 0}); }), 0);
-  const last = IMPORTS[0] || null;
-  const age = d => Math.round((new Date(TODAY) - new Date(d))/864e5);
-  $("updStats").innerHTML =
-    StatCard(T("upd.stat_last"), last ? dLong(last.date) : null, last ? (age(last.date) === 0 ? T("upd.stat_last_today") : TN("upd.stat_last_days_ago", age(last.date))) : T("upd.stat_last_none")) +
-    (() => {
-      const [y, m, d] = TODAY.split("-").map(Number);
-      const next = d < IMPORT_DAY ? new Date(y, m - 1, IMPORT_DAY) : new Date(y, m, IMPORT_DAY);
-      const iso = next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-"+String(next.getDate()).padStart(2,"0");
-      const owe = overdueSources().length;
-      return StatCard(T("upd.stat_next"), dLong(iso), owe ? TN("upd.next_owe", owe) : T("upd.next_all_in"));
-    })();
-  const SYM = {bad:["\u2717","bad"], warn:["\u26a0","warn"], ok:["\u2713","ok"]};
-  // The newest update in full: what changed, what it noticed, what it decided for you. What it
-  // asked is one line — how many, and how many still wait. Earlier updates are a line each.
-  const waiting = (DECISIONS || []).filter(d => !d.resolved).length;
-  const shown = IMPORTS[updAt] || IMPORTS[0];
-  const latest = r => '<div class="card" style="margin-bottom:10px"><div class="lab">'+(r === IMPORTS[0] ? T("upd.newest_suffix", {date: dLong(r.date)}) : dLong(r.date))+'</div>'
-    + (r.changed.length ? metaList(r.changed.map(c => [recT(c, c.label), recVal("from", c.from)+" \u2192 "+recVal("to", c.to)])) : "")
-    + r.noticed.map(x => { const g = SYM[x.sev] || SYM.warn; return '<div class="alert-row"><span class="sym '+g[1]+'">'+g[0]+'</span><span>'+recT(x, x.text)+'</span></div>'; }).join("")
-    + (r.judged.length ? '<div class="cap" style="margin-top:8px">'+T("upd.decided")+'</div>' + r.judged.map((t, i) => '<div class="alert-row"><span class="sym" style="color:var(--muted)">\u25cf</span><span>'+recT((r.judgedT || [])[i], t)+'</span></div>').join("") : "")
-    + (r.asked.length ? '<div class="alert-row" style="margin-top:6px"><span class="sym" style="color:#c98500">?</span><span>'+TN(r !== IMPORTS[0] ? "upd.asked_older" : waiting ? "upd.asked_latest_waiting" : "upd.asked_latest_none", r.asked.length, {w: waiting})+'</span></div>' : "")
-    + (r.files.length ? '<div class="cap" style="margin-top:8px">'+TN("upd.files", r.files.length, {files: listJoin(r.files.map((f, i) => recT((r.filesT || [])[i], f)))})+'</div>' : "") + '</div>';
-  const nw = r => { const c = r.changed.find(c => /net worth/i.test(c.label)); return c ? c.from+" \u2192 "+c.to : "\u2014"; };
-  $("updList").innerHTML = IMPORTS.length ? latest(shown)
-    + (IMPORTS.length > 1 ? '<div class="card upd-all" style="margin-bottom:10px"><div class="lab">'+T("upd.every")+'</div>'
-      + DataTable([
-          {h:T("upd.col_date"), c: r => '<a href="#" class="upd-pick" data-i="'+IMPORTS.indexOf(r)+'"'+(r === shown ? ' style="font-weight:700"' : '')+'>'+dLong(r.date)+'</a>'+(r === shown ? ' \u25b4' : ''), num:false},
-          {h:T("upd.col_net_worth"), c: r => nw(r), a:"l"},
-          {h:T("upd.col_files"), c: r => String(r.files.length)}], IMPORTS)
-      + '</div>' : "")
-    : '<div class="card"><div class="empty">'+T("upd.empty")+'</div></div>';
-}
 
 // What stands out: recomputed from the data on every load, nothing hand-written. Three homes,
 // by what the reader is doing when they see it (2026-09-10, the Insights page absorbed): the

@@ -44,9 +44,9 @@ Claude 桌面应用的 Code 标签页中选择它，把上个月的对账单放�
   selftest 埋下 84 个问题，证明检查器仍能发现它们。
 - **[发布路线图](RELEASE-ROADMAP.md)** 和 **[更新记录](CHANGELOG.md)**。
 
-<!-- LINT:NAV main=18/4 minwidth=800 -->
-页面共 18 页、4 个侧栏分组 ——
-Home · Get started · Set a goal · Stay on track · After FIRE · Updates · Statements · Glossary · Settings
+<!-- LINT:NAV main=17/4 minwidth=800 -->
+页面共 17 页、4 个侧栏分组 ——
+Home · Get started · Set a goal · Stay on track · After FIRE · Statements · Glossary · Settings
 —— 仅桌面端，至少 800px 宽。
 
 MIT 许可：见 [`LICENSE`](LICENSE)。
