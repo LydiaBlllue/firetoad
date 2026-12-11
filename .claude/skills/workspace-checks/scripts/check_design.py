@@ -562,7 +562,9 @@ def check(path):
     # -- §5a the two header rules must land on the same line ---------------
     if ".pghead" in css:
         # the wordmark block is .brand on the main dashboard and .side .head on the investment one
-        wm = re.search(r'\.(?:side\s+\.head|side\s+\.brand|brand)\s*\{([^}]*)\}', css)
+        # the base rule, at the start of a rule: not a state's ("body.side-mini .side .brand{"),
+        # which may come first and sets no height
+        wm = re.search(r'(?:^|\})\s*\.(?:side\s+\.head|side\s+\.brand|brand)\s*\{([^}]*)\}', css, re.M)
         head = re.search(r'\.pghead\s*\{([^}]*)\}', css)
         both = (wm and "var(--headh)" in wm.group(1)) and (head and "var(--headh)" in head.group(1))
         if not both:

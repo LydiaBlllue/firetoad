@@ -25,7 +25,11 @@
    sidebar and the content are two columns the height of the window, and each scrolls on its own.
    The window used to scroll, and in a 820px-tall window the way to the monthly import and
    Settings, at the foot of the sidebar, sat below its bottom edge. */
-body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;padding:0 28px;min-width:800px;max-width:1760px;margin:0 auto;height:100vh;overflow:hidden}
+body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;padding:0 28px;min-width:800px;max-width:1760px;margin:0 auto;height:100vh;overflow:hidden;
+  box-shadow:-1px 0 0 var(--border)}
+/* body's shadow is the sidebar panel's left edge: the panel starts where body does, so in a window
+   wider than the page's 1760px, where the page is centred, the panel has a hairline on its left;
+   in a narrower one the line falls outside the window. No second width query (L2). */
 /* Desktop-only layout (2026-09-06: the maintainer dropped the mobile view). Sidebar left, content right. */
 /* The 38px above both columns is inside each, so the header's right side, when its lines are more
    than its 92px hold, still shows above the rule instead of being cut at the column's edge. */
@@ -41,8 +45,6 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
    The pages come back with it: an icon for each of 14 pages would be 14 pictures to learn. */
 .side{width:238px;margin-left:-28px;padding:38px 10px 0 18px;flex-shrink:0;display:flex;flex-direction:column;min-height:0;
   position:relative;background:var(--surface);border-right:1px solid var(--border)}
-/* past the page's 1760px the page is centred and the panel no longer starts at the window's edge */
-@media (min-width:1817px){.side{border-left:1px solid var(--border)}}
 .side .side-tog{position:absolute;top:calc(38px + var(--headh) - 15px - 30px);right:10px;width:30px;height:30px;padding:0;
   justify-content:center;color:var(--muted);opacity:0;transition:opacity .12s}
 .side:hover .side-tog,.side .side-tog:focus-visible,body.side-mini .side .side-tog{opacity:1}
