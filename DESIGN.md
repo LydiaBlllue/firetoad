@@ -246,7 +246,8 @@
 - **The headline number is Portfolio**, money that is actually invested: the `grow` accounts. It
   is the group's only denominator; dry powder is measured on its home-currency part, and holdings
   in other currencies are listed separately.
-- **Portfolio**: the stat cards, the three ways the portfolio splits — by currency, by kind of
+- **Portfolio**: the stat cards (Set aside only when an account at the broker is set aside — never
+  a card that can only say $0, 2026-12-11), the three ways the portfolio splits — by currency, by kind of
   asset, by account (each as the broker names it, a fund abroad by its institution; 1.0.9, in place
   of the buckets) — the holdings table under them, and the exchange-rate card that goes with the
   by-currency split. The dry-powder card is there only when a holding group has a target band.
@@ -374,8 +375,12 @@
   it). A click on a row puts that account in a card to the right of the table — its balance, the
   balance's date, its newest statement, what it is for — and the table stays. Under 1120px there
   is no room beside it, so the account takes the table's place, with *All accounts* above it as
-  the way back. **Close this account** is the one thing that can be changed there today, shown
-  only when the app serves the page; a page opened as a file says to open it with the app, and
+  the way back. Two things can be changed there, both shown only when the app serves the page.
+  **Change what it is for** (2026-12-11) turns the card into the four purposes, the current one
+  marked and off; picking one asks the app what moves — the portfolio, the money set aside, FIRE
+  progress, each as before → after — and one line that net worth does not, then *Cancel* and
+  *Change* (`set_role.py`, FINANCE.md §7). A debt, money lent and a closed account have no such
+  button. **Close this account** is the other; a page opened as a file says to open it with the app, and
   money lent has no such button (a loan is settled, not closed). The press turns the card into a
   second screen: the day (today unless changed; between the account's own newest data and
   today), one sentence with the last balance and what net worth does — down by it, up by it for

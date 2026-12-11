@@ -453,6 +453,9 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .acct-side .back{font:inherit;font-size:12px;color:var(--bar);background:none;border:0;cursor:pointer;padding:0;margin:0 0 10px;display:none}
 .acct-side .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
 .acct-side .pill:disabled{opacity:.45;cursor:default}
+.acct-side .role-pick{margin-top:12px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.acct-side .role-pick .pill{text-align:left}
+.acct-side .role-pick .pill.on{border-color:var(--ink);font-weight:600}
 .acct-side .why{font-size:12px;color:#8a5a00;line-height:1.5;margin:8px 0 0;text-align:right}
 #acctTable tr.pick{cursor:pointer}
 #acctTable tr.pick:hover td, #acctTable tr.pick.sel td{background:var(--pill)}
@@ -4036,7 +4039,7 @@ function renderAccounts(){
   foldGroups($("acctTable"), "account");
   $("acctCap").innerHTML = "";
   $("acctTable").querySelectorAll("tr.pick").forEach(tr => {
-    const open = () => { acctOpen = tr.dataset.ak; acctAsk = null; saveState(); renderAccounts(); };
+    const open = () => { acctOpen = tr.dataset.ak; acctAsk = null; roleAsk = null; saveState(); renderAccounts(); };
     tr.onclick = ev => { if(!ev.target.closest("a,button,.numx")) open(); };
     tr.onkeydown = ev => { if(ev.key === "Enter"){ ev.preventDefault(); open(); } };
   });
@@ -4054,6 +4057,23 @@ function renderAccounts(){
 // the answer comes back as a rebuilt page. A page opened as a file shows the account and no button.
 let acctOpen = ST.ak || null;      // the open account's register key
 let acctAsk = null;                // a closing being confirmed: {key, day, res, busy}
+let roleAsk = null;                // a purpose being changed: {key, role, res, busy} (set_role.py, 2026-12-11)
+const ROLES = [["buffer", "nw.part.cash"], ["grow", "nw.part.for_fire"], ["set-aside", "nw.part.set_aside"], ["none", "nw.part.other"]];
+const roleCall = body => fetch("api/account/role", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+  .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }));
+function roleLook(){
+  const ask = roleAsk;
+  roleCall({key: ask.key, role: ask.role}).then(res => {
+    if(roleAsk !== ask) return;
+    if(res.refused){ roleAsk = null; renderAccounts(); acctToast({text: res.why || res.refused}); return; }
+    ask.res = res; renderAccounts();
+  }).catch(e => { if(roleAsk === ask){ roleAsk = null; renderAccounts(); } acctToast(e); });
+}
+function roleWrite(){
+  const ask = roleAsk; ask.busy = true; renderAccounts();
+  roleCall({key: ask.key, role: ask.role, write: true}).then(() => { roleAsk = null; saveState(); location.reload(); })
+    .catch(e => { ask.busy = false; renderAccounts(); acctToast(e); });
+}
 const acctCall = body => fetch("api/account/close", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
   .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }));
 const acctToast = e => toast(e.type === "Busy" ? T("set.toast_busy") : e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer"));
@@ -4082,13 +4102,29 @@ function renderAcctSide(byKey, roleOf){
   side.hidden = !a;
   if(!a){ side.innerHTML = ""; return; }
   const canWrite = SET_MODE === "save", isLoan = a.role === "owed" || !!a.agreed;
+  // what it is for can be changed on money the user owns: not a debt, not a loan, not a closed account
+  const canRole = canWrite && a.side !== "liability" && !isLoan && !a.closed && ROLES.some(r => r[0] === a.role);
   const docs = SOURCES.filter(r => (r.covers || []).includes(a.key));
   const last = docs.map(r => DOC_LATEST[r.src]).filter(Boolean).sort().pop();
   const back = '<button class="back" data-back>\u2190 ' + T("acct.tot_all") + '</button>';
   const head = t => back + '<div class="an">' + t + '</div>';
   const ask = acctAsk && acctAsk.key === a.key ? acctAsk : null;
+  const rask = roleAsk && roleAsk.key === a.key ? roleAsk : null;
   let h;
-  if(ask){
+  if(rask){
+    // what it is for: the four purposes, then what changing it moves — never net worth — then the button
+    const r = rask.res, b = r && r.before, f = r && r.after;
+    const move = (lab, x, y, show) => [lab, show(x) + ' \u2192 <b>' + show(y) + '</b>'];
+    h = head(T("acct.role_title", {account: a.name}))
+      + '<div class="pill-row role-pick">' + ROLES.map(([k, t]) => '<button class="pill' + (k === (rask.role || a.role) ? ' on' : '') + '" data-role="' + k + '"'
+          + (k === a.role || rask.busy ? ' disabled' : '') + '>' + T(t) + (k === a.role ? ' \u00b7 ' + T("acct.role_now") : '') + '</button>').join("") + '</div>'
+      + (!rask.role ? '<p class="fine">' + T("acct.role_pick") + '</p>'
+         : !r ? "" : metaList([move(T("nw.part.for_fire"), b.portfolio, f.portfolio, fmt), move(T("nw.part.set_aside"), b.setAside, f.setAside, fmt)]
+                .concat(b.firePct != null && f.firePct != null ? [move(T("fire.progress"), b.firePct, f.firePct, v => pctTxt(v, 1))] : []))
+           + '<p class="fine">' + T("acct.role_after") + '</p>')
+      + '<div class="act"><button class="pill" data-rcancel' + (rask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
+      + '<button class="pill go" data-rdo' + (!r || rask.busy ? " disabled" : "") + '>' + T("acct.role_do") + '</button></div>';
+  } else if(ask){
     // the second screen: from which day, what it does to net worth, and only then the button
     const r = ask.res, cur = a.cur || HOME;
     const tiedSay = t => T("acct.tied_" + (["fund", "flow", "debt"].includes(t.kind) ? t.kind : "flow"), {name: esc(t.name)});
@@ -4124,12 +4160,17 @@ function renderAcctSide(byKey, roleOf){
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) : T("acct.no_date")],
                   [T("acct.statements"), last ? dFull(last) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("src.no_date")],
                   [T("acct.th_for"), roleOf(a, "<br>"), "mut"]])
-      + (isLoan ? "" : canWrite ? '<div class="act"><button class="pill" data-close>' + T("acct.close_btn") + '</button></div>'
+      + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn") + '</button>' : "")
+                                    + '<button class="pill" data-close>' + T("acct.close_btn") + '</button></div>'
                                 : '<p class="fine">' + T("set.need_app") + '</p>');
   }
   side.innerHTML = h;
   const on = (sel, fn) => side.querySelectorAll(sel).forEach(b => b.onclick = fn);
-  on("[data-back]", () => { acctOpen = null; acctAsk = null; saveState(); renderAccounts(); });
+  on("[data-back]", () => { acctOpen = null; acctAsk = null; roleAsk = null; saveState(); renderAccounts(); });
+  on("[data-role-open]", () => { roleAsk = {key: a.key, role: null, res: null, busy: false}; renderAccounts(); });
+  on("[data-role]", ev => { const k = ev.currentTarget.dataset.role; rask.role = k; rask.res = null; renderAccounts(); roleLook(); });
+  on("[data-rcancel]", () => { roleAsk = null; renderAccounts(); });
+  on("[data-rdo]", roleWrite);
   on("[data-close]", () => { acctAsk = {key: a.key, day: null, res: null, busy: false}; renderAccounts(); acctLook(); });
   on("[data-cancel]", () => { acctAsk = null; renderAccounts(); });
   on("[data-do]", () => acctWrite({key: a.key, date: ask.day}));
@@ -4464,7 +4505,8 @@ const IV = (function(){
            // positions here showed a dollar more (2026-11-05).
            numx(fmt(PORTFOLIO), FGN.rows.length ? [[T("inv.port_row_at_broker", {broker: DATA.broker}), fmt(cadInv)], [T("inv.port_row_abroad"), fmt(fgn)]] : [], T("inv.port_note"), true),
            prev ? deltaLine(cadInv, prev.cadInv) : "")
-    + stat(term("set_aside", T("inv.stat_set_aside")), numx(fmt(earm), EARMARK.map(a => [a, fmt(accVal(a))]), "", true))
+    // no account at the broker is set aside: no card, rather than one that always says $0 (2026-12-11)
+    + (!EARMARK.length ? "" : stat(term("set_aside", T("inv.stat_set_aside")), numx(fmt(earm), EARMARK.map(a => [a, fmt(accVal(a))]), "", true)))
     + (!hasBand() ? "" : stat(bandLab(),
            cadInv ? numx(pctS(dryPct), [...DRY.map(y => [y, fmt(positions.filter(p => p.sym === y && !EARMARK.includes(p.account)).reduce((s,p) => s + p.mv, 0))]), [T("inv.band_row_out_of", {broker: DATA.broker}), fmt(cadInv)]],
                          dryNote) : "\u2014",

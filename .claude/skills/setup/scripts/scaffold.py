@@ -112,6 +112,27 @@ def default_axes(acc, foreign_src="foreign.json"):
     return ax
 
 
+# The purposes the user chooses among for money they own (the interview, and the Accounts page
+# afterwards: set_role.py). `owed` is not one: money lent is a loan's row, and stays one.
+CHOSEN_ROLES = ("buffer", "grow", "set-aside", "none")
+
+
+def reach_for(acc, role):
+    """How soon the money is reached once the user says what it is for: money abroad is abroad
+    whatever it is for; money set aside is spoken for; a home or a car is locked; cash is today;
+    an investment today, an RRSP at a cost (the withholding tax). One rule, for the interview
+    and for a change made later, so a purpose chosen twice reaches the same way."""
+    if acc.get("reach") == "abroad" or acc.get("src") == "foreign.json":
+        return "abroad"
+    if role == "set-aside":
+        return "spoken"
+    if role == "none":
+        return "locked"
+    if role == "grow" and acc.get("kind") == "RRSP":
+        return "costs"
+    return "today"
+
+
 class Refused(SystemExit):
     """die()'s refusal: still SystemExit with exit code 1, as the setup skill relies on, but
     carrying its sentence as `why`, so a caller that catches it (the wizard) can say what
