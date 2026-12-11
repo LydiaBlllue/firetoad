@@ -130,6 +130,7 @@ import identify  # noqa: E402  which document a file in inbox/ is, by what it sa
 import rates  # noqa: E402  the Bank of Canada's exchange rates, at most once a day
 import rebuild  # noqa: E402  MAIN_NAMES
 import setting  # noqa: E402  one of the user's numbers, changed
+import skip_month  # noqa: E402  a month left out of a usual month, or counted again
 import status  # noqa: E402
 import trash  # noqa: E402  one file out of inbox/, into the computer's Trash
 from clock import clock  # noqa: E402  the date a page is built for
@@ -594,6 +595,26 @@ class App:
         return self.start_job("account", True,
                               lambda say: verbs.public(add_account.run(self.root, file=os.path.basename(str(file)), choice=choice,
                                                                        write=True, say=say)))
+
+    def do_skip(self, month, undo=False):
+        """Leave a month out of a usual month, or count it again, from the Year page's chart
+        (skip_month.py). Answers when it is written and the page rebuilt, like a setting.
+        Returns (result, busy): busy names what holds the lock."""
+        if not month:
+            raise ValueError("a month is needed")
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire("skip")
+        if held:
+            return None, held
+        try:
+            res = skip_month.run(self.root, str(month), undo=bool(undo), write=True)
+        finally:
+            self.lock.release()
+        log.info("skip month %s: %s", month, "written" if res.get("written") else "refused")
+        return res, None
 
     def do_setting(self, key, value, reset=False):
         """One of the user's numbers, changed from the dashboard (FINANCE.md §8e). Unlike the
@@ -1176,6 +1197,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 job, busy = app.do_account(body.get("file"), body.get("choice"))
             elif path == "/api/setting":
                 res, busy = app.do_setting(body.get("key"), body.get("value"), body.get("reset", False))
+                if busy:
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                if not res.get("written"):
+                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+                    return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
+                return self._json(200, True, verbs.public(res), t0)
+            elif path == "/api/month/skip":
+                res, busy = app.do_skip(body.get("month"), body.get("undo", False))
                 if busy:
                     return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
                 if not res.get("written"):

@@ -94,7 +94,7 @@ h1{font-size:21px;font-weight:700;letter-spacing:-.2px}
 .paths{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:1119px){.paths{grid-template-columns:1fr}}
 /* what is kept each month, split by its job (the FIRE page) */
-.kept{margin-top:14px}
+.kept{margin-top:14px}button.fi-why-t{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.fi-why{margin-top:10px;max-width:560px}.fi-why .fi-set{display:inline-block;margin-top:8px;font-size:13px;color:var(--bar);text-decoration:none}.fi-why .fi-set:hover{text-decoration:underline}
 .kept .sl{font-size:13px;color:var(--ink-2);margin-bottom:6px}
 .kept .kb{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;max-width:720px}
 .kept .kk{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:7px;font-size:13px}
@@ -278,7 +278,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .subs .leg-row.off{opacity:.5}
 .subs .meta{font-size:11.5px;color:var(--muted)}
 .sub-badge{font-size:10.5px;font-weight:600;color:#006300;background:rgba(0,131,0,.09);border-radius:999px;padding:2px 8px;flex-shrink:0}
-#tip.sticky{pointer-events:auto}#tip .t-more{display:inline-block;margin-top:8px;font-size:12px;color:var(--bar);text-decoration:none}#tip .t-more:hover{text-decoration:underline}
+#tip.sticky{pointer-events:auto}#tip .t-act{display:inline-block;margin-top:9px;font:inherit;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--page);cursor:pointer}#tip .t-act[disabled]{opacity:.5;cursor:default}#tip .t-more{display:inline-block;margin-top:8px;font-size:12px;color:var(--bar);text-decoration:none}#tip .t-more:hover{text-decoration:underline}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:12px;padding:5px 9px;border-radius:6px;opacity:0;transition:opacity .08s;z-index:9;white-space:nowrap}
 #tip.def{white-space:normal;width:max-content;max-width:320px;background:var(--surface);color:var(--ink-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.55;box-shadow:0 10px 28px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.06)}#tip.def p{margin:0}#tip.def p+p{margin-top:6px}#tip .t-h{display:flex;align-items:baseline;gap:7px;margin-bottom:2px}#tip .t-h b{font-size:14px;color:var(--ink)}#tip .t-h i{font-size:11.5px;color:var(--muted)}#tip .f{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ink);background:var(--grid);border-radius:6px;padding:3px 8px}#tip .k{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}#tip .eg{color:var(--ink-2)}#tip .here{border-top:1px solid var(--grid);padding-top:7px;margin-top:8px}#tip .calc{display:grid;grid-template-columns:1fr auto;gap:4px 18px;min-width:210px}#tip .calc span:nth-child(odd){color:var(--muted)}#tip .calc .num{color:var(--ink);font-weight:600;text-align:right}#tip .calc .t-rule{grid-column:1/-1;height:0;border-top:1px solid var(--border);margin:2px 0}#tip .calc .tot{color:var(--ink)!important;font-weight:700}#tip .cn{color:var(--muted)}.own{border-left:3px solid #c8971a;padding-left:10px}.own-k{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a6a10;margin-bottom:2px}#tip .calc+.cn{border-top:1px solid var(--grid);padding-top:7px;margin-top:8px}
 .term{border-bottom:1px dotted var(--muted);cursor:help}.term:hover,.term:focus-visible{color:var(--ink);border-bottom-style:solid;outline:none}
@@ -522,6 +522,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div class="lab" data-t="trends.each_month">Each month, by category</div>
     <svg class="year-svg" id="yearChart" viewBox="0 0 940 280" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="year-legend" id="yearLegend"></div>
+    <div id="yearSkipCap"></div>
   </div>
 </section>
 
@@ -662,6 +663,7 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div class="lab" data-t="fire.years_to_fi">Years to financial independence</div>
     <div class="baseline-hero num" id="fiBig"></div>
     <div class="say" id="fiSay"></div>
+    <div class="fi-why" id="fiWhy" hidden></div>
     <div class="kept" id="fiKept"></div>
   </div>
   <div class="card" style="margin-bottom:12px" id="fiMoreCard">
@@ -704,22 +706,6 @@ tr.grp.foldable:hover td{filter:brightness(.97)}
     <div class="phase-key" id="btKey"></div>
     <div id="btMeta"></div>
     <div id="btNote"></div>
-  </div>
-</section>
-
-<section data-pg="base" hidden>
-  <div class="grid-stats" id="baseStats"></div>
-  <div class="card" style="margin-bottom:10px">
-    <div class="lab" data-t="base.every_month">Every month, and which ones the average came from</div>
-    <svg class="year-svg" id="baseChart" viewBox="0 0 940 250" preserveAspectRatio="xMidYMid meet"></svg>
-    <div class="cap" id="baseChartCap"></div>
-  </div>
-  <div class="card tight">
-    <div class="lab" id="baseLab" data-t="base.planning_figure">Planning figure</div>
-    <div class="baseline-hero num" id="baseHero">—</div>
-    <div id="baseDrift" style="margin:6px 0 2px"></div>
-    <div class="cap" id="baseCap"></div>
-    <div class="baseline-months" id="baseMonths"></div>
   </div>
 </section>
 
@@ -1197,8 +1183,7 @@ const NAV = [
                            {k:"cat",   n:T("nav.cat"),       t:T("nav.cat"),           d:""},
                            {k:"trends",n:T("nav.trends"),    t:T("nav.trends_title"),  d:""},
                            {k:"income",n:T("nav.income"),    t:T("nav.income"),        d:""},
-                           {k:"subs",  n:T("nav.subs"),      t:T("nav.subs"),          d:""},
-                           {k:"base",  n:T("nav.base"),      t:T("nav.base"),          d:""}]},
+                           {k:"subs",  n:T("nav.subs"),      t:T("nav.subs"),          d:""}]},
   // Set a goal: how much is needed, and how far off it is.
   {sec:T("nav.group_set_goal"), items:[{k:"fire", n:T("nav.fire"), t:T("nav.fire"),    d:""}]},
   // Stay on track: the monthly plan and the investments, month after month.
@@ -1234,7 +1219,7 @@ function pageFlags(){
   // Year: amber while the newest statement of any card charged interest; paying it off clears it.
   if(cardInterest().charging) f.trends = "#c98500";
   const bd = baseDrift();
-  if(bd !== null && Math.abs(bd) > DRIFT_FLAG) f.base = "#c98500";
+  if(bd !== null && Math.abs(bd) > DRIFT_FLAG) f.fire = "#c98500";
   // The investing pages: the band and the cap from rules.json, never a literal 40/45/10.
   // The plan page: red when the split asks for more than the paycheque.
   if(PLAN.takeHome > 0 && COMMITTED_NOW + INVM + OTHER_SAVING.reduce((s, f) => s + (f.amount || 0), 0) + EVERYDAY > PLAN.takeHome && !unset("takeHome")) f.budget = "#d03b3b";
@@ -1264,7 +1249,6 @@ const WAITS = {
   cat:    () => SPENDING.length ? "" : "shell.wait_statement",
   trends: () => SPENDING.length ? "" : "shell.wait_statement",
   subs:   () => SPENDING.length ? "" : "shell.wait_statement",
-  base:   () => SPENDING.length ? "" : "shell.wait_statement",
   budget: () => SPENDING.length ? "" : "shell.wait_statement",
   // The FIRE pages wait for a goal, not for money (1.0.1): someone saving toward FIRE with
   // nothing invested yet still has a target to read. Drawdown also waits for something invested,
@@ -1313,7 +1297,7 @@ function drawNav(){
   });
 }
 // A page merged into another or taken off: an old link or saved state still lands.
-const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port"};
+const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port", base:"trends"};
 function setPage(p){
   p = MOVED[p] || p;
   if(!PAGES.some(x => x.k === p)) p = "home";
@@ -1623,7 +1607,6 @@ function render(){
     : "";
 
 
-  renderBaseline();                     // first: the page's figures, before the pages that compare to them
   renderYr();
   renderIncChart();
   renderCatPage();
@@ -2273,42 +2256,56 @@ function renderYear(){
   const shown = YM12.map((m,i) => cats.reduce((s,c) => s + Math.max(byMonthCat[i][c.k]||0, 0), 0));
   const back = YM12.map((m,i) => cats.filter(c => (byMonthCat[i][c.k]||0) < 0).map(c => ({k:c.k, v:-byMonthCat[i][c.k]})));
   const net = shown.map((v,i) => v - back[i].reduce((s,b) => s + b.v, 0));
-  const mx = Math.max(...shown, 1);
+  // The monthly average as a red dashed line, over all the categories only: against one category
+  // it would compare a part with the whole.
+  const um = yearCat ? null : usualMonth();
+  const mx = Math.max(...shown, um ? um.v*1.08 : 0, 1);
   const scale = v => v/mx*(H-padB-padT);
   let out = '<defs><pattern id="yrBack" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
     + '<rect width="6" height="6" fill="var(--surface)" opacity=".7"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="2"/></pattern></defs>'
     + '<line x1="0" y1="'+(H-padB)+'" x2="'+W+'" y2="'+(H-padB)+'" stroke="var(--grid)" stroke-width="1"/>';
   const segMeta = [];
   YM12.forEach((m,i) => {
-    const x = step*i + (step-bw)/2;
+    const x = step*i + (step-bw)/2, sk = skipped(m) ? ' opacity=".35"' : '';
     let yCur = H - padB;
     cats.forEach(c => {
       const v = Math.max(byMonthCat[i][c.k]||0, 0);
       if(v <= 0) return;
       const h = Math.max(scale(v), 1.5);
       yCur -= h;
-      out += '<rect x="'+x+'" y="'+yCur+'" width="'+bw+'" height="'+h+'" fill="'+c.c+'" data-s="'+segMeta.length+'"/>';
+      out += '<rect x="'+x+'" y="'+yCur+'" width="'+bw+'" height="'+h+'" fill="'+c.c+'"'+sk+' data-s="'+segMeta.length+'"/>';
       segMeta.push({m, cat:c.k, v, tot:totals[i]});
       yCur -= gap;
     });
     const top = yCur + (shown[i] > 0 ? gap : 0), off = back[i].reduce((s,b) => s + b.v, 0);
     if(off > 0 && shown[i] > 0){
       const h = Math.max(Math.min(scale(off), H - padB - top), 1.5);
-      out += '<rect x="'+x+'" y="'+top+'" width="'+bw+'" height="'+h+'" fill="url(#yrBack)" data-s="'+segMeta.length+'"/>';
+      out += '<rect x="'+x+'" y="'+top+'" width="'+bw+'" height="'+h+'" fill="url(#yrBack)"'+sk+' data-s="'+segMeta.length+'"/>';
       segMeta.push({m, back:back[i], net:net[i]});
     }
     const lab = net[i] > 0 ? fmt(net[i]) : net[i] < 0 ? "\u2212"+fmt(-net[i]) : "";
     out += '<text x="'+(x+bw/2)+'" y="'+(top-5)+'" text-anchor="middle" font-size="12" class="num" fill="var(--ink-2)">'+lab+'</text>';
-    out += '<text x="'+(x+bw/2)+'" y="'+(H-9)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+MN[i]+'</text>';
+    out += '<text x="'+(x+bw/2)+'" y="'+(H-9)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+MN[i]+(sk ? " ×" : "")+'</text>';
   });
+  if(um) out += '<line x1="0" y1="'+(H-padB-scale(um.v))+'" x2="'+W+'" y2="'+(H-padB-scale(um.v))+'" stroke="#d03b3b" stroke-width="2" stroke-dasharray="6 4"/>'
+    + '<text x="'+(W-4)+'" y="'+(H-padB-scale(um.v)-7)+'" text-anchor="end" font-size="12" class="num" fill="#d03b3b" font-weight="700">'+T("usual.line", {amount: fmt(um.v)})+'</text>';
   const svg = $("yearChart");
   svg.innerHTML = out;
+  // A bar says its part on hover, and opens its month on a click — the one place a month is left
+  // out of the monthly average, or counted again (skip_month.py). The legend picks a category.
+  const sticky = () => tip.classList.contains("sticky");
   svg.querySelectorAll("rect[data-s]").forEach(rc => {
     const s = segMeta[Number(rc.dataset.s)];
-    hoverable(rc, s.back
+    const html = s.back
       ? ymFull(s.m)+"<br>"+s.back.map(b => T("trends.year.tip.refund_line", {category: catName(b.k), amount: fmt2(b.v)})).join("<br>")+"<br>"+T("trends.year.tip.net", {amount: fmt2(s.net)})
-      : T("trends.year.tip.segment", {month: ymFull(s.m), category: catName(s.cat), amount: fmt2(s.v), pct: Math.round(pc(s.v, s.tot))}));
+      : T("trends.year.tip.segment", {month: ymFull(s.m), category: catName(s.cat), amount: fmt2(s.v), pct: Math.round(pc(s.v, s.tot))});
+    rc.addEventListener("mousemove", ev => { if(!sticky()) showTip(ev, html); });
+    rc.addEventListener("mouseleave", () => { if(!sticky()) hideTip(); });
+    rc.style.cursor = "pointer";
+    rc.onclick = ev => monthPop(ev, s.m);
   });
+  $("yearSkipCap").innerHTML = YM12.filter(skipped).map(m => '<div class="cap">'+T("usual.left_out_line", {month: ymFull(m), reason: skipReason(m)})+'</div>').join("")
+    + '<div class="cap">'+T("usual.click_hint")+'</div>';
   $("yearLegend").innerHTML =
     '<div class="leg-row all'+(yearCat?"":" on")+'" data-cat=""><span class="nm">'+T("trends.year.legend.all")+'</span></div>'
     + CATS.filter(c => byMonthCat.some(a => a[c.k])).map(c =>
@@ -2316,6 +2313,37 @@ function renderYear(){
     +'<span class="dot" style="background:'+c.c+'"></span><span class="nm">'+catName(c.k)+'</span></div>').join("");
   $("yearLegend").querySelectorAll(".leg-row[data-cat]").forEach(el =>
     el.onclick = () => { const k = el.dataset.cat; yearCat = (!k || yearCat === k) ? null : k; renderYear(); });
+}
+
+// One month against the monthly average, opened from its bar on the Year chart. A month the user
+// can judge carries the one button: leave it out of the average, or count it again. A month the
+// tool leaves out by itself (a first statement covering part of it, a gap between statements)
+// says why and has no button; nor does a month not over yet, or a page opened as a file.
+function monthPop(ev, m){
+  const um = usualMonth(), v = monthTotal(m), r = MONTH_SKIP[m];
+  const auto = !!(r && r.t && r.t !== "usual.skip_user"), open = m >= TODAY.slice(0, 7);
+  const counted = ((USUAL.base || {}).rows || []).some(x => x.m === m);
+  let h = '<div class="t-h"><b>'+ymFull(m)+'</b><i class="num">'+fmt(v)+'</i></div>';
+  if(um && !open){
+    const d = (v - um.v) / um.v;
+    h += '<p>'+(Math.abs(d) < 0.01 ? T("usual.pop_same", {amount: fmt(um.v)})
+      : T(d > 0 ? "usual.pop_more" : "usual.pop_less", {pct: Math.round(Math.abs(d)*100), amount: fmt(um.v)}))+'</p>';
+  }
+  h += '<p>'+(open ? T("usual.pop_open") : r ? T("usual.pop_left_out", {reason: skipReason(m)})
+    : counted ? T("usual.pop_counted") : T("usual.pop_outside"))+'</p>';
+  if(!open && !auto) h += SET_MODE === "save"
+    ? '<button class="t-act" id="skipBtn">'+T(r ? "usual.count_again" : "usual.leave_out")+'</button>'
+    : '<p class="cn">'+T("set.need_app")+'</p>';
+  showTip(ev, h, "raw");
+  tip.classList.add("sticky");
+  const b = $("skipBtn");
+  if(b) b.onclick = () => {
+    b.disabled = true;
+    fetch("api/month/skip", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({month: m, undo: !!r})})
+      .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; }))
+      .then(() => { saveState(); location.reload(); })
+      .catch(e => { hideTip(); acctToast(e); });
+  };
 }
 
 // Each month of the year against the everyday amount: everyday spending only, against today's everyday amount, the same comparison fundRun makes when it routes leftovers
@@ -2528,6 +2556,17 @@ function renderCatPage(){
 }
 
 // ===== Yearly =====
+// The monthly average (FINANCE.md §3a): up to twelve full months, the unusual ones left out. It is
+// the one average of a month's spending the page shows — the year's own average, a second figure
+// beside it, is gone (2026-12-11) — so an earlier year shows today's, and says so.
+const usualLeftOut = () => MONTHS.filter(m => m <= covEnd).slice(-12).filter(skipped);
+function usualCard(){
+  const um = usualMonth(), lab = term("usual_month", T(viewYear === TODAY.slice(0, 4) ? "usual.label" : "usual.label_now"));
+  if(!um) return StatCard(lab, null, moreMonths());
+  const out = usualLeftOut();
+  return StatCard(lab, numx(fmt(um.v), [[T("usual.sum_months"), um.n]], T("usual.note")),
+    T("usual.status", {n: um.n}) + (out.length ? " · " + T("usual.status_left_out", {months: listJoin(out.map(ymLabel))}) : ""));
+}
 function renderYr(){
   const es = SPENDING.filter(e => e.date.startsWith(viewYear) && e.currency === HOME);
   const spent = es.reduce((s,e) => s + e.amount, 0);
@@ -2540,7 +2579,7 @@ function renderYr(){
   renderYearInsights();
   $("yrStats").innerHTML =
     StatCard(T("trends.total_spent_label", {span: yrSpan(viewYear, spendMonths)}), numx(fmt(spent), [], T("trends.total_spent_note"))) +
-    StatCard(T("trends.per_month_label", {span: yrSpan(viewYear, spendMonths)}), spendMonths.length ? numx(fmt(spent/spendMonths.length), [[T("trends.per_month_sum_spent"), fmt(spent)], [T("trends.per_month_sum_months"), spendMonths.length]], sentences([T("trends.per_month_note", {year: viewYear}), usualMonth() ? T("trends.per_month_note_usual", {amount: fmt(usualMonth().v)}) : ""])) : null) +
+    usualCard() +
     (() => { const mt = spendMonths.length > 1 ? spendMonths.map(m => ({m, v: monthTotal(m)})).sort((a,b) => b.v - a.v)[0] : null;
              return StatCard(T("trends.biggest_month_label"), mt ? ymFull(mt.m) : null, mt ? fmt(mt.v) : "", {text: true}); })();
 
@@ -2655,9 +2694,11 @@ const usableMonths = () => MONTHS.filter(m => m <= covEnd && !skipped(m));
 // months" on four cards after a one-month setup).
 const moreMonths = () => {
   const k = Math.max(1, 3 - usableMonths().length);
-  return T(["base.ready_after_one", "base.ready_after_two", "base.ready_after_three"][k - 1]);
+  return T(["usual.ready_after_one", "usual.ready_after_two", "usual.ready_after_three"][k - 1]);
 };
-let baselineAvg = null;
+// The average the planning figure is checked against: a usual month less what ends before FIRE
+// (usual.py `baseline`), once three full months are in.
+const baselineAvg = ((USUAL.base || {}).rows || []).length >= 3 ? USUAL.base.avg : null;
 // A month only counts once EVERY card has reported it. Cards are on different statement cycles, so
 // Aug 2026 has MasterCard records but no Visa ones — folding that half-month into the average would
 // understate the baseline and quietly shrink the FIRE target. covEnd = the newest month every card reaches.
@@ -2677,24 +2718,6 @@ const covEnd = (() => {
   // fresh workspace counted its whole September as finished on day 10.
   return ends.length ? ends.sort()[0] : "";
 })();
-function renderBaseline(){
-  if(!MONTHS.length) $("baseChart").innerHTML = '<text x="470" y="130" text-anchor="middle" font-size="13" fill="var(--muted)">'+T("base.chart_empty")+'</text>';
-  // The average of up to twelve closed months: big months are in it, and early retirement pays
-  // for those too. usableMonths never reaches a month a card has not reported.
-  // Worked out at build time since 1.0.5 (usual.py `baseline`): the months used and their average.
-  const vals = (USUAL.base || {}).rows || [];
-  if(vals.length >= 3){
-    baselineAvg = USUAL.base.avg;
-    const um = usualMonth();
-    $("baseStats").innerHTML = StatCard(term("usual_month", T("base.usual_label")), um ? numx(fmt(um.v), [[T("base.usual_sum_months"), um.n]], T("base.usual_note")) : null, um ? T("base.usual_status", {n: um.n}) : "");
-    $("baseMonths").innerHTML = vals.map(x =>
-      '<div class="bm-row"><span>'+T("base.month_row", {month_full: ymFull(x.m)})+'</span><span class="num">'+fmt(x.v)+'</span></div>').join("");
-  }else{
-    $("baseHero").textContent = "—";
-    $("baseStats").innerHTML = StatCard(term("usual_month", T("base.usual_label")), null, moreMonths());
-    $("baseMonths").innerHTML = '<div class="empty">'+T(vals.length ? (vals.length === 1 ? "base.so_far_one" : "base.so_far_two") : "base.so_far_none", {ready_after: moreMonths()})+'</div>';
-  }
-}
 
 // ===== Card interest (1.0.1): what the cards charged, as a fact and never a verdict =====
 // One row per card statement, from the Interest total it prints. Shown only when there is some.
@@ -3255,17 +3278,47 @@ const baseDrift = () => { const m = measuredBase(); return m === null || !(PLAN_
 const mixPast = () => RET_HIST.avg == null || !RET_HIST.years ? "" : " " + T("set.mix_past",
   {pct: num(Math.round(RET_HIST.avg * 1000) / 10), year_from: RET_HIST.years[0][0], year_to: RET_HIST.years[RET_HIST.years.length - 1][0]});
 const yrsTxt = y => y[0] === null ? null : y[2] < 0.5 ? "0" : Math.round(y[2]) === Math.round(y[0]) ? String(Math.round(y[1])) : Math.round(y[2])+"–"+Math.round(y[0]);
+// Where the target comes from, opened from its amount in the sentence above (2026-12-11; until then
+// it was half of a page of its own, Monthly spending): the planning figure, what a month really
+// costs after FIRE, and the sum. The figure is changed in Settings, and only there.
+let fiWhyOpen = false;
+function fiWhyHtml(S){
+  const drift = S.fromPlan ? null : baseDrift(), um = usualMonth();
+  const noFire = CATS.filter(c => c.noFire);
+  return metaList([
+    S.fromPlan ? null : [term("planning_figure", T("fire.planning_figure")), T("fire.a_month", {amount: fmt(PLAN_BASE)})],
+    [T(noFire.length ? "fire.spend_after_fire" : "fire.spend_avg"), baselineAvg ? numx(fmt(baselineAvg),
+        noFire.length && um ? [[term("usual_month", T("home.usual_month")), fmt(um.v)], [T("fire.less_ends_before", {categories: listJoin(noFire.map(c => catName(c.k)))}), "\u2212"+fmt(um.v - baselineAvg)]] : [],
+        T(USUAL.base.rows.length < 12 ? "fire.avg_sum_short" : "fire.avg_sum", {n: USUAL.base.rows.length})) : T("fire.not_enough_months")],
+    COMMITTED_KEEP ? [T("fire.fixed_not_in_spending"), numx(T("fire.fixed_value", {amount: fmt(COMMITTED_KEEP)}), [], T("fire.fixed_sum"))] : null,
+    drift === null ? null
+      : [T("fire.against_plan"),
+         Math.abs(measuredBase() - PLAN_BASE) < 1 ? T("fire.the_same")
+           : T(drift >= 0 ? "fire.drift_above" : "fire.drift_below", {amount: fmt(Math.abs(measuredBase() - PLAN_BASE)), pct: Math.round(Math.abs(drift)*100)}),
+         Math.abs(drift) > DRIFT_FLAG ? "hi" : ""],
+    [T("fire.target"), T("fire.target_calc", {amount: fmt(S.target / 300), target: fmt(S.target)})]
+  ]) + (drift !== null && Math.abs(drift) > DRIFT_FLAG
+    ? noteBox(T(drift > 0 ? "fire.drift_note_above" : "fire.drift_note_below", {pct: Math.round(Math.abs(drift)*100), amount: fmt(measuredBase()), target: fmt(measuredBase()*300)}))
+    : "")
+    + '<a href="#" class="fi-set">'+T("fire.change_in_settings")+'</a>';
+}
 function renderFi(){
   const S = SAVINGS, on = S.target !== undefined;
   $("fiCard").hidden = $("fiMoreCard").hidden = !on;
   if(!on) return;
   const txt = yrsTxt(S.years), done = S.years[2] !== null && S.years[2] < 0.5, g = Math.round(S.growth*10)/10;
   $("fiBig").textContent = done ? T("fire.already_there") : txt ? T("home.yrs_value", {years: txt}) : T("fire.not_at_pace");
-  const of = S.fromPlan ? "spend" : "planfig", sayV = {amount: "<b>"+fmt(S.invest)+"</b>", broker: BROKER, target: fmt(S.target)};
+  const of = S.fromPlan ? "spend" : "planfig", sayV = {amount: "<b>"+fmt(S.invest)+"</b>", broker: BROKER,
+    target: '<button class="fi-why-t num" id="fiWhyT" aria-expanded="'+fiWhyOpen+'">'+fmt(S.target)+'</button>'};
   $("fiSay").innerHTML = (done ? T(S.fromPlan ? "fire.say_done_spend" : "fire.say_done_plan", sayV)
     : !txt ? T("fire.say_no_pace", sayV)
     : S.paceMonths ? TN("fire.say_pace_"+of, S.paceMonths, sayV) : T("fire.say_pace_"+of+"_plan", sayV))
     .replace(/planned spending|规划支出/, w => term("planning_figure", w));
+  $("fiWhy").hidden = !fiWhyOpen;
+  $("fiWhy").innerHTML = fiWhyOpen ? fiWhyHtml(S) : "";
+  $("fiWhyT").onclick = () => { fiWhyOpen = !fiWhyOpen; renderFi(); };
+  const set = $("fiWhy").querySelector(".fi-set");
+  if(set) set.onclick = ev => { ev.preventDefault(); openSetting("planBase"); };
   if(S.rate !== undefined){
     const parts = S.jobs.map((j, i) => [i ? own(FLOWS.find(f => f.kind === "saving" && f.name === j[0]), "name") || j[0] : T("fire.job_invested"), j[1], i ? "#9a9890" : "var(--ink)"]).concat(S.free > 0.5 ? [[T("fire.no_job"), S.free, "#e8c27a"]] : []);
     const tot = Math.max(S.keep, parts.reduce((a,p) => a + p[1], 0)) || 1;
@@ -3333,50 +3386,6 @@ function renderFire(){
     + fcard(T("fire.still_to_go"), numx(fmt(gap), [[T("fire.target"), fmt(target)], [T("fire.portfolio"), "\u2212"+fmt(PORTFOLIO)]], "", true))
     + fcard(term("fire_target", T("fire.target")), numx(fmt(target), [[term("planning_figure", T("fire.planning_figure")), T("fire.a_month", {amount: fmt(adjBase)})], [T("fire.a_year_of_it"), fmt(adjBase*12)], [T("fire.times_25"), fmt(target)]], T("fire.target_sum")));
   }
-  const baseLock = cantChange("planBase");
-  $("baseHero").innerHTML = T("fire.per_month", {amount: '<span class="'+(baseLock ? "" : "plan-edit ")+'num" id="planEdit" title="'+(baseLock || T("fire.click_to_change"))+'">'
-    + (unset("planBase") ? '<span class="unset">'+T("set.not_set")+'</span>' : fmt(PLAN_BASE)) + '</span>'});
-  // A change is saved as it is made (FINANCE.md §8e). Only the demo, which is nobody's data,
-  // shows a change it does not keep, and says so.
-  $("baseLab").innerHTML = term("planning_figure", T("base.planning_figure"));
-  $("baseDrift").innerHTML = SET_MODE !== "demo" || PLAN_BASE === (PLAN_BASE_DEFAULT || 0) ? "" : noteBox(
-    T("fire.demo_changed", {amount: "<b>"+fmt(PLAN_BASE)+"</b>"}));
-  const drift = baseDrift();
-  const usedM = [...$("baseMonths").querySelectorAll(".bm-row span:first-child")].map(x => x.textContent.trim());
-  const skipM = Object.keys(MONTH_SKIP).filter(m => MONTHS.includes(m));
-  $("baseCap").innerHTML = metaList([
-    [T(CATS.some(c => c.noFire) ? "fire.spend_after_fire" : "fire.spend_avg"), baselineAvg ? numx(fmt(baselineAvg),
-        CATS.some(c => c.noFire) && usualMonth() ? [[term("usual_month", T("home.usual_month")), fmt(usualMonth().v)], [T("fire.less_ends_before", {categories: listJoin(CATS.filter(c => c.noFire).map(c => catName(c.k)))}), "\u2212"+fmt(usualMonth().v - baselineAvg)]] : [],
-        T(usedM.length < 12 ? "fire.avg_sum_short" : "fire.avg_sum", {n: usedM.length})) : T("fire.not_enough_months")],
-    [T("fire.fixed_not_in_spending"), numx(T("fire.fixed_value", {amount: fmt(COMMITTED_KEEP)}), [], T("fire.fixed_sum"))],
-    [T("fire.comparable_month"), measuredBase() ? numx(fmt(measuredBase()), baselineAvg ? [[T("fire.on_average"), fmt(baselineAvg)], [T("fire.fixed_costs"), fmt(COMMITTED_KEEP)]] : [], "", true) : "\u2014"],
-    drift === null ? null
-      : [T("fire.against_plan"),
-         Math.abs(measuredBase() - PLAN_BASE) < 1 ? T("fire.the_same")
-           : T(drift >= 0 ? "fire.drift_above" : "fire.drift_below", {amount: fmt(Math.abs(measuredBase() - PLAN_BASE)), pct: Math.round(Math.abs(drift)*100)}),
-         Math.abs(drift) > DRIFT_FLAG ? "hi" : ""],
-    [T("fire.months_used"), usedM.length ? listJoin(usedM) : "\u2014"],
-    skipM.length ? [T("fire.months_left_out"), numx(listJoin(skipM.map(ymLabel)), [], skipM.map(m => T("base.months_left_out_tip", {month: ymFull(m), reason: skipReason(m)})).join(" ")), "mut"] : null
-  ]) + (drift !== null && Math.abs(drift) > DRIFT_FLAG
-    ? noteBox(T(drift > 0 ? "fire.drift_note_above" : "fire.drift_note_below", {pct: Math.round(Math.abs(drift)*100), amount: fmt(measuredBase()), target: fmt(measuredBase()*300)}))
-    : "");
-  if(!baseLock) $("planEdit").onclick = () => {
-    const inp = document.createElement("input");
-    inp.type = "number"; inp.min = "1"; inp.step = "50"; inp.value = PLAN_BASE;
-    inp.style.cssText = "width:130px;font:inherit;font-size:30px;font-weight:700;padding:0 6px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)";
-    $("planEdit").replaceChildren(inp);
-    inp.focus(); inp.select();
-    let done = false;
-    const commit = () => {
-      if(done) return; done = true;
-      const v = Number(inp.value);
-      if(v > 0 && v !== PLAN_BASE) changeSetting("planBase", v);
-      else { renderFire(); renderHome(); }
-    };
-    inp.onblur = commit;
-    inp.onkeydown = e => { if(e.key === "Enter") commit(); if(e.key === "Escape"){ done = true; renderFire(); } };
-  };
-  renderBaseChart();
   // The drawdown needs both a target and an age; without one of them its controls and charts
   // have nothing to draw, so only the sentence that says what is missing stays.
   const drawCard = $("coastChart").closest(".card");
@@ -3847,45 +3856,6 @@ function renderTasks(){
 
 // ===== Extra cards for the pages that were a single card floating in an empty screen =====
 // Each one answers a question the page raised but did not answer.
-
-// Baseline: "why is the number $1,290 when June was $2,534?" — show every month and mark the ones counted.
-function renderBaseChart(){
-  // The last 12 closed months, not every month on file. The chart exists to answer "why is the
-  // baseline $1,290 when June was $2,534" -- a year of context answers that; sixty bars 7px wide
-  // do not.
-  const months = MONTHS.filter(m => m <= covEnd).slice(-12);
-  // The bars and the line are a usual month's own: everything spent, the same as the card above.
-  const um = usualMonth();
-  if(!months.length || !um) return;
-  const usual = um.v, monthAll = m => cmpOf(m).reduce((s, e) => s + e.amount, 0);
-  const counted = [...$("baseMonths").querySelectorAll(".bm-row span:first-child")].map(x => x.textContent.trim());
-  const isCounted = m => counted.includes(ymFull(m));
-  const [W, H] = fit("baseChart", 250), padL=54, padR=10, padT=22, padB=28;
-  const vals = months.map(monthAll), mx = Math.max(...vals, usual)*1.12;
-  const step = (W-padL-padR)/months.length, bw = Math.min(56, step*0.58);
-  const y = v => H-padB - v/mx*(H-padT-padB);
-  let out = "";
-  const mag = Math.pow(10, Math.floor(Math.log10(mx/3)));
-  const yStep = [1,2,2.5,5,10].map(k => k*mag).find(k => k >= mx/3);
-  for(let v=yStep; v<=mx; v+=yStep)
-    out += '<line x1="'+padL+'" y1="'+y(v)+'" x2="'+(W-padR)+'" y2="'+y(v)+'" stroke="var(--grid)"/>'
-        +  '<text x="'+(padL-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" class="num" fill="var(--muted)">'+fmt(v)+'</text>';
-  months.forEach((m,i) => {
-    const x = padL + step*i + (step-bw)/2, v = vals[i], on = isCounted(m), out_ = skipped(m);
-    out += '<rect x="'+x+'" y="'+y(v)+'" width="'+bw+'" height="'+(H-padB-y(v))+'" rx="4" fill="'+(on?"var(--bar)":out_?"#ecebe6":"#dcdad3")+'"'
-        +  (out_?' stroke="#dcdad3" stroke-dasharray="3 2"':'')+' data-m="'+m+'"/>'
-        +  '<text x="'+(x+bw/2)+'" y="'+(H-9)+'" text-anchor="middle" font-size="12" fill="'+(on?"var(--ink)":"var(--muted)")+'" font-weight="'+(on?600:400)+'">'+T("base.chart_axis_month", {month: ymLabel(m)})+(out_?" ×":"")+'</text>';
-  });
-  out += '<line x1="'+padL+'" y1="'+y(usual)+'" x2="'+(W-padR)+'" y2="'+y(usual)+'" stroke="#d03b3b" stroke-width="2" stroke-dasharray="6 4"/>'
-      +  '<text x="'+(W-padR)+'" y="'+(y(usual)-7)+'" text-anchor="end" font-size="12" class="num" fill="#d03b3b" font-weight="700">'+T("base.chart_usual_line", {amount: fmt(usual)})+'</text>';
-  const svg = $("baseChart"); svg.innerHTML = out;
-  svg.querySelectorAll("rect[data-m]").forEach(r => hoverable(r, ymFull(r.dataset.m)+"<br>"+fmt2(monthAll(r.dataset.m))
-    + (isCounted(r.dataset.m) ? "<br>"+T("base.chart_tip_counted") : "")
-    + (skipped(r.dataset.m) ? "<br>"+T("base.chart_tip_left_out", {reason: skipReason(r.dataset.m)}) : "")));
-  $("baseChartCap").innerHTML = '<div class="cap">'+T("base.chart_cap", {month_full: ymFull(months[vals.indexOf(Math.max(...vals))]), amount: fmt(Math.max(...vals))})+'</div>'
-    + (months.some(skipped) ? '<div class="cap">'+T("base.chart_axis_month_left_out")+'</div>' : "");
-}
-
 
 // Subscriptions: a list of charges does not say what they cost you over a year.
 function renderSubStats(){

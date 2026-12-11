@@ -522,7 +522,7 @@ def derive(d):
     out["FIRE_GOAL"] = (plan.get("fire") or {}).get("goal")
     # The fixed part of the planning figure: every committed flow still paid after FIRE, paid
     # today or not (a user who does not pay rent yet has one that starts at FIRE). Added to the
-    # measured everyday average on the Baseline page so the two can be compared.
+    # measured average on FIRE so the two can be compared.
     out["COMMITTED_KEEP"] = flow_totals(d["funds"]["plan"])["committedKeep"]
     out["MONTH_SKIP"] = plan.get("skipMonths", {})
     ret = plan.get("retirement", {})
@@ -652,7 +652,7 @@ def derive(d):
         late = sorted({e["acct"] for e in spend if e["date"].startswith(m0) and e.get("acct") and start.get(e["acct"], "") > m0 + "-01"})
         if late and m0 not in out["MONTH_SKIP"]:
             # the page's own sentence, as a key the page reads in its language (the user's reasons are strings)
-            out["MONTH_SKIP"] = dict(out["MONTH_SKIP"], **{m0: {"t": "base.skip_partial_first", "accounts": late}})
+            out["MONTH_SKIP"] = dict(out["MONTH_SKIP"], **{m0: {"t": "usual.skip_partial_first", "accounts": late}})
     # A gap between two statements of one account (statements.py, FINANCE.md §4a, 1.4.0): every
     # calendar month it touches has money that moved with no rows, so it is left out of every
     # comparison and average, and says which account. A user's own reason for a month stands.
@@ -666,9 +666,9 @@ def derive(d):
         name = " ".join(x for x in (a.get("inst"), a.get("name")) if x) or g["account"]
         for m in statements.months(g):
             had = out["MONTH_SKIP"].get(m)
-            if had is None or (isinstance(had, dict) and had.get("t") == "base.skip_partial_first"):
-                out["MONTH_SKIP"] = dict(out["MONTH_SKIP"], **{m: {"t": "base.skip_gap", "accounts": [name]}})
-            elif isinstance(had, dict) and had.get("t") == "base.skip_gap" and name not in had["accounts"]:
+            if had is None or (isinstance(had, dict) and had.get("t") == "usual.skip_partial_first"):
+                out["MONTH_SKIP"] = dict(out["MONTH_SKIP"], **{m: {"t": "usual.skip_gap", "accounts": [name]}})
+            elif isinstance(had, dict) and had.get("t") == "usual.skip_gap" and name not in had["accounts"]:
                 had["accounts"] = had["accounts"] + [name]
         stmt_gaps.append({"kind": "statement", "acct": name, "from": g["from"], "to": g["to"], "before": g["before"],
                           "after": g["after"], "diff": g["diff"], "unavailable": g["id"] in gone})

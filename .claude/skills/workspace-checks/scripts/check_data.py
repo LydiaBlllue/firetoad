@@ -165,7 +165,7 @@ def check(root):
             "D3":"rules", "D6":"rules", "D10":"rules", "D13":"rules", "D14":"rules",
             "D11":"build", "D12":"build", "D17":"build", "T1":"build", "T2":"hygiene", "D15":"build", "D16":"conform",
             "D2":"hygiene", "D4":"hygiene", "D9":"hygiene", "D18":"hygiene",
-            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D33":"rules", "D34":"reconcile", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
+            "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D33":"rules", "D34":"reconcile", "D35":"rules", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
     F = []          # (severity, rule, message, category)
     def err(r, m, cat=None):  F.append(("ERROR", r, m, cat or HOME.get(r, "rules")))
     def warn(r, m, cat=None): F.append(("WARN",  r, m, cat or HOME.get(r, "rules")))
@@ -338,8 +338,23 @@ def check(root):
         if why:
             err("D31", f"{why} — the files say {have!r}")
     for k in ((sfiles["plan.json"].get("changed") or {})):
-        if k not in settings.BY_KEY:
+        if k not in settings.BY_KEY and k != "skipMonths":     # skip_month.py dates its own write
             warn("D31", f"plan.json changed names {k!r}, which is not a setting", "hygiene")
+
+    # -- D35 a month left out is a month, with a reason -----------------------------------
+    # (skip_month.py, FINANCE.md §3a). skip_month.py writes only a closed YYYY-MM; a key typed by
+    # hand as "2026-6" or "June" would match no month and leave nothing out, without a word.
+    skip = sfiles["plan.json"].get("skipMonths") or {}
+    if not isinstance(skip, dict):
+        err("D35", "plan.json skipMonths is not a map of month → reason")
+        skip = {}
+    for k, v in skip.items():
+        if k == "translations":
+            continue
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", k):
+            err("D35", f"plan.json skipMonths has {k!r}, which is not a month (YYYY-MM), so it leaves nothing out")
+        elif not (isinstance(v, str) and v.strip()) and not (isinstance(v, dict) and v.get("t")):
+            err("D35", f"plan.json skipMonths leaves {k} out with no reason")
 
     # -- D33 a closed account stays closed, and nothing leans on it ------------------------
     # (live.py, FINANCE.md §8a). close_account.py refuses each of these; a register edited by

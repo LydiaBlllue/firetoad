@@ -31,8 +31,8 @@
 - The target is **planning spend × 12 × 25** (the 4% rule), and progress is measured on the
   **portfolio** — the money that will be drawn down — not on net worth, which also holds
   earmarked accounts, bank cash and money abroad. Planning spend (`plan.json`
-  `planBase`) is set by hand; the Baseline page shows the measured average beside it and warns past
-  10% of drift, but **never changes the target by itself**.
+  `planBase`) is set by hand, in Settings; FIRE shows the measured average beside it, opened from
+  the target, and warns past 10% of drift, but **never changes the target by itself**.
 - **Where these come from.** The 25 is research; the spending figures are this tool's own.
   - Bengen, "Determining Withdrawal Rates Using Historical Data", *Journal of Financial Planning*,
     October 1994: US data from 1926, 50% stocks and 50% intermediate Treasuries, inflation-adjusted
@@ -198,6 +198,10 @@ repaid, a loan's principal.
   usual month, a category's usual, the planning baseline — counts a twelfth of each in the twelve
   months from the one it was paid in. A month's own total and the year's keep it whole. Rent and
   cash are never spread.
+- **A month the user says was not usual is left out of every comparison** — a move, a long trip,
+  a one-off repair (`plan.json` `skipMonths`, with the reason). It still counts in its own total
+  and the year's. The user leaves a closed month out, or counts it again, from its bar on Year
+  (`skip_month.py`, D35); a month the tool leaves out by itself (§4a) is not theirs to count.
 - **Money sent to someone nobody named** is a transfer until the user says otherwise, because a
   program cannot tell a parent from the user's own account abroad; answered with a category
   (`confirm.py --set N=Family`) it becomes spending.
