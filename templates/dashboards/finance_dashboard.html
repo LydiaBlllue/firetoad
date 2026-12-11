@@ -334,6 +334,9 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .inc-row .bar-wrap{flex:1;background:var(--pill);border-radius:4px;height:12px;overflow:hidden}
 .inc-row .bar{height:100%;background:var(--bar);border-radius:4px}
 .inc-row .v{width:86px;text-align:right;font-weight:600;flex-shrink:0}
+.inv-split{margin:0 0 6px 19px;padding-left:10px;border-left:2px solid #1baf7a40;font-size:12.5px;color:var(--ink-2)}
+.inv-split div{display:flex;justify-content:space-between;padding:2px 0}
+#incHold th.r,#incHold td.r{padding-left:14px}
 .cat-row{display:flex;align-items:center;gap:10px;padding:7px 8px;font-size:13px;width:100%;background:none;border:none;border-radius:7px;font-family:inherit;color:inherit;cursor:pointer;text-align:left}
 .cat-row:hover{background:var(--pill)}
 .cat-row[aria-selected="true"]{background:var(--pill)}
@@ -598,6 +601,10 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
     <div class="year-legend" id="incLegend"></div>
     <div class="cap" id="incChartCap"></div>
   </div>
+  <div class="card" id="secIncHold" style="margin-top:10px" hidden>
+    <div class="lab" id="incHoldLab"></div>
+    <table class="dt" id="incHold"></table>
+  </div>
 </section>
 
 <section data-pg="subs" hidden>
@@ -677,18 +684,6 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
   </div>
 </section>
 
-<section data-pg="wsinc" hidden>
-  <div class="grid-stats" id="wsIncStats"></div>
-  <div class="card" style="margin-bottom:10px">
-    <div class="lab" data-t="wsinc.month_by_month">Month by month</div>
-    <table class="dt" id="wsIncTable"></table>
-    <div class="cap" id="wsIncCap"></div>
-  </div>
-  <div class="card" style="margin-bottom:10px">
-    <div class="lab" data-t="wsinc.by_holding">By holding</div>
-    <table class="dt" id="wsIncBy"></table>
-  </div>
-</section>
 
 
 
@@ -1224,8 +1219,7 @@ const NAV = [
   // Stay on track: the monthly plan and the investments, month after month.
   {sec:T("nav.group_on_track"), items:[{k:"budget",n:T("nav.budget"), t:T("nav.budget"), d:""},
                            {k:"port",  n:T("nav.port"),      t:T("nav.port"),          d:""},
-                           {k:"perf",  n:T("nav.perf"),      t:T("nav.perf"),          d:""},
-                           {k:"wsinc", n:T("nav.wsinc"),     t:T("nav.wsinc"),         d:""}]},
+                           {k:"perf",  n:T("nav.perf"),      t:T("nav.perf"),          d:""}]},
   // After FIRE: living on it.
   {sec:T("nav.group_after_fire"), items:[{k:"coast",n:T("nav.coast"), t:T("nav.coast_title"), d:""}]},
   // Records and reference, for every stage, at the foot of the sidebar under the pages still
@@ -1271,7 +1265,6 @@ const FIRE_GOAL = null;
 const GOAL = () => FIRE_GOAL === true || (FIRE_GOAL === null && INVESTED());
 const WAITS = {
   income: () => (INVEST.cashflow || []).length ? "" : "shell.wait_chequing",
-  wsinc:  () => (WSINC || []).length ? "" : "shell.wait_broker_activity",
   // The investing pages read positions: a TFSA typed by hand is invested but holds nothing the
   // page can show, so they wait for the broker's holdings export (2026-11-29).
   port:   () => INVESTED() && INVEST.holdings ? "" : "shell.wait_broker_holdings",
@@ -1329,7 +1322,7 @@ function drawNav(){
   });
 }
 // A page merged into another or taken off: an old link or saved state still lands.
-const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port", base:"trends", hold:"port", src:"acct"};
+const MOVED = {tasks:"home", todo:"home", upd:"home", rules:"port", base:"trends", hold:"port", src:"acct", wsinc:"income"};
 function setPage(p){
   p = MOVED[p] || p;
   if(!PAGES.some(x => x.k === p)) p = "home";
@@ -2592,12 +2585,62 @@ function renderYr(){
   // never reaches chequing, and money a borrower pays back is not income at all.
   const repaid = cfy.reduce((s,m) => s + (m.repaid||0), 0);
   $("yrIncCats").innerHTML = (inc.length ? inc.map(x =>
-    '<div class="inc-row"><span class="dot" style="width:9px;height:9px;border-radius:3px;flex-shrink:0;background:'+x[2]+'"></span><span class="nm" style="width:105px">'+(x[0] === "Investment" ? term("investment_income", incName(x[0])) : x[0] === "Rewards" ? term("rewards", incName(x[0])) : incName(x[0]))+'</span><div class="bar-wrap"><div class="bar" style="width:'+(pc(x[1], imx))+'%;background:'+x[2]+'"></div></div><span class="v num">'+fmt2(x[1])+'</span></div>').join("")
+    '<div class="inc-row"><span class="dot" style="width:9px;height:9px;border-radius:3px;flex-shrink:0;background:'+x[2]+'"></span><span class="nm" style="width:105px">'+(x[0] === "Investment" ? term("investment_income", incName(x[0])) : x[0] === "Rewards" ? term("rewards", incName(x[0])) : incName(x[0]))+'</span><div class="bar-wrap"><div class="bar" style="width:'+(pc(x[1], imx))+'%;background:'+x[2]+'"></div></div><span class="v num">'+fmt2(x[1])+'</span></div>'+(x[0] === "Investment" ? invSplit() : "")).join("")
     : '<div class="empty">'+T("income.empty", {year: viewYear})+'</div>')
     + (CP && repaid > 0 ? '<div style="margin-top:8px">'+metaList([[T("income.paid_back_by").split("{name}").map(p => p.trim() ? p.replace(p.trim(), term("repayment", p.trim())) : p).join(CP.name), numx(fmt(repaid), [], CP.tip || "")]])+'</div>' : "");
 
   $("yrCap").textContent = "";
+  renderIncHold();
   renderChq();
+}
+
+// ===== Investment income, on Income (2026-12-11; a page of its own until then) =====
+// What the broker paid in the year on the pills, from WSINC: the Investment row's split, and which
+// holdings paid the dividends. The page is a record of what came in (the maintainer): no average
+// and no share of spending, which counted only months that paid (#148), and nothing summed across
+// years (#147) -- every figure here is the year's, as the Investment row above it is.
+const invYear = () => WSINC.filter(m => m.ym.startsWith(viewYear));
+const invTot = (W, k) => W.reduce((a, m) => a + (m[k] || 0), 0);
+function invSplit(){
+  const W = invYear();
+  const rows = [["div", "income.inv.dividends"], ["int", "income.inv.interest"], ["lend", "income.inv.lending"], ["tax", "income.inv.tax_withheld"]]
+    .map(([k, s]) => [k === "tax" ? term("withholding_tax", T(s)) : T(s), invTot(W, k)])
+    .filter(([n, v], i) => Math.abs(v) > 0.005);
+  // income paid in another currency is converted at the day's rate: the note names only those
+  const paidIn = [...new Set(W.flatMap(m => m.cur || []))].sort();
+  const fx = paidIn.length ? '<div class="cap">' + T("income.inv.fx_note", {rates: listJoin(paidIn.map(rateLine).filter(Boolean))}) + '</div>' : "";
+  return rows.length > 1 || (rows.length && rows[0][0] !== T("income.inv.dividends")) || fx
+    ? '<div class="inv-split">' + rows.map(([n, v]) => '<div><span>' + n + '</span><span class="num">' + fmt2(v) + '</span></div>').join("") + fx + '</div>' : "";
+}
+function renderIncHold(){
+  // The months swing because funds pay on different rhythms: which ones paid, how often, and
+  // how much of the dividends each brought. The rhythm is read off the months it paid in.
+  const W = invYear(), by = {};
+  W.forEach(m => Object.entries(m.by || {}).forEach(([k,v]) => (by[k] = by[k] || {v:0, ms:[]}, by[k].v += v, v > 0 && by[k].ms.push(m.ym))));
+  const divs = invTot(W, "div"), mIdx = ym => Number(ym.slice(0,4))*12 + Number(ym.slice(5,7));
+  const all = Object.entries(by).filter(([k,b]) => b.v > 0).sort((a,b) => b[1].v - a[1].v);
+  $("secIncHold").hidden = !all.length;
+  if(!all.length) return;
+  const rhythm = ms => {
+    const gaps = ms.slice(1).map((m,i) => mIdx(m) - mIdx(ms[i]));
+    if(ms.length >= 3 && gaps.every(g => g === 1)) return T("income.inv.rhythm_monthly");
+    if(ms.length >= 2 && gaps.every(g => g === 3)) return T("income.inv.rhythm_quarterly");
+    return ms.length === 1 ? T("income.inv.rhythm_once") : T("income.inv.rhythm_times", {n: ms.length});
+  };
+  // "iShares Trust - iShares 0-3 Month Treasury Bond ETF": the fund's own name is the last part
+  // that is more than the word ETF.
+  const names = {}, fund = n => n.split(" - ").filter(x => !/^ETF$/i.test(x.trim())).pop() || n;
+  ((typeof DATA !== "undefined" && DATA.positions) || []).forEach(p => names[p.sym] = names[p.sym] || fund(p.name));
+  // the holdings that together paid nine-tenths, then one line for the others together
+  let acc = 0; const rows = all.filter(([k,b]) => { const take = acc < divs * 0.9; acc += b.v; return take; });
+  const rest = all.slice(rows.length), restV = rest.reduce((a,[k,b]) => a + b.v, 0);
+  if(rest.length > 1) rows.push(["__rest", {v: restV, ms: [], n: rest.length}]); else rows.push(...rest);
+  $("incHoldLab").textContent = T("income.inv.by_holding", {year: viewYear});
+  $("incHold").innerHTML = DataTable([
+      {h:T("income.inv.th_holding"), c: ([k,b]) => k === "__rest" ? '<span style="color:var(--muted)">'+T("income.inv.rest_together", {n: b.n})+'</span>' : '<b>'+k+'</b>'+(names[k] ? ' <span style="color:var(--muted)">'+names[k]+'</span>' : ""), num:false},
+      {h:T("income.inv.th_pays"), c: ([k,b]) => k === "__rest" ? "" : rhythm(b.ms), nw:1},
+      {h:term("dividend", T("income.inv.th_dividends")), c: ([k,b]) => fmt2(b.v), nw:1},
+      {h:T("income.inv.th_share"), c: ([k,b]) => T("income.inv.share_value", {n: Math.round(pc(b.v, divs))}), nw:1}], rows, {inner: true});
 }
 
 // ===== Chequing, row by row (1.0.1) =====
@@ -3875,7 +3918,6 @@ const TASKS = [];
 function renderTasks(){
   renderSources();
   renderAccounts();
-  renderWsInc();
   renderSubStats();
   renderInsights();
 }
@@ -4247,55 +4289,6 @@ function renderSources(){
 // ===== Investment income (findata/ws_activities.csv) =====
 // Money the portfolio produced on its own: dividends, cash interest, stock-lending fees,
 // minus the non-resident tax withheld on US payers. Never previously visible anywhere.
-function renderWsInc(){
-  const tot = k => WSINC.reduce((a,m) => a + (m[k]||0), 0);
-  const net = tot("div")+tot("int")+tot("lend")+tot("tax");
-  const closed = WSINC.filter(m => m.ym < TODAY.slice(0,7));
-  const perMo = closed.length ? closed.reduce((a,m)=>a+m.div+m.int+m.lend+m.tax,0)/closed.length : 0;
-  const base = usualMonth() ? usualMonth().v : null;
-  const wcard = StatCard;
-  const paidIn = [...new Set(WSINC.flatMap(m => m.cur || []))].sort();   // only the currencies this income was paid in
-  $("wsIncStats").innerHTML =
-    wcard(T("wsinc.card_paid_year", {year: TODAY.slice(0,4)}), numx(fmt(net), [[T("wsinc.row_dividends"), fmt(tot("div"))], [T("wsinc.row_interest"), fmt(tot("int"))], [T("wsinc.row_lending"), fmt(tot("lend"))], [T("wsinc.row_tax_withheld"), fmt(tot("tax"))]],
-            paidIn.length ? T("wsinc.year_fx_note", {rates: listJoin(paidIn.map(rateLine).filter(Boolean))}) : "", true))
-    + wcard(T("wsinc.card_month_avg"), numx(fmt(perMo), [], TN("wsinc.closed_months", closed.length)))
-    + wcard(T("wsinc.card_share"), base ? numx(T("wsinc.share_value", {n: Math.round(pc(perMo, base))}), [[T("wsinc.card_month_avg"), fmt(perMo)], [term("usual_month", T("wsinc.row_usual_month")), fmt(base)]], "") : "\u2014")
-    + wcard(term("withholding_tax", T("wsinc.row_tax_withheld")), fmt(-tot("tax")));
-  const dash = v => v ? fmt2(v) : '<span style="color:var(--muted)">\u2014</span>';
-  $("wsIncTable").innerHTML =
-    DataTable([
-      {h:T("wsinc.th_month"), c: m => ymLabel(m.ym)},
-      {h:T("wsinc.row_dividends"), c: m => dash(m.div)}, {h:T("wsinc.row_interest"), c: m => dash(m.int)},
-      {h:T("wsinc.row_lending"), c: m => dash(m.lend)}, {h:T("wsinc.th_tax"), c: m => dash(m.tax)},
-      {h:T("wsinc.th_net"), c: m => '<b>'+fmt2(m.div+m.int+m.lend+m.tax)+'</b>'}], WSINC, {inner: true, empty: T("wsinc.empty_months")});
-  const lastM = WSINC.length ? WSINC[WSINC.length-1].ym : "";
-  $("wsIncCap").textContent = lastM && lastM >= TODAY.slice(0,7) ? T("wsinc.month_open", {month: ymFull(lastM)}) : "";
-  // The months above swing because funds pay on different rhythms: which ones pay, how often,
-  // and how much of the dividends each brings. The rhythm is read off the months it paid in.
-  const yms = WSINC.map(m => m.ym), by = {};
-  WSINC.forEach(m => Object.entries(m.by || {}).forEach(([k,v]) => (by[k] = by[k] || {v:0, ms:[]}, by[k].v += v, v > 0 && by[k].ms.push(m.ym))));
-  const divs = tot("div"), mIdx = ym => Number(ym.slice(0,4))*12 + Number(ym.slice(5,7));
-  const rhythm = ms => {
-    const gaps = ms.slice(1).map((m,i) => mIdx(m) - mIdx(ms[i]));
-    if(ms.length >= 3 && gaps.every(g => g === 1)) return T("wsinc.rhythm_monthly");
-    if(ms.length >= 2 && gaps.every(g => g === 3)) return T("wsinc.rhythm_quarterly");
-    return ms.length === 1 ? T("wsinc.rhythm_once") : T("wsinc.rhythm_times", {n: ms.length});
-  };
-  // "iShares Trust - iShares 0-3 Month Treasury Bond ETF": the fund's own name is the last part
-  // that is more than the word ETF.
-  const names = {}, fund = n => n.split(" - ").filter(x => !/^ETF$/i.test(x.trim())).pop() || n;
-  ((typeof DATA !== "undefined" && DATA.positions) || []).forEach(p => names[p.sym] = names[p.sym] || fund(p.name));
-  const all = Object.entries(by).filter(([k,b]) => b.v > 0).sort((a,b) => b[1].v - a[1].v);
-  let acc = 0; const rows = all.filter(([k,b]) => { const take = acc < divs * 0.9; acc += b.v; return take; });
-  const rest = all.slice(rows.length), restV = rest.reduce((a,[k,b]) => a + b.v, 0);
-  if(rest.length > 1) rows.push(["__rest", {v: restV, ms: [], n: rest.length}]); else rows.push(...rest);
-  $("wsIncBy").innerHTML =
-    DataTable([
-      {h:T("wsinc.th_holding"), c: ([k,b]) => k === "__rest" ? '<span style="color:var(--muted)">'+T("wsinc.rest_together", {n: b.n})+'</span>' : '<b>'+k+'</b>'+(names[k] ? ' <span style="color:var(--muted)">'+names[k]+'</span>' : ""), num:false},
-      {h:T("wsinc.th_pays"), c: ([k,b]) => k === "__rest" ? "" : rhythm(b.ms)},
-      {h:term("dividend", T("wsinc.th_dividends_term")), c: ([k,b]) => fmt2(b.v)},
-      {h:T("wsinc.th_share"), c: ([k,b]) => T("wsinc.share_value", {n: Math.round(pc(b.v, divs))})}], rows, {inner: true, empty: T("wsinc.empty_dividends")});
-}
 
 // Coverage scorecard: the five entry points, what is wired in, and what is still missing.
 // "in" columns are counted from the live data so this can never drift from reality.

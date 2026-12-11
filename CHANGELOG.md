@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Investment income is part of Income.** The Investment line shows what it is made of, and a
+  card below the chart shows which holdings paid it in the year. Its figures no longer add up every
+  year, and the averages that counted only the months that paid are gone.
 - **The monthly import says what is true on its screen.** When a statement, an export or a
   balance is still missing after an import, the last step says so and lists them, instead of
   saying the month is done. The line over each step names it; the first step's button says

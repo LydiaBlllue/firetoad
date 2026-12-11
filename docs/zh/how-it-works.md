@@ -8,7 +8,7 @@
 |---|---|---|
 | — | Home | 你现在在哪儿，值多少 |
 | Get started | Accounts | 钱放在哪些地方，还缺哪份对账单 |
-| | Income | 今年收入多少，从哪来 |
+| | Income | 今年收入多少，从哪来，投资收入是哪些持仓付的 |
 | | Monthly spending | 这个月还能花多少，钱花到哪了 |
 | | Yearly spending | 这一年按分类、按月怎么样 |
 | | Subscriptions | 哪些在重复扣钱、一年多少、下一笔什么时候 |
@@ -16,7 +16,6 @@
 | Stay on track | Budget | 每份工资做什么用，基金里有多少 |
 | | Portfolio | 投了多少，按币种、资产类别、账户怎么分布，以及每个持仓 |
 | | Performance | 和同一天买入一只基准基金相比表现如何 |
-| | Investment income | 不卖任何东西，投资组合付给你多少，哪只持仓什么时候付 |
 | After FIRE | Drawdown & care | 钱够不够用（含养老护理），历史上多少段真实年份里撑得住 |
 | — | Glossary | 每个金融术语，以及页面自己起的每个词 |
 

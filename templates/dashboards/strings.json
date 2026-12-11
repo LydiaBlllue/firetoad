@@ -3939,6 +3939,86 @@
   "zh": "{year}年无收入记录。",
   "fr": "Aucun revenu enregistré en {year}."
  },
+ "income.inv.by_holding": {
+  "en": "Investment income in {year}, by holding",
+  "zh": "{year} 年投资收入，按持仓",
+  "fr": "Revenus de placement en {year}, par titre"
+ },
+ "income.inv.dividends": {
+  "en": "Dividends",
+  "zh": "分红",
+  "fr": "Dividendes"
+ },
+ "income.inv.interest": {
+  "en": "Interest",
+  "zh": "利息",
+  "fr": "Intérêts"
+ },
+ "income.inv.lending": {
+  "en": "Securities lending",
+  "zh": "证券出借",
+  "fr": "Prêt de titres"
+ },
+ "income.inv.tax_withheld": {
+  "en": "Tax withheld",
+  "zh": "预扣税",
+  "fr": "Retenue d’impôt"
+ },
+ "income.inv.th_holding": {
+  "en": "Holding",
+  "zh": "持仓",
+  "fr": "Placement"
+ },
+ "income.inv.th_pays": {
+  "en": "Pays",
+  "zh": "派息频率",
+  "fr": "Fréquence"
+ },
+ "income.inv.th_dividends": {
+  "en": "Dividends",
+  "zh": "分红",
+  "fr": "Dividendes"
+ },
+ "income.inv.th_share": {
+  "en": "Share",
+  "zh": "占比",
+  "fr": "Part"
+ },
+ "income.inv.share_value": {
+  "en": "{n}%",
+  "zh": "{n}%",
+  "fr": "{n} %"
+ },
+ "income.inv.rest_together": {
+  "en": "The other {n} together",
+  "zh": "其余 {n} 只合计",
+  "fr": "Les {n} autres réunis"
+ },
+ "income.inv.rhythm_monthly": {
+  "en": "Every month",
+  "zh": "每月",
+  "fr": "Tous les mois"
+ },
+ "income.inv.rhythm_quarterly": {
+  "en": "Every quarter",
+  "zh": "每季度",
+  "fr": "Tous les trimestres"
+ },
+ "income.inv.rhythm_once": {
+  "en": "Once",
+  "zh": "一次",
+  "fr": "Une fois"
+ },
+ "income.inv.rhythm_times": {
+  "en": "{n} times",
+  "zh": "{n} 次",
+  "fr": "{n} fois"
+ },
+ "income.inv.fx_note": {
+  "en": "Other currencies converted at {rates}.",
+  "zh": "外币金额按 {rates} 换算。",
+  "fr": "Autres devises converties au taux de {rates}."
+ },
  "income.label": {
   "en": "Income in {span}",
   "zh": "{span}收入",
@@ -4473,11 +4553,6 @@
   "en": "Yearly spending",
   "zh": "年度支出",
   "fr": "Dépenses annuelles"
- },
- "nav.wsinc": {
-  "en": "Investment income",
-  "zh": "投资收入",
-  "fr": "Revenus de placement"
  },
  "nw.accounts_at": {
   "en": "{accounts} at {institution}",
@@ -5649,11 +5724,6 @@
   "zh": "v{version}",
   "fr": "v{version}"
  },
- "shell.wait_broker_activity": {
-  "en": "with a broker's transaction history",
-  "zh": "需要券商的交易记录",
-  "fr": "avec l’historique des opérations d’un courtier"
- },
  "shell.wait_broker_holdings": {
   "en": "with a broker's holdings",
   "zh": "需要券商的持仓记录",
@@ -6133,151 +6203,6 @@
   "en": "Money moved to or from account …{acct} ({n} time, {amt_out} out), which is not one of your accounts. If it is yours, add it, so net worth counts it.",
   "zh": "有资金进出账户 …{acct}（{n} 次，转出 {amt_out}），该账户不在您的账户中。如属于您，请添加该账户，以便计入净值。",
   "fr": "De l’argent a circulé vers ou depuis le compte …{acct} ({n} fois, {amt_out} en sortie), qui ne fait pas partie de vos comptes. S’il vous appartient, ajoutez-le pour qu’il soit compté dans la valeur nette."
- },
- "wsinc.by_holding": {
-  "en": "By holding",
-  "zh": "按持仓",
-  "fr": "Par placement"
- },
- "wsinc.card_month_avg": {
-  "en": "A month on average",
-  "zh": "平均每月",
-  "fr": "Par mois, en moyenne"
- },
- "wsinc.card_paid_year": {
-  "en": "Received in {year}",
-  "zh": "{year}年实收",
-  "fr": "Reçu en {year}"
- },
- "wsinc.card_share": {
-  "en": "Share of spending covered",
-  "zh": "支出覆盖比例",
-  "fr": "Part des dépenses couverte"
- },
- "wsinc.closed_months_many": {
-  "en": "Averaged over {n} full months.",
-  "zh": "按 {n} 个完整月份平均计算。",
-  "fr": "Moyenne sur {n} mois complets."
- },
- "wsinc.closed_months_one": {
-  "en": "Averaged over 1 full month.",
-  "zh": "按 1 个完整月份计算。",
-  "fr": "Moyenne sur {n} mois complet."
- },
- "wsinc.empty_dividends": {
-  "en": "No dividends on record yet.",
-  "zh": "尚无分红记录。",
-  "fr": "Aucun dividende enregistré pour l’instant."
- },
- "wsinc.empty_months": {
-  "en": "No investment income on record yet.",
-  "zh": "尚无投资收入记录。",
-  "fr": "Aucun revenu de placement enregistré pour l’instant."
- },
- "wsinc.month_by_month": {
-  "en": "Month by month",
-  "zh": "逐月",
-  "fr": "Mois par mois"
- },
- "wsinc.month_open": {
-  "en": "{month} is still open, so its totals will rise.",
-  "zh": "{month}尚未结束，合计金额还会增加。",
-  "fr": "{month} n’est pas encore terminé ; ses totaux vont donc augmenter."
- },
- "wsinc.rest_together": {
-  "en": "The other {n} together",
-  "zh": "其余 {n} 只合计",
-  "fr": "Les {n} autres réunis"
- },
- "wsinc.rhythm_monthly": {
-  "en": "Every month",
-  "zh": "每月",
-  "fr": "Tous les mois"
- },
- "wsinc.rhythm_once": {
-  "en": "Once",
-  "zh": "一次",
-  "fr": "Une fois"
- },
- "wsinc.rhythm_quarterly": {
-  "en": "Every quarter",
-  "zh": "每季度",
-  "fr": "Tous les trimestres"
- },
- "wsinc.rhythm_times": {
-  "en": "{n} times",
-  "zh": "{n} 次",
-  "fr": "{n} fois"
- },
- "wsinc.row_dividends": {
-  "en": "Dividends",
-  "zh": "分红",
-  "fr": "Dividendes"
- },
- "wsinc.row_interest": {
-  "en": "Interest",
-  "zh": "利息",
-  "fr": "Intérêts"
- },
- "wsinc.row_lending": {
-  "en": "Securities lending",
-  "zh": "证券出借",
-  "fr": "Prêt de titres"
- },
- "wsinc.row_tax_withheld": {
-  "en": "Tax withheld",
-  "zh": "预扣税",
-  "fr": "Retenue d’impôt"
- },
- "wsinc.row_usual_month": {
-  "en": "Monthly average",
-  "zh": "月均支出",
-  "fr": "Moyenne mensuelle"
- },
- "wsinc.share_value": {
-  "en": "{n}%",
-  "zh": "{n}%",
-  "fr": "{n} %"
- },
- "wsinc.th_dividends_term": {
-  "en": "Dividends",
-  "zh": "分红",
-  "fr": "Dividendes"
- },
- "wsinc.th_holding": {
-  "en": "Holding",
-  "zh": "持仓",
-  "fr": "Placement"
- },
- "wsinc.th_month": {
-  "en": "Month",
-  "zh": "月份",
-  "fr": "Mois"
- },
- "wsinc.th_net": {
-  "en": "Net",
-  "zh": "净收入",
-  "fr": "Net"
- },
- "wsinc.th_pays": {
-  "en": "Pays",
-  "zh": "派息频率",
-  "fr": "Fréquence"
- },
- "wsinc.th_share": {
-  "en": "Share",
-  "zh": "占比",
-  "fr": "Part"
- },
- "wsinc.th_tax": {
-  "en": "Tax withheld",
-  "zh": "预扣税",
-  "fr": "Retenue d’impôt"
- },
- "wsinc.year_fx_note": {
-  "en": "Other currencies converted at {rates}.",
-  "zh": "外币金额按 {rates} 换算。",
-  "fr": "Autres devises converties au taux de {rates}."
  },
  "acct.kind.Chequing": {
   "en": "Chequing",

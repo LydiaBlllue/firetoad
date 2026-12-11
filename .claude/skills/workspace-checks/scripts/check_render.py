@@ -354,7 +354,7 @@ def states(src):
         import datetime as _d
         nxt = (_d.date.fromisoformat(max(r["date"] for r in imp)) + _d.timedelta(days=1)).isoformat()
         out.append(("updated yesterday", put(src, "TODAY", nxt), None))
-    out.append(("cards only", put(put(card_only(src), "SAVINGS", {}), "FIRE_GOAL", None), {"port", "perf", "fire", "coast", "income", "safe", "wsinc"}))
+    out.append(("cards only", put(put(card_only(src), "SAVINGS", {}), "FIRE_GOAL", None), {"port", "perf", "fire", "coast", "income", "safe"}))
     # balances only (2026-11-29): set up from typed balances with no statement — no spending, no
     # ledgers, no positions. Accounts and Home's net worth are all there is; every other page waits.
     def balances_only(s):
@@ -364,7 +364,7 @@ def states(src):
         s = put(put(s, "ACCT", dict(get(s, "ACCT"), documents=[])), "SUBMITTED", {})
         s = put(s, "DOC_LATEST", {})
         return put(put(put(s, "SPENDING", []), "SAVINGS", {}), "FIRE_GOAL", None)
-    out.append(("balances only", balances_only(src), {"port", "perf", "fire", "coast", "income", "safe", "wsinc",
+    out.append(("balances only", balances_only(src), {"port", "perf", "fire", "coast", "income", "safe",
                                                       "cat", "trends", "subs", "base", "budget"}))
     return out
 
