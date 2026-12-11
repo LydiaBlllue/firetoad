@@ -649,13 +649,13 @@ these jobs is deleted, not shortened.
   missing only once its closing day has passed.
 - The current month's column has a deeper background (`td.now`); the year pills are derived from
   `SUBMITTED`, never written down.
-- The last column, **Last in**, is the date the newest file of that source came, in amber with
-  its age past 30 days. Which months are missing the amber rings already say, so **no sentence
+- The last column, **Last in**, is the date the newest file of that source came, and nothing
+  else: until 2026-12-10 its age stood beside it in amber past 30 days, which said what the amber
+  ring in the next month already says (the maintainer). Which months are missing the amber rings already say, so **no sentence
   lists what is still to bring** (2026-12-10, the maintainer: until then one did, above the grid,
   naming the same sources the rings showed). **The key sits above the grid** and draws the three
   marks — received, due and not received, not due yet — each beside two or three words; it
-  replaced a paragraph under the grid that described them in prose. The amber day count needs no
-  key: it stands beside a date.
+  replaced a paragraph under the grid that described them in prose.
 - **With no statement owed at all** — every account typed by hand at setup — the card is one
   sentence saying so: no year to pick, no empty grid, no key to its marks.
 - **A source whose accounts are all closed** (2026-12-06) keeps its row and what it filed, says

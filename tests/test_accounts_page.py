@@ -59,7 +59,12 @@ class ThePage(unittest.TestCase):
         for name in ("overdueSources", "renderTracker"):
             self.assertIn("!docOwes(r, ym)", fn(name), name)
         self.assertIn("!docDone(r)", fn("headerLine"))
-        self.assertIn("!docDone(r)", fn("renderTracker"))       # no amber age on a date that will not move
+
+    def test_the_grids_last_column_is_the_date_alone(self):
+        # its age in amber said what the ring in the next month says (2026-12-10)
+        trk = fn("renderTracker")
+        self.assertNotIn("src.age_days", trk)
+        self.assertNotIn("#c98500", trk)
 
     def test_the_page_does_not_decide_which_documents_ended(self):
         self.assertRegex(PAGE, r"(?m)^const DOC_ENDED = \{\};$")          # rebuild.py fills it (live.py)
