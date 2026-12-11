@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 — 2026-12-11
 
-- **The sidebar folds away.** A button beside the name at the top folds the sidebar to a narrow strip
-  that keeps the monthly import and Settings, and the page takes the room. It stays folded
+- **The sidebar folds away.** A button beside the name at the top folds the sidebar to a narrow
+  strip that keeps the monthly import and Settings, and the page takes the room. It stays folded
   until you open it again.
 - **Investment income is part of Income.** The Investment line shows what it is made of, and a
   card below the chart shows which holdings paid it in the year. Its figures no longer add up every
@@ -18,7 +18,7 @@
 - **Clearer page names.** This month and Year are now Monthly spending and Yearly spending, and
   Income comes before them in the sidebar.
 - **Statements is part of Accounts.** An account's row says which month's statement is still
-  missing; open the account to see its year. The cards above the table and the triangles that
+  missing; open the account to see its year, each mark beside what it means. The cards above the table and the triangles that
   folded a table are gone.
 - **An account has one name everywhere.** Every page and the monthly import call an account by
   the name you gave it and the last four digits of its number, such as "Primary Chequing ·4471".
@@ -31,27 +31,23 @@
 - **Change what an account is for.** Open an account on Accounts and choose cash on hand,
   portfolio, set aside or non-financial; before anything is saved it says how the portfolio, the
   money set aside and FIRE progress change. Until the second update after it, Portfolio shows no
-  change since the previous one, which counted the account the old way. Portfolio shows no Set aside card when
-  nothing is.
+  change since the previous one, which counted the account the old way. Portfolio shows no Set
+  aside card when nothing is.
 - **Holdings is part of Portfolio.** The table of every holding sits under the three rings; click
   a slice, or its name, to list only the holdings in it, and × to see them all again.
 - **Settings and the monthly import are always in view.** The window no longer scrolls as a
   whole: the sidebar and the page scroll on their own, so the two at the foot of the sidebar stay
   put however short the window is. Scroll down a page and a slim bar at the top keeps your net
   worth and its dates.
-- **Monthly spending is gone; leave out an unusual month on Year.** Its monthly average and chart
-  are on Year now, the average a red dashed line; click a month's bar to leave it out of the
-  average or count it again. Where the FIRE target comes from opens from the target on FIRE;
+- **Leave out an unusual month on Yearly spending.** The monthly average and chart of the old
+  Monthly spending page are on Yearly spending now, the average a red dashed line; click a month's
+  bar to leave it out of the average or count it again. Where the FIRE target comes from opens from the target on FIRE;
   planned spending is changed in Settings.
 - **The sidebar lists pages only.** Accounts and Drawdown & care no longer list their cards under
   their names in the sidebar; it looked like a drop-down menu.
 - **The Updates page is gone.** Home's *Since the last update* card already showed what the newest
   update changed; it now also shows the first thing that update decided without asking you. The
   next import day is in the page header, under the day of the last one.
-- **The Statements page draws its key instead of describing it.** Above the grid, each mark sits
-  beside what it means: received, due and not received, not due yet. The paragraph under the
-  grid and the sentence listing what is still to bring are gone; the amber rings already show
-  that. The day count beside each date in amber is gone too: it said the same as the ring.
 
 ## 1.9.0 — 2026-12-10
 
