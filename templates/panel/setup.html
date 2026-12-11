@@ -507,7 +507,9 @@ table.cm input{width:100%}
       if (refused.length) { msg.className = 'hint bad'; msg.style.whiteSpace = 'pre-line'; msg.textContent = refused.join('\n'); refused = []; }
       var qa = el('div', 'qa', '<b>' + esc(W.w_how_long) + '</b>');
       var kv = el('div', 'kv');
-      [[W.w_long_1, W.w_long_1v], [W.w_long_2, W.w_long_2v], [W.w_long_3, W.w_long_3v]].forEach(function(r){
+      // the screens before categorizing, counted from the list the rail draws: the sentence said
+      // "five" after a sixth was added (2026-12-11)
+      [[W.w_long_1, W.w_long_1v], [fmt(W.w_long_2, {n: NAMES.length - 1}), W.w_long_2v], [W.w_long_3, W.w_long_3v]].forEach(function(r){
         kv.appendChild(el('span', null, esc(r[0]))); kv.appendChild(el('span', null, esc(r[1]))); });
       kv.appendChild(el('span', 'sum', esc(W.w_long_sum))); kv.appendChild(el('span', 'sum', esc(W.w_long_sumv)));
       qa.appendChild(kv);

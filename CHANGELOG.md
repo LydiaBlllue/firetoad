@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The monthly import says what is true on its screen.** When a statement, an export or a
+  balance is still missing after an import, the last step says so and lists them, instead of
+  saying the month is done. The line over each step names it; the first step's button says
+  Check, which is what it does; one answer counts once; the note about skipped questions shows
+  only when you skipped one; and the setup counts its own screens.
 - **FIRE蛙 is one name in Chinese.** The monthly import and the setup now say FIRE蛙 in their
   title and header, as the dashboard does; they used to say FIRE Toad.
 - **Clearer page names.** This month and Year are now Monthly spending and Yearly spending, and

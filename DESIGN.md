@@ -1088,6 +1088,18 @@ asks the questions an earlier import left and ends on *Finish*. Undo of the last
 with this: a wrong answer was its main use, and it refused once anything had changed since, which
 a user saw as a button that did nothing. A file not meant for the import is removed before it
 (*Remove*); a write that fails partway still puts everything back.
+
+**What the panel says is worked out from what its screen shows** (2026-12-11, the usability
+review). Five sentences had stopped being true, each left behind by a later change to the
+screen: one card that stood for two e-Transfers counted as "2 answered"; the note about skipped
+cards showed with none skipped; step 1's button said *Import 3 files* after step 2 came to look
+first; the setup said "these five screens" after a sixth was added; and Done said the month's
+import was done over three accounts' missing statements (below). So: the line over the card
+names the step — `Step 2 of 3: Check and import` — and each segment of the bar carries the same
+name for a screen reader; step 1's button says *Check 3 files*; the count under the cards is of
+cards, as `1 of 3` above them is; the note about skipped cards says how many, and only when one
+was; the setup counts its screens from the list its rail draws. The selftest's *panel words*
+walk reads these back in a browser.
 **While something runs the steps are off** (the same day: no going on while
 it imports): the bar and every button that leads to a step, as the setup's rail is off while it
 builds. The look before an import counts too; it is a few seconds.
@@ -1164,7 +1176,11 @@ candidates). After an import the Done view's heading says which month's import i
 (620ms) when the import has just ended; opened again later, it stands still. From the second
 calendar month in a row with an import, one line under the heading says the run: `You have kept
 it up to date 3 months in a row.` (`streak.py`: any day of the month counts, so late is not
-lost.) A run of one says nothing, and a broken run is never mentioned. The reason: net worth
+lost.) A run of one says nothing, and a broken run is never mentioned. When step 1 still lists
+something to get — a statement, an export, a balance — the heading says that instead, first:
+`Imported. 3 things are still missing.`, the same rows as step 1 under it and a link back to
+step 1 (`need_table` returns them, `done_head` draws them), with no toad and no run: an import
+is done, but the month is not. The reason: net worth
 falls in some months, and a reward tied to a rise would stay away in exactly the months the user
 is least willing to open the page — so net worth stays a row below, the same size whether it
 rose or fell, and no bar of progress towards the goal is drawn here (it would run backwards in

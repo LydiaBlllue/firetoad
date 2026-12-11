@@ -270,6 +270,7 @@ table.tbl tr.ok td:last-child{color:var(--muted)}
 table.tbl tr.bad td:last-child{color:var(--bad);font-weight:600}
 table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
 table.tbl td small a{color:inherit}      /* a link in a row's small line is that line's grey, not the browser's blue */
+a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to step 1, when something is still missing */
 .drop small{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
 .drop .lnk{display:block}
 .bal{padding:8px 0;border-top:1px solid var(--border)}
@@ -297,7 +298,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
 .langs-list a[aria-checked="true"]::after{content:" \2713"}
 </style>
 </head>
-<body data-base="{{BASE}}" data-cur="{{CUR}}" data-view="{{VIEW}}" data-infolder="{{INFOLDER}}" data-stepof="{{STEP_OF}}" data-first="{{FIRST}}">
+<body data-base="{{BASE}}" data-cur="{{CUR}}" data-view="{{VIEW}}" data-infolder="{{INFOLDER}}" data-stepof="{{STEP_OF}}" data-stepnames="{{STEP_NAMES}}" data-first="{{FIRST}}">
 <div class="wrap">
   {{RAIL}}
   <div class="brand"><h1>{{TITLE}}</h1><small>{{SUBTITLE}}</small>
@@ -359,6 +360,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
   var at = parseInt(document.body.getAttribute('data-view'), 10) || 1, view = at;
   var FIRST = document.body.getAttribute('data-first') === '1';
   var stepOf = document.body.getAttribute('data-stepof') || '';
+  var stepNames = []; try { stepNames = JSON.parse(document.body.getAttribute('data-stepnames') || '[]'); } catch (e) {}
   // The step changes only when the user presses something (2026-12-06: files dropped
   // on step 1 threw the page to step 2, files read threw it from step 3 back to step 2, and an
   // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v3): the
@@ -370,7 +372,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     view = v;
     document.querySelectorAll('.card.view').forEach(function(c){ c.classList.toggle('show', parseInt(c.getAttribute('data-view'), 10) === v); });
     document.querySelectorAll('#bars a').forEach(function(a){ var i = parseInt(a.getAttribute('data-go'), 10); a.className = i < v ? 'done' : (i === v ? 'on' : ''); });
-    $('stepof').textContent = stepOf.replace('{i}', v);
+    $('stepof').textContent = stepOf.replace('{i}', v).replace('{name}', stepNames[v - 1] || '');
     try { history.replaceState(null, '', location.pathname + location.search + '#v' + v); } catch (e) {}
     document.querySelectorAll('.langs-list a').forEach(function(a){ a.hash = 'v' + v; });
     if (v === 2) autoDry();
@@ -971,8 +973,11 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
     }
     function answer(it, ch){
       if (ch) {
-        // one answer for the same amount moved several times: every one of them is written
-        (it.members || [it]).forEach(function(m){ if (!answers[m.n]) answered++; keep(m, ch !== 'Not sure' && it.paidTo ? ch + '|' + it.paidTo.replace(/\|/g, ' ') : ch); });
+        // one answer for the same amount moved several times: every one of them is written, and
+        // it is one card answered — the count is of cards, as "1 of 1" above it (2026-12-11:
+        // one card for two e-Transfers said "2 answered")
+        if (!it.done) { it.done = true; answered++; }
+        (it.members || [it]).forEach(function(m){ keep(m, ch !== 'Not sure' && it.paidTo ? ch + '|' + it.paidTo.replace(/\|/g, ' ') : ch); });
         if (it.kind === 'merchant' && !it.counted) {
           it.counted = true; openOther -= (it.amount || 0);
           if (ch === 'Not sure') { unsure.n++; unsure.total += (it.amount || 0); }
@@ -982,7 +987,7 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
       // the data): their cards are not shown again
       var other = it.facts && it.facts.other;
       if (ch === 'Transfer' && it.kind === 'transfer' && other) deckItems.concat(moneyQ).forEach(function(x){
-        if (x !== it && x.kind === 'transfer' && x.facts && x.facts.other === other && !answers[x.n]) { answers[x.n] = 'Transfer'; x.auto = true; answered++; }
+        if (x !== it && x.kind === 'transfer' && x.facts && x.facts.other === other && !answers[x.n]) { answers[x.n] = 'Transfer'; x.auto = true; if (!x.done) { x.done = true; answered++; } }
       });
       idx++; while (idx < deckItems.length && deckItems[idx].auto) idx++;
       next();
@@ -1001,6 +1006,9 @@ table.tbl td small a{color:inherit}      /* a link in a row's small line is that
         } else {
           qof.textContent = T.q_cards_done;
           deck.appendChild(el('p', 'foot', esc(fmtS(T.q_done_n, {n: answered}))));
+          // what was skipped stays as it is: said only when something was, and how many
+          var skipped = deckItems.filter(function(x){ return x !== ENOUGH && !x.done; }).length;
+          var keepNote = $('qkeep'); if (keepNote) keepNote.textContent = skipped ? TN('unanswered_keep', {n: skipped}) : '';
           qend.style.display = '';
         }
       };
