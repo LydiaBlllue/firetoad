@@ -20,7 +20,7 @@ def make_app(path, version, team=TEAM, whole=True, notarised=True):
     os.makedirs(os.path.join(path, "Contents"), exist_ok=True)
     with open(os.path.join(path, "Contents", "Info.plist"), "wb") as fh:
         plistlib.dump({"CFBundleShortVersionString": version}, fh)
-    with open(os.path.join(path, "Contents", "fake.json"), "w") as fh:
+    with open(os.path.join(path, "Contents", "fake.json"), "w", encoding="utf-8") as fh:
         json.dump({"team": team, "whole": whole, "notarised": notarised}, fh)
 
 
@@ -32,7 +32,7 @@ class Sys:
     def __call__(self, cmd, capture_output=True, text=False, check=False):
         self.calls.append(cmd)
         out = lambda rc, s="": subprocess.CompletedProcess(cmd, rc, s if text else s.encode(), s if text else s.encode())
-        meta = lambda app: json.load(open(os.path.join(app, "Contents", "fake.json")))
+        meta = lambda app: json.load(open(os.path.join(app, "Contents", "fake.json"), encoding="utf-8"))
         if cmd[0] == "codesign" and cmd[1] == "-dv":
             return out(0, f"Identifier=x\nTeamIdentifier={meta(cmd[-1])['team']}\n")
         if cmd[0] == "codesign":
@@ -113,7 +113,7 @@ class Install(unittest.TestCase):
 
     def wait(self, version, **kw):
         make_app(os.path.join(self.box, "staged", "FIRE Toad.app"), version, **kw)
-        with open(os.path.join(self.box, "staged.json"), "w") as fh:
+        with open(os.path.join(self.box, "staged.json"), "w", encoding="utf-8") as fh:
             json.dump({"version": version}, fh)
 
     def test_swaps_in_the_new_app(self):

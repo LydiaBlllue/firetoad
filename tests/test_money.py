@@ -196,9 +196,9 @@ class Migrate21to22(unittest.TestCase):
         self.assertEqual(doc["rates"], {"USD": [["2026-10-01", 1.36, "broker"], ["2026-11-02", 1.37, "broker"]],
                                         "CNY": [["2026-10-15", 0.19, "owner"]]})
         self.assertFalse(os.path.exists(layout.path(ws, "fx.json")))
-        self.assertNotIn("cadPerUnit", json.load(open(layout.path(ws, "foreign.json"))))
+        self.assertNotIn("cadPerUnit", json.load(open(layout.path(ws, "foreign.json"), encoding="utf-8")))
         self.assertFalse(os.path.exists(layout.path(ws, "fx.json")))
-        prof = json.load(open(layout.path(ws, "profile.json")))
+        prof = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8"))
         self.assertEqual((prof["schema"], prof["home"]), (22, "CAD"))
 
     def test_with_the_banks_series_the_brokers_rate_is_set_aside(self):
@@ -208,7 +208,7 @@ class Migrate21to22(unittest.TestCase):
                             "benchmark": {"symbol": "VT"}, "usdcad": [["2026-09-04", 1.384]]}})
         self.assertEqual(money.read(ws)["rates"], {"USD": [["2026-09-04", 1.384, "boc"]]})
         self.assertEqual(money.read(ws)["asof"], "2026-09-06")
-        pr = json.load(open(layout.path(ws, "prices.json")))
+        pr = json.load(open(layout.path(ws, "prices.json"), encoding="utf-8"))
         self.assertNotIn("usdcad", pr)
         self.assertEqual(pr["source"], {"benchmark": "x"})
 

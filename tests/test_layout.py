@@ -51,13 +51,13 @@ class Path(unittest.TestCase):
     def test_flat_workspace_returns_the_flat_file_while_it_exists(self):
         os.makedirs(os.path.join(self.root, "findata"))
         flat = os.path.join(self.root, "findata", "plan.json")
-        open(flat, "w").close()
+        open(flat, "w", encoding="utf-8").close()
         self.assertEqual(layout.path(self.root, "plan.json"), flat)
         self.assertFalse(layout.is_split(self.root))
 
     def test_once_the_folder_exists_the_flat_file_is_ignored(self):
         layout.ensure(self.root)
-        open(os.path.join(self.root, "findata", "plan.json"), "w").close()
+        open(os.path.join(self.root, "findata", "plan.json"), "w", encoding="utf-8").close()
         p = layout.path(self.root, "plan.json")
         self.assertIn("register", p)
 
@@ -78,7 +78,7 @@ class TheAppsOwnFolder(unittest.TestCase):
 
     def test_a_folder_under_the_old_name_is_renamed_with_what_is_in_it(self):
         os.makedirs(os.path.join(self.root, ".jade", "log"))
-        open(os.path.join(self.root, ".jade", "settings.json"), "w").write("{}")
+        open(os.path.join(self.root, ".jade", "settings.json"), "w", encoding="utf-8").write("{}")
         d = layout.state_dir(self.root)
         self.assertEqual(sorted(os.listdir(self.root)), [".firetoad"])
         self.assertEqual(sorted(os.listdir(d)), ["log", "settings.json"])
@@ -97,12 +97,12 @@ class TheAppsOwnFolder(unittest.TestCase):
 
     def test_a_live_holder_under_the_old_lock_name_is_still_a_holder(self):
         import jlock, json
-        json.dump({"pid": os.getppid(), "verb": "import", "since": "2026-01-01T00:00:00"}, open(os.path.join(self.root, ".jade.lock"), "w"))
+        json.dump({"pid": os.getppid(), "verb": "import", "since": "2026-01-01T00:00:00"}, open(os.path.join(self.root, ".jade.lock"), "w", encoding="utf-8"))
         self.assertEqual(jlock.held_by_other(self.root), "import")
 
     def test_a_dead_holder_under_the_old_lock_name_is_cleared(self):
         import jlock, json
-        json.dump({"pid": 2 ** 22 + 12345, "verb": "import", "since": "2026-01-01T00:00:00"}, open(os.path.join(self.root, ".jade.lock"), "w"))
+        json.dump({"pid": 2 ** 22 + 12345, "verb": "import", "since": "2026-01-01T00:00:00"}, open(os.path.join(self.root, ".jade.lock"), "w", encoding="utf-8"))
         self.assertIsNone(jlock.held_by_other(self.root))
         self.assertFalse(os.path.exists(os.path.join(self.root, ".jade.lock")))
 

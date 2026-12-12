@@ -72,7 +72,7 @@ class BlankFolder(unittest.TestCase):
         d = tempfile.mkdtemp(prefix="ft_notblank_")
         try:
             os.makedirs(os.path.join(d, "findata", "register"))
-            json.dump({"schema": 19}, open(os.path.join(d, "findata", "register", "profile.json"), "w"))
+            json.dump({"schema": 19}, open(os.path.join(d, "findata", "register", "profile.json"), "w", encoding="utf-8"))
             self.assertFalse(rebuild.blank(d))
             self.assertFalse(check_data.not_set_up(d))
         finally:

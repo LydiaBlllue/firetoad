@@ -583,7 +583,7 @@ def build(out):
         for m in filed.get(d["key"], []):
             stamp = m.replace("-", "") + "26"
             orig = d["file"].replace("<Month D, YYYY>", dt.date(int(m[:4]), int(m[5:]), 5).strftime("%B %-d, %Y")).replace("<date>", m + "-26")
-            open(os.path.join(arc, f"{stamp}_{d['tags'][0]}_{orig}"), "w").close()
+            open(os.path.join(arc, f"{stamp}_{d['tags'][0]}_{orig}"), "w", encoding="utf-8").close()
     return dict(P=P, net_worth=net_worth, invested=r2(invested), dry_pct=dry_pct, tickers=tickers, n_acts=len(acts))
 
 

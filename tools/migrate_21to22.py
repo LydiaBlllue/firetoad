@@ -107,8 +107,8 @@ def main(argv):
     if prices and "usdcad" in prices:
         prices.pop("usdcad")
         (prices.get("source") or {}).pop("usdcad", None)
-        json.dump(prices, open(prp, "w"), indent=1)
-        open(prp, "a").write("\n")
+        json.dump(prices, open(prp, "w", encoding="utf-8"), indent=1)
+        open(prp, "a", encoding="utf-8").write("\n")
     if fgn and "cadPerUnit" in fgn:
         fgn.pop("cadPerUnit")
         dump(gp, fgn)

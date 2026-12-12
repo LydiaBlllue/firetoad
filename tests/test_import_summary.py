@@ -22,9 +22,9 @@ class Summary(unittest.TestCase):
     def setUp(self):
         self.ws = tempfile.mkdtemp(prefix="ft_summary_")
         layout.ensure(self.ws)
-        json.dump({"buckets": [{"key": "dry", "target": [2, 5]}]}, open(layout.path(self.ws, "rules.json"), "w"))
-        json.dump({}, open(layout.path(self.ws, "plan.json"), "w"))
-        with open(layout.path(self.ws, "spending.csv"), "w", newline="") as fh:
+        json.dump({"buckets": [{"key": "dry", "target": [2, 5]}]}, open(layout.path(self.ws, "rules.json"), "w", encoding="utf-8"))
+        json.dump({}, open(layout.path(self.ws, "plan.json"), "w", encoding="utf-8"))
+        with open(layout.path(self.ws, "spending.csv"), "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh); w.writerow(["date", "amount", "currency", "category", "note"])
             w.writerows([["2026-07-03", "900.00", "CAD", "Groceries", "SHOP [C/20260720]"],
                          ["2026-07-25", "400.00", "CAD", "Dining", "CAFE [C/20260820]"],

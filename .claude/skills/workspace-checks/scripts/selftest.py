@@ -62,7 +62,7 @@ def stage(root, dst):
     os.makedirs(os.path.join(dst, "inbox"))
     os.makedirs(os.path.join(dst, "archive"))
     for f in os.listdir(os.path.join(root, "archive")):
-        open(os.path.join(dst, "archive", f), "w").close()
+        open(os.path.join(dst, "archive", f), "w", encoding="utf-8").close()
 
 
 def checker(cwd, script):
@@ -1299,7 +1299,7 @@ def csv_download_check(root, base):
     us = lambda d: f"{d[5:7]}/{d[8:10]}/{d[:4]}"
     dl = [[us(r["date"]), r["description"], f"{-float(r['amount']):.2f}" if float(r["amount"]) < 0 else "",
            f"{float(r['amount']):.2f}" if float(r["amount"]) > 0 else "", r["balance"]] for r in keep[-4:] + back]
-    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="") as f:
+    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows(reversed(dl))
     upd = lambda *a: subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "update.py"),
                                      ".", "--write", *a], cwd=ws, capture_output=True, text=True, timeout=300)
@@ -1320,7 +1320,7 @@ def csv_download_check(root, base):
     acc = next(a for a in json.load(open(ap_, encoding="utf-8"))["accounts"] if a["key"] == acc["key"])
     buys = [("09/02/2026", "CORNER GROCER OTTAWA ON", 23.40), ("09/03/2026", "BOOKSHOP OTTAWA ON", 18.00),
             ("09/04/2026", "CORNER GROCER OTTAWA ON", 11.25)]
-    with open(os.path.join(ws, "inbox", "card-activity.csv"), "w", newline="") as f:
+    with open(os.path.join(ws, "inbox", "card-activity.csv"), "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows([[d, m, f"{a:.2f}", ""] for d, m, a in buys])
     owed = round(-float(acc["balance"]) + sum(a for _, _, a in buys), 2)
     n0 = len(list(csv.DictReader(open(sp, encoding="utf-8"))))
@@ -1376,14 +1376,14 @@ def csv_layouts_check(root, base):
         if got != want or rows != amts:
             out.append(f"  ✗ csv layouts: {name} read as {got} with {rows}, expected {want} with {amts}")
     p = os.path.join(d, "cut.csv")
-    open(p, "w").write("Filter,Date,Description,Sub-description,Type of Transaction,Amount,Balance\n"
+    open(p, "w", encoding="utf-8").write("Filter,Date,Description,Sub-description,Type of Transaction,Amount,Balance\n"
                        + "".join(f",2026-10-01,POS purchase,SHOP{i},Debit,-1.00,{999 - i:.2f}\n" for i in range(100)))
     try:
         csv_bank.parse(p, csv_bank.spec_of("scotia")); out.append("  ✗ csv layouts: a Scotiabank download of exactly 100 rows was read")
     except PE:
         pass
     p = os.path.join(d, "bmo_two.csv")
-    open(p, "w").write("First Bank Card,Transaction Type,Date Posted, Transaction Amount,Description\n"
+    open(p, "w", encoding="utf-8").write("First Bank Card,Transaction Type,Date Posted, Transaction Amount,Description\n"
                        "'0',CREDIT,20261002,2100.0,[DN]PAYROLL CO\n\n"
                        "First Bank Card,Transaction Type,Date Posted, Transaction Amount,Description\n"
                        "'0',CREDIT,20261031,0.3,[IN]\n")
@@ -1391,7 +1391,7 @@ def csv_layouts_check(root, base):
         csv_bank.parse(p, csv_bank.spec_of("bmo")); out.append("  ✗ csv layouts: a BMO download with two accounts' rows was read")
     except PE:
         pass
-    p = os.path.join(d, "odd.csv"); open(p, "w").write("Posted,What,Value\n2026-10-01,CAFE,-4.50\n")
+    p = os.path.join(d, "odd.csv"); open(p, "w", encoding="utf-8").write("Posted,What,Value\n2026-10-01,CAFE,-4.50\n")
     if csv_bank.detect(p):
         out.append("  ✗ csv layouts: a layout nobody described was recognised as a bank's")
     return out or [f"  ✓ csv layouts: {len(cases)} bank layouts recognised and read with money out negative; "
@@ -1480,7 +1480,7 @@ def ofx_download_check(root, base):
     sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard"))
     from parsers import ofx as ofx_
     p = os.path.join(base, "rbc_shape.ofx")
-    open(p, "w").write("OFXHEADER:100\n<OFX>\n <BANKMSGSRSV1>\n  <STMTTRNRS>\n   <STMTRS>\n    <CURDEF>CAD\n    <BANKACCTFROM>\n"
+    open(p, "w", encoding="utf-8").write("OFXHEADER:100\n<OFX>\n <BANKMSGSRSV1>\n  <STMTTRNRS>\n   <STMTRS>\n    <CURDEF>CAD\n    <BANKACCTFROM>\n"
                        "     <ACCTID>012345024471\n     <ACCTTYPE>CHECKING\n    </BANKACCTFROM>\n    <BANKTRANLIST>\n"
                        "     <STMTTRN>\n      <TRNTYPE>DEBIT\n      <DTPOSTED>20261002120000[-5:EST]\n      <TRNAMT>-20.00\n"
                        "      <FITID>A1\n      <NAME>TO FIND &amp; SAVE                  \n     </STMTTRN>\n"
@@ -1611,7 +1611,7 @@ def demo_clear_check(root, base):
     arc = os.path.join(ws, "archive")
     keep = ["20261026_TD_CHQ4021_Chequing Statement-4021 2026-10-26.pdf", "README.txt"]
     for f in keep:
-        open(os.path.join(arc, f), "w").close()
+        open(os.path.join(arc, f), "w", encoding="utf-8").close()
     tags = {t for d in json.load(open(layout.path(ws, "accounts.json"), encoding="utf-8"))["documents"]
             for t in d.get("tags", [])}
     demo = lambda: [f for f in os.listdir(arc) if re.match(r"\d{8}_", f) and any(f[9:].startswith(t + "_") for t in tags)]
@@ -2526,7 +2526,7 @@ def statement_review_check(root, base):
     us = lambda d: f"{d[5:7]}/{d[8:10]}/{d[:4]}"
     dl = [[us(x["date"]), x["description"], f"{-float(x['amount']):.2f}" if float(x["amount"]) < 0 else "",
            f"{float(x['amount']):.2f}" if float(x["amount"]) > 0 else "", f"{float(x['balance']):.2f}"] for x in full_chq[-6:] + extra]
-    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="") as fh:
+    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="", encoding="utf-8") as fh:
         csv.writer(fh).writerows(dl)
     rc, out = go(ws)
     now = rows_of(layout.path(ws, chq["ledger"]))
@@ -2625,7 +2625,7 @@ def write_check(root, base):
     arc = os.path.join(ws, "archive")
     os.makedirs(arc, exist_ok=True)
     os.rename(arc, arc + ".aside")
-    open(arc, "w").close()
+    open(arc, "w", encoding="utf-8").close()
     try:
         rc, out = go("--write")
     finally:
@@ -3139,7 +3139,7 @@ def local_app_check(root, base):
         if req("POST", tok + "/api/import", {"write": False}, {"Content-Type": "application/json", "Origin": "http://127.0.0.1:1"})[0] != 403:
             bad.append("a POST from another origin was not refused")
         lock = os.path.join(ws, ".firetoad.lock")
-        json.dump({"pid": os.getpid(), "verb": "import", "since": "now"}, open(lock, "w"))
+        json.dump({"pid": os.getpid(), "verb": "import", "since": "now"}, open(lock, "w", encoding="utf-8"))
         st, body = req("POST", tok + "/api/import", {"write": True})
         if st != 409:
             bad.append(f"an import while the lock is held got {st}, not 409")
@@ -3390,7 +3390,7 @@ def local_app_setup_check(root, base):
     ws2, two2 = copies["cli"]
     for mm in two2:
         shutil.copy(mm["file"], os.path.join(ws2, "inbox"))
-    ap = os.path.join(base, "wiz_answers.json"); json.dump(answers or {}, open(ap, "w"))
+    ap = os.path.join(base, "wiz_answers.json"); json.dump(answers or {}, open(ap, "w", encoding="utf-8"))
     r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=ws2, capture_output=True, text=True, timeout=600)
     if r.returncode not in (0, 2):
         bad.append(f"wizard.py --apply exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
@@ -3537,7 +3537,7 @@ def local_app_nofiles_check(root, base):
         bad += nofiles_shape(ws)
         out = run("check_data.py", ["."], ws)
         bad += [l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
-        ap = os.path.join(base, "nof_answers.json"); json.dump(nofiles_answers(), open(ap, "w"))
+        ap = os.path.join(base, "nof_answers.json"); json.dump(nofiles_answers(), open(ap, "w", encoding="utf-8"))
         r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=cli, capture_output=True, text=True, timeout=600)
         if r.returncode != 0:
             bad.append(f"wizard.py --apply with no file exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])

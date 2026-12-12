@@ -1,0 +1,39 @@
+# The same checks on Windows (2026-12-12, before the Windows app): the unit tests and the selftest,
+# on GitHub's Windows machine, for every pull request and every push to main. The maintainer
+# works on a Mac, so this is where the tool first meets Windows — its encodings, its paths, its
+# Recycle Bin and Credential Manager (host.py), its processes (jlock.py). Nothing here reaches the
+# internet on the tool's behalf, and no key is kept: the same two switches every test run sets.
+name: Windows
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    env:
+      FIRETOAD_OFFLINE: "1"
+      FIRETOAD_AI_NO_KEYCHAIN: "1"
+      # The log is a pipe, which Windows writes in its own code page; the checks print ✓ and
+      # Chinese. Files are not touched by this: every open() names UTF-8 (tests/test_encoding.py).
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"     # the Python the packaged app is built with (build/build.py)
+      - run: python -m pip install --disable-pip-version-check pypdf cryptography
+      - name: Unit tests
+        run: python -m unittest discover -s tests
+      - name: Selftest
+        run: python .claude/skills/workspace-checks/scripts/selftest.py .

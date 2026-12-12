@@ -33,7 +33,7 @@ def old_workspace():
     shutil.copytree(os.path.join(FIX9, "findata"), os.path.join(ws, "findata"))
     for d in ("archive", "dashboards", "inbox"):
         os.makedirs(os.path.join(ws, d))
-    with open(os.path.join(ws, "dashboards", "finance_dashboard.html"), "w") as fh:
+    with open(os.path.join(ws, "dashboards", "finance_dashboard.html"), "w", encoding="utf-8") as fh:
         fh.write("<p>the page an older version built</p>")
     return ws
 
@@ -106,7 +106,7 @@ class Converts(unittest.TestCase):
         self.assertEqual(convert.schema_of_workspace(self.ws), want)
         self.assertEqual(digest(os.path.join(res["backup"], "findata")), before)     # the backup is the folder as it was
         self.assertTrue(convert.money_ok(self.ws), "the converted money does not add up")
-        self.assertIn("const TODAY", open(os.path.join(self.ws, "dashboards", "finance_dashboard.html")).read())
+        self.assertIn("const TODAY", open(os.path.join(self.ws, "dashboards", "finance_dashboard.html"), encoding="utf-8").read())
         self.assertFalse(convert.needed(self.ws, "x"))
         self.assertIsNone(convert.run(self.ws, version="x"))                         # current: nothing to do
 
@@ -122,7 +122,7 @@ class Converts(unittest.TestCase):
     def test_a_held_lock_converts_nothing(self):
         import jlock
         lock = jlock.path(self.ws)
-        with open(lock, "w") as fh:     # another live process: this test's parent
+        with open(lock, "w", encoding="utf-8") as fh:     # another live process: this test's parent
             fh.write('{"pid": %d, "verb": "import"}' % os.getppid())
         before = digest(os.path.join(self.ws, "findata"))
         res = convert.run(self.ws, refresh=lambda: sync_into(self.ws), say=lambda *_: None)
@@ -157,7 +157,7 @@ class Schema23(unittest.TestCase):
     def test_a_failed_step_puts_owner_md_back(self):
         def damage(ws):
             os.rename(os.path.join(ws, "OWNER.md"), os.path.join(ws, "USER.md"))
-            open(os.path.join(ws, ".firetoad", "identified.json"), "w").write("{}")
+            open(os.path.join(ws, ".firetoad", "identified.json"), "w", encoding="utf-8").write("{}")
         ident = read(self.ws, os.path.join(".firetoad", "identified.json"))
         with mock.patch.object(convert, "schema_of_tool", return_value=99), \
              mock.patch.object(convert.migrate, "main", breaks_and_fails(damage)):
@@ -176,8 +176,8 @@ class Restores(unittest.TestCase):
 
         def damage(ws):
             shutil.rmtree(os.path.join(ws, "findata", "ledgers"), ignore_errors=True)
-            open(os.path.join(ws, "findata", "half-written.json"), "w").write("{")
-            open(os.path.join(ws, "dashboards", "finance_dashboard.html"), "w").write("broken")
+            open(os.path.join(ws, "findata", "half-written.json"), "w", encoding="utf-8").write("{")
+            open(os.path.join(ws, "dashboards", "finance_dashboard.html"), "w", encoding="utf-8").write("broken")
         self.ahead = [mock.patch.object(convert, "schema_of_tool", return_value=99),
                       mock.patch.object(convert.migrate, "main", breaks_and_fails(damage))]
         for p in self.ahead:
