@@ -380,7 +380,8 @@ python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
 - `check_design.py` — DESIGN.md's mechanical rules, including S4, which checks that the page
   counts, lists, paths and images DESIGN.md and README.md state about themselves are still true.
 - `check_render.py` — headless Chromium at 800 / 1120 / 1440 / 1760px: every page draws, nothing scrolls
-  sideways, a chart's **painted** width really grows with the window, and no `undefined` reaches
+  sideways, the header clear of the content column's scrollbar, and in a 2400px full-screen window
+  the sidebar at the left edge and the scrollbar at the right one, a chart's **painted** width really grows with the window, and no `undefined` reaches
   the screen; in a 700 and 800px-tall window every sidebar entry can be reached (R6); and the
   page drawn for every kind of user — invested or not, a FIRE goal or not, cards only — with
   each page drawing, Home's cards all carrying a number, and nothing in the sidebar that user

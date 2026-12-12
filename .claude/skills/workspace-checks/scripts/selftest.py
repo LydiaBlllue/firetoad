@@ -605,6 +605,16 @@ def m_render_side_no_strip(r):
 def m_render_strip_unnamed(r):
     # folded, the toad shows no words and nothing names it: a screen reader says "button"
     edit(r, main_dash(r), lambda s: s.replace('[[$("brand"), T("nav.home")], [tp,', '[[tp,', 1))
+def body_capped(s):
+    # the page capped and centred again: in a full-screen window the sidebar floats off the left edge
+    return s.replace("min-width:800px;margin:0;height:100vh", "min-width:800px;max-width:1760px;margin:0 auto;height:100vh", 1)
+def m_design_body_capped(r):
+    edit(r, main_dash(r), body_capped)
+def m_render_side_off_edge(r):
+    edit(r, main_dash(r), body_capped)
+def m_render_scrollbar_over_head(r):
+    # the column's scrollbar back on its right edge, over the header's right-aligned figures
+    edit(r, main_dash(r), lambda s: s.replace("margin-right:-28px;padding:38px 28px 72px 0", "padding:38px 0 72px", 1))
 def m_render_empty_card(r):
     # Home fills a card even when it has no number for it
     edit(r, main_dash(r), lambda s: s.replace("    const html = C[k]();\n    if(html) shown.push({k, html});",
@@ -721,6 +731,9 @@ CASES = [
     ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),
     ("R12", "the sidebar does not fold to a strip",          m_render_side_no_strip, "render"),
     ("R12", "a button in the strip has no name",            m_render_strip_unnamed, "render"),
+    ("L1", "the page capped on body, not on the column",      m_design_body_capped, "dash"),
+    ("R2", "the sidebar off the window's edge in full screen", m_render_side_off_edge, "render"),
+    ("R2", "the column's scrollbar over the header",          m_render_scrollbar_over_head, "render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),
     ("R7", "a spending page shown with no statement",       m_render_spending_shown, "render"),
     ("R7", "one of a thing, said with a plural",            m_render_one_plural,  "render"),

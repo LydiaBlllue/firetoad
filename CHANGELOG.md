@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The sidebar stays at the window's left edge at any width.** In a window wider than 1760px —
+  full screen on a large display — it used to float with blank page to its left; now the content
+  is what is centred. The button that folds the sidebar is always shown, faintly, instead of only
+  under the pointer, and the scrollbar no longer covers the end of the net worth and dates at the
+  top right.
 - **Surplus each month is on Income.** Under the year's income, a row for each whole month —
   income from work, spent, what was left and the savings rate — and their average. Home's surplus
   card, which counted gifts and investment income as earned, is gone.

@@ -196,11 +196,17 @@ def check(path):
     bodycss = body.group(1) if body else ""
     if "min-width:800px" not in bodycss.replace(" ", ""):
         err("L1", "body is missing min-width:800px (DESIGN.md §4: below 1120px cards stack and tables drop their .opt columns)")
-    mw = re.search(r'max-width:\s*(\d+)px', bodycss)
+    # The cap is on the content column, never on body (2026-12-12): a capped body is centred in a
+    # wide window, and the sidebar leaves the window's left edge with blank page beside it.
+    if re.search(r'max-width\s*:', bodycss):
+        err("L1", "body has a max-width — in a window wider than it the sidebar leaves the window's left edge; "
+                  "cap .main-col instead (DESIGN.md §4)")
+    col = re.search(r'\.main-col\s*\{([^}]*)\}', css)
+    mw = re.search(r'max-width:\s*(\d+)px', col.group(1)) if col else None
     if not mw:
-        err("L1", "body is missing a max-width (§4 expects 1760px)")
+        err("L1", ".main-col is missing a max-width (§4 expects 1640px)")
     elif int(mw.group(1)) < 1600:
-        warn("L1", f"body max-width is {mw.group(1)}px; §4 widened it to 1760px for the 32\" screen")
+        warn("L1", f".main-col max-width is {mw.group(1)}px; §4 has it at 1640px for the 32\" screen")
     # One width query is the design (2026-11-03): below 1120px what would run past the page
     # collapses. Any other is a second layout nobody checks.
     for m in re.finditer(r'@media([^{]*)\{', css):
@@ -323,10 +329,10 @@ def check(path):
                     if listed != names:
                         err("S4", f'DESIGN.md §4 lists {sec} as "{" · ".join(listed)}" '
                                   f'but NAV has "{" · ".join(names)}"')
-            d_w = re.search(r'min-width:\s*(\d+)px;\s*max-width:\s*(\d+)px', spec)
+            d_w = re.search(r'`body` is `min-width:\s*(\d+)px`.*?`\.main-col` is `max-width:\s*(\d+)px`', spec, re.S)
             if d_w and b_min and mw and (d_w.group(1), d_w.group(2)) != (b_min.group(1), mw.group(1)):
-                err("S4", f"DESIGN.md §4 says body is {d_w.group(1)}–{d_w.group(2)}px; "
-                          f"this file has {b_min.group(1)}–{mw.group(1)}px")
+                err("S4", f"DESIGN.md §4 says body is at least {d_w.group(1)}px and .main-col at most {d_w.group(2)}px; "
+                          f"this file has {b_min.group(1)}px and {mw.group(1)}px")
             d_h, f_h = re.search(r'--headh:\s*(\d+)px', spec), css_var(css, "--headh")
             if d_h and f_h and d_h.group(1) + "px" != f_h:
                 err("S4", f"DESIGN.md §5a says --headh:{d_h.group(1)}px; this file has {f_h}. "
