@@ -59,7 +59,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +81,8 @@ import live  # noqa: E402  whether an account is still in use (live.py)
 import names as naming  # noqa: E402  what an account is called on every screen
 import money as currency  # noqa: E402  money.py, the table of exchange rates (schema 22); money() below formats an amount
 import rates  # noqa: E402  the Bank of Canada's rates, fetched into that table
+import prices  # noqa: E402  the benchmark's prices, after every import
+import afterwrite  # noqa: E402  rebuild, re-point the fingerprint, check the money
 import snapshots  # noqa: E402  the copy in .undo/ a failed write is put back from
 import tempfile
 from clock import clock  # noqa: E402
@@ -1821,11 +1822,6 @@ def look_questions(ws, plan):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def _script(script, args, root):
-    p = subprocess.run([sys.executable, script] + args, cwd=root, capture_output=True, text=True)
-    return p.returncode, p.stdout + p.stderr
-
-
 # ---------------------------------------------------------------- run / main
 def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_unnamed=False, answers=None, ok=False):
     """The import (verbs.py). `hand` is the list of transcriptions --hand reads from its file;
@@ -1860,7 +1856,6 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     for h in hand:
         plan.hand[os.path.basename(h["file"])] = h
     summary = {"date": ws.today.isoformat(), "written": False}
-    run = _script
     # Seconds per stage (2026-11: nothing said how long an import took, so two could not
     # be compared). Tokens are the session's, not this script's: the app's usage view has them.
     t0 = time.monotonic(); secs = {}
@@ -1950,8 +1945,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
         # run after 1.0.1): only that file is written, then the page is rebuilt.
         only = Plan(); only.interest = plan.interest
         write_plan(ws, only)
-        run(os.path.join(HERE, "rebuild.py"), [".", "--write"], root)
-        run(os.path.join(HERE, "preflight.py"), [".", "--reseed"], root)
+        afterwrite.rebuild(root)
+        afterwrite.reseed(root)
         say(f"  card interest recorded for {len(plan.interest)} statement(s) already filed.")
     if not (plan.archive or plan.delete):
         say("  nothing to import.")
@@ -1978,8 +1973,12 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
         lap("write")
         # The benchmark's prices, for the Performance page: the one step that goes online, so a
         # failure is said and the import goes on — the last prices stay, and D27 says how old.
-        prc, pout = run(os.path.join(HERE, "prices.py"), [".", "--write", "--if-needed"], root)
-        say("  prices: " + (pout.strip().splitlines()[-1].strip() if pout.strip() else f"exit {prc}"))
+        try:
+            pr = prices.run(root, write=True, if_needed=True)
+            pout = next((l.strip() for l in reversed(pr["lines"]) if l.strip()), f"exit {pr['rc']}")
+        except Exception as e:  # noqa: BLE001  the one step that goes online: said, and the import goes on
+            pout = f"✗ prices not refreshed ({type(e).__name__}: {e}); the last ones stay"
+        say("  prices: " + pout)
         # then the exchange rates (rates.py): after the prices, which say the benchmark's currency
         # (in this process, so its own try: a rate that cannot be fetched or merged is said, and
         # the import goes on with the last ones — D9 says how old they are)
@@ -1999,24 +1998,23 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     except BaseException as e:            # a crash, a SystemExit, Ctrl-C: none of it may leave the books torn
         snapshots.restore(root, snap)
         snapshots.drop(root)
-        run(os.path.join(HERE, "rebuild.py"), [".", "--write"], root)
+        afterwrite.rebuild(root)
         say(f"  ✗ the write failed ({type(e).__name__}: {e}). findata/ and inbox/ are back as they were — nothing was written.",
             loud_line=True)
         return 1, summary
     summary.update(written=True, changed=changed, noticed=noticed, record=rec)
 
-    rc, out = run(os.path.join(HERE, "rebuild.py"), [".", "--write"], root)
+    rebuilt, out = afterwrite.rebuild(root)
     lap("rebuild")
-    say("\n  rebuild: " + (out.strip().splitlines()[-1].strip() if out.strip() else f"exit {rc}"))
-    findings = []
+    say("\n  rebuild: " + next((l.strip() for l in reversed(out) if l.strip()), "done" if rebuilt else "failed"))
     # The import ends with the money checks only; the page is checked when asked (checks.py).
-    for script, args in (("check_data.py", [".", "--money"]),):
-        rc2, out2 = run(os.path.join(CHECKS, script), args, root)
-        findings += [l.strip() for l in out2.splitlines() if l.strip().startswith(("✗", "⚠"))]
+    ok, found = afterwrite.money(root)
+    findings = ([] if rebuilt else [f"✗ the rebuild failed: {out[-1]}"]) \
+        + (found if ok else [f"✗ check_data.py did not finish: {found[-1]}"])
     summary["findings"] = findings
     lap("checks")
     summary["seconds"] = secs
-    run(os.path.join(HERE, "preflight.py"), [".", "--reseed"], root)
+    afterwrite.reseed(root)
     snapshots.drop(root)     # finished: the copy was only for a write that fails
     say("")
     for c in changed:

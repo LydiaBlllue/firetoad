@@ -230,7 +230,10 @@ reads `what`; the categories keep English keys and get a screen name per languag
 (`categories.label`); step 2 draws the look's returned summary as a card, the lines folded. The server
 (`local-app/scripts/server.py`) holds **no financial logic**: each route is one call into a
 script's `run()` — `status`, `update`, `confirm` — and the import still rebuilds
-through `rebuild.py`; the browser reloads the file. One lock file (`.firetoad.lock`, `jlock.py` in the
+through `rebuild.py`; the browser reloads the file. Every verb that writes ends the same way,
+**`afterwrite.py`** in the update-dashboard scripts (2026-12-12): rebuild, re-point preflight's
+fingerprint, check the money — called in this process, never as a second Python (iOS has none to
+start), each step asked whether it finished, and a rebuild that did not is said, never "rebuilt". One lock file (`.firetoad.lock`, `jlock.py` in the
 update-dashboard scripts) makes it one writer at a time **through either door** — the app takes
 it around every verb, and `update`, `confirm` and `balance` refuse to write while another live
 process holds it — and its log is `.firetoad/log/` (both ignored by git). The dashboard's header
@@ -266,8 +269,9 @@ and never anyone's data), the same `app.py` is the entry: the first launch asks 
 folder or makes one — a made one holds the tool and a profile.json marked `blank`, no demo data (remembered in the system's application-support folder, outside the
 workspace), and every launch compares the folder's tool copy with the app's (`sync.pending`, the sync's own
 rules) — the packaged app brings the copy up to its own version by itself, without a word, since
-that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. Inside
-the app the binary doubles as the interpreter for the core's own subprocess calls. Released
+that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. The core
+runs its own scripts in this process; the binary doubles as an interpreter only for converting an
+older folder (`convert.py` runs the folder's own copy of the tool). Released
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
 wizard — the setup skill's interview in six screens and a seventh step, categorizing, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first

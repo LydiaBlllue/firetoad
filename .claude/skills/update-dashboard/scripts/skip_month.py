@@ -24,7 +24,6 @@ Then the page is rebuilt and the money checks run, as after every write.
 import argparse
 import os
 import re
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,9 +32,9 @@ import clock  # noqa: E402
 import layout  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import verbs  # noqa: E402
+import afterwrite  # noqa: E402  what follows every write
 from update import jload, jsave  # noqa: E402
 
-CHECKS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "workspace-checks", "scripts")
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 USER = {"t": "usual.skip_user"}
 KEY = "skipMonths"
@@ -94,16 +93,7 @@ def run(root, month, undo=False, write=False, say=None):
     plan.setdefault("changed", {})[KEY] = today
     jsave(path, plan)
     res["written"] = True
-    for script, args in ((os.path.join(HERE, "rebuild.py"), [".", "--write"]),
-                         (os.path.join(HERE, "preflight.py"), [".", "--reseed"])):
-        subprocess.run([sys.executable, script] + args, cwd=root, capture_output=True, text=True)
-    out = subprocess.run([sys.executable, os.path.join(CHECKS, "check_data.py"), ".", "--money"],
-                         cwd=root, capture_output=True, text=True).stdout
-    res["findings"] = [l.strip() for l in out.splitlines() if l.strip().startswith(("✗", "⚠"))]
-    emit("  written; the page is rebuilt." + ("" if not res["findings"] else "\n  the checkers found:"))
-    for f in res["findings"]:
-        emit("  " + f)
-    return verbs.result(res, 2 if any(f.startswith("✗") for f in res["findings"]) else 0, lines)
+    return verbs.result(res, afterwrite.run(root, res, emit), lines)
 
 
 def main(argv):

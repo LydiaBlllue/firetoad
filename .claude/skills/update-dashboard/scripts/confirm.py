@@ -22,7 +22,7 @@ with a category too -- money to family, rent -- and is then written to spending.
 income, Own money, Paid back) and its ledger row is retyped; a same-size e-Transfer that came in month after
 month is suggested as Pay. A file is confirmed only as it was assumed. Then the page is rebuilt.
 """
-import argparse, csv, datetime, os, re, subprocess, sys
+import argparse, csv, datetime, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -33,6 +33,7 @@ import categories  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import recall  # noqa: E402  what helps a person remember a charge
 import verbs  # noqa: E402
+import afterwrite  # noqa: E402  what follows every write
 from update import jload, jsave, csv_rows, sender_of, income_flow  # noqa: E402
 import pay  # noqa: E402  the plan's pay, after a question about it (pay.py)
 import loans  # noqa: E402  money lent, and what is still owed on it
@@ -232,11 +233,6 @@ def remember_sender(root, who, t, today):
     return True
 
 
-def _after_write(root):
-    for script, args in (("rebuild.py", [".", "--write"]), ("preflight.py", [".", "--reseed"])):
-        subprocess.run([sys.executable, os.path.join(HERE, script)] + args, cwd=root, capture_output=True, text=True)
-
-
 def merchants(root):
     """Every merchant already filed, with what it comes to: for the panel's "change one" list.
     [{match, category, seen, amount}], biggest first."""
@@ -284,10 +280,8 @@ def refile(root, match, category, write=False, say=None):
     with open(fd("spending.csv"), "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"])
         w.writeheader(); w.writerows(spend)
-    _after_write(root)
     res["written"] = True
-    emit("  written; the page is rebuilt.")
-    return verbs.result(res, 0, lines)
+    return verbs.result(res, afterwrite.run(root, res, emit), lines)
 
 
 def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
@@ -563,12 +557,10 @@ def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
         w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"])
         w.writeheader()
         w.writerows(spend)
-    if rebuild:
-        _after_write(root)
-    emit(f"\n  {closed} confirmed, {changed} purchase(s) moved to the category given"
-         + ("; the page is rebuilt." if rebuild else "."))
+    emit(f"\n  {closed} confirmed, {changed} purchase(s) moved to the category given.")
     res.update(closed=closed, changed=changed)
-    return verbs.result(res, 0, lines)
+    # inside the import the import rebuilds and checks once, after everything it wrote
+    return verbs.result(res, afterwrite.run(root, res, emit) if rebuild else 0, lines)
 
 
 def main(argv):

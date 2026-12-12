@@ -35,11 +35,11 @@ class Workspace(unittest.TestCase):
             cw.writerows([["2026-02-02", "e-Transfer sent", "-650.00", "100.00", "B1/20260213", "Transfer", ""],
                           ["2026-02-02", "Plan fee", "-16.95", "83.05", "B1/20260213", "Fee", ""],
                           ["2026-03-02", "e-Transfer sent", "-650.00", "10.00", "B1/20260313", "Transfer", ""]])
-        self._after = confirm._after_write
-        confirm._after_write = lambda root: None            # no page to rebuild in a five-file workspace
+        self._after = _paths.after_write()                  # no page to rebuild in a five-file workspace
+        self._after.start()
 
     def tearDown(self):
-        confirm._after_write = self._after
+        self._after.stop()
 
     def load(self, n):
         return json.load(open(layout.path(self.ws, n), encoding="utf-8"))
@@ -202,10 +202,9 @@ class ByKey(Workspace):
         self.assertEqual(m["CAFE"], "Dining")
 
     def test_answering_inside_the_import_leaves_the_page_to_it(self):
-        called = []
-        confirm._after_write = lambda root: called.append(root)
+        import afterwrite
         confirm.run(self.ws, write=True, sets=["key:m:CAFE=Dining"], rebuild=False)
-        self.assertEqual(called, [])
+        afterwrite.rebuild.assert_not_called()
 
 
 if __name__ == "__main__":

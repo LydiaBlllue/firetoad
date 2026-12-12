@@ -33,7 +33,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "setup", "scripts"))
-import close_account  # noqa: E402  ran(): what follows a write, each asked whether it finished
 import jlock  # noqa: E402  one writer at a time, both doors
 import layout  # noqa: E402
 import live  # noqa: E402
@@ -41,10 +40,9 @@ import loans  # noqa: E402
 import rebuild  # noqa: E402
 import scaffold  # noqa: E402  the purposes, and how soon each is reached
 import verbs  # noqa: E402
+import afterwrite  # noqa: E402  what follows every write
 from clock import clock  # noqa: E402
 from update import jload, jsave  # noqa: E402
-
-CHECKS = close_account.CHECKS
 
 
 def sums(d, key=None, role=None):
@@ -121,20 +119,7 @@ def run(root, key, role, write=False, say=None):
     acc["roleChanged"] = clock(root)[0].isoformat()
     jsave(fd("accounts.json"), reg)
     res["written"] = True
-    res["rebuilt"], _, why = close_account.ran(root, os.path.join(HERE, "rebuild.py"), [".", "--write"])
-    failed = [] if res["rebuilt"] else [f"✗ the rebuild failed: {why}"]
-    ok, _, why = close_account.ran(root, os.path.join(HERE, "preflight.py"), [".", "--reseed"])
-    if not ok:
-        failed.append(f"✗ preflight.py did not finish: {why}")
-    ok, out, why = close_account.ran(root, os.path.join(CHECKS, "check_data.py"), [".", "--money"])
-    res["findings"] = failed + [l.strip() for l in out.splitlines() if l.strip().startswith(("✗", "⚠"))]
-    if not ok and not any(f.startswith("✗") for f in res["findings"][len(failed):]):
-        res["findings"].append(f"✗ check_data.py did not finish: {why}")
-    emit(("  written; the page is rebuilt." if res["rebuilt"] else "  written; the page is NOT rebuilt.")
-         + ("" if not res["findings"] else "\n  the checkers found:" if res["rebuilt"] and not failed else "\n  what went wrong:"))
-    for f in res["findings"]:
-        emit("  " + f)
-    return verbs.result(res, 2 if any(f.startswith("✗") for f in res["findings"]) else 0, lines)
+    return verbs.result(res, afterwrite.run(root, res, emit), lines)
 
 
 def main(argv):

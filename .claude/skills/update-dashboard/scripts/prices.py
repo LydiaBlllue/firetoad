@@ -43,6 +43,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import path  # noqa: E402
+import verbs  # noqa: E402
 
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?period1={a}&period2={b}&interval=1d"
 DAMODARAN = "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html"
@@ -105,21 +106,21 @@ def fetch_returns():
             for y in range(first, last + 1) if y in years and y in dec and y - 1 in dec]
 
 
-def refresh_returns(root, write, if_needed, today):
+def refresh_returns(root, write, if_needed, today, emit):
     p = path(root, "returns.json")
     if if_needed and os.path.exists(p):
         have = json.load(open(p)).get("years") or []
         if have and have[-1][0] >= today.year - 1:
-            print(f"  returns already reach {have[-1][0]}"); return 0
+            emit(f"  returns already reach {have[-1][0]}"); return 0
     if not write:
-        print("  would fetch the yearly returns since 1928 and US inflation"); return 0
+        emit("  would fetch the yearly returns since 1928 and US inflation"); return 0
     try:
         years = fetch_returns()
     except Exception as e:
         why = str(e) if isinstance(e, RuntimeError) else f"{type(e).__name__}: {e}"
-        print(f"  ✗ yearly returns not refreshed ({why}); the last ones stay, the next import tries again"); return 1
+        emit(f"  ✗ yearly returns not refreshed ({why}); the last ones stay, the next import tries again"); return 1
     if len(years) < 50:
-        print(f"  ✗ yearly returns not refreshed: only {len(years)} years came back; the last ones stay"); return 1
+        emit(f"  ✗ yearly returns not refreshed: only {len(years)} years came back; the last ones stay"); return 1
     out = {"asof": today.isoformat(),
            "source": {"returns": "Damodaran, NYU Stern — annual returns on stocks, bonds and bills",
                       "inflation": "US Bureau of Labor Statistics, CPI-U, December to December"},
@@ -128,45 +129,52 @@ def refresh_returns(root, write, if_needed, today):
     with open(p, "w") as f:
         json.dump(out, f, separators=(",", ":"))
         f.write("\n")
-    print(f"  ✓ yearly returns {years[0][0]}–{years[-1][0]}")
+    emit(f"  ✓ yearly returns {years[0][0]}–{years[-1][0]}")
     return 0
 
 
-def main(argv):
-    root = os.path.abspath(argv[1] if len(argv) > 1 and not argv[1].startswith("-") else ".")
-    write = "--write" in argv
+def run(root, write=False, if_needed=False, say=None):
+    """The benchmark's prices, then the yearly returns (verbs.py): rc 0 written or nothing to do,
+    1 a fetch failed and the last ones stay. update.py calls it after every import."""
+    emit, lines = verbs.speaker(say)
+    root = os.path.abspath(root)
     today = dt.date.fromisoformat(os.environ.get("JADE_TODAY") or dt.date.today().isoformat())
-    a = bench(root, argv, write)
-    b = refresh_returns(root, write, "--if-needed" in argv, today)
-    return a or b
+    a = bench(root, write, if_needed, emit)
+    b = refresh_returns(root, write, if_needed, today, emit)
+    return verbs.result({}, a or b, lines)
 
 
-def bench(root, argv, write):
+def main(argv):
+    root = argv[1] if len(argv) > 1 and not argv[1].startswith("-") else "."
+    return run(root, write="--write" in argv, if_needed="--if-needed" in argv, say=print)["rc"]
+
+
+def bench(root, write, if_needed, emit):
     rules = json.load(open(path(root, "rules.json")))
     bench = rules.get("benchmark") or {}
     sym = bench.get("symbol")
     if not sym:
-        print("  no benchmark named in rules.json — nothing to fetch"); return 0
+        emit("  no benchmark named in rules.json — nothing to fetch"); return 0
     hist = json.load(open(path(root, "investment_history.json"))).get("snapshots", [])
     if not hist:
-        print("  no portfolio snapshot yet — nothing to compare against"); return 0
+        emit("  no portfolio snapshot yet — nothing to compare against"); return 0
     start = dt.date.fromisoformat(min(h["date"] for h in hist)) - dt.timedelta(days=7)
     end = dt.date.fromisoformat(os.environ.get("JADE_TODAY") or dt.date.today().isoformat())
-    if "--if-needed" in argv and os.path.exists(path(root, "prices.json")):
+    if if_needed and os.path.exists(path(root, "prices.json")):
         have = json.load(open(path(root, "prices.json")))
         ser = (have.get("benchmark") or {}).get("series") or []
         newest = max(h["date"] for h in hist)
         if have["benchmark"].get("symbol") == sym and ser and \
                 (dt.date.fromisoformat(newest) - dt.date.fromisoformat(ser[-1][0])).days <= 3:
-            print(f"  {sym} prices already reach {ser[-1][0]}"); return 0
+            emit(f"  {sym} prices already reach {ser[-1][0]}"); return 0
     if not write:
-        print(f"  would fetch {sym}, {start} → {end}"); return 0
+        emit(f"  would fetch {sym}, {start} → {end}"); return 0
     try:
         ccy, series = fetch(sym, start, end)
     except Exception as e:  # a network failure leaves the last prices in place
-        print(f"  ✗ prices not refreshed ({type(e).__name__}: {e}); the last ones stay"); return 1
+        emit(f"  ✗ prices not refreshed ({type(e).__name__}: {e}); the last ones stay"); return 1
     if not series:
-        print("  ✗ prices not refreshed: the series came back empty; the last ones stay"); return 1
+        emit("  ✗ prices not refreshed: the series came back empty; the last ones stay"); return 1
     out = {"asof": end.isoformat(),
            "source": {"benchmark": "Yahoo Finance, adjusted close (dividends included)"},
            "benchmark": {"symbol": sym, "currency": ccy, "series": series}}
@@ -174,7 +182,7 @@ def bench(root, argv, write):
     with open(p, "w") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
-    print(f"  ✓ {sym}: {len(series)} days to {series[-1][0]}")
+    emit(f"  ✓ {sym}: {len(series)} days to {series[-1][0]}")
     return 0
 
 

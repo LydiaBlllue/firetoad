@@ -163,10 +163,18 @@ def freshness(root):
     return rows
 
 
+def reseed(root):
+    """Re-point the fingerprint at inbox/ and findata/ as they are now — what follows every write
+    of the tool's own (afterwrite.py), so the next --verify does not take it for a change behind
+    its back. Returns how many files it covers."""
+    fp = fingerprint(root)
+    json.dump(fp, open(snap_path(root), "w", encoding="utf-8"))
+    return len(fp)
+
+
 def main(argv):
     root = os.path.abspath(argv[1]) if len(argv) > 1 and not argv[1].startswith("--") else os.getcwd()
     verify = "--verify" in argv
-    reseed = "--reseed" in argv
     session = "--session" in argv
     inbox = os.path.join(root, "inbox")
     if not os.path.isdir(inbox):
@@ -203,10 +211,9 @@ def main(argv):
                 print("  · " + x)
         return 0
 
-    if reseed:
-        json.dump(fp, open(sp, "w", encoding="utf-8"))
+    if "--reseed" in argv:
         print(f"  ✓ fingerprint re-pointed at the current inbox/ and findata/ "
-              f"({len(fp)} files). Your own writes are now the baseline.")
+              f"({reseed(root)} files). Your own writes are now the baseline.")
         return 0
 
     if verify:
