@@ -98,5 +98,13 @@ class Setup(unittest.TestCase):
         self.assertNotRegex(strings.t("zh", "w_long_2"), r"[一二三四五六七八九]屏")
 
 
+class PageStrings(unittest.TestCase):
+
+    def test_each_key_the_page_needs_is_listed_once_and_has_words(self):
+        keys = strings.JS_KEYS
+        self.assertEqual(sorted(k for k in set(keys) if keys.count(k) > 1), [])
+        self.assertEqual([k for k in keys if not any(f in strings.S for f in (k, k + "_one", k + "_many"))], [])
+
+
 if __name__ == "__main__":
     unittest.main()

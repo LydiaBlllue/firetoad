@@ -371,7 +371,8 @@ def states(src):
 
 # R12: the sidebar folds to a strip and opens again (2026-12-11, DESIGN.md §5a). Folded, it is
 # a strip no wider than 72px whose buttons — open it, the monthly import, Settings — are inside
-# the window and are what a click there lands on; the content column is wider, its charts are
+# the window and are what a click there lands on, and each of its buttons with no words showing
+# has a name (a tooltip and what a screen reader says); the content column is wider, its charts are
 # drawn again for that width, and nothing scrolls sideways. The page loaded again is still
 # folded, and opened again the pages are back.
 FOLD = r"""
@@ -383,12 +384,16 @@ async () => {
   const w0 = main.clientWidth, c0 = chart();
   document.getElementById('sideTog').click(); await wait(450);
   const out = {side: side.getBoundingClientRect().width, grew: main.clientWidth - w0, chart0: c0, chart1: chart(),
-               sideways: main.scrollWidth - main.clientWidth, missed: []};
+               sideways: main.scrollWidth - main.clientWidth, missed: [], unnamed: []};
   ['sideTog', 'toPanel', 'sideSet'].forEach(id => {
     const b = document.getElementById(id);
     if (!b || b.hidden) return;
     const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (!r.width || r.top < 0 || r.bottom > innerHeight || r.right > innerWidth || !hit || !b.contains(hit)) out.missed.push(id);
+  });
+  side.querySelectorAll('button, a').forEach(b => {
+    if (!b.getClientRects().length || (b.innerText || '').trim()) return;
+    if (!(b.getAttribute('aria-label') || '').trim() || !(b.title || '').trim()) out.unnamed.push(b.id || b.className);
   });
   return out;
 }
@@ -586,6 +591,8 @@ def check(path):
             err("R12", f"{at}: folded, the content scrolls sideways by {r['sideways']}px", "conform"); bad12 += 1
         for m in r["missed"]:
             err("R12", f"{at}: the strip's button #{m} is outside the window or under something else", "conform"); bad12 += 1
+        for m in r["unnamed"]:
+            err("R12", f"{at}: the strip's button {m} shows no words and has no name (tooltip, screen reader)", "conform"); bad12 += 1
         if r["folded"] > 72:
             err("R12", f"{at}: the page loaded again opened the sidebar it had folded", "conform"); bad12 += 1
         if r["open"] < 150 or not r["pages"]:

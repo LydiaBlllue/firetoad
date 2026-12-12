@@ -602,6 +602,9 @@ def m_render_account_by_key(r):
 def m_render_side_no_strip(r):
     # the sidebar's toggle is pressed and nothing folds: the column stays 210px and the content as narrow
     edit(r, main_dash(r), lambda s: s.replace("body.side-mini .side{width:64px;", "body.side-mini .side{width:238px;", 1))
+def m_render_strip_unnamed(r):
+    # folded, the toad shows no words and nothing names it: a screen reader says "button"
+    edit(r, main_dash(r), lambda s: s.replace('[[$("brand"), T("nav.home")], [tp,', '[[tp,', 1))
 def m_render_empty_card(r):
     # Home fills a card even when it has no number for it
     edit(r, main_dash(r), lambda s: s.replace("    const html = C[k]();\n    if(html) shown.push({k, html});",
@@ -717,6 +720,7 @@ CASES = [
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),
     ("R12", "the sidebar does not fold to a strip",          m_render_side_no_strip, "render"),
+    ("R12", "a button in the strip has no name",            m_render_strip_unnamed, "render"),
     ("R7", "Home shows a card with no number",              m_render_empty_card,  "render"),
     ("R7", "a spending page shown with no statement",       m_render_spending_shown, "render"),
     ("R7", "one of a thing, said with a plural",            m_render_one_plural,  "render"),

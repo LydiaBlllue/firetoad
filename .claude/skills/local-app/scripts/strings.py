@@ -598,34 +598,38 @@ def full_stop(lang):
     return t(lang, "full_stop")
 
 
+# The strings the page needs after load (progress hints, prompts): each key once
+# (tests/test_panel_words.py).
+JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
+        "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
+        "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
+        "r_raw",
+        "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
+        "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "unanswered_keep", "own_account", "spent_it", "lent_it", "lent_to", "lent_ph", "lent_save", "lent_need", "spent_on", "save_answers", "go", "dry_hint",
+        "q_undo_card", "q_saved_one", "q_saving_one", "q_save_failed", "q_resume", "m_moved",
+        "q_sorted", "q_line", "q_to_line", "q_lookup", "q_lookup_tip", "q_when", "q_each", "q_more_n", "q_same_days", "q_same_day_acct",
+        "q_nothing_else", "q_match", "q_every_week", "q_every_2weeks", "q_every_month", "q_on_weekday", "q_same_amount", "q_about",
+        "q_month_start", "q_month_end", "q_weekdays", "q_unsure", "q_one_answer", "q_group_out", "q_group_in", "q_enough_h", "q_enough_p",
+        "q_left_small", "q_left_unsure", "q_left_money", "q_do_money", "q_do_small", "q_finish",
+        "filed_as", "tab_newer", "tab_closed", "q_paid1", "q_paid1_na", "q_paidn", "q_paidn_na", "q_into", "q_out_of", "q_for_now", "q_ask_buy", "q_ask_for", "q_same_day1", "seen_n", "in_ledger",
+        "dry_running", "dry_stop", "dry_plan", "v2_h", "v2_none_h", "v2_run", "v2_done", "go_running", "go_busy", "go_done", "go_failed",
+        "failed_lines", "saving", "saved_rebuilt", "not_saved", "saved", "already", "refused", "refused_format",
+        "cands_note", "cands_none", "near", "date_read", "refresh_running", "refresh_done", "refresh_failed",
+        "ai_ask", "ai_ask1", "ai_turn_on", "ai_not_now", "ai_nothing_sent", "ai_asking", "ai_sug",
+        "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
+        "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
+        "err_try", "err_close", "err_show", "err_details",
+        "attach_q", "attach_new", "attach_go", "ask_saving",
+        "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next",
+        "q_pay_stub_next", "save")
+JS_KEYS += ("list_sep", "comma", "sentence_gap", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
+         *(f"month_{i}" for i in range(1, 13)))
+
+
 def js_strings(lang):
     """The strings the page needs after load (progress hints, prompts), as a dict for one language."""
-    keys = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
-            "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "r_changed", "r_noticed",
-            "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
-            "r_raw",
-            "q_money_h", "q_accepted", "q_change", "q_unknown_h", "q_unknown_intro",
-            "q_meta", "q_paid_to", "q_skip", "q_skip_all", "q_other_now", "q_other_after", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "unanswered_keep", "own_account", "spent_it", "lent_it", "lent_to", "lent_ph", "lent_save", "lent_need", "spent_on", "save_answers", "unanswered_keep", "go", "dry_hint",
-            "q_undo_card", "q_saved_one", "q_saving_one", "q_save_failed", "q_resume", "m_moved", "q_change",
-            "q_sorted", "q_line", "q_to_line", "q_lookup", "q_lookup_tip", "q_when", "q_each", "q_more_n", "q_same_days", "q_same_day_acct",
-            "q_nothing_else", "q_match", "q_every_week", "q_every_2weeks", "q_every_month", "q_on_weekday", "q_same_amount", "q_about",
-            "q_month_start", "q_month_end", "q_weekdays", "q_unsure", "q_one_answer", "q_group_out", "q_group_in", "q_enough_h", "q_enough_p",
-            "q_left_small", "q_left_unsure", "q_left_money", "q_do_money", "q_do_small", "q_finish",
-            "filed_as", "tab_newer", "tab_closed", "q_paid1", "q_paid1_na", "q_paidn", "q_paidn_na", "q_into", "q_out_of", "q_for_now", "q_ask_buy", "q_ask_for", "q_same_day1", "seen_n", "in_ledger",
-            "dry_running", "dry_stop", "dry_plan", "v2_h", "v2_none_h", "v2_run", "v2_done", "go_running", "go_busy", "go_done", "go_failed",
-            "failed_lines", "saving", "saved_rebuilt", "not_saved", "saved", "already", "refused", "refused_format",
-            "cands_note", "cands_none", "near", "date_read", "refresh_running", "refresh_done", "refresh_failed",
-            "ai_ask", "ai_ask1", "ai_turn_on", "ai_not_now", "ai_nothing_sent", "ai_asking", "ai_sug",
-            "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
-            "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
-            "err_try", "err_close", "err_show", "err_details",
-            "attach_q", "attach_new", "attach_go", "ask_saving",
-            "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next",
-            "q_pay_stub_next", "save")
-    keys += ("list_sep", "comma", "sentence_gap", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
-             *(f"month_{i}" for i in range(1, 13)))
     # a count's two forms travel together; the page picks one by the language's rule (TN)
-    forms = [f for k in keys for f in (k, k + "_one", k + "_many") if f in S]
+    forms = [f for k in JS_KEYS for f in (k, k + "_one", k + "_many") if f in S]
     out = {k: languages.text(S[k], lang) for k in forms}
     # a pay question answered by typing shows the setup's own names for a stub's parts
     out.update({k: languages.text(W[k], lang) for k in W if k.startswith("w_stub_") and k[7:] in
