@@ -8,7 +8,7 @@ The detail behind the [README](../README.md).
 |---|---|---|
 | — | Home | Where you stand, and what you are worth |
 | Get started | Accounts | Every place the money sits, and which statement is still missing |
-| | Income | What came in this year, and from where, and which holdings paid the investment income |
+| | Income | What came in this year, and from where, how much was left each month, and which holdings paid the investment income |
 | | Monthly spending | How much is still free to spend, and where the money went |
 | | Yearly spending | How the year went, by category and month by month |
 | | Subscriptions | What repeats, what it costs a year, what is due next |

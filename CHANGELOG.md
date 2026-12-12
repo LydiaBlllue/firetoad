@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Surplus each month is on Income.** Under the year's income, a row for each whole month —
+  income from work, spent, what was left and the savings rate — and their average. Home's surplus
+  card, which counted gifts and investment income as earned, is gone.
+
 ## 1.10.0 — 2026-12-11
 
 - **The sidebar folds away.** A button beside the name at the top folds the sidebar to a narrow

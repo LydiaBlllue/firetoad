@@ -89,8 +89,12 @@ the day work stops: past it, working is a choice.
   what has no job yet. The chart shows what is invested growing to the target now and with the
   extra, each line named where it reaches the target. Both the years and the steps are tables
   the build writes; the page draws the lines and does no other sums.
-- Home's *Kept* card steps aside while the rate exists: one percentage of income, measured one
-  way. The setup's *Planned savings rate* is the plan's, named apart from this one, and says so.
+- **Surplus each month**, on Income (2026-12-11): the same measure month by month — every whole
+  month with both (`SAVINGS.months`), those of the year on the pills, and their average once
+  there are three. One measure under the one word: Home's *Kept this year*, which counted every
+  source of income over the year so far, is gone. The average there is the year's months and the
+  rate here the last twelve, so the two agree when the twelve are all in the year. The setup's
+  *Planned savings rate* is the plan's, named apart from this one, and says so.
 
 ## 2. Income: in the system
 
