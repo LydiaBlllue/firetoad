@@ -219,8 +219,8 @@
   what reaches the broker, linking to the FIRE page; 1.0.5, in place of FIRE progress), **Invested
   in \<month\>** (pay-yourself-first, from the broker's record), **Total spent in \<month\>** (the
   month's whole spending, committed and everyday beneath it; today's month once it has a
-  purchase, otherwise the newest one the statements reach. What is left of Everyday is This
-  month's to say, 2026-11-03). Invested, no goal: Portfolio · Years · Invested. Nothing invested:
+  purchase, otherwise the newest one the statements reach. What is left of the everyday
+  amount is Monthly spending's to say, 2026-11-03). Invested, no goal: Portfolio · Years · Invested. Nothing invested:
   Years, when there is a number for it. The rest fill from one list, in order, taking only a card with a
   number: Card interest (only when a statement charged some) · Total spent in \<month\> ·
   A year of subscriptions · Biggest category. So no user sees an empty card.
@@ -241,12 +241,16 @@
   asked** (1.0.6, after a round of folding that only made pages shorter: the maintainer, "not serving
   any purpose"). Nothing is folded away; what is not needed for the page's question is moved or
   removed.
-- **Monthly spending** — *how much can I still spend this month?* The month on the cursor: **Everyday**
-  (the headline: the everyday less this month's everyday spending, no categories, a track bar
-  with an even-pace marker and what a day can take, for the current month only; under it one
-  sentence, what the month cost in all, split into the parts it has); *Against a usual month* as
-  a card once the month has closed; the category list and the line-by-line of the chosen category.
-  The biggest category is the list's first row, not a card of its own.
+- **Monthly spending** — *what did this month cost, and where did it go?* The month on the cursor:
+  **Spent in \<month\>** (the headline: everything the month cost, after refunds, with a bar and
+  a key splitting it into fixed costs and everyday spending when it has both; then, only for a
+  user who has set an everyday amount, one row — the allowance, what is left of it or how far
+  over, a thin track bar with an even-pace marker and, for the current month, what a day can
+  take); *Against a usual month* as a card once the month has closed; the category list and the
+  line-by-line of the chosen category. The biggest category is the list's first row, not a card
+  of its own. Until 2026-12-12 the headline was what was left of the everyday amount, which
+  needed a plan first and said again what Budget says (the maintainer chose the row under the
+  month's spending over moving the page to Stay on track).
 - **Yearly spending** — *where did this year's money go?* The year pills, the yearly stat cards — the
   second is the monthly average, today's whatever year is shown, with the months it left out —
   "What stands out" and the year by category side by side, and the monthly stacked chart, with the

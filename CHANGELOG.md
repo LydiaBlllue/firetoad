@@ -10,6 +10,9 @@
 - **Surplus each month is on Income.** Under the year's income, a row for each whole month —
   income from work, spent, what was left and the savings rate — and their average. Home's surplus
   card, which counted gifts and investment income as earned, is gone.
+- **Monthly spending leads with what the month cost.** The big number is what you spent that
+  month, split into fixed costs and everyday spending. If you have set an everyday amount in
+  your monthly plan, one row under it shows how much of it is left.
 
 ## 1.10.0 — 2026-12-11
 

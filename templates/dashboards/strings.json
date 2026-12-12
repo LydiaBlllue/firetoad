@@ -1024,10 +1024,30 @@
   "zh": "{age}–{end} 岁护理总费用",
   "fr": "Coût total des soins, de {age} à {end} ans"
  },
+ "cat.allow.label": {
+  "en": "Everyday allowance {everyday} (monthly plan)",
+  "zh": "日常支出额度 {everyday}（月度计划）",
+  "fr": "Enveloppe courante {everyday} (plan mensuel)"
+ },
+ "cat.allow.left": {
+  "en": "{amount} left",
+  "zh": "剩余 {amount}",
+  "fr": "Reste {amount}"
+ },
+ "cat.allow.over": {
+  "en": "{amount} over",
+  "zh": "超出 {amount}",
+  "fr": "Dépassement de {amount}"
+ },
  "cat.by_category": {
   "en": "Spending by category",
   "zh": "各类支出",
   "fr": "Dépenses par catégorie"
+ },
+ "cat.committed": {
+  "en": "Fixed costs",
+  "zh": "固定支出",
+  "fr": "Dépenses fixes"
  },
  "cat.detail": {
   "en": "Detail",
@@ -1084,25 +1104,10 @@
   "zh": "已用完",
   "fr": "Entièrement utilisé"
  },
- "cat.everyday.label": {
-  "en": "Everyday spending",
-  "zh": "日常支出",
-  "fr": "Dépenses courantes"
- },
  "cat.everyday.last_day": {
   "en": "Last day of the month",
   "zh": "本月最后一天",
   "fr": "Dernier jour du mois"
- },
- "cat.everyday.left_of": {
-  "en": "{amount} left of {everyday}",
-  "zh": "{everyday} 中剩余 {amount}",
-  "fr": "Il reste {amount} sur {everyday}"
- },
- "cat.everyday.over": {
-  "en": "{amount} over {everyday}",
-  "zh": "超出 {amount}（额度 {everyday}）",
-  "fr": "Dépassement de {amount} sur {everyday}"
  },
  "cat.everyday.pace_tick": {
   "en": "An even pace",
@@ -1139,25 +1144,15 @@
   "zh": "退款",
   "fr": "Remboursements"
  },
- "cat.spent_line": {
-  "en": "Spent in {month}: {amount}.",
-  "zh": "{month}支出共 {amount}。",
-  "fr": "Dépenses en {month} : {amount}."
+ "cat.spent.label": {
+  "en": "Spent in {month}",
+  "zh": "{month}支出",
+  "fr": "Dépenses en {month}"
  },
- "cat.spent_line_parts": {
-  "en": "Spending in {month} was {amount}: {committed} in fixed costs and {everyday} in everyday spending.",
-  "zh": "{month}支出共 {amount}，其中固定支出 {committed}，日常支出 {everyday}。",
-  "fr": "Les dépenses de {month} ont totalisé {amount} : {committed} en dépenses fixes et {everyday} en dépenses courantes."
- },
- "cat.spent_line_refunds": {
-  "en": "Spent in {month}: {amount} after {refunds} of refunds.",
-  "zh": "{month}支出共 {amount}（已扣除退款 {refunds}）。",
-  "fr": "Dépenses en {month} : {amount}, après {refunds} de remboursements."
- },
- "cat.spent_line_refunds_parts": {
-  "en": "Spending in {month} was {amount} after {refunds} in refunds: {committed} in fixed costs and {everyday} in everyday spending.",
-  "zh": "{month}支出共 {amount}（已扣除退款 {refunds}），其中固定支出 {committed}，日常支出 {everyday}。",
-  "fr": "Les dépenses de {month} ont totalisé {amount}, après {refunds} de remboursements : {committed} en dépenses fixes et {everyday} en dépenses courantes."
+ "cat.spent.refunds": {
+  "en": "After {refunds} of refunds.",
+  "zh": "已扣除退款 {refunds}。",
+  "fr": "Après {refunds} de remboursements."
  },
  "cat.tx_card_fallback": {
   "en": "Card",

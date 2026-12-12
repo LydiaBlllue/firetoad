@@ -394,6 +394,14 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
    down on every click; with two panes the left column never moves. */
 .free-split{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:10px}
 .free-split .meta .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spent-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;margin-top:10px;max-width:720px;background:var(--pill)}
+.spent-key{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.spent-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.allow{margin-top:14px;padding-top:12px;border-top:1px solid var(--grid);max-width:720px}
+.allow-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px}
+.allow-head #allowLab{color:var(--muted)}
+.allow .bud-track{height:6px;margin-top:6px}
+.allow .bud-tick{top:-3px;height:12px}
 .yr-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 .cat-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:10px}
 .meta .v.hi{color:#c98500}
@@ -613,11 +621,14 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 <section data-pg="cat" hidden>
   <div class="free-split">
   <div class="card">
-    <div class="lab" id="freeLab" data-t="cat.everyday">Everyday</div>
-    <div class="big num" id="freeBig"></div>
-    <div class="bud-track" style="margin-top:10px;max-width:720px"><div class="bud-fill" id="freeFill"></div><div class="bud-tick" id="freeTick"></div></div>
-    <div id="freeMeta"></div>
-    <div id="catTotal"></div>
+    <div class="lab" id="spentLab"></div>
+    <div class="big num" id="spentBig"></div>
+    <div id="spentParts"></div>
+    <div id="allowRow" class="allow" hidden>
+      <div class="allow-head"><span id="allowLab"></span><span id="allowLeft"></span></div>
+      <div class="bud-track"><div class="bud-fill" id="freeFill"></div><div class="bud-tick" id="freeTick"></div></div>
+      <div id="freeMeta"></div>
+    </div>
   </div>
   </div>
   <div class="grid-stats" id="catStats"></div>
@@ -2053,8 +2064,14 @@ function renderPlan(){
   wirePlanEdits();
 }
 
-// --- the one number ---------------------------------------------------------
+// --- the allowance under the month's spending ----------------------------------
+// Monthly spending's headline is what the month cost (renderCatPage). What is left of the
+// everyday amount is one row under it, and only for a user who has set one: a number that
+// needs a plan first is the plan's (2026-12-12, the maintainer chose this over moving the page).
 function renderFree(){
+  const set = !(unset("everyday") && EVERYDAY === PLAN.everyday);
+  $("allowRow").hidden = !set;
+  if(!set) return;
   const ed = everydayOf(viewYM);
   const left = EVERYDAY - ed;
   const de = daysElapsed(viewYM);
@@ -2062,11 +2079,8 @@ function renderFree(){
   const dim = new Date(Y, M, 0).getDate();
   const open = viewYM >= TODAY.slice(0,7);
   const frac = de/dim;
-  $("freeLab").innerHTML = term("everyday", T("cat.everyday.label"));
-  if(unset("everyday") && EVERYDAY === PLAN.everyday){ $("freeBig").innerHTML = notSet("everyday"); $("freeFill").style.width = "0%"; }
-  else $("freeBig").innerHTML = numx(T(left < 0 ? "cat.everyday.over" : "cat.everyday.left_of", {everyday: fmt(EVERYDAY)}).split("{amount}")
-    .map(p => p.trim() ? '<span style="font-size:13px;font-weight:400;color:var(--muted)">' + p + '</span>' : p)
-    .join('<span style="color:' + (left < 0 ? "#d03b3b" : "var(--ink)") + '">' + fmt(Math.abs(left)) + '</span>'),
+  $("allowLab").innerHTML = T("cat.allow.label", {everyday: fmt(EVERYDAY)}).replace(/Everyday|日常支出|courante/, w => term("everyday", w));
+  $("allowLeft").innerHTML = numx(T(left < 0 ? "cat.allow.over" : "cat.allow.left", {amount: '<b style="color:' + (left < 0 ? "#d03b3b" : "var(--ink)") + '">' + fmt(Math.abs(left)) + '</b>'}),
     [[T("cat.everyday.sum.set"), fmt(EVERYDAY)], [T("cat.everyday.sum.spent"), "\u2212" + fmt2(ed)]],
     T("cat.everyday.sum.note"), true);
   $("freeFill").style.width = Math.min(pc(ed, EVERYDAY), 100) + "%";
@@ -2074,10 +2088,10 @@ function renderFree(){
   $("freeTick").style.left = (open ? frac*100 : 100) + "%";
   $("freeTick").style.display = open ? "block" : "none";
   $("freeTick").title = T("cat.everyday.pace_tick");
-  // One fact under the bar: what a day can take for the rest of the month, or how it ended.
+  // One fact under the bar: what a day can take for the rest of the month. A month that has
+  // ended says nothing more here: the row above already is how it ended.
   const daysLeft = dim - de;
-  // A month that has ended says nothing more here: the number above already is how it ended.
-  $("freeMeta").innerHTML = open ? '<div class="cap" style="margin-top:8px">'
+  $("freeMeta").innerHTML = open ? '<div class="cap" style="margin-top:6px">'
       + (left > 0 && daysLeft > 0 ? TN("cat.everyday.per_day", daysLeft, {amount: fmt(left/daysLeft)}) : left > 0 ? T("cat.everyday.last_day") : T("cat.everyday.all_used")) + '</div>' : "";
 }
 
@@ -2557,11 +2571,21 @@ function renderCatPage(){
   const card = (lab, val, status, cls) => StatCard(lab, val, status, {capCls: cls});
   const um = usualMonthAt(viewYM), usual = um ? um.v : null, diff = usual === null ? null : total - usual;
   const nWin = um ? um.n : 0;
-  // The month's whole spending is one line in the Everyday card; Against a usual month is a
-  // card once the month has closed (an open month against a whole one says nothing yet).
-  $("catTotal").innerHTML = '<div class="say" style="margin-top:8px">'
-    + T("cat.spent_line" + (refunds < -0.005 ? "_refunds" : "") + (partRows.length > 1 ? "_parts" : ""),
-        {month: ymLabel(viewYM), amount: '<b>'+fmt(total)+'</b>', refunds: fmt(-refunds), committed: fmt(parts.bills), everyday: fmt(parts.everyday)})+'</div>';
+  // The headline is what the month cost in all, after refunds, split into fixed costs and
+  // everyday spending when it has both (2026-12-12). Against a usual month is a card once the
+  // month has closed (an open month against a whole one says nothing yet).
+  $("spentLab").textContent = T("cat.spent.label", {month: ymLabel(viewYM)});
+  $("spentBig").textContent = fmt(total);
+  const share = v => (Math.max(v, 0) / Math.max(parts.bills + parts.everyday, 0.01) * 100).toFixed(1) + "%";
+  const cFixed = "var(--muted)", cEveryday = "var(--c-dining)";
+  $("spentParts").innerHTML = (partRows.length > 1
+      ? '<div class="spent-bar"><span style="width:'+share(parts.bills)+';background:'+cFixed+';opacity:.55"></span>'
+        + '<span style="width:'+share(parts.everyday)+';background:'+cEveryday+'"></span></div>'
+        + '<div class="say spent-legend">'
+        + '<span><span class="spent-key" style="background:'+cFixed+';opacity:.55"></span>'+term("committed", T("cat.committed"))+' <b>'+fmt(parts.bills)+'</b></span>'
+        + '<span><span class="spent-key" style="background:'+cEveryday+'"></span>'+term("everyday", T("cat.everyday"))+' <b>'+fmt(parts.everyday)+'</b></span></div>'
+      : "")
+    + (refunds < -0.005 ? '<div class="cap" style="margin-top:6px">'+T("cat.spent.refunds", {refunds: fmt(-refunds)})+'</div>' : "");
   $("catStats").innerHTML = viewYM > covEnd ? "" :
     card(T("cat.vs_usual_label"),
         diff === null ? "\u2014" : numx((diff >= 0 ? "+" : "\u2212") + fmt(Math.abs(diff)),
