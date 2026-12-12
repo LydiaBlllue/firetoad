@@ -68,28 +68,10 @@ def of_tag(tag):
     return code if code in LANGS else BASE
 
 
-def system_tags():
-    """The system's preferred languages, most preferred first. macOS keeps them in
-    AppleLanguages; elsewhere the locale's environment."""
-    import os
-    import subprocess
-    import sys
-    tags = []
-    if sys.platform == "darwin":
-        try:
-            out = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True).stdout
-            tags = re.findall(r"[A-Za-z]{2,3}(?:[-_][\w-]+)?", out)   # ("zh-Hans-CA", "en-CA")
-        except OSError:
-            pass
-    if not tags:
-        import locale
-        tags = [os.environ.get("LC_ALL") or os.environ.get("LANG") or (locale.getlocale()[0] or "")]
-    return tags
-
-
 def system():
     """The first of the system's preferred languages this tool speaks in full, or English."""
-    return next((c for c in map(match, system_tags()) if c), BASE)
+    import host   # the system's list, or the host app's
+    return next((c for c in map(match, host.languages()) if c), BASE)
 
 
 def choose(chosen=None):

@@ -38,7 +38,6 @@ import datetime
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 import urllib.error
@@ -48,6 +47,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from categories import CATEGORIES  # noqa: E402
+import host  # noqa: E402  the system's Keychain, or the host app's
 import layout  # noqa: E402  where the app's own files live in a workspace
 
 SERVICE = "Jade Toad"   # not renamed with the product (2026-11-12): saved keys live under it
@@ -157,11 +157,11 @@ def save_settings(root, ai):
 
 
 def _keychain():
-    """Whether the macOS Keychain is used. Not when the key comes from the environment, and not
-    when FIRETOAD_AI_NO_KEYCHAIN is set (the selftest and the unit tests): the Keychain is the
-    whole computer's, not this folder's, so a test turning AI assist off must never delete the
-    user's real key."""
-    return sys.platform == "darwin" and not any(os.environ.get(n) for n in ("FIRETOAD_AI_KEY", "JADE_AI_KEY", "FIRETOAD_AI_NO_KEYCHAIN"))
+    """Whether the system's secrets (host.py: the macOS Keychain, or the host app's) are used. Not
+    when the key comes from the environment, and not when FIRETOAD_AI_NO_KEYCHAIN is set (the
+    selftest and the unit tests): the Keychain is the whole computer's, not this folder's, so a
+    test turning AI assist off must never delete the user's real key."""
+    return not any(os.environ.get(n) for n in ("FIRETOAD_AI_KEY", "JADE_AI_KEY", "FIRETOAD_AI_NO_KEYCHAIN"))
 
 
 def _accounts(provider):
@@ -176,10 +176,9 @@ def key_get(root, provider):
             return os.environ[name]
     for acct in _accounts(provider):
         if _keychain():
-            r = subprocess.run(["security", "find-generic-password", "-s", SERVICE, "-a", acct, "-w"],
-                               capture_output=True, text=True)
-            if r.returncode == 0 and r.stdout.strip():
-                return r.stdout.strip()
+            k = host.secret_get(SERVICE, acct)
+            if k:
+                return k
         try:
             with open(os.path.join(layout.state_dir(root), f"ai-{acct}.key"), encoding="utf-8") as fh:
                 k = fh.read().strip()
@@ -191,11 +190,8 @@ def key_get(root, provider):
 
 
 def key_set(root, provider, key):
-    if _keychain():
-        r = subprocess.run(["security", "add-generic-password", "-U", "-s", SERVICE, "-a", provider, "-w", key],
-                           capture_output=True, text=True)
-        if r.returncode == 0:
-            return "keychain"
+    if _keychain() and host.secret_set(SERVICE, provider, key):
+        return "keychain"
     p = os.path.join(_dir(root), f"ai-{provider}.key")
     with open(p, "w", encoding="utf-8") as fh:
         fh.write(key)
@@ -206,7 +202,7 @@ def key_set(root, provider, key):
 def key_delete(root, provider):
     for acct in _accounts(provider):
         if _keychain():
-            subprocess.run(["security", "delete-generic-password", "-s", SERVICE, "-a", acct], capture_output=True)
+            host.secret_delete(SERVICE, acct)
         try:
             os.remove(os.path.join(layout.state_dir(root), f"ai-{acct}.key"))
         except OSError:
