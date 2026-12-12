@@ -1,0 +1,49 @@
+# The Windows installer, built on GitHub's Windows machine (2026-12-12): the maintainer works on a
+# Mac, which cannot build a Windows app. Every pull request that touches the app or its build, and
+# a run by hand, ends with FIRE-Toad-<version>-Setup.exe attached to the run as an artifact, kept
+# for two weeks — to download and install on a Windows computer and try. Not signed yet, so Windows
+# warns once (More info › Run anyway). A release's signed installer is a later step.
+name: Windows installer
+
+on:
+  pull_request:
+    paths:
+      - "app.py"
+      - "build/**"
+      - ".claude/skills/local-app/scripts/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    env:
+      FIRETOAD_OFFLINE: "1"
+      FIRETOAD_AI_NO_KEYCHAIN: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check pyinstaller pywebview pypdf cryptography
+      - name: Inno Setup
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+      - name: Build
+        run: python build/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FIRE-Toad-Windows-Setup
+          path: dist/FIRE-Toad-*-Setup.exe
+          if-no-files-found: error
+          retention-days: 14

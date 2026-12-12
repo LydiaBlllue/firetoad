@@ -2,6 +2,7 @@
 """build.py — the double-clickable app: this tool, its Python and the demo, in one folder.
 
     python3 build/build.py                      # dist/FIRE Toad.app (macOS) or dist/FIRE Toad/ (Windows, Linux)
+    python build/build.py                       # on Windows: dist/FIRE-Toad-<ver>-Setup.exe too (Inno Setup)
     python3 build/build.py --sign "Developer ID Application: …" --notarize <keychain profile>
     python3 build/build.py --no-dmg             # skip the .dmg / .zip
     python3 build/build.py --arch x86_64        # macOS: the app for Intel Macs (FIRE-Toad-<ver>-Intel.dmg)
@@ -39,6 +40,14 @@ never whatever python3 the Mac has: the interpreter goes into the app, and the o
 app opens on is the oldest that interpreter supports. Xcode's Python 3.9 once went in and made
 macOS 14 the minimum (2026-11-17). Without uv, this interpreter's.
 
+Windows (2026-12-12): the same folder of PyInstaller's, with pywebview for the app's own window
+(winwindow.py), then an installer made by Inno Setup (ISCC.exe, jrsoftware.org): installed for
+the user who runs it, in their own AppData\Local\Programs — no administrator's password —
+with a Start-menu entry and an entry in Settings › Apps to uninstall it; uninstalling never
+touches the FIRE Toad folder. x64 only: a Windows on ARM runs it translated. Not signed yet:
+Windows shows "Windows protected your PC" once, and More info › Run anyway opens it. Without
+Inno Setup the folder is zipped instead, as before.
+
 Two Macs, two apps (2026-11-17): uv's Pythons are built for one chip each, so a single app for
 both is not possible from them. --arch arm64 (the default) is the app for Apple silicon,
 FIRE-Toad-<ver>.dmg; --arch x86_64 is the app for Intel Macs, FIRE-Toad-<ver>-Intel.dmg, built
@@ -62,6 +71,7 @@ import sync  # noqa: E402  SYNCED: the one list of what the tool is
 NAME = "FIRE Toad"
 PYTHON = "3.12"     # uv's CPython for the app: one version, for both chips
 ARCH_UV = {"arm64": "aarch64", "x86_64": "x86_64"}
+APP_ID = "{{6C1E2F0B-8E7A-4C33-9B57-2F0D7A1C5E44}"   # the installer's id for this app: never changed
 DATA_EXTRA = ("LICENSE", "README.md")   # beside SYNCED: what a reader expects. No findata/: Create my folder
 # starts a folder with no one's data in it (2026-11-08), so the demo user has no reason to ship
 EXCLUDE_DIRS = {"__pycache__", ".DS_Store"}
@@ -187,6 +197,7 @@ def pyinstaller_cmd(arch="arm64"):
         return ["uv", "run", "--no-project", "--managed-python", "--python", py,
                 "--with", "pyinstaller", "--with", "pypdf", "--with", "cryptography"] \
             + (["--with", "ocrmac", "--with", "Pillow", "--with", "pyobjc-framework-WebKit"] if sys.platform == "darwin" else []) \
+            + (["--with", "pywebview"] if sys.platform.startswith("win") else []) \
             + ["pyinstaller"]
     if sys.platform == "darwin" and arch != platform.machine():
         die(f"--arch {arch} needs uv: this Python is {platform.machine()}")
@@ -210,6 +221,10 @@ def build(args):
                 "--hidden-import", "AppKit", "--hidden-import", "PyObjCTools.AppHelper",   # app.py run_as_mac_app
                 "--hidden-import", "Foundation", "--collect-all", "WebKit",   # appwindow.py, the app's own window
                 "--hidden-import", "PIL", "--osx-bundle-identifier", "app.firetoad.local"]
+    if sys.platform.startswith("win"):
+        # winwindow.py, the app's own window: pywebview, its WebView2 loader and .NET bridge
+        cmd += ["--collect-all", "webview", "--hidden-import", "clr",
+                "--hidden-import", "webview.platforms.winforms", "--hidden-import", "webview.platforms.edgechromium"]
     icon = os.path.join(HERE, "icon.icns" if sys.platform == "darwin" else "icon.ico")
     if os.path.exists(icon):
         cmd += ["--icon", icon]
@@ -261,6 +276,20 @@ def build(args):
                 run(["xcrun", "stapler", "staple", dmg])
                 run(["spctl", "--assess", "--type", "open", "--context", "context:primary-signature", "-v", dmg])
             print(f"\n  ✓ {dmg}")
+        elif sys.platform.startswith("win"):
+            if not has_webview(out):
+                print("  ⚠ no pywebview in the app (pip install pywebview): it would open the browser, not its window")
+            iscc = find_iscc()
+            if iscc:
+                iss = os.path.join(work, "setup.iss")
+                with open(iss, "w", encoding="utf-8-sig") as fh:     # Inno Setup reads UTF-8 by its mark
+                    fh.write(inno_script(ver, out, dist, os.path.join(HERE, "icon.ico")))
+                run([iscc, "/Q", iss])
+                print(f"\n  ✓ {os.path.join(dist, installer_name(ver))}")
+            else:
+                print("  ⚠ no Inno Setup (ISCC.exe): the folder is zipped instead of an installer")
+                z = shutil.make_archive(os.path.join(dist, f"FIRE-Toad-{ver}-windows"), "zip", dist, NAME)
+                print(f"\n  ✓ {z}")
         else:
             z = shutil.make_archive(os.path.join(dist, f"FIRE-Toad-{ver}-{platform.system().lower()}"), "zip", dist, NAME)
             print(f"\n  ✓ {z}")
@@ -271,6 +300,79 @@ def build(args):
     print(f"  ✓ {out}" + how)
     return 0
 
+
+
+def has_webview(out):
+    """True when the Windows app carries pywebview (its own window, winwindow.py)."""
+    return any(os.path.isdir(os.path.join(out, d, "webview")) for d in ("_internal", "."))
+
+
+def find_iscc():
+    """Inno Setup's compiler: on PATH, or where its installer puts it."""
+    found = shutil.which("iscc") or shutil.which("ISCC")
+    if found:
+        return found
+    for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA")):
+        for sub_ in ("Inno Setup 6", os.path.join("Programs", "Inno Setup 6")):
+            p = os.path.join(base or "", sub_, "ISCC.exe")
+            if base and os.path.exists(p):
+                return p
+    return None
+
+
+def installer_name(ver):
+    return f"FIRE-Toad-{ver}-Setup.exe"
+
+
+def inno_script(ver, app_dir, out_dir, icon):
+    """The installer's script: per user (no administrator), x64, a Start-menu entry, an optional
+    desktop one, uninstalled from Settings › Apps. The FIRE Toad folder is the user's, in their
+    Documents: nothing here installs or removes it."""
+    exe = NAME + ".exe"
+    return f"""; made by build/build.py — FIRE Toad {ver}
+[Setup]
+AppId={APP_ID}
+AppName={NAME}
+AppVersion={ver}
+AppVerName={NAME} {ver}
+AppPublisher={NAME}
+DefaultDirName={{localappdata}}\Programs\{NAME}
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputDir={out_dir}
+OutputBaseFilename={installer_name(ver)[:-4]}
+SetupIconFile={icon}
+UninstallDisplayIcon={{app}}\{exe}
+UninstallDisplayName={NAME}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+CloseApplications=yes
+
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "{{cm:CreateDesktopIcon}}"; GroupDescription: "{{cm:AdditionalIcons}}"; Flags: unchecked
+
+[Files]
+Source: "{app_dir}\*"; DestDir: "{{app}}"; Flags: recursesubdirs createallsubdirs ignoreversion
+
+[InstallDelete]
+; the previous version's files, so nothing it had and this one dropped stays behind
+Type: filesandordirs; Name: "{{app}}\_internal"
+
+[Icons]
+Name: "{{userprograms}}\{NAME}"; Filename: "{{app}}\{exe}"
+Name: "{{userdesktop}}\{NAME}"; Filename: "{{app}}\{exe}"; Tasks: desktopicon
+
+[Run]
+Filename: "{{app}}\{exe}"; Description: "{{cm:LaunchProgram,{NAME}}}"; Flags: nowait postinstall skipifsilent
+"""
 
 
 MACHO = (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xfe\xed\xfa\xcf", b"\xfe\xed\xfa\xce")

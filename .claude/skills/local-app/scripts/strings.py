@@ -435,6 +435,8 @@ S = {
     # — the app's first launch (app.py), before there is a folder: the system's language, one at a time
     "welcome": {"en": "Welcome to FIRE Toad. Everything it keeps is in one folder on this Mac.",
                 "zh": "欢迎使用 FIRE蛙。它的所有内容都放在这台 Mac 上的一个文件夹里。", "fr": "Bienvenue dans FIRE Toad. Tout ce qu’il conserve se trouve dans un seul dossier sur ce Mac."},
+    "welcome_pc": {"en": "Welcome to FIRE Toad. Everything it keeps is in one folder on this computer.",
+                   "zh": "欢迎使用 FIRE蛙。它的所有内容都放在这台电脑上的一个文件夹里。", "fr": "Bienvenue dans FIRE Toad. Tout ce qu’il conserve se trouve dans un seul dossier sur cet ordinateur."},
     "create_folder": {"en": "Create my folder", "zh": "新建文件夹", "fr": "Créer mon dossier"},
     "open_folder": {"en": "Open my folder", "zh": "打开文件夹", "fr": "Ouvrir mon dossier"},
     "choose_again": {"en": "Choose again", "zh": "重新选择", "fr": "Choisir de nouveau"},
