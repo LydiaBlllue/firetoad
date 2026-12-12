@@ -50,7 +50,7 @@ class CommitGuard(unittest.TestCase):
 
     def check(self):
         return subprocess.run([sys.executable, self.script, self.deny], cwd=self.repo,
-                              capture_output=True, text=True)
+                              capture_output=True, encoding="utf-8", errors="replace")
 
     def test_a_word_on_the_list_in_text_stops_the_commit(self):
         self.stage("note.md", ("一行中文，然后 " + WORD + " 在这里\n").encode("utf-8"))

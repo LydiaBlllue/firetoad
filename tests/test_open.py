@@ -385,7 +385,7 @@ class Launch(unittest.TestCase):
                    APPDATA=os.path.join(home, "AppData"), LOCALAPPDATA=os.path.join(home, "AppData"),
                    FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
         proc = subprocess.Popen([sys.executable, os.path.join(_paths.ROOT, "app.py"), ws, "--no-browser", "--forget", "--port", "0"],
-                                cwd=base, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                                cwd=base, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
         try:
             m, seen = None, []
             for _ in range(200):

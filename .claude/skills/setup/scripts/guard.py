@@ -31,7 +31,7 @@ LINE = MARK + '\npython3 "$(git rev-parse --show-toplevel)/.claude/skills/setup/
 
 
 def git(repo, *args):
-    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, encoding="utf-8", errors="replace")
 
 
 def is_demo(repo):

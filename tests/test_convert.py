@@ -47,7 +47,7 @@ def schema23_workspace():
         os.makedirs(os.path.join(ws, d))
     for n in range(18, 23):
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", f"migrate_{n}to{n + 1}.py"), ws],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8", errors="replace")
         assert r.returncode == 0, r.stdout + r.stderr
     with open(os.path.join(ws, "OWNER.md"), "w", encoding="utf-8") as fh:
         fh.write(NOTES)

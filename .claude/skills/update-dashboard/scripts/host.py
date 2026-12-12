@@ -124,7 +124,7 @@ def secret_get(service, account):
         return None
     import subprocess
     r = subprocess.run(["security", "find-generic-password", "-s", service, "-a", account, "-w"],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", errors="replace")
     return (r.stdout.strip() or None) if r.returncode == 0 else None
 
 
@@ -136,7 +136,7 @@ def secret_set(service, account, value):
         return False
     import subprocess
     r = subprocess.run(["security", "add-generic-password", "-U", "-s", service, "-a", account, "-w", value],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding="utf-8", errors="replace")
     return r.returncode == 0
 
 
@@ -202,7 +202,7 @@ def languages():
     elif sys.platform == "darwin":
         import subprocess
         try:
-            out = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True).stdout
+            out = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True, encoding="utf-8", errors="replace").stdout
             tags = re.findall(r"[A-Za-z]{2,3}(?:[-_][\w-]+)?", out)
         except OSError:
             pass

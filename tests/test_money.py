@@ -171,7 +171,7 @@ class NoRate(unittest.TestCase):
         doc["rates"] = {}
         money.write(ws, doc)
         p = subprocess.run([sys.executable, os.path.join(_paths.SKILLS, "update-dashboard", "scripts", "rebuild.py"), ws],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8", errors="replace")
         self.assertEqual(p.returncode, 0, p.stdout[-800:] + p.stderr[-800:])
 
 
@@ -182,7 +182,7 @@ class Migrate21to22(unittest.TestCase):
         files["profile.json"] = {"schema": 21, "user": "T"}
         ws = workspace(**files)
         self.addCleanup(shutil.rmtree, ws)
-        p = subprocess.run([sys.executable, self.STEP, ws], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, self.STEP, ws], capture_output=True, encoding="utf-8", errors="replace")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         return ws
 

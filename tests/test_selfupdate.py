@@ -29,8 +29,9 @@ class Sys:
     def __init__(self, image_app=None):
         self.image_app, self.calls = image_app, []
 
-    def __call__(self, cmd, capture_output=True, text=False, check=False):
+    def __call__(self, cmd, capture_output=True, encoding=None, errors=None, check=False):
         self.calls.append(cmd)
+        text = encoding is not None     # read as text, as subprocess.run does when an encoding is named
         out = lambda rc, s="": subprocess.CompletedProcess(cmd, rc, s if text else s.encode(), s if text else s.encode())
         meta = lambda app: json.load(open(os.path.join(app, "Contents", "fake.json"), encoding="utf-8"))
         if cmd[0] == "codesign" and cmd[1] == "-dv":

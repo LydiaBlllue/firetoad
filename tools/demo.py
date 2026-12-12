@@ -808,7 +808,7 @@ def panel_shots(out, dst, browser):
                 f"sys.path.insert(0, {os.path.join(sk, 'monthly-import', 'scripts')!r}); sys.path.insert(0, {here!r}); "
                 f"import status; status.run = functools.partial(status.run, today=datetime.date.fromisoformat({pin!r})); "
                 f"runpy.run_path({srv!r}, run_name='__main__')")
-        proc = subprocess.Popen([_sys.executable, "-c", boot], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        proc = subprocess.Popen([_sys.executable, "-c", boot], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
         try:
             line = ""
             for _ in range(200):
