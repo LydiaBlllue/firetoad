@@ -214,7 +214,7 @@
   month's to say, 2026-11-03). Invested, no goal: Portfolio · Years · Invested. Nothing invested:
   Years, when there is a number for it. The rest fill from one list, in order, taking only a card with a
   number: Card interest (only when a statement charged some) · Total spent in \<month\> ·
-  Kept this year · A year of subscriptions · Biggest category. So no user sees an empty card.
+  A year of subscriptions · Biggest category. So no user sees an empty card.
 - **Net worth in one card, cut both ways at once**: one row per `role`, cash split by where it
   is — For FIRE / Set aside / Cash / Cash in \<abroad\> / Owed to you / Other assets (only for
   things that are not money). Each row's bar is as long as its share and coloured by `reach`
@@ -256,9 +256,14 @@
 - **Income** — *what came in this year, and from where?* It follows the year only: the year's
   income as one card, its total the headline and the sources under it — Investment and Rewards
   (a card's cash back) carry their explanation, since neither reaches chequing — a line for what
-  a borrower paid back, which is never income, and the months by source. No *Kept* here (1.0.6):
-  the one share of income on the page is the savings rate, on FIRE, measured on what work
-  brought in; a share that counted gifts as earned said something else under the same word.
+  a borrower paid back, which is never income, and the months by source.
+- **Surplus each month** (2026-12-11, the maintainer; it had no place in Get started, and Home's
+  *Kept this year* measured it another way): under the year's income, before the chart. Its
+  headline is the average a month and the savings rate, its table one row per whole month of the
+  year, newest first — income from work, spent, surplus, savings rate — and the average as the
+  total row; under it the months of the year that are not counted. It is the savings rate's own
+  measure (FINANCE.md §1a), so a gift is never counted as earned; the average waits for three
+  months, as the rate does, and the card is hidden in a year with no whole month.
 - **Investment income is part of Income** (2026-12-11, the maintainer; it was a page under Stay on
   track). The page is a record of what the broker paid in the year on the pills, nothing more:
   - the **Investment row** of the income card carries its split under it — dividends, interest,

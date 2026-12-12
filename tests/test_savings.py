@@ -70,8 +70,28 @@ class TheTarget(unittest.TestCase):
     def test_else_what_is_really_spent(self):
         self.assertEqual(m()["target"], 600000)
 
-    def test_with_neither_there_is_nothing_to_say(self):
-        self.assertEqual(m(cashflow=CASH[:2], spending=SPEND[:2]), {})
+    def test_with_neither_there_is_nothing_to_say_but_the_months(self):
+        r = m(cashflow=CASH[:2], spending=SPEND[:2])
+        self.assertEqual(set(r), {"months"})
+        self.assertEqual(m(cashflow=[], spending=[]), {})
+
+
+class TheMonths(unittest.TestCase):
+    """Income's *Surplus each month* lists every whole month; the rate is the last twelve of them."""
+
+    def test_every_whole_month_with_both_oldest_first(self):
+        self.assertEqual(m()["months"], [{"m": "2026-0%d" % i, "income": 4000, "spend": 2000} for i in (1, 2, 3, 4, 5)])
+
+    def test_the_rate_reads_only_the_last_twelve(self):
+        yms = ["%d-%02d" % (y, mo) for y in (2025, 2026) for mo in range(1, 13)][:18]      # 2025-01 … 2026-06
+        cash = [{"ym": ym, "payroll": 4000 if ym >= "2025-07" else 3000, "other": 0} for ym in yms]
+        r = m(cashflow=cash, spending=[month(ym, 2000) for ym in yms], stmt_end={"card": "2026-06-30"})
+        self.assertEqual(len(r["months"]), 18)
+        self.assertEqual((r["n"], r["from"], r["income"]), (12, "2025-07", 4000))
+
+    def test_a_month_with_no_income_is_left_out(self):
+        cash = [dict(c, payroll=0) if c["ym"] == "2026-03" else c for c in CASH]
+        self.assertNotIn("2026-03", [x["m"] for x in m(cashflow=cash)["months"]])
 
 
 class TheRate(unittest.TestCase):

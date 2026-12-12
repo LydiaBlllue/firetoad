@@ -62,3 +62,35 @@ class TheWords(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SurplusEachMonth(unittest.TestCase):
+    """Surplus each month (2026-12-11): the savings rate's own measure, by the year on the pills.
+    Home's *Surplus in {year}* measured it another way (all income, the year so far) and is gone."""
+
+    def test_it_reads_the_measure_by_the_year_on_the_pills(self):
+        f = fn("renderKept")
+        self.assertIn("SAVINGS.months", f)
+        self.assertIn("startsWith(viewYear)", f)
+        self.assertNotIn("SPENDING", f)                 # no second sum of spending on the page
+        self.assertNotIn("incomeOf", f)                 # income is what work brought in, not every source
+
+    def test_it_sits_between_the_year_and_the_chart(self):
+        self.assertLess(PAGE.index('id="yrIncCats"'), PAGE.index('id="secKept"'))
+        self.assertLess(PAGE.index('id="secKept"'), PAGE.index('id="incChart"'))
+        r = fn("renderYr")
+        self.assertLess(r.index("renderKept()"), r.index("renderIncHold()"))
+
+    def test_the_average_waits_for_three_months(self):
+        self.assertEqual(fn("renderKept").count("n >= 3"), 2)                 # the headline and the total row
+
+    def test_home_has_no_surplus_card(self):
+        self.assertNotIn("kept: () =>", PAGE)
+        self.assertNotIn('"kept"', re.search(r"const FILL = \[[^\]]*\]", PAGE).group(0))
+        self.assertFalse([k for k in WORDS if k.startswith("home.kept")])
+
+    def test_every_key_it_reads_is_there_in_every_language(self):
+        keys = set(re.findall(r'T\("(income\.kept\.[a-z_]+)"', fn("renderKept")))
+        self.assertEqual(len(keys), 10)
+        for k in keys:
+            self.assertEqual(set(WORDS[k]), {"en", "zh", "fr"}, k)

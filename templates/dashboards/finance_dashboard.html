@@ -372,7 +372,8 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .inc-row .v{width:86px;text-align:right;font-weight:600;flex-shrink:0}
 .inv-split{margin:0 0 6px 19px;padding-left:10px;border-left:2px solid #1baf7a40;font-size:12.5px;color:var(--ink-2)}
 .inv-split div{display:flex;justify-content:space-between;padding:2px 0}
-#incHold th.r,#incHold td.r{padding-left:14px}
+#incHold th.r,#incHold td.r,#keptTable th.r,#keptTable td.r{padding-left:14px}
+.kept-sub{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
 .cat-row{display:flex;align-items:center;gap:10px;padding:7px 8px;font-size:13px;width:100%;background:none;border:none;border-radius:7px;font-family:inherit;color:inherit;cursor:pointer;text-align:left}
 .cat-row:hover{background:var(--pill)}
 .cat-row[aria-selected="true"]{background:var(--pill)}
@@ -632,6 +633,12 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
     <div class="lab" id="incLab"></div>
     <div class="baseline-hero num" id="incBig"></div>
     <div id="yrIncCats" style="margin-top:6px"></div>
+  </div>
+  <div class="card" id="secKept" style="margin-bottom:10px" hidden>
+    <div class="lab" id="keptLab"></div>
+    <div id="keptBig"></div>
+    <table class="dt" id="keptTable" style="margin-top:8px"></table>
+    <div class="cap" id="keptCap" style="margin-top:6px"></div>
   </div>
   <div class="card">
     <div class="lab" data-t="income.each_month">Each month, by source</div>
@@ -1889,16 +1896,6 @@ function renderHome(){
         numx(fmt2(ci.total), Object.entries(ci.by).filter(e => e[1] > 0.005).map(e => [e[0], fmt2(e[1])]), T("home.interest_sum"), true),
         ci.latest ? T("home.interest_newest", {amount: fmt2(ci.latest.v)}) : "");
     },
-    kept: () => {
-      if(SAVINGS.rate !== undefined) return null;   // the savings rate card says it, measured the one way
-      const cfy = (INVEST.cashflow || []).filter(m => m.ym.startsWith(yr));
-      if(!cfy.length) return null;
-      const income = cfy.reduce((s,m) => s + incomeOf(m), 0);
-      const spent = SPENDING.filter(e => e.date.startsWith(yr) && e.currency === HOME).reduce((s,e) => s + e.amount, 0);
-      const net = income - spent;
-      return card(term("kept", T("home.kept_label", {year: yr})), numx((net >= 0 ? "+" : "\u2212") + fmt(Math.abs(net)), [[T("home.kept_income"), fmt(income)], [T("home.kept_spent"), "\u2212"+fmt(spent)]], "", true),
-        income > 0 ? T("home.kept_status", {pct: Math.round(pc(net, income))}) : "");
-    },
     subs: () => {
       const subs = SPENDING.filter(e => e.date.startsWith(yr) && e.sub), ytd = subs.reduce((a,e) => a + e.amount, 0);
       if(!(ytd > 0)) return null;
@@ -1938,7 +1935,7 @@ function renderHome(){
       + (jdg0.length > 1 ? ' <span style="color:var(--muted)">'+TN("home.since_more_decided", jdg0.length - 1)+'</span>' : '')+'</span></div>' : "")
     + '</div>';
   const first = (INVESTED() ? (GOAL() ? ["port", "yrs", "inv", "spent"] : ["port", "yrs", "inv"]) : ["yrs"]).filter(k => !(heroYrs && k === "yrs"));
-  const FILL = ["interest", "spent", "kept", "subs", "bigcat"];
+  const FILL = ["interest", "spent", "subs", "bigcat"];
   const shown = [];
   for(const k of first.concat(FILL)){
     if(shown.length >= 4 || shown.some(s => s.k === k)) continue;
@@ -2653,6 +2650,7 @@ function renderYr(){
     + (CP && repaid > 0 ? '<div style="margin-top:8px">'+metaList([[T("income.paid_back_by").split("{name}").map(p => p.trim() ? p.replace(p.trim(), term("repayment", p.trim())) : p).join(CP.name), numx(fmt(repaid), [], CP.tip || "")]])+'</div>' : "");
 
   $("yrCap").textContent = "";
+  renderKept();
   renderIncHold();
   renderChq();
 }
@@ -2674,6 +2672,37 @@ function invSplit(){
   const fx = paidIn.length ? '<div class="cap">' + T("income.inv.fx_note", {rates: listJoin(paidIn.map(rateLine).filter(Boolean))}) + '</div>' : "";
   return rows.length > 1 || (rows.length && rows[0][0] !== T("income.inv.dividends")) || fx
     ? '<div class="inv-split">' + rows.map(([n, v]) => '<div><span>' + n + '</span><span class="num">' + fmt2(v) + '</span></div>').join("") + fx + '</div>' : "";
+}
+// Kept each month (2026-12-11, the maintainer, candidate B): what work brought in less what was
+// spent, a row for each whole month of the year on the pills, newest first, and their average —
+// the savings rate's own measure (savings.py, FINANCE.md §1a), so the one word has one number.
+// The average waits for three months, as the rate does; a month of the year the measure leaves
+// out (not over, a statement still to come, set aside) is named under the table.
+function renderKept(){
+  const rows = (SAVINGS.months || []).filter(r => r.m.startsWith(viewYear));
+  $("secKept").hidden = !rows.length;
+  if(!rows.length) return;
+  const n = rows.length, avg = k => rows.reduce((a, r) => a + r[k], 0) / n;
+  const inc = avg("income"), sp = avg("spend"), keep = inc - sp;
+  const sgn = v => (v < 0 ? "\u2212" : "+") + fmt(Math.abs(v));
+  const rate = (k, i) => i > 0 ? pctTxt(Math.round(pc(k, i)), 0) : "\u2014";
+  $("keptLab").innerHTML = term("kept", T("income.kept.label"));
+  $("keptBig").innerHTML = n >= 3
+    ? '<div class="baseline-hero num">'+(keep < 0 ? "\u2212" : "")+fmt(Math.abs(keep))+' <span class="kept-sub">'
+      + T("income.kept.avg", {pct: rate(keep, inc)}).replace(/savings rate|储蓄率|taux d’épargne/, w => term("savings_rate", w))+'</span></div>'
+    : '<div class="cap">'+T("income.kept.too_few")+'</div>';
+  $("keptTable").innerHTML = DataTable([
+    {h: T("income.kept.th_month"), c: r => ymLabel(r.m), nw: 1},
+    {h: T("income.kept.th_income"), c: r => fmt(r.income), nw: 1},
+    {h: T("income.kept.th_spent"), c: r => "\u2212"+fmt(r.spend), nw: 1},
+    {h: T("income.kept.th_kept"), c: r => '<b>'+sgn(r.income - r.spend)+'</b>', nw: 1},
+    {h: T("income.kept.th_rate"), c: r => rate(r.income - r.spend, r.income), nw: 1}],
+    rows.slice().reverse(), {inner: true, foot: n >= 3 ? [T("income.kept.avg_row", {n}), fmt(inc), "\u2212"+fmt(sp), '<b>'+sgn(keep)+'</b>', rate(keep, inc)] : null});
+  // the months of the year with money moving that the measure leaves out
+  const have = new Set(rows.map(r => r.m));
+  const out = [...new Set(MONTHS.concat((INVEST.cashflow || []).map(m => m.ym)))]
+    .filter(m => m.startsWith(viewYear) && !have.has(m)).sort().map(ymLabel);
+  $("keptCap").textContent = out.length ? T("income.kept.left_out", {months: listJoin(out)}) : "";
 }
 function renderIncHold(){
   // The months swing because funds pay on different rhythms: which ones paid, how often, and

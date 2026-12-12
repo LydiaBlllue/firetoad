@@ -3664,26 +3664,6 @@
   "zh": "{amount} / {planned}",
   "fr": "{amount} sur {planned}"
  },
- "home.kept_income": {
-  "en": "Income",
-  "zh": "收入",
-  "fr": "Revenus"
- },
- "home.kept_label": {
-  "en": "Surplus in {year}",
-  "zh": "{year}年结余",
-  "fr": "Surplus en {year}"
- },
- "home.kept_spent": {
-  "en": "Spent",
-  "zh": "支出",
-  "fr": "Dépensé"
- },
- "home.kept_status": {
-  "en": "{pct}% of income",
-  "zh": "占收入 {pct}%",
-  "fr": "{pct} % des revenus"
- },
  "home.less_owe": {
   "en": "Less what you owe",
   "zh": "减：负债",
@@ -4018,6 +3998,56 @@
   "en": "Other currencies converted at {rates}.",
   "zh": "外币金额按 {rates} 换算。",
   "fr": "Autres devises converties au taux de {rates}."
+ },
+ "income.kept.label": {
+  "en": "Surplus each month",
+  "zh": "每月结余",
+  "fr": "Surplus chaque mois"
+ },
+ "income.kept.avg": {
+  "en": "a month on average · savings rate {pct}",
+  "zh": "平均每月 · 储蓄率 {pct}",
+  "fr": "par mois en moyenne · taux d’épargne {pct}"
+ },
+ "income.kept.too_few": {
+  "en": "The average starts once there are three whole months.",
+  "zh": "满三个整月后显示平均。",
+  "fr": "La moyenne s’affiche à partir de trois mois complets."
+ },
+ "income.kept.th_month": {
+  "en": "Month",
+  "zh": "月份",
+  "fr": "Mois"
+ },
+ "income.kept.th_income": {
+  "en": "Income from work",
+  "zh": "工作收入",
+  "fr": "Revenus du travail"
+ },
+ "income.kept.th_spent": {
+  "en": "Spent",
+  "zh": "支出",
+  "fr": "Dépenses"
+ },
+ "income.kept.th_kept": {
+  "en": "Surplus",
+  "zh": "结余",
+  "fr": "Surplus"
+ },
+ "income.kept.th_rate": {
+  "en": "Savings rate",
+  "zh": "储蓄率",
+  "fr": "Taux d’épargne"
+ },
+ "income.kept.avg_row": {
+  "en": "Average of {n} whole months",
+  "zh": "平均（{n} 个整月）",
+  "fr": "Moyenne sur {n} mois complets"
+ },
+ "income.kept.left_out": {
+  "en": "Not counted: {months}. Only whole months with both income and spending in are.",
+  "zh": "{months}不算：只算收入和支出都齐全的整月。",
+  "fr": "Non comptés : {months}. Seuls les mois complets avec revenus et dépenses le sont."
  },
  "income.label": {
   "en": "Income in {span}",
