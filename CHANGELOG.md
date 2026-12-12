@@ -13,6 +13,8 @@
 - **Monthly spending leads with what the month cost.** The big number is what you spent that
   month, split into fixed costs and everyday spending. If you have set an everyday amount in
   your monthly plan, one row under it shows how much of it is left.
+- **A page that could not be rebuilt is said.** Changing a balance, a setting, a skipped month or
+  an answer now tells you when the page could not be rebuilt, instead of saying it was.
 
 ## 1.10.0 — 2026-12-11
 
