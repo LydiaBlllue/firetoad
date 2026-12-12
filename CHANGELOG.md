@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.1 — 2026-12-12
 
 - **The sidebar stays at the window's left edge at any width.** In a window wider than 1760px —
   full screen on a large display — it used to float with blank page to its left; now the content
