@@ -951,7 +951,7 @@ class App:
         tmp = sp + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(allset, fh, indent=2, ensure_ascii=False)
-        os.replace(tmp, sp)
+        layout.replace(tmp, sp)
         if skip and not self.dashboard():
             busy = self.lock.acquire("rebuild")
             if busy:

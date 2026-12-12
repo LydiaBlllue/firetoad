@@ -26,7 +26,7 @@ class SiteBuilds(unittest.TestCase):
     def setUpClass(cls):
         cls.out = tempfile.mkdtemp(prefix="ft_site_")
         cls.run_ = subprocess.run([sys.executable, MAKE, cls.out, "--base", "https://firetoad.app"],
-                                  capture_output=True, text=True, cwd=REPO)
+                                  capture_output=True, encoding="utf-8", errors="replace", cwd=REPO)
 
     @classmethod
     def tearDownClass(cls):

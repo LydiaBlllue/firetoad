@@ -53,7 +53,7 @@ def asset_url(version, machine=None):
 
 # ---------------------------------------------------------------- checking an app
 def team_id(app, run=subprocess.run):
-    r = run(["codesign", "-dv", "--verbose=2", app], capture_output=True, text=True)
+    r = run(["codesign", "-dv", "--verbose=2", app], capture_output=True, encoding="utf-8", errors="replace")
     m = re.search(r"^TeamIdentifier=(\S+)", (r.stdout or "") + (r.stderr or ""), re.M)
     tid = m.group(1) if m else None
     return None if tid in (None, "not", "not set") else tid
@@ -121,7 +121,7 @@ def stage(version, running_app, dirpath, agent, opener=None, run=subprocess.run,
         with opener(req, timeout=TIMEOUT) as r, open(part, "wb") as fh:
             shutil.copyfileobj(r, fh, 1 << 20)
         os.replace(part, dmg)
-        r = run(["hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt, dmg], capture_output=True, text=True)
+        r = run(["hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt, dmg], capture_output=True, encoding="utf-8", errors="replace")
         if r.returncode:
             return False, "the disk image did not open"
         mounted = True

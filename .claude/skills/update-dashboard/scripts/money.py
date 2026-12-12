@@ -77,7 +77,7 @@ def write(root, doc):
     tmp = p + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(dumps(doc))
-    os.replace(tmp, p)
+    layout.replace(tmp, p)
 
 
 def add(doc, cur, points):

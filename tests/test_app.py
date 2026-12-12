@@ -20,15 +20,15 @@ import sync  # noqa: E402
 def mini_tool(d, schema=18):
     """The smallest folder tool_state can read: a rebuild.py with a SCHEMA and one synced file."""
     os.makedirs(os.path.join(d, ".claude", "skills", "update-dashboard", "scripts"))
-    open(os.path.join(d, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), "w").write(f"SCHEMA = {schema}\n")
-    open(os.path.join(d, "CLAUDE.md"), "w").write("tool\n")
+    open(os.path.join(d, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), "w", encoding="utf-8").write(f"SCHEMA = {schema}\n")
+    open(os.path.join(d, "CLAUDE.md"), "w", encoding="utf-8").write("tool\n")
     os.makedirs(os.path.join(d, "templates", "dashboards"))
-    open(os.path.join(d, "templates", "dashboards", "finance_dashboard.html"), "w").write('const VERSION = "9.9.9";\n')
+    open(os.path.join(d, "templates", "dashboards", "finance_dashboard.html"), "w", encoding="utf-8").write('const VERSION = "9.9.9";\n')
 
 
 def mini_ws(d, schema=18):
     os.makedirs(os.path.join(d, "findata", "register"))
-    json.dump({"schema": schema, "demo": True}, open(os.path.join(d, "findata", "register", "profile.json"), "w"))
+    json.dump({"schema": schema, "demo": True}, open(os.path.join(d, "findata", "register", "profile.json"), "w", encoding="utf-8"))
     os.makedirs(os.path.join(d, "dashboards"))
 
 
@@ -61,50 +61,50 @@ class ToolState(unittest.TestCase):
         # RELEASE-ROADMAP.md was ROADMAP.md: a folder synced before the rename still holds the
         # old file, and a stale plan left behind reads as the current one (2026-11-13).
         self.copy_in()
-        open(os.path.join(self.tool, "RELEASE-ROADMAP.md"), "w").write("what is released next\n")
-        open(os.path.join(self.ws, "RELEASE-ROADMAP.md"), "w").write("what is released next\n")
-        open(os.path.join(self.ws, "ROADMAP.md"), "w").write("the old plan\n")
+        open(os.path.join(self.tool, "RELEASE-ROADMAP.md"), "w", encoding="utf-8").write("what is released next\n")
+        open(os.path.join(self.ws, "RELEASE-ROADMAP.md"), "w", encoding="utf-8").write("what is released next\n")
+        open(os.path.join(self.ws, "ROADMAP.md"), "w", encoding="utf-8").write("the old plan\n")
         self.assertIn("ROADMAP.md", sync.pending(self.ws))
         # while the tool itself still has a file of the old name, nothing is taken away
-        open(os.path.join(self.tool, "ROADMAP.md"), "w").write("still shipped\n")
+        open(os.path.join(self.tool, "ROADMAP.md"), "w", encoding="utf-8").write("still shipped\n")
         self.assertNotIn("ROADMAP.md", sync.pending(self.ws))
 
     def test_one_file_apart_is_differs_and_named(self):
         self.copy_in()
-        open(os.path.join(self.ws, "CLAUDE.md"), "a").write("edited\n")
+        open(os.path.join(self.ws, "CLAUDE.md"), "a", encoding="utf-8").write("edited\n")
         st = app.tool_state(self.ws)
         self.assertEqual(st["state"], "differs")
         self.assertEqual(st["changed"], ["CLAUDE.md"])
 
     def test_a_newer_folder_is_newer_whatever_the_files_say(self):
         self.copy_in()
-        json.dump({"schema": 19}, open(os.path.join(self.ws, "findata", "register", "profile.json"), "w"))
+        json.dump({"schema": 19}, open(os.path.join(self.ws, "findata", "register", "profile.json"), "w", encoding="utf-8"))
         self.assertEqual(app.tool_state(self.ws)["state"], "newer")
 
     def test_an_older_folder_has_to_migrate_first(self):
         self.copy_in()
-        json.dump({"schema": 17}, open(os.path.join(self.ws, "findata", "register", "profile.json"), "w"))
+        json.dump({"schema": 17}, open(os.path.join(self.ws, "findata", "register", "profile.json"), "w", encoding="utf-8"))
         self.assertEqual(app.tool_state(self.ws)["state"], "migrate")
 
     def test_finance_md_counts_for_its_prose_never_for_its_figures(self):
         # the figures table is the workspace's own; the prose around it is the tool's
         self.copy_in()
         fig = "<!-- LINT:FIGURES -->\n| net | {} |\n<!-- LINT:FIGURES:END -->\n"
-        open(os.path.join(self.tool, "FINANCE.md"), "w").write("tool prose\n" + fig.format(1))
-        open(os.path.join(self.ws, "FINANCE.md"), "w").write("tool prose\n" + fig.format(999))
+        open(os.path.join(self.tool, "FINANCE.md"), "w", encoding="utf-8").write("tool prose\n" + fig.format(1))
+        open(os.path.join(self.ws, "FINANCE.md"), "w", encoding="utf-8").write("tool prose\n" + fig.format(999))
         self.assertEqual(app.tool_state(self.ws)["state"], "same")
-        open(os.path.join(self.ws, "FINANCE.md"), "w").write("older prose\n" + fig.format(999))
+        open(os.path.join(self.ws, "FINANCE.md"), "w", encoding="utf-8").write("older prose\n" + fig.format(999))
         self.assertEqual(app.tool_state(self.ws)["changed"], ["FINANCE.md"])
 
     def test_the_setups_lines_in_gitignore_are_the_users(self):
         # setup adds a block that keeps the user's data out of a remote: not a difference, and a
         # sync keeps it (it used to copy the tool's file over it)
         self.copy_in()
-        open(os.path.join(self.tool, ".gitignore"), "w").write(".DS_Store\n# findata/\n")
-        open(os.path.join(self.ws, ".gitignore"), "w").write(
+        open(os.path.join(self.tool, ".gitignore"), "w", encoding="utf-8").write(".DS_Store\n# findata/\n")
+        open(os.path.join(self.ws, ".gitignore"), "w", encoding="utf-8").write(
             ".DS_Store\n\n" + sync.OWN_LINES + " (setup, 2026-11-12): never in a remote.\nfindata/\n")
         self.assertEqual(app.tool_state(self.ws)["state"], "same")
-        open(os.path.join(self.tool, ".gitignore"), "w").write(".DS_Store\n*.tmp\n# findata/\n")
+        open(os.path.join(self.tool, ".gitignore"), "w", encoding="utf-8").write(".DS_Store\n*.tmp\n# findata/\n")
         self.assertEqual(app.tool_state(self.ws)["changed"], [".gitignore"])
         new = sync.seam_text(".gitignore", os.path.join(self.tool, ".gitignore"), os.path.join(self.ws, ".gitignore"))
         self.assertIn("*.tmp\n", new)
@@ -126,10 +126,10 @@ class Remembering(unittest.TestCase):
             with mock.patch.dict(os.environ, env):
                 old = os.path.join(os.path.dirname(app.support_dir()), app.LEGACY_NAMES[0])
                 os.makedirs(old)
-                json.dump({"workspace": "/somewhere/mine"}, open(os.path.join(old, "settings.json"), "w"))
+                json.dump({"workspace": "/somewhere/mine"}, open(os.path.join(old, "settings.json"), "w", encoding="utf-8"))
                 p = app.settings_path()
                 self.assertTrue(p.endswith(os.path.join(app.APP_NAME, "settings.json")))
-                self.assertEqual(json.load(open(p))["workspace"], "/somewhere/mine")
+                self.assertEqual(json.load(open(p, encoding="utf-8"))["workspace"], "/somewhere/mine")
                 self.assertTrue(os.path.exists(os.path.join(old, "settings.json")))   # the old one stays
         finally:
             shutil.rmtree(home)
@@ -167,12 +167,12 @@ class CreateMyFolder(unittest.TestCase):
 
     def test_someone_elses_folder_of_that_name_is_left_alone(self):
         os.makedirs(os.path.join(self.docs, app.APP_NAME))
-        open(os.path.join(self.docs, app.APP_NAME, "notes.txt"), "w").write("mine\n")
-        open(os.path.join(self.docs, app.APP_NAME + " 2"), "w").write("a file, not a folder\n")
+        open(os.path.join(self.docs, app.APP_NAME, "notes.txt"), "w", encoding="utf-8").write("mine\n")
+        open(os.path.join(self.docs, app.APP_NAME + " 2"), "w", encoding="utf-8").write("a file, not a folder\n")
         self.assertEqual(app.new_folder(self.docs), os.path.join(self.docs, app.APP_NAME + " 3"))
 
     def test_a_full_folder_gets_a_fire_toad_folder_inside_not_an_error(self):
-        open(os.path.join(self.docs, "notes.txt"), "w").write("mine\n")
+        open(os.path.join(self.docs, "notes.txt"), "w", encoding="utf-8").write("mine\n")
         with mock.patch.object(sync, "main", lambda argv: 0):
             made = app.make_workspace(self.docs)
         self.assertEqual(made, os.path.join(self.docs, app.APP_NAME))
@@ -182,22 +182,31 @@ class CreateMyFolder(unittest.TestCase):
 
 class ShownPath(unittest.TestCase):
     """The folder as Finder shows it: ~ for home, and in Chinese 文稿 / 桌面 / 下载 for the home
-    folders Finder renames; the folder on disk keeps its English name."""
-    H = "/home/someone"
+    folders Finder renames; the folder on disk keeps its English name. Paths are joined with the
+    system's own separator, so the same rules hold on Windows (where Explorer's names for these
+    folders are a matter for the Windows app)."""
+    H = os.sep.join(["", "home", "someone"])
+
+    @staticmethod
+    def j(*parts):
+        return os.sep.join(parts)
 
     def test_english_keeps_documents(self):
-        self.assertEqual(app.shown_path(self.H + "/Documents/FIRE Toad", "en", self.H), "~/Documents/FIRE Toad")
+        self.assertEqual(app.shown_path(self.j(self.H, "Documents", "FIRE Toad"), "en", self.H),
+                         self.j("~", "Documents", "FIRE Toad"))
 
     def test_chinese_says_what_finder_says(self):
-        self.assertEqual(app.shown_path(self.H + "/Documents/FIRE Toad", "zh", self.H), "~/文稿/FIRE Toad")
-        self.assertEqual(app.shown_path(self.H + "/Desktop/x", "zh", self.H), "~/桌面/x")
+        self.assertEqual(app.shown_path(self.j(self.H, "Documents", "FIRE Toad"), "zh", self.H),
+                         self.j("~", "文稿", "FIRE Toad"))
+        self.assertEqual(app.shown_path(self.j(self.H, "Desktop", "x"), "zh", self.H), self.j("~", "桌面", "x"))
 
     def test_only_the_folder_right_under_home_is_renamed(self):
-        self.assertEqual(app.shown_path(self.H + "/Work/Documents", "zh", self.H), "~/Work/Documents")
+        self.assertEqual(app.shown_path(self.j(self.H, "Work", "Documents"), "zh", self.H), self.j("~", "Work", "Documents"))
 
     def test_outside_home_and_a_lookalike_prefix_are_left_alone(self):
-        self.assertEqual(app.shown_path("/Volumes/USB/Documents", "zh", self.H), "/Volumes/USB/Documents")
-        self.assertEqual(app.shown_path(self.H + "2/Documents", "zh", self.H), self.H + "2/Documents")
+        usb = self.j("", "Volumes", "USB", "Documents")
+        self.assertEqual(app.shown_path(usb, "zh", self.H), usb)
+        self.assertEqual(app.shown_path(self.j(self.H + "2", "Documents"), "zh", self.H), self.j(self.H + "2", "Documents"))
 
 
 class InstallFromDiskImage(unittest.TestCase):
@@ -208,7 +217,7 @@ class InstallFromDiskImage(unittest.TestCase):
         self.vols = os.path.join(self.base, "Volumes")
         self.src = os.path.join(self.vols, app.APP_NAME, app.APP_NAME + ".app")
         os.makedirs(os.path.join(self.src, "Contents", "MacOS"))
-        open(os.path.join(self.src, "Contents", "MacOS", app.APP_NAME), "w").write("new\n")
+        open(os.path.join(self.src, "Contents", "MacOS", app.APP_NAME), "w", encoding="utf-8").write("new\n")
         self.apps = os.path.join(self.base, "Applications")
 
     def tearDown(self):
@@ -218,7 +227,7 @@ class InstallFromDiskImage(unittest.TestCase):
         return app.install_from_disk_image(app=where, apps_dir=self.apps, volumes=self.vols)
 
     def exe(self, bundle):
-        return open(os.path.join(bundle, "Contents", "MacOS", app.APP_NAME)).read()
+        return open(os.path.join(bundle, "Contents", "MacOS", app.APP_NAME), encoding="utf-8").read()
 
     @unittest.skipUnless(sys.platform == "darwin", "ditto is macOS's")
     def test_from_the_disk_image_it_lands_in_applications(self):
@@ -236,8 +245,8 @@ class InstallFromDiskImage(unittest.TestCase):
     def test_an_older_version_is_replaced_not_kept_beside(self):
         old = os.path.join(self.apps, app.APP_NAME + ".app", "Contents", "MacOS")
         os.makedirs(old)
-        open(os.path.join(old, app.APP_NAME), "w").write("old\n")
-        open(os.path.join(old, "stale"), "w").write("x\n")
+        open(os.path.join(old, app.APP_NAME), "w", encoding="utf-8").write("old\n")
+        open(os.path.join(old, "stale"), "w", encoding="utf-8").write("x\n")
         dest = self.run_from(self.src)
         self.assertEqual(self.exe(dest), "new\n")
         self.assertFalse(os.path.exists(os.path.join(dest, "Contents", "MacOS", "stale")))

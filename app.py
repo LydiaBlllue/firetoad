@@ -39,7 +39,7 @@ TOOL = getattr(sys, "_MEIPASS", HERE) if FROZEN else HERE
 APP_NAME = "FIRE Toad"
 
 
-for d in ("local-app", "fetch-statements"):
+for d in ("update-dashboard", "local-app", "fetch-statements"):
     sys.path.insert(0, os.path.join(TOOL, ".claude", "skills", d, "scripts"))
 sys.path.insert(0, os.path.join(TOOL, "tools"))
 
@@ -83,9 +83,11 @@ def load_settings():
 
 def save_settings(s):
     os.makedirs(support_dir(), exist_ok=True)
+    import layout
     tmp = settings_path() + ".tmp"
-    json.dump(s, open(tmp, "w", encoding="utf-8"), indent=2)
-    os.replace(tmp, settings_path())
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(s, fh, indent=2)
+    layout.replace(tmp, settings_path())
 
 
 def remember(ws):
@@ -106,12 +108,13 @@ def ask_folder(prompt):
     a typed path elsewhere. Fixed scripts; the prompt is the only text and it is this file's."""
     if sys.platform == "darwin":
         r = subprocess.run(["osascript", "-e", f'POSIX path of (choose folder with prompt "{prompt}")'],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8", errors="replace")
         return (r.stdout.strip().rstrip("/") or None) if r.returncode == 0 else None
     if sys.platform.startswith("win"):
-        ps = ("Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; "
+        ps = ("[Console]::OutputEncoding = [Text.Encoding]::UTF8; "   # the folder's name back as it is, any language
+              "Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; "
               f"$d.Description = '{prompt}'; if ($d.ShowDialog() -eq 'OK') {{ $d.SelectedPath }}")
-        r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True)
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, encoding="utf-8", errors="replace")
         return (r.stdout.strip() or None) if r.returncode == 0 else None
     try:
         return input(prompt + " ").strip() or None
@@ -127,7 +130,7 @@ def ask_choice(text, buttons):
         bl = ", ".join(f'"{b}"' for b in buttons)
         r = subprocess.run(["osascript", "-e", f'button returned of (display dialog "{text}" buttons {{{bl}}} '
                                                f'default button "{buttons[0]}" with title "{APP_NAME}")'],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8", errors="replace")
         return r.stdout.strip() if r.returncode == 0 else None
     return buttons[0]
 

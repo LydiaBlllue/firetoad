@@ -186,9 +186,9 @@ class Check(unittest.TestCase):
     def test_settings_keep_the_other_keys(self):
         p = os.path.join(self.ws, ".firetoad", "settings.json")
         os.makedirs(os.path.dirname(p))
-        json.dump({"lang": "zh", "ai": {"provider": "none"}}, open(p, "w"))
+        json.dump({"lang": "zh", "ai": {"provider": "none"}}, open(p, "w", encoding="utf-8"))
         updates.set_count(self.ws, False)
-        s = json.load(open(p))
+        s = json.load(open(p, encoding="utf-8"))
         self.assertEqual(s["lang"], "zh")
         self.assertEqual(s["ai"], {"provider": "none"})
         self.assertFalse(s["updates"]["count"])
@@ -212,7 +212,7 @@ class Bug(unittest.TestCase):
         q = self.sent(net)[0]
         self.assertEqual(q["p"], ["bug-FT-IMPORT-KeyError-1.9.0"])
         self.assertEqual(set(q), {"p", "t", "e", "rnd"})
-        log = open(os.path.join(self.ws, ".firetoad", "log", "updates.jsonl")).read()
+        log = open(os.path.join(self.ws, ".firetoad", "log", "updates.jsonl"), encoding="utf-8").read()
         self.assertIn('"what": "bug"', log)
 
     def test_counting_off_counts_no_bug(self):

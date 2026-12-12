@@ -39,7 +39,7 @@ def workspace_from(findata_parent):
 
 
 def run(*cmd, cwd=None):
-    p = subprocess.run([sys.executable, *cmd], cwd=cwd, capture_output=True, text=True)
+    p = subprocess.run([sys.executable, *cmd], cwd=cwd, capture_output=True, encoding="utf-8", errors="replace")
     return p.returncode, (p.stdout + p.stderr)
 
 

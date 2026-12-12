@@ -82,7 +82,7 @@ def die(msg, log=None):
 
 
 def git(*args, check=True):
-    r = subprocess.run(["git", *args], cwd=TOOL, capture_output=True, text=True)
+    r = subprocess.run(["git", *args], cwd=TOOL, capture_output=True, encoding="utf-8", errors="replace")
     if check and r.returncode != 0:
         die(f"git {' '.join(args)}: {(r.stderr or r.stdout).strip()[:300]}")
     return r.stdout.strip()
@@ -162,7 +162,7 @@ def tag_on_origin(ver):
 def dirty(allowed=()):
     """Uncommitted paths (untracked included), less those under `allowed`."""
     r = subprocess.run(["git", "status", "--porcelain", "-z", "--untracked-files=all"],
-                       cwd=TOOL, capture_output=True, text=True, check=True)
+                       cwd=TOOL, capture_output=True, encoding="utf-8", errors="replace", check=True)
     out, entries = [], iter(r.stdout.split("\0"))
     for e in entries:
         if not e:
@@ -256,7 +256,7 @@ def prepare(a):
 
 def signing_identity(want):
     """The Developer ID Application identity from the keychain: the only one, or the one `want` names."""
-    r = subprocess.run(["security", "find-identity", "-v", "-p", "codesigning"], capture_output=True, text=True)
+    r = subprocess.run(["security", "find-identity", "-v", "-p", "codesigning"], capture_output=True, encoding="utf-8", errors="replace")
     ids = re.findall(r'^\s*\d+\)\s+[0-9A-F]{40}\s+"(Developer ID Application: [^"]+)"', r.stdout, re.M)
     ids = sorted(set(ids))
     if want:
@@ -275,7 +275,7 @@ def check_app(app, arch, ver):
     if not os.path.isdir(app):
         return f"no {app}"
     exe = os.path.join(app, "Contents", "MacOS", NAME)
-    archs = subprocess.run(["lipo", "-archs", exe], capture_output=True, text=True).stdout.split()
+    archs = subprocess.run(["lipo", "-archs", exe], capture_output=True, encoding="utf-8", errors="replace").stdout.split()
     if archs != [arch]:
         return f"{os.path.relpath(app, TOOL)} is for {' '.join(archs) or '?'}, not {arch}"
     with open(os.path.join(app, "Contents", "Info.plist"), "rb") as fh:
@@ -286,7 +286,7 @@ def check_app(app, arch, ver):
         return "Info.plist has no NSAllowsLocalNetworking: the app's window could not load its own pages"
     if not glob.glob(os.path.join(app, "Contents", "**", "_WebKit*.so"), recursive=True):
         return "no _WebKit*.so in the app: it would open the browser, not its own window"
-    r = subprocess.run(["spctl", "--assess", "--type", "execute", "-vv", app], capture_output=True, text=True)
+    r = subprocess.run(["spctl", "--assess", "--type", "execute", "-vv", app], capture_output=True, encoding="utf-8", errors="replace")
     if r.returncode != 0 or "Notarized Developer ID" not in r.stderr:
         return "spctl does not accept it as notarised: " + r.stderr.strip()[:200]
     return None
