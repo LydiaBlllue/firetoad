@@ -297,7 +297,7 @@ def build(args):
            "  (hardened, ad-hoc: a local test of the signed build)" if args.sign == "-" else
            "  (signed, not notarised: another Mac still asks once)" if args.sign else
            "  (ad-hoc signed: this Mac runs it; another asks for System Settings → Privacy & Security → Open Anyway once)")
-    print(f"  ✓ {out}" + how)
+    print(f"  ✓ {out}" + (how if sys.platform == "darwin" else ""))   # the signing words are a Mac's
     return 0
 
 
