@@ -75,7 +75,12 @@ async () => {
       // The window does not scroll (2026-12-11): the content column does, so what is too wide
       // shows as the column's sideways scroll, not the document's. Both are measured.
       hscroll: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                        (m => m ? m.scrollWidth - m.clientWidth : 0)(document.querySelector('.main')))
+                        (m => m ? m.scrollWidth - m.clientWidth : 0)(document.querySelector('.main'))),
+      // The column's scrollbar is drawn on its right edge, and a Mac's floats over what is there:
+      // the header's right-aligned figures need room clear of it (2026-12-12, cut off in the app).
+      gutter: (m => { const h = m && m.querySelector('.pghead');
+                      return h ? Math.round(m.getBoundingClientRect().right - h.getBoundingClientRect().right) : 99; })(
+              document.querySelector('.main'))
     });
   }
   const sections = [...document.querySelectorAll('section[data-pg]')].map(s => s.dataset.pg);
@@ -398,6 +403,14 @@ async () => {
   return out;
 }
 """
+# R2 in a full-screen window wider than any in WIDTHS: the sidebar starts at the window's left edge
+# and the content column's scrollbar at its right one (2026-12-12: a body capped at 1760px was
+# centred, and the sidebar floated with blank page to its left).
+EDGES = r"""
+() => ({side: Math.round(document.querySelector('.side').getBoundingClientRect().left),
+        main: Math.round(innerWidth - document.querySelector('.main').getBoundingClientRect().right)})
+"""
+WIDE = 2400
 UNFOLD = r"""
 async () => {
   const folded = document.querySelector('.side').getBoundingClientRect().width;
@@ -414,6 +427,10 @@ def probe_fold(path):
     out = {}
     with sync_playwright() as pw:
         b = pw.chromium.launch()
+        pg = b.new_page(viewport={"width": WIDE, "height": 900})
+        pg.goto("file://" + os.path.abspath(path)); pg.wait_for_timeout(300)
+        edges = pg.evaluate(EDGES)
+        pg.close()
         for w in (WIDTHS[0], WIDTHS[-2]):
             pg = b.new_page(viewport={"width": w, "height": SHORT[0]})
             pg.goto("file://" + os.path.abspath(path)); pg.wait_for_timeout(300)
@@ -423,7 +440,7 @@ def probe_fold(path):
             out[w] = r
             pg.close()
         b.close()
-    return out
+    return out, edges
 
 
 def probe_more(path):
@@ -532,6 +549,10 @@ def check(path):
             err("R2", f"{w}px: page '{k}' scrolls {px}px sideways", "conform")
     if not any(p["hscroll"] > 0 for r in res.values() for p in r["pages"]):
         note("R2", f"no horizontal scroll at {' / '.join(map(str, WIDTHS))}px")
+    tight = sorted({(w, p["gutter"]) for w, r in res.items() for p in r["pages"] if p["gutter"] < 12})
+    for w, g in tight[:4]:
+        err("R2", f"{w}px: the header's right edge is {g}px from the content column's scrollbar, "
+                  "which a Mac draws over it", "conform")
 
     # -- R3 charts must actually get bigger on a bigger screen -----------------
     # DESIGN.md §4: a fixed pixel height plus preserveAspectRatio means the chart is scaled to
@@ -578,7 +599,14 @@ def check(path):
     if not any(reach.values()):
         note("R6", f"every sidebar entry reachable at {' and '.join(map(str, SHORT))}px tall")
     # -- R12 the sidebar folds to a strip and opens again ------------------------------------
-    fold, bad12 = probe_fold(path), 0
+    (fold, edges), bad12 = probe_fold(path), 0
+    if edges["side"] > 1:
+        err("R2", f"{WIDE}px: the sidebar starts {edges['side']}px from the window's left edge", "conform")
+    if edges["main"] > 1:
+        err("R2", f"{WIDE}px: the content column ends {edges['main']}px before the window's right edge, "
+                  "so its scrollbar is not at the edge", "conform")
+    if edges["side"] <= 1 and edges["main"] <= 1 and not tight:
+        note("R2", f"the sidebar and the scrollbar at the window's edges at {WIDE}px; the header clear of the scrollbar")
     for w, r in fold.items():
         at = f"{w}×{SHORT[0]}"
         if r["side"] > 72:

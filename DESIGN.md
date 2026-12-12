@@ -69,7 +69,16 @@
 ## 4. Page structure
 
 - **One self-contained HTML file**, no external dependencies.
-- **Desktop, down to 800px**: `body` is `min-width:800px; max-width:1760px`. Below 1120px one
+- **Desktop, down to 800px**: `body` is `min-width:800px` and the whole window at every width — the
+  sidebar starts at its left edge and the content column's scrollbar sits at its right one
+  (2026-12-12: a capped body was centred in a full-screen window, and the sidebar floated with
+  blank page to its left). What is capped is the column's contents: `.main-col` is
+  `max-width:1640px`, centred beside the sidebar, the width a 1760px window gives it with the
+  sidebar folded. Why a cap at all: on a 32" screen a row drawn the full width puts an account's
+  name and its balance 2,000px apart, and a chart scaled to that width no longer fits the window.
+  The cap is the content's, never the sidebar's: navigation belongs at the window's edge. The
+  column takes the page's right margin as its padding, so its scrollbar is in the margin and
+  never over the header's right-aligned figures (R2). Below 1120px one
   `@media` block collapses what would run past the page (2026-11-03, the maintainer): cards that sit
   side by side stack, a table drops its `.opt` columns (secondary detail the row's hover or another
   page still carries — Accounts' *For*, Portfolio's holdings table's *Accounts* and *Qty*), and a long value in a
@@ -123,9 +132,9 @@
   - **The sidebar is a panel, and folds to a strip** (2026-12-11, the maintainer's choices of
     three drawn candidates, twice: a strip, then a panel — the first strip was a few icons
     loose on the page). Open or folded it is one panel: the cards' white, a hairline on its
-    right, from the window's left edge and its full height (past the page's 1760px, where the
-    page is centred, a hairline on its left too). The button that folds it sits beside the
-    wordmark and shows only while the pointer is over the panel or it has the keyboard's focus.
+    right, from the window's left edge and its full height, at every window width. The button that folds
+    it sits beside the wordmark, faint until the pointer is over the panel (2026-12-12: hidden
+    until then, it was not found).
     Folded, the panel is 64px: the toad (Home), the button that opens it, and at its foot the
     monthly import and Settings as 19px icons, each named by a tooltip. The pages come back only
     with the sidebar: an icon for each of 14 pages would be 14 pictures to learn. While it
