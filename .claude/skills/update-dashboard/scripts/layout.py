@@ -30,6 +30,27 @@ import os
 STATE, STATE_WAS = ".firetoad", ".jade"
 
 
+def tool_dir():
+    """The tool that is running: the folder holding the .claude/ these scripts are in (a clone of
+    the repository, the packaged app's _MEIPASS, the native app's bundle). Its scripts, templates/
+    and tools/ are what runs; a workspace is read only for its data (2026-12-12). In a clone, and
+    in a workspace the chat runs in, the two are the same folder. A workspace's own copy of the
+    tool is the chat's, and the app never reads it. Found by the folder's name, never by counting
+    parents (CLAUDE.md, the hook.py incident)."""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while os.path.basename(d) != ".claude":
+        up = os.path.dirname(d)
+        if up == d:
+            raise RuntimeError(f"{__file__} is not inside a .claude folder; no tool to read")
+        d = up
+    return os.path.dirname(d)
+
+
+def template(*parts):
+    """A file of the running tool's templates/: template("dashboards", "strings.json")."""
+    return os.path.join(tool_dir(), "templates", *parts)
+
+
 def state_dir(root):
     """<root>/.firetoad. A workspace that still has the folder under its old name has it renamed
     here, once, the first time anything asks; if that cannot be done the old one goes on being

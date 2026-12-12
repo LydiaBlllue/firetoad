@@ -682,13 +682,14 @@ def check(root):
     # public copy had to be scrubbed and a new user inherited the previous one's holdings. Now
     # the template holds no data at all, and the built page is exactly template + findata --
     # both of which this checks, so a constant typed straight into dashboards/ is caught.
-    tdir = os.path.join(root, "templates", "dashboards")
-    rbp = os.path.join(root, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
-    if os.path.isdir(tdir) and os.path.exists(rbp):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("rebuild", rbp)
-        rb = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(rb)
+    # The template and rebuild.py are the running tool's (layout.tool_dir), the same tool that
+    # rebuilds: never a workspace's copy, which only the chat runs (2026-12-12). A tool with no
+    # template is said, not skipped: a check that quietly does nothing is worse than none.
+    tdir = layout.template("dashboards")
+    if not os.path.isfile(os.path.join(tdir, "finance_dashboard.html")):
+        err("T1", f"the tool has no templates/dashboards/finance_dashboard.html ({tdir}); the page cannot be checked")
+    else:
+        import rebuild as rb
         try:
             derived = rb.derive(rb.load(root))
         except SystemExit as e:
@@ -1384,7 +1385,7 @@ def check(root):
     # overview runs on today's data. A name the page has no check for would just vanish from the
     # card, so the names are read from the page code itself (const CHECKS), not from a list here.
     rp26 = load(root, "rules.json")
-    tpl26 = os.path.join(root, "templates", "dashboards", "finance_dashboard.html")
+    tpl26 = layout.template("dashboards", "finance_dashboard.html")
     if rp26 and ap and os.path.exists(tpl26):
         rj26 = json.load(open(rp26, encoding="utf-8"))
         src26 = open(tpl26, encoding="utf-8").read()

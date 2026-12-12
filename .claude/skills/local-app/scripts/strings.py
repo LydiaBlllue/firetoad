@@ -888,14 +888,11 @@ W = {
 
 
 def _page_table():
-    """The dashboard's own words (templates/dashboards/strings.json), for the few the panel and
-    the setup screens say the same way, translated once."""
-    here = os.path.abspath(__file__)          # <tool>/.claude/skills/local-app/scripts/strings.py
-    base = here
-    for _ in range(5):
-        base = os.path.dirname(base)
+    """The dashboard's own words (templates/dashboards/strings.json of the running tool), for the
+    few the panel and the setup screens say the same way, translated once."""
+    import layout
     try:
-        return json.load(open(os.path.join(base, "templates", "dashboards", "strings.json"), encoding="utf-8"))
+        return json.load(open(layout.template("dashboards", "strings.json"), encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 

@@ -10,9 +10,9 @@ What goes in: app.py as the entry, the tool's copy exactly as tools/sync.py copi
 workspace (SYNCED — the skills, templates, tools, tests, the governing documents), and
 nothing else: *Create my folder* starts a folder holding only the tool and a profile.json that says
 it is not set up yet, and the setup writes the user's own data. The interpreter is PyInstaller's
-(one folder, not one file; app.py doubles as an interpreter only for convert.py, which runs the
-folder's own copy of the tool when an older folder is converted — the core runs its own scripts
-in this process, afterwrite.py). pypdf and, on macOS, ocrmac, the Vision bindings and WebKit's (the
+(one folder, not one file). The app runs its own copy of the tool, in this process, and never a
+second Python: not the core's scripts (afterwrite.py), not a conversion (convert.py), and never
+the copy in the user's folder, which is the chat's (layout.tool_dir, 2026-12-12). pypdf and, on macOS, ocrmac, the Vision bindings and WebKit's (the
 app's own window, appwindow.py) come along.
 
 What never goes in: a workspace. The build refuses to run from a checkout whose findata/ is not
