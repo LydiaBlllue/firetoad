@@ -27,8 +27,8 @@ class TheCopy(unittest.TestCase):
         layout.ensure(self.ws)
         os.makedirs(os.path.join(self.ws, "inbox")); os.makedirs(os.path.join(self.ws, "archive"))
         self.f = layout.path(self.ws, "banks.json")
-        json.dump({"a": 1}, open(self.f, "w"))
-        self.src = os.path.join(self.ws, "inbox", "s.pdf"); open(self.src, "w").write("x")
+        json.dump({"a": 1}, open(self.f, "w", encoding="utf-8"))
+        self.src = os.path.join(self.ws, "inbox", "s.pdf"); open(self.src, "w", encoding="utf-8").write("x")
         self.dst = os.path.join(self.ws, "archive", "s.pdf")
 
     def tearDown(self):
@@ -36,9 +36,9 @@ class TheCopy(unittest.TestCase):
 
     def test_a_failed_write_is_put_back(self):
         d = snapshots.take(self.ws, [(self.src, self.dst)], [])
-        json.dump({"a": 2}, open(self.f, "w")); shutil.move(self.src, self.dst)
+        json.dump({"a": 2}, open(self.f, "w", encoding="utf-8")); shutil.move(self.src, self.dst)
         snapshots.restore(self.ws, d)
-        self.assertEqual(json.load(open(self.f)), {"a": 1})
+        self.assertEqual(json.load(open(self.f, encoding="utf-8")), {"a": 1})
         self.assertTrue(os.path.exists(self.src))
         self.assertFalse(os.path.exists(self.dst))
 
@@ -67,7 +67,7 @@ class TheKeptLook(unittest.TestCase):
         self.ws = tempfile.mkdtemp(prefix="ft_look_")
         layout.ensure(self.ws)
         os.makedirs(os.path.join(self.ws, "inbox"))
-        open(os.path.join(self.ws, "inbox", "a.pdf"), "w").write("x")
+        open(os.path.join(self.ws, "inbox", "a.pdf"), "w", encoding="utf-8").write("x")
         self.app = server.App.__new__(server.App)
         self.app.root, self.app.job, self.app.look = self.ws, None, None
         self.server = server
@@ -81,12 +81,12 @@ class TheKeptLook(unittest.TestCase):
 
     def test_a_file_added_and_the_look_is_run_again(self):
         self.app.look = {"fp": self.app.look_fp(), "result": {}}
-        open(os.path.join(self.ws, "inbox", "b.pdf"), "w").write("y")
+        open(os.path.join(self.ws, "inbox", "b.pdf"), "w", encoding="utf-8").write("y")
         self.assertIsNone(self.app.fresh_look())
 
     def test_a_balance_typed_and_the_look_is_run_again(self):
         self.app.look = {"fp": self.app.look_fp(), "result": {}}
-        json.dump({"b": 1}, open(layout.path(self.ws, "banks.json"), "w"))
+        json.dump({"b": 1}, open(layout.path(self.ws, "banks.json"), "w", encoding="utf-8"))
         self.assertIsNone(self.app.fresh_look())
 
     def test_the_answers_reach_confirm_by_key(self):

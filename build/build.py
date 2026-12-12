@@ -323,14 +323,14 @@ def notarize(path, profile):
     exits 0 even for an Invalid submission, so its answer is read, not its exit code."""
     print(f"  $ xcrun notarytool submit {os.path.basename(path)} --keychain-profile {profile} --wait")
     r = subprocess.run(["xcrun", "notarytool", "submit", path, "--keychain-profile", profile, "--wait",
-                        "--output-format", "json"], capture_output=True, text=True)
+                        "--output-format", "json"], capture_output=True, encoding="utf-8", errors="replace")
     try:
         res = json.loads(r.stdout)
     except ValueError:
         die("notarytool: " + (r.stderr or r.stdout).strip()[:400])
     if res.get("status") != "Accepted":
         log = subprocess.run(["xcrun", "notarytool", "log", res.get("id", ""), "--keychain-profile", profile],
-                             capture_output=True, text=True).stdout
+                             capture_output=True, encoding="utf-8", errors="replace").stdout
         die(f"Apple did not accept {os.path.basename(path)} ({res.get('status')}):\n{log[:3000]}")
     print(f"  ✓ notarised: {os.path.basename(path)}")
 
@@ -346,7 +346,7 @@ def draw_background(out):
         why = str(e) or type(e).__name__
     if shutil.which("uv"):
         r = subprocess.run(["uv", "run", "--no-project", "--with", "Pillow", "python",
-                            os.path.join(HERE, "dmg_art.py"), out], capture_output=True, text=True)
+                            os.path.join(HERE, "dmg_art.py"), out], capture_output=True, encoding="utf-8", errors="replace")
         if r.returncode == 0 and os.path.exists(out):
             return None
         why += f"; with uv's Pillow: {(r.stderr.strip().splitlines() or ['exit %d' % r.returncode])[-1]}"
@@ -418,7 +418,7 @@ def make_dmg(app, dmg, strict=False):
     close
   end tell
 end tell"""
-        r = subprocess.run(["osascript", "-"], input=script, text=True, capture_output=True)
+        r = subprocess.run(["osascript", "-"], input=script, encoding="utf-8", errors="replace", capture_output=True)
         laid_out = r.returncode == 0
         if not laid_out:
             print(f"  · plain disk image (Finder did not lay it out: {r.stderr.strip()[:160]})")

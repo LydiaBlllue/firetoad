@@ -153,8 +153,8 @@ class AsAFolder(Folder):
     """Without PyObjC the Trash is the folder ~/.Trash, which macOS does not let a program list."""
 
     def test_a_second_file_of_the_same_name_gets_a_number(self):
-        open(os.path.join(self.bin, "wrong.pdf"), "w").close()
-        open(os.path.join(self.bin, "wrong 2.pdf"), "w").close()
+        open(os.path.join(self.bin, "wrong.pdf"), "w", encoding="utf-8").close()
+        open(os.path.join(self.bin, "wrong 2.pdf"), "w", encoding="utf-8").close()
         dest = host.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), self.bin)
         self.assertEqual(os.path.basename(dest), "wrong 3.pdf")
         self.assertEqual(open(dest, encoding="utf-8").read(), "x")
@@ -162,7 +162,7 @@ class AsAFolder(Folder):
 
     def test_a_name_it_cannot_see_is_still_not_written_over(self):
         # what os.path.exists says of ~/.Trash is not to be trusted; the name is taken, not asked about
-        open(os.path.join(self.bin, "wrong.pdf"), "w").close()
+        open(os.path.join(self.bin, "wrong.pdf"), "w", encoding="utf-8").close()
         with mock.patch.object(host.os.path, "lexists", return_value=False), \
              mock.patch.object(host.os.path, "exists", return_value=False):
             dest = host.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), self.bin)

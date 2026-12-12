@@ -109,7 +109,7 @@ def fetch_returns():
 def refresh_returns(root, write, if_needed, today, emit):
     p = path(root, "returns.json")
     if if_needed and os.path.exists(p):
-        have = json.load(open(p)).get("years") or []
+        have = json.load(open(p, encoding="utf-8")).get("years") or []
         if have and have[-1][0] >= today.year - 1:
             emit(f"  returns already reach {have[-1][0]}"); return 0
     if not write:
@@ -126,7 +126,7 @@ def refresh_returns(root, write, if_needed, today, emit):
                       "inflation": "US Bureau of Labor Statistics, CPI-U, December to December"},
            "columns": ["year", "stocks", "cash", "bonds", "gold", "inflation"],
            "years": years}
-    with open(p, "w") as f:
+    with open(p, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
         f.write("\n")
     emit(f"  ✓ yearly returns {years[0][0]}–{years[-1][0]}")
@@ -150,18 +150,18 @@ def main(argv):
 
 
 def bench(root, write, if_needed, emit):
-    rules = json.load(open(path(root, "rules.json")))
+    rules = json.load(open(path(root, "rules.json"), encoding="utf-8"))
     bench = rules.get("benchmark") or {}
     sym = bench.get("symbol")
     if not sym:
         emit("  no benchmark named in rules.json — nothing to fetch"); return 0
-    hist = json.load(open(path(root, "investment_history.json"))).get("snapshots", [])
+    hist = json.load(open(path(root, "investment_history.json"), encoding="utf-8")).get("snapshots", [])
     if not hist:
         emit("  no portfolio snapshot yet — nothing to compare against"); return 0
     start = dt.date.fromisoformat(min(h["date"] for h in hist)) - dt.timedelta(days=7)
     end = dt.date.fromisoformat(os.environ.get("JADE_TODAY") or dt.date.today().isoformat())
     if if_needed and os.path.exists(path(root, "prices.json")):
-        have = json.load(open(path(root, "prices.json")))
+        have = json.load(open(path(root, "prices.json"), encoding="utf-8"))
         ser = (have.get("benchmark") or {}).get("series") or []
         newest = max(h["date"] for h in hist)
         if have["benchmark"].get("symbol") == sym and ser and \
@@ -179,7 +179,7 @@ def bench(root, write, if_needed, emit):
            "source": {"benchmark": "Yahoo Finance, adjusted close (dividends included)"},
            "benchmark": {"symbol": sym, "currency": ccy, "series": series}}
     p = path(root, "prices.json")
-    with open(p, "w") as f:
+    with open(p, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
     emit(f"  ✓ {sym}: {len(series)} days to {series[-1][0]}")

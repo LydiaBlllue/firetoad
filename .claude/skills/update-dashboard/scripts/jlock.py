@@ -10,6 +10,7 @@ the server's alone). The same pid may re-enter: the app calls the core in-proces
 import datetime
 import json
 import os
+import sys
 
 NAME = ".firetoad.lock"
 NAME_WAS = ".jade.lock"       # the name until 1.0.5: a live holder under it is still a holder
@@ -17,10 +18,43 @@ NAME_WAS = ".jade.lock"       # the name until 1.0.5: a live holder under it is 
 
 def _alive(pid):
     try:
-        os.kill(int(pid), 0)
-    except (OSError, ValueError, TypeError):
+        pid = int(pid)
+    except (ValueError, TypeError):
+        return False
+    if pid <= 0:
+        return False
+    if sys.platform.startswith("win"):
+        return _alive_windows(pid)
+    try:
+        os.kill(pid, 0)          # signal 0 only asks, on macOS and Linux
+    except OSError:
         return False
     return True
+
+
+def _alive_windows(pid):
+    """Whether process `pid` is still running, asked of Windows itself. Never os.kill there:
+    signal 0 is CTRL_C_EVENT on Windows, so the same call that only asks on a Mac would send the
+    holder a Ctrl+C. A process Windows will not let us open is there, so it is alive."""
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    k.GetExitCodeProcess.restype = wintypes.BOOL
+    k.CloseHandle.argtypes = (wintypes.HANDLE,)
+    QUERY_LIMITED, STILL_ACTIVE, ACCESS_DENIED = 0x1000, 259, 5
+    h = k.OpenProcess(QUERY_LIMITED, False, pid)
+    if not h:
+        return ctypes.get_last_error() == ACCESS_DENIED
+    try:
+        code = wintypes.DWORD()
+        if not k.GetExitCodeProcess(h, ctypes.byref(code)):
+            return True
+        return code.value == STILL_ACTIVE
+    finally:
+        k.CloseHandle(h)
 
 
 def path(root):

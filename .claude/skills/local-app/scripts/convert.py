@@ -90,7 +90,7 @@ def _remember(ws, rec):
     tmp = p + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(a, fh, indent=2, ensure_ascii=False)
-    os.replace(tmp, p)
+    layout.replace(tmp, p)
 
 
 def _call(fn, lines):

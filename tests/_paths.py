@@ -8,6 +8,8 @@ import os, sys
 
 # Automatic updates are on by default (updates.py): a test that starts the app must not ask GitHub.
 os.environ["FIRETOAD_OFFLINE"] = "1"
+# A script a test starts writes its pipe in UTF-8, as the test reads it (Windows would use its own code page).
+os.environ["PYTHONIOENCODING"] = "utf-8"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(ROOT, ".claude", "skills")

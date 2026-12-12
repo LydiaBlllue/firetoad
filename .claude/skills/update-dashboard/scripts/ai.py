@@ -132,7 +132,7 @@ def _write_json(p, obj):
     tmp = p + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, indent=2, ensure_ascii=False)
-    os.replace(tmp, p)
+    layout.replace(tmp, p)
 
 
 def _all_settings(root):

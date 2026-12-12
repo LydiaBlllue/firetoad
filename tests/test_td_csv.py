@@ -20,7 +20,7 @@ class TdMap(unittest.TestCase):
     def test_a_chequing_download_is_read_and_follows(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "accountactivity.csv")
-            with open(p, "w") as f:
+            with open(p, "w", encoding="utf-8") as f:
                 f.write(TD)
             self.assertEqual(csv_bank.detect(p), "td")
             r = csv_bank.parse(p, csv_bank.spec_of("td"))

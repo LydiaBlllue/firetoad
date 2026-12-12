@@ -96,7 +96,8 @@ class SameLinesAsTheCommandLine(Demo):
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
         rc, found = check_data.check_money(self.tmp)
         cli = subprocess.run([sys.executable, os.path.join(_paths.SKILLS, "workspace-checks", "scripts", "check_data.py"),
-                              self.tmp, "--money"], capture_output=True, text=True)
+                              self.tmp, "--money"], capture_output=True, encoding="utf-8",
+                             env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         printed = [l.strip() for l in cli.stdout.splitlines() if l.strip().startswith(("✗", "⚠"))]
         self.assertTrue(found, "the planted break was not found")
         self.assertEqual((rc, found), (cli.returncode, printed))

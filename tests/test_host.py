@@ -11,6 +11,7 @@ a test, and each test hands in its own.
 import os
 import re
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -130,6 +131,85 @@ class Defaults(unittest.TestCase):
         with mock.patch.object(host.sys, "platform", "linux"), \
              mock.patch.dict(os.environ, {"LC_ALL": "fr_CA.UTF-8"}):
             self.assertEqual(host.languages(), ["fr_CA.UTF-8"])
+
+
+class OnWindows(unittest.TestCase):
+    """Windows is asked through its own calls (ctypes): the Recycle Bin, the Credential Manager —
+    where an AI key would otherwise sit in a file Windows does not protect — and the display
+    languages. The first three tests run anywhere and pin which call each default makes; the rest
+    run only on a Windows machine (the CI's), never on the maintainer's Mac."""
+
+    def test_each_default_goes_to_windows_own_call_and_runs_no_command(self):
+        real, seen = _paths.REAL_HOST, []
+        with mock.patch.object(host.sys, "platform", "win32"), \
+             mock.patch("subprocess.run", side_effect=AssertionError("ran a command")), \
+             mock.patch.object(host, "_win_recycle", lambda p: seen.append(("recycle", p))), \
+             mock.patch.object(host, "_win_cred", lambda *a: seen.append(a) or "k"), \
+             mock.patch.object(host, "_win_languages", lambda: ["zh-CN", "en-US"]):
+            real["trash"]("C:\\ws\\inbox\\a.pdf")
+            self.assertEqual(real["secret_get"]("s", "a"), "k")
+            self.assertEqual(real["secret_set"]("s", "a", "v"), "k")
+            real["secret_delete"]("s", "a")
+            self.assertEqual(host.languages(), ["zh-CN", "en-US"])
+        self.assertEqual(seen, [("recycle", "C:\\ws\\inbox\\a.pdf"), ("get", "s", "a"), ("set", "s", "a", "v"),
+                                ("delete", "s", "a")])
+
+    def test_a_windows_language_tag_is_understood(self):
+        with mock.patch.object(host, "languages", lambda: ["zh-CN", "en-US"]):
+            self.assertEqual(languages.system(), "zh")
+
+    def test_on_windows_an_ai_key_goes_to_the_credential_manager_not_a_file(self):
+        tmp, kept = tempfile.mkdtemp(), {}
+
+        def cred(what, s, a, v=None):
+            if what == "set":
+                kept[(s, a)] = v
+                return True
+            return kept.get((s, a))
+        quiet = {n: "" for n in ("FIRETOAD_AI_KEY", "JADE_AI_KEY", "FIRETOAD_AI_NO_KEYCHAIN")}
+        old = host.provide(**{n: _paths.REAL_HOST[n] for n in ("secret_get", "secret_set")})
+        try:
+            with mock.patch.object(host.sys, "platform", "win32"), mock.patch.object(host, "_win_cred", cred), \
+                 mock.patch.dict(os.environ, quiet):
+                self.assertEqual(ai.key_set(tmp, "claude", "k-win"), "keychain")
+                self.assertEqual(ai.key_get(tmp, "claude"), "k-win")
+            self.assertEqual(kept, {(ai.SERVICE, "claude"): "k-win"})
+            self.assertFalse(any(n.endswith(".key") for _, _, fs in os.walk(tmp) for n in fs))
+        finally:
+            host.provide(**old)
+            shutil.rmtree(tmp)
+
+    @unittest.skipUnless(sys.platform.startswith("win"), "the real Recycle Bin")
+    def test_windows_recycles_a_file_and_it_is_gone_from_the_folder(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            p = os.path.join(tmp, "statement.pdf")
+            with open(p, "wb") as fh:
+                fh.write(b"%PDF-1.4 test")
+            self.assertIsNone(_paths.REAL_HOST["trash"](p))
+            self.assertFalse(os.path.exists(p))
+            with self.assertRaises(OSError):
+                _paths.REAL_HOST["trash"](p)          # not there any more: said, not ignored
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    @unittest.skipUnless(sys.platform.startswith("win"), "the real Credential Manager")
+    def test_windows_keeps_a_secret_and_forgets_it(self):
+        real, service = _paths.REAL_HOST, "FIRE Toad test " + str(os.getpid())
+        try:
+            self.assertIsNone(real["secret_get"](service, "acct"))
+            self.assertTrue(real["secret_set"](service, "acct", "sk-ü-1"))
+            self.assertEqual(real["secret_get"](service, "acct"), "sk-ü-1")
+            self.assertTrue(real["secret_set"](service, "acct", "sk-2"))
+            self.assertEqual(real["secret_get"](service, "acct"), "sk-2")
+        finally:
+            real["secret_delete"](service, "acct")
+        self.assertIsNone(real["secret_get"](service, "acct"))
+
+    @unittest.skipUnless(sys.platform.startswith("win"), "the real display languages")
+    def test_windows_names_its_display_languages(self):
+        tags = host.languages()
+        self.assertTrue(tags and all(re.match(r"[A-Za-z]{2,3}", t) for t in tags), tags)
 
 
 class OnlyHostAsksTheSystem(unittest.TestCase):

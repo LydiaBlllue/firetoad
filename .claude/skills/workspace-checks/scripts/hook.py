@@ -33,7 +33,8 @@ if os.path.exists(os.path.join(ROOT, "dashboards", "investment_dashboard.html"))
 
 def run(script, args):
     p = subprocess.run([sys.executable, os.path.join(SCRIPTS, script)] + args,
-                       cwd=ROOT, capture_output=True, text=True, timeout=60)
+                       cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace", timeout=60,
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     return p.returncode, (p.stdout + p.stderr).strip()
 
 def main():

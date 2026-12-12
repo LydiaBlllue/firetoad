@@ -444,7 +444,7 @@ def _save(root, st):
     tmp = p + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(st, fh, ensure_ascii=False, indent=1)
-    os.replace(tmp, p)
+    layout.replace(tmp, p)
 
 
 def _update(root, fn):

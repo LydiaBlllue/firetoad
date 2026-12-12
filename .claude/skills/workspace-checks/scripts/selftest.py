@@ -20,6 +20,7 @@ with backups, one mistake away from being the fault it was testing for.
 """
 import sys, os, re, csv, json, shutil, tempfile, subprocess, datetime, hashlib, time
 os.environ["FIRETOAD_OFFLINE"] = "1"   # the app is started many times here: never a request to GitHub (updates.py)
+os.environ["PYTHONIOENCODING"] = "utf-8"   # every checker started here writes its ✗ in UTF-8, as it is read (Windows: its code page)
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "update-dashboard", "scripts"))
 import layout  # where each findata file lives (schema 6)
@@ -62,7 +63,7 @@ def stage(root, dst):
     os.makedirs(os.path.join(dst, "inbox"))
     os.makedirs(os.path.join(dst, "archive"))
     for f in os.listdir(os.path.join(root, "archive")):
-        open(os.path.join(dst, "archive", f), "w").close()
+        open(os.path.join(dst, "archive", f), "w", encoding="utf-8").close()
 
 
 def checker(cwd, script):
@@ -75,7 +76,7 @@ def checker(cwd, script):
 
 def run(script, args, cwd):
     p = subprocess.run([sys.executable, checker(cwd, script)] + args,
-                       cwd=cwd, capture_output=True, text=True, timeout=120)
+                       cwd=cwd, capture_output=True, encoding="utf-8", errors="replace", timeout=120)
     return p.stdout + p.stderr
 
 
@@ -337,7 +338,7 @@ def m_rate_missing(r):
 # to go through (a guard that refuses everything would also "fire"); the user's has to be refused.
 def m_guard_data(r):
     g = lambda *a: subprocess.run(["git", "-C", r, "-c", "user.name=Emma Roy", "-c", "user.email=emma@example.com", *a],
-                                  capture_output=True, text=True)
+                                  capture_output=True, encoding="utf-8", errors="replace")
     g("init", "-q"); g("remote", "add", "origin", "https://github.com/example/firetoad.git")
     sys.path.insert(0, os.path.join(r, ".claude", "skills", "setup", "scripts"))
     import importlib
@@ -757,7 +758,7 @@ PROPOSE = os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "propose
 def parse_one(ws, path, parser):
     """Run parse.py on one file: (ok, rows, last line)."""
     r = subprocess.run([sys.executable, os.path.normpath(PARSE), path, "--parser", parser, "--json"],
-                       capture_output=True, text=True, cwd=ws)
+                       capture_output=True, encoding="utf-8", errors="replace", cwd=ws)
     try:
         res = json.loads(r.stdout)
     except ValueError:
@@ -772,7 +773,7 @@ def fixtures_for(ws):
     if not os.path.exists(fx):
         return None
     out = os.path.join(ws, "_fixtures")
-    r = subprocess.run([sys.executable, fx, ws, out], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, fx, ws, out], capture_output=True, encoding="utf-8", errors="replace")
     try:
         return json.loads(r.stdout)
     except ValueError:
@@ -922,7 +923,7 @@ def wrap_check(ws):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         write_pdf(p, pages)
         r = subprocess.run([sys.executable, os.path.normpath(PARSE), p, "--parser", parser, "--json"],
-                           capture_output=True, text=True, cwd=ws)
+                           capture_output=True, encoding="utf-8", errors="replace", cwd=ws)
         try:
             res = json.loads(r.stdout)
         except ValueError:
@@ -974,7 +975,7 @@ def unset_check(root, base):
     edit_json(ws, layout.rel("plan.json"), lambda d: d.__setitem__("planBase", None))
     edit_json(ws, layout.rel("profile.json"), lambda d: d.__setitem__("born", None))
     rb = os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
-    b = subprocess.run([sys.executable, rb, ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300)
+    b = subprocess.run([sys.executable, rb, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     out = run("check_data.py", ["."], ws)
     fin = open(os.path.join(ws, "FINANCE.md"), encoding="utf-8").read() if os.path.exists(os.path.join(ws, "FINANCE.md")) else ""
     page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
@@ -992,7 +993,7 @@ def ready_check(root, base):
     rd = os.path.join(root, ".claude", "skills", "setup", "scripts", "ready.py")
     if not os.path.exists(rd):
         return ["  ✗ setup has no ready.py: nothing checks the tools before the questions"]
-    r = subprocess.run([sys.executable, rd, root], capture_output=True, text=True, timeout=60)
+    r = subprocess.run([sys.executable, rd, root], capture_output=True, encoding="utf-8", errors="replace", timeout=60)
     try:
         import pypdf, cryptography  # noqa: F401,E401
         has = True
@@ -1082,7 +1083,7 @@ def confirm_check(root, base):
         {"added": "2026-10-01", "kind": "merchant", "match": k, "what": f"{k}, seen for the first time.",
          "default": "Other", "source": "a statement", "status": "open"} for k in keys))
     r = subprocess.run([sys.executable, cf, ".", "--write", "--ok", "--set", f"{keys[0]}=Shopping"],
-                       cwd=ws, capture_output=True, text=True, timeout=300)
+                       cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     sp2 = list(csv.DictReader(open(layout.path(ws, "spending.csv"), encoding="utf-8")))
     moved = all(x["category"] == "Shopping" for x in sp2 if merchant_key(x["note"]) == keys[0] and float(x["amount"]) > 0)
     mj = {e["match"]: e["category"] for e in json.load(open(layout.path(ws, "merchants.json"), encoding="utf-8"))["merchants"]}
@@ -1123,13 +1124,13 @@ def refile_check(root, base):
         w.writerows(dict(r, category=wrong) if merchant_key(r["note"]) == pick["match"] else r for r in sp)
     edit_json(ws, layout.rel("profile.json"), lambda d: d.update(schema=11))
     mig = subprocess.run([sys.executable, os.path.join(ws, "tools", "migrate.py"), ws],
-                         capture_output=True, text=True, timeout=120)
+                         capture_output=True, encoding="utf-8", errors="replace", timeout=120)
     dec = json.load(open(layout.path(ws, "decisions.json"), encoding="utf-8"))["decisions"]
     asked = [d for d in dec if d.get("status") == "open" and d.get("match") == pick["match"]]
     still = all(r["category"] == wrong for r in csv.DictReader(open(layout.path(ws, "spending.csv"), encoding="utf-8"))
                 if merchant_key(r["note"]) == pick["match"])
     cf = os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "confirm.py")
-    r = subprocess.run([sys.executable, cf, ".", "--write", "--ok"], cwd=ws, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([sys.executable, cf, ".", "--write", "--ok"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     after = {x["category"] for x in csv.DictReader(open(layout.path(ws, "spending.csv"), encoding="utf-8"))
              if merchant_key(x["note"]) == pick["match"]}
     filed = {e["match"]: e["category"] for e in json.load(open(layout.path(ws, "merchants.json"), encoding="utf-8"))["merchants"]}
@@ -1163,7 +1164,7 @@ def chequing_setup_check(root, base):
                                    1000.0, rows, "Sam Lee"))
     sk = os.path.join(ws, ".claude", "skills")
     step = lambda script, *a: subprocess.run([sys.executable, os.path.join(sk, script), ".", *a],
-                                              cwd=ws, capture_output=True, text=True, timeout=300)
+                                              cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     r = step("setup/scripts/propose.py", "--write")
     ans_p = layout.path(ws, "setup-answers.json")
     if r.returncode or not os.path.exists(ans_p):
@@ -1201,11 +1202,11 @@ def no_pay_check(root, base):
     json.dump(fj, open(fp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     sk = os.path.join(ws, ".claude", "skills")
     r = subprocess.run([sys.executable, os.path.join(sk, "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
-                       cwd=ws, capture_output=True, text=True, timeout=300)
+                       cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     if r.returncode:
         return [f"  ✗ no pay: rebuild exit {r.returncode}"]
     r = subprocess.run([sys.executable, os.path.join(sk, "workspace-checks", "scripts", "check_data.py"), "."],
-                       cwd=ws, capture_output=True, text=True, timeout=300)
+                       cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     bad = [l.strip() for l in r.stdout.splitlines() if "[D13]" in l]
     if r.returncode or bad:
         return [f"  ✗ no pay: a plan with no pay should check clean; got exit {r.returncode} {bad[:1]}"]
@@ -1299,10 +1300,10 @@ def csv_download_check(root, base):
     us = lambda d: f"{d[5:7]}/{d[8:10]}/{d[:4]}"
     dl = [[us(r["date"]), r["description"], f"{-float(r['amount']):.2f}" if float(r["amount"]) < 0 else "",
            f"{float(r['amount']):.2f}" if float(r["amount"]) > 0 else "", r["balance"]] for r in keep[-4:] + back]
-    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="") as f:
+    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows(reversed(dl))
     upd = lambda *a: subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "update.py"),
-                                     ".", "--write", *a], cwd=ws, capture_output=True, text=True, timeout=300)
+                                     ".", "--write", *a], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     r = upd()
     got = list(csv.DictReader(open(lp, encoding="utf-8")))
     sig = lambda xs: [(x["date"], x["amount"], x["balance"], x["type"]) for x in xs]
@@ -1311,7 +1312,7 @@ def csv_download_check(root, base):
                 f"{len(got)} rows, expected {len(keep) + len(back)}): " + " | ".join((r.stdout + r.stderr).strip().splitlines()[-3:])]
     # A download is recorded in statements.csv like a statement (1.4.0, review of #57): D32 has
     # nothing to say about an account fed by downloads alone.
-    cd = subprocess.run([sys.executable, checker(ws, "check_data.py"), "."], cwd=ws, capture_output=True, text=True)
+    cd = subprocess.run([sys.executable, checker(ws, "check_data.py"), "."], cwd=ws, capture_output=True, encoding="utf-8", errors="replace")
     d32 = [l.strip() for l in cd.stdout.splitlines() if "[D32]" in l and ("✗" in l or "⚠" in l)]
     if os.path.exists(stp) and d32:
         return [f"  ✗ csv download: a download-fed account after migration: {d32[0]}"]
@@ -1320,7 +1321,7 @@ def csv_download_check(root, base):
     acc = next(a for a in json.load(open(ap_, encoding="utf-8"))["accounts"] if a["key"] == acc["key"])
     buys = [("09/02/2026", "CORNER GROCER OTTAWA ON", 23.40), ("09/03/2026", "BOOKSHOP OTTAWA ON", 18.00),
             ("09/04/2026", "CORNER GROCER OTTAWA ON", 11.25)]
-    with open(os.path.join(ws, "inbox", "card-activity.csv"), "w", newline="") as f:
+    with open(os.path.join(ws, "inbox", "card-activity.csv"), "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows([[d, m, f"{a:.2f}", ""] for d, m, a in buys])
     owed = round(-float(acc["balance"]) + sum(a for _, _, a in buys), 2)
     n0 = len(list(csv.DictReader(open(sp, encoding="utf-8"))))
@@ -1376,14 +1377,14 @@ def csv_layouts_check(root, base):
         if got != want or rows != amts:
             out.append(f"  ✗ csv layouts: {name} read as {got} with {rows}, expected {want} with {amts}")
     p = os.path.join(d, "cut.csv")
-    open(p, "w").write("Filter,Date,Description,Sub-description,Type of Transaction,Amount,Balance\n"
+    open(p, "w", encoding="utf-8").write("Filter,Date,Description,Sub-description,Type of Transaction,Amount,Balance\n"
                        + "".join(f",2026-10-01,POS purchase,SHOP{i},Debit,-1.00,{999 - i:.2f}\n" for i in range(100)))
     try:
         csv_bank.parse(p, csv_bank.spec_of("scotia")); out.append("  ✗ csv layouts: a Scotiabank download of exactly 100 rows was read")
     except PE:
         pass
     p = os.path.join(d, "bmo_two.csv")
-    open(p, "w").write("First Bank Card,Transaction Type,Date Posted, Transaction Amount,Description\n"
+    open(p, "w", encoding="utf-8").write("First Bank Card,Transaction Type,Date Posted, Transaction Amount,Description\n"
                        "'0',CREDIT,20261002,2100.0,[DN]PAYROLL CO\n\n"
                        "First Bank Card,Transaction Type,Date Posted, Transaction Amount,Description\n"
                        "'0',CREDIT,20261031,0.3,[IN]\n")
@@ -1391,7 +1392,7 @@ def csv_layouts_check(root, base):
         csv_bank.parse(p, csv_bank.spec_of("bmo")); out.append("  ✗ csv layouts: a BMO download with two accounts' rows was read")
     except PE:
         pass
-    p = os.path.join(d, "odd.csv"); open(p, "w").write("Posted,What,Value\n2026-10-01,CAFE,-4.50\n")
+    p = os.path.join(d, "odd.csv"); open(p, "w", encoding="utf-8").write("Posted,What,Value\n2026-10-01,CAFE,-4.50\n")
     if csv_bank.detect(p):
         out.append("  ✗ csv layouts: a layout nobody described was recognised as a bank's")
     return out or [f"  ✓ csv layouts: {len(cases)} bank layouts recognised and read with money out negative; "
@@ -1452,7 +1453,7 @@ def ofx_download_check(root, base):
             w = csv.DictWriter(f, fieldnames=scols, lineterminator="\n"); w.writeheader(); w.writerows(srows)
         return ws, keep, back, card
     upd = lambda ws: subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "update.py"),
-                                     ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300)
+                                     ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     buys = [("2026-09-02", -23.40, "CORNER GROCER OTTAWA ON"), ("2026-09-03", -18.00, "BOOKSHOP OTTAWA ON")]
     ws, keep, back, card = setup("ofxdl")
     tx = [(r["date"], float(r["amount"]), r["description"]) for r in keep[-3:] + back]
@@ -1480,7 +1481,7 @@ def ofx_download_check(root, base):
     sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard"))
     from parsers import ofx as ofx_
     p = os.path.join(base, "rbc_shape.ofx")
-    open(p, "w").write("OFXHEADER:100\n<OFX>\n <BANKMSGSRSV1>\n  <STMTTRNRS>\n   <STMTRS>\n    <CURDEF>CAD\n    <BANKACCTFROM>\n"
+    open(p, "w", encoding="utf-8").write("OFXHEADER:100\n<OFX>\n <BANKMSGSRSV1>\n  <STMTTRNRS>\n   <STMTRS>\n    <CURDEF>CAD\n    <BANKACCTFROM>\n"
                        "     <ACCTID>012345024471\n     <ACCTTYPE>CHECKING\n    </BANKACCTFROM>\n    <BANKTRANLIST>\n"
                        "     <STMTTRN>\n      <TRNTYPE>DEBIT\n      <DTPOSTED>20261002120000[-5:EST]\n      <TRNAMT>-20.00\n"
                        "      <FITID>A1\n      <NAME>TO FIND &amp; SAVE                  \n     </STMTTRN>\n"
@@ -1498,7 +1499,7 @@ def ofx_download_check(root, base):
 def month_parts_check(root, base):
     """The sentence setup ends with: its parts have to add up to the month's total in spending.csv."""
     r = subprocess.run([sys.executable, os.path.join(root, ".claude", "skills", "setup", "scripts", "month_sentence.py"), root],
-                       capture_output=True, text=True, timeout=60)
+                       capture_output=True, encoding="utf-8", errors="replace", timeout=60)
     m = re.match(r"In (\w+) you spent \$([\d,]+): (.+)\.$", r.stdout.strip())
     if not m:
         return [] if r.stdout.startswith("No spending") else [f"  ✗ month sentence: {r.stdout.strip() or r.stderr.strip()[-120:]}"]
@@ -1531,7 +1532,7 @@ def card_only_setup_check(root, base):
         shutil.copy(m["file"], os.path.join(ws, "inbox"))
     sk = os.path.join(ws, ".claude", "skills")
     step = lambda script, *a: subprocess.run([sys.executable, os.path.join(sk, script), ".", *a],
-                                              cwd=ws, capture_output=True, text=True, timeout=300)
+                                              cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     say = []
     r = step("setup/scripts/propose.py", "--write")
     ans_p = layout.path(ws, "setup-answers.json")
@@ -1611,7 +1612,7 @@ def demo_clear_check(root, base):
     arc = os.path.join(ws, "archive")
     keep = ["20261026_TD_CHQ4021_Chequing Statement-4021 2026-10-26.pdf", "README.txt"]
     for f in keep:
-        open(os.path.join(arc, f), "w").close()
+        open(os.path.join(arc, f), "w", encoding="utf-8").close()
     tags = {t for d in json.load(open(layout.path(ws, "accounts.json"), encoding="utf-8"))["documents"]
             for t in d.get("tags", [])}
     demo = lambda: [f for f in os.listdir(arc) if re.match(r"\d{8}_", f) and any(f[9:].startswith(t + "_") for t in tags)]
@@ -1619,7 +1620,7 @@ def demo_clear_check(root, base):
     ans = os.path.join(base, "democlear-answers.json")
     answers = {"user": "Alex Chen", "born": 1993, "currency": "CAD", "importDay": 26, "accounts": []}
     json.dump(answers, open(ans, "w", encoding="utf-8"))
-    refused = subprocess.run([sys.executable, sc, ws, "--answers", ans, "--write"], capture_output=True, text=True)
+    refused = subprocess.run([sys.executable, sc, ws, "--answers", ans, "--write"], capture_output=True, encoding="utf-8", errors="replace")
     after_refusal = len(demo())
     answers.update({
         "accounts": [{"inst": "TD", "name": "Everyday Chequing", "kind": "Chequing", "id": "…4021",
@@ -1630,7 +1631,7 @@ def demo_clear_check(root, base):
         "rules": {"buckets": [{"key": "rest", "name": "Holdings", "catchAll": True}], "maxHoldings": 8},
         "foreign": None})
     json.dump(answers, open(ans, "w", encoding="utf-8"))
-    r = subprocess.run([sys.executable, sc, ws, "--answers", ans, "--write"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, sc, ws, "--answers", ans, "--write"], capture_output=True, encoding="utf-8", errors="replace")
     left, kept = demo(), [f for f in keep if os.path.exists(os.path.join(arc, f))]
     op = os.path.join(ws, "USER.md")
     is_stub = os.path.exists(op) and open(op, encoding="utf-8").read() == open(stub, encoding="utf-8").read()
@@ -1660,7 +1661,7 @@ def propose_check(ws, man):
                       ("ws_activities.csv", "activities-export-2026-09-06.csv")):
         if os.path.exists(os.path.join(led, src_)):
             shutil.copy(os.path.join(led, src_), os.path.join(inbox, dst))
-    r = subprocess.run([sys.executable, prop, ws, "--inbox", inbox, "--json"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, prop, ws, "--inbox", inbox, "--json"], capture_output=True, encoding="utf-8", errors="replace")
     try:
         draft = json.loads(r.stdout)
     except ValueError:
@@ -1822,7 +1823,7 @@ def update_check(root, base):
     subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
 
     def go():
-        r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300)
+        r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         return r.returncode, r.stdout + r.stderr
     rc, out = go()
     bad = []
@@ -1864,7 +1865,7 @@ def update_check(root, base):
         o2 = run(script, args, ws)
         if "✗" in o2:
             bad.append(f"{script} after the run: " + "; ".join(l.strip() for l in o2.splitlines() if l.strip().startswith("✗"))[:300])
-    r2 = subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), "."], cwd=ws, capture_output=True, text=True)
+    r2 = subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), "."], cwd=ws, capture_output=True, encoding="utf-8", errors="replace")
     if "nothing to do" not in r2.stdout:
         bad.append("rebuild still had changes after the run")
     # the same statement again: nothing written twice, and the file archived as a redrop
@@ -1904,7 +1905,7 @@ def update_check(root, base):
         hp = os.path.join(base, "hand.json")
         wrong = json.loads(json.dumps(hand)); wrong[0]["rows"][0]["amount"] = round(wrong[0]["rows"][0]["amount"] + 10, 2)
         json.dump(wrong, open(hp, "w", encoding="utf-8"))
-        r5 = subprocess.run([sys.executable, upd, ".", "--write", "--hand", hp], cwd=ws, capture_output=True, text=True, timeout=300)
+        r5 = subprocess.run([sys.executable, upd, ".", "--write", "--hand", hp], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         # 1.4.0 (R5): a transcription that does not add up holds its own file in inbox/, nothing
         # else; the run finishes. Its rows must not be in the ledger.
         held_rows = list(csv.DictReader(open(fd(acc["ledger"]), encoding="utf-8")))
@@ -1913,7 +1914,7 @@ def update_check(root, base):
             bad.append(f"a transcription off by $10 was not held in inbox/ (exit {r5.returncode}, "
                        f"{len(held_rows)} of {len(keep)} rows)")
         json.dump(hand, open(hp, "w", encoding="utf-8"))
-        r6 = subprocess.run([sys.executable, upd, ".", "--write", "--hand", hp], cwd=ws, capture_output=True, text=True, timeout=300)
+        r6 = subprocess.run([sys.executable, upd, ".", "--write", "--hand", hp], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         now = list(csv.DictReader(open(fd(acc["ledger"]), encoding="utf-8")))
         core = ("date", "description", "amount", "balance", "statement", "type")
         if r6.returncode != 0 or len(now) != len(rows_all) or any(a[c] != b[c] for a, b in zip(rows_all, now) for c in core):
@@ -1995,7 +1996,7 @@ def update_batch_check(root, base):
     bad, did = [], []
 
     def go(*extra):
-        r = subprocess.run([sys.executable, upd, ".", "--write", *extra], cwd=ws, capture_output=True, text=True, timeout=300)
+        r = subprocess.run([sys.executable, upd, ".", "--write", *extra], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         return r.returncode, r.stdout + r.stderr
 
     strip = lambda m: strip_statement(ws, m)
@@ -2209,7 +2210,7 @@ def missing_statements_check(root, base):
         return ws, man
 
     def go(ws, *extra):
-        r = subprocess.run([sys.executable, upd, ".", "--write", "--json", *extra], cwd=ws, capture_output=True, text=True,
+        r = subprocess.run([sys.executable, upd, ".", "--write", "--json", *extra], cwd=ws, capture_output=True, encoding="utf-8", errors="replace",
                            timeout=600, env=dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1"))
         try:
             return r.returncode, json.loads(r.stdout[r.stdout.index("{"):])
@@ -2223,7 +2224,7 @@ def missing_statements_check(root, base):
         """A constant as rebuild derives it, from the workspace as it stands."""
         r = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0, sys.argv[1]); import rebuild; "
                             "print(json.dumps(rebuild.derive(rebuild.load(sys.argv[2]))[sys.argv[3]]))", scripts, ws, name],
-                           capture_output=True, text=True)
+                           capture_output=True, encoding="utf-8", errors="replace")
         return json.loads(r.stdout)
 
     def gaps_of(ws, key):
@@ -2313,8 +2314,8 @@ def missing_statements_check(root, base):
     q = next((confirm.key_of(d) for d in json.load(open(layout.path(ws, "decisions.json"), encoding="utf-8"))["decisions"]
               if d.get("kind") == "statement" and d.get("status") == "open"), "")
     cf = subprocess.run([sys.executable, os.path.join(scripts, "confirm.py"), ".", "--write", "--set", f"key:{q}=Unavailable"],
-                        cwd=ws, capture_output=True, text=True)
-    listed = subprocess.run([sys.executable, fetch, "missing"], cwd=ws, capture_output=True, text=True).stdout
+                        cwd=ws, capture_output=True, encoding="utf-8", errors="replace")
+    listed = subprocess.run([sys.executable, fetch, "missing"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace").stdout
     skip = page(ws, "MONTH_SKIP")
     if cf.returncode != 0 or "missing in between" in listed or not months \
             or any((skip.get(mo) or {}).get("t") != "usual.skip_gap" for mo in months):
@@ -2433,7 +2434,7 @@ def statement_review_check(root, base):
         return ws, fixtures_for(ws)
 
     def go(ws, *extra):
-        r = subprocess.run([sys.executable, upd, ".", "--write", "--json", *extra], cwd=ws, capture_output=True, text=True,
+        r = subprocess.run([sys.executable, upd, ".", "--write", "--json", *extra], cwd=ws, capture_output=True, encoding="utf-8", errors="replace",
                            timeout=600, env=env)
         try:
             return r.returncode, json.loads(r.stdout[r.stdout.index("{"):])
@@ -2441,7 +2442,7 @@ def statement_review_check(root, base):
             return r.returncode, {"raw": (r.stdout + r.stderr)[-400:]}
 
     def d32(ws):
-        r = subprocess.run([sys.executable, checker(ws, "check_data.py"), "."], cwd=ws, capture_output=True, text=True, env=env)
+        r = subprocess.run([sys.executable, checker(ws, "check_data.py"), "."], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", env=env)
         return [l.strip() for l in (r.stdout + r.stderr).splitlines() if "D32" in l and ("✗" in l or "⚠" in l)]
 
     rows_of = lambda p: list(csv.DictReader(open(p, encoding="utf-8")))
@@ -2484,7 +2485,7 @@ def statement_review_check(root, base):
     os.remove(layout.path(ws, "statements.csv"))
     pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["schema"] = 19
     json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-    r = subprocess.run([sys.executable, os.path.join(ws, "tools", "migrate_19to20.py"), "."], cwd=ws, capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, os.path.join(ws, "tools", "migrate_19to20.py"), "."], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", env=env)
     recs = st_mod.load(ws)
     have = {x["statement"] for x in recs if x["account"] == card["key"]}
     gc = [g for g in st_mod.gaps(recs) if g["account"] == card["key"]]
@@ -2526,7 +2527,7 @@ def statement_review_check(root, base):
     us = lambda d: f"{d[5:7]}/{d[8:10]}/{d[:4]}"
     dl = [[us(x["date"]), x["description"], f"{-float(x['amount']):.2f}" if float(x["amount"]) < 0 else "",
            f"{float(x['amount']):.2f}" if float(x["amount"]) > 0 else "", f"{float(x['balance']):.2f}"] for x in full_chq[-6:] + extra]
-    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="") as fh:
+    with open(os.path.join(ws, "inbox", "accountactivity.csv"), "w", newline="", encoding="utf-8") as fh:
         csv.writer(fh).writerows(dl)
     rc, out = go(ws)
     now = rows_of(layout.path(ws, chq["ledger"]))
@@ -2609,7 +2610,7 @@ def write_check(root, base):
         return out
 
     def go(*a):
-        r = subprocess.run([sys.executable, upd, ".", *a], cwd=ws, capture_output=True, text=True, timeout=300)
+        r = subprocess.run([sys.executable, upd, ".", *a], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         return r.returncode, r.stdout + r.stderr
 
     rows = list(csv.DictReader(open(hold, encoding="utf-8")))
@@ -2625,7 +2626,7 @@ def write_check(root, base):
     arc = os.path.join(ws, "archive")
     os.makedirs(arc, exist_ok=True)
     os.rename(arc, arc + ".aside")
-    open(arc, "w").close()
+    open(arc, "w", encoding="utf-8").close()
     try:
         rc, out = go("--write")
     finally:
@@ -2693,7 +2694,7 @@ def drift_check(root, base):
     def drop(cols):
         with open(name, "w", encoding="utf-8", newline="") as fh:
             csv.writer(fh).writerows([cols, ["2099-02-01"] + [""] * (len(cols) - 1)])
-        r = subprocess.run([sys.executable, pre, "."], cwd=ws, capture_output=True, text=True)
+        r = subprocess.run([sys.executable, pre, "."], cwd=ws, capture_output=True, encoding="utf-8", errors="replace")
         return [l.strip() for l in r.stdout.splitlines() if "columns are not the ones" in l]
 
     gone = hdr[-7]
@@ -2738,7 +2739,7 @@ def own_name_check(root, base):
     json.dump(prof, open(fd("profile.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
     n_dec = len(json.load(open(fd("decisions.json"), encoding="utf-8")).get("decisions", []))
-    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     got = {(x["date"], x["amount"]): x["type"] for x in csv_rows_of(fd(ledger))}
     asked = [x["what"] for x in json.load(open(fd("decisions.json"), encoding="utf-8"))["decisions"][n_dec:]
              if x.get("kind") == "transfer" and "no sender" in x["what"]]
@@ -2778,10 +2779,10 @@ def pay_etransfer_check(root, base):
         return []
     strip_statement(ws, max(mine, key=lambda m: os.path.basename(m["file"])))
     subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
-    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     asked = [x for x in json.load(open(fd("decisions.json"), encoding="utf-8"))["decisions"]
              if x.get("status") == "open" and (x.get("credit") or {}).get("amount") == AMT]
-    c = subprocess.run([sys.executable, cf, ".", "--write", "--ok"], cwd=ws, capture_output=True, text=True, timeout=300)
+    c = subprocess.run([sys.executable, cf, ".", "--write", "--ok"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     typed = [x["type"] for x in csv_rows_of(fd(acc["ledger"])) if x["description"] == DESC]
     # exit 2 from either is the money checks naming the rows planted above, which statements.csv
     # does not know (D32); confirm.py has said them since afterwrite.py (2026-12-12), as update.py did
@@ -2821,7 +2822,7 @@ def seen_account_check(root, base):
         return []
     strip_statement(ws, max(mine, key=lambda m: os.path.basename(m["file"])))
     subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
-    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     named = re.findall(r"account …(\d+)", r.stdout)
     if r.returncode in (0, 2) and named == ["7788"]:
         return ["  ✓ update.py: a transfer to an account nobody registered named it (…7788); the registered ones named nothing"]
@@ -2891,7 +2892,7 @@ def reward_check(root, base):
         return []
     strip_statement(ws, mine[0])
     subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
-    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     rw = [x for x in csv_rows_of(fd("rewards.csv")) if "CASH BACK" in x["note"].upper()]
     spent = [x for x in csv_rows_of(fd("spending.csv")) if "CASH BACK" in x["note"].upper()]
     page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
@@ -2986,7 +2987,7 @@ def loan_import_check(root, base):
             a["balance"], a["asof"] = round(want + float(rep["amount"]), 2), loan["agreed"]["asof"]   # before the repayment
     json.dump(reg, open(fd("accounts.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     subprocess.run([sys.executable, os.path.join(os.path.dirname(upd), "rebuild.py"), ".", "--write"], cwd=ws, capture_output=True)
-    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     got = next((x for x in csv_rows_of(fd(acc["ledger"])) if x["date"] == rep["date"] and x["amount"] == rep["amount"]), {})
     now = next(a for a in json.load(open(fd("accounts.json"), encoding="utf-8"))["accounts"] if a["key"] == loan["key"])
     d23 = [l.strip() for l in run("check_data.py", ["."], ws).splitlines() if "D23" in l and "✗" in l]
@@ -3030,7 +3031,7 @@ def two_doors_check(root, base):
         if not hasattr(mod, "run"):
             bad.append(f"{name}.py has no run()"); continue
         r = mod.run(ws, **kw.get(name, {}))
-        p = subprocess.run([sys.executable, path] + args, cwd=ws, capture_output=True, text=True, timeout=300)
+        p = subprocess.run([sys.executable, path] + args, cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
         lines = "\n".join(r.get("lines", [])) + "\n"
         # propose's __main__ adds a timing line after main() returns; it is the terminal's, not run()'s
         got = re.sub(r"  time: [0-9.]+s to read the files and draft\n$", "", p.stdout)
@@ -3076,18 +3077,18 @@ def local_app_check(root, base):
     bal = os.path.join(os.path.dirname(upd), "balance.py")
     if typed and os.path.exists(bal):
         r = subprocess.run([sys.executable, bal, ".", typed, "1234.56", "--asof", "2026-01-15", "--write"], cwd=copies["cli"],
-                           capture_output=True, text=True, timeout=120)
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=120)
         if r.returncode not in (0, 2):
             bad.append(f"balance.py exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:]))
     # one of the user's numbers, changed the same on both sides (FINANCE.md §8e)
     stg = os.path.join(os.path.dirname(upd), "setting.py")
     if os.path.exists(stg):
         r = subprocess.run([sys.executable, stg, ".", "growth", "6", "--write"], cwd=copies["cli"],
-                           capture_output=True, text=True, timeout=120)
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=120)
         if r.returncode not in (0, 2):
             bad.append(f"setting.py exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:]))
     # the first door
-    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=copies["cli"], capture_output=True, text=True, timeout=300)
+    r = subprocess.run([sys.executable, upd, ".", "--write"], cwd=copies["cli"], capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     if r.returncode != 0:
         bad.append(f"update.py --write exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:]))
     # one statement leaves the app copy's inbox, to come back as an upload
@@ -3110,7 +3111,7 @@ def local_app_check(root, base):
         return out.getvalue(), {"Content-Type": f"multipart/form-data; boundary={b}"}
     # the second door: the server as its own process, the way app.py starts it
     ws = copies["api"]
-    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
     try:
         line = ""
         for _ in range(200):
@@ -3139,7 +3140,7 @@ def local_app_check(root, base):
         if req("POST", tok + "/api/import", {"write": False}, {"Content-Type": "application/json", "Origin": "http://127.0.0.1:1"})[0] != 403:
             bad.append("a POST from another origin was not refused")
         lock = os.path.join(ws, ".firetoad.lock")
-        json.dump({"pid": os.getpid(), "verb": "import", "since": "now"}, open(lock, "w"))
+        json.dump({"pid": os.getpid(), "verb": "import", "since": "now"}, open(lock, "w", encoding="utf-8"))
         st, body = req("POST", tok + "/api/import", {"write": True})
         if st != 409:
             bad.append(f"an import while the lock is held got {st}, not 409")
@@ -3251,7 +3252,7 @@ def local_app_setup_check(root, base):
     if made != [os.path.join("findata", "register", "profile.json")]:
         bad.append("Create my folder left more than a profile.json in findata/: " + ", ".join(made[:4]))
     demo_user = json.load(open(layout.path(copies["api"][0], "profile.json"), encoding="utf-8")).get("user") or ""
-    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
     answers = None
     try:
         line = ""
@@ -3390,8 +3391,8 @@ def local_app_setup_check(root, base):
     ws2, two2 = copies["cli"]
     for mm in two2:
         shutil.copy(mm["file"], os.path.join(ws2, "inbox"))
-    ap = os.path.join(base, "wiz_answers.json"); json.dump(answers or {}, open(ap, "w"))
-    r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=ws2, capture_output=True, text=True, timeout=600)
+    ap = os.path.join(base, "wiz_answers.json"); json.dump(answers or {}, open(ap, "w", encoding="utf-8"))
+    r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=ws2, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
     if r.returncode not in (0, 2):
         bad.append(f"wizard.py --apply exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
     a, b = pre_digest, findata_digest(ws2)
@@ -3493,7 +3494,7 @@ def local_app_nofiles_check(root, base):
     app_mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(app_mod)
     with contextlib.redirect_stdout(io.StringIO()):
         app_mod.make_workspace(ws)
-    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
     att = {}
     try:
         line = ""
@@ -3537,8 +3538,8 @@ def local_app_nofiles_check(root, base):
         bad += nofiles_shape(ws)
         out = run("check_data.py", ["."], ws)
         bad += [l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
-        ap = os.path.join(base, "nof_answers.json"); json.dump(nofiles_answers(), open(ap, "w"))
-        r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=cli, capture_output=True, text=True, timeout=600)
+        ap = os.path.join(base, "nof_answers.json"); json.dump(nofiles_answers(), open(ap, "w", encoding="utf-8"))
+        r = subprocess.run([sys.executable, wiz, ".", "--apply", ap, "--write"], cwd=cli, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
         if r.returncode != 0:
             bad.append(f"wizard.py --apply with no file exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
         a, b = findata_digest(ws), findata_digest(cli)
@@ -3565,7 +3566,7 @@ def local_app_nofiles_check(root, base):
             if st != 202 or job.get("error") or att.get("done") != "attached" or att.get("diff") is None \
                     or not any("difference" in l for l in job.get("lines", [])):
                 bad.append(f"POST /api/account: {st}, " + " | ".join(job.get("lines", [])[-2:])[:200])
-            r = subprocess.run([sys.executable, add, ".", "--attach", key, "--write"], cwd=cli, capture_output=True, text=True, timeout=600)
+            r = subprocess.run([sys.executable, add, ".", "--attach", key, "--write"], cwd=cli, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
             if r.returncode != 0:
                 bad.append(f"add_account.py --attach exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
             for w in (ws, cli):
@@ -3632,7 +3633,7 @@ def panel_stays_check(root, base):
     open(idp, "w", encoding="utf-8").write(src.replace(mark, mark + "        import time as _t; _t.sleep(0.4)\n"))
     # the copy's own server, so that it is the copy's slowed reader it imports
     srv = os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py")
-    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
                             env=dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1"))
     bad = []
     try:
@@ -3780,7 +3781,7 @@ def panel_words_check(root, base):
     subprocess.run([sys.executable, os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py")), ".", "--write"],
                    cwd=ws, capture_output=True)
     srv = os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py")
-    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
                             env=dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1"))
     bad, said = [], ""
     try:
@@ -3922,7 +3923,7 @@ def ai_sidecar_check(root, base):
                 shutil.copy(m["file"], os.path.join(ws, "inbox"))
             sk = os.path.join(ws, ".claude", "skills")
             step = lambda script, *a: subprocess.run([sys.executable, os.path.join(sk, script), ".", *a],
-                                                      cwd=ws, capture_output=True, text=True, timeout=300)
+                                                      cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
             step("setup/scripts/propose.py", "--write")
             ans_p = layout.path(ws, "setup-answers.json")
             a = json.load(open(ans_p, encoding="utf-8")); a["user"] = "Sam Lee"; a.pop("born", None); a["_open"] = []
@@ -3940,7 +3941,7 @@ def ai_sidecar_check(root, base):
                                 "--base-url", url, "--model", "mock", "--key", "selftest-key"], cwd=ws, capture_output=True,
                                env=dict(os.environ, FIRETOAD_AI_NO_KEYCHAIN="1"))
             before = len(seen)
-            r = subprocess.run([sys.executable, upd_ws, ".", "--write"], cwd=ws, capture_output=True, text=True, timeout=300, env=env)
+            r = subprocess.run([sys.executable, upd_ws, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300, env=env)
             if r.returncode != 0:
                 bad.append(f"{mode}: update.py exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:]))
             dec = [d for d in json.load(open(layout.path(ws, "decisions.json"), encoding="utf-8"))["decisions"]

@@ -23,11 +23,29 @@ list claims is a ledger: the ledger CSVs are named in accounts.json, not here.
 The folder is still called findata/: iCloud for Windows excludes any folder named `data`.
 """
 import os
+import sys
+import time
 
 # The app's own files in a workspace — its settings, its log, the screenshots it read, a model's
 # cache. Not data, and ignored by git. The folder carried the product's first name (`.jade`)
 # until 1.0.5.
 STATE, STATE_WAS = ".firetoad", ".jade"
+
+
+def replace(tmp, dest):
+    """os.replace(tmp, dest) — the one way the tool puts a finished file in place of the old one.
+    On Windows a file that another thread or program has open for reading cannot be replaced at
+    that moment, and os.replace raises PermissionError where a Mac never would (the Settings page
+    reading settings.json while a download writes it, 2026-12-12). So there it is tried again for
+    up to two seconds; anything else, and the last failure, is raised as it is."""
+    for attempt in range(40):
+        try:
+            os.replace(tmp, dest)
+            return
+        except PermissionError:
+            if not sys.platform.startswith("win") or attempt == 39:
+                raise
+            time.sleep(0.05)
 
 
 def tool_dir():

@@ -116,7 +116,7 @@ def _save(root, s):
     tmp = p + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(a, fh, indent=2, ensure_ascii=False)
-    os.replace(tmp, p)
+    layout.replace(tmp, p)
 
 
 def waiting(root):

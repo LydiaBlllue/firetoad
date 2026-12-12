@@ -66,7 +66,7 @@ class SwitchingTheLanguage(unittest.TestCase):
             return fh.read()
 
     def t1(self):
-        r = subprocess.run([sys.executable, CHECK_DATA, self.ws], capture_output=True, text=True,
+        r = subprocess.run([sys.executable, CHECK_DATA, self.ws], capture_output=True, encoding="utf-8", errors="replace",
                            env=dict(os.environ, FIRETOAD_OFFLINE="1"))
         return [line.strip() for line in r.stdout.splitlines() if "[T1]" in line]
 

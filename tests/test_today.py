@@ -89,7 +89,7 @@ class TheRule(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(prefix="ft_today_")
         os.makedirs(os.path.join(self.d, "findata", "register"))
-        with open(os.path.join(self.d, "findata", "register", "profile.json"), "w") as fh:
+        with open(os.path.join(self.d, "findata", "register", "profile.json"), "w", encoding="utf-8") as fh:
             json.dump({"schema": 19}, fh)
         self.app = server.App(self.d)
         self.calls = []

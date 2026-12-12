@@ -11,13 +11,13 @@ warnings.simplefilter("ignore", ResourceWarning)
 def workspace(profile, banks=None, ledger_dates=()):
     root = tempfile.mkdtemp()
     layout.ensure(root)
-    with open(layout.path(root, "profile.json"), "w") as f:
+    with open(layout.path(root, "profile.json"), "w", encoding="utf-8") as f:
         json.dump(profile, f)
     if banks is not None:
-        with open(layout.path(root, "banks.json"), "w") as f:
+        with open(layout.path(root, "banks.json"), "w", encoding="utf-8") as f:
             json.dump(banks, f)
     if ledger_dates:
-        with open(layout.path(root, "some_ledger.csv"), "w", newline="") as f:
+        with open(layout.path(root, "some_ledger.csv"), "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=layout.LEDGER_COLS); w.writeheader()
             for d in ledger_dates:
                 w.writerow({"date": d, "description": "x", "amount": "1", "balance": "1", "statement": "", "type": "", "label": ""})
