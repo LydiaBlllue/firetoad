@@ -317,12 +317,13 @@ class Exports(Demo):
     def test_removed_the_held_export_is_held_no_more(self):
         # the panel's second button on the held file: Remove (POST /api/trash, trash.py). Until
         # 2026-12-08 it marked the file "not to be imported" and left it in the folder.
+        import host
         import trash
         tfsa = self.row("ws-tfsa")
         self.shut("ws-tfsa", tfsa["asof"])
         self.drop("holdings-report-2026-09-20.csv")
         self.assertEqual([h[0] for h in self.held()[0]], ["holdings-report-2026-09-20.csv"])
-        with mock.patch.object(trash, "system_trash", side_effect=os.remove):       # the test's file is not sent to the real Trash
+        with mock.patch.object(host, "trash", side_effect=os.remove):       # the test's file is not sent to the real Trash
             self.assertTrue(trash.run(self.tmp, "holdings-report-2026-09-20.csv")["trashed"])
         r = update.run(self.tmp)
         self.assertEqual(r.get("held") or [], [])

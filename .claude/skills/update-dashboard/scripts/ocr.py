@@ -2,8 +2,8 @@
 """ocr.py — the numbers on a phone screenshot, read on this computer, offered never written.
 
 An account read off an app (the register's `capture` says which app and page) has its balance
-read by eye today. This reads the image with Apple's Vision framework through `ocrmac` — on
-device, nothing leaves the machine — and does what the skill tells the model to do by eye: take
+read by eye today. This reads the image with Apple's Vision framework (`host.text_boxes`:
+`ocrmac` here, the native app's own call there) — on device, nothing leaves the machine — and does what the skill tells the model to do by eye: take
 every currency amount on the image, prefer the large ones and the ones that sit near a word the
 `capture` line carries (余额, 市值, balance…), and offer the top few with any date the image
 shows. The user taps one; balance.py writes it. This file writes nothing.
@@ -12,13 +12,15 @@ shows. The user taps one; balance.py writes it. This file writes nothing.
 
 Without `ocrmac` (pip3 install --user ocrmac; macOS only) read() says so and the panel falls back
 to a typed amount. The scoring (`amounts`, `candidates`) is pure and unit-tested; the Vision
-call is the one line that is not.
+call, in host.py, is not.
 """
 import argparse
 import datetime
 import json
 import re
 import sys
+
+import host   # the text in a picture: Vision here, or the host app's
 
 AMOUNT = re.compile(r"(?<![\d.,])(?:US\$|CA\$|C\$|\$|¥|￥|€|£)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+\.\d{2})(?![\d])")
 DATE = re.compile(r"(20\d{2})[-/.年](\d{1,2})[-/.月](\d{1,2})日?")
@@ -124,23 +126,10 @@ def candidates(boxes, capture=None, today=None, top=5):
     return uniq, ds
 
 
-def boxes(path, languages=("zh-Hans", "en-US")):
-    """The text boxes Vision sees: [{text, conf, x, y, w, h}], y from the top, all as fractions.
-    Raises ImportError when ocrmac is not installed."""
-    from ocrmac import ocrmac as _o   # pip3 install --user ocrmac (macOS)
-    res = _o.OCR(path, language_preference=list(languages), recognition_level="accurate").recognize()
-    out = []
-    for text, conf, (x, y, w, h) in res:
-        out.append({"text": text, "conf": round(float(conf), 3), "x": round(float(x), 4),
-                    "y": round(1 - float(y) - float(h), 4), "w": round(float(w), 4), "h": round(float(h), 4)})
-    out.sort(key=lambda b: (b["y"], b["x"]))
-    return out
-
-
 def read(path, capture=None, today=None):
     """{candidates, dates, boxes, error}: what the panel offers. Never writes."""
     try:
-        bx = boxes(path)
+        bx = host.text_boxes(path, ("zh-Hans", "en-US"))
     except ImportError:
         return {"candidates": [], "dates": [], "boxes": 0,
                 "error": "ocrmac is not installed (pip3 install --user ocrmac); type the amount instead"}

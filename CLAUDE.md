@@ -233,7 +233,11 @@ script's `run()` — `status`, `update`, `confirm` — and the import still rebu
 through `rebuild.py`; the browser reloads the file. Every verb that writes ends the same way,
 **`afterwrite.py`** in the update-dashboard scripts (2026-12-12): rebuild, re-point preflight's
 fingerprint, check the money — called in this process, never as a second Python (iOS has none to
-start), each step asked whether it finished, and a rebuild that did not is said, never "rebuilt". One lock file (`.firetoad.lock`, `jlock.py` in the
+start), each step asked whether it finished, and a rebuild that did not is said, never "rebuilt".
+What the core needs from the system — the Trash, the Keychain, the preferred languages, the text
+in a picture — it asks **`host.py`** (2026-12-12), never the system: the defaults are this
+Python's (PyObjC, `security`, `defaults`, ocrmac), and a host app — the native one, where a
+sandbox and iOS refuse those — hands in its own with `host.provide` before the first call. One lock file (`.firetoad.lock`, `jlock.py` in the
 update-dashboard scripts) makes it one writer at a time **through either door** — the app takes
 it around every verb, and `update`, `confirm` and `balance` refuse to write while another live
 process holds it — and its log is `.firetoad/log/` (both ignored by git). The dashboard's header

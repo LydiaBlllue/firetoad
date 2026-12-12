@@ -8,8 +8,8 @@ delete the file, keep only that, and do not make the user think of a folder. The
 way to take a file away, it is never deleted for good, only a file the user added can go, and
 not while an import is reading the files.
 
-No test here sends anything to the real Trash: system_trash is replaced, or the folder is a
-temporary one.
+No test here sends anything to the real Trash: host.trash is replaced (and _paths makes the
+real one fail a test that reaches it), or the folder is a temporary one.
 """
 import http.client
 import json
@@ -31,6 +31,7 @@ import identify  # noqa: E402
 import jlock  # noqa: E402
 import server  # noqa: E402
 import strings  # noqa: E402
+import host  # noqa: E402
 import trash  # noqa: E402
 
 TEMPLATES = os.path.join(_paths.ROOT, "templates", "panel")
@@ -49,7 +50,7 @@ class Folder(unittest.TestCase):
         self.put("inbox/wrong.pdf")
         self.put("inbox/sub/deep.csv")
         self.put("findata/kept.csv")
-        self.patch = mock.patch.object(trash, "system_trash", side_effect=lambda path: trash.into_folder(path, self.bin))
+        self.patch = mock.patch.object(host, "trash", side_effect=lambda path: host.into_folder(path, self.bin))
         self.moved = self.patch.start()
         self.addCleanup(mock.patch.stopall)
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -133,15 +134,16 @@ class NeverForGood(Folder):
         self.assertTrue(self.there("inbox/wrong.pdf"))
 
     def test_a_system_with_no_trash_this_can_reach_moves_nothing(self):
-        with mock.patch.object(trash.sys, "platform", "linux"):
-            self.patch.stop()                                         # the real one, on a system it cannot serve
+        self.patch.stop()
+        with mock.patch.object(host.sys, "platform", "linux"), \
+             mock.patch.object(host, "trash", _paths.REAL_HOST["trash"]):   # the real one, on a system it cannot serve
             self.assertEqual(trash.run(self.ws, "wrong.pdf")["why"], "trash")
         self.assertTrue(self.there("inbox/wrong.pdf"))
 
     def test_the_script_has_no_way_to_delete_except_after_the_move(self):
         # the one os.remove is the second half of a move (the link is made first); nothing else
-        # in the file takes a file away
-        src = open(trash.__file__, encoding="utf-8").read()
+        # in the script or in host.py, where the move is, takes a file away
+        src = "".join(open(m.__file__, encoding="utf-8").read() for m in (trash, host))
         self.assertEqual(src.count("os.remove("), 1)
         for word in ("os.unlink(", "shutil.rmtree(", "rmdir(", "send2trash"):
             self.assertNotIn(word, src)
@@ -153,7 +155,7 @@ class AsAFolder(Folder):
     def test_a_second_file_of_the_same_name_gets_a_number(self):
         open(os.path.join(self.bin, "wrong.pdf"), "w").close()
         open(os.path.join(self.bin, "wrong 2.pdf"), "w").close()
-        dest = trash.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), self.bin)
+        dest = host.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), self.bin)
         self.assertEqual(os.path.basename(dest), "wrong 3.pdf")
         self.assertEqual(open(dest, encoding="utf-8").read(), "x")
         self.assertEqual(os.path.getsize(os.path.join(self.bin, "wrong.pdf")), 0)     # the one already there is whole
@@ -161,20 +163,20 @@ class AsAFolder(Folder):
     def test_a_name_it_cannot_see_is_still_not_written_over(self):
         # what os.path.exists says of ~/.Trash is not to be trusted; the name is taken, not asked about
         open(os.path.join(self.bin, "wrong.pdf"), "w").close()
-        with mock.patch.object(trash.os.path, "lexists", return_value=False), \
-             mock.patch.object(trash.os.path, "exists", return_value=False):
-            dest = trash.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), self.bin)
+        with mock.patch.object(host.os.path, "lexists", return_value=False), \
+             mock.patch.object(host.os.path, "exists", return_value=False):
+            dest = host.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), self.bin)
         self.assertEqual(os.path.basename(dest), "wrong 2.pdf")
 
     def test_no_trash_folder_moves_nothing(self):
         with self.assertRaises(OSError):
-            trash.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), os.path.join(self.tmp, "not-there"))
+            host.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), os.path.join(self.tmp, "not-there"))
         self.assertTrue(self.there("inbox/wrong.pdf"))
 
     def test_a_folder_that_cannot_take_it_moves_nothing(self):
-        with mock.patch.object(trash.os, "link", side_effect=PermissionError("not permitted")):
+        with mock.patch.object(host.os, "link", side_effect=PermissionError("not permitted")):
             with self.assertRaises(OSError):
-                trash.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), self.bin)
+                host.into_folder(os.path.join(self.ws, "inbox", "wrong.pdf"), self.bin)
         self.assertTrue(self.there("inbox/wrong.pdf"))
 
 
@@ -205,7 +207,7 @@ class App(unittest.TestCase):
         prof = os.path.join(cls.ws, "findata", "register", "profile.json")
         p = json.load(open(prof, encoding="utf-8")); p["demo"] = False
         json.dump(p, open(prof, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-        cls.patch = mock.patch.object(trash, "system_trash", side_effect=lambda path: trash.into_folder(path, cls.bin))
+        cls.patch = mock.patch.object(host, "trash", side_effect=lambda path: host.into_folder(path, cls.bin))
         cls.patch.start()
         cls.a, cls.host, cls.port, cls.root = started(cls.ws)
 
@@ -279,7 +281,7 @@ class Route(App):
         self.assertEqual(self.inbox(), ["somebody elses.csv"])
 
     def test_with_no_trash_the_file_stays_and_the_page_is_told(self):
-        with mock.patch.object(trash, "system_trash", side_effect=OSError("no Trash here")):
+        with mock.patch.object(host, "trash", side_effect=OSError("no Trash here")):
             st, body = self.req("POST", "/api/trash", {"file": "somebody elses.csv"})
         self.assertEqual(st, 400, body)
         self.assertEqual(json.loads(body)["error"]["why"], "trash")

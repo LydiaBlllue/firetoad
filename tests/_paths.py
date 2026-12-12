@@ -18,6 +18,19 @@ for skill in ("update-dashboard", "workspace-checks", "setup"):
         sys.path.insert(0, p)
 
 
+def _not_in_a_test(name, what):
+    def refuse(*a, **k):
+        raise AssertionError(f"a test reached the computer's {what}: replace host.{name} in the test")
+    return refuse
+
+
+# The Trash and the Keychain are the whole computer's, not a test's (host.py): a test that would
+# reach the real one fails instead. A test that needs them replaces the function it calls.
+import host  # noqa: E402
+REAL_HOST = host.provide(**{n: _not_in_a_test(n, "Trash" if n == "trash" else "Keychain")
+                            for n in ("trash", "secret_get", "secret_set", "secret_delete")})
+
+
 def after_write(rebuild=(True, []), reseed=(True, ""), money=(True, [])):
     """The three steps every write ends with (afterwrite.py), faked: a test's workspace often has
     no page to rebuild, and a test about one verb is not a test of the rebuild. Each argument is
