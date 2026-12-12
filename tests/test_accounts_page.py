@@ -264,8 +264,7 @@ class TheRoute(unittest.TestCase):
         self.assertEqual(self.app.do_close("bmo-mc-5518", date="2026-01-01")[0]["refused"], "early")
 
     def test_a_write_closes_and_a_second_reopens(self):
-        done = mock.Mock(stdout="", returncode=0)
-        with mock.patch.object(close_account.subprocess, "run", return_value=done):
+        with _paths.after_write():
             res, busy = self.app.do_close("bmo-mc-5518", write=True)
             self.assertTrue(res["written"] and busy is None)
             self.assertEqual(self.row()["closed"], res["closed"])
@@ -323,8 +322,7 @@ class TheRoleRoute(unittest.TestCase):
         self.assertIsNone(self.app.lock.acquire("test")); self.app.lock.release()
 
     def test_a_write_changes_it_and_a_second_changes_it_back(self):
-        done = mock.Mock(stdout="", returncode=0)
-        with mock.patch.object(close_account.subprocess, "run", return_value=done):
+        with _paths.after_write():
             res, busy = self.app.do_role("ws-tfsa", "set-aside", write=True)
             self.assertTrue(res["written"] and busy is None)
             self.assertEqual((self.row("ws-tfsa")["role"], self.row("ws-tfsa")["reach"]), ("set-aside", "spoken"))

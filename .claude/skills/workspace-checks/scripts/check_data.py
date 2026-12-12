@@ -1528,6 +1528,18 @@ def not_set_up(root):
         return False
 
 
+def check_money(root):
+    """(rc, findings): the money checks alone, for a caller in this process (afterwrite.py). Each
+    finding is the line --money prints for it, "✗ [D1] …" or "⚠ [D20] …", in the order it prints
+    them; rc is what main() returns."""
+    if not_set_up(root):
+        return 0, []
+    F = [f for f in check(root) if f[3] in MONEY and f[0] in ("ERROR", "WARN")]
+    F.sort(key=lambda f: (CAT_ORDER.index(f[3]), f[0] != "ERROR"))
+    return (1 if any(f[0] == "ERROR" for f in F) else 0), \
+        [("\u2717" if sev == "ERROR" else "\u26a0") + f" [{rule}] {msg}" for sev, rule, msg, _ in F]
+
+
 def main(argv):
     """--money: only whether the money is right (reconcile, rules) — what runs by itself after
     every edit to findata/ and at the end of an import. Whether the page is current and whether

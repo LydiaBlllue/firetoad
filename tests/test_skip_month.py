@@ -33,8 +33,7 @@ class Demo(unittest.TestCase):
         return json.load(open(layout.path(self.tmp, "plan.json"), encoding="utf-8"))
 
     def write(self, month, **kw):
-        done = mock.Mock(stdout="", stderr="", returncode=0)
-        with mock.patch.object(K.subprocess, "run", return_value=done), \
+        with _paths.after_write(), \
                 mock.patch.object(K.jlock, "held_by_other", return_value=None):
             return K.run(self.tmp, month, write=True, **kw)
 

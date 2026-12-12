@@ -2775,7 +2775,9 @@ def pay_etransfer_check(root, base):
              if x.get("status") == "open" and (x.get("credit") or {}).get("amount") == AMT]
     c = subprocess.run([sys.executable, cf, ".", "--write", "--ok"], cwd=ws, capture_output=True, text=True, timeout=300)
     typed = [x["type"] for x in csv_rows_of(fd(acc["ledger"])) if x["description"] == DESC]
-    if r.returncode in (0, 2) and asked and asked[0].get("suggest") == "Payroll" and c.returncode == 0 and typed and typed[-1] == "Payroll":
+    # exit 2 from either is the money checks naming the rows planted above, which statements.csv
+    # does not know (D32); confirm.py has said them since afterwrite.py (2026-12-12), as update.py did
+    if r.returncode in (0, 2) and asked and asked[0].get("suggest") == "Payroll" and c.returncode in (0, 2) and typed and typed[-1] == "Payroll":
         return ["  ✓ update.py: a same-size e-Transfer from no named sender, three months running, suggested as Pay and retyped once confirmed"]
     return [f"  ✗ pay by e-Transfer: update exit {r.returncode}, asked {[(x.get('default'), x.get('suggest')) for x in asked]}, "
             f"confirm exit {c.returncode}, ledger types {typed}"]

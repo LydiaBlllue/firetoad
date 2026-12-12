@@ -41,10 +41,11 @@ APP_NAME = "FIRE Toad"
 
 
 def _run_script_mode():
-    """Inside the packaged app there is no `python3`, and the core runs its own scripts as
-    `sys.executable <script.py> args` (rebuild after an import, the money checks, --reseed).
-    So the app's binary doubles as the interpreter: called with a .py file first, it runs that
-    file as __main__ with the rest of the arguments and exits with its code. Only a file that
+    """Inside the packaged app there is no `python3`, and converting an older folder runs that
+    folder's own copy of the tool as `sys.executable <script.py> args` (convert.py: migrate.py,
+    its rebuild, its money checks). So the app's binary doubles as the interpreter for that: called
+    with a .py file first, it runs that file as __main__ with the rest of the arguments and exits
+    with its code. Only a file that
     exists is run, and only when the first argument ends in .py — nothing else is interpreted."""
     script = sys.argv[1]
     sys.argv = sys.argv[1:]

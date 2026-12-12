@@ -16,3 +16,13 @@ for skill in ("update-dashboard", "workspace-checks", "setup"):
     p = os.path.join(SKILLS, skill, "scripts")
     if p not in sys.path:
         sys.path.insert(0, p)
+
+
+def after_write(rebuild=(True, []), reseed=(True, ""), money=(True, [])):
+    """The three steps every write ends with (afterwrite.py), faked: a test's workspace often has
+    no page to rebuild, and a test about one verb is not a test of the rebuild. Each argument is
+    what that step returns."""
+    from unittest import mock
+    import afterwrite
+    return mock.patch.multiple(afterwrite, rebuild=mock.Mock(return_value=rebuild),
+                               reseed=mock.Mock(return_value=reseed), money=mock.Mock(return_value=money))

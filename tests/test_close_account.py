@@ -43,10 +43,7 @@ class Demo(unittest.TestCase):
         return next(a for a in self.reg()["accounts"] if a["key"] == key)
 
     def write(self, key, **kw):
-        # the rebuild and the money check after a write are subprocesses of other scripts
-        done = mock.Mock(stdout="", stderr="", returncode=0)
-        with mock.patch.object(C.subprocess, "run", return_value=done), \
-                mock.patch.object(C.jlock, "held_by_other", return_value=None):
+        with _paths.after_write(), mock.patch.object(C.jlock, "held_by_other", return_value=None):
             return C.run(self.tmp, key, write=True, **kw)
 
 
@@ -259,13 +256,10 @@ class Broker(Demo):
 class Honest(Demo):
     """What follows a write is asked whether it finished."""
 
-    def write_with(self, **rcs):
-        def fake(cmd, **kw):
-            name = os.path.basename(cmd[1])
-            rc = rcs.get(name.split(".")[0], 0)
-            return mock.Mock(stdout="", stderr=f"{name}: it broke\n" if rc else "", returncode=rc)
-        with mock.patch.object(C.subprocess, "run", side_effect=fake), \
-                mock.patch.object(C.jlock, "held_by_other", return_value=None):
+    def write_with(self, **broke):
+        steps = {"rebuild": (False, ["rebuild.py: it broke"]) if broke.get("rebuild") else (True, []),
+                 "money": (False, ["check_data.py: it broke"]) if broke.get("check_data") else (True, [])}
+        with _paths.after_write(**steps), mock.patch.object(C.jlock, "held_by_other", return_value=None):
             return C.run(self.tmp, "bmo-mc-5518", write=True)
 
     def test_a_rebuild_that_finished_is_said_so(self):

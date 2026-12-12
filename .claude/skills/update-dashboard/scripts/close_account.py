@@ -30,7 +30,6 @@ import argparse
 import copy
 import datetime
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,10 +41,9 @@ import loans  # noqa: E402
 import money  # noqa: E402  the home currency
 import rebuild  # noqa: E402
 import verbs  # noqa: E402
+import afterwrite  # noqa: E402  what follows every write
 from clock import clock  # noqa: E402
 from update import jload, jsave  # noqa: E402
-
-CHECKS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "workspace-checks", "scripts")
 
 
 def newest_data(root, acc):
@@ -78,15 +76,6 @@ def net_worth(d, key=None, closed=None):
     out = rebuild.derive(d)
     # the home side and the money abroad, each rounded once, as the page's header adds them
     return out["INVEST"]["netWorth"] + (out["FOREIGN"].get("inHome") or 0)
-
-
-def ran(root, script, args):
-    """Run one of the scripts that follow a write. Returns (ok, its output, the reason it failed
-    in one line)."""
-    p = subprocess.run([sys.executable, script] + args, cwd=root, capture_output=True, text=True)
-    out, err = (p.stdout if isinstance(p.stdout, str) else ""), (p.stderr if isinstance(p.stderr, str) else "")
-    why = next((l.strip() for l in reversed((out + "\n" + err).splitlines()) if l.strip()), f"exit {p.returncode}")
-    return p.returncode == 0, out, why
 
 
 def run(root, key, date=None, reopen=False, write=False, say=None):
@@ -183,22 +172,7 @@ def run(root, key, date=None, reopen=False, write=False, say=None):
         acc["closed"] = day
     jsave(fd("accounts.json"), reg)
     res["written"] = True
-    # What follows a write, each asked whether it finished: a rebuild that failed leaves the old
-    # page, and saying "rebuilt" over it was the one thing here that was not true (2026-12-07).
-    res["rebuilt"], _, why = ran(root, os.path.join(HERE, "rebuild.py"), [".", "--write"])
-    failed = [] if res["rebuilt"] else [f"✗ the rebuild failed: {why}"]
-    ok, _, why = ran(root, os.path.join(HERE, "preflight.py"), [".", "--reseed"])
-    if not ok:
-        failed.append(f"✗ preflight.py did not finish: {why}")
-    ok, out, why = ran(root, os.path.join(CHECKS, "check_data.py"), [".", "--money"])
-    res["findings"] = failed + [l.strip() for l in out.splitlines() if l.strip().startswith(("✗", "⚠"))]
-    if not ok and not any(f.startswith("✗") for f in res["findings"][len(failed):]):
-        res["findings"].append(f"✗ check_data.py did not finish: {why}")     # it failed without naming a finding
-    emit(("  written; the page is rebuilt." if res["rebuilt"] else "  written; the page is NOT rebuilt.")
-         + ("" if not res["findings"] else "\n  the checkers found:" if res["rebuilt"] and not failed else "\n  what went wrong:"))
-    for f in res["findings"]:
-        emit("  " + f)
-    return verbs.result(res, 2 if any(f.startswith("✗") for f in res["findings"]) else 0, lines)
+    return verbs.result(res, afterwrite.run(root, res, emit), lines)
 
 
 def main(argv):

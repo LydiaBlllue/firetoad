@@ -37,8 +37,7 @@ class Demo(unittest.TestCase):
         return next(a["key"] for a in self.before["accounts"] if test(a))
 
     def write(self, key, role):
-        done = mock.Mock(stdout="", stderr="", returncode=0)
-        with mock.patch.object(close_account.subprocess, "run", return_value=done), \
+        with _paths.after_write(), \
                 mock.patch.object(R.jlock, "held_by_other", return_value=None):
             return R.run(self.tmp, key, role, write=True)
 
