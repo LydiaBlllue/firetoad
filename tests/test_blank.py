@@ -30,7 +30,7 @@ import check_data  # noqa: E402
 
 
 def files_under(d):
-    return sorted(os.path.relpath(os.path.join(a, f), d) for a, _, fs in os.walk(d) for f in fs)
+    return sorted(os.path.relpath(os.path.join(a, f), d).replace(os.sep, "/") for a, _, fs in os.walk(d) for f in fs)
 
 
 class BlankFolder(unittest.TestCase):

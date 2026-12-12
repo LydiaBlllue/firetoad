@@ -39,7 +39,7 @@ TOOL = getattr(sys, "_MEIPASS", HERE) if FROZEN else HERE
 APP_NAME = "FIRE Toad"
 
 
-for d in ("local-app", "fetch-statements"):
+for d in ("update-dashboard", "local-app", "fetch-statements"):
     sys.path.insert(0, os.path.join(TOOL, ".claude", "skills", d, "scripts"))
 sys.path.insert(0, os.path.join(TOOL, "tools"))
 
@@ -83,9 +83,11 @@ def load_settings():
 
 def save_settings(s):
     os.makedirs(support_dir(), exist_ok=True)
+    import layout
     tmp = settings_path() + ".tmp"
-    json.dump(s, open(tmp, "w", encoding="utf-8"), indent=2)
-    os.replace(tmp, settings_path())
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(s, fh, indent=2)
+    layout.replace(tmp, settings_path())
 
 
 def remember(ws):

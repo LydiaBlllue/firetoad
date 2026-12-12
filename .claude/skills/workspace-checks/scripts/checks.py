@@ -41,10 +41,15 @@ def main_dash(root):
     raise SystemExit("no dashboard under dashboards/ — rebuild first")
 
 
+# A child Python writes its ✓ and ✗ to a pipe in UTF-8 and is read the same way; Windows would
+# otherwise write and read a pipe in its own code page (2026-12-12).
+CHILD = dict(encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+
+
 def run(root, label, script, args):
     t0 = time.monotonic()
     p = subprocess.run([sys.executable, os.path.join(HERE, script)] + args, cwd=root,
-                       capture_output=True, text=True)
+                       capture_output=True, **CHILD)
     out = (p.stdout + p.stderr).rstrip()
     secs = round(time.monotonic() - t0, 1)
     print(out if out else f"=== {label} ===")
@@ -58,7 +63,7 @@ def run_unit(root):
         return "unit", 2, 0.0
     t0 = time.monotonic()
     p = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=root,
-                       capture_output=True, text=True)
+                       capture_output=True, **CHILD)
     out = (p.stdout + p.stderr).rstrip()
     print(out if out else "=== unit ===")
     return "unit", p.returncode, round(time.monotonic() - t0, 1)

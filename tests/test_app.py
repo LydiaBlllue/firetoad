@@ -182,22 +182,31 @@ class CreateMyFolder(unittest.TestCase):
 
 class ShownPath(unittest.TestCase):
     """The folder as Finder shows it: ~ for home, and in Chinese 文稿 / 桌面 / 下载 for the home
-    folders Finder renames; the folder on disk keeps its English name."""
-    H = "/home/someone"
+    folders Finder renames; the folder on disk keeps its English name. Paths are joined with the
+    system's own separator, so the same rules hold on Windows (where Explorer's names for these
+    folders are a matter for the Windows app)."""
+    H = os.sep.join(["", "home", "someone"])
+
+    @staticmethod
+    def j(*parts):
+        return os.sep.join(parts)
 
     def test_english_keeps_documents(self):
-        self.assertEqual(app.shown_path(self.H + "/Documents/FIRE Toad", "en", self.H), "~/Documents/FIRE Toad")
+        self.assertEqual(app.shown_path(self.j(self.H, "Documents", "FIRE Toad"), "en", self.H),
+                         self.j("~", "Documents", "FIRE Toad"))
 
     def test_chinese_says_what_finder_says(self):
-        self.assertEqual(app.shown_path(self.H + "/Documents/FIRE Toad", "zh", self.H), "~/文稿/FIRE Toad")
-        self.assertEqual(app.shown_path(self.H + "/Desktop/x", "zh", self.H), "~/桌面/x")
+        self.assertEqual(app.shown_path(self.j(self.H, "Documents", "FIRE Toad"), "zh", self.H),
+                         self.j("~", "文稿", "FIRE Toad"))
+        self.assertEqual(app.shown_path(self.j(self.H, "Desktop", "x"), "zh", self.H), self.j("~", "桌面", "x"))
 
     def test_only_the_folder_right_under_home_is_renamed(self):
-        self.assertEqual(app.shown_path(self.H + "/Work/Documents", "zh", self.H), "~/Work/Documents")
+        self.assertEqual(app.shown_path(self.j(self.H, "Work", "Documents"), "zh", self.H), self.j("~", "Work", "Documents"))
 
     def test_outside_home_and_a_lookalike_prefix_are_left_alone(self):
-        self.assertEqual(app.shown_path("/Volumes/USB/Documents", "zh", self.H), "/Volumes/USB/Documents")
-        self.assertEqual(app.shown_path(self.H + "2/Documents", "zh", self.H), self.H + "2/Documents")
+        usb = self.j("", "Volumes", "USB", "Documents")
+        self.assertEqual(app.shown_path(usb, "zh", self.H), usb)
+        self.assertEqual(app.shown_path(self.j(self.H + "2", "Documents"), "zh", self.H), self.j(self.H + "2", "Documents"))
 
 
 class InstallFromDiskImage(unittest.TestCase):

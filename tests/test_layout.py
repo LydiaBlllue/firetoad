@@ -107,5 +107,59 @@ class TheAppsOwnFolder(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.root, ".jade.lock")))
 
 
+class Replace(unittest.TestCase):
+    """layout.replace — a finished file put in place of the old one; on Windows a file someone is
+    reading cannot be replaced at that moment, so it is tried again (2026-12-12)."""
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.dest = os.path.join(self.d, "s.json")
+        self.tmp = self.dest + ".tmp"
+        open(self.dest, "w", encoding="utf-8").write("old")
+        open(self.tmp, "w", encoding="utf-8").write("new")
+
+    def test_the_new_file_takes_the_old_ones_place(self):
+        layout.replace(self.tmp, self.dest)
+        self.assertEqual(open(self.dest, encoding="utf-8").read(), "new")
+        self.assertFalse(os.path.exists(self.tmp))
+
+    def test_on_windows_a_file_being_read_is_tried_again(self):
+        from unittest import mock
+        real, calls = os.replace, []
+
+        def busy_twice(a, b):
+            calls.append(1)
+            if len(calls) < 3:
+                raise PermissionError(13, "in use")
+            real(a, b)
+        with mock.patch.object(layout.sys, "platform", "win32"), \
+             mock.patch.object(layout.os, "replace", busy_twice), mock.patch.object(layout.time, "sleep"):
+            layout.replace(self.tmp, self.dest)
+        self.assertEqual((len(calls), open(self.dest, encoding="utf-8").read()), (3, "new"))
+
+    def test_elsewhere_a_refusal_is_said_at_once(self):
+        from unittest import mock
+        with mock.patch.object(layout.sys, "platform", "darwin"), \
+             mock.patch.object(layout.os, "replace", side_effect=PermissionError(13, "no")) as r:
+            with self.assertRaises(PermissionError):
+                layout.replace(self.tmp, self.dest)
+        self.assertEqual(r.call_count, 1)
+
+    def test_no_script_of_the_tool_replaces_a_file_another_way(self):
+        import ast
+        found = []
+        for base in (os.path.join(_paths.ROOT, ".claude", "skills"), os.path.join(_paths.ROOT, "tools")):
+            for d, ds, fs in os.walk(base):
+                ds[:] = [x for x in ds if x != "__pycache__"]
+                for f in fs:
+                    if not f.endswith(".py") or f in ("layout.py", "selfupdate.py", "selftest.py"):
+                        continue
+                    p = os.path.join(d, f)
+                    for n in ast.walk(ast.parse(open(p, encoding="utf-8").read())):
+                        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "replace"
+                                and isinstance(n.func.value, ast.Name) and n.func.value.id == "os"):
+                            found.append(f"{os.path.relpath(p, _paths.ROOT)}:{n.lineno}")
+        self.assertEqual(found, [], "use layout.replace")
+
+
 if __name__ == "__main__":
     unittest.main()
