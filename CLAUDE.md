@@ -273,9 +273,13 @@ and never anyone's data), the same `app.py` is the entry: the first launch asks 
 folder or makes one — a made one holds the tool and a profile.json marked `blank`, no demo data (remembered in the system's application-support folder, outside the
 workspace), and every launch compares the folder's tool copy with the app's (`sync.pending`, the sync's own
 rules) — the packaged app brings the copy up to its own version by itself, without a word, since
-that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. The core
-runs its own scripts in this process; the binary doubles as an interpreter only for converting an
-older folder (`convert.py` runs the folder's own copy of the tool). Released
+that never touches data; no writes, and a line on the panel, when the folder's data is a newer shape. **The app
+runs only its own tool** (2026-12-12): its scripts, `templates/` and `tools/` are read from where the
+running code is (`layout.tool_dir()`), the workspace only for its data, all in this process and never
+as a second Python — a conversion (`convert.py`, `tools/migrate.py`) included. The folder's copy is the
+chat's: the app writes it and never reads or runs it, so a copy edited or left behind cannot change
+what the app does. In a clone, and in a workspace the chat runs in, the tool and the workspace are the
+same folder. Released
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
 wizard — the setup skill's interview in six screens and a seventh step, categorizing, in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first

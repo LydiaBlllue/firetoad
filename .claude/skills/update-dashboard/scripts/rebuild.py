@@ -1095,7 +1095,7 @@ def page_strings(root):
     as a file asks the browser. So the page is what templates/ and findata/ build, whatever the
     language menu says (1.6.0 baked the menu's choice in as LANG_DEFAULT, and switching left the
     page stale under T1, 2026-12-07)."""
-    sp = os.path.join(root, "templates", "dashboards", "strings.json")
+    sp = layout.template("dashboards", "strings.json")
     try:
         return json.load(open(sp, encoding="utf-8"))
     except (OSError, ValueError):
@@ -1259,7 +1259,7 @@ def run(root, write=False, template=None, say=None):
     res["constants"] = len(out)
 
     files = []
-    tdir = os.path.join(root, "templates", "dashboards")
+    tdir = layout.template("dashboards")
     for n in MAIN_NAMES:
         if os.path.exists(os.path.join(root, "dashboards", n)):
             files.append(("main", n)); break
@@ -1292,7 +1292,7 @@ def run(root, write=False, template=None, say=None):
         # product of templates/dashboards/ + findata/, and editing page code means editing the
         # template. The messages below still describe the change against the current page.
         tname = "finance_dashboard.html" if which == "main" else fn
-        tpath = os.path.join(root, "templates", "dashboards", tname)
+        tpath = layout.template("dashboards", tname)
         tsrc = open(tpath, encoding="utf-8").read() if os.path.exists(tpath) else None
         changes, insync, skipped = [], [], []
         for name, val in want.items():

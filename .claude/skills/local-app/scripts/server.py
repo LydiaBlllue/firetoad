@@ -777,12 +777,12 @@ class App:
 
     # -- Check for new versions (2026-11-28): off unless turned on; once a day, at start --------
     def version(self):
-        """This app's version: app.py's view of it, else the version the workspace's page carries."""
+        """This app's version: app.py's view of it, else the one the running tool's template carries."""
         v = (self.tool or {}).get("version")
         if v:
             return v
         try:
-            t = open(os.path.join(self.root, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
+            t = open(layout.template("dashboards", "finance_dashboard.html"), encoding="utf-8").read()
             m = re.search(r'const VERSION = "([^"]+)"', t)
             return m.group(1) if m else None
         except OSError:

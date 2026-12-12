@@ -23,7 +23,23 @@ import preflight
 import rebuild
 
 # what the app runs: the import, the setup, the app itself (the checkers are the maintainer's)
-APP_SCRIPTS = [os.path.join(_paths.SKILLS, s, "scripts") for s in ("update-dashboard", "setup", "local-app")]
+# What the app runs: every skill's scripts but the checkers' (developer tools, which start what
+# they check on purpose), check_data.py among them (the app runs it), app.py and the two tools
+# the app calls, sync.py and migrate.py.
+APP_SCRIPTS = [os.path.join(_paths.SKILLS, s, "scripts")
+               for s in ("update-dashboard", "setup", "local-app", "monthly-import", "fetch-statements")]
+APP_FILES = [os.path.join(_paths.SKILLS, "workspace-checks", "scripts", "check_data.py"),
+             os.path.join(_paths.ROOT, "app.py"),
+             os.path.join(_paths.ROOT, "tools", "sync.py"), os.path.join(_paths.ROOT, "tools", "migrate.py")]
+
+
+def app_code():
+    """(name, code with its docstrings taken out) for every file the app runs."""
+    files = [os.path.join(d, n) for d in APP_SCRIPTS if os.path.isdir(d)
+             for n in sorted(os.listdir(d)) if n.endswith(".py")] + APP_FILES
+    for f in files:
+        with open(f, encoding="utf-8") as fh:
+            yield os.path.relpath(f, _paths.ROOT), re.sub(r'"""[\s\S]*?"""', "", fh.read())
 
 
 class Demo(unittest.TestCase):
@@ -90,14 +106,16 @@ class NoSecondPython(unittest.TestCase):
     """Inside the native app there is no second Python to start (iOS has no processes, and an
     app's sys.executable is the app): the core calls its own scripts in this process."""
 
+    # an interpreter first in a command: sys.executable, or a variable named python (convert.py's)
+    SECOND = re.compile(r"\[\s*(sys\.executable|python)\s*,")
+
     def test_no_core_script_starts_python_again(self):
-        bad = []
-        for d in APP_SCRIPTS:
-            for n in sorted(f for f in os.listdir(d) if f.endswith(".py")):
-                code = re.sub(r'"""[\s\S]*?"""', "", open(os.path.join(d, n), encoding="utf-8").read())
-                if re.search(r"subprocess\.\w+\(\s*\[\s*sys\.executable", code):    # docstrings may say what used to happen
-                    bad.append(n)
+        bad = [n for n, code in app_code() if self.SECOND.search(code)]   # docstrings may say what used to happen
         self.assertEqual(bad, [], "these start a second Python; call the script's run() instead")
+
+    def test_the_guard_knows_the_shapes_it_replaced(self):
+        for was in ('subprocess.run([sys.executable, rb, ws, "--write"])', "_run([python, os.path.join(tool, 'tools')])"):
+            self.assertTrue(self.SECOND.search(was), was)
 
 
 if __name__ == "__main__":

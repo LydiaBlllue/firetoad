@@ -27,7 +27,6 @@ import argparse
 import json
 import os
 import re
-import runpy
 import shutil
 import subprocess
 import sys
@@ -39,27 +38,6 @@ FROZEN = bool(getattr(sys, "frozen", False))
 TOOL = getattr(sys, "_MEIPASS", HERE) if FROZEN else HERE
 APP_NAME = "FIRE Toad"
 
-
-def _run_script_mode():
-    """Inside the packaged app there is no `python3`, and converting an older folder runs that
-    folder's own copy of the tool as `sys.executable <script.py> args` (convert.py: migrate.py,
-    its rebuild, its money checks). So the app's binary doubles as the interpreter for that: called
-    with a .py file first, it runs that file as __main__ with the rest of the arguments and exits
-    with its code. Only a file that
-    exists is run, and only when the first argument ends in .py — nothing else is interpreted."""
-    script = sys.argv[1]
-    sys.argv = sys.argv[1:]
-    sys.path.insert(0, os.path.dirname(os.path.abspath(script)))
-    try:
-        runpy.run_path(script, run_name="__main__")
-    except SystemExit as e:
-        code = e.code
-        sys.exit(0 if code is None else (code if isinstance(code, int) else 1))
-    sys.exit(0)
-
-
-if FROZEN and len(sys.argv) > 1 and sys.argv[1].endswith(".py") and os.path.isfile(sys.argv[1]):
-    _run_script_mode()
 
 for d in ("local-app", "fetch-statements"):
     sys.path.insert(0, os.path.join(TOOL, ".claude", "skills", d, "scripts"))
@@ -299,10 +277,18 @@ def tool_state(ws):
 
 
 def refresh_tool(ws):
-    """sync.py from this app's copy into the workspace, as a subprocess so its prints are its own
-    (inside the packaged app sys.executable is this binary, which runs .py files — see above)."""
-    r = subprocess.run([sys.executable, os.path.join(TOOL, "tools", "sync.py"), ws], capture_output=True, text=True)
-    return r.returncode, r.stdout + r.stderr
+    """sync.py from this app's copy into the workspace, in this process; (exit code, what it
+    printed). The copy is the chat's: the app itself runs only its own (layout.tool_dir)."""
+    import contextlib
+    import io
+    import sync
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            rc = sync.main(["sync.py", ws])
+    except SystemExit as e:
+        rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+    return rc or 0, out.getvalue()
 
 
 # ---------------------------------------------------------------- installing itself
@@ -461,10 +447,10 @@ def main(argv):
         # the folder's data is an older shape than this app builds: the app converts it itself,
         # backed up first and put back if any step fails (convert.py; 2026-11-28, the maintainer)
         import convert
-        if convert.needed(root, TOOL, tool_version()):
+        if convert.needed(root, tool_version()):
             slog.info("the folder's data is schema %s, the app's %s: converting", tool["schema"]["workspace"], tool["schema"]["app"])
             same = os.path.realpath(TOOL) == os.path.realpath(root)
-            converted = convert.run(root, TOOL, version=tool_version(), refresh=None if same else (lambda: refresh_tool(root)),
+            converted = convert.run(root, version=tool_version(), refresh=None if same else (lambda: refresh_tool(root)),
                                     say=lambda l: slog.info(l.strip()))
             if not converted["ok"]:
                 converted["report"] = applog.report("convert", converted["at"].replace(":", "")[-6:], "STOPPED",

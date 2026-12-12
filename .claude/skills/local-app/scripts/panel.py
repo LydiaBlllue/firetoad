@@ -488,17 +488,13 @@ def rec_strings(lang, root):
     the language the import stores its sentences in: there the panel shows them as stored."""
     if lang == languages.BASE:
         return {}
-    for base in (root, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))):
-        p = os.path.join(base, "templates", "dashboards", "strings.json")
-        if os.path.exists(p):
-            try:
-                table = json.load(open(p, encoding="utf-8"))
-            except (OSError, ValueError):
-                return {}
-            want = lambda k: k.startswith(("upd.rec.", "common.month_", "common.date_"))
-            return {"s": {k: languages.text(v, lang) for k, v in table.items() if want(k) and isinstance(v, dict)},
-                    "cat": {c: categories.label(c, lang) for c in categories.CATEGORIES}}
-    return {}
+    try:
+        table = json.load(open(layout.template("dashboards", "strings.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    want = lambda k: k.startswith(("upd.rec.", "common.month_", "common.date_"))
+    return {"s": {k: languages.text(v, lang) for k, v in table.items() if want(k) and isinstance(v, dict)},
+            "cat": {c: categories.label(c, lang) for c in categories.CATEGORIES}}
 
 
 # ---------------------------------------------------------------- the page
@@ -665,12 +661,11 @@ def bars(view, lang="en"):
                    f'class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, 4))
 
 
-def template(root, name="panel.html"):
-    for base in (root, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))):
-        p = os.path.join(base, "templates", "panel", name)
-        if os.path.exists(p):
-            return open(p, encoding="utf-8").read()
-    raise FileNotFoundError("templates/panel/" + name)
+def template(name="panel.html"):
+    """The panel's markup, from the running tool's templates/panel/ (layout.tool_dir), never the
+    workspace's copy."""
+    with open(layout.template("panel", name), encoding="utf-8") as fh:
+        return fh.read()
 
 
 def waiting_words(lang, items):
@@ -749,7 +744,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     `look` is the look before an import while the folder is still what it looked at
     (server.py fresh_look): step 2 is drawn from it — what will be added, and its questions in
     place of the open ones, which they include. Without it the page runs the look and comes back."""
-    tpl = template(root)
+    tpl = template()
     if look and look.get("questions"):
         q = look["questions"]
     items = (q or {}).get("items") or []
@@ -836,7 +831,7 @@ def t_w(lang, key):
 
 
 def render_setup(base, root, st, job, tool=None, lang="en"):
-    tpl = template(root, "setup.html")
+    tpl = template("setup.html")
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)),
             "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?"),
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),

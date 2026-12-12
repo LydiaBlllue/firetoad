@@ -10,11 +10,16 @@ it changes data, so it is done the safe way:
   1  back up   findata/ and dashboards/, whole, and the files a step may rename or rewrite
                outside them (OWNER.md, which becomes USER.md, and .firetoad/identified.json), to
                .firetoad/backup/schema<N>-<when>/
-  2  convert   tools/migrate.py from this app's copy: every step from the folder's schema to the
-               app's, stopping at the first that fails
-  3  refresh   the folder's copy of the tool (sync.py, when the app's copy is elsewhere), then
-               rebuild the page
-  4  check     check_data.py --money: if the money added up before, it has to add up after
+  2  convert   tools/migrate.py from this app's own tool: every step from the folder's schema to
+               the app's, stopping at the first that fails
+  3  refresh   the folder's copy of the tool (sync.py, when the app's copy is elsewhere: the copy
+               is the chat's), then rebuild the page with the app's own rebuild.py
+  4  check     the money checks (check_data.check_money): if the money added up before, it has to
+               add up after
+
+Every step runs in this process and from the app's own tool (layout.tool_dir), never the folder's
+copy and never a second Python (2026-12-12): the packaged app has none to start, the native one
+may not run code it finds in a user's folder.
   5  restore   any step that fails puts all of it back as it was, byte for byte; the
                panel says so with an error code, and the same conversion is not tried again by
                this version of the app (a new version tries again)
@@ -24,18 +29,23 @@ chat cannot run in the middle.
 
     python3 .claude/skills/local-app/scripts/convert.py <workspace>
 """
+import contextlib
 import datetime
+import io
 import json
 import os
 import shutil
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(SKILLS, "update-dashboard", "scripts"))
+sys.path.insert(0, os.path.join(SKILLS, "workspace-checks", "scripts"))
+import afterwrite  # noqa: E402  the app's own rebuild
 import jlock  # noqa: E402
 import layout  # noqa: E402
+sys.path.insert(0, os.path.join(layout.tool_dir(), "tools"))
+import migrate  # noqa: E402  every step from one schema to the next
 
 KEPT = ("findata", "dashboards")
 # Single files a step may rename or rewrite outside those folders, relative to the workspace.
@@ -43,14 +53,9 @@ KEPT = ("findata", "dashboards")
 KEPT_FILES = ("OWNER.md", "USER.md", os.path.join(layout.STATE, "identified.json"))
 
 
-def schema_of_tool(tool):
-    import re
-    try:
-        rb = open(os.path.join(tool, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), encoding="utf-8").read()
-    except OSError:
-        return None
-    m = re.search(r"^SCHEMA = (\d+)", rb, re.M)
-    return int(m.group(1)) if m else None
+def schema_of_tool():
+    """The schema this app's own tool builds."""
+    return migrate.tool_schema()
 
 
 def schema_of_workspace(ws):
@@ -88,18 +93,36 @@ def _remember(ws, rec):
     os.replace(tmp, p)
 
 
-def _run(cmd, lines):
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    lines.extend((r.stdout + r.stderr).splitlines())
-    return r.returncode
+def _call(fn, lines):
+    """fn() in this process, what it prints added to `lines`; its exit code."""
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            rc = fn()
+    except SystemExit as e:
+        rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+    finally:
+        lines.extend(out.getvalue().splitlines())
+    return rc or 0
 
 
-def money_ok(ws, python=sys.executable):
-    """check_data.py --money from the folder's own copy: True when the money adds up."""
-    chk = os.path.join(ws, ".claude", "skills", "workspace-checks", "scripts", "check_data.py")
-    if not os.path.exists(chk):
+def money_ok(ws):
+    """The money checks (check_data --money) on the folder: True when the money adds up, False
+    when it does not, None when this tool's checks cannot read the folder's shape — an older one,
+    before the conversion. Until 2026-12-12 the folder's own older checks were run for that; the
+    app runs no code from the folder, so an unreadable before is unknown, and then the money has
+    to add up after, as it always had to for a folder with no copy of the tool."""
+    import check_data
+    try:
+        return check_data.check_money(ws)[0] == 0
+    except Exception:  # noqa: BLE001  an older shape this tool's checks do not read
         return None
-    return subprocess.run([python, chk, ws, "--money"], capture_output=True, text=True).returncode == 0
+
+
+def _rebuild(ws, lines):
+    ok, out = afterwrite.rebuild(ws)
+    lines.extend(out)
+    return 0 if ok else 1
 
 
 def _backup(ws, bdir):
@@ -140,23 +163,22 @@ def remember_code(ws, code):
     _remember(ws, r)
 
 
-def needed(ws, tool, version=None):
+def needed(ws, version=None):
     """Whether the app should convert this folder now: the data is older than the app builds,
     and this version of the app has not already tried the same step and failed."""
-    have, want = schema_of_workspace(ws), schema_of_tool(tool)
+    have, want = schema_of_workspace(ws), schema_of_tool()
     if not (have and want and have < want):
         return False
     r = _remembered(ws)
     return not (r.get("ok") is False and r.get("from") == have and r.get("to") == want and r.get("app") == version)
 
 
-def run(ws, tool, version=None, python=sys.executable, refresh=None, now=None, say=print):
-    """Convert `ws` to the schema `tool` builds. `refresh` brings the folder's copy of the tool up
-    to the app's (app.py refresh_tool) when the two differ; without it the folder's own
-    rebuild.py is run. Returns {"ok", "from", "to", "backup", "step", "lines"}; None when there
-    is nothing to do."""
-    ws, tool = os.path.abspath(ws), os.path.abspath(tool)
-    have, want = schema_of_workspace(ws), schema_of_tool(tool)
+def run(ws, version=None, refresh=None, now=None, say=print):
+    """Convert `ws` to the schema this app's tool builds. `refresh` brings the folder's copy of
+    the tool up to the app's (app.py refresh_tool) when the two differ. Returns {"ok", "from",
+    "to", "backup", "step", "lines"}; None when there is nothing to do."""
+    ws = os.path.abspath(ws)
+    have, want = schema_of_workspace(ws), schema_of_tool()
     if not (have and want and have < want):
         return None
     now = now or datetime.datetime.now()
@@ -173,16 +195,15 @@ def run(ws, tool, version=None, python=sys.executable, refresh=None, now=None, s
         _backup(ws, bdir)
         res["backup"] = bdir
         say(f"  backed up findata/, dashboards/ and the notes file to {bdir}")
-        before = money_ok(ws, python)
-        steps = [("migrate", lambda: _run([python, os.path.join(tool, "tools", "migrate.py"), ws], lines))]
+        before = money_ok(ws)
+        steps = [("migrate", lambda: _call(lambda: migrate.main(["migrate.py", ws]), lines))]
         def do_refresh():
             rc, out = refresh()
             lines.extend((out or "").splitlines())
             return rc
         if refresh:
             steps.append(("refresh", do_refresh))
-        steps.append(("rebuild", lambda: _run([python, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"),
-                                               ws, "--write"], lines)))
+        steps.append(("rebuild", lambda: _rebuild(ws, lines)))
         for name, fn in steps:
             try:
                 rc = fn()
@@ -194,7 +215,7 @@ def run(ws, tool, version=None, python=sys.executable, refresh=None, now=None, s
                 lines.append(f"  ✗ the step {name} failed (exit {rc})")
                 break
         else:
-            if before is not False and money_ok(ws, python) is False:
+            if before is not False and money_ok(ws) is not True:
                 res["step"] = "money"
                 lines.append("  ✗ the money added up before the conversion and not after")
             elif schema_of_workspace(ws) != want:
@@ -217,9 +238,7 @@ def main(argv):
     if not argv:
         print(__doc__)
         return 2
-    ws = os.path.abspath(argv[0])
-    tool = os.path.dirname(os.path.dirname(os.path.dirname(SKILLS)))
-    res = run(ws, tool)
+    res = run(os.path.abspath(argv[0]))
     if res is None:
         print("nothing to convert")
         return 0

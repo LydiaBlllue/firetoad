@@ -4,10 +4,11 @@ dashboards/ and the notes file back byte for byte; the same failed conversion is
 version; and nothing happens to a folder that is already current.
 
 The real chain is used: the schema-9 fixture (the first public commit) through this tool's own
-migrate.py and sync.py. A failing step is a stand-in tool whose migrate.py breaks the data and
-exits 1.
+migrate.py and sync.py, all in this process: a conversion starts no second Python (2026-12-12).
+A failing step is migrate.main replaced by one that breaks the data and exits 1.
 """
-import hashlib, os, shutil, subprocess, sys, tempfile, unittest
+import contextlib, hashlib, io, os, shutil, subprocess, sys, tempfile, unittest
+from unittest import mock
 
 import _paths
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
@@ -64,8 +65,27 @@ def read(ws, name):
 
 
 def sync_into(ws):
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sync.py"), ws], capture_output=True, text=True)
-    return r.returncode, r.stdout + r.stderr
+    """app.py refresh_tool's work: sync.py into the folder, in this process."""
+    import sync
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = sync.main(["sync.py", ws])
+    return rc, out.getvalue()
+
+
+def no_second_python():
+    """Fail on any process started: a conversion runs in the app's own interpreter."""
+    boom = AssertionError("started a process")
+    return mock.patch.multiple(subprocess, run=mock.Mock(side_effect=boom), Popen=mock.Mock(side_effect=boom))
+
+
+def breaks_and_fails(damage):
+    """migrate.main replaced: does `damage` to the folder named in argv, prints a failure, exits 1."""
+    def main(argv):
+        damage(argv[1])
+        print("  ✗ step 9 → 10 failed")
+        return 1
+    return main
 
 
 class Converts(unittest.TestCase):
@@ -77,23 +97,24 @@ class Converts(unittest.TestCase):
 
     def test_an_old_folder_reaches_the_tool_and_keeps_a_backup(self):
         before = digest(os.path.join(self.ws, "findata"))
-        want = convert.schema_of_tool(ROOT)
-        self.assertTrue(convert.needed(self.ws, ROOT, "x"))
-        res = convert.run(self.ws, ROOT, version="x", refresh=lambda: sync_into(self.ws), say=lambda *_: None)
+        want = convert.schema_of_tool()
+        self.assertTrue(convert.needed(self.ws, "x"))
+        with no_second_python():
+            res = convert.run(self.ws, version="x", refresh=lambda: sync_into(self.ws), say=lambda *_: None)
         self.assertTrue(res["ok"], "\n".join(res["lines"][-20:]))
         self.assertEqual((res["from"], res["to"]), (9, want))
         self.assertEqual(convert.schema_of_workspace(self.ws), want)
         self.assertEqual(digest(os.path.join(res["backup"], "findata")), before)     # the backup is the folder as it was
         self.assertTrue(convert.money_ok(self.ws), "the converted money does not add up")
         self.assertIn("const TODAY", open(os.path.join(self.ws, "dashboards", "finance_dashboard.html")).read())
-        self.assertFalse(convert.needed(self.ws, ROOT, "x"))
-        self.assertIsNone(convert.run(self.ws, ROOT, version="x"))                   # current: nothing to do
+        self.assertFalse(convert.needed(self.ws, "x"))
+        self.assertIsNone(convert.run(self.ws, version="x"))                         # current: nothing to do
 
     def test_the_same_result_as_migrate_py(self):
         other = old_workspace()
         try:
             subprocess.run([sys.executable, os.path.join(ROOT, "tools", "migrate.py"), other], capture_output=True, check=True)
-            convert.run(self.ws, ROOT, refresh=lambda: sync_into(self.ws), say=lambda *_: None)
+            convert.run(self.ws, refresh=lambda: sync_into(self.ws), say=lambda *_: None)
             self.assertEqual(digest(os.path.join(self.ws, "findata")), digest(os.path.join(other, "findata")))
         finally:
             shutil.rmtree(other, ignore_errors=True)
@@ -104,7 +125,7 @@ class Converts(unittest.TestCase):
         with open(lock, "w") as fh:     # another live process: this test's parent
             fh.write('{"pid": %d, "verb": "import"}' % os.getppid())
         before = digest(os.path.join(self.ws, "findata"))
-        res = convert.run(self.ws, ROOT, refresh=lambda: sync_into(self.ws), say=lambda *_: None)
+        res = convert.run(self.ws, refresh=lambda: sync_into(self.ws), say=lambda *_: None)
         self.assertFalse(res["ok"])
         self.assertEqual(res["step"], "busy")
         self.assertEqual(digest(os.path.join(self.ws, "findata")), before)
@@ -122,7 +143,7 @@ class Schema23(unittest.TestCase):
 
     def test_a_schema_23_folder_reaches_the_tool_with_user_md(self):
         import json
-        res = convert.run(self.ws, ROOT, version="x", refresh=lambda: sync_into(self.ws), say=lambda *_: None)
+        res = convert.run(self.ws, version="x", refresh=lambda: sync_into(self.ws), say=lambda *_: None)
         self.assertTrue(res["ok"], "\n".join(res["lines"][-20:]))
         self.assertEqual(res["from"], 23)
         self.assertEqual(read(self.ws, "USER.md"), NOTES)
@@ -134,50 +155,42 @@ class Schema23(unittest.TestCase):
         self.assertTrue(convert.money_ok(self.ws))
 
     def test_a_failed_step_puts_owner_md_back(self):
-        tool = tempfile.mkdtemp(prefix="ft_tool_")
-        try:
-            rb = os.path.join(tool, ".claude", "skills", "update-dashboard", "scripts")
-            os.makedirs(rb); os.makedirs(os.path.join(tool, "tools"))
-            open(os.path.join(rb, "rebuild.py"), "w").write("SCHEMA = 99\n")
-            open(os.path.join(tool, "tools", "migrate.py"), "w").write(
-                "import os, sys\nws = sys.argv[1]\n"
-                "os.rename(os.path.join(ws, 'OWNER.md'), os.path.join(ws, 'USER.md'))\n"
-                "open(os.path.join(ws, '.firetoad', 'identified.json'), 'w').write('{}')\n"
-                "sys.exit(1)\n")
-            ident = read(self.ws, os.path.join(".firetoad", "identified.json"))
-            res = convert.run(self.ws, tool, version="1.7.0", say=lambda *_: None)
-            self.assertFalse(res["ok"])
-            self.assertEqual(read(self.ws, "OWNER.md"), NOTES)
-            self.assertFalse(os.path.exists(os.path.join(self.ws, "USER.md")))     # did not exist before
-            self.assertEqual(read(self.ws, os.path.join(".firetoad", "identified.json")), ident)
-        finally:
-            shutil.rmtree(tool, ignore_errors=True)
+        def damage(ws):
+            os.rename(os.path.join(ws, "OWNER.md"), os.path.join(ws, "USER.md"))
+            open(os.path.join(ws, ".firetoad", "identified.json"), "w").write("{}")
+        ident = read(self.ws, os.path.join(".firetoad", "identified.json"))
+        with mock.patch.object(convert, "schema_of_tool", return_value=99), \
+             mock.patch.object(convert.migrate, "main", breaks_and_fails(damage)):
+            res = convert.run(self.ws, version="1.7.0", say=lambda *_: None)
+        self.assertFalse(res["ok"])
+        self.assertEqual(read(self.ws, "OWNER.md"), NOTES)
+        self.assertFalse(os.path.exists(os.path.join(self.ws, "USER.md")))     # did not exist before
+        self.assertEqual(read(self.ws, os.path.join(".firetoad", "identified.json")), ident)
 
 
 class Restores(unittest.TestCase):
-    """A stand-in tool one schema ahead whose migrate.py breaks the data and fails."""
+    """A tool one schema ahead whose migration breaks the data and fails."""
 
     def setUp(self):
         self.ws = old_workspace()
-        self.tool = tempfile.mkdtemp(prefix="ft_tool_")
-        rb = os.path.join(self.tool, ".claude", "skills", "update-dashboard", "scripts")
-        os.makedirs(rb)
-        open(os.path.join(rb, "rebuild.py"), "w").write("SCHEMA = 99\n")
-        os.makedirs(os.path.join(self.tool, "tools"))
-        open(os.path.join(self.tool, "tools", "migrate.py"), "w").write(
-            "import os, sys, shutil\nws = sys.argv[1]\n"
-            "shutil.rmtree(os.path.join(ws, 'findata', 'ledgers'), ignore_errors=True)\n"
-            "open(os.path.join(ws, 'findata', 'half-written.json'), 'w').write('{')\n"
-            "open(os.path.join(ws, 'dashboards', 'finance_dashboard.html'), 'w').write('broken')\n"
-            "print('  ✗ step 9 → 10 failed'); sys.exit(1)\n")
+
+        def damage(ws):
+            shutil.rmtree(os.path.join(ws, "findata", "ledgers"), ignore_errors=True)
+            open(os.path.join(ws, "findata", "half-written.json"), "w").write("{")
+            open(os.path.join(ws, "dashboards", "finance_dashboard.html"), "w").write("broken")
+        self.ahead = [mock.patch.object(convert, "schema_of_tool", return_value=99),
+                      mock.patch.object(convert.migrate, "main", breaks_and_fails(damage))]
+        for p in self.ahead:
+            p.start()
 
     def tearDown(self):
+        for p in self.ahead:
+            p.stop()
         shutil.rmtree(self.ws, ignore_errors=True)
-        shutil.rmtree(self.tool, ignore_errors=True)
 
     def test_a_failed_step_puts_everything_back(self):
         fd, dd = digest(os.path.join(self.ws, "findata")), digest(os.path.join(self.ws, "dashboards"))
-        res = convert.run(self.ws, self.tool, version="1.3.0", say=lambda *_: None)
+        res = convert.run(self.ws, version="1.3.0", say=lambda *_: None)
         self.assertFalse(res["ok"])
         self.assertEqual(res["step"], "migrate")
         self.assertEqual(digest(os.path.join(self.ws, "findata")), fd)
@@ -185,9 +198,9 @@ class Restores(unittest.TestCase):
         self.assertTrue(any("✗" in l for l in res["lines"]))
 
     def test_not_tried_again_by_the_same_version(self):
-        convert.run(self.ws, self.tool, version="1.3.0", say=lambda *_: None)
-        self.assertFalse(convert.needed(self.ws, self.tool, "1.3.0"))
-        self.assertTrue(convert.needed(self.ws, self.tool, "1.3.1"))
+        convert.run(self.ws, version="1.3.0", say=lambda *_: None)
+        self.assertFalse(convert.needed(self.ws, "1.3.0"))
+        self.assertTrue(convert.needed(self.ws, "1.3.1"))
 
 
 if __name__ == "__main__":

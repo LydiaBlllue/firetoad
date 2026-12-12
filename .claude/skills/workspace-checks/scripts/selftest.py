@@ -65,8 +65,16 @@ def stage(root, dst):
         open(os.path.join(dst, "archive", f), "w").close()
 
 
+def checker(cwd, script):
+    """A checker for the folder `cwd`: the folder's own copy when it has one, as the chat runs it.
+    A checker reads templates/ from its own tool (layout.tool_dir), so a fault planted in a staged
+    copy's templates is seen only by the copy's checker (2026-12-12)."""
+    own = os.path.join(cwd, ".claude", "skills", "workspace-checks", "scripts", script)
+    return own if os.path.exists(own) else os.path.join(HERE, script)
+
+
 def run(script, args, cwd):
-    p = subprocess.run([sys.executable, os.path.join(HERE, script)] + args,
+    p = subprocess.run([sys.executable, checker(cwd, script)] + args,
                        cwd=cwd, capture_output=True, text=True, timeout=120)
     return p.stdout + p.stderr
 
@@ -1303,7 +1311,7 @@ def csv_download_check(root, base):
                 f"{len(got)} rows, expected {len(keep) + len(back)}): " + " | ".join((r.stdout + r.stderr).strip().splitlines()[-3:])]
     # A download is recorded in statements.csv like a statement (1.4.0, review of #57): D32 has
     # nothing to say about an account fed by downloads alone.
-    cd = subprocess.run([sys.executable, os.path.join(HERE, "check_data.py"), "."], cwd=ws, capture_output=True, text=True)
+    cd = subprocess.run([sys.executable, checker(ws, "check_data.py"), "."], cwd=ws, capture_output=True, text=True)
     d32 = [l.strip() for l in cd.stdout.splitlines() if "[D32]" in l and ("✗" in l or "⚠" in l)]
     if os.path.exists(stp) and d32:
         return [f"  ✗ csv download: a download-fed account after migration: {d32[0]}"]
@@ -2433,7 +2441,7 @@ def statement_review_check(root, base):
             return r.returncode, {"raw": (r.stdout + r.stderr)[-400:]}
 
     def d32(ws):
-        r = subprocess.run([sys.executable, os.path.join(HERE, "check_data.py"), "."], cwd=ws, capture_output=True, text=True, env=env)
+        r = subprocess.run([sys.executable, checker(ws, "check_data.py"), "."], cwd=ws, capture_output=True, text=True, env=env)
         return [l.strip() for l in (r.stdout + r.stderr).splitlines() if "D32" in l and ("✗" in l or "⚠" in l)]
 
     rows_of = lambda p: list(csv.DictReader(open(p, encoding="utf-8")))

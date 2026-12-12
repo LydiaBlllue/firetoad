@@ -21,6 +21,10 @@ FINANCE.md is the one file with a seam: the prose is the tool's, the figures tab
 workspace's. The table is carried across from the workspace's own copy and the rebuild keeps it
 current.
 
+The copy is for the chat, which runs the scripts it finds in the workspace. The packaged app
+writes it at each launch and never reads or runs it: the app runs its own tool (layout.tool_dir,
+2026-12-12), and so does the rebuild below, from this script's own tool.
+
 Why a copy and not a symlink or a git checkout inside the workspace: iCloud Drive corrupts `.git`
 directories and does not carry symlinks to Windows. A copy is dull, and dull is what a sync should
 be.
@@ -31,7 +35,6 @@ import os
 import re
 import shutil
 import stat
-import subprocess
 import sys
 
 TOOL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -306,10 +309,12 @@ def main(argv):
     for name in ("README.md", "README.zh.md"):
         if markers(ws, name):
             print(f"  → {name}: the page and fault counts it states follow the tool")
-    rb = os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
-    if os.path.isdir(os.path.join(ws, "findata")) and os.path.exists(rb):
+    if os.path.isdir(os.path.join(ws, "findata")):
         print()
-        subprocess.run([sys.executable, rb, ws, "--write"], check=False)
+        # this tool's own rebuild, in this process: the copy just written is the chat's
+        sys.path.insert(0, os.path.join(TOOL, ".claude", "skills", "update-dashboard", "scripts"))
+        import rebuild
+        rebuild.run(ws, write=True, say=print)
     else:
         print("  (no findata/ yet — say \"set this up\" in the workspace to run the setup skill)")
     return 0
