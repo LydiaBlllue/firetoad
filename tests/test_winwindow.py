@@ -144,7 +144,8 @@ class OnWindows(unittest.TestCase):
     def test_one_window_per_user(self):
         pid_file = os.path.join(tempfile.mkdtemp(), "window.pid")
         self.assertFalse(winwindow.another_running(pid_file))
-        self.assertEqual(open(pid_file, encoding="utf-8").read(), str(os.getpid()))
+        with open(pid_file, encoding="utf-8") as f:
+            self.assertEqual(f.read(), str(os.getpid()))
         with mock.patch.object(winwindow, "bring_forward") as fwd:
             self.assertTrue(winwindow.another_running(pid_file))
         fwd.assert_called_once_with(os.getpid())

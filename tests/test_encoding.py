@@ -164,7 +164,8 @@ class TheAppPrintsUtf8(unittest.TestCase):
             print("  → USER.md", flush=True)
         app.utf8_streams()
         print("  → USER.md · ✗", flush=True)
-        self.assertEqual(raw.getvalue().decode("utf-8"), "  → USER.md · ✗\n")
+        # (Windows ends the line with \r\n: the line itself is what is asked about)
+        self.assertEqual(raw.getvalue().decode("utf-8").rstrip("\r\n"), "  → USER.md · ✗")
 
     def test_a_missing_output_becomes_one_that_writes_nowhere(self):
         import app

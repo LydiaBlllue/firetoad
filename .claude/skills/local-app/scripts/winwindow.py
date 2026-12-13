@@ -105,7 +105,8 @@ def another_running(pid_file):
     if h and ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
         k32.CloseHandle(h)
         try:
-            pid = int(open(pid_file, encoding="utf-8").read().strip())
+            with open(pid_file, encoding="utf-8") as f:
+                pid = int(f.read().strip())
         except (OSError, ValueError):
             return True
         bring_forward(pid)
