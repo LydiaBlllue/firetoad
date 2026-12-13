@@ -3,6 +3,11 @@
 # a run by hand, ends with FIRE-Toad-<version>-Setup.exe attached to the run as an artifact, kept
 # for two weeks — to download and install on a Windows computer and try. Not signed yet, so Windows
 # warns once (More info › Run anyway). A release's signed installer is a later step.
+#
+# Then the installer is installed here and the app tried (2026-12-13, build/smoke.py): the first
+# install on a Windows computer stopped at "Make a folder" while every test was green, because
+# only the installed app writes its output in the system's code page. So a change anywhere in
+# the tool builds and tries it, not only a change to the app or its build.
 name: Windows installer
 
 on:
@@ -10,7 +15,9 @@ on:
     paths:
       - "app.py"
       - "build/**"
-      - ".claude/skills/local-app/scripts/**"
+      - ".claude/skills/**"
+      - "tools/**"
+      - "templates/**"
       - ".github/workflows/windows-build.yml"
   workflow_dispatch:
 
@@ -47,3 +54,20 @@ jobs:
           path: dist/FIRE-Toad-*-Setup.exe
           if-no-files-found: error
           retention-days: 14
+      - name: Install it, as a user does
+        run: |
+          $setup = (Get-ChildItem dist\FIRE-Toad-*-Setup.exe).FullName
+          Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\FIRE Toad\FIRE Toad.exe"
+          if (-not (Test-Path $exe)) { Write-Error "not installed: $exe"; exit 1 }
+          "FIRETOAD_EXE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Try the installed app
+        run: python build/smoke.py --app "$env:FIRETOAD_EXE"
+      - name: Uninstall it
+        if: always()
+        run: |
+          $un = "$env:LOCALAPPDATA\Programs\FIRE Toad\unins000.exe"
+          if (Test-Path $un) { Start-Process $un -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }
+          # the uninstaller runs again from a copy of itself, so -Wait returns before it is done
+          for ($i = 0; $i -lt 30 -and (Test-Path "$env:LOCALAPPDATA\Programs\FIRE Toad\FIRE Toad.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$env:LOCALAPPDATA\Programs\FIRE Toad\FIRE Toad.exe") { Write-Error "the uninstaller left the app"; exit 1 }
