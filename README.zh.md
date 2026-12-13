@@ -22,6 +22,9 @@
 （[Intel 芯片的 Mac](https://github.com/lydiablllue/firetoad/releases/latest/download/FIRE-Toad-Intel.dmg)），
 打开后按屏幕提示操作。安装问题见[安装说明](docs/zh/install.md)。
 
+**Windows 应用**：[下载](https://github.com/lydiablllue/firetoad/releases/latest/download/FIRE-Toad-Setup.exe)，
+打开后按屏幕提示操作。安装程序还没有签名，Windows 会提醒一次，怎么点过去见 [Windows 安装说明](docs/zh/install-windows.md)。
+
 **Claude Code**：适用于应用无法读取的对账单、境外账户，或想用对话提问的情况。下载这个文件夹，在
 Claude 桌面应用的 Code 标签页中选择它，把上个月的对账单放进 `inbox/`，然后说 **"set this up"**。
 

@@ -23,6 +23,10 @@ account: everything stays on your computer.
 ([Intel Mac](https://github.com/lydiablllue/firetoad/releases/latest/download/FIRE-Toad-Intel.dmg)),
 open it and follow the screens. Help: [Installing the app](docs/install.md).
 
+**The Windows app**: [download it](https://github.com/lydiablllue/firetoad/releases/latest/download/FIRE-Toad-Setup.exe),
+open it and follow the screens. The installer is not signed yet, so Windows warns once;
+[Installing on Windows](docs/install-windows.md) shows how to click through.
+
 **Claude Code**: for statements the app cannot read, accounts abroad, or questions in words.
 Download this folder, choose it in the Code tab of the Claude desktop app, drop last month's
 statements into `inbox/` and say **"set this up"**.
