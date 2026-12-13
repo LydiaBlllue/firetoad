@@ -7,6 +7,5 @@
 > anyone in particular. Keep it to what is true today; when a decision is replaced, move the old
 > one, dated, into `decisions/` and leave a one-line pointer here.
 
-- Reply in: English
 - Banks:
 - Broker:

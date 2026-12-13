@@ -8,4 +8,3 @@
 - Bank: BMO (chequing, savings, MasterCard). The chequing and savings statements arrive as
   `<Month D, YYYY>.pdf` and `<Month D, YYYY>-2.pdf` — the `-2` is the savings account.
 - Broker: Wealthsimple, a TFSA and an RRSP. The two monthly deposits go straight into the TFSA.
-- Reply in English.

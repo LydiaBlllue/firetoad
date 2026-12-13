@@ -573,7 +573,6 @@ def build(out):
 - Bank: BMO (chequing, savings, MasterCard). The chequing and savings statements arrive as
   `<Month D, YYYY>.pdf` and `<Month D, YYYY>-2.pdf` — the `-2` is the savings account.
 - Broker: Wealthsimple, a TFSA and an RRSP. The two monthly deposits go straight into the TFSA.
-- Reply in English.
 """)
     # archive/: an empty placeholder per filed statement, named the way the import names them, so
     # the filing grid has the evidence T2 asks for. (The originals of a made-up person do not exist.)

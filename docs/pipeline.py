@@ -39,7 +39,6 @@ NODES = [
  ("you_drop","you",0,"Drop the month's statements and broker exports into inbox/",INK,False),
  ("you_say","you",1,"Say “update dashboards”",INK,False),
  ("you_read","you",5,"Claude reads the summary — never the rows — and asks you only what a program cannot decide; the report is the record read out",INK,False),
- ("sched","guard",0,"Scheduled task · import day 09:00 — readiness check only, writes nothing",MUTED,True),
  ("pre","guard",1,"preflight.py — names every inbox file, hashes inbox/ + findata/, flags anything over 30 days",BLUE,False),
  ("ver","guard",3,"--verify before every write · --reseed after your own",BLUE,True),
  ("parse","skill",2,"Steps 1–2 · parsers read each statement, reconcile it (documents[].reconcile), categorise via merchants.json",PURPLE,False),
@@ -58,7 +57,7 @@ NODES = [
 # source, target, label, dashed?
 EDGES = [
  ("you_drop","inbox","",False), ("inbox","pre","",False), ("you_say","pre","",False),
- ("sched","pre","runs",True), ("pre","parse","",False), ("parse","write","",False),
+ ("pre","parse","",False), ("parse","write","",False),
  ("ver","write","gate",True), ("write","fd","",False), ("fd","reb","",False),
  ("reb","dash","",False), ("write","hook","every Edit / Write",True), ("dash","cdes","",False),
  ("reb","arch","",False), ("arch","archv","",False), ("cdes","you_read","",False),
