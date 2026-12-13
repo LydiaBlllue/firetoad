@@ -413,7 +413,25 @@ def relaunch_later(app=None, pid=None, popen=subprocess.Popen):
 
 
 # ---------------------------------------------------------------- main
+def utf8_streams():
+    """Every line this process prints goes out as UTF-8, whatever the system's code page. On
+    Windows the packaged app's output is not a console, so Python picks the code page (cp1252 in
+    English and French): the first "→" or "✗" a script printed stopped the setup with a
+    UnicodeEncodeError (2026-12-13, the first install on Windows 11). A stream that is missing
+    (a windowed app may have none) becomes one that writes nowhere."""
+    for name in ("stdout", "stderr"):
+        s = getattr(sys, name)
+        if s is None:
+            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
+        elif hasattr(s, "reconfigure"):
+            try:
+                s.reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):   # already written to in a way that cannot change
+                pass
+
+
 def main(argv):
+    utf8_streams()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("root", nargs="?", help="the workspace folder (default: the remembered one, or this one)")
     ap.add_argument("--port", type=int, default=0, help="0 picks a free port")

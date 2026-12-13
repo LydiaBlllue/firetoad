@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""build.py — the double-clickable app: this tool, its Python and the demo, in one folder.
+r"""build.py — the double-clickable app: this tool, its Python and the demo, in one folder.
 
     python3 build/build.py                      # dist/FIRE Toad.app (macOS) or dist/FIRE Toad/ (Windows, Linux)
     python build/build.py                       # on Windows: dist/FIRE-Toad-<ver>-Setup.exe too (Inno Setup)
@@ -329,7 +329,7 @@ def inno_script(ver, app_dir, out_dir, icon):
     desktop one, uninstalled from Settings › Apps. The FIRE Toad folder is the user's, in their
     Documents: nothing here installs or removes it."""
     exe = NAME + ".exe"
-    return f"""; made by build/build.py — FIRE Toad {ver}
+    return rf"""; made by build/build.py — FIRE Toad {ver}
 [Setup]
 AppId={APP_ID}
 AppName={NAME}

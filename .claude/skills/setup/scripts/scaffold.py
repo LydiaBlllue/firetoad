@@ -143,7 +143,9 @@ class Refused(SystemExit):
 
 
 def die(msg):
-    print("  ✗ " + msg)
+    """Refuse: the sentence travels in the exception, and whoever runs the scaffold says it (the
+    CLI prints it, the wizard says it on the panel). Nothing here prints: the app has no terminal,
+    and on Windows a print can fail on the first character outside the system's code page."""
     raise Refused(msg)
 
 
@@ -568,7 +570,7 @@ PRIVATE = ("findata/", "dashboards/", "decisions/")
 USER_STUB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "user_stub.md")
 
 
-def clear_demo(root):
+def clear_demo(root, emit):
     """The rest of the demo user: the originals in archive/ and their USER.md. Left behind, the
     statements of a person who does not exist sat beside the new user's own, and CLAUDE.md went on
     loading their notes (2026-10). Only files carrying one of the demo register's archive tags go —
@@ -587,15 +589,15 @@ def clear_demo(root):
             os.remove(os.path.join(arc, f))
             gone.append(f)
     if gone:
-        print(f"  − demo statements cleared from archive/: {len(gone)} file(s)")
+        emit(f"  − demo statements cleared from archive/: {len(gone)} file(s)")
     notes = os.path.join(root, "USER.md")
     had_notes = os.path.exists(notes) and open(notes, "rb").read() != open(USER_STUB, "rb").read()
     shutil.copyfile(USER_STUB, notes)
     # a folder the app made never had the demo user's notes in it (2026-11-08)
-    print("  → USER.md: an empty one, yours to fill" + (" (the demo user's notes are gone)" if had_notes else ""))
+    emit("  → USER.md: an empty one, yours to fill" + (" (the demo user's notes are gone)" if had_notes else ""))
 
 
-def keep_private(root, today):
+def keep_private(root, today, emit):
     gi = os.path.join(root, ".gitignore")
     lines = open(gi, encoding="utf-8").read().splitlines() if os.path.exists(gi) else []
     have = {l.strip() for l in lines if not l.startswith("#")}
@@ -605,12 +607,12 @@ def keep_private(root, today):
         lines = [l for l in lines if l.strip() not in ("# " + p for p in add)]
         lines += ["", f"# Your own data from here on (setup, {today}): never in a remote."] + add
         open(gi, "w", encoding="utf-8").write("\n".join(lines).lstrip("\n") + "\n")
-        print("  → .gitignore: " + ", ".join(add))
+        emit("  → .gitignore: " + ", ".join(add))
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import guard
     hook = guard.install(root)
     if hook:
-        print(f"  → pre-commit data guard: {hook} (a commit carrying findata/ into a repository with a remote is refused)")
+        emit(f"  → pre-commit data guard: {hook} (a commit carrying findata/ into a repository with a remote is refused)")
 
 
 def run(root, answers=None, write=False, force=False, say=None):
@@ -656,13 +658,13 @@ def run(root, answers=None, write=False, force=False, say=None):
             os.remove(os.path.join(led, f))
         if stale:
             emit("  − demo ledgers cleared: " + ", ".join(stale))
-        clear_demo(root)
+        clear_demo(root, emit)
     for path, text in files.items():
         full = os.path.join(root, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
         with open(full, "w", encoding="utf-8") as fh:
             fh.write(text)
-    keep_private(root, today)
+    keep_private(root, today, emit)
     emit("\n  written. Now run rebuild.py --write, then the four checkers — they are the "
          "acceptance test for this scaffold.")
     res["written"] = True
@@ -676,7 +678,11 @@ def main(argv):
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args(argv[1:])
-    return run(args.root, answers=args.answers, write=args.write, force=args.force, say=print)["rc"]
+    try:
+        return run(args.root, answers=args.answers, write=args.write, force=args.force, say=print)["rc"]
+    except Refused as e:   # the setup skill reads the sentence and the exit code 1
+        print("  ✗ " + e.why)
+        return 1
 
 
 if __name__ == "__main__":
