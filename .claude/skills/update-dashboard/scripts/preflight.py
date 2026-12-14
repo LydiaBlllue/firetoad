@@ -26,12 +26,17 @@ Usage:
     preflight.py [root]             # step 0 — full report, records a fingerprint
     preflight.py [root] --verify    # before any write — one line if nothing moved
     preflight.py [root] --reseed    # after a write YOU intended — re-point the fingerprint
-    preflight.py [root] --session   # SessionStart hook: seed silently, speak only if it matters
+    preflight.py [root] --session   # SessionStart hook: seed silently, say the user's language,
+                                    #   and speak otherwise only if it matters
 
 The --session mode is why the fingerprint is reliable at all. Step 0 only helps if somebody runs
 it, and on 2026-09-08 nobody did: the session read inbox/ once at the start, three account
 screenshots arrived at 20:50, and they were found hours later by accident. Wired to SessionStart
 it seeds every session without being remembered, and stays silent unless something is waiting.
+
+The one line it always prints is the user's language (2026-12-13): the app keeps it in
+.firetoad/settings.json `lang` and reads it with languages.choose, and the chat goes by that same
+rule rather than a line of its own in USER.md, so the two cannot disagree.
 """
 import sys, os, re, json, csv, hashlib, tempfile
 from datetime import date, datetime
@@ -39,6 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layout  # where each findata file lives (schema 6)
 import identify  # which document each file is, by what it says
 import live  # is an account, or a document, still expected (closed, until)
+import languages  # the one rule for which language the user reads
 
 IGNORE = identify.IGNORE
 
@@ -172,6 +178,17 @@ def reseed(root):
     return len(fp)
 
 
+def user_language(root):
+    """The language the app speaks to this user, by the app's own rule: `lang` in
+    .firetoad/settings.json, else the system's (languages.choose). Its name, as Settings shows it."""
+    try:
+        chosen = json.load(open(os.path.join(layout.state_dir(root), "settings.json"),
+                                encoding="utf-8")).get("lang")
+    except (OSError, ValueError, AttributeError):
+        chosen = None
+    return languages.LANGS[languages.choose(chosen)]["name"]
+
+
 def main(argv):
     root = os.path.abspath(argv[1]) if len(argv) > 1 and not argv[1].startswith("--") else os.getcwd()
     verify = "--verify" in argv
@@ -184,9 +201,11 @@ def main(argv):
     fp, sp = fingerprint(root), snap_path(root)
 
     if session:
-        # Always seed. Speak only when there is something to act on -- a line of noise at the top
-        # of every unrelated session is a line that stops being read.
+        # Always seed. Say the language, which every session needs; otherwise speak only when there
+        # is something to act on -- a line of noise at the top of every unrelated session is a line
+        # that stops being read.
         json.dump(fp, open(sp, "w", encoding="utf-8"))
+        print(f"Language: {user_language(root)} (Settings › Language)")
         say = []
         if files:
             say.append(f"{len(files)} file(s) waiting in inbox/: "
@@ -206,7 +225,7 @@ def main(argv):
         except Exception:
             pass
         if say:
-            print("LY Finance workspace:")
+            print("FIRE Toad workspace:")
             for x in say:
                 print("  · " + x)
         return 0

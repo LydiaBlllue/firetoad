@@ -357,7 +357,8 @@ Three things, in this order:
    anyone; everything that is theirs — which bank does what, the traps their statements have,
    the decisions they make out loud — goes in `USER.md`, which `CLAUDE.md` loads (and, once a
    decision is replaced, its dated record goes in `decisions/`). Write the
-   first few lines with them now: their banks, their broker, their language.
+   first few lines with them now: their banks and their broker. Their language is not one of
+   them: it is the app's (Settings › Language), and the chat goes by it.
 
 ---
 

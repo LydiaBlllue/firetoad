@@ -449,6 +449,8 @@ rule, a "(1)" rule and a contents fallback, and still named none of a user's 68 
 - Explain a technical term in one plain sentence the first time it appears.
 - One disclaimer per reply, never repeated.
 - Do not read anything outside this folder unprompted.
-- The user's language, banks and decisions are in `USER.md`, loaded below.
+- The user's language is the app's — Settings › Language, printed at the start of each session
+  (an older `Reply in:` line in `USER.md` gives way to it); their banks and decisions are in
+  `USER.md`, loaded below.
 
 @USER.md

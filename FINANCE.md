@@ -292,8 +292,7 @@ therefore after refunds without any of them knowing refunds exist.
 ## 4. The rhythm
 
 - **Import day** (`profile.json` `importDay`): statements and the broker export go into
-  `inbox/`, then say "update dashboards". A scheduled task can remind you that morning and list
-  what has arrived and what is missing.
+  `inbox/`, then say "update dashboards".
 - Each quarter: go through Investing → Rules and Investing → Checkpoints.
 
 ## 4a. Statements that are missing, late or out of order (1.4.0)

@@ -649,7 +649,7 @@ def check(root):
 
     # -- D17 both dashboards agree with profile.json about whose workspace this is ------
     # 2026-09-09: the brand rename reached the main page and not the investment page, which went on
-    # saying "LY Finance" in its title and in the link back. rebuild.py had a sync step for it, but
+    # saying the old name in its title and in the link back. rebuild.py had a sync step for it, but
     # that step sat after an early return that fires whenever the main page needs no change -- so it
     # ran only by accident. Nothing compared the two files, so nothing said a word.
     inv_dash = os.path.join(root, "dashboards", "investment_dashboard.html")
