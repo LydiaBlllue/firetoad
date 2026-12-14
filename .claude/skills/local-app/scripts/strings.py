@@ -7,7 +7,7 @@ remembered in .firetoad/settings.json; before a choice is made, the system's lan
 A count is two rows, `key_one` and `key_many`, and `t(..., n=)` picks by the language's rule. A string says what to DO, in plain words: never a file name where a bank's name will do,
 never a tool's word (ledger, register, reconcile) where the user's will do.
 
-    t("zh", "s1")                      → "拿到这个月的文件"
+    t("zh", "v_name_1")                → "取文件"
     t("en", "missing", n=2, months="Oct, Nov")
 
 A key missing in one language falls back to English, so a draft language still renders; a full
@@ -31,26 +31,6 @@ S = {
     "open_dash": {"en": "Open the dashboard", "zh": "打开看板", "fr": "Ouvrir le tableau de bord"},
     "import_day": {"en": "your import day is the {day}", "zh": "你的导入日是每月{day}日", "fr": "votre jour d’importation est le {day}"},
     # — the steps
-    "s1": {"en": "Get this month's files", "zh": "拿到这个月的文件", "fr": "Obtenir les fichiers du mois"},
-    "s2": {"en": "Put them here", "zh": "放进来", "fr": "Les déposer ici"},
-    "s3": {"en": "Import", "zh": "导入", "fr": "Importer"},
-    "s4": {"en": "Categorize what is left", "zh": "给剩下的归类", "fr": "Classer ce qui reste"},
-    "s5": {"en": "Done", "zh": "完成", "fr": "Terminé"},
-    "lead_todo_one": {"en": "{n} thing still to get — the rows marked “still missing” below say what and how.",
-                  "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。", "fr": "Il reste {n} élément à obtenir — les lignes « manquant » ci-dessous indiquent quoi obtenir et comment."},
-    "lead_todo_many": {"en": "{n} things still to get — the rows marked “still missing” below say what and how.",
-                  "zh": "还有 {n} 样没拿到——下面标着「还缺」的行写了是什么、怎么拿。", "fr": "Il reste {n} éléments à obtenir — les lignes « manquant » ci-dessous indiquent quoi obtenir et comment."},
-    "lead_unnamed_one": {"en": "{n} file could not be recognised. Say which account it is, or remove it — see step 1.", "zh": "有 {n} 个文件未能识别。请在第 1 步选择它所属的账户，或将其移除。", "fr": "{n} fichier n’a pas été reconnu. Indiquez à quel compte il appartient, ou retirez-le — voir l’étape 1."},
-    "lead_unnamed_many": {"en": "{n} files could not be recognised. Say which account each is, or remove it — see step 1.", "zh": "有 {n} 个文件未能识别。请在第 1 步选择各自所属的账户，或将其移除。", "fr": "{n} fichiers n’ont pas été reconnus. Indiquez à quel compte chacun appartient, ou retirez-le — voir l’étape 1."},
-    "lead_inbox": {"en": "Files are in. Next: step 3, press “See what would happen”.",
-                   "zh": "文件已经放进来了。下一步：第 3 步，点「先看看会发生什么」。", "fr": "Les fichiers sont déposés. Ensuite, à l’étape 3, cliquez sur « Aperçu de l’importation »."},
-    "lead_questions_one": {"en": "The import is done. {n} question waits for you in step 3.",
-                       "zh": "导入完成了。第 3 步有 {n} 个问题等你回答。", "fr": "L’importation est terminée. {n} question vous attend à l’étape 3."},
-    "lead_questions_many": {"en": "The import is done. {n} questions wait for you in step 3.",
-                       "zh": "导入完成了。第 3 步有 {n} 个问题等你回答。", "fr": "L’importation est terminée. {n} questions vous attendent à l’étape 3."},
-    "lead_done": {"en": "Everything is up to date. Nothing to do until the next statements arrive.",
-                  "zh": "都是最新的。等下一批对账单出来之前没有事要做。", "fr": "Tout est à jour. Rien à faire avant l’arrivée des prochains relevés."},
-    # — step 1 rows
     "st_todo": {"en": "still missing", "zh": "还缺", "fr": "manquant"},
     "st_inbox": {"en": "added ✓", "zh": "已放进来 ✓", "fr": "fichier ajouté ✓"},
     "st_ok": {"en": "up to date", "zh": "已是最新", "fr": "à jour"},

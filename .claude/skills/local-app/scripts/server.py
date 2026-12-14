@@ -320,7 +320,7 @@ class App:
             return "/panel"
         if not self.notice_said and panel.tool_notice("en", self.tool):
             return "/panel"
-        if panel.current_step(self.do_status(), self.do_questions())[0] != 5:
+        if panel.current_step(self.do_status(), self.do_questions()) != 5:
             return "/panel"
         return "/?lang=" + self.lang(q)
 
