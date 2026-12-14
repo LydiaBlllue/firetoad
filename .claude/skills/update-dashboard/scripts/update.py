@@ -90,6 +90,8 @@ from clock import clock  # noqa: E402
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the user turned it on)
 import pay  # noqa: E402  pay held to the plan's (pay.py, schema 25)
 import usual  # noqa: E402  the newest month every source has reported in full
+sys.path.insert(0, os.path.join(os.path.dirname(SKILL), "setup", "scripts"))
+import add_account  # noqa: E402  a broker's new account, added the way setup writes one
 sys.path.insert(0, CHECKS)
 from check_data import merchant_key, refund_pool  # noqa: E402  the one definition of "the same merchant"
 
@@ -215,11 +217,12 @@ def csv_rows(p):
 
 # ---------------------------------------------------------------- the workspace as the run sees it
 class Workspace:
-    def __init__(self, root):
+    def __init__(self, root, reg=None):
+        """`reg`, when given, is the register as this import will write it (broker_accounts)."""
         self.root = root
         fd = lambda n: layout.path(root, n)
         self.fd = fd
-        self.reg = jload(fd("accounts.json"))
+        self.reg = reg if reg is not None else jload(fd("accounts.json"))
         if not self.reg:
             raise SystemExit("no findata/register/accounts.json — the setup skill writes it")
         self.accounts = self.reg["accounts"]
@@ -556,6 +559,7 @@ class Plan:
         self.holdings = []                              # (rows, the accounts they replace, asof), a file each
         self.activities = []                            # broker_activities.csv rows, every file's
         self.friend = None
+        self.added = []                                 # register keys of broker accounts this import adds
         self.counts = collections.Counter()
 
     def judge(self, text, t, **v):
@@ -589,12 +593,30 @@ def keyed(line, t, **v):
     return line
 
 
+def broker_accounts(root, reg, plan):
+    """Every account a broker's file in inbox/ lists that the register does not have, added to
+    `reg` as a long-term investment and said (2026-12-14, the maintainer: not asked — a broker
+    account is nearly always invested, and set_role.py, the Accounts page's *Change what it is
+    for*, changes it afterwards). The first IBKR statement brings its document with it. In
+    memory: the register is written with the rest of the import, so a look writes nothing.
+    Until then the import stopped on such an account and the panel asked what the money was for."""
+    added = []
+    for x in add_account.export_unknown(root, reg):
+        row = add_account.export_row(root, reg, x)
+        name = naming.account(row)
+        plan.judge(f"{name} ({x['inst']}) is not in the register yet: added as a long-term investment. "
+                   f"What it is for can be changed on the Accounts page.", "upd.rec.j_broker_added", acct=name, inst=x["inst"])
+        added.append(row["key"])
+    return added
+
+
 def classify_inbox(ws, plan):
     """[(path, document)]: every file in inbox/ to be filed, named by what it says (identify.py,
     1.5.0 — never by its name alone). A byte-identical copy of another is deleted. What nothing
     names stops the chat's run (plan.unknown). A screenshot is read by hand."""
     named, seen, no_pdf = [], set(), None
-    for r in identify.inbox(ws.root):
+    # a broker's file first named against the register this import writes (broker_accounts)
+    for r in identify.inbox(ws.root, reg=ws.reg if plan.added else None):
         name, base = r["name"], os.path.basename(r["name"])
         if r["sha"] in seen:
             plan.delete.append(r["path"])
@@ -1404,8 +1426,8 @@ def plan_export(ws, plan, path, doc):
         base, ext = os.path.splitext(dst)
         dst = f"{base} (redrop){ext}"
     if got:
-        # An account the register has never heard of would be counted as the user's (or not at
-        # all) without anyone deciding which. Ask, the way an unnamed file is asked about.
+        # Every account the file lists was added before the files were read (broker_accounts):
+        # one still unknown here is one export_unknown did not see, and is never counted unsaid.
         known = {a.get("id") for a in ws.accounts} | {x["id"] for x in ws.reg.get("notOwned", [])}
         seen = collections.OrderedDict()
         for r in (got["holdings"] or []) + (got["activities"] or []):
@@ -1418,7 +1440,7 @@ def plan_export(ws, plan, path, doc):
         if seen:
             plan.stop(f"{name} carries {len(seen)} account(s) the register does not know: "
                       + ", ".join(f"{n} ({what})" if what else n for n, what in seen.items())
-                      + " — add each to accounts.json, or to notOwned if it is not the user's money",
+                      + ", and the import could not add them",
                       "s_export_accounts", file=name, n=len(seen), ids=", ".join(seen))
             return
         # A file dated after an account was closed that still shows it at work — a position
@@ -1579,7 +1601,7 @@ def write_plan(ws, plan):
     for _, speaks, asof in plan.holdings:
         refresh_holdings_copies(ws, asof, speaks)
     lent = refresh_loan_copies(ws) if plan.ledger else False
-    if plan.bank or plan.holdings or lent:
+    if plan.bank or plan.holdings or lent or plan.added:
         jsave(fd("accounts.json"), ws.reg)
     for key, months in plan.filed.items():
         have = ws.filings.setdefault("filed", {}).setdefault(key, [])
@@ -1867,8 +1889,12 @@ def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_u
 
 def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     """(rc, summary) — the import itself, printing through `say`."""
-    ws = Workspace(root)
     plan = Plan()
+    reg = jload(layout.path(root, "accounts.json"))
+    if not reg:
+        raise SystemExit("no findata/register/accounts.json — the setup skill writes it")
+    plan.added = broker_accounts(root, reg, plan)
+    ws = Workspace(root, reg)
     plan.hand = {}
     plan.stated = dict(balance)
     for h in hand:

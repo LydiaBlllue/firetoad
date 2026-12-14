@@ -256,7 +256,10 @@ class DepositsByBroker(unittest.TestCase):
         self.assertEqual(got, [{"ym": "2026-11", "amt": 1400.0, "nRule": 1}])
 
 
-class AskedLikeAnyBrokersAccount(unittest.TestCase):
+class AddedLikeAnyBrokersAccount(unittest.TestCase):
+    """The first statement of an account is not asked about: the import adds the account as a
+    long-term investment, with the statement's document, and says so (2026-12-14)."""
+
     def folder(self, docs=()):
         root = tempfile.mkdtemp()
         p = layout.path(root, "accounts.json")
@@ -268,7 +271,7 @@ class AskedLikeAnyBrokersAccount(unittest.TestCase):
         os.rename(src, os.path.join(root, "inbox", os.path.basename(src)))
         return root, p
 
-    def test_the_first_statement_names_no_document_and_is_asked_what_the_money_is_for(self):
+    def test_the_first_statement_names_no_written_document(self):
         root, _ = self.folder()
         r = identify.identify(root, os.path.join(root, "inbox", "U0000001_statement.csv"))
         self.assertEqual((r["key"], r["code"]), (None, "new_export"))
@@ -276,29 +279,46 @@ class AskedLikeAnyBrokersAccount(unittest.TestCase):
         self.assertEqual([(a["id"], a["cur"], a["balance"], a["kind"], a["inst"], a["exports"]) for a in x],
                          [("U0000001", "USD", 750.0, "Non-registered", "Interactive Brokers", ["ibkr"])])
 
-    def test_the_answer_writes_the_account_and_its_document(self):
+    def test_the_import_adds_the_account_and_its_document_as_long_term_investments(self):
+        import update
         root, p = self.folder()
-        r = add_account.run(root, choice="export:U0000001:grow", write=True)
-        self.assertEqual((r["rc"], r["done"]), (0, "added"))
+        plan = update.Plan()
         reg = add_account.jload(p, None)
+        added = update.broker_accounts(root, reg, plan)
         row = reg["accounts"][0]
+        self.assertEqual(added, [row["key"]])
         self.assertEqual((row["inst"], row["id"], row["cur"], row["role"], row["src"], row["value"]),
                          ("Interactive Brokers", "U0000001", "CAD", "grow", "holdings_latest.csv", "export"))
         doc = reg["documents"][0]
         self.assertEqual((doc["key"], doc["export"], doc["into"], doc["covers"], doc["tags"]),
                          ("Activity statement", "ibkr", "holdings_latest.csv", [row["key"]], ["IBKR"]))
-        # named from now on, by what it says
-        self.assertEqual(identify.identify(root, os.path.join(root, "inbox", "U0000001_statement.csv"))["key"], "Activity statement")
+        self.assertEqual(plan.judged_t[0]["t"], "upd.rec.j_broker_added")
+        # in memory only: the register on disk is the import's to write
+        self.assertEqual(add_account.jload(p, None)["accounts"], [])
+        # the file is named against the register the import will write, and that answer is not kept
+        f = os.path.join(root, "inbox", "U0000001_statement.csv")
+        self.assertEqual(identify.inbox(root, reg=reg)[0]["key"], "Activity statement")
+        self.assertEqual(identify.identify(root, f)["code"], "new_export")
+
+    def test_the_look_files_it_and_writes_nothing(self):
+        import update
+        root, p = self.folder()
+        with open(layout.path(root, "profile.json"), "w", encoding="utf-8") as fh:
+            json.dump({"home": "CAD"}, fh)
+        r = update.run(root, write=False)
+        self.assertEqual((r["unknown"], r["stopped"]), ([], []))
+        self.assertTrue(any("added as a long-term investment" in j for j in r["judged"]))
+        self.assertEqual(add_account.jload(p, None)["accounts"], [])
 
     def test_a_second_account_joins_the_one_document(self):
+        import update
         doc = {"key": "Activity statement", "ep": "Interactive Brokers", "export": "ibkr", "into": "holdings_latest.csv",
                "covers": ["ib-old"], "tags": ["IBKR"]}
         root, p = self.folder([doc])
-        add_account.run(root, choice="export:U0000001:set-aside", write=True)
         reg = add_account.jload(p, None)
+        update.broker_accounts(root, reg, update.Plan())
         self.assertEqual(len(reg["documents"]), 1)
         self.assertEqual(len(reg["documents"][0]["covers"]), 2)
-
 
 
 class AtSetup(unittest.TestCase):

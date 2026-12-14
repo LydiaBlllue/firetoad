@@ -6134,6 +6134,11 @@
   "zh": "此前账上没有 {acct} 的余额；按银行 app 显示的 {said} 倒推，这批记录从 {opening} 起算。",
   "fr": "{acct} n’avait aucun solde dans les comptes avant ce téléchargement ; ses lignes partent de {opening}, calculé à rebours à partir des {said} affichés par l’application."
  },
+ "upd.rec.j_broker_added": {
+  "en": "{acct} ({inst}) was not registered yet: it is added as a long-term investment. You can change what it is for on the Accounts page.",
+  "zh": "{acct}（{inst}）此前未登记，已作为长期投资加入。可在「账户」页更改用途。",
+  "fr": "{acct} ({inst}) n’était pas encore répertorié : il est ajouté comme placement à long terme. Vous pouvez changer son usage dans la page Comptes."
+ },
  "upd.rec.j_new_columns": {
   "en": "The activities export has new column(s), {cols}; they are kept, blank in the rows already in the books.",
   "zh": "交易记录导出新增了列（{cols}），已一并保存；此前已入账的记录在这些列中留空。",
