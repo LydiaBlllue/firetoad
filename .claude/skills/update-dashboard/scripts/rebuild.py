@@ -26,6 +26,7 @@ from flows import unset as flow_unset    # the numbers the user never gave
 NOT_SET = "Not set"                       # what the figures table says for one of them
 import layout                              # where each findata file lives (schema 6)
 import loans                               # what a borrower still owes, read from the ledgers -- one place
+import deposits                            # what went into the broker each month -- one place
 import categories                          # the spending categories and their groups -- one place
 import languages                           # the languages the page speaks -- one table
 import verbs                               # the shape run() returns, shared by every script a month goes through
@@ -585,24 +586,14 @@ def derive(d):
                      **({"cur": sorted(curs[k])} if curs[k] else {})}
                     for k, v in sorted(inc.items())]
 
-    # --- WSDEP: only EFT landing in the broker's chequing doorway account. Money paid straight
-    # into a registered account is a contribution, not the pay-yourself-first cadence.
-    # A user with no doorway account (most people: the deposit goes straight into the TFSA)
-    # has every EFT counted, wherever it lands (2026-11-03, a general demo user).
+    # --- WSDEP: what went into the broker each month (deposits.py): where a deposit first lands,
+    # the broker's cash account when there is one, read from that account's own ledger once it
+    # keeps one (2026-12-14: the broker's activity export stopped carrying it, and November read 0).
     half = round(flow_totals(d["funds"]["plan"])["invest"] / 2, 2)
-    dep = collections.defaultdict(lambda: {"amt": 0.0, "nRule": 0})
-    doorway = any(r["account_type"] == "Chequing" for r in d["acts"])
-    for r in d["acts"]:
-        if (r["activity_type"] == "MoneyMovement" and r["activity_sub_type"] == "EFT"
-                and (r["account_type"] == "Chequing" or not doorway) and r["currency"] == d["rates"].home):
-            a = float(r["net_cash_amount"] or 0)
-            if a > 0:
-                ym = r["effective_date"][:7]
-                dep[ym]["amt"] += a
-                if abs(a - half) < 0.01: dep[ym]["nRule"] += 1
-    cur_ym = max((r["effective_date"][:7] for r in d["acts"]), default="")
-    out["WSDEP"] = [{"ym": k, "amt": round(v["amt"], 2), "nRule": v["nRule"]}
-                    for k, v in sorted(dep.items()) if k < cur_ym or v["amt"]]
+    inst = next((a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export"), None)
+    doors = [(a.get("cur") or d["rates"].home, d["ledgers"].get(a["key"], [])) for a in accs
+             if inst and a.get("inst") == inst and a.get("kind") == "Chequing" and a.get("ledger")]
+    out["WSDEP"] = deposits.monthly(d["acts"], doors, d["rates"].home, half)
 
     # --- STMT_END / LEDGER_THRU / DOC_LATEST: how far each source reaches, read off the files
     def newest(rows, col, tag):

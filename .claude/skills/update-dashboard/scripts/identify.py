@@ -94,7 +94,7 @@ NOTES = {
 }
 # Why a file was not named, as a code the panel says in the user's language (strings.py
 # `why_<code>`); `why` beside it is the English for the chat.
-WHY = ("new_account", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc")
+WHY = ("new_account", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc", "empty", "not_yet")
 
 digits = lambda s: re.sub(r"\D", "", s or "")
 
@@ -109,13 +109,18 @@ def _family(parser):
     return "pdf" if parser in PDF_PARSERS else None
 
 
-def fits(doc, name):
-    """Whether this document's reader could read a file of this kind. The user is never offered,
-    and choose() refuses, a document whose reader cannot (2026-12-06: an OFX download pointed at a
+def fits(doc, path):
+    """Whether this document's reader could read this file. The user is never offered, and
+    choose() refuses, a document whose reader cannot (2026-12-06: an OFX download pointed at a
     PDF statement's document would fail at the import, after the user had answered). Only what
     can never work is ruled out: an OFX is read by the OFX reader alone, a PDF reader reads only a
-    PDF, a CSV reader no PDF, OFX or picture."""
-    low = name.lower()
+    PDF, a CSV reader no PDF, OFX or picture — and a broker's export only a file with that
+    export's columns (2026-12-14: a cash-account download offered the broker's holdings and
+    activities, and either answer stopped the import)."""
+    low = path.lower()
+    export = next((k for k, spec in EXPORTS.items() if spec["into"] == doc.get("into")), None)
+    if export and not doc.get("parser"):
+        return low.endswith(".csv") and sniff_csv(path) == export
     kind = "ofx" if low.endswith((".ofx", ".qfx")) else "pdf" if low.endswith(".pdf") \
         else "image" if low.endswith(IMAGES) else "other"
     fam = _family(doc.get("parser"))
@@ -209,9 +214,28 @@ def load_register(root):
         return {}
 
 
+_READERS = []
+
+
+def readers_hash():
+    """The code that names a file — this module and every reader in parsers/ — as one hash. A
+    reader that learns a new layout changes it, so every answer kept from before is read again
+    (2026-12-14: a cash-account download kept "not recognised" after the update that reads it)."""
+    if not _READERS:
+        h = hashlib.sha256()
+        pdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parsers")
+        for p in [os.path.abspath(__file__)] + sorted(os.path.join(pdir, f) for f in os.listdir(pdir) if f.endswith(".py")):
+            with open(p, "rb") as fh:
+                h.update(fh.read())
+        _READERS.append(h.hexdigest()[:16])
+    return _READERS[0]
+
+
 def register_hash(root):
+    """What a kept answer was read against: the register and the readers' code. Either changed,
+    and the answer is read again."""
     try:
-        return sha(layout.path(root, "accounts.json"))
+        return sha(layout.path(root, "accounts.json")) + ":" + readers_hash()
     except OSError:
         return ""
 
@@ -364,7 +388,14 @@ def name_file(path, reg, name=None):
         except (ParseError, OSError):
             prof = None
         if prof:
-            return out(None, None, "bank_csv", f"a {csv_bank.PROFILES[prof]['label']} transaction download no document "
+            label = csv_bank.PROFILES[prof]["label"]
+            # a download with its columns and not one row under them has nothing to import: said,
+            # never asked which account it is (2026-12-14, Wealthsimple's empty credit card file)
+            if csv_bank.PROFILES[prof].get("header") and len(csv_bank.read_lines(path)) <= 1:
+                return out(None, None, "bank_csv", f"a {label} download with no transactions in it", "empty")
+            if csv_bank.PROFILES[prof].get("notYet"):
+                return out(None, None, "bank_csv", f"a {label} download FIRE Toad does not read yet ({prof})", "not_yet")
+            return out(None, None, "bank_csv", f"a {label} transaction download no document "
                                                f"of the register reads", "new_account")
 
     if low.endswith(".pdf"):

@@ -20,16 +20,27 @@ when the typed row has one), and the user chooses — never this script:
                difference is said (`before`, `after`, `diff`).
   new          a new account, appended as before.
 
+A broker's export lists every account at the broker, so an account opened there since setup
+turns up in it with nothing to attach: the import stops until the user says what it is
+(2026-12-14: an emergency fund the import stopped on, with nowhere in the app to answer). Each
+such account (`export_unknown`) is answered by its number:
+
+  export:ID:ROLE   a register row like setup's for a broker account — its balance from the
+                   holdings export, its name the user's own at the broker — for what the money
+                   is for (grow, set-aside, buffer), covered by the broker's exports.
+  export:ID:not-mine  someone else's money there: kept in `notOwned`, in no figure.
+
     python3 .claude/skills/setup/scripts/add_account.py .                    # the draft and the choices
     python3 .claude/skills/setup/scripts/add_account.py . --attach KEY --write
     python3 .claude/skills/setup/scripts/add_account.py . --new --write      # add it to the register
+    python3 .claude/skills/setup/scripts/add_account.py . --export ID --role set-aside --write
 
 run(root, file=None, choice=None, write=False) is the same for the local app (/api/account) and
 the chat. With --new and no import after it, the same statements are the account's first import.
 A name, a kind or what the account is for that the statement got wrong is said before --write,
 with --name, --feeds or --kind (one new account at a time when they are used).
 """
-import argparse, datetime, json, os, re, shutil, sys, tempfile
+import argparse, collections, csv, datetime, json, os, re, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,6 +50,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "update-
 import layout  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import verbs  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "update-dashboard"))
+from parsers import csv_bank, ParseError  # noqa: E402
 
 digits = lambda s: re.sub(r"\D", "", s or "")
 norm = lambda s: re.sub(r"[^a-z0-9]", "", (s or "").lower())
@@ -88,9 +101,13 @@ def known(x, reg):
 
 
 def typed_rows(reg):
-    """The rows no file covers and that are not money lent: what a statement can be attached to."""
-    covered = {c for d in reg.get("documents", []) for c in d.get("covers") or []}
-    return [r for r in reg.get("accounts", []) if r.get("key") not in covered and r.get("value") == "stated"
+    """The rows no file reads and that are not money lent: what a statement can be attached to.
+    A file reads an account when its document has a reader (a statement, a bank download): a
+    broker's activity export lists a cash account's moves but never gives its balance, so a cash
+    account it covers is still waiting for its own file (2026-12-14, Wealthsimple's chequing)."""
+    covered = {c for d in reg.get("documents", []) if d.get("parser") for c in d.get("covers") or []}
+    return [r for r in reg.get("accounts", []) if r.get("key") not in covered
+            and (r.get("value") == "stated" or r.get("balance") is None)
             and r.get("src") in ("banks.json", "none", None) and r.get("kind") != "Property"
             and r.get("role") != "owed" and not r.get("agreed")]
 
@@ -108,11 +125,117 @@ def candidates(x, reg):
             a, b = norm(r.get("inst")), norm(x.get("inst"))
             if not a or not b or not (a in b or b in a):
                 continue
-        rd = digits(r.get("id"))
+        # A number with letters in it (WK1ABCD23CAD) is the broker's own reference for the account,
+        # not the account number its download prints (12345678): the two cannot be compared.
+        rd = digits(r.get("id")) if not re.search(r"[A-Za-z]", r.get("id") or "") else ""
         if rd and xd and not xd.endswith(rd[-4:]):
             continue
         out.append(r)
     return out
+
+
+def also_in_file(root, reg, doc):
+    """The other accounts a download for several accounts carries that the register already has
+    and no file reads yet: the new document covers them too, so they are filed under it and the
+    Statements page shows them with it (2026-12-14: a broker's cash download, a chequing account
+    and a US-dollar one in one file)."""
+    if doc.get("parser") != "csv" or not doc.get("csv", {}).get("account") or not doc.get("file"):
+        return []
+    try:
+        res = csv_bank.parse(os.path.join(root, "inbox", doc["file"]), doc["csv"])
+    except (ParseError, OSError):
+        return []
+    read = {c for d in reg.get("documents", []) if d.get("parser") for c in d.get("covers") or []} | set(doc["covers"])
+    out = []
+    for part in res.get("accounts") or []:
+        for r in reg.get("accounts", []):
+            rd = digits(r.get("id"))
+            if (r.get("key") not in read and r.get("inst") == doc.get("ep") and rd
+                    and rd[-4:] == part["account"][-4:] and r.get("key") not in out):
+                out.append(r["key"])
+    return out
+
+
+EXPORT_COLS = {"holdings_latest.csv": ("Account Number", "Account Name", "Account Type"),
+               "ws_activities.csv": ("account_id", "account_name", "account_type")}
+EXPORT_ROLES = ("grow", "set-aside", "buffer", "not-mine")
+
+
+def _export_docs(reg):
+    return [d for d in reg.get("documents", []) if d.get("into") in EXPORT_COLS and not d.get("parser")]
+
+
+def export_unknown(root, reg, path=None):
+    """The accounts a broker's export in inbox/ lists that the register does not have and that
+    nobody has said are not the user's: [{id, name, nick, kind, cur, balance, asof, inst, files}],
+    the balance the holdings export's market value (in CAD, at the broker's rate when it gives
+    one). One file when `path` is given, else every export in inbox/."""
+    import identify  # noqa: E402  update-dashboard/scripts
+    known_ids = {a.get("id") for a in reg.get("accounts", [])} | {x.get("id") for x in reg.get("notOwned") or []}
+    inbox = os.path.join(root, "inbox")
+    paths = [path] if path else [os.path.join(inbox, f) for f in sorted(os.listdir(inbox))
+                                 if f.lower().endswith(".csv")] if os.path.isdir(inbox) else []
+    inst = next((d.get("ep") for d in _export_docs(reg) if d.get("ep")), None) or P.EXPORTS["holdings"]["inst"]
+    out = collections.OrderedDict()
+    for p in paths:
+        kind_of = identify.sniff_csv(p)
+        into = {"holdings": "holdings_latest.csv", "activities": "ws_activities.csv"}.get(kind_of)
+        if not into:
+            continue
+        num, nick_col, type_col = EXPORT_COLS[into]
+        with open(p, encoding="utf-8-sig") as fh:
+            for r in csv.DictReader(fh):
+                n = (r.get(num) or "").strip()
+                if not n or n in known_ids:
+                    continue
+                x = out.setdefault(n, {"id": n, "nick": "", "kind": "", "cur": n[-3:] if n[-3:].isalpha() else "CAD",
+                                       "balance": None, "asof": P.date_in_name(os.path.basename(p)), "inst": inst, "files": []})
+                x["nick"] = x["nick"] or (r.get(nick_col) or "").strip()
+                x["kind"] = x["kind"] or (r.get(type_col) or "").strip()
+                if os.path.basename(p) not in x["files"]:
+                    x["files"].append(os.path.basename(p))
+                if into == "holdings_latest.csv":
+                    try:
+                        mv = float(r.get("Market Value") or 0)
+                    except ValueError:
+                        mv = 0.0
+                    x["balance"] = round((x["balance"] or 0.0) + mv, 2)
+    for x in out.values():
+        if x["kind"] not in S.INVEST_KINDS:
+            x["kind"] = "Investment"
+        # the user's own name for it, without the emoji a broker's app lets one put in front
+        plain = re.sub(r"[^\w\s\-'&().,/]", "", x["nick"]).strip()
+        x["name"] = plain or x["kind"]
+    return list(out.values())
+
+
+def add_export(root, reg_p, reg, acct_id, role, emit, lines, res):
+    """One account a broker's export lists, answered: a register row for what the money is for,
+    covered by the broker's exports, or `notOwned`."""
+    x = next((a for a in export_unknown(root, reg) if a["id"] == acct_id), None)
+    if x is None:
+        emit(f"  ✗ no export in inbox/ lists an account {acct_id!r} the register does not have", loud_line=True)
+        return verbs.result(res, 1, lines)
+    if role == "not-mine":
+        reg.setdefault("notOwned", []).append({"id": x["id"], "inst": x["inst"], "name": x["nick"] or x["name"]})
+        res["done"], res["key"] = "not-mine", x["id"]
+    else:
+        used = {a.get("name") for a in reg["accounts"] if a.get("inst") == x["inst"]}
+        name = x["name"] if x["name"] not in used else f"{x['name']} {digits(x['id'])[-4:]}"
+        row = {"inst": x["inst"], "id": x["id"], "name": name, "kind": x["kind"], "cur": x["cur"],
+               "balance": None, "asof": None, "src": "holdings_latest.csv", "ledger": None, "feeds": ""}
+        row["key"] = S.acc_key(row, {a["key"] for a in reg["accounts"]})
+        row.update(S.default_axes(row))
+        row["role"], row["reach"] = role, S.reach_for(row, role)
+        reg["accounts"].append(row)
+        for d in _export_docs(reg):
+            if d.get("ep") in (None, x["inst"]) and row["key"] not in d.setdefault("covers", []):
+                d["covers"].append(row["key"])
+        res["done"], res["key"] = "added", row["key"]
+    jsave(reg_p, reg)
+    res["written"] = True
+    emit(f"\n  → {res['done']}: {res['key']} in {os.path.relpath(reg_p, root)}. The import after it reads its balance.")
+    return verbs.result(res, 0, lines)
 
 
 def file_of(draft, x):
@@ -166,8 +289,33 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
     if reg is None:
         emit("  ✗ no accounts.json: this folder is not set up yet", loud_line=True)
         return verbs.result(res, 1, lines)
+    exported = export_unknown(root, reg, os.path.join(root, "inbox", os.path.basename(file)) if file else None)
+    res["exports"] = exported
+    if choice and choice.startswith("export:"):
+        _, acct_id, role = (choice.split(":", 2) + ["", ""])[:3]
+        if role not in EXPORT_ROLES:
+            emit(f"  ✗ {role!r}: what the money is for is one of {', '.join(EXPORT_ROLES)}", loud_line=True)
+            return verbs.result(res, 1, lines)
+        if not write:
+            emit(f"\n  nothing written. Run with --write to add {acct_id} as {role}.")
+            return verbs.result(res, 0, lines)
+        mine = jlock.holder(root) is None
+        other = jlock.acquire(root, "add an account")
+        if other:
+            emit(jlock.refusal(other), loud_line=True)
+            return verbs.result(res, 1, lines)
+        try:
+            return add_export(root, reg_p, reg, acct_id, role, emit, lines, res)
+        finally:
+            if mine:
+                jlock.release(root)
+    for x in exported:
+        emit(f"  {x['inst']:<8} {x['nick'] or x['name']:<28} {x['kind']:<14} {x['id']} in a broker's export: "
+             f"--export {x['id']} --role {'|'.join(EXPORT_ROLES)}")
     draft = draft_of(root, file)
-    new = [x for x in draft.get("accounts") or [] if known(x, reg) is None]
+    # an account a broker's export lists is answered above, by what the money is for
+    new = [x for x in draft.get("accounts") or [] if known(x, reg) is None
+           and x.get("id") not in {e["id"] for e in exported}]
     for x in new:
         cands = candidates(x, reg)
         res["found"].append({"file": os.path.basename(file) if file else file_of(draft, x),
@@ -177,7 +325,8 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
                                         and (r.get("kind") in S.DEBT_KINDS) == (x.get("kind") in S.DEBT_KINDS)
                                         and family(r.get("kind")) == family(x.get("kind"))]})
     if not new:
-        emit("Every account in inbox/ is already in the register. Nothing to add.")
+        if not exported:
+            emit("Every account in inbox/ is already in the register. Nothing to add.")
         return verbs.result(res, 0, lines)
     emit(f"=== add an account — {len(new)} not in the register ===")
     for f_ in res["found"]:
@@ -298,6 +447,8 @@ def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines):
             keys.add(r["key"])
         reg["accounts"] += rows["accounts"]
         res["done"], res["key"] = "added", rows["accounts"][0]["key"]
+    for d in rows["documents"]:
+        d["covers"] += also_in_file(root, reg, d)
     reg["documents"] += rows["documents"]
     jsave(reg_p, reg)
     filings_p = layout.path(root, "filings.json")
@@ -341,10 +492,13 @@ def main(argv):
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--attach", metavar="KEY", help="the typed account this statement is (accounts.json key)")
     g.add_argument("--new", action="store_true", help="a new account")
+    g.add_argument("--export", metavar="ID", help="an account a broker's export lists (with --role)")
+    ap.add_argument("--role", choices=EXPORT_ROLES, help="what the money in --export ID is for")
     ap.add_argument("--name"); ap.add_argument("--kind"); ap.add_argument("--feeds")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    choice = f"attach:{a.attach}" if a.attach else ("new" if a.new else None)
+    choice = (f"attach:{a.attach}" if a.attach else "new" if a.new else
+              f"export:{a.export}:{a.role}" if a.export else None)
     r = run(a.root, file=a.file, choice=choice, write=a.write, name=a.name, kind=a.kind, feeds=a.feeds,
             say=None if a.json else print)
     if a.json:

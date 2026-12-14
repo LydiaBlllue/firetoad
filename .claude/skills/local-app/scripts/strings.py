@@ -98,6 +98,8 @@ S = {
     "why_no_shot_doc": {"en": "An image; no account is kept from screenshots.", "zh": "这是图片，没有账户通过截图记录。", "fr": "Une image ; aucun compte n’est suivi au moyen de captures d’écran."},
     "why_no_ofx_doc": {"en": "An OFX download. These accounts are registered with other files (such as PDF statements), and no OFX document is registered for them, so it is not imported.",
                        "zh": "这是 OFX 下载文件。这些账户目前按其他文件（如 PDF 对账单）登记，登记中没有对应的 OFX 文档，因此不会导入。", "fr": "Un téléchargement OFX. Ces comptes sont répertoriés avec d’autres fichiers (comme des relevés PDF) et aucun document OFX n’est répertorié pour eux ; il n’est donc pas importé."},
+    "why_empty": {"en": "A download with no transactions in it: nothing to import.", "zh": "这个下载文件里没有交易，不需要导入。", "fr": "Un téléchargement sans aucune opération : rien à importer."},
+    "why_not_yet": {"en": "FIRE Toad does not read this kind of download yet.", "zh": "FIRE蛙 暂时还不读这种下载文件。", "fr": "FIRE Toad ne lit pas encore ce type de téléchargement."},
     "reading": {"en": "Reading…", "zh": "正在识别…", "fr": "Lecture…"},
     "attach_q": {"en": "Which account is it?", "zh": "这个文件属于哪个账户？", "fr": "De quel compte s’agit-il ?"},
     "ask_docs": {"en": "Your accounts", "zh": "已登记的账户", "fr": "Vos comptes"},
@@ -116,6 +118,10 @@ S = {
                     "zh": "{name}：对账单显示 {date} 余额为 {after}，手动填写为 {before}，差额 {diff}。以对账单余额为准。", "fr": "{name} : le relevé indique {after} au {date} ; vous aviez saisi {before}. Écart : {diff}. Le solde du relevé est conservé."},
     "attach_done_none": {"en": "{name}: the statement says {after} on {date}. It replaces the balance you typed.",
                          "zh": "{name}：对账单显示 {date} 余额为 {after}，已取代手动填写的余额。", "fr": "{name} : le relevé indique {after} au {date}. Ce solde remplace celui que vous aviez saisi."},
+    "export_q": {"en": "Not registered yet: {name} ({kind}, {money}). What is this money for?", "zh": "尚未登记：{name}（{kind}，{money}）。这笔钱的用途是？", "fr": "Pas encore répertorié : {name} ({kind}, {money}). À quoi sert cet argent ?"},
+    "export_pick": {"en": "Choose what it is for", "zh": "选择用途", "fr": "Choisir son usage"},
+    "export_added": {"en": "Added. The import reads its balance from the export.", "zh": "已登记，导入时从导出文件读取余额。", "fr": "Ajouté. L’importation lit son solde dans l’exportation."},
+    "export_not_mine": {"en": "Kept as not yours: it is in no figure.", "zh": "已标记为不是你的钱，不计入任何数字。", "fr": "Indiqué comme ne vous appartenant pas : il n’entre dans aucun chiffre."},
     "attach_added": {"en": "Added as a new account. Its statements import as usual from now on.", "zh": "已添加为新账户，此后其对账单照常导入。", "fr": "Ajouté comme nouveau compte. Ses relevés s’importeront normalement dorénavant."},
     "attach_next": {"en": "Continue", "zh": "继续", "fr": "Continuer"},
     "saved": {"en": "saved", "zh": "已保存", "fr": "enregistré"},
@@ -497,12 +503,10 @@ HOLD = {
                  "fr": "{acct} est fermé, mais un relevé de ce compte a été déposé."},
     "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
                         "zh": "{doc}下载文件没有{acct}的余额。请填写网上银行显示的当前余额。", "fr": "Le téléchargement {doc} ne contient pas de solde progressif pour {acct}. Entrez le solde qu’affiche votre application bancaire."},
-    "s_export_accounts_one": {"en": "{file} contains {n} account that is not registered ({ids}). Add it, or mark it as not yours.",
-                          "zh": "{file} 包含 {n} 个未登记的账户（{ids}）。请逐一添加，或标记为不属于你。", "fr": "{file} contient {n} compte non répertorié ({ids}). Ajoutez-le ou indiquez qu’il ne vous appartient pas."},
-    "s_export_accounts_many": {"en": "{file} contains {n} accounts that are not registered ({ids}). Add each one, or mark it as not yours.",
-                          "zh": "{file} 包含 {n} 个未登记的账户（{ids}）。请逐一添加，或标记为不属于你。", "fr": "{file} contient {n} comptes non répertoriés ({ids}). Ajoutez chacun d’eux ou indiquez qu’il ne vous appartient pas."},
-    "s_export_columns": {"en": "{file} has new column(s) ({cols}); importing it would lose them.",
-                         "zh": "{file} 含有新的列（{cols}），直接导入会丢失这些列。", "fr": "{file} contient de nouvelles colonnes ({cols}) ; l’importer tel quel les ferait perdre."},
+    "s_export_accounts_one": {"en": "{file} contains {n} account that is not registered ({ids}). Say below what it is for.",
+                          "zh": "{file} 包含 {n} 个未登记的账户（{ids}），请在下面选择它的用途。", "fr": "{file} contient {n} compte non répertorié ({ids}). Indiquez ci-dessous à quoi il sert."},
+    "s_export_accounts_many": {"en": "{file} contains {n} accounts that are not registered ({ids}). Say below what each is for.",
+                          "zh": "{file} 包含 {n} 个未登记的账户（{ids}），请在下面逐一选择用途。", "fr": "{file} contient {n} comptes non répertoriés ({ids}). Indiquez ci-dessous à quoi sert chacun."},
 }
 # Dates, lists and sentences as each language writes them: the panel's helpers read these, never
 # the language's name (strings.day, months, the page's TN and srcSay).
@@ -513,6 +517,7 @@ S.update({
     "list_sep": {"en": ", ", "zh": "、", "fr": ", "},
     "comma": {"en": ", ", "zh": "，", "fr": ", "},
     "sentence_gap": {"en": " ", "zh": "", "fr": " "},
+    "label_colon": {"en": ": ", "zh": "：", "fr": "\u00a0: "},
     "full_stop": {"en": ". ", "zh": "。", "fr": ". "},
     "date_md": {"en": "{mon} {d}", "zh": "{mon}{d}日", "fr": "{d} {mon}"},
     "date_mdy": {"en": "{mon} {d}, {yyyy}", "zh": "{yyyy}年{mon}{d}日", "fr": "{d} {mon} {yyyy}"},
@@ -621,8 +626,9 @@ JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_state
         "err_try", "err_close", "err_show", "err_details",
         "attach_q", "attach_new", "attach_go", "ask_saving",
         "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next",
+        "export_added", "export_not_mine", "export_pick",
         "q_pay_stub_next", "save")
-JS_KEYS += ("list_sep", "comma", "sentence_gap", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
+JS_KEYS += ("list_sep", "comma", "sentence_gap", "label_colon", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
          *(f"month_{i}" for i in range(1, 13)))
 
 

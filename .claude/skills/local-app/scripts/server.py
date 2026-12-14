@@ -591,8 +591,8 @@ class App:
     def do_account(self, file, choice):
         """The user's choice for a statement no account has: attach it to a typed account, or a
         new account. Never chosen here (2026-11-29: the user confirms every match)."""
-        if not file or not isinstance(choice, str) or not (choice == "new" or choice.startswith("attach:")):
-            raise ValueError("file and a choice (attach:<key> or new) are needed")
+        if not file or not isinstance(choice, str) or not (choice == "new" or choice.startswith(("attach:", "export:"))):
+            raise ValueError("file and a choice (attach:<key>, export:<id>:<role> or new) are needed")
         return self.start_job("account", True,
                               lambda say: verbs.public(add_account.run(self.root, file=os.path.basename(str(file)), choice=choice,
                                                                        write=True, say=say)))
