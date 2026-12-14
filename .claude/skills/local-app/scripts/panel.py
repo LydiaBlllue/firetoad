@@ -660,7 +660,7 @@ if(f)window.fetch=function(){
 
 
 def current_step(st, q):
-    """Which of the five the user is at: the first thing left to do, in order."""
+    """Which of the five states the user is at: the first thing left to do, in order."""
     todo = sum(1 for k in ("statements", "exports", "screenshots", "balances") for r in st.get(k) or [] if r.get("state") == "todo")
     unnamed = len(st.get("unnamed") or [])
     nq = len((q or {}).get("items") or [])
@@ -671,14 +671,14 @@ def current_step(st, q):
     # What can be done now comes first: files that can be read, then what is waiting to be
     # categorized, then what is still to download.
     if inbox - unnamed > 0:
-        return 3, "lead_inbox", {}
+        return 3
     if nq:
-        return 4, "lead_questions", {"n": nq}
+        return 4
     if todo:
-        return 1, "lead_todo", {"n": todo}
+        return 1
     if unnamed:
-        return 2, "lead_unnamed", {"n": unnamed}
-    return 5, "lead_done", {}
+        return 2
+    return 5
 
 
 VIEW_OF = {1: 1, 2: 1, 3: 2, 4: 2, 5: 3}     # the five states the user can be in → the three views
@@ -778,7 +778,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     if look and look.get("questions"):
         q = look["questions"]
     items = (q or {}).get("items") or []
-    cur, _lead, _kw = current_step(st, q)
+    cur = current_step(st, q)
     view = VIEW_OF[cur]
     busy = tool_notice(lang, tool)
     if job and not job.get("done"):
