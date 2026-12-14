@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.2 — 2026-12-14
 
 - **Wealthsimple's cash accounts are read from their own download.** Wealthsimple now gives
   three activity files — investing, cash and credit card — and the cash one was not recognised.
