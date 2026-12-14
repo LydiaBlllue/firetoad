@@ -7,7 +7,7 @@ remembered in .firetoad/settings.json; before a choice is made, the system's lan
 A count is two rows, `key_one` and `key_many`, and `t(..., n=)` picks by the language's rule. A string says what to DO, in plain words: never a file name where a bank's name will do,
 never a tool's word (ledger, register, reconcile) where the user's will do.
 
-    t("zh", "s1")                      → "拿到这个月的文件"
+    t("zh", "v_name_1")                → "取文件"
     t("en", "missing", n=2, months="Oct, Nov")
 
 A key missing in one language falls back to English, so a draft language still renders; a full
@@ -31,11 +31,6 @@ S = {
     "open_dash": {"en": "Open the dashboard", "zh": "打开看板", "fr": "Ouvrir le tableau de bord"},
     "import_day": {"en": "your import day is the {day}", "zh": "你的导入日是每月{day}日", "fr": "votre jour d’importation est le {day}"},
     # — the steps
-    "s1": {"en": "Get this month's files", "zh": "拿到这个月的文件", "fr": "Obtenir les fichiers du mois"},
-    "s2": {"en": "Put them here", "zh": "放进来", "fr": "Les déposer ici"},
-    "s3": {"en": "Import", "zh": "导入", "fr": "Importer"},
-    "s4": {"en": "Categorize what is left", "zh": "给剩下的归类", "fr": "Classer ce qui reste"},
-    "s5": {"en": "Done", "zh": "完成", "fr": "Terminé"},
     "st_todo": {"en": "still missing", "zh": "还缺", "fr": "manquant"},
     "st_inbox": {"en": "added ✓", "zh": "已放进来 ✓", "fr": "fichier ajouté ✓"},
     "st_ok": {"en": "up to date", "zh": "已是最新", "fr": "à jour"},
