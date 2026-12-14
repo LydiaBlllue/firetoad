@@ -177,3 +177,44 @@ class Blocking(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChatOnly(unittest.TestCase):
+    """The setup skill asks the wizard's screens in chat and builds through merge, and a few
+    things only the chat asks — money abroad, the holding groups, someone repaying a loan, an
+    account added with its own statement or bank-download map — are carried into the answers
+    file as given (2026-12-14). The app never sends them, and without them nothing changes."""
+    DRAFT = {"accounts": [{"inst": "BMO", "name": "Chequing", "kind": "Chequing", "id": "…471"},
+                          {"inst": "BMO", "name": "Mortgage", "kind": "Mortgage", "id": "…9"}]}
+
+    def test_the_sections_are_carried_as_given(self):
+        ans = {"goal": "no",
+               "rules": {"buckets": [{"key": "eq", "name": "Stocks", "symbols": ["VEQT"], "target": [70, 80]}]},
+               "foreign": {"currency": "CNY", "symbol": "¥", "label": "China", "cadPerUnit": 0.19, "accounts": []},
+               "counterparty": {"name": "Sam", "ledger": "sam.csv"}}
+        a = wizard.merge(self.DRAFT, ans, "2026-12-14")
+        for k in ("rules", "foreign", "counterparty"):
+            self.assertEqual(a[k], ans[k])
+
+    def test_what_the_app_sends_is_unchanged_without_them(self):
+        a = wizard.merge(self.DRAFT, {"goal": "no"}, "2026-12-14")
+        for k in ("rules", "foreign", "counterparty"):
+            self.assertNotIn(k, a)
+        self.assertNotIn("against", a["accounts"][1])
+
+    def test_an_added_account_keeps_its_document_and_currency(self):
+        doc = {"file": "EQ <date>.csv", "parser": "csv", "csv": {"header": True, "date": "Date"}}
+        a = wizard.merge(self.DRAFT, {"goal": "no", "added": [
+            {"inst": "EQ Bank", "name": "Savings", "kind": "Savings", "balance": "5400", "cur": "USD", "doc": doc},
+            {"inst": "ICBC", "name": "Savings", "kind": "Savings", "balance": "52000", "cur": "CNY", "src": "foreign.json"}]},
+            "2026-12-14")
+        eq, icbc = a["accounts"][2], a["accounts"][3]
+        self.assertEqual((eq["cur"], eq["doc"]), ("USD", doc))
+        self.assertEqual(icbc["reach"], "abroad")      # the axes follow the source it was given
+
+    def test_a_debt_on_an_asset_and_the_payment_that_repays_it(self):
+        a = wizard.merge(self.DRAFT, {"goal": "no", "accounts": [{"i": 1, "against": "home"}],
+                                      "money": {"committed": [{"name": "Mortgage", "amount": "1800", "pays": "mortgage-9"}]}},
+                         "2026-12-14")
+        self.assertEqual(a["accounts"][1]["against"], "home")
+        self.assertEqual(a["plan"]["committed"][0]["pays"], "mortgage-9")

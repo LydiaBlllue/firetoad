@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """wizard.py — the setup as screens: what each one shows, and what the answers become.
 
-The setup skill is an interview in chat; the local app has no chat. This is the same setup
-with the questions laid out as screens — Files · Accounts · Money each month · Goal ·
-Day · Build — in the order the skill asks them, drawn from the draft propose.py makes of the
-first files, and written back into the draft's own shape, so the scaffold runs on exactly the
-answers file the skill would have produced. Nothing here invents a question: every screen is a
-field of `setup-answers.json`, and a question the user skips stays unanswered (the key is left
-out, the page says *Not set*), the skill's rule.
+The one setup, for both doors (2026-12-14): the app draws it as screens — Your details · Files
+and accounts · Monthly income · Monthly spending · Goal · Build, then Categorize on the panel —
+and the setup skill asks the same screens in chat, in the same order, from the same `state()`,
+and builds through the same `apply()`. Each screen is drawn from the draft propose.py makes of
+the first files, and the answers are written back into the draft's own shape, the answers file
+the scaffold runs on. Nothing here invents a question: every screen is a field of
+`setup-answers.json`, and a question the user skips stays unanswered (the key is left out, the
+page says *Not set*).
+
+A few things the app has no place for are the chat's to ask (CHAT_ONLY): what is held abroad,
+the holding groups and their target ranges, someone repaying a loan, and an account added with
+its own statement or bank-download map. `merge` carries them into the answers file as given;
+the app never sends them.
 
     python3 .claude/skills/setup/scripts/wizard.py . --json        # the screens, from inbox/
     python3 .claude/skills/setup/scripts/wizard.py . --apply answers.json --write
@@ -48,6 +54,12 @@ IGNORE = {"README.txt", ".gitkeep", ".DS_Store"}
 NOT_MINE = "not-mine"
 # what an account added by hand can be: the kinds a file reads, and a home (2026-11-29)
 ADD_KINDS = scaffold.CASH_KINDS | scaffold.DEBT_KINDS | scaffold.INVEST_KINDS | {"Property"}
+
+# What only the chat asks (2026-12-14), carried into the answers file as given, in the shape
+# scaffold.py reads (the setup skill's "What only the chat sets"): whole sections, and the fields an
+# account row or a committed payment may carry beyond what a screen asks.
+CHAT_ONLY = ("rules", "foreign", "counterparty")
+CHAT_ONLY_ACCOUNT = ("cur", "src", "doc", "ledger", "feeds", "against", "id")
 
 
 def can_disown(acc):
@@ -241,6 +253,8 @@ def merge(draft, answers, today):
             acc["reach"] = scaffold.reach_for(acc, row["role"])
         if row.get("cur") in ("CAD", "USD") and (acc.get("doc") or {}).get("parser") == "csv":
             acc["cur"] = row["cur"]
+        if row.get("against"):                   # the chat's: the asset a debt sits on
+            acc["against"] = row["against"]
         bal = _num(row.get("balance"))
         if bal is not None and acc.get("balance") is None:
             acc["balance"] = bal
@@ -266,6 +280,9 @@ def merge(draft, answers, today):
                "balance": (-abs(bal) if kind in scaffold.DEBT_KINDS and bal is not None else bal), "feeds": ""}
         if bal is not None:
             acc["asof"] = today
+        # the chat's: an account abroad, one with its own statement or bank-download map, a debt
+        # on an asset -- the fields a screen never sends, as given
+        acc.update({k: row[k] for k in CHAT_ONLY_ACCOUNT if row.get(k) not in (None, "")})
         if kind not in scaffold.DEBT_KINDS:
             acc.update({k: v for k, v in scaffold.default_axes(acc).items() if k in ("role", "reach")})
             if row.get("role") in scaffold.CHOSEN_ROLES:
@@ -331,6 +348,8 @@ def merge(draft, answers, today):
             row["until"] = c["until"]
         if c.get("estimate"):
             row["estimate"] = True
+        if c.get("pays"):                        # the chat's: the debt it repays
+            row["pays"] = c["pays"]
         committed.append(row)
     if committed:
         plan["committed"] = committed
@@ -357,6 +376,9 @@ def merge(draft, answers, today):
             pens.append({"name": p["name"], "monthly": int(round(mo)), "from": int(fr), "asof": today})
     if pens:
         a["pensions"] = pens
+    for k in CHAT_ONLY:
+        if answers.get(k):
+            a[k] = answers[k]
     return a
 
 

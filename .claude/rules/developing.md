@@ -150,7 +150,7 @@ chat's: the app writes it and never reads or runs it, so a copy edited or left b
 what the app does. In a clone, and in a workspace the chat runs in, the tool and the workspace are the
 same folder. Released
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
-wizard — the setup skill's interview in six screens and a seventh step, categorizing, in the panel's language, drafted by `setup/scripts/wizard.py` from
+wizard — the one setup, in six screens and a seventh step, categorizing (the setup skill asks the same screens in chat, 2026-12-14), in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
 import. No file is needed (2026-11-29): with nothing in `inbox/` the user types the accounts and
 today's balances, each one `stated` until a statement is attached to it in the monthly panel
