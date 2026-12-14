@@ -354,7 +354,9 @@ def check(path):
             # Same disease as S6: CLAUDE.md said 15, the public CLAUDE.md said 16, rebuild.py
             # derived 17. The list of names drifts the same way, so both are read from the script.
             rb = os.path.join(root, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
-            for doc in ("CLAUDE.md", "README.md"):
+            # The constants list moved from CLAUDE.md to .claude/rules/developing.md (2026-12-14);
+            # CLAUDE.md stays in the loop so a list put back there is checked too.
+            for doc in ("CLAUDE.md", ".claude/rules/developing.md", "README.md"):
                 dp = os.path.join(root, doc)
                 if not (os.path.exists(rb) and os.path.exists(dp)):
                     continue
@@ -397,8 +399,12 @@ def check(path):
                 # it still said 21 and 24 an hour after the table reached 26 (2026-09-09).
                 # A separate variable: `rd` is what S4 resolves paths out of further down, and
                 # folding CLAUDE.md into it made every backticked word in that file a README path.
-                extra = os.path.join(root, "CLAUDE.md")
-                adv = rd + ("\n" + open(extra, encoding="utf-8").read() if os.path.exists(extra) else "")
+                # Since 2026-12-14 the tool's own notes are in .claude/rules/developing.md, read too.
+                adv = rd
+                for extra in (os.path.join(root, "CLAUDE.md"),
+                              os.path.join(root, ".claude", "rules", "developing.md")):
+                    if os.path.exists(extra):
+                        adv += "\n" + open(extra, encoding="utf-8").read()
                 fm = re.search(r'<!--\s*LINT:FAULTS\s+n=(\d+)\s*-->', adv)
                 if not fm:
                     warn("S6", f"{rname} has no <!-- LINT:FAULTS n=N --> marker; the number of "

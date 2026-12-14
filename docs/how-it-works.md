@@ -115,7 +115,7 @@ The folder is called `findata/` because iCloud for Windows refuses to sync any f
 
 | File | Owns |
 |---|---|
-| `CLAUDE.md` | how Claude works here: the information model, the import, the checkers |
+| `CLAUDE.md` | how Claude works for you here: your data, the monthly import, what it may change |
 | `FINANCE.md` | the money logic: the FIRE target, pay-yourself-first, what counts as income |
 | `DESIGN.md` | how the page looks and talks: palette, navigation, copy |
 | `USER.md` | **yours** — your banks, your traps, your decisions; the other three name nobody |
