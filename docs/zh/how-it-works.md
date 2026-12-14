@@ -73,7 +73,7 @@ findata/      唯一事实来源，按「谁写它」分三层：
 dashboards/   造出来的页面（一个自包含的 HTML）
 templates/    页面代码，所有数字为空；dashboards/ 由它造出
 archive/      处理过的原件，按 <日期>_<来源>_<原名> 归档
-docs/         流程图和中文向导
+docs/         流程图和说明页
 .claude/      三个技能：setup、update-dashboard、workspace-checks
 tools/        demo 数据、迁移脚本、同步进工作区
 ```
@@ -103,7 +103,7 @@ tools/        demo 数据、迁移脚本、同步进工作区
 它们是规则不是笔记：每一行都是出过问题之后写下的，每次改动前都会被读。口头约定必须落回其中
 一份，否则下次会话不作数。
 
-**更详细的中文介绍见 [`docs/zh/guide.md`](docs/zh/guide.md)。**
+**用 Claude 的方法见[用 Claude 打开你的 FIRE蛙](with-claude.md)。**
 </details>
 
 <details>
