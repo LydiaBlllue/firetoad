@@ -418,7 +418,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // months in it are said the same way.
   function recSay(o, en, today, words){
     var S = REC.s || {}, W0 = words || S;
-    if (!o || !o.t || !W0[o.t]) return en;
+    // a sentence said by its count is kept as k_one / k_many, never as k alone
+    if (!o || !o.t || !(W0[o.t] || W0[o.t + '_one'] || W0[o.t + '_many'])) return en;
     var mon = function(m){ return S['common.month_' + MKEYS[m - 1]] || m; };
     var val = function(k, v){
       if (typeof v === 'number') return v.toLocaleString(LROW.locale || 'en-CA');
@@ -457,7 +458,12 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(1); }; });
     }
     var day0 = new Date().toISOString().slice(0, 10);
-    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.comma)]);
+    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + T.label_colon + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.sentence_gap)]);
+    // A broker's account the register does not have stops the look; what the money is for is
+    // asked on step 1 beside the export, and again here, where the user is (2026-12-14: the stop
+    // said to edit accounts.json, and nothing on the page could answer it). Answered, the look runs again.
+    var asks = !written && (res.stopped_t || []).some(function(o){ return o && o.t === 's_export_accounts'; })
+      ? Array.prototype.filter.call(document.querySelectorAll('#infolder .ask'), function(b){ return b.querySelector('option[value^="export:"]'); }) : [];
     // a file an import did not take, each with its reason in the user's language (1.4.0) and
     // Remove beside it (2026-12-08: until then only a closed account's statement had a way on,
     // and any other held file stayed, was held again by every import, and kept the app on this step)
@@ -494,6 +500,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if ((res.by_hand || []).length) notes.push(['warn', TN('r_by_hand', {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
     if ((res.untyped || []).length) notes.push(['warn', TN('r_untyped', {n: res.untyped.length})]);
     notes.forEach(function(n){ rbox.appendChild(el('div', 'nt ' + n[0], '<span class="ic">' + (n[0] === 'ok' ? '✓' : '!') + '</span>' + esc(n[1]))); });
+    asks.forEach(function(b){ var c = b.cloneNode(true); rbox.appendChild(c); wireAsk(c, function(){ goTo('v2'); }); });
     if (!written && (res.stopped || []).length) rbox.appendChild(el('p', 'hint', esc(T.r_nothing_written)));
     if (written) {
       var day = (res.record || {}).date || new Date().toISOString().slice(0, 10);
@@ -1089,7 +1096,10 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // the difference is said. The tool never decides.
   function money2(v){ var n = Number(v); return (n < 0 ? '−' : '') + cash(n, 2); }
   // .ask[data-file]: a question card says its own question in a div.ask too ("What did you buy here?")
-  document.querySelectorAll('.ask[data-file]').forEach(function(box){
+  document.querySelectorAll('.ask[data-file]').forEach(function(box){ wireAsk(box); });
+  // `after`, when given, is what follows an answer instead of the sentence and its Next button:
+  // the same question asked again under a stopped look runs the look again (2026-12-14)
+  function wireAsk(box, after){
     var file = box.getAttribute('data-file'), sel = box.querySelector('select'), go = box.querySelector('button'), msg = box.querySelector('.note');
     go.onclick = function(){
       var choice = sel.value;
@@ -1111,7 +1121,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           setBusy(false);
           var res = job.result || {};
           if (job.error || !res.written) { again(T.failed_lines); return; }
-          if (res.done === 'added') msg.textContent = T.attach_added;
+          if (after) { after(); return; }
+          if (choice.indexOf('export:') === 0) msg.textContent = res.done === 'not-mine' ? T.export_not_mine : T.export_added;
+          else if (res.done === 'added') msg.textContent = T.attach_added;
           else {
             var name = sel.options[sel.selectedIndex].text, af = res.after || {}, bf = res.before || {};
             msg.textContent = bf.balance != null && af.balance != null
@@ -1124,7 +1136,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         });
       }).catch(function(e){ setBusy(false); again(String(e)); });
     };
-  });
+  }
   // Files not read yet say "Reading…": the server reads them in the background, and the page
   // comes back named once nothing is left to read — on the step it is on, and only on the two
   // steps that show the files. On the other two nothing happens (the user is answering, or

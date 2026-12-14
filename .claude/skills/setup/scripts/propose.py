@@ -150,6 +150,9 @@ def propose(root, inbox):
                 # A bank's own transaction download (2026-11-03): its layout is recognised, never
                 # guessed, and the map that reads it goes into the register for the user to check.
                 prof = csv_bank.detect(p)
+                if prof and csv_bank.PROFILES[prof].get("notYet"):
+                    seen.append((f, f"a {csv_bank.PROFILES[prof]['label']} download", "not read yet: left out"))
+                    continue
                 spec = csv_bank.spec_of(prof) if prof else None
                 try:
                     res = csv_bank.parse(p, spec) if spec else None
@@ -160,20 +163,27 @@ def propose(root, inbox):
                     seen.append((f, "a CSV", "a layout no map reads yet: show the first lines and draft its `csv` map"))
                     continue
                 inst = csv_bank.PROFILES[prof]["label"]
-                named = re.findall(r"\d{3,}", f)
-                digits = named[-1][-4:] if named else f"{prof}{len(stmts) + 1}"
-                card = res.get("owed") or prof == "scotia_card"
-                part = dict(res, parser="csv", account=digits, kind="Credit card" if card else "Chequing",
-                            _file=f, _inst=inst, _csv=spec, _verified=csv_bank.PROFILES[prof]["verified"],
-                            _nodigits=not named)
-                k = (inst, digits)
-                moves += part["rows"]
-                every[k].append(part)
-                if k not in stmts or part["period"]["to"] > stmts[k]["period"]["to"]:
-                    stmts[k] = part
-                first[k] = min(first.get(k, part["period"]["to"][:7]), part["period"]["to"][:7])
-                told[f].append({"inst": inst, "kind": part["kind"], "account": "" if part["_nodigits"] else digits,
-                                "to": res["period"]["to"]})
+                # One download can carry several accounts, each row naming its own (RBC's, a
+                # broker's cash accounts): each is an account of its own, numbered by its rows.
+                # A download of one account prints no number; the file's name may carry it.
+                for one in (res.get("accounts") or [res]):
+                    if res.get("accounts"):
+                        digits, nodigits = one["account"], False
+                    else:
+                        named = re.findall(r"\d{3,}", f)
+                        digits, nodigits = (named[-1][-4:] if named else f"{prof}{len(stmts) + 1}"), not named
+                    card = one.get("owed") or prof == "scotia_card" or one.get("kind") == "Credit card"
+                    part = dict(one, parser="csv", account=digits, kind="Credit card" if card else (one.get("kind") or "Chequing"),
+                                _file=f, _inst=inst, _csv=spec, _verified=csv_bank.PROFILES[prof]["verified"],
+                                _nodigits=nodigits)
+                    k = (inst, digits)
+                    moves += part["rows"]
+                    every[k].append(part)
+                    if k not in stmts or part["period"]["to"] > stmts[k]["period"]["to"]:
+                        stmts[k] = part
+                    first[k] = min(first.get(k, part["period"]["to"][:7]), part["period"]["to"][:7])
+                    told[f].append({"inst": inst, "kind": part["kind"], "account": "" if nodigits else digits,
+                                    "to": part["period"]["to"]})
                 seen.append((f, f"a {inst} download", f"{len(res['rows'])} rows to {res['period']['to']}, "
                              + ("balances follow" if res["reconcile"]["ok"] else "no running balance")
                              + ("" if csv_bank.PROFILES[prof]["verified"] else " — layout not yet confirmed on a real file")))

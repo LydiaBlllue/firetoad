@@ -158,8 +158,12 @@ the day work stops: past it, working is a choice.
 
 - The `saving` flow to the broker in `funds.json` goes out each month in **one or more transfers**,
   before anything else is spent.
-- Whether the rule held is judged on the EFTs reaching the broker's chequing account in the
-  activities export (`WSDEP`), because they run ahead of the bank statement.
+- Whether the rule held is judged on the deposits reaching the broker (`WSDEP`), because they run
+  ahead of the bank statement: where the broker has a cash account in front (a chequing account
+  the bank's transfers land in), the deposits into it alone, in the home currency — read from its
+  own ledger once it keeps one, from the activities export for the months before (2026-12-14:
+  Wealthsimple moved the cash accounts' rows out of that export) — and never the moves on from
+  it into the investing accounts, which would count the same money twice (`deposits.py`).
 
 ## 3a. What spending is
 

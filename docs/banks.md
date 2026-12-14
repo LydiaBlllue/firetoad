@@ -114,10 +114,12 @@ Which files FIRE Toad reads, institution by institution. Every file has to recon
 
 ### Wealthsimple
 
-**Recommended**: **Both CSV exports** each month: holdings and activities. A cash account has no export: its balance is read from the app.
+**Recommended**: **The CSV exports** each month: holdings and activities and, with a cash account, its own activity download, whose balance is asked from the app.
 
 - ✓ Holdings export (CSV) · TFSA, RRSP, FHSA, non-registered, crypto: In the app: the holdings report, as CSV — What each account holds today, at today's prices.
 - ✓ Activities export (CSV) · TFSA, RRSP, FHSA, non-registered, crypto: In the app: the activities export, as CSV, a date range — Deposits, buys, sells and dividends; the exchange rate is taken from it too.
+- ✓ CSV download · Chequing, US-dollar chequing: In the app: the cash account's activity, as CSV — Every cash account in one file; a card purchase is spending, a failed transfer is left out. No balance in it: the app's is asked.
+- ✗ CSV download · Credit card: In the app: the credit card's activity, as CSV — Recognised, not read yet: no file with a transaction in it has been seen. An empty one is said to be empty.
 
 ### Questrade
 

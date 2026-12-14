@@ -291,7 +291,8 @@ def merchant_of_debit(desc):
     'Debit Card Purchase, FORTINOS' -> 'FORTINOS' (BMO's wording, in its PDF and its OFX alike:
     until 2026-11-04 the words stayed on the merchant, so every BMO debit merchant read as new)."""
     m = re.search(r"interac\s+purchase[\s,\-]*(?:\d{3,}\s*)?(.*)$", desc, re.I) \
-        or re.search(r"(?:debit\s*card|point\s+of\s+sale|pos)\s*purchase[\s,\-]*(?:\d{3,}\s*)?(.*)$", desc, re.I)
+        or re.search(r"(?:debit\s*card|point\s+of\s+sale|pos)\s*purchase[\s,\-]*(?:\d{3,}\s*)?(.*)$", desc, re.I) \
+        or re.search(r"^(?:spend\s+prepaid|prepaid\s+card\s+purchase)\s*(.*)$", desc, re.I)
     return (m.group(1) if m else desc).strip(" ,-")
 
 
@@ -379,8 +380,16 @@ def type_row(ws, acc, desc, amt, when, holder=None):
     broker_n = re.sub(r"[^A-Z0-9]", "", ws.broker.upper())
     cp_first = (ws.cp or "").split()[0].upper() if ws.cp else None
 
-    if "INTERACPURCHASE" in dn or "CONTACTLESS" in dn or "POSPURCHASE" in dn or "DEBITCARDPURCHASE" in dn:
+    if "INTERACPURCHASE" in dn or "CONTACTLESS" in dn or "POSPURCHASE" in dn or "DEBITCARDPURCHASE" in dn \
+            or dn.startswith(("SPENDPREPAID", "PREPAIDCARDPURCHASE")):
         return "Debit purchase", "Debit purchase — " + merchant_key(merchant_of_debit(desc)).title(), None
+    # A broker's cash account says what each row is in its own words (csv_bank, wealthsimple_cash):
+    # money between the user's accounts at the broker, and the transfer they set up from their bank
+    # to arrive every two weeks. A one-off EFT in is left alone: it could as well be pay.
+    if dn.startswith("INTERNALTRANSFER"):
+        return "Transfer", f"Transfer {'to' if amt < 0 else 'from'} another {ws.broker or 'broker'} account", None
+    if dn.startswith("DEPOSITEFTRECURRING") and amt > 0:
+        return "Transfer", "Recurring deposit from your bank", None
     # An e-Transfer says so with its hyphen; "OnlineTransfer" contains the letters ETRANSFER and
     # is a bank's own transfer (the first run typed a card payment as one, 2026-09-14).
     if "INTERAC" in dn or re.search(r"E-TRANSFER", d):
@@ -1004,6 +1013,20 @@ def csv_fit_part(ws, plan, doc, acc, res):
                       "s_needs_balance", doc=ws.doc_name(doc), acct=acc['name'])
             return None
         liability = acc.get("side") == "liability"
+        if acc.get("ledger") and not liability and acc.get("balance") is None and not ledger_has_rows(ws, plan, acc):
+            # The account's first download, and no balance was ever known for it: there is
+            # nothing to check its rows against. The balance the app shows is where they end,
+            # so where they start follows, and the books begin there (2026-12-14, a broker's cash
+            # account whose download starts months after the account opened).
+            res["opening"] = round(said - sum(r["amount"] for r in keep), 2)
+            res["closing"] = said
+            res["reconcile"] = {"rule": "a first download starts the books at the balance the app shows", "ok": True,
+                                "detail": f"{len(keep)} row(s) end at {said:,.2f}, the balance the app shows, so they start "
+                                          f"at {res['opening']:,.2f}"}
+            plan.judge(f"{acc['name']} had no balance in the books before this download; its rows start at "
+                       f"{res['opening']:,.2f}, worked back from the {said:,.2f} the app shows.",
+                       "upd.rec.j_first_download", acct=acc["name"], opening=f"{res['opening']:,.2f}", said=f"{said:,.2f}")
+            return res
         before = float(acc.get("balance") or 0.0)
         # The balance known is as of its date: only rows after it move it (a card's purchases
         # before that day are new to spending.csv but already in what the statement said was owed).
@@ -1069,6 +1092,12 @@ def hand_result(ws, plan, doc, h):
     return {"parser": "hand", "file": h.get("file"), "account": str(h.get("account") or "")[-4:] or None,
             "period": period, "opening": opening, "closing": closing, "rows": rows, "totals": totals,
             "reconcile": {"rule": "transcribed by eye; chain and printed totals must agree", "ok": True, "detail": detail}}
+
+
+def ledger_has_rows(ws, plan, acc):
+    """Whether the account's ledger holds a row yet, on disk or planned in this run."""
+    led = acc.get("ledger")
+    return bool(led and (plan.ledger.get(led) or (os.path.exists(ws.fd(led)) and csv_rows(ws.fd(led)))))
 
 
 def plan_ledger(ws, plan, acc, doc, part, end):
@@ -1402,11 +1431,10 @@ def plan_export(ws, plan, path, doc):
     elif into == "ws_activities.csv":
         extra = activities_columns(ws, path)
         if extra:
-            plan.stop(f"{name} has column(s) ws_activities.csv has never had: {', '.join(extra)} — "
-                      f"merging would drop them; add them to the ledger's header first",
-                      "s_export_columns", file=name, cols=", ".join(extra))
-            plan.archive.pop()
-            return
+            # A column the broker adds is kept: the ledger grows by it and the rows already there
+            # stay blank in it (2026-12-14: Wealthsimple added account_name, and the import stopped).
+            plan.judge(f"The activities export has {len(extra)} new column(s), {', '.join(extra)}; they are kept, "
+                       f"blank in the rows already in the books.", "upd.rec.j_new_columns", cols=", ".join(extra))
         plan.activities = (path, asof)
         plan.file(f"Activities export of {short(iso_to_date(asof))}", "upd.rec.f_activities", on=asof[:10])
     elif doc.get("counterparty"):
@@ -1589,8 +1617,8 @@ def in_order(p):
 
 
 def activities_columns(ws, src):
-    """The export's columns the ledger has no place for — checked while planning, before
-    anything is written, because a merge that stops halfway leaves the other files written."""
+    """The export's columns the ledger does not have yet: said while planning, and added by
+    merge_activities."""
     p = ws.fd("ws_activities.csv")
     if not os.path.exists(p):
         return []
@@ -1614,14 +1642,21 @@ def merge_activities(ws, src):
         rd = csv.reader(fh)
         new_header = next(rd, None)
         new = [r for r in rd if r]
+    old = list(header or [])
     if header and new_header and header != new_header:
-        # The broker drops or reorders a column now and then (2026-10: 'underlying symbol' went).
-        # Rows are lined up by column name; a column the export no longer carries is left blank.
-        # A column the ledger has never had is refused while planning (activities_columns), so
-        # nothing reaches here that would be lost.
+        # The broker drops, reorders or adds a column now and then (2026-10: 'underlying symbol'
+        # went; 2026-12: 'account_name' came). Rows are lined up by column name: a column the
+        # export no longer carries is left blank, and one it adds joins the ledger's header, blank
+        # in the rows already there.
+        grown = [c for c in new_header if c not in header]
+        if grown:
+            header = header + grown
+            have = [r + [""] * (len(header) - len(r)) for r in have]
         at = {c: i for i, c in enumerate(new_header)}
         new = [[r[at[c]] if c in at and at[c] < len(r) else "" for c in header] for r in new]
-    common = [i for i, c in enumerate(header or new_header) if c in (new_header or [])]
+    # A row is the same row when every column both the books and the export had agrees: a column
+    # just added is blank in the books, so it cannot say two rows differ.
+    common = [i for i, c in enumerate(header or new_header) if c in (new_header or []) and (not old or c in old)]
     seen = {tuple(r[i] for i in common) for r in have}
     added = [r for r in new if tuple(r[i] for i in common) not in seen]
     rows = sorted(have + added, key=lambda r: (r[0], r[1]))

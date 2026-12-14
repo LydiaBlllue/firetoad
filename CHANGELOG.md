@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- **Wealthsimple's cash accounts are read from their own download.** Wealthsimple now gives
+  three activity files — investing, cash and credit card — and the cash one was not recognised.
+  It is read now: every account in it, card purchases as spending, a failed transfer left out.
+  The first time, the books start at the balance the app shows. What reached the broker each
+  month is counted where the deposit lands, so a month is no longer missing from it.
+- **A new column in the activities export no longer stops the import.** It is kept.
+- **A file nothing can read is not asked which document it is.** The broker's exports were
+  offered for any CSV, and either answer stopped the import; such a file now has only Remove.
+- **A file read as not recognised is read again after an update** that teaches the app its
+  layout.
+- **An account you opened at the broker is answered in the app.** When the broker's exports list
+  an account you have not registered, the import used to stop and say to edit a file. Now the
+  monthly import asks, beside the export and where it stopped, what the money is for — long-term
+  investments, set aside, cash on hand, or not yours — and checks again once you answer.
+- **Wealthsimple's credit card file is recognised.** An empty one says it has nothing to import;
+  one with transactions says it is not read yet.
+- **Why an import stopped is said in your language**, one sentence after another.
+
 ## 1.10.1 — 2026-12-12
 
 - **The sidebar stays at the window's left edge at any width.** In a window wider than 1760px —

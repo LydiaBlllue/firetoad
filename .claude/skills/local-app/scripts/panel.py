@@ -50,6 +50,7 @@ import identify  # noqa: E402  which document each file in inbox/ is, by what it
 import layout  # noqa: E402  where a register file lives
 import names as naming  # noqa: E402  what an account is called on every screen
 from strings import t, months, js_strings, wizard_strings, day, day_s, wday, full_stop  # noqa: E402
+import strings  # noqa: E402  W, the interview's words for what money is for
 import languages  # noqa: E402  the language list and each language's row
 import streak  # noqa: E402  months in a row with an import
 try:
@@ -212,6 +213,8 @@ def ask(lang, r, reg):
     (add_account.py, /api/account); anything else is one of the registered documents
     (identify.choose, /api/identify). The answer is kept for that file. A file that should not be
     here has Remove beside it, like every file (remove_btn)."""
+    if r["code"] in ("empty", "not_yet"):
+        return ""                             # nothing to import, or nothing that reads it yet: only Remove
     opts = []
     def group(label, rows):
         if rows:
@@ -222,10 +225,35 @@ def ask(lang, r, reg):
         opts.append(f'<option value="new">{e(t(lang, "attach_new"))}</option>')
     elif r["kind"] != "image":
         group(t(lang, "ask_docs"), [("doc:" + d["key"], identify.label(d, reg.get("accounts") or [])) for d in reg.get("documents", [])
-                                    if identify.fits(d, r["name"])])
+                                    if identify.fits(d, r["path"])])
+    if not opts:
+        return ""                             # nothing it could be: no question with no right answer, only Remove
     return (f'<div class="ask" data-file="{e(r["name"])}"><select aria-label="{e(t(lang, "attach_q"))}">'
             f'<option value="" selected disabled>{e(t(lang, "attach_q"))}</option>{"".join(opts)}</select>'
             f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
+
+
+def ask_export(lang, r, reg, shown):
+    """A broker's export that lists an account the register does not have: what that money is
+    for, asked beside the file (add_account.export_unknown, /api/account "export:ID:ROLE"). The
+    import stops on such an account, and until 2026-12-14 the page had nowhere to answer it. An
+    account both exports list is asked once."""
+    out = []
+    # every export in inbox/ at once: the balance is the holdings export's, whichever file asks
+    root = os.path.dirname(os.path.dirname(r["path"]))
+    for x in add_account.export_unknown(root, reg):
+        if x["id"] in shown or r["name"] not in x["files"]:
+            continue
+        shown.add(x["id"])
+        money = f'{x["balance"]:,.2f} {x["cur"]}' if x["balance"] is not None else x["cur"]
+        q = t(lang, "export_q", name=x["nick"] or x["name"], kind=x["kind"], money=money)
+        # what each purpose is called is the setup's own words (strings.W, the interview)
+        opts = "".join(f'<option value="export:{e(x["id"])}:{role}">{e(languages.text(strings.W["role_" + role], lang))}</option>'
+                       for role in add_account.EXPORT_ROLES)
+        out.append(f'<div class="ask" data-file="{e(r["name"])}"><span class="q">{e(q)}</span><select aria-label="{e(q)}">'
+                   f'<option value="" selected disabled>{e(t(lang, "export_pick"))}</option>{opts}</select>'
+                   f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
+    return "".join(out)
 
 
 def remove_btn(lang, name):
@@ -245,13 +273,15 @@ def drop_zone(lang, st, root):
     it. A file nothing names asks which account it is."""
     files = identify.inbox(root, read=False)
     reg = identify.load_register(root)
-    items, ready = [], 0
+    items, ready, shown = [], 0, set()
     for r in files:
         n = r["name"]
         rm = f'<td class="rm">{remove_btn(lang, n)}</td>'
         if r["label"]:
             ready += 1
-            items.append(f'<tr class="ok"><td>{e(n)}</td><td class="is">{e(r["label"])}</td>{rm}</tr>')
+            doc = next((d for d in reg.get("documents", []) if d.get("key") == r["key"]), {})
+            more = ask_export(lang, r, reg, shown) if doc.get("into") in add_account.EXPORT_COLS else ""
+            items.append(f'<tr class="ok"><td>{e(n)}</td><td class="is">{e(r["label"])}{more}</td>{rm}</tr>')
         elif r["pending"]:
             ready += 1                  # the import reads it, whatever the page has seen yet
             items.append(f'<tr class="wait"><td>{e(n)}</td><td class="is">{e(t(lang, "reading"))}</td>{rm}</tr>')
