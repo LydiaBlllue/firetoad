@@ -171,7 +171,7 @@
         "WS_HOLDINGS"
       ],
       "into": "holdings_latest.csv",
-      "reconcile": "replaced wholesale",
+      "reconcile": "positions replace the account's previous snapshot",
       "from": "2026-06",
       "translations": {
         "zh": {
@@ -195,7 +195,7 @@
       "tags": [
         "WS"
       ],
-      "into": "ws_activities.csv",
+      "into": "broker_activities.csv",
       "reconcile": "deposits, distributions and trades",
       "from": "2026-06",
       "translations": {

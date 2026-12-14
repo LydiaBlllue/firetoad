@@ -461,8 +461,10 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + T.label_colon + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.sentence_gap)]);
     // A broker's account the register does not have stops the look; what the money is for is
     // asked on step 1 beside the export, and again here, where the user is (2026-12-14: the stop
-    // said to edit accounts.json, and nothing on the page could answer it). Answered, the look runs again.
-    var asks = !written && (res.stopped_t || []).some(function(o){ return o && o.t === 's_export_accounts'; })
+    // said to edit accounts.json, and nothing on the page could answer it). A broker's file with no
+    // document yet (an IBKR statement, the first time) is not named at all and is asked the same way.
+    // Answered, the look runs again.
+    var asks = !written && ((res.stopped_t || []).some(function(o){ return o && o.t === 's_export_accounts'; }) || (res.unknown || []).length)
       ? Array.prototype.filter.call(document.querySelectorAll('#infolder .ask'), function(b){ return b.querySelector('option[value^="export:"]'); }) : [];
     // a file an import did not take, each with its reason in the user's language (1.4.0) and
     // Remove beside it (2026-12-08: until then only a closed account's statement had a way on,

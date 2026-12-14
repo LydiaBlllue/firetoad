@@ -177,7 +177,7 @@ class Kept(Base):
         self.write_register(reg)
         with self.count() as nf:
             r = identify.identify(self.root, self.p)
-        self.assertEqual((nf.call_count, r["key"], r["code"]), (1, None, "new_account"))
+        self.assertEqual((nf.call_count, r["key"], r["code"]), (1, None, "new_export"))
 
     def test_the_panel_never_reads(self):
         with self.count() as nf:

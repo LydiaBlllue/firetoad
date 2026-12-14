@@ -130,7 +130,7 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # 27 = an account is named one way on every screen (names.py): `stmtLabel`, its second name, is
 # gone, and so are an account's translated name and kind; spending rows, "complete to" and the
 # statement gaps name an account by its key (2026-12-11).
-SCHEMA = 27
+SCHEMA = 28
 
 
 def same(a, b):
@@ -190,7 +190,7 @@ def load(root):
             raise SystemExit(f"{layout.rel(n)} is missing — the setup skill writes it")
         return default
     accounts = jd("accounts.json")
-    d = {"spending": rd("spending.csv"), "rewards": rd("rewards.csv"), "acts": rd("ws_activities.csv"),
+    d = {"spending": rd("spending.csv"), "rewards": rd("rewards.csv"), "acts": rd("broker_activities.csv"),
          "hold": rd("holdings_latest.csv"),
          "banks": jd("banks.json"), "foreign": jd("foreign.json"), "profile": jd("profile.json"),
          "rules": jd("rules.json"), "accounts": accounts, "funds": jd("funds.json"),
@@ -241,7 +241,8 @@ def cashflow_rows(d, accs, half, wsinc):
     Repayment, the cash back a card paid (rewards.csv), what moved to the broker and back (a Transfer whose label names the broker), how
     many of the outgoing ones were exactly half the monthly investing amount, and the broker's
     own income for the month. Only ledgers whose `feeds` include "Cash flow" count."""
-    broker = (next((a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export"), "") or "").lower()
+    # every broker that holds part of the portfolio: a transfer to any of them is investing
+    brokers = {(a.get("inst") or "").lower() for a in accs if a.get("role") == "grow" and a.get("value") == "export"} - {""}
     rows = collections.defaultdict(lambda: {"payroll": 0.0, "wsOut": 0.0, "wsIn": 0.0, "gift": 0.0,
                                             "other": 0.0, "repaid": 0.0, "inv": 0.0, "rewards": 0.0, "nRule": 0})
     for a in accs:
@@ -254,7 +255,7 @@ def cashflow_rows(d, accs, half, wsinc):
             elif t == "Gift" and amt > 0: m["gift"] += amt
             elif t in ("Other", "Government", "Rent") and amt > 0: m["other"] += amt   # a refund, a benefit, or rent received, shown with Other
             elif t == "Repayment" and amt > 0: m["repaid"] += amt
-            elif t == "Transfer" and broker and broker in lab:
+            elif t == "Transfer" and any(x in lab for x in brokers):
                 if amt < 0:
                     m["wsOut"] += -amt
                     if abs(-amt - half) < 0.01: m["nRule"] += 1
@@ -506,9 +507,10 @@ def derive(d):
     out["PROFILE"] = clean(prof)
     out["RULES"] = clean(d["rules"])
     out["IMPORT_DAY"] = prof.get("importDay", 1)
-    # The institution that holds the portfolio. Its name was written into a dozen strings on
-    # both pages; now every one of them reads this.
-    broker = next((a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export"), None) or "your broker"
+    # The institutions that hold the portfolio. Its name was written into a dozen strings on
+    # both pages; now every one of them reads this. Two brokers are both named (2026-12-14).
+    broker = " / ".join(dict.fromkeys(a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export")) \
+        or "your broker"
     out["BROKER"] = broker
     out["BORN"] = prof.get("born")
     # The register, with each account's and each one-account document's name on every screen
@@ -590,10 +592,11 @@ def derive(d):
     # the broker's cash account when there is one, read from that account's own ledger once it
     # keeps one (2026-12-14: the broker's activity export stopped carrying it, and November read 0).
     half = round(flow_totals(d["funds"]["plan"])["invest"] / 2, 2)
-    inst = next((a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export"), None)
-    doors = [(a.get("cur") or d["rates"].home, d["ledgers"].get(a["key"], [])) for a in accs
-             if inst and a.get("inst") == inst and a.get("kind") == "Chequing" and a.get("ledger")]
-    out["WSDEP"] = deposits.monthly(d["acts"], doors, d["rates"].home, half)
+    brokers = {a["inst"] for a in accs if a.get("value") == "export"}
+    doors = [(a["inst"], a.get("cur") or d["rates"].home, d["ledgers"].get(a["key"], [])) for a in accs
+             if a.get("inst") in brokers and a.get("kind") == "Chequing" and a.get("ledger")]
+    out["WSDEP"] = deposits.monthly(d["acts"], doors, d["rates"].home, half,
+                                    {a["id"]: a["inst"] for a in accs if a.get("id")})
 
     # --- STMT_END / LEDGER_THRU / DOC_LATEST: how far each source reaches, read off the files
     def newest(rows, col, tag):
@@ -680,7 +683,7 @@ def derive(d):
         acc = by_key.get((doc.get("covers") or [None])[0])
         if into == "holdings_latest.csv" and acc:
             v = acc.get("asof")
-        elif into == "ws_activities.csv":
+        elif into == "broker_activities.csv":
             v = acts_latest
         elif into == "foreign.json":
             v = fj.get("asof")

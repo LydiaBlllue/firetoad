@@ -83,6 +83,7 @@ import money as currency  # noqa: E402  money.py, the table of exchange rates (s
 import rates  # noqa: E402  the Bank of Canada's rates, fetched into that table
 import prices  # noqa: E402  the benchmark's prices, after every import
 import afterwrite  # noqa: E402  rebuild, re-point the fingerprint, check the money
+import broker  # noqa: E402  the broker ledgers, and how a broker's file is read into them
 import snapshots  # noqa: E402  the copy in .undo/ a failed write is put back from
 import tempfile
 from clock import clock  # noqa: E402
@@ -102,6 +103,9 @@ REWARD_COLS = ["date", "amount", "currency", "note"]
 # already read to reconcile. One row per statement; a card paid in full has rows of 0.00.
 INTEREST_COLS = ["date", "account", "statement", "interest"]
 CARD_PDF_PARSERS = ("rbc_visa", "bmo_mastercard")
+# How a bank's statement names a broker when it does not spell its name: money to or from one is
+# moved, never spent, whether or not its file is in the register yet.
+BROKER_WORDS = {"Wealthsimple": ("WSINVESTMENT", "WSIMPLE"), "Interactive Brokers": ("INTERACTIVEBROKERS", "IBKR")}
 # A card's cash back or points turned into money (2026-10-28: a redemption sat as a
 # credit nobody claimed). Income, shown on its own line, never pay (FINANCE.md §2).
 REWARD = re.compile(r"CASH\s*BACK|REWARDS?\b|REDEMPTION|REDEEM|POINTS\s+(?:CREDIT|CONVERSION)", re.I)
@@ -231,6 +235,8 @@ class Workspace:
         self.today = datetime.date.today()
         self.user = (self.profile.get("user") or "").upper()
         self.broker = next((a["inst"] for a in self.accounts if a.get("role") == "grow" and a.get("value") == "export"), "")
+        # every broker an account is read from, each export's institution once (2026-12-14: two)
+        self.brokers = list(dict.fromkeys(a["inst"] for a in self.accounts if a.get("value") == "export" and a.get("inst")))
         cp_doc = next((d for d in self.docs if d.get("counterparty")), None)
         self.cp = cp_doc["counterparty"] if cp_doc else None
         self.cp_rows = csv_rows(fd(cp_doc["into"])) if cp_doc and cp_doc.get("into") else []
@@ -377,7 +383,6 @@ def type_row(ws, acc, desc, amt, when, holder=None):
     d = desc.upper()
     dn = re.sub(r"[^A-Z0-9]", "", d)
     owns = {n for n in (re.sub(r"[^A-Z0-9]", "", x.upper()) for x in (ws.user, holder or "")) if n}
-    broker_n = re.sub(r"[^A-Z0-9]", "", ws.broker.upper())
     cp_first = (ws.cp or "").split()[0].upper() if ws.cp else None
 
     if "INTERACPURCHASE" in dn or "CONTACTLESS" in dn or "POSPURCHASE" in dn or "DEBITCARDPURCHASE" in dn \
@@ -430,9 +435,9 @@ def type_row(ws, acc, desc, amt, when, holder=None):
     # Money to or from a broker is moved, not spent. A broker the statement names is enough, even
     # before its own export is in the register: a first setup from bank statements alone used to
     # file a twice-monthly deposit as a purchase, and then as a subscription (2026-11-15).
-    ws_named = "WSINVESTMENT" in dn or "WSIMPLE" in dn
-    if (broker_n and broker_n in dn) or ws_named:
-        to = ws.broker if broker_n and broker_n in dn else "Wealthsimple"
+    to = next((inst for inst in list(getattr(ws, "brokers", [])) + [i for i in BROKER_WORDS if i not in getattr(ws, "brokers", [])]
+               if any(w in dn for w in BROKER_WORDS.get(inst, ()) + (re.sub(r"[^A-Z0-9]", "", inst.upper()),))), None)
+    if to:
         return "Transfer", f"Transfer {'to' if amt < 0 else 'from'} {to}", None
     if amt > 0 and ("PAYROLL" in dn or ("PAY" in dn and "DEPOSIT" in dn)):
         return "Payroll", "Payroll deposit", None
@@ -542,8 +547,8 @@ class Plan:
         self.judged_t = {}
         self.files_t = {}
         self.reach = ""                                 # the newest statement's closing day read
-        self.holdings = None                            # (src path, asof)
-        self.activities = None
+        self.holdings = []                              # (rows, the accounts they replace, asof), a file each
+        self.activities = []                            # broker_activities.csv rows, every file's
         self.friend = None
         self.counts = collections.Counter()
 
@@ -1377,39 +1382,50 @@ def plan_pay(ws, plan):
 def plan_export(ws, plan, path, doc):
     name = os.path.basename(path)
     into = doc.get("into")
+    kind = identify.export_of(doc)
     m = re.search(r"(\d{4}-\d{2}-\d{2})", name)
     asof = m.group(1) if m else datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
+    got = None
+    if kind:
+        try:
+            got = broker.read(path, kind, rate=currency.load(ws.root).rate)
+        except ParseError as e:
+            plan.by_hand.append((name, f"{kind}: {e}"))
+            return
+        asof = got["asof"] or asof                 # a statement prints its own last day
     dst = os.path.join(ws.root, "archive", f"{asof.replace('-', '')}_{doc['tags'][0]}_{name}")
     if os.path.exists(dst):
         base, ext = os.path.splitext(dst)
         dst = f"{base} (redrop){ext}"
-    if into in ("holdings_latest.csv", "ws_activities.csv"):
+    if got:
         # An account the register has never heard of would be counted as the user's (or not at
         # all) without anyone deciding which. Ask, the way an unnamed file is asked about.
-        col = "Account Number" if into == "holdings_latest.csv" else "account_id"
         known = {a.get("id") for a in ws.accounts} | {x["id"] for x in ws.reg.get("notOwned", [])}
         seen = collections.OrderedDict()
-        for r in csv.DictReader(open(path, encoding="utf-8")):
-            n = r.get(col)
+        for r in (got["holdings"] or []) + (got["activities"] or []):
+            n = r.get("Account Number") or r.get("account_id")
             if n and n not in known:
                 seen.setdefault(n, r.get("Account Name") or r.get("account_type") or "")
+        for n in got["accounts"]:
+            if n not in known:
+                seen.setdefault(n, "")
         if seen:
             plan.stop(f"{name} carries {len(seen)} account(s) the register does not know: "
-                      + ", ".join(f"{n} ({what})" for n, what in seen.items())
+                      + ", ".join(f"{n} ({what})" if what else n for n, what in seen.items())
                       + " — add each to accounts.json, or to notOwned if it is not the user's money",
                       "s_export_accounts", file=name, n=len(seen), ids=", ".join(seen))
             return
-        # An export dated after an account was closed that still shows it at work — a position
+        # A file dated after an account was closed that still shows it at work — a position
         # with a value, an activity after the closing day — is held like a statement that runs
         # past that day. Until 2026-12-07 such positions were left out of every total without a
         # word, and the activities were filed.
         shut = {a["id"]: a for a in ws.accounts if live.is_closed(a) and a.get("id")}
         late = {}
-        for r in csv.DictReader(open(path, encoding="utf-8")) if shut else []:
-            acc = shut.get(r.get(col))
+        for r in ((got["holdings"] or []) + (got["activities"] or [])) if shut else []:
+            acc = shut.get(r.get("Account Number") or r.get("account_id"))
             if acc is None:
                 continue
-            if into == "holdings_latest.csv":
+            if "Market Value" in r:
                 try:
                     worth = abs(float(str(r.get("Market Value") or 0).replace(",", "")))
                 except ValueError:
@@ -1425,18 +1441,28 @@ def plan_export(ws, plan, path, doc):
             return
     plan.archive.append((path, dst))
     plan.filed[doc["key"]].add(asof[:7])
-    if into == "holdings_latest.csv":
-        plan.holdings = (path, asof)
-        plan.file(f"Holdings report of {short(iso_to_date(asof))}", "upd.rec.f_holdings", on=asof[:10])
-    elif into == "ws_activities.csv":
-        extra = activities_columns(ws, path)
-        if extra:
-            # A column the broker adds is kept: the ledger grows by it and the rows already there
-            # stay blank in it (2026-12-14: Wealthsimple added account_name, and the import stopped).
-            plan.judge(f"The activities export has {len(extra)} new column(s), {', '.join(extra)}; they are kept, "
-                       f"blank in the rows already in the books.", "upd.rec.j_new_columns", cols=", ".join(extra))
-        plan.activities = (path, asof)
-        plan.file(f"Activities export of {short(iso_to_date(asof))}", "upd.rec.f_activities", on=asof[:10])
+    if got:
+        if got["holdings"] is not None:
+            # The file speaks for every account it names and, for an export of the whole broker,
+            # every account its document covers: one sold down to nothing is not in the file.
+            ids = {a["key"]: a.get("id") for a in ws.accounts}
+            speaks = set(got["accounts"]) | ({ids.get(k) for k in doc.get("covers") or []} - {None}
+                                             if kind == "holdings" else set())
+            plan.holdings.append((got["holdings"], speaks, asof))
+        if got["activities"] is not None:
+            extra = broker.new_columns(ws.root, got["activities"])
+            if extra:
+                # A column the broker adds is kept: the ledger grows by it and the rows already there
+                # stay blank in it (2026-12-14: Wealthsimple added account_name, and the import stopped).
+                plan.judge(f"The activities export has {len(extra)} new column(s), {', '.join(extra)}; they are kept, "
+                           f"blank in the rows already in the books.", "upd.rec.j_new_columns", cols=", ".join(extra))
+            plan.activities.extend(got["activities"])
+        if kind == "ibkr":
+            plan.file(f"IBKR statement to {short(iso_to_date(asof))}", "upd.rec.f_ibkr", on=asof[:10])
+        elif kind == "holdings":
+            plan.file(f"Holdings report of {short(iso_to_date(asof))}", "upd.rec.f_holdings", on=asof[:10])
+        else:
+            plan.file(f"Activities export of {short(iso_to_date(asof))}", "upd.rec.f_activities", on=asof[:10])
     elif doc.get("counterparty"):
         plan.friend = (path, asof)
         plan.file(f"{doc['counterparty']}'s ledger of {short(iso_to_date(asof))}", "upd.rec.f_ledger",
@@ -1541,10 +1567,11 @@ def write_plan(ws, plan):
     if plan.friend:
         shutil.copy2(plan.friend[0], fd(next(d["into"] for d in ws.docs if d.get("counterparty"))))
     if plan.activities:
-        merge_activities(ws, plan.activities[0])
-    if plan.holdings:
-        shutil.copy2(plan.holdings[0], fd("holdings_latest.csv"))
-        refresh_holdings_copies(ws, plan.holdings[1])
+        broker.merge_activities(ws.root, plan.activities)
+    for rows, speaks, _ in plan.holdings:
+        broker.merge_holdings(ws.root, rows, speaks)
+    for _, speaks, asof in plan.holdings:
+        refresh_holdings_copies(ws, asof, speaks)
     lent = refresh_loan_copies(ws) if plan.ledger else False
     if plan.bank or plan.holdings or lent:
         jsave(fd("accounts.json"), ws.reg)
@@ -1616,56 +1643,6 @@ def in_order(p):
     return True
 
 
-def activities_columns(ws, src):
-    """The export's columns the ledger does not have yet: said while planning, and added by
-    merge_activities."""
-    p = ws.fd("ws_activities.csv")
-    if not os.path.exists(p):
-        return []
-    with open(p, encoding="utf-8-sig", newline="") as fh:
-        header = next(csv.reader(fh), None) or []
-    with open(src, encoding="utf-8-sig", newline="") as fh:
-        new_header = next(csv.reader(fh), None) or []
-    return [c for c in new_header if header and c not in header]
-
-
-def merge_activities(ws, src):
-    p = ws.fd("ws_activities.csv")
-    have = []
-    header = None
-    if os.path.exists(p):
-        with open(p, encoding="utf-8-sig", newline="") as fh:
-            rd = csv.reader(fh)
-            header = next(rd, None)
-            have = [r for r in rd if r]
-    with open(src, encoding="utf-8-sig", newline="") as fh:
-        rd = csv.reader(fh)
-        new_header = next(rd, None)
-        new = [r for r in rd if r]
-    old = list(header or [])
-    if header and new_header and header != new_header:
-        # The broker drops, reorders or adds a column now and then (2026-10: 'underlying symbol'
-        # went; 2026-12: 'account_name' came). Rows are lined up by column name: a column the
-        # export no longer carries is left blank, and one it adds joins the ledger's header, blank
-        # in the rows already there.
-        grown = [c for c in new_header if c not in header]
-        if grown:
-            header = header + grown
-            have = [r + [""] * (len(header) - len(r)) for r in have]
-        at = {c: i for i, c in enumerate(new_header)}
-        new = [[r[at[c]] if c in at and at[c] < len(r) else "" for c in header] for r in new]
-    # A row is the same row when every column both the books and the export had agrees: a column
-    # just added is blank in the books, so it cannot say two rows differ.
-    common = [i for i, c in enumerate(header or new_header) if c in (new_header or []) and (not old or c in old)]
-    seen = {tuple(r[i] for i in common) for r in have}
-    added = [r for r in new if tuple(r[i] for i in common) not in seen]
-    rows = sorted(have + added, key=lambda r: (r[0], r[1]))
-    with open(p, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(header or new_header)
-        w.writerows(rows)
-
-
 def refresh_loan_copies(ws):
     """Each loan's balance in the register: what was agreed, less what the ledgers now show
     coming back since (loans.py) — a copy D23 re-derives every run. Dated by the newest row that
@@ -1681,13 +1658,13 @@ def refresh_loan_copies(ws):
     return changed
 
 
-def refresh_holdings_copies(ws, asof):
-    """The register's balance for every account the holdings export values — a copy D14 re-derives
-    from the export every run."""
+def refresh_holdings_copies(ws, asof, ids):
+    """The register's balance for every account a broker's file spoke for — a copy D14 re-derives
+    from holdings_latest.csv every run. An account the file left with nothing is worth 0."""
     bal = currency.holdings_balances(ws.root, day=clock(ws.root)[0].isoformat())
     for a in ws.accounts:
-        if a.get("src") == "holdings_latest.csv" and a.get("id") in bal:
-            a["balance"], a["asof"] = round(bal[a["id"]], 2), asof
+        if a.get("src") == "holdings_latest.csv" and a.get("id") in ids:
+            a["balance"], a["asof"] = round(bal.get(a["id"], 0.0), 2), asof
 
 
 # ---------------------------------------------------------------- what the update leaves behind
@@ -1712,7 +1689,7 @@ def write_history(ws, out):
     hp = ws.fd("investment_history.json")
     hist = jload(hp, {"note": "One snapshot per 'update dashboards'.", "snapshots": []})
     tickers = len({r.get("Symbol") for r in csv_rows(ws.fd("holdings_latest.csv"))
-                   if r.get("Symbol") and r.get("Symbol") != "CAD"
+                   if r.get("Symbol") and r.get("Security Type") != "CURRENCY"
                    and r.get("Account Number") in {a["id"] for a in ws.accounts if a.get("role") == "grow"}})
     snap = {"date": inv.get("asof") or ws.today.isoformat(), "cadInv": round(inv["investable"], 2),
             "dry": round(inv["dryCad"], 2), "dryPct": inv["dryPct"], "tickers": tickers,
@@ -1904,7 +1881,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
             if doc.get("parser") == "paystub":
                 plan_paystub(ws, plan, path, doc)
             elif doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
-                    and doc.get("into") not in ("holdings_latest.csv", "ws_activities.csv") and not doc.get("counterparty") \
+                    and not identify.export_of(doc) and not doc.get("counterparty") \
                     or doc.get("into") == "banks.json":
                 plan_statement(ws, plan, path, doc)
             else:

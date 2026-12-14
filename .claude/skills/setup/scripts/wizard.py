@@ -69,7 +69,7 @@ def can_disown(acc):
     nowhere to go."""
     doc = acc.get("doc") or {}
     return bool(acc.get("id")) and acc.get("id") != "—" and acc.get("kind") in scaffold.INVEST_KINDS \
-        and (not doc or doc.get("into") in ("holdings_latest.csv", "ws_activities.csv"))
+        and (not doc or doc.get("into") in ("holdings_latest.csv", "broker_activities.csv"))
 
 
 def inbox_files(root):

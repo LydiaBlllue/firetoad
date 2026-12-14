@@ -106,8 +106,8 @@ def bank_how(lang, bank, parser):
     return e(t(lang, "how_bank_generic", bank=bank))
 
 
-def export_how(lang, inst, key):
-    h = _support_how(lang, inst, (key or "").lower())
+def export_how(lang, inst, kind):
+    h = _support_how(lang, inst, kind)
     if h:
         return e(h) + e(full_stop(lang)) + e(t(lang, "how_tail"))
     return e(t(lang, "how_bank_generic", bank=inst))
@@ -165,13 +165,14 @@ def need_table(lang, st, base=""):
         if b["state"] == "todo":
             hows.setdefault(b["bank"], []).append(bank_how(lang, b["bank"], parser))
     for x in st.get("exports") or []:
+        x = dict(x, key=languages.own(x, "key", lang))
         if x["state"] == "ok":
             done.append(x["from"]); continue
         if x["state"] == "inbox":
             line(f'{x["from"]} {x["key"]}', e(t(lang, "in_folder")), "ok"); continue
         line(f'{x["from"]} {x["key"]}', e(t(lang, "need_newer")), "todo")
         if x["state"] == "todo":
-            hows.setdefault(x["from"], []).append(e(x["key"]) + ": " + export_how(lang, x["from"], x["key"]))
+            hows.setdefault(x["from"], []).append(e(x["key"]) + ": " + export_how(lang, x["from"], x.get("kind")))
     for kind in ("screenshots", "balances"):
         for s in st.get(kind) or []:
             name = s.get("shown") or s.get("name") or ""          # names.py: one name on every screen
@@ -246,7 +247,11 @@ def ask_export(lang, r, reg, shown):
             continue
         shown.add(x["id"])
         money = f'{x["balance"]:,.2f} {x["cur"]}' if x["balance"] is not None else x["cur"]
-        q = t(lang, "export_q", name=x["nick"] or x["name"], kind=x["kind"], money=money)
+        # the kind is the tool's word, said in the user's language; with no name of the user's own
+        # the account is called the way every screen will call it (names.py: the name and ·0001)
+        kind = languages.text(strings.W["kind_" + x["kind"]], lang) if "kind_" + x["kind"] in strings.W else x["kind"]
+        name = x["nick"] or naming.account({"name": x["name"], "id": x["id"]})
+        q = t(lang, "export_q", name=name, kind=kind, money=money)
         # what each purpose is called is the setup's own words (strings.W, the interview)
         opts = "".join(f'<option value="export:{e(x["id"])}:{role}">{e(languages.text(strings.W["role_" + role], lang))}</option>'
                        for role in add_account.EXPORT_ROLES)
@@ -280,7 +285,7 @@ def drop_zone(lang, st, root):
         if r["label"]:
             ready += 1
             doc = next((d for d in reg.get("documents", []) if d.get("key") == r["key"]), {})
-            more = ask_export(lang, r, reg, shown) if doc.get("into") in add_account.EXPORT_COLS else ""
+            more = ask_export(lang, r, reg, shown) if identify.export_of(doc) else ""
             items.append(f'<tr class="ok"><td>{e(n)}</td><td class="is">{e(r["label"])}{more}</td>{rm}</tr>')
         elif r["pending"]:
             ready += 1                  # the import reads it, whatever the page has seen yet
@@ -288,7 +293,7 @@ def drop_zone(lang, st, root):
         else:
             why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else t(lang, "not_read")
             items.append(f'<tr class="bad"><td>{e(n)}</td><td class="is">{e(t(lang, "not_read"))}<small>{e(why)}</small>'
-                         f'{ask(lang, r, reg)}</td>{rm}</tr>')
+                         f'{ask_export(lang, r, reg, shown) if r["code"] == "new_export" else ask(lang, r, reg)}</td>{rm}</tr>')
     out = (f'<div class="drop" id="drop"><b>{e(t(lang, "drop"))}</b>'
            f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick" accept="{e(",".join(identify.ACCEPTS))}"></label>'
            f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')

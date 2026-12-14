@@ -26,19 +26,19 @@ Which files FIRE Toad reads, institution by institution. Every file has to recon
 
 ## Brokers
 
-| Broker | Holdings export | Activities export |
-|---|:---:|:---:|
-| [Wealthsimple](#wealthsimple) | ✓ | ✓ |
-| [Questrade](#questrade) | — | — |
-| [Interactive Brokers](#interactive-brokers) | — | — |
-| [RBC Direct Investing](#rbc-direct-investing) | — | — |
-| [TD Direct Investing](#td-direct-investing) | — | — |
-| [BMO InvestorLine](#bmo-investorline) | — | — |
-| [CIBC Investor's Edge](#cibc-investors-edge) | — | — |
-| [Scotia iTRADE](#scotia-itrade) | — | — |
-| [National Bank Direct Brokerage](#national-bank-direct-brokerage) | — | — |
-| [Qtrade](#qtrade) | — | — |
-| [Any other broker](#any-other-broker) | — | — |
+| Broker | Holdings export | Activities export | Activity statement |
+|---|:---:|:---:|:---:|
+| [Wealthsimple](#wealthsimple) | ✓ | ✓ | — |
+| [Interactive Brokers](#interactive-brokers) | — | — | ○ |
+| [Questrade](#questrade) | — | — | — |
+| [RBC Direct Investing](#rbc-direct-investing) | — | — | — |
+| [TD Direct Investing](#td-direct-investing) | — | — | — |
+| [BMO InvestorLine](#bmo-investorline) | — | — | — |
+| [CIBC Investor's Edge](#cibc-investors-edge) | — | — | — |
+| [Scotia iTRADE](#scotia-itrade) | — | — | — |
+| [National Bank Direct Brokerage](#national-bank-direct-brokerage) | — | — | — |
+| [Qtrade](#qtrade) | — | — | — |
+| [Any other broker](#any-other-broker) | — | — | — |
 
 ✓ read here from a real file and reconciled · ○ should work, not yet confirmed on a real file · ✗ not read · — no reader here (a PDF statement can still be read by Claude, by hand)
 
@@ -121,11 +121,13 @@ Which files FIRE Toad reads, institution by institution. Every file has to recon
 - ✓ CSV download · Chequing, US-dollar chequing: In the app: the cash account's activity, as CSV — Every cash account in one file; a card purchase is spending, a failed transfer is left out. No balance in it: the app's is asked.
 - ✗ CSV download · Credit card: In the app: the credit card's activity, as CSV — Recognised, not read yet: no file with a transaction in it has been seen. An empty one is said to be empty.
 
-### Questrade
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
 ### Interactive Brokers
+
+**Recommended**: **The Activity Statement as CSV** each month, one per account: holdings and every movement of money are in it, and nothing has to be set up in IBKR first.
+
+- ○ Activity statement (CSV) · Individual, TFSA, RRSP: Portal → Performance & Reports → Statements → Activity → the month → CSV → Download — One file per account for holdings and every movement of money; it is checked against the sums it prints. Read on a real statement of an account holding cash; positions, trades and dividends are read from IBKR's guide and not yet seen.
+
+### Questrade
 
 **Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
 

@@ -308,14 +308,14 @@ def check(root):
     p = load(root, "plan.json")
     gifts = (json.load(open(p, encoding="utf-8")).get("brokerGifts") or []) if p else []
     if gifts:
-        p = load(root, "ws_activities.csv")
+        p = load(root, "broker_activities.csv")
         deposits = {(r["effective_date"], f"{float(r['net_cash_amount'] or 0):.2f}", r["currency"])
                     for r in (csv.DictReader(open(p, encoding="utf-8-sig")) if p else [])
                     if r.get("activity_type") == "MoneyMovement" and float(r.get("net_cash_amount") or 0) > 0}
         for g in gifts:
             if (g.get("date"), f"{float(g.get('amount') or 0):.2f}", g.get("currency", "CAD")) not in deposits:
                 err("D29", f"plan.json brokerGifts {g.get('date')} {g.get('amount')} {g.get('currency', 'CAD')}: "
-                           f"no deposit like it in ws_activities.csv")
+                           f"no deposit like it in broker_activities.csv")
             if not 0 < float(g.get("counted", g.get("amount") or 0)) <= float(g.get("amount") or 0):
                 err("D29", f"plan.json brokerGifts {g.get('date')}: counted {g.get('counted')} is not part of the deposit")
             if not g.get("why"):
@@ -963,7 +963,8 @@ def check(root):
             if src == "banks.json":
                 hit = bank_bal.get(a["name"])
             elif src == "holdings_latest.csv":
-                hit = hold_bal.get(a["id"])
+                # a broker's file that left the account with nothing wrote no row for it, and 0
+                hit = hold_bal.get(a["id"], 0.0 if a["balance"] == 0 else None)
             elif src == "foreign.json":
                 hit = fgn_bal.get(FGN_ALIAS.get(a["inst"], a["inst"]))
             else:

@@ -23,7 +23,9 @@ import _paths  # noqa: F401
 import add_account
 import sys
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
+import broker
 import deposits
+import layout
 import identify
 import update
 from parsers import csv_bank
@@ -152,33 +154,33 @@ class InvestedEachMonth(unittest.TestCase):
         ledger = [led("2026-10-05", "Deposit Eft Recurring", 1000), led("2026-11-02", "Deposit Eft Recurring", 1000),
                   led("2026-11-16", "Deposit Eft Recurring", 1000), led("2026-11-30", "Deposit Eft Recurring", 1000),
                   led("2026-11-02", "Internal Transfer Source", -1000)]
-        got = {m["ym"]: m["amt"] for m in deposits.monthly(acts, [("CAD", ledger)], "CAD", 1000)}
+        got = {m["ym"]: m["amt"] for m in deposits.monthly(acts, [("Wealthsimple", "CAD", ledger)], "CAD", 1000)}
         # September from the export, before the ledger begins; October once, from the ledger
         self.assertEqual(got, {"2026-09": 1000.0, "2026-10": 1000.0, "2026-11": 3000.0})
 
     def test_a_cash_account_in_another_currency_is_not_the_plans(self):
-        got = deposits.monthly([], [("USD", [led("2026-09-18", "Deposit Eft", 500)])], "CAD", 1000)
+        got = deposits.monthly([], [("Wealthsimple", "USD", [led("2026-09-18", "Deposit Eft", 500)])], "CAD", 1000)
         self.assertEqual(got, [])
 
 
 class AColumnTheBrokerAdds(unittest.TestCase):
     def test_is_kept_and_no_row_is_counted_twice(self):
         d = tempfile.mkdtemp()
-        ws = types.SimpleNamespace(fd=lambda n: os.path.join(d, n))
+        p = layout.path(d, "broker_activities.csv")
+        os.makedirs(os.path.dirname(p))
         old = ["effective_date,account_id,net_cash_amount", "2026-10-05,A1,1000", "2026-10-19,A1,1000"]
-        open(os.path.join(d, "ws_activities.csv"), "w", encoding="utf-8").write("\n".join(old) + "\n")
-        src = os.path.join(d, "export.csv")
-        open(src, "w", encoding="utf-8").write("effective_date,account_id,account_name,net_cash_amount\n"
-                                               "2026-10-19,A1,TFSA,1000\n2026-11-02,A1,TFSA,1000\n")
-        self.assertEqual(update.activities_columns(ws, src), ["account_name"])
-        update.merge_activities(ws, src)
-        rows = list(csv.DictReader(open(os.path.join(d, "ws_activities.csv"), encoding="utf-8")))
+        open(p, "w", encoding="utf-8").write("\n".join(old) + "\n")
+        new = [{"effective_date": "2026-10-19", "account_id": "A1", "account_name": "TFSA", "net_cash_amount": "1000"},
+               {"effective_date": "2026-11-02", "account_id": "A1", "account_name": "TFSA", "net_cash_amount": "1000"}]
+        self.assertEqual(broker.new_columns(d, new), ["account_name"])
+        self.assertEqual(broker.merge_activities(d, new), 1)
+        rows = list(csv.DictReader(open(p, encoding="utf-8")))
         self.assertEqual([r["effective_date"] for r in rows], ["2026-10-05", "2026-10-19", "2026-11-02"])
         self.assertEqual([r["account_name"] for r in rows], ["", "", "TFSA"])
 
 
 class OnlyWhatCouldBeIt(unittest.TestCase):
-    ACTIVITIES = {"key": "Activities", "into": "ws_activities.csv", "parser": None}
+    ACTIVITIES = {"key": "Activities", "into": "broker_activities.csv", "parser": None}
 
     def test_a_brokers_export_is_offered_only_for_a_file_with_its_columns(self):
         self.assertFalse(identify.fits(self.ACTIVITIES, cash_file()))
@@ -210,7 +212,7 @@ def broker_folder():
     reg = {"accounts": [{"key": "ws-tfsa", "inst": "Wealthsimple", "name": "TFSA", "kind": "TFSA", "id": "HQ1TFSACAD",
                          "src": "holdings_latest.csv", "value": "export", "role": "grow", "reach": "today", "side": "asset"}],
            "documents": [{"key": "Holdings", "ep": "Wealthsimple", "into": "holdings_latest.csv", "covers": ["ws-tfsa"], "tags": ["WS1"]},
-                         {"key": "Activities", "ep": "Wealthsimple", "into": "ws_activities.csv", "covers": ["ws-tfsa"], "tags": ["WS2"]}]}
+                         {"key": "Activities", "ep": "Wealthsimple", "into": "broker_activities.csv", "covers": ["ws-tfsa"], "tags": ["WS2"]}]}
     p = layout.path(root, "accounts.json")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as fh:

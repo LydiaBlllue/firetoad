@@ -188,6 +188,9 @@ def status(root, today, read=True):
             ag = age(newest, today)
             have = [n for n, k in named.items() if k == d["key"]]
             out["exports"].append({"from": d["ep"], "key": d["key"], "file": d.get("file"),
+                                   "translations": d.get("translations"),     # its name in the user's language
+                                   # which broker file it is (identify.EXPORTS), for how to get one
+                                   "kind": d.get("export") or (d["key"] or "").lower(),
                                    "asof": newest, "age": ag, "inbox": have,
                                    "state": "inbox" if have else
                                    ("todo" if ag is None or ag >= CYCLE_DAYS else "ok")})

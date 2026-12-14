@@ -22,12 +22,14 @@ when the typed row has one), and the user chooses — never this script:
 
 A broker's export lists every account at the broker, so an account opened there since setup
 turns up in it with nothing to attach: the import stops until the user says what it is
-(2026-12-14: an emergency fund the import stopped on, with nowhere in the app to answer). Each
+(2026-12-14: an emergency fund the import stopped on, with nowhere in the app to answer). An
+IBKR statement is one account's, and the first one comes with no document for it at all. Each
 such account (`export_unknown`) is answered by its number:
 
   export:ID:ROLE   a register row like setup's for a broker account — its balance from the
-                   holdings export, its name the user's own at the broker — for what the money
-                   is for (grow, set-aside, buffer), covered by the broker's exports.
+                   holdings export or the statement, its name the user's own at the broker — for
+                   what the money is for (grow, set-aside, buffer), covered by that broker's
+                   documents; the first one of its kind is written when the register has none.
   export:ID:not-mine  someone else's money there: kept in `notOwned`, in no figure.
 
     python3 .claude/skills/setup/scripts/add_account.py .                    # the draft and the choices
@@ -156,45 +158,81 @@ def also_in_file(root, reg, doc):
     return out
 
 
-EXPORT_COLS = {"holdings_latest.csv": ("Account Number", "Account Name", "Account Type"),
-               "ws_activities.csv": ("account_id", "account_name", "account_type")}
 EXPORT_ROLES = ("grow", "set-aside", "buffer", "not-mine")
+# The document a broker's file is filed under, written the first time an account of that broker is
+# answered and the register has none for that kind of file yet (an IBKR statement, the first time).
+# Wealthsimple's are the setup's own (propose.py); IBKR's names one statement a file and account.
+EXPORT_DOCS = {
+    "holdings": {"key": "Holdings", "file": "holdings-report-<date>.csv", "feeds": "Portfolio, net worth",
+                 "tags": ["WS_HOLDINGS"]},
+    "activities": {"key": "Activities", "file": "activities-export-<date>.csv", "feeds": "Dividends, trades, deposits",
+                   "tags": ["WS"]},
+    # shown after its broker ("Interactive Brokers Activity statement"), in the user's language
+    "ibkr": {"key": "Activity statement", "file": "<account>_<from>_<to>.csv", "export": "ibkr",
+             "feeds": "Portfolio, net worth, dividends, trades, deposits", "tags": ["IBKR"],
+             "translations": {"zh": {"key": "活动报表"}, "fr": {"key": "Relevé d’activité"}}},
+}
 
 
-def _export_docs(reg):
-    return [d for d in reg.get("documents", []) if d.get("into") in EXPORT_COLS and not d.get("parser")]
+def _export_docs(reg, kinds=None):
+    """The register's broker documents, of these kinds of file (identify.EXPORTS) when given."""
+    import identify  # noqa: E402  update-dashboard/scripts
+    return [d for d in reg.get("documents", []) if identify.export_of(d)
+            and (kinds is None or identify.export_of(d) in kinds)]
+
+
+def _family(kind):
+    """The kinds of file one broker's accounts are covered by: Wealthsimple's two exports go
+    together, an IBKR statement alone."""
+    return ("ibkr",) if kind == "ibkr" else ("holdings", "activities")
 
 
 def export_unknown(root, reg, path=None):
-    """The accounts a broker's export in inbox/ lists that the register does not have and that
-    nobody has said are not the user's: [{id, name, nick, kind, cur, balance, asof, inst, files}],
-    the balance the holdings export's market value (in CAD, at the broker's rate when it gives
-    one). One file when `path` is given, else every export in inbox/."""
+    """The accounts a broker's file in inbox/ lists that the register does not have and that
+    nobody has said are not the user's: [{id, name, nick, kind, cur, balance, asof, inst, files,
+    exports}], the balance the holdings' market value (in the account's own currency: an IBKR
+    statement's net asset value, in its base currency). One file when `path` is given, else every
+    broker's file in inbox/. `exports` are the kinds of file it was seen in (identify.EXPORTS)."""
     import identify  # noqa: E402  update-dashboard/scripts
+    import broker  # noqa: E402
     known_ids = {a.get("id") for a in reg.get("accounts", [])} | {x.get("id") for x in reg.get("notOwned") or []}
     inbox = os.path.join(root, "inbox")
     paths = [path] if path else [os.path.join(inbox, f) for f in sorted(os.listdir(inbox))
                                  if f.lower().endswith(".csv")] if os.path.isdir(inbox) else []
-    inst = next((d.get("ep") for d in _export_docs(reg) if d.get("ep")), None) or P.EXPORTS["holdings"]["inst"]
     out = collections.OrderedDict()
     for p in paths:
-        kind_of = identify.sniff_csv(p)
-        into = {"holdings": "holdings_latest.csv", "activities": "ws_activities.csv"}.get(kind_of)
-        if not into:
+        kind = identify.sniff_csv(p)
+        if not kind:
             continue
-        num, nick_col, type_col = EXPORT_COLS[into]
-        with open(p, encoding="utf-8-sig") as fh:
-            for r in csv.DictReader(fh):
-                n = (r.get(num) or "").strip()
-                if not n or n in known_ids:
+        inst = next((d.get("ep") for d in _export_docs(reg, _family(kind)) if d.get("ep")), None) \
+            or identify.EXPORTS[kind]["inst"]
+        try:
+            got = broker.read(p, kind)
+        except ParseError:
+            continue                          # the import says why; nothing to ask about a file it refuses
+        st = got.get("statement")
+        rows = (got["holdings"] or []) + (got["activities"] or [])
+        for n in got["accounts"]:
+            if n in known_ids:
+                continue
+            x = out.setdefault(n, {"id": n, "nick": "", "kind": "", "balance": None, "inst": inst, "files": [], "exports": [],
+                                   "cur": st["base"] if st else (n[-3:] if n[-3:].isalpha() else "CAD"),
+                                   "asof": st["asof"] if st else P.date_in_name(os.path.basename(p))})
+            if kind not in x["exports"]:
+                x["exports"].append(kind)
+            if os.path.basename(p) not in x["files"]:
+                x["files"].append(os.path.basename(p))
+            if st:
+                x["nick"] = x["nick"] or st["alias"]
+                x["kind"] = x["kind"] or st["kind"]
+                x["balance"] = st["nav"]
+                continue
+            for r in rows:
+                if (r.get("Account Number") or r.get("account_id")) != n:
                     continue
-                x = out.setdefault(n, {"id": n, "nick": "", "kind": "", "cur": n[-3:] if n[-3:].isalpha() else "CAD",
-                                       "balance": None, "asof": P.date_in_name(os.path.basename(p)), "inst": inst, "files": []})
-                x["nick"] = x["nick"] or (r.get(nick_col) or "").strip()
-                x["kind"] = x["kind"] or (r.get(type_col) or "").strip()
-                if os.path.basename(p) not in x["files"]:
-                    x["files"].append(os.path.basename(p))
-                if into == "holdings_latest.csv":
+                x["nick"] = x["nick"] or (r.get("Account Name") or r.get("account_name") or "").strip()
+                x["kind"] = x["kind"] or (r.get("Account Type") or r.get("account_type") or "").strip()
+                if kind == "holdings":
                     try:
                         mv = float(r.get("Market Value") or 0)
                     except ValueError:
@@ -205,16 +243,37 @@ def export_unknown(root, reg, path=None):
             x["kind"] = "Investment"
         # the user's own name for it, without the emoji a broker's app lets one put in front
         plain = re.sub(r"[^\w\s\-'&().,/]", "", x["nick"]).strip()
-        x["name"] = plain or x["kind"]
+        # an IBKR account with no alias is called after its broker ("IBKR ·0001" on every screen),
+        # never after its kind, which is the tool's word and is translated
+        x["name"] = plain or ("IBKR" if "ibkr" in x["exports"] else x["kind"])
     return list(out.values())
 
 
+def _doc_for(reg, kind, inst, asof):
+    """The register's document for this kind of broker file, written when there is none."""
+    have = _export_docs(reg, (kind,))
+    if have:
+        return have
+    import identify  # noqa: E402
+    spec = identify.EXPORTS[kind]
+    d = json.loads(json.dumps(EXPORT_DOCS[kind]))
+    keys = {x.get("key") for x in reg.get("documents", [])}
+    while d["key"] in keys:
+        d["key"] += " 2"
+    d.update({"ep": inst, "closes": "any time", "covers": [], "into": spec["into"], "reconcile": spec["reconcile"],
+              "from": (asof or datetime.date.today().isoformat())[:7]})
+    order = ("key", "ep", "file", "closes", "feeds", "covers", "tags", "export", "into", "reconcile", "from", "translations")
+    d = {k: d[k] for k in order if k in d}
+    reg.setdefault("documents", []).append(d)
+    return [d]
+
+
 def add_export(root, reg_p, reg, acct_id, role, emit, lines, res):
-    """One account a broker's export lists, answered: a register row for what the money is for,
-    covered by the broker's exports, or `notOwned`."""
+    """One account a broker's file lists, answered: a register row for what the money is for,
+    covered by that broker's documents (the first one written when there is none), or `notOwned`."""
     x = next((a for a in export_unknown(root, reg) if a["id"] == acct_id), None)
     if x is None:
-        emit(f"  ✗ no export in inbox/ lists an account {acct_id!r} the register does not have", loud_line=True)
+        emit(f"  ✗ no broker's file in inbox/ lists an account {acct_id!r} the register does not have", loud_line=True)
         return verbs.result(res, 1, lines)
     if role == "not-mine":
         reg.setdefault("notOwned", []).append({"id": x["id"], "inst": x["inst"], "name": x["nick"] or x["name"]})
@@ -222,13 +281,20 @@ def add_export(root, reg_p, reg, acct_id, role, emit, lines, res):
     else:
         used = {a.get("name") for a in reg["accounts"] if a.get("inst") == x["inst"]}
         name = x["name"] if x["name"] not in used else f"{x['name']} {digits(x['id'])[-4:]}"
-        row = {"inst": x["inst"], "id": x["id"], "name": name, "kind": x["kind"], "cur": x["cur"],
+        # The balance of an account read from the holdings is valued in the home currency, each
+        # position at its own currency's rate (money.holdings_balances): so is the row. The
+        # account's own currency (an IBKR base currency, a Wealthsimple USD account) is its
+        # positions' to say, and the question said the balance in it.
+        home = (jload(layout.path(root, "profile.json"), None) or {}).get("home") or "CAD"
+        row = {"inst": x["inst"], "id": x["id"], "name": name, "kind": x["kind"], "cur": home,
                "balance": None, "asof": None, "src": "holdings_latest.csv", "ledger": None, "feeds": ""}
         row["key"] = S.acc_key(row, {a["key"] for a in reg["accounts"]})
         row.update(S.default_axes(row))
         row["role"], row["reach"] = role, S.reach_for(row, role)
         reg["accounts"].append(row)
-        for d in _export_docs(reg):
+        docs = [d for k in x["exports"] for d in _doc_for(reg, k, x["inst"], x["asof"])]
+        docs += [d for d in _export_docs(reg, _family(x["exports"][0])) if d not in docs]
+        for d in docs:
             if d.get("ep") in (None, x["inst"]) and row["key"] not in d.setdefault("covers", []):
                 d["covers"].append(row["key"])
         res["done"], res["key"] = "added", row["key"]

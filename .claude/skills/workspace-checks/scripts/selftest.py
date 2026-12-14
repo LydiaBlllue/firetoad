@@ -1658,7 +1658,7 @@ def propose_check(ws, man):
         shutil.copy(m["file"], inbox)
     led = os.path.join(ws, "findata", "ledgers")
     for src_, dst in (("holdings_latest.csv", "holdings-report-2026-09-06.csv"),
-                      ("ws_activities.csv", "activities-export-2026-09-06.csv")):
+                      ("broker_activities.csv", "activities-export-2026-09-06.csv")):
         if os.path.exists(os.path.join(led, src_)):
             shutil.copy(os.path.join(led, src_), os.path.join(inbox, dst))
     r = subprocess.run([sys.executable, prop, ws, "--inbox", inbox, "--json"], capture_output=True, encoding="utf-8", errors="replace")
@@ -2045,7 +2045,7 @@ def update_batch_check(root, base):
         # 3b. an activities export with a column the ledger never had is kept, the column added
         # and left blank in the rows already in the books, and the statement dropped beside it is
         # written too (2026-12-14: Wealthsimple added account_name, and the import used to stop)
-        act = fd("ws_activities.csv")
+        act = fd("broker_activities.csv")
         if os.path.exists(act) and docs.get("Activities"):
             hdr = next(csv.reader(open(act, encoding="utf-8")))
             n_led = len(list(csv.DictReader(open(fd(ledger), encoding="utf-8"))))
@@ -2066,7 +2066,7 @@ def update_batch_check(root, base):
                 did.append("an export with a new column kept it, and the statement beside it was written")
 
     # 3a. the broker drops a column: rows are lined up by name, the missing one left blank
-    act = fd("ws_activities.csv")
+    act = fd("broker_activities.csv")
     if os.path.exists(act) and docs.get("Activities"):
         rows = list(csv.DictReader(open(act, encoding="utf-8")))
         hdr = list(rows[0].keys()); gone = hdr[-7]          # any column but the first
@@ -2682,9 +2682,9 @@ def drift_check(root, base):
     and one new, and expect both named; drop it with the same columns and expect silence."""
     pre = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "preflight.py"))
     ws = os.path.join(base, "drift"); os.makedirs(ws); stage(root, ws)
-    act = layout.path(ws, "ws_activities.csv")
+    act = layout.path(ws, "broker_activities.csv")
     reg = json.load(open(layout.path(ws, "accounts.json"), encoding="utf-8"))
-    doc = next((d for d in reg.get("documents", []) if d.get("into") == "ws_activities.csv"), None)
+    doc = next((d for d in reg.get("documents", []) if d.get("into") == "broker_activities.csv"), None)
     if not (os.path.exists(pre) and os.path.exists(act) and doc and doc.get("tags")):
         return []
     hdr = next(csv.reader(open(act, encoding="utf-8")))
@@ -2912,7 +2912,7 @@ def broker_gift_check(root, base):
     rb = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py"))
     ws = os.path.join(base, "brokergift"); os.makedirs(ws); stage(root, ws)
     fd = lambda n: layout.path(ws, n)
-    dep = next((r for r in csv_rows_of(fd("ws_activities.csv")) if r["activity_type"] == "MoneyMovement"
+    dep = next((r for r in csv_rows_of(fd("broker_activities.csv")) if r["activity_type"] == "MoneyMovement"
                 and r["currency"] == "CAD" and float(r["net_cash_amount"] or 0) > 0), None)
     if dep is None:
         return []

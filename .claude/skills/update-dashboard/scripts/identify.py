@@ -20,7 +20,7 @@ So, one way, for every door: a file is named by what it says.
 
   a PDF    every PDF parser is offered it; the account the statement prints, matched against the
            register's account ids, names the document (a reconciled reading first)
-  a CSV    a broker export by its columns (EXPORTS); a bank's own download by the register's
+  a CSV    a broker's file by what it carries (EXPORTS); a bank's own download by the register's
            `csv` map that reads it
   an OFX   by the account ids inside it (accounts[].ofxId, else the last digits of the number)
   an image a screenshot, for the document that takes screenshots (foreign.json)
@@ -70,16 +70,32 @@ def accepted(name):
     return str(name or "").lower().endswith(ACCEPTS)
 PDF_PARSERS = tuple(n for n in PARSERS if n not in ("csv", "ofx"))
 MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
-# Broker exports are recognised by their column set. These two are the column sets the tool's
-# broker reads (rebuild.py reads holdings_latest.csv and ws_activities.csv in exactly this shape).
+# A broker's file is recognised by what it carries: Wealthsimple's two exports by their column
+# sets, an IBKR Activity Statement by its first lines (parsers/ibkr.py). All three land in the
+# broker ledgers (broker.py), in one shape. An IBKR statement is one file for both ledgers; its
+# document names it with `export: "ibkr"` and `into` the holdings, which is where its balance is.
 EXPORTS = {
     "holdings": {"inst": "Wealthsimple", "cols": {"Account Name", "Account Type", "Account Number",
                                                   "Symbol", "Market Value", "Market Value Currency"},
-                 "into": "holdings_latest.csv", "reconcile": "positions replace the previous snapshot"},
+                 "into": "holdings_latest.csv", "reconcile": "positions replace the account's previous snapshot"},
     "activities": {"inst": "Wealthsimple", "cols": {"account_id", "account_type", "activity_type",
                                                     "net_cash_amount", "effective_date"},
-                   "into": "ws_activities.csv", "reconcile": "new rows are added"},
+                   "into": "broker_activities.csv", "reconcile": "new rows are added"},
+    "ibkr": {"inst": "Interactive Brokers", "cols": None, "into": "holdings_latest.csv",
+             "reconcile": "cash, change in net asset value, and positions + cash = net asset value, "
+                          "as the statement prints them"},
 }
+
+
+def export_of(doc):
+    """Which broker file a document is: a key of EXPORTS, or None for any other document."""
+    if doc.get("parser"):
+        return None
+    if doc.get("export") in EXPORTS:
+        return doc["export"]
+    return next((k for k, spec in EXPORTS.items() if spec["cols"] and spec["into"] == doc.get("into")), None)
+
+
 # What to do with each target file, for the chat's report: tool knowledge, keyed by file.
 NOTES = {
     "spending.csv": "Categorise via merchants.json; a miss is a new merchant for the report.",
@@ -88,13 +104,13 @@ NOTES = {
     "rbc_chequing.csv": "Contactless Interac purchases ALSO go to spending.csv, tagged with this "
                         "account's spendTag. An e-Transfer received from the user's own name is a "
                         "move between their banks, not income.",
-    "holdings_latest.csv": "Replaces the file wholesale. Also refresh accounts.json balances.",
-    "ws_activities.csv": "WSDEP / WSINC come from it; the exchange rates come from rates.py, not its 'FX Rate:' rows.",
+    "holdings_latest.csv": "Replaces the positions of the accounts the file speaks for. Also refresh accounts.json balances.",
+    "broker_activities.csv": "WSDEP / WSINC come from it; the exchange rates come from rates.py, not its 'FX Rate:' rows.",
     "foreign.json": "Read the balances off the image; each account carries its own as-of.",
 }
 # Why a file was not named, as a code the panel says in the user's language (strings.py
 # `why_<code>`); `why` beside it is the English for the chat.
-WHY = ("new_account", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc", "empty", "not_yet")
+WHY = ("new_account", "new_export", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc", "empty", "not_yet")
 
 digits = lambda s: re.sub(r"\D", "", s or "")
 
@@ -118,8 +134,8 @@ def fits(doc, path):
     export's columns (2026-12-14: a cash-account download offered the broker's holdings and
     activities, and either answer stopped the import)."""
     low = path.lower()
-    export = next((k for k, spec in EXPORTS.items() if spec["into"] == doc.get("into")), None)
-    if export and not doc.get("parser"):
+    export = export_of(doc)
+    if export:
         return low.endswith(".csv") and sniff_csv(path) == export
     kind = "ofx" if low.endswith((".ofx", ".qfx")) else "pdf" if low.endswith(".pdf") \
         else "image" if low.endswith(IMAGES) else "other"
@@ -183,14 +199,17 @@ def read_statement(path):
 
 
 def sniff_csv(path):
-    """"holdings" or "activities" when the CSV has the broker's columns, else None."""
+    """The broker file a CSV is — "holdings", "activities" or "ibkr" (EXPORTS) — else None."""
+    from parsers import ibkr
+    if ibkr.is_statement(path):
+        return "ibkr"
     try:
         with open(path, encoding="utf-8-sig") as fh:
             header = {c.strip() for c in next(csv.reader(fh), [])}
     except (OSError, UnicodeDecodeError):
         return None
     for kind, spec in EXPORTS.items():
-        if spec["cols"] <= header:
+        if spec["cols"] and spec["cols"] <= header:
             return kind
     return None
 
@@ -360,12 +379,13 @@ def name_file(path, reg, name=None):
     if low.endswith(".csv"):
         kind = sniff_csv(path)
         if kind:
-            into = EXPORTS[kind]["into"]
-            hit = [d for d in docs if d.get("into") == into]
+            hit = [d for d in docs if export_of(d) == kind]
             if hit:
                 return out(hit[0], "contents", "export")
-            return out(None, None, "export", f"a {EXPORTS[kind]['inst']} {kind} export, and the register has no document "
-                                             f"for it", "new_account")
+            # a broker the register has no document for yet: what the money is for is asked
+            # beside the file, and the answer adds the account and the document (add_account.py)
+            return out(None, None, "export", f"a file from {EXPORTS[kind]['inst']} ({kind}), and the register has no document "
+                                             f"for it", "new_export")
         readers = []
         for d in docs:
             if d.get("parser") == "csv":
