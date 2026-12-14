@@ -12,7 +12,8 @@ the user actually dropped, and this module only follows it:
      "amount": "Amount",                   # one signed column ...
      "out": "Withdrawals", "in": "Deposits",   # ... or two unsigned ones
      "balance": "Balance",                 # optional: the running balance, when the bank gives it
-     "sign": 1}                            # -1 when the file shows a purchase as a positive number
+     "sign": 1,                            # -1 when the file shows a purchase as a positive number
+     "only": {"Status": "Completed"}}      # optional: read only the rows whose column says so
 
 A column is named by its header, or by its position (0, 1, ...) when the file has no header.
 `PROFILES` are starting points for that map, matched on a file's header or shape; each says
@@ -95,12 +96,33 @@ PROFILES = {
                  "description": "Description", "amount": "Transaction Amount", "sign": -1,
                  "match": {"Item #", "Card #", "Transaction Date", "Posting Date", "Transaction Amount", "Description"},
                  "verified": True},
+    # Wealthsimple's cash accounts (chequing, and a US-dollar one): their own download since the
+    # broker split its activity export in three (2026-12: investing, cash, credit card). One file,
+    # every cash account, each row naming its own; one signed amount, no balance. A row that
+    # failed is printed too, so only Completed rows are read. The description is the broker's
+    # own words for the row, then whom it paid: "Spend Prepaid Corner Bakery",
+    # "Deposit Eft Recurring" (update.type_row reads them). Confirmed on a real download
+    # (2026-12-14): 34 rows, a CAD chequing account and a USD one.
+    # Wealthsimple's credit card, the third of its activity files: known by its columns, not read
+    # yet — no download with a row in it has been seen, so which way its amounts are signed is
+    # not known, and a card read the wrong way round turns every purchase into a refund. An empty
+    # one (every user is given it) is said to be empty (identify.py).
+    "wealthsimple_card": {"label": "Wealthsimple", "header": True, "date": "transaction_date", "dateFormat": "%Y-%m-%d",
+        "description": ["transaction_type", "merchant"], "amount": "amount", "notYet": True,
+        "match": {"transaction_date", "account_name", "transaction_type", "status", "merchant", "amount", "currency", "category"},
+        "verified": False},
+    "wealthsimple_cash": {"label": "Wealthsimple", "header": True, "date": "transaction_date", "dateFormat": "%Y-%m-%d",
+                          "description": ["transaction_type", "transaction_sub_type", "payee"], "amount": "amount",
+                          "account": "account_number", "kindCol": "account_type", "only": {"status": "Completed"},
+                          "match": {"transaction_date", "account_number", "account_type", "transaction_type",
+                                    "transaction_sub_type", "status", "payee", "amount", "currency"},
+                          "verified": True},
     # Scotiabank's older download: no header; date, signed amount, "-", type, description.
     "scotia_old": {"label": "Scotiabank", "header": False, "date": 0, "dateFormat": "%m/%d/%Y", "amount": 1,
                    "description": [3, 4], "columns": (5,), "verified": False},
 }
 MAP_KEYS = ("header", "date", "dateFormat", "description", "amount", "out", "in", "balance", "sign", "cap",
-            "account", "kindCol", "codes", "oneAccount")
+            "account", "kindCol", "codes", "oneAccount", "only")
 
 
 def header_at(lines, wanted):
@@ -186,7 +208,8 @@ def parse(path, spec):
     names, body = None, lines
     if spec.get("header"):
         wanted = {c for c in ([spec["date"]] + (spec["description"] if isinstance(spec["description"], list) else [spec["description"]])
-                              + [spec.get(k) for k in ("amount", "out", "in", "balance")]) if isinstance(c, str)}
+                              + [spec.get(k) for k in ("amount", "out", "in", "balance")] + list(spec.get("only") or {}))
+                  if isinstance(c, str)}
         at = header_at(lines, wanted)
         if at is None:
             raise ParseError(f"no line names the columns {', '.join(sorted(wanted))} — the bank changed its layout?")
@@ -220,7 +243,10 @@ def parse(path, spec):
 
     sign = spec.get("sign", 1)
     rows, skipped = [], 0
+    only = spec.get("only") or {}
     for r in body:
+        if any((col(r, c) or "").strip() != v for c, v in only.items()):
+            continue                           # a row the bank prints but that did not happen (Failed)
         d = when(col(r, spec["date"]), spec.get("dateFormat"))
         if d is None:
             skipped += 1                       # a title or a total line some banks add
@@ -270,7 +296,7 @@ def parse(path, spec):
                           "detail": "; ".join(f"…{p_['account']}: {p_['reconcile']['detail']}" for p_ in parts)}}
 
 
-KIND_OF = {"chequing": "Chequing", "savings": "Savings", "visa": "Credit card", "mastercard": "Credit card",
+KIND_OF = {"chequing": "Chequing", "usd chequing": "Chequing", "savings": "Savings", "visa": "Credit card", "mastercard": "Credit card",
            "credit card": "Credit card"}
 
 

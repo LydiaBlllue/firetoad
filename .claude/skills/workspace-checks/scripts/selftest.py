@@ -2042,35 +2042,37 @@ def update_batch_check(root, base):
         else:
             did.append("two months under archive names filed by the period they print")
 
-        # 3b. an activities export with a column the ledger never had stops the run BEFORE the
-        # statement dropped beside it is written — a run that stops halfway leaves the books torn
+        # 3b. an activities export with a column the ledger never had is kept, the column added
+        # and left blank in the rows already in the books, and the statement dropped beside it is
+        # written too (2026-12-14: Wealthsimple added account_name, and the import used to stop)
         act = fd("ws_activities.csv")
         if os.path.exists(act) and docs.get("Activities"):
             hdr = next(csv.reader(open(act, encoding="utf-8")))
             n_led = len(list(csv.DictReader(open(fd(ledger), encoding="utf-8"))))
+            n_act = len(list(csv.DictReader(open(act, encoding="utf-8"))))
             strip(two[1])
-            n_stripped = len(list(csv.DictReader(open(fd(ledger), encoding="utf-8"))))
+            row = dict(next(csv.DictReader(open(act, encoding="utf-8"))), effective_date="2099-01-02", net_cash_amount="4.56")
             with open(os.path.join(ws, "inbox", "activities-export-2099-01-02.csv"), "w", encoding="utf-8", newline="") as fh:
-                w = csv.writer(fh); w.writerow(hdr + ["brand new column"]); w.writerow(["2099-01-02"] + [""] * len(hdr))
+                w = csv.DictWriter(fh, fieldnames=hdr + ["brand new column"]); w.writeheader()
+                w.writerow(dict(row, **{"brand new column": "x"}))
             rc, out = go()
             after = len(list(csv.DictReader(open(fd(ledger), encoding="utf-8"))))
-            if rc != 1 or "never had" not in out or after != n_stripped:
-                bad.append(f"an activities export with a new column: exit {rc}, {ledger} {n_stripped} → {after} rows (expected a stop and nothing written)")
+            now = list(csv.DictReader(open(act, encoding="utf-8")))
+            if rc not in (0, 2) or after != n_led or len(now) != n_act + 1 or list(now[0].keys()) != hdr + ["brand new column"] \
+                    or now[0]["brand new column"] != "" or now[-1]["brand new column"] != "x":
+                bad.append(f"an activities export with a new column: exit {rc}, {ledger} {after} of {n_led} rows, "
+                           f"activities {len(now)} of {n_act + 1} (expected the column kept and both files written)")
             else:
-                did.append("an export with a new column stopped before anything was written")
-            if os.path.exists(os.path.join(ws, "inbox", "activities-export-2099-01-02.csv")):
-                os.remove(os.path.join(ws, "inbox", "activities-export-2099-01-02.csv"))
-            go()   # the statement alone, so the books are whole again for what follows
-            if len(list(csv.DictReader(open(fd(ledger), encoding="utf-8")))) != n_led:
-                bad.append("the statement left behind by the stopped run did not file on its own")
+                did.append("an export with a new column kept it, and the statement beside it was written")
 
     # 3a. the broker drops a column: rows are lined up by name, the missing one left blank
     act = fd("ws_activities.csv")
     if os.path.exists(act) and docs.get("Activities"):
         rows = list(csv.DictReader(open(act, encoding="utf-8")))
         hdr = list(rows[0].keys()); gone = hdr[-7]          # any column but the first
-        new = dict(rows[-1], effective_date="2099-01-01", net_cash_amount="1.23")
-        with open(os.path.join(ws, "inbox", "activities-export-2099-01-01.csv"), "w", encoding="utf-8", newline="") as fh:
+        # dated after the row 3b leaves in the books, so it is the last row once merged
+        new = dict(rows[-1], effective_date="2099-01-03", net_cash_amount="1.23")
+        with open(os.path.join(ws, "inbox", "activities-export-2099-01-03.csv"), "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=[c for c in hdr if c != gone]); w.writeheader()
             w.writerow({c: v for c, v in new.items() if c != gone})
         rc, out = go()

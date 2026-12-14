@@ -6174,6 +6174,16 @@
   "zh": "{on}的 {merchant} 退款 {amount}（截至 {upto}的 {doc} 对账单）已从{cat}中扣除，对应 {bought}的原消费。",
   "fr": "Le remboursement de {amount} de {merchant} (relevé {doc} jusqu’au {upto}, {on}) a été retiré de {cat}, où figurait l’achat du {bought}."
  },
+ "upd.rec.j_first_download": {
+  "en": "{acct} had no balance in the books before this download; its rows start at {opening}, worked back from the {said} the app shows.",
+  "zh": "此前账上没有 {acct} 的余额；按银行 app 显示的 {said} 倒推，这批记录从 {opening} 起算。",
+  "fr": "{acct} n’avait aucun solde dans les comptes avant ce téléchargement ; ses lignes partent de {opening}, calculé à rebours à partir des {said} affichés par l’application."
+ },
+ "upd.rec.j_new_columns": {
+  "en": "The activities export has new column(s), {cols}; they are kept, blank in the rows already in the books.",
+  "zh": "交易记录导出新增了列（{cols}），已一并保存；此前已入账的记录在这些列中留空。",
+  "fr": "L’export des opérations contient de nouvelles colonnes ({cols}) ; elles sont conservées, vides pour les lignes déjà comptabilisées."
+ },
  "upd.rec.j_repeated": {
   "en": "The {acct} rows of the {doc} file repeated {n} already in the books; they were left out.",
   "zh": "{doc} 文件中 {acct} 的 {n} 笔记录此前已入账，未重复录入。",

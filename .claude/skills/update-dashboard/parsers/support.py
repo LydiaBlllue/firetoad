@@ -109,6 +109,16 @@ SUPPORT = [
      "how": {"en": "In the app: the activities export, as CSV, a date range", "zh": "在 App 里导出交易记录（CSV），选日期范围", "fr": "Dans l’application : l’exportation des activités, en CSV, pour une plage de dates"},
      "note": {"en": "Deposits, buys, sells and dividends; the exchange rate is taken from it too.",
               "zh": "存入、买入、卖出和分红；汇率也从这里取。", "fr": "Dépôts, achats, ventes et dividendes ; le taux de change en est aussi tiré."}},
+    {"bank": "Wealthsimple", "accounts": {"en": "Chequing, US-dollar chequing", "zh": "支票账户、美元支票账户", "fr": "Compte chèques, compte chèques en dollars américains"}, "format": "csv", "status": "confirmed", "profile": "wealthsimple_cash",
+     "how": {"en": "In the app: the cash account's activity, as CSV", "zh": "在 App 里导出现金账户的交易记录（CSV）", "fr": "Dans l’application : les activités du compte d’encaisse, en CSV"},
+     "note": {"en": "Every cash account in one file; a card purchase is spending, a failed transfer is left out. No balance in it: the app's is asked.",
+              "zh": "所有现金账户在同一个文件里；刷卡消费算支出，失败的转账不算。文件里没有余额，会问你 App 上显示的余额。",
+              "fr": "Tous les comptes d’encaisse dans un seul fichier ; un achat par carte est une dépense, un virement échoué est écarté. Aucun solde : celui de l’application est demandé."}},
+    {"bank": "Wealthsimple", "accounts": {"en": "Credit card", "zh": "信用卡", "fr": "Carte de crédit"}, "format": "csv", "status": "no", "profile": "wealthsimple_card",
+     "how": {"en": "In the app: the credit card's activity, as CSV", "zh": "在 App 里导出信用卡交易记录（CSV）", "fr": "Dans l’application : les activités de la carte de crédit, en CSV"},
+     "note": {"en": "Recognised, not read yet: no file with a transaction in it has been seen. An empty one is said to be empty.",
+              "zh": "能认出，但还不读：还没见过有交易的文件。空文件会直接说明里面没有交易。",
+              "fr": "Reconnu, pas encore lu : aucun fichier contenant une opération n’a encore été vu. Un fichier vide est signalé comme vide."}},
 ]
 
 # Every bank and broker the page names, in its order, with the one way to start. A broker with no
@@ -133,9 +143,9 @@ INSTITUTIONS = [
     ("Any other bank", "bank", {"en": "**OFX**, if online banking offers a Money or Quicken download. If not, the **PDF statement**: "
                                 "Claude reads it by hand.",
                                 "zh": "网银里有 Money 或 Quicken 下载，就用 **OFX**。没有的话用 **PDF 对账单**，由 Claude 手读。"}),
-    ("Wealthsimple", "broker", {"en": "**Both CSV exports** each month: holdings and activities. A cash account has no export: its "
-                                "balance is read from the app.",
-                                "zh": "每月导出**两个 CSV**：持仓和交易记录。现金账户没有导出文件，余额从 App 里看。"}),
+    ("Wealthsimple", "broker", {"en": "**The CSV exports** each month: holdings and activities and, with a cash account, its own "
+                                "activity download, whose balance is asked from the app.",
+                                "zh": "每月导出 **CSV**：持仓、交易记录；有现金账户的，再导出它自己的交易记录，余额按 App 上显示的填。"}),
 ]
 OTHER_BROKERS = ["Questrade", "Interactive Brokers", "RBC Direct Investing", "TD Direct Investing", "BMO InvestorLine",
                  "CIBC Investor's Edge", "Scotia iTRADE", "National Bank Direct Brokerage", "Qtrade", "Any other broker"]
