@@ -39,6 +39,9 @@ import sys
 
 TOOL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# .claude/rules is left out on purpose (2026-12-14): it holds developing.md, the notes for changing
+# the tool, which a workspace's Claude should not load. Do not replace these two .claude entries
+# with the whole of .claude/.
 SYNCED = [
     ".claude/skills",
     "app.py",             # the second door (2.0.0): python3 app.py serves the dashboard and the panel
