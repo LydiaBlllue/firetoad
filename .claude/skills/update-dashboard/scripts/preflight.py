@@ -156,7 +156,7 @@ def freshness(root):
             add(name, json.load(open(fd(name), encoding="utf-8"))[key])
         except Exception:
             pass
-    for name, col in (("holdings_latest.csv", None), ("ws_activities.csv", "effective_date"),
+    for name, col in (("holdings_latest.csv", None), ("broker_activities.csv", "effective_date"),
                       ("spending.csv", "date"), ("chequing.csv", "date"),
                       ("rbc_chequing.csv", "date"), ("bmo_savings.csv", "date")):
         try:

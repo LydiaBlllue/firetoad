@@ -36,7 +36,7 @@ class NotMine(unittest.TestCase):
         return {"accounts": [
             {"inst": "BMO", "name": "Chequing", "kind": "Chequing", "id": "…471", "doc": {"into": "chq.csv"}},
             {"inst": "WS", "name": "TFSA", "kind": "TFSA", "id": "HQ1", "doc": {"key": "Holdings", "into": "holdings_latest.csv"}},
-            {"inst": "WS", "name": "RRSP", "kind": "RRSP", "id": "HQ2", "doc": {"key": "Activities", "into": "ws_activities.csv"}}]}
+            {"inst": "WS", "name": "RRSP", "kind": "RRSP", "id": "HQ2", "doc": {"key": "Activities", "into": "broker_activities.csv"}}]}
 
     def test_only_an_account_on_a_shared_export_can_be_disowned(self):
         chq, tfsa, rrsp = self.draft()["accounts"]

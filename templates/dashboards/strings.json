@@ -6114,6 +6114,11 @@
   "zh": "持仓报告（{on}）",
   "fr": "rapport des placements ({on})"
  },
+ "upd.rec.f_ibkr": {
+  "en": "IBKR activity statement (to {on})",
+  "zh": "IBKR 活动报表（截至 {on}）",
+  "fr": "relevé d’activité IBKR (jusqu’au {on})"
+ },
  "upd.rec.f_ledger": {
   "en": "ledger from {who} ({on})",
   "zh": "{who} 的往来记录（{on}）",

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **Interactive Brokers is read.** Its activity statement (CSV) is recognised by what it says:
+  the account, its currency, what it holds and every deposit, trade, dividend, tax, interest
+  and fee, each checked against the totals the statement prints before anything is kept. An
+  account holding only cash is an account like any other. The first statement asks, in the
+  monthly import, what the money is for; the setup drafts the account from it.
+- **A transfer between brokers is not new saving.** Money moved in from another broker (ATON,
+  ACATS) is a transfer, and never counted as a deposit of the month.
+- **One broker's file no longer replaces another's positions.** A holdings file replaces the
+  positions of the accounts it lists, and no other.
+- **The broker activity ledger is now `broker_activities.csv`** (was `ws_activities.csv`; data
+  schema 28, converted on opening).
+
 ## 1.10.2 — 2026-12-14
 
 - **Wealthsimple's cash accounts are read from their own download.** Wealthsimple now gives

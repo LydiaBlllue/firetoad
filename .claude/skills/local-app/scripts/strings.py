@@ -72,6 +72,7 @@ S = {
     "none_waiting_files": {"en": "A PDF statement, or a CSV or OFX export.", "zh": "PDF 对账单，或 CSV、OFX 导出。", "fr": "Un relevé PDF, ou une exportation CSV ou OFX."},
     # — a file nothing names (identify.py, 1.5.0): why, and the user's answer, kept for that file
     "why_new_account": {"en": "A statement of an account not registered yet.", "zh": "这是尚未登记的账户的对账单。", "fr": "Le relevé d’un compte qui n’est pas encore répertorié."},
+    "why_new_export": {"en": "A broker's file for an account not registered yet.", "zh": "这是尚未登记的券商账户的文件。", "fr": "Le fichier d’un courtier pour un compte qui n’est pas encore répertorié."},
     "why_ambiguous": {"en": "It could be more than one of your accounts.", "zh": "可能属于多个账户，无法自动判断。", "fr": "Il pourrait correspondre à plus d’un de vos comptes."},
     "why_unread": {"en": "No statement FIRE Toad can read is in this file.", "zh": "文件中没有可读取的对账单。", "fr": "Ce fichier ne contient aucun relevé que FIRE Toad peut lire."},
     "why_pypdf": {"en": "PDFs cannot be read on this computer yet.", "zh": "本机暂时无法读取 PDF。", "fr": "Les PDF ne peuvent pas encore être lus sur cet ordinateur."},

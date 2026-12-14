@@ -79,7 +79,7 @@ def workspace(**files):
 
 class Needed(unittest.TestCase):
     def test_a_currency_is_needed_from_a_week_before_its_first_row_and_a_balance_for_the_last_week(self):
-        ws = workspace(**{"ws_activities.csv": "effective_date,currency\n2026-03-10,USD\n2026-01-05,CAD\n",
+        ws = workspace(**{"broker_activities.csv": "effective_date,currency\n2026-03-10,USD\n2026-01-05,CAD\n",
                           "banks.json": {"assets": [{"account": "x", "currency": "EUR", "balance": 1}], "debts": []}})
         self.addCleanup(shutil.rmtree, ws)
         self.assertEqual(money.needed(ws, D(2026, 12, 6)), {"USD": D(2026, 3, 3), "EUR": D(2026, 11, 29)})

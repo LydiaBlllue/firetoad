@@ -1009,7 +1009,7 @@ const curSign = c => SIGNS[c] ? SIGNS[c][c === HOME ? 0 : 1] : c + "\u00a0";
 const curName = c => STR["cur." + c] ? T("cur." + c) : c;
 // "1 USD = 1.3784 CAD", for every currency the page converts
 const rateLine = c => { const r = rateOf(c, TODAY); return r ? T("cur.rate_item", {cur: curName(c), rate: num(r.rate, (String(r.rate).split(".")[1] || "").length), home: curName(HOME)}) : ""; };
-// findata/ws_activities.csv — the broker's own ledger. Dividends, interest and stock-lending in CAD,
+// findata/broker_activities.csv — the broker's own ledger. Dividends, interest and stock-lending in CAD,
 // net of non-resident withholding tax; and the deposits the broker actually received.
 const WSINC = [];
 const WSDEP = [];
@@ -4408,7 +4408,7 @@ function renderSources(){
   $("gapList").innerHTML = GAPS.map(gapRow).join("");
 }
 
-// ===== Investment income (findata/ws_activities.csv) =====
+// ===== Investment income (findata/broker_activities.csv) =====
 // Money the portfolio produced on its own: dividends, cash interest, stock-lending fees,
 // minus the non-resident tax withheld on US payers. Never previously visible anywhere.
 

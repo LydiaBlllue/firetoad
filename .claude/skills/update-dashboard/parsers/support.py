@@ -20,6 +20,7 @@ FORMATS = {
     "csv": {"en": "CSV download", "zh": "CSV 下载", "fr": "Téléchargement CSV"},
     "holdings": {"en": "Holdings export (CSV)", "zh": "持仓导出（CSV）", "fr": "Exportation des placements (CSV)"},
     "activities": {"en": "Activities export (CSV)", "zh": "交易记录导出（CSV）", "fr": "Exportation des activités (CSV)"},
+    "ibkr": {"en": "Activity statement (CSV)", "zh": "活动报表（CSV）", "fr": "Relevé d’activité (CSV)"},
 }
 
 STATUS = {
@@ -119,6 +120,15 @@ SUPPORT = [
      "note": {"en": "Recognised, not read yet: no file with a transaction in it has been seen. An empty one is said to be empty.",
               "zh": "能认出，但还不读：还没见过有交易的文件。空文件会直接说明里面没有交易。",
               "fr": "Reconnu, pas encore lu : aucun fichier contenant une opération n’a encore été vu. Un fichier vide est signalé comme vide."}},
+    {"bank": "Interactive Brokers", "accounts": {"en": "Individual, TFSA, RRSP", "zh": "个人账户、TFSA、RRSP", "fr": "Individuel, CELI, REER"}, "format": "ibkr", "status": "unconfirmed",
+     "how": {"en": "Portal → Performance & Reports → Statements → Activity → the month → CSV → Download",
+             "zh": "网页版 → Performance & Reports → Statements → Activity → 选那个月 → CSV → Download",
+             "fr": "Portail → Performance & Reports → Statements → Activity → le mois → CSV → Download"},
+     "note": {"en": "One file per account for holdings and every movement of money; it is checked against the sums it prints. "
+                    "Read on a real statement of an account holding cash; positions, trades and dividends are read from IBKR's guide and not yet seen.",
+              "zh": "每个账户一个文件，持仓和每笔资金变动都在里面；会对上它自己印的合计。已用一份只有现金的真实报表读过；持仓、买卖、分红按 IBKR 的说明读，还没见过真实文件。",
+              "fr": "Un fichier par compte, pour les placements et chaque mouvement d’argent ; il est vérifié par rapport aux totaux qu’il imprime. "
+                    "Lu sur un vrai relevé d’un compte ne détenant que des liquidités ; positions, opérations et dividendes lus d’après le guide d’IBKR, pas encore vus."}},
 ]
 
 # Every bank and broker the page names, in its order, with the one way to start. A broker with no
@@ -146,8 +156,11 @@ INSTITUTIONS = [
     ("Wealthsimple", "broker", {"en": "**The CSV exports** each month: holdings and activities and, with a cash account, its own "
                                 "activity download, whose balance is asked from the app.",
                                 "zh": "每月导出 **CSV**：持仓、交易记录；有现金账户的，再导出它自己的交易记录，余额按 App 上显示的填。"}),
+    ("Interactive Brokers", "broker", {"en": "**The Activity Statement as CSV** each month, one per account: holdings and every movement "
+                                       "of money are in it, and nothing has to be set up in IBKR first.",
+                                       "zh": "每月下载 **Activity Statement（CSV）**，每个账户一份：持仓和每笔资金变动都在里面，不用先在 IBKR 里做任何设置。"}),
 ]
-OTHER_BROKERS = ["Questrade", "Interactive Brokers", "RBC Direct Investing", "TD Direct Investing", "BMO InvestorLine",
+OTHER_BROKERS = ["Questrade", "RBC Direct Investing", "TD Direct Investing", "BMO InvestorLine",
                  "CIBC Investor's Edge", "Scotia iTRADE", "National Bank Direct Brokerage", "Qtrade", "Any other broker"]
 BALANCE_ONLY = {"en": "No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. "
                 "It counts in net worth; the Investing pages do not show what it holds.",
@@ -193,7 +206,8 @@ PUNCT = {"en": (": ", " (", ")"), "zh": ("：", "（", "）"), "fr": ("\u00a0: "
 TABLES = {
     "bank": (("pdf", "ofx", "csv"), {"en": ("Bank", "PDF statement", "OFX / QFX", "CSV"), "zh": ("银行", "PDF 对账单", "OFX / QFX", "CSV")},
              {"en": "Banks", "zh": "银行"}, {"en": "Banks: how to download each", "zh": "银行：每种怎么下载"}),
-    "broker": (("holdings", "activities"), {"en": ("Broker", "Holdings export", "Activities export"), "zh": ("券商", "持仓导出", "交易记录导出")},
+    "broker": (("holdings", "activities", "ibkr"), {"en": ("Broker", "Holdings export", "Activities export", "Activity statement"),
+                                                    "zh": ("券商", "持仓导出", "交易记录导出", "活动报表")},
                {"en": "Brokers", "zh": "券商"}, {"en": "Brokers: how to export", "zh": "券商：怎么导出"}),
 }
 RECOMMEND = {"en": "Recommended", "zh": "推荐"}

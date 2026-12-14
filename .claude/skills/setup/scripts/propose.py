@@ -45,6 +45,7 @@ import seen_accounts  # noqa: E402
 from identify import EXPORTS, IMAGES, read_statement, sniff_csv  # noqa: E402  one reading of a file, for every door
 from parsers import ParseError, ParserUnavailable, parse  # noqa: E402
 from parsers import csv_bank  # noqa: E402
+from parsers import ibkr as ibkr_reader  # noqa: E402
 
 IGNORE = {"README.txt", ".gitkeep", ".DS_Store"}
 MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
@@ -101,6 +102,7 @@ def propose(root, inbox):
     every = collections.defaultdict(list)   # (inst, digits) -> every statement of it, for averages
     first = {}                      # (inst, digits) -> the earliest month seen
     holdings = activities = None
+    ibkr = []                                   # (file, the statement read), one an account
     images, unknown, by_hand = [], [], []
     moves = []                      # every row, for the accounts they name (seen_accounts)
     for f in files:
@@ -138,7 +140,17 @@ def propose(root, inbox):
                              f"to {part['period']['to']}, {'reconciled' if part['reconcile']['ok'] else 'DOES NOT reconcile'}"))
         elif low.endswith(".csv"):
             kind = sniff_csv(p)
-            if kind == "holdings":
+            if kind == "ibkr":
+                try:
+                    st = ibkr_reader.read(p)
+                except ParseError as e:
+                    seen.append((f, "unknown", f"an IBKR statement that cannot be read: {e}"))
+                    continue
+                ibkr.append((f, st))
+                what[f] = "broker"
+                seen.append((f, "IBKR activity statement", f"account {st['account']}, {st['base']} {st['nav']:,.2f}, "
+                             f"to {st['asof']}, reconciled"))
+            elif kind == "holdings":
                 holdings = (f, list(csv.DictReader(open(p, encoding="utf-8-sig"))))
                 what[f] = "broker"
                 seen.append((f, "broker holdings export", f"{len({r['Account Number'] for r in holdings[1] if r.get('Account Number')})} accounts"))
@@ -329,6 +341,31 @@ def propose(root, inbox):
             "key": "Holdings", "file": pattern_of(f), "closes_label": "any time", "from": month,
             "into": EXPORTS["holdings"]["into"], "reconcile": EXPORTS["holdings"]["reconcile"],
             "alsoCovers": broker_names[1:]}
+    # An IBKR statement is one account's, with its own currency and its net asset value; one
+    # document covers every IBKR account, the way one Wealthsimple export does.
+    if ibkr:
+        used = {a["name"] for a in accounts}
+        first_i = len(accounts)
+        for f, st in sorted(ibkr, key=lambda x: x[1]["asof"]):
+            if any(a.get("id") == st["account"] for a in accounts):
+                continue
+            name = st["alias"] if st["alias"] and st["alias"].isascii() else "IBKR"
+            if name in used:
+                name = f"{name} {st['account'][-4:]}"
+            used.add(name)
+            # in the home currency, like every account valued from its holdings (the scaffold
+            # writes no balance for one: the first import reads it)
+            acc = {"inst": EXPORTS["ibkr"]["inst"], "name": name, "kind": st["kind"], "id": st["account"],
+                   "cur": "CAD", "balance": None, "asof": st["asof"], "feeds": ""}
+            ax = scaffold.default_axes({**acc, "src": "holdings_latest.csv"})
+            acc.update({k: ax[k] for k in ("role", "reach")})
+            accounts.append(acc)
+            src(f"accounts.{name}", f"IBKR activity statement {f}")
+        f0 = sorted(ibkr, key=lambda x: x[1]["asof"])[0]
+        accounts[first_i]["doc"] = {
+            "key": "Activity statement", "translations": {"zh": {"key": "活动报表"}, "fr": {"key": "Relevé d’activité"}}, "file": pattern_of(f0[0]), "closes_label": "any time", "from": f0[1]["asof"][:7],
+            "export": "ibkr", "into": EXPORTS["ibkr"]["into"], "reconcile": EXPORTS["ibkr"]["reconcile"], "tags": ["IBKR"],
+            "alsoCovers": [a["name"] for a in accounts[first_i + 1:]]}
     cash_asked = []
     if activities:
         f, rows = activities

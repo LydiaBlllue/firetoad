@@ -334,7 +334,7 @@ def build(out):
                         f"{p['qty']}", "LONG", f"{p['price']}", p["cur"], f"{p['bv_cad']:.2f}", "CAD", f"{p['bv_mkt']:.2f}", p["cur"],
                         f"{p['mv_mkt']:.2f}", p["cur"], f"{p['mv_mkt'] - p['bv_mkt']:.2f}", p["cur"]])
     acts = gen_activities(rng, pos)
-    with W("ws_activities.csv") as f:
+    with W("broker_activities.csv") as f:
         w = csv.writer(f); w.writerow(ACT_HEADER); w.writerows(acts)
 
     # balances
@@ -388,8 +388,8 @@ def build(out):
         doc(f"Savings {ID['bmo_sav']}", "BMO", "<Month D, YYYY>-2.pdf", "5th", "Balance and savings ledger", ["bmo-sav-9032"], ["BMO_SAV9032"], "bmo_savings.csv", "balance chain closes", parser="bmo_banking", **{"from": "2026-01"},
             translations={"zh": OrderedDict(key=f"储蓄账户 {ID['bmo_sav']}"), "fr": OrderedDict(key=f"Épargne {ID['bmo_sav']}")}),
         doc(f"MasterCard {ID['bmo_mc']}", "BMO", "<Month D, YYYY>.pdf", "20th", "Spending, plan, baseline", ["bmo-mc-5518"], ["BMO_MC5518"], "spending.csv", "parsed total = Purchases and other charges + interest + Fees", parser="bmo_mastercard"),
-        doc("Holdings", "Wealthsimple", "holdings-report-<date>.csv", "any time", "Portfolio, net worth", ["ws-tfsa", "ws-rrsp"], ["WS_HOLDINGS"], "holdings_latest.csv", "replaced wholesale", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="持仓报告"), "fr": OrderedDict(key="Rapport des placements")}),
-        doc("Activities", "Wealthsimple", "activities-export-<date>.csv", "any time", "Dividends, trades, deposits", ["ws-tfsa", "ws-rrsp"], ["WS"], "ws_activities.csv", "deposits, distributions and trades", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="交易记录导出"), "fr": OrderedDict(key="Historique des opérations")}),
+        doc("Holdings", "Wealthsimple", "holdings-report-<date>.csv", "any time", "Portfolio, net worth", ["ws-tfsa", "ws-rrsp"], ["WS_HOLDINGS"], "holdings_latest.csv", "positions replace the account's previous snapshot", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="持仓报告"), "fr": OrderedDict(key="Rapport des placements")}),
+        doc("Activities", "Wealthsimple", "activities-export-<date>.csv", "any time", "Dividends, trades, deposits", ["ws-tfsa", "ws-rrsp"], ["WS"], "broker_activities.csv", "deposits, distributions and trades", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="交易记录导出"), "fr": OrderedDict(key="Historique des opérations")}),
         pay.stub_doc(),                       # every register has it (schema 26)
     ]
     J("accounts.json", OrderedDict([
