@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Two balances asked at once are both kept.** When one Wealthsimple cash download covers two
+  accounts (Canadian and US dollars), the panel asks a balance for each. Saying one replaced the
+  other, so the import stopped on whichever was not said, every time. Both are kept now.
+- **A balance from a download reaches the account even when it is older than the setup.** The
+  US-dollar balance was written into the register but not into the bank balances, so net worth
+  left it out and the Accounts page showed a difference. An account with no balance yet takes
+  the download's, whatever its date.
+- **A file that will not be imported now goes to the Trash after every import**, as the panel
+  says. It only did when the import had nothing to write.
 - **A double click on a question card no longer skips the next one.** The second press landed on
   the card already leaving and moved on again, so the card after it was never seen.
 - **The self-test reads the import panel by marks made for it.** Step 1's list, Done, the files

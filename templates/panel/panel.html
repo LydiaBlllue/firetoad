@@ -523,7 +523,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if (!written) (res.stopped_t || []).forEach(function(o){
       if (!o || o.t !== 's_needs_balance' || !o.key) return;
       var f = el('div', 'kv bal-ask', '<label class="k" for="bal-' + esc(o.key) + '">' + esc(fmtS(T.bal_ask, {acct: o.acct || o.key})) + '</label>'
-        + '<span class="v"><input type="text" inputmode="decimal" id="bal-' + esc(o.key) + '" autocomplete="off"> '
+        + '<span class="v"><input type="text" inputmode="decimal" id="bal-' + esc(o.key) + '" data-key="' + esc(o.key) + '" autocomplete="off"> '
         + '<button type="button" class="btn sm primary">' + esc(T.bal_go) + '</button> <small data-msg></small></span>');
       var inp = f.querySelector('input'), b = f.querySelector('button'), m = f.querySelector('[data-msg]');
       inp.oninput = function(){ m.textContent = ''; };
@@ -531,7 +531,13 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         var v = inp.value.replace(/[$,\s]/g, '');
         if (!/^-?\d+(\.\d{1,2})?$/.test(v)) { m.textContent = T.bal_bad; inp.focus(); return; }
         if (running) return;
+        // every balance asked and filled goes with it, not only this one (server.py adds them up
+        // too): one download can stop on two accounts, and each once replaced the other
         var said = {}; said[o.key] = v;
+        rbox.querySelectorAll('.bal-ask input[data-key]').forEach(function(x){
+          var w = x.value.replace(/[$,\s]/g, '');
+          if (x !== inp && /^-?\d+(\.\d{1,2})?$/.test(w)) said[x.getAttribute('data-key')] = w;
+        });
         start('/api/import', {write: false, balance: said}, T.dry_hint, function(job){ looked(job.result || {}, job.error); });
       };
       rbox.appendChild(f);

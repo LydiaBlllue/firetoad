@@ -289,6 +289,62 @@ class TheBalanceSaidInTheApp(unittest.TestCase):
         with self.assertRaises(ValueError):
             server.App._balances(["chq", 5])
 
+    def test_two_balances_said_one_at_a_time_are_both_kept(self):
+        # one download, two accounts, a field each: the second said once replaced the first, and
+        # the look stopped on whichever was not said, forever (2026-12-15, the 1.11.0 test)
+        import server
+        from unittest import mock
+        app = server.App(tempfile.mkdtemp())
+        with mock.patch.object(server.App, "start_job"), mock.patch.object(server.App, "look_fp", return_value=""):
+            app.do_import(False, balance={"chq": "500"})
+            app.do_import(False, balance={"usd": "501.25"})
+        self.assertEqual(app.balance, {"chq": 500.0, "usd": 501.25})
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        self.assertIn("rbox.querySelectorAll('.bal-ask input[data-key]')", page)     # and the page sends both
+
+
+class TwoAccountsInOneDownload(unittest.TestCase):
+    """A cash download with a chequing account and a US-dollar one, both typed at setup with no
+    balance: each balance reaches banks.json and the register's copy alike (2026-12-15, the 1.11.0
+    test: the USD part, as of a day before the setup's, was written into the register only)."""
+
+    def test_both_balances_reach_banks_json_and_the_register_agrees(self):
+        import json
+        import shutil
+        from unittest import mock
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        for d in ("findata", "templates"):            # the demo's folder, and the two accounts typed at setup
+            shutil.copytree(os.path.join(_paths.ROOT, d), os.path.join(root, d))
+        row = lambda key, name, cur, id_: {"key": key, "inst": "Wealthsimple", "name": name, "kind": "Chequing", "id": id_,
+                                           "cur": cur, "side": "asset", "src": "banks.json", "value": "statement",
+                                           "balance": None, "asof": None, "role": "buffer", "reach": "today"}
+        rp, bp = layout.path(root, "accounts.json"), layout.path(root, "banks.json")
+        reg = json.load(open(rp, encoding="utf-8"))
+        reg["accounts"] += [row("chq", "Cash", "CAD", "WK1ABCD23CAD"), row("usd", "US dollars", "USD", "WK5ABC842USD")]
+        json.dump(reg, open(rp, "w", encoding="utf-8"))
+        banks = json.load(open(bp, encoding="utf-8"))
+        # as the setup writes them: no balance, the setup's own day
+        banks["assets"] += [{"inst": "Wealthsimple", "account": n, "balance": None, "currency": c, "asof": "2026-11-30"}
+                            for n, c in (("Cash", "CAD"), ("US dollars", "USD"))]
+        json.dump(banks, open(bp, "w", encoding="utf-8"))
+        os.makedirs(os.path.join(root, "inbox"))
+        with open(os.path.join(root, "inbox", "cash-activities-2026-12-14.csv"), "w", encoding="utf-8") as fh:
+            fh.write(CASH)
+        r = add_account.run(root, file="cash-activities-2026-12-14.csv", choice="attach:chq", write=True)
+        self.assertTrue(r["written"])
+        said = {"chq": 1000.0, "usd": 501.25}
+        self.assertEqual(update.run(root, write=False, balance=said)["stopped"], [])
+        with _paths.after_write(), mock.patch.object(update.jlock, "held_by_other", return_value=None):
+            w = update.run(root, write=True, balance=said)
+        self.assertTrue(w["written"], w.get("stopped"))
+        banks = {x["account"]: x for x in json.load(open(layout.path(root, "banks.json"), encoding="utf-8"))["assets"]}
+        acc = {a["key"]: a for a in json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))["accounts"]}
+        self.assertEqual(banks["US dollars"]["balance"], 501.25)
+        for key, name in (("chq", "Cash"), ("usd", "US dollars")):
+            self.assertIsNotNone(banks[name]["balance"], name)
+            self.assertEqual((acc[key]["balance"], acc[key]["asof"]), (banks[name]["balance"], banks[name]["asof"]), name)
+
 
 HOLD_HEAD = "Account Name,Account Type,Account Classification,Account Number,Symbol,Market Value,Market Value Currency\n"
 ACT_HEAD = "transaction_id,account_id,account_type,activity_type,activity_sub_type,net_cash_amount,effective_date,account_name\n"

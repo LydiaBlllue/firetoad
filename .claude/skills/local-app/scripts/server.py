@@ -567,9 +567,14 @@ class App:
         `balance` is {account key: amount}: what a banking app shows for an account whose download
         carries no balance, asked beside the stop that needs it (update.py s_needs_balance) — the
         chat's --balance. Kept for the write that follows the look (2026-12-14: the app had nowhere
-        to say it, and an attached Wealthsimple cash download stopped every import)."""
+        to say it, and an attached Wealthsimple cash download stopped every import).
+
+        A balance said is added to those said before, never in place of them: one download can
+        stop on two accounts (a cash download's CAD and USD), each asked in its own field, and
+        each field once replaced the other, so the look stopped on whichever was not said
+        (2026-12-15, the 1.11.0 test)."""
         if balance is not None:
-            self.balance = self._balances(balance)
+            self.balance.update(self._balances(balance))
         said = dict(self.balance)
         if write:
             sets = None if answers is None else self._sets(answers)
