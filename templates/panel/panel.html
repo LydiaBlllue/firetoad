@@ -429,7 +429,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     }
   }
   // step 3's result as a card from the summary the import returns; its lines stay under a fold
-  var rbox = document.createElement('div'); rbox.className = 'rcard'; log.parentNode.insertBefore(rbox, log);
+  var rbox = document.createElement('div'); rbox.className = 'rcard'; rbox.setAttribute('data-check-result', ''); log.parentNode.insertBefore(rbox, log);
   // A changed or noticed line by the key and values the import recorded (update.py keyed), the
   // way the dashboard's Updates page says it (recT): a day as 10月5日, a month as 10月, or
   // 25年10月 outside the record's year, a category by its name. No key, no Chinese: as stored.

@@ -130,7 +130,9 @@ move. It is *Remove* beside every file the panel and the setup list (`POST /api/
 added by mistake, a duplicate an import held back, a closed account's statement. The app's import
 calls it too, once it has written, for every file that can never be imported as it is
 (`identify.never`, `update.bin_unreadable`, 2026-12-15), and Done names them; the chat's import
-stops on such a file and asks instead. It replaced a
+stops on such a file and asks instead. A check never reaches the real Trash: the selftest sets
+`FIRETOAD_TEST_TRASH` to a folder of its run, every copy it starts inherits it, and `trash.py`
+moves the file there instead (the unit tests replace `host.trash`, `tests/_paths.py`). It replaced a
 mark, "not to be imported", that left the file in the folder and had every reader of the folder
 leave it out (the maintainer: delete the file, and keep only that); a mark an earlier version
 kept is dropped when the answers are read, so such a file is listed again. With it the import's
@@ -285,6 +287,14 @@ deeper, it linted a directory with no data in it, reported three ledgers "missin
 and went on saying it had passed.** That is why `selftest.py` exists, why it plants faults instead
 of asserting a clean run, and why finding the workspace is done by looking for `findata/` and
 `dashboards/` rather than by counting parents. When you change a checker, run the selftest.
+
+**A check reads the page by marks made for it, not by how it looks.** The panel writes
+`data-check-*` attributes on what the selftest reads (step 1's and Done's rows, the files being
+read, the import's result; `panel.by_bank`, `drop_zone`, `done_head`), and the selftest reads
+only those and says so when a list is not there at all (2026-12-15: step 1's rows became `li`
+from `tr`, the check still read `tr.todo`, found none, and reported Done wrong).
+`tests/test_check_markers.py` holds every mark the selftest asks for to one the panel writes.
+A redesign keeps the marks; a new check that reads a list adds one.
 
 ## When a fix needs a new shape
 

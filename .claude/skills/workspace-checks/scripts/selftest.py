@@ -3657,14 +3657,14 @@ def panel_stays_check(root, base):
             pg.on("load", lambda _p: loads.__setitem__(0, loads[0] + 1))
             pg.on("request", lambda r: looks.append(time.time()) if r.method == "POST" and r.url.endswith("/api/import") else None)
             shown = lambda: pg.evaluate("() => { const c = document.querySelector('.card.view.show'); return c ? +c.getAttribute('data-view') : 0; }")
-            waiting = lambda: pg.evaluate("() => document.querySelectorAll('#infolder tr.wait').length")
+            waiting = lambda: pg.evaluate("() => document.querySelectorAll('[data-check-file=\"wait\"]').length")
             pending = lambda: pg.evaluate("() => fetch(document.body.getAttribute('data-base') + '/api/identified').then(r => r.json()).then(j => j.data.pending)")
             pg.goto(url + "/panel?lang=en"); pg.wait_for_selector(".card.view.show")
             if shown() != 1:
                 pg.locator('#bars a[data-go="1"]').click()
             # 1. files dropped on step 1: the page loads again to list them, and is still on step 1
             n0 = loads[0]; pg.set_input_files("#pick", files)
-            pg.wait_for_function("() => document.querySelector('#infolder tr.wait')", timeout=20000)
+            pg.wait_for_function("() => document.querySelector('[data-check-file=\"wait\"]')", timeout=20000)
             pg.wait_for_timeout(400)
             if loads[0] == n0:
                 bad.append("the page did not load again after files were dropped")
@@ -3722,9 +3722,9 @@ def panel_stays_check(root, base):
                     bad.append(f"after the import the heading of step 2 says {heading()!r}; it said {n_in} before, and {filed} file(s) reached archive/")
             if not bad:
                 n5 = loads[0]; pg.wait_for_timeout(3000)
-                if shown() != 2 or loads[0] != n5 or not pg.locator(".rcard .kv").count():
+                if shown() != 2 or loads[0] != n5 or not pg.locator("[data-check-result] > *").count():
                     bad.append(f"three seconds after the import the page is on step {shown()}"
-                               + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator(".rcard .kv").count() else ", the result gone"))
+                               + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator("[data-check-result] > *").count() else ", the result gone"))
                 left = len(os.listdir(inbox))
                 pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
                 want = 3          # Done: the questions were answered before the import (2026-12-10)
@@ -3754,6 +3754,17 @@ def panel_stays_check(root, base):
     return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
             "the reading ending moved nothing under a user on step 3; the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
             "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
+
+
+def need_rows(pg, view):
+    """The names step `view`'s list says are still to fetch, read by the marks the panel writes
+    for this (panel.by_bank: data-check-list, data-check-need, data-check-name), never by a class.
+    None when the card has no list at all, so a mark renamed is said as such instead of being
+    taken for nothing missing (2026-12-15: tr.todo became li.todo, the check found no rows, and
+    reported the panel wrong)."""
+    return pg.evaluate("""v => { const c = document.querySelector(`.card.view[data-view="${v}"]`);
+        if (!c || !c.querySelector('[data-check-list]')) return null;
+        return [...c.querySelectorAll('[data-check-need="todo"] [data-check-name]')].map(t => t.textContent.trim()); }""", view)
 
 
 def panel_words_check(root, base):
@@ -3824,13 +3835,17 @@ def panel_words_check(root, base):
                 if pg.locator("#qdeck .foot").count():
                     break
                 ns, sk = pg.locator("#qdeck .cq .unsure"), pg.locator("#qdeck .cq .skip")
+                # the card pressed leaves before the next is drawn (130 ms, longer on a busy
+                # machine): wait until it is gone, not a set time, or the same card is pressed twice
+                # and counted twice (2026-12-15: "2 card(s) answered, and the deck says '1 answered'")
+                was = pg.locator("#qdeck .cq").first.element_handle()
                 if ns.count():
                     ns.first.click(); answered += 1
                 elif sk.count():
                     sk.first.click(); skipped += 1
                 else:                          # "that's enough for now": the cards after it are not drawn
                     pg.locator("#qdeck .cq .pl.big.sel").first.click()
-                pg.wait_for_timeout(200)
+                pg.wait_for_function("c => !c.isConnected", arg=was, timeout=20000)
             foot, keep = text("#qdeck .foot"), text("#qkeep") or ""
             if foot != f"{answered} answered":
                 bad.append(f"{answered} card(s) answered, and the deck says {foot!r}")
@@ -3840,14 +3855,17 @@ def panel_words_check(root, base):
             pg.locator("#go").click()
             pg.wait_for_selector("#goon", state="visible", timeout=300000)
             pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
-            todo = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"1\"] li.todo .nm')].map(t => t.textContent.trim())")
-            done = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"3\"] li.todo .nm')].map(t => t.textContent.trim())")
-            head = text('.card.view[data-view="3"] h2') or ""
-            if todo != done:
+            todo, done, head = need_rows(pg, 1), need_rows(pg, 3), text('[data-check-done]') or ""
+            done_is = pg.evaluate("() => (document.querySelector('[data-check-done]') || {}).dataset?.checkDone || ''")
+            if todo is None or (done is None and done_is == "short") or not done_is:
+                bad.append("the check cannot find " + ("step 1's list" if todo is None else "Done's heading" if not done_is else "Done's list")
+                           + ": the panel no longer writes the data-check-* marks this check reads (panel.by_bank, done_head)")
+                todo = done = None
+            elif todo != (done or []):
                 bad.append(f"step 1 lists {todo} as still missing, Done lists {done}")
             if todo and ("is done" in head or str(len(todo)) not in head):
                 bad.append(f"{len(todo)} thing(s) still missing, and Done says {head!r}")
-            if not todo and "is done" not in head:
+            if todo == [] and "is done" not in head:
                 bad.append(f"nothing missing, and Done says {head!r}")
             if not answered:
                 bad.append("no card offered Not sure, so the count of answers was not read")
@@ -4034,6 +4052,11 @@ def main(argv):
     root = os.path.abspath(argv[1]) if len(argv) > 1 else os.getcwd()
     base = tempfile.mkdtemp(prefix="ly_selftest_")
     fails, seen = [], set()
+    # A file a check's import sends to the Trash (trash.run; update.bin_unreadable since 1.11.0)
+    # goes to a folder of this run instead: every copy, app and script below is started from here
+    # and inherits it, and the Trash is the whole computer's, not a check's (2026-12-15).
+    bin_ = os.path.join(base, "trash"); os.makedirs(bin_)
+    os.environ["FIRETOAD_TEST_TRASH"] = bin_
     try:
         # 0. the linters must be clean on an UNMODIFIED copy, or every result below is noise.
         clean = os.path.join(base, "clean")
@@ -4130,6 +4153,9 @@ def main(argv):
         print(f"\n  {'✓' if ok else '✗'} hook.py resolves ROOT to a real workspace ({h.ROOT})")
         if not ok:
             fails.append("hook.py ROOT does not contain findata/ — it would lint the wrong folder")
+        binned = sorted(os.listdir(bin_))
+        print(f"  · {len(binned)} file(s) a check sent to the Trash went to this run's own folder instead"
+              + (f": {', '.join(binned)}" if binned else ""))
     finally:
         shutil.rmtree(base, ignore_errors=True)
 

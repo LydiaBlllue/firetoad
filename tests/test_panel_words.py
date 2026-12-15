@@ -54,7 +54,7 @@ class Done(unittest.TestCase):
         st = dict(SHORT, exports=[{"from": "Wealthsimple", "key": "Holdings", "state": "todo"}])
         step1, need, _ = panel.need_table("zh", st)
         done = panel.done_head("zh", REC, [], need)
-        todo = lambda h: re.findall(r'<li class="todo">(.*?)</li>', h)
+        todo = lambda h: re.findall(r'<li class="todo" data-check-need="todo">(.*?)</li>', h)
         self.assertEqual(todo(step1), todo(done))
         self.assertEqual(len(todo(done)), 3)
         self.assertIn("还缺 3 项", done)
@@ -77,7 +77,7 @@ class ABankAtATime(unittest.TestCase):
     def test_only_a_row_still_to_fetch_carries_the_question_mark(self):
         h, _, _ = panel.need_table("zh", self.ST)
         self.assertEqual(h.count('class="hq"'), 1)
-        row = re.search(r'<li class="todo">.*?<span class="nm">Primary Chequing \u00b74471</span><span class="hq">(.*?)</span></span>'
+        row = re.search(r'<li class="todo" data-check-need="todo">.*?<span class="nm" data-check-name>Primary Chequing \u00b74471</span><span class="hq">(.*?)</span></span>'
                         r'<div class="sub">缺 11月</div>', h)
         self.assertIsNotNone(row)
         self.assertIn('aria-label="怎么下载？"', row.group(1))
@@ -87,11 +87,11 @@ class ABankAtATime(unittest.TestCase):
 
     def test_up_to_date_is_a_green_check_and_a_bank_all_up_to_date_is_one_line(self):
         h, _, _ = panel.need_table("zh", self.ST)
-        item = lambda cls, rest: re.search(r'<li class="' + cls + r'"><span class="mk" aria-hidden="true"><svg [^>]*>.*?</svg></span><div>' + rest + '</div></li>', h)
-        self.assertTrue(item("done", '<span class="nm">MasterCard \u00b75518</span><div class="sub">已是最新</div>'))
+        item = lambda cls, rest: re.search(r'<li class="' + cls + r'" data-check-need="' + cls + r'"><span class="mk" aria-hidden="true"><svg [^>]*>.*?</svg></span><div>' + rest + '</div></li>', h)
+        self.assertTrue(item("done", '<span class="nm" data-check-name>MasterCard \u00b75518</span><div class="sub">已是最新</div>'))
         self.assertTrue(item("done", '<span class="nm">已是最新</span>'))     # Tangerine, all up to date: one row
         self.assertNotIn("Savings \u00b70001", h)
-        self.assertTrue(item("in", '<span class="nm">Holdings</span><div class="sub">已放进来</div>'))
+        self.assertTrue(item("in", '<span class="nm" data-check-name>Holdings</span><div class="sub">已放进来</div>'))
 
     def test_months_in_a_row_are_one_span(self):
         self.assertEqual(strings.months("zh", ["2026-10", "2026-11", "2026-12"]), "10\u201312月")
