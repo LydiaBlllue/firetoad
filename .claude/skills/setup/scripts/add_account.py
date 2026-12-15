@@ -94,6 +94,9 @@ def known(x, reg):
         rd = digits(r.get("id"))
         if xd and rd and xd[-4:] == rd[-4:]:
             return r
+        dd = digits(r.get("downloadId"))           # a broker's account, by its download's number
+        if xd and dd and xd[-4:] == dd[-4:]:
+            return r
     if not xd:
         doc = x.get("doc") or {}
         for d in reg.get("documents", []):
@@ -477,11 +480,20 @@ def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines):
             dkeys.add(d["key"])
         before = balance_of(root, target)
         res["before"] = {"balance": before[0], "asof": before[1]}
+        # A broker's account keeps the broker's reference as its id: its exports list it by that.
+        # Given the number its download prints instead, every later export stopped on an account
+        # "not registered", offered as a new one (2026-12-14, a Wealthsimple cash account's
+        # download). The download's number is kept beside it, as `downloadId`.
+        import identify  # noqa: E402  update-dashboard/scripts
+        ref = target.get("id") if any(identify.export_of(d) and target["key"] in (d.get("covers") or [])
+                                      for d in reg.get("documents", [])) else None
         for f in FROM_STATEMENT:
             if built_row.get(f) is not None:
                 target[f] = built_row[f]
             else:
                 target.pop(f, None)
+        if ref and target.get("id") != ref:
+            target["downloadId"], target["id"] = target.get("id"), ref
         # The typed balance is undated from here: the import writes the statement's over it even
         # when the statement is older than the day it was typed (update.py writes a balance only
         # over an older one). The statement wins, and the difference is said (2026-11-29).

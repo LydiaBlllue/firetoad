@@ -131,6 +131,9 @@ S = {
     "r_unknown": {"en": "Not recognised ({n})", "zh": "没认出来的文件（{n} 个）", "fr": "Non reconnus ({n})"},
     "r_unknown_ask": {"en": "Assign them in step 1", "zh": "在第 1 步指定所属账户", "fr": "Attribuez-les à l’étape 1"},
     "r_stopped": {"en": "Stopped", "zh": "停下了", "fr": "Arrêté"},
+    "bal_ask": {"en": "{acct}: the balance your banking app shows now", "zh": "{acct}：银行 app 当前显示的余额", "fr": "{acct} : le solde qu’affiche votre application bancaire"},
+    "bal_go": {"en": "Check again with it", "zh": "按此余额重新检查", "fr": "Vérifier de nouveau avec ce solde"},
+    "bal_bad": {"en": "Enter an amount, like 1234.56", "zh": "请输入金额，例如 1234.56", "fr": "Entrez un montant, par exemple 1234.56"},
     # — a file kept in the inbox while everything else is written (1.4.0): the reason, in the
     # user's language, from the key and values the import recorded (update.py plan.hold)
     "gap_between": {"en": "{from} to {to} (missing in between)", "zh": "{from}至{to}（中间缺失）", "fr": "entre {from} et {to} (période manquante)"},
@@ -549,7 +552,7 @@ def full_stop(lang):
 # The strings the page needs after load (progress hints, prompts): each key once
 # (tests/test_panel_words.py).
 JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
-        "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written",
+        "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "bal_ask", "bal_go", "bal_bad",
         "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
         "r_raw",
         "q_paid_to", "q_skip", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "unanswered_keep", "own_account", "spent_it", "lent_it", "lent_to", "lent_ph", "lent_save", "lent_need", "spent_on", "save_answers", "go", "dry_hint",

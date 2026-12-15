@@ -269,6 +269,12 @@ class Workspace:
         exact = [a for a in cands if parsed_digits and a.get("ofxId") == parsed_digits]
         if exact:
             return exact[0]
+        # a broker's account keeps the broker's reference as its id; the number its own download
+        # prints is `downloadId` (add_account.py, 2026-12-14)
+        printed = [a for a in cands if parsed_digits and digits(a.get("downloadId"))
+                   and digits(a.get("downloadId")).endswith(parsed_digits[-4:])]
+        if printed:
+            return printed[0]
         if doc.get("parser") == "ofx":
             # RBC's id ends in the account number the register already has; BMO's is its own and
             # needs ofxId. One account whose number the id ends with is that account, never more.
@@ -1015,7 +1021,7 @@ def csv_fit_part(ws, plan, doc, acc, res):
         if said is None:
             plan.stop(f"The {ws.doc_name(doc)} file has no running balance for {acc['name']}. Read the balance your "
                       f"banking app shows for it and run again with --balance \"{acc['key']}=<amount>\"",
-                      "s_needs_balance", doc=ws.doc_name(doc), acct=acc['name'])
+                      "s_needs_balance", doc=ws.doc_name(doc), acct=acc['name'], key=acc["key"])
             return None
         liability = acc.get("side") == "liability"
         if acc.get("ledger") and not liability and acc.get("balance") is None and not ledger_has_rows(ws, plan, acc):
