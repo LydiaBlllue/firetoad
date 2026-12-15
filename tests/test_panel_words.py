@@ -147,26 +147,27 @@ class TheWayOn(unittest.TestCase):
     """A step's way on is bottom right and says it goes on (2026-12-15)."""
 
     def test_it_says_next_and_what(self):
-        self.assertEqual(strings.t("zh", "next_to", what=strings.t("zh", "v1_go", n=3)), "下一步：检查 3 个文件 \u2192")
-        self.assertIn("下一步：归类", panel.way_on("zh", [{}], "归类 1 笔转账", ""))
+        self.assertEqual(strings.t("zh", "next_to", what=strings.t("zh", "v_name_2")), "下一步：检查 \u2192")
+        self.assertIn(">下一步：检查 \u2192<", panel.way_on("zh", [{}], "归类 1 笔转账", ""))   # the step's name, not its heading
         self.assertNotIn("下一步", panel.way_on("zh", [], "", ""))       # the dashboard is not a step
 
     def test_it_is_on_the_right(self):
         page = read("panel.html")
         self.assertIn(".act.end{justify-content:flex-end}", page)
         self.assertIn('<div class="act end">\n      <button type="button" class="btn primary big" id="go"', page)
+        self.assertIn('<div class="act end" id="qend"', panel.questions("zh", {"items": [{"n": 1}]}, False))
 
 
 class Steps(unittest.TestCase):
 
     def test_the_step_line_names_the_step_and_the_bar_names_each_segment(self):
-        self.assertEqual(strings.t("zh", "v_step", i=2, n=3, name=strings.t("zh", "v_name_2")), "第 2 步，共 3 步：检查并导入")
+        self.assertEqual(strings.t("zh", "v_step", i=2, n=3, name=strings.t("zh", "v_name_2")), "第 2 步，共 3 步：检查")
         bars = panel.bars(2, "zh")
-        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["取文件", "检查并导入", "完成"])
+        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["取文件", "检查", "完成"])
 
-    def test_step_1s_button_says_it_checks(self):
-        self.assertEqual(strings.t("zh", "v1_go", n=3), "检查 3 个文件")
-        self.assertEqual(strings.t("en", "v1_go", n=1), "Check 1 file")
+    def test_step_1s_button_names_the_step_it_opens(self):
+        self.assertEqual(strings.t("en", "next_to", what=strings.t("en", "v_name_2")), "Next: Check \u2192")
+        self.assertNotIn("v1_go_one", strings.S)
 
 
 class Cards(unittest.TestCase):

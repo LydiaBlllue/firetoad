@@ -456,12 +456,12 @@ def qdata(q, lang="en", names=None, root=None):
 def questions(lang, q, importing):
     """Step 2's questions: one item at a time, drawn by the page from {{QDATA}}; this is the frame
     it fills. With files to import, Import (the step's one button) writes the answers with them;
-    with none, the questions an earlier import left end on Finish, which saves them."""
+    with none, the questions an earlier import left end on Save, which saves them."""
     if not (q or {}).get("items"):
         return ""
     end = "" if importing else f'<button type="button" class="btn primary" id="save">{e(t(lang, "save_answers"))}</button>'
     return (f'<p class="q-of" id="qof"></p><div id="qdeck"></div>'
-            f'<div class="act" id="qend" style="display:none">{end}'
+            f'<div class="act end" id="qend" style="display:none">{end}'
             f'<span class="hint" id="qkeep"></span></div>')
 
 
@@ -812,7 +812,7 @@ def way_on(lang, items, v3_h, base):
     page. One rule for step 1 and for step 2 with nothing to import (2026-12-07: step 2 had no
     button there, only the bar at the top)."""
     if items:
-        return f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "next_to", what=v3_h))}</button>'
+        return f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "next_to", what=t(lang, "v_name_2")))}</button>'
     return f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
 
 
@@ -854,7 +854,10 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     # that can be read, else what is waiting to be categorized, else the page
     on = way_on(lang, items, v3_h, base)
     # it opens step 2, which looks first: it says so ("Check 3 files"), not "Import" (2026-12-11)
-    v1_next = f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "next_to", what=t(lang, "v1_go", n=ready)))}</button>' if ready else on
+    # one name for step 2 on its button and on the bar, whatever it holds — files to import or
+    # only questions left (2026-12-15, the maintainer: "Next: Categorize 1 transfer" under a bar
+    # that said "Check and import" left it unclear which came next)
+    v1_next = f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "next_to", what=t(lang, "v_name_2")))}</button>' if ready else on
     # step 2 carries the same way on, shown when there is nothing to import: from the start when
     # nothing in the folder can be read, else by the page once its look finds nothing
     v2_next = f'<span id="v2next"{" hidden" if ready or items else ""}>{on if not items else ""}</span>'

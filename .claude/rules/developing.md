@@ -87,7 +87,7 @@ plants a committed flow the ledger never shows.
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
 the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
-step at a time under a three-part bar, *get the files, check and import, done* — the questions an
+step at a time under a three-part bar, *get the files, check, done* — the questions an
 import raises are answered on the second, before it writes (2026-12-10) — each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),

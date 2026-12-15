@@ -194,7 +194,7 @@ S = {
     "q_ask_for": {"en": "What was it for?", "zh": "这笔是付什么的？", "fr": "À quoi servait ce paiement ?"},
     "q_same_day1": {"en": "Also paid that day", "zh": "那天还付了", "fr": "Payé aussi ce jour-là"},
     "in_ledger": {"en": "answered in its ledger, not here", "zh": "要在流水里改，这里改不了", "fr": "se traite dans son registre, pas ici"},
-    "save_answers": {"en": "Finish", "zh": "完成", "fr": "Terminer"},
+    "save_answers": {"en": "Save", "zh": "保存", "fr": "Enregistrer"},
     "q_skip": {"en": "Skip", "zh": "跳过", "fr": "Passer"},
     "q_left": {"en": "{n} left", "zh": "还剩 {n} 条", "fr": "Reste : {n}"},
     "q_cards_done": {"en": "That is all of them.", "zh": "都过完了。", "fr": "C’est tout."},
@@ -288,11 +288,9 @@ S = {
     "v_step": {"en": "Step {i} of {n}: {name}", "zh": "第 {i} 步，共 {n} 步：{name}", "fr": "Étape {i} sur {n} : {name}"},
     # the three steps by name: the line above the card says which one this is (the bar has no words)
     "v_name_1": {"en": "Get the files", "zh": "取文件", "fr": "Obtenir les fichiers"},
-    "v_name_2": {"en": "Check and import", "zh": "检查并导入", "fr": "Vérifier et importer"},
+    "v_name_2": {"en": "Check", "zh": "检查", "fr": "Vérifier"},
     "v_name_3": {"en": "Done", "zh": "完成", "fr": "Terminé"},
     # step 1's button: it opens step 2, which looks at the files before anything is written
-    "v1_go_one": {"en": "Check {n} file", "zh": "检查 {n} 个文件", "fr": "Vérifier {n} fichier"},
-    "v1_go_many": {"en": "Check {n} files", "zh": "检查 {n} 个文件", "fr": "Vérifier {n} fichiers"},
     "v1_h": {"en": "Get this month's files", "zh": "拿到这个月的文件", "fr": "Obtenir les fichiers du mois"},
     "v1_s": {"en": "Download these from your bank, then drop them below.", "zh": "从银行下载这些文件，然后拖到下面。", "fr": "Téléchargez-les auprès de votre banque, puis déposez-les ci-dessous."},
     "v1_none_h": {"en": "Nothing to get this month", "zh": "这个月没有要拿的", "fr": "Rien à obtenir ce mois-ci"},

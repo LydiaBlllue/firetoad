@@ -3807,11 +3807,11 @@ def panel_words_check(root, base):
             if text("#stepof") != "Step 1 of 3: Get the files":
                 bad.append(f"step 1's line says {text('#stepof')!r}")
             names = pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.getAttribute('aria-label'))")
-            if names != ["Get the files", "Check and import", "Done"]:
+            if names != ["Get the files", "Check", "Done"]:
                 bad.append(f"the bar's segments are named {names}")
-            # 2. step 1's button says what it does: it opens the step that looks first
+            # 2. step 1's button names the step it opens, as the bar does (2026-12-15)
             go1 = text('.card.view.show [data-go="2"]') or ""
-            if not re.match(r"Check \d+ files?$", go1):
+            if go1 != "Next: Check \u2192":
                 bad.append(f"step 1's button says {go1!r}")
             pg.locator('.card.view.show [data-go="2"]').click()
             pg.wait_for_selector("#qdeck .cq", timeout=180000)

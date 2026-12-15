@@ -1128,7 +1128,7 @@ Import is never offered over a page about to load again. An import's result stay
 at once: it is a press.
 
 **The questions come before the import writes** (2026-12-10, the maintainer: why is anything
-written before it is reviewed?). The panel is three steps — *get the files, check and import,
+written before it is reviewed?). The panel is three steps — *get the files, check,
 done* — and the second shows what the import will add, then the questions it will leave, one card
 at a time, then one button: *Import* writes the files and the answers together, and a card
 skipped stays as it is filed. The look writes the import into a temporary copy to ask them, so a
@@ -1146,8 +1146,10 @@ screen: one card that stood for two e-Transfers counted as "2 answered"; the not
 cards showed with none skipped; step 1's button said *Import 3 files* after step 2 came to look
 first; the setup said "these five screens" after a sixth was added; and Done said the month's
 import was done over three accounts' missing statements (below). So: the line over the card
-names the step — `Step 2 of 3: Check and import` — and each segment of the bar carries the same
-name for a screen reader; step 1's button says *Check 3 files*; the count under the cards is of
+names the step — `Step 2 of 3: Check` — and each segment of the bar carries the same
+name for a screen reader; step 1's button, bottom right, names the step it opens, *Next: Check →*,
+whether step 2 holds files to import or only questions left (2026-12-15: it said *Categorize 1
+transfer* under a bar that said *Check and import*); the count under the cards is of
 cards, as `1 of 3` above them is; the note about skipped cards says how many, and only when one
 was; the setup counts its screens from the list its rail draws. The selftest's *panel words*
 walk reads these back in a browser.
