@@ -226,6 +226,10 @@ class Job:
 
 
 # ---------------------------------------------------------------- the app
+class NotShown(ValueError):
+    """An import pressed on a page that did not draw every question the look asks (do_import)."""
+
+
 class App:
     def __init__(self, root, token=None, tool=None, tool_hooks=None):
         self.root = os.path.abspath(root)
@@ -559,7 +563,7 @@ class App:
             raise ValueError("answers have to be an object of {key: answer}")
         return [f"key:{k}={v}" for k, v in answers.items() if str(v).strip()]
 
-    def do_import(self, write, answers=None, balance=None):
+    def do_import(self, write, answers=None, balance=None, shown=None):
         """The look (write false), kept with what the folder was; or the import, with the answers
         to the look's questions (2026-12-10: answered before the write, not after it). Answers
         given, every question not answered is confirmed as filed, as Finish always did.
@@ -576,6 +580,14 @@ class App:
         if balance is not None:
             self.balance.update(self._balances(balance))
         said = dict(self.balance)
+        # `shown`, from the panel: how many questions the page it was pressed on drew. A page drawn
+        # from the look draws every question it asks (panel.render), so fewer is an import whose
+        # questions nobody saw — a page drawn before a look run again with a balance, with no
+        # cards or an earlier one; written, each would be confirmed with its default and never
+        # asked again (2026-12-15, testing 1.11.1). Refused, and the page loads again with them.
+        asks = ((((self.look or {}).get("result") or {}).get("questions") or {}).get("items") or [])
+        if write and shown is not None and int(shown) < len(asks):
+            raise NotShown(f"the look asks {len(asks)} question(s), the page showed {int(shown)}")
         if write:
             sets = None if answers is None else self._sets(answers)
             self.look = None
@@ -1239,7 +1251,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             body = self._body()
             if path == "/api/import":
-                job, busy = app.do_import(body.get("write", False), body.get("answers"), body.get("balance"))
+                job, busy = app.do_import(body.get("write", False), body.get("answers"), body.get("balance"), body.get("shown"))
             elif path == "/api/answers":
                 job, busy = app.do_answers(body.get("set") or {}, body.get("ok", True))
             elif path == "/api/refile":
@@ -1325,6 +1337,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if busy:
                 return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
             return self._json(202, True, job.public(), t0)
+        except NotShown as e:
+            return self._json(409, False, {"type": "NotShown", "text": str(e)}, t0)
         except ValueError as e:
             return self._json(400, False, {"type": "BadRequest", "text": str(e)}, t0)
         except Exception as e:  # noqa: BLE001

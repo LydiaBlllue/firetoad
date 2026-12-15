@@ -538,7 +538,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           var w = x.value.replace(/[$,\s]/g, '');
           if (x !== inp && /^-?\d+(\.\d{1,2})?$/.test(w)) said[x.getAttribute('data-key')] = w;
         });
-        start('/api/import', {write: false, balance: said}, T.dry_hint, function(job){ looked(job.result || {}, job.error); });
+        start('/api/import', {write: false, balance: said}, T.dry_hint, function(job){ lookDone(job, false); });
       };
       rbox.appendChild(f);
     });
@@ -601,6 +601,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if (running) return;
     ierr.textContent = ''; ihint.textContent = hint; setBusy(true);
     api('POST', path, body).then(function(r){
+      if (!r.ok && (r.error || {}).type === 'NotShown') { goTo('v2'); return; }      // the questions, drawn
       if (!r.ok) { setBusy(false); ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
       follow(function(job){
         setBusy(false);
@@ -645,21 +646,26 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     ihint.textContent = (Q.items || []).length ? T.dry_plan : '';
     go.style.display = '';
   }
+  // Every look the page starts ends here: one that leaves questions loads the page again, and the
+  // server draws the cards from it (fresh_look). The look run again with a balance said called
+  // looked() itself, so its questions were never drawn and Import confirmed every one with its
+  // default (2026-12-15, testing 1.11.1). `auto`, the look the page runs by itself: once only,
+  // should the server not keep the look (the folder changed under it), the rows are said here
+  // and the page does not go round loading itself again; a press is the user's, never a loop.
+  function lookDone(job, auto){
+    var res = job.result || {};
+    var again = 0; if (auto) try { again = Date.now() - Number(sessionStorage.getItem('firetoad-looked') || 0) < 15000; } catch (e) {}
+    if (!job.error && !again && ((res.questions || {}).items || []).length) {
+      try { sessionStorage.setItem('firetoad-looked', String(Date.now())); } catch (e) {}
+      goTo('v2'); return;
+    }
+    looked(res, job.error);
+  }
   function autoDry(){
     if (FIRST || dried || running || stale || reading() || !(parseInt(document.body.getAttribute('data-infolder'), 10) > 0)) return;
     dried = true;
     if (LOOK) { looked(LOOK, null); return; }
-    start('/api/import', {write: false}, T.dry_hint, function(job){
-      var res = job.result || {};
-      // once only: should the server not keep the look (the folder changed under it), the rows
-      // are said here and the page does not go round loading itself again
-      var again = 0; try { again = Date.now() - Number(sessionStorage.getItem('firetoad-looked') || 0) < 15000; } catch (e) {}
-      if (!job.error && !again && ((res.questions || {}).items || []).length) {
-        try { sessionStorage.setItem('firetoad-looked', String(Date.now())); } catch (e) {}
-        goTo('v2'); return;
-      }
-      looked(res, job.error);
-    });
+    start('/api/import', {write: false}, T.dry_hint, function(job){ lookDone(job, true); });
   }
   go.onclick = function(){
     go.style.display = 'none';
@@ -668,7 +674,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if (!running) { go.setAttribute('data-idle', go.textContent); go.setAttribute('data-busy', T.go_busy); head('run', lookN); }
     // the answers given on the cards go with the files, in the same write; whatever was not
     // answered stays as it was filed (confirm.py --ok, what Finish always did)
-    start('/api/import', {write: true, answers: pending}, T.go_running, function(job){
+    // `shown`: how many questions this page drew; the server refuses an import whose look asks
+    // more than that, and the page loads again with them (server.py do_import)
+    start('/api/import', {write: true, answers: pending, shown: (Q.items || []).length}, T.go_running, function(job){
       // written (exit 1 is a write refused and put back): the answers went with it, so the cards
       // go too; refused, they stay, with what the user gave
       if (!job.error && (job.result || {}).rc !== 1) { forget(); $('step4').style.display = 'none'; }
