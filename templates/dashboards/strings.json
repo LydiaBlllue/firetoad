@@ -134,21 +134,6 @@
   "zh": "内容",
   "fr": "Description"
  },
- "acct.date_long": {
-  "en": "{mon} {d}, {year}",
-  "zh": "{year}年{mon}{d}日",
-  "fr": "{d} {mon} {year}"
- },
- "acct.date_other_year": {
-  "en": "{date}, {year}",
-  "zh": "{year}年{date}",
-  "fr": "{date} {year}"
- },
- "acct.date_short": {
-  "en": "{mon} {d}",
-  "zh": "{mon}{d}日",
-  "fr": "{d} {mon}"
- },
  "acct.every_account": {
   "en": "Every account, by institution",
   "zh": "全部账户（按机构）",
@@ -1209,11 +1194,6 @@
   "zh": "月均支出",
   "fr": "Moyenne mensuelle"
  },
- "chart.axis_money": {
-  "en": "${n}k / ${n}M",
-  "zh": "${n}k / ${n}M",
-  "fr": "{n} k$ / {n} M$"
- },
  "chart.care_at_home": {
   "en": "Care at home",
   "zh": "居家护理",
@@ -1318,11 +1298,6 @@
   "en": "{age}",
   "zh": "{age} 岁",
   "fr": "{age} ans"
- },
- "common.beyond_25y": {
-  "en": "beyond 25y",
-  "zh": "25 年以后",
-  "fr": "au-delà de 25 ans"
  },
  "common.cash_k": {
   "en": "${n}k",
@@ -3554,11 +3529,6 @@
   "zh": "浮盈",
   "fr": "Gain non réalisé"
  },
- "home.acct_asof": {
-  "en": "{month} {d}",
-  "zh": "{month}{d}日",
-  "fr": "{d} {month}"
- },
  "home.bigcat_label": {
   "en": "Biggest category in {year}",
   "zh": "{year}年最大支出类别",
@@ -3673,11 +3643,6 @@
   "en": "Net worth",
   "zh": "净值",
   "fr": "Valeur nette"
- },
- "home.nw_axis_money": {
-  "en": "${n}k / ${n}M",
-  "zh": "${n}k / ${n}M",
-  "fr": "{n} k$ / {n} M$"
  },
  "home.nw_axis_month": {
   "en": "{month} {yy}",
@@ -4599,11 +4564,6 @@
   "zh": "{debts}：当前欠款余额",
   "fr": "{debts} — soldes dus aujourd’hui"
  },
- "nw.foreign_default": {
-  "en": "Cash held abroad",
-  "zh": "境外现金",
-  "fr": "Liquidités à l’étranger"
- },
  "nw.part.cash": {
   "en": "Cash on hand",
   "zh": "日常资金",
@@ -5434,11 +5394,6 @@
   "zh": "每年 {pct}%",
   "fr": "{pct} % par an"
  },
- "set.subtitle": {
-  "en": "The numbers that are yours to choose. A change is saved as you make it.",
-  "zh": "由你自行设定的数字。修改后自动保存。",
-  "fr": "Les chiffres qu’il vous revient de choisir. Chaque modification est enregistrée aussitôt."
- },
  "set.bad_empty": {
   "en": "Enter a number. Not saved.",
   "zh": "请填一个数字。未保存。",
@@ -5468,11 +5423,6 @@
   "en": "Not saved. The app did not respond. Check that FIRE Toad is still open, then try again.",
   "zh": "未保存。应用没有响应。请确认 FIRE蛙 仍在运行，然后重试。",
   "fr": "Non enregistré. L’application n’a pas répondu. Vérifiez que FIRE Toad est toujours ouvert, puis réessayez."
- },
- "set.unset_tip": {
-  "en": "Not set yet. Set {how} on the Settings page.",
-  "zh": "尚未设置。请在「设置」页设定{how}。",
-  "fr": "Pas encore défini. Définissez {how} dans les Réglages."
  },
  "set.update.available": {
   "en": "FIRE Toad {latest} is available.",
