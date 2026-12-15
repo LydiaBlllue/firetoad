@@ -18,9 +18,10 @@ history), **dated records** (the tool's are `CHANGELOG.md`; a user's are the fil
 **data** (`findata/`). `USER.md` stays short by keeping only the first kind: a replaced decision
 moves, dated, into `decisions/` with a one-line pointer left behind.
 
-⚠ **This file states no current figures.** Every live number is in the `LINT:FIGURES` table in
-`FINANCE.md`, and check_data's D15 verifies that table against the dashboard. Writing a figure in
-a second place is how one of them goes stale.
+⚠ **This file states no current figures.** Today's figures are in `dashboards/figures.md`, a short
+file `rebuild.py` writes with the page (T1 holds it to `findata/`). To answer a question about
+one, read that file, not `FINANCE.md`, which says how each is worked out and states none of them
+(D15). Writing a figure in a second place is how one of them goes stale.
 
 ## The data
 
@@ -100,13 +101,13 @@ checker guards it, and whether the page may read it:
 | **facts** — `findata/ledgers/`: the ledgers, `spending.csv`, `rewards.csv`, `statements.csv`, the broker exports, `banks.json`, `foreign.json`, `rates.json` | what actually happened to the money | the import's parse step | a ledger is append only — a statement uploaded late goes in where its dates put it — and every row carries its statement tag; a snapshot (`holdings_latest.csv`, `banks.json`, `foreign.json`) is replaced and dated by `asof` — the holdings one account at a time, for the accounts the file speaks for, so one broker's file never wipes another's, its previous state living in `archive/` and in `history/`; `rates.json` is only added to, by the import and by the app once a day |
 | **history** — `findata/history/`: `imports.json`, `decisions.json`, `filings.json`, the two `*_history.json` | what the world looked like at each update | the import's last step | one record per update, never rewritten — except a `decisions.json` item, which is closed in place (`answer`, `resolved`) when the user answers |
 | **declarations** — `findata/register/`: `accounts.json`, `funds.json`, `plan.json`, `rules.json`, `merchants.json`, `senders.json`, `profile.json`, `tasks.json` | how the user chooses to see the money | the user, through `setup` or out loud | edited, with a dated reason beside the value |
-| **derived** — `dashboards/`, the figures table in `FINANCE.md` | what the page shows | `rebuild.py` | overwritten whole, idempotent |
+| **derived** — `dashboards/`: the page and `figures.md` | what the page shows | `rebuild.py` | overwritten whole, idempotent |
 
 The rules that follow, each with the checker that holds it:
 
 - **One fact lives in one layer.** A copy is allowed only if a checker re-derives it from its
-  source every time: the balances in `accounts.json` (D14), the
-  figures table (D15), the built page (T1).
+  source every time: the balances in `accounts.json` (D14), the built page and
+  `dashboards/figures.md` (T1).
 - **No back-edges.** Derived output is never an input. What the page lets you change — planning
   spend, the toggles — lives in the browser's localStorage and never flows back into `findata/`.
 - **Access is by key, never by position.** `accounts.json` `key` is the join; the statement tag

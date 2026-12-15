@@ -3,30 +3,10 @@
 > This file owns **the money logic**: how the target is computed, how each month is divided, what
 > counts as income. `CLAUDE.md` owns how the work is done, `DESIGN.md` owns how the dashboard
 > looks, and the user's own decisions — why these numbers, which account does what — are in
-> `USER.md`. The figures table below is kept current by `rebuild.py` and checked by D15; the
-> prose refers to it and never restates a number.
+> `USER.md`. It says how each figure is worked out and states none of today's: those are in
+> `dashboards/figures.md`, which `rebuild.py` writes with the page (D15, T1).
 
 ## 1. The goal: FIRE
-
-<!-- LINT:FIGURES — check_data's D15 verifies this table against the dashboard constants and
-     findata/. ⚠ Every current figure is written HERE AND NOWHERE ELSE. The prose refers to the
-     table; it never restates a number. Before 2026-09-08 net worth appeared four times in this
-     file, two of them still measured against a target abandoned the day before, and nobody
-     noticed. A historical figure must say which month it belongs to.
-     Column 1 is a stable key; column 2 is the label, in whatever language this file is in. -->
-
-| key | Figure | Value | Source |
-|---|---|---|---|
-| plan_base | Planning spend | $2,950 /mo | `PLAN_BASE_DEFAULT`, set by hand |
-| fire_target | FIRE target | $885,000 | planning spend × 12 × 25 |
-| net_worth | Net worth | $103,465 | `INVEST.netWorth` + `FOREIGN.inHome`, all currencies |
-| portfolio | Portfolio | $90,000 | `INVEST.portfolio` — the number FIRE is measured on |
-| progress | Progress | 10.2% | portfolio ÷ target |
-| gap | Gap | $795,000 | target − portfolio |
-| invest_monthly | Monthly contribution | $2,300 | `funds.json` flows: `saving` to the broker |
-| everyday | Everyday | $1,500 | `funds.json` flows: `everyday` |
-| dry_powder | Dry powder | 16.6% | `INVEST.dryPct`, band 40–45% |
-<!-- LINT:FIGURES:END -->
 
 - The target is **planning spend × 12 × 25** (the 4% rule), and progress is measured on the
   **portfolio** — the money that will be drawn down — not on net worth, which also holds
@@ -509,7 +489,7 @@ order.
 
 - **A number never given is `null`, not 0** — take-home, the investing transfer, the everyday amount,
   `plan.json` `planBase` and `profile.json` `born`. The page says *Not set* where it would show
-  one, the figures table below says the same, and what is a share of a missing number (the
+  one, `dashboards/figures.md` says the same, and what is a share of a missing number (the
   target, progress, the drawdown) is not drawn. A $0 that looks like a fact is the failure this
   rule exists for.
 - **Unallocated** is income less every other kind. It is a hard constraint: below zero the plan

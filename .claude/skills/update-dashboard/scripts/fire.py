@@ -3,7 +3,7 @@
 The target, how far along the portfolio is, and how many months each return takes to reach it
 were the page's own arithmetic, and FINANCE.md's figures table worked the first three out a
 second time. They are computed here, once: rebuild.py hands the page the result (the FIRE
-constant) and writes the figures table from the same numbers.
+constant) and writes dashboards/figures.md from the same numbers.
 
 The page keeps the same formulas, because it redraws while a number is being changed, before
 the change is saved and the page rebuilt. Two copies of one sum drift unless something holds

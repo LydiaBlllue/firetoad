@@ -129,22 +129,14 @@ def m_submitted_orphan(r):
 def m_sources_literal(r):
     edit(r, main_dash(r),
          lambda s: s.replace("const SOURCES = ACCT.documents", "const SOURCES = [] || ACCT.documents"))
-def m_finance_figure(r):
-    # Anchored on the key column, so it plants the same fault in a FINANCE.md written in any
-    # language (2026-09-09: it used to match the Chinese label instead of the key).
-    edit(r, "FINANCE.md",
-         lambda s: re.sub(r"(^\| net_worth \|[^|]*\|)[^|]*\|", r"\1 $1 |", s, count=1, flags=re.M))
 def m_finance_restate(r):
-    # Plant the restatement right under the figures table, inside section 1 -- D15 scans only
-    # that section. Anchored on the table's last row, not on a sentence of prose, so the same
-    # fault can be planted in any FINANCE.md that carries the table (2026-09-09: the public
-    # build's FINANCE.md has different prose and this used to assert "mutation did nothing").
-    def f(s):
-        m = re.search(r"^\| gap \|\s*([^|]+?)\s*\|", s, re.M)      # the label this file uses
-        label = m.group(1) if m else "gap"
-        return s.replace("<!-- LINT:FIGURES:END -->",
-                         "<!-- LINT:FIGURES:END -->\n\n" + label + " $1,234,567.", 1)
-    edit(r, "FINANCE.md", f)
+    # A figure of today's written into FINANCE.md's prose, as net worth was four times before
+    # 2026-09-08. Planted under the first section's heading, so any FINANCE.md takes it.
+    edit(r, "FINANCE.md", lambda s: re.sub(r"^(## 1\..*\n)", r"\1\nNet worth $1,234,567.\n", s, count=1, flags=re.M))
+def m_figures_by_hand(r):
+    # dashboards/figures.md is built with the page; a value typed into it is T1's (2026-12-15)
+    edit(r, "dashboards/figures.md",
+         lambda s: re.sub(r"(^\| net_worth \|[^|]*\|)[^|]*\|", r"\1 $1 |", s, count=1, flags=re.M))
 # The 2026-09-09 markers. Each of these used to be a Chinese phrase inside prose, so a reword or
 # a translation switched the check off without a word. A missing marker must WARN, not pass.
 def m_pages_marker_wrong(r):
@@ -161,8 +153,6 @@ def m_readme_sidebar(r):
     # the "·" list under the marker is what a reader is shown; it has to match the real sidebar
     edit(r, "README.md",
          lambda s: s.replace(" · Set a goal · Stay on track · ", " · Set a goal · Stay on trackk · ", 1))
-def m_figures_end_gone(r):
-    edit(r, "FINANCE.md", lambda s: s.replace("<!-- LINT:FIGURES:END -->", "", 1))
 
 def m_zh_guide_figure(r):
     # Creates the file when the tree has none, so the same fault can be planted in the private
@@ -691,8 +681,7 @@ CASES = [
     ("D14", "a document covers an account that is gone",    m_bad_cover,       "find"),
     ("D14", "SUBMITTED key with no matching document",      m_submitted_orphan,"find"),
     ("D14", "SOURCES written out instead of derived",       m_sources_literal, "find"),
-    ("D15", "FINANCE.md figure disagrees with the page",    m_finance_figure,  "find"),
-    ("D15", "a figure restated in prose, as it was before", m_finance_restate, "find"),
+    ("D15", "a figure of today's written into FINANCE.md",  m_finance_restate, "find"),
     ("D1",  "a broken balance chain",                       m_chain_break,     "find"),
     ("D8",  "foreign.json total no longer sums to its accounts", m_foreign_internal,    "find"),
     ("D8",  "money abroad with no currency",                m_foreign_no_currency, "find"),
@@ -702,7 +691,6 @@ CASES = [
     ("S4", "README LINT:NAV count is wrong",                m_nav_marker_wrong,   "dash"),
     ("S4", "README LINT:NAV marker deleted",                m_nav_marker_gone,    "dash"),
     ("S4", "README sidebar list drifts from NAV",           m_readme_sidebar,     "dash"),
-    ("D15", "FINANCE.md LINT:FIGURES:END marker deleted",   m_figures_end_gone,   "find"),
     ("D16", "the Chinese guide restates a figure",          m_zh_guide_figure,    "find"),
     ("D17", "profile.json renamed but the page did not follow", m_brand_half_renamed, "find"),
     ("S4", "a README image that no longer exists",          m_readme_image_gone,  "dash"),
@@ -711,6 +699,7 @@ CASES = [
     ("D17", "rules.json changed but the investment page did not", m_rules_drift,  "find"),
     ("T1",  "somebody's data typed into the template",          m_template_dirty, "find"),
     ("T1",  "a dashboard edited in place, not rebuilt",         m_built_by_hand,  "find"),
+    ("T1",  "a value typed into dashboards/figures.md",         m_figures_by_hand, "find"),
     ("T2",  "a month filed for a document that does not exist", m_filed_ghost,    "find"),
     ("S5", "the sidebar wordmark lost its mark",            m_brand_mark_gone,    "dash"),
     ("D18", "alerts.json left behind after the migration",  m_alerts_left_behind, "find"),
@@ -963,7 +952,7 @@ def unset_check(root, base):
     """A question skipped at setup is null and reads Not set (2026-10-28: take-home
     pay of $0 and a 1990 birth year went onto the page as facts). Null out take-home, the
     investing transfer, the everyday amount, the planning figure and the birth year in a copy: it has
-    to build, check clean, and say Not set in the figures table."""
+    to build, check clean, and say Not set in dashboards/figures.md."""
     ws = os.path.join(base, "unset")
     os.makedirs(ws); stage(root, ws)
     def flows(d):
@@ -976,13 +965,14 @@ def unset_check(root, base):
     rb = os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
     b = subprocess.run([sys.executable, rb, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     out = run("check_data.py", ["."], ws)
-    fin = open(os.path.join(ws, "FINANCE.md"), encoding="utf-8").read() if os.path.exists(os.path.join(ws, "FINANCE.md")) else ""
+    figp = os.path.join(ws, "dashboards", "figures.md")
+    fin = open(figp, encoding="utf-8").read() if os.path.exists(figp) else ""
     page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
     bad = [l.strip() for l in out.splitlines() if "✗" in l and "[" in l]
-    if b.returncode or bad or (fin and fin.count("Not set") < 6) or "const BORN = null" not in page:
+    if b.returncode or bad or fin.count("Not set") < 6 or "const BORN = null" not in page:
         return [f"  ✗ answers never given: rebuild exit {b.returncode}; " + ("; ".join(bad[:3]) or
-                f"{fin.count('Not set')} Not set in FINANCE.md, BORN {'null' if 'const BORN = null' in page else 'not null'}")]
-    return ["  ✓ answers never given: take-home, investing, everyday, planning figure and birth year null, built and checked clean, Not set in the figures table"]
+                f"{fin.count('Not set')} Not set in dashboards/figures.md, BORN {'null' if 'const BORN = null' in page else 'not null'}")]
+    return ["  ✓ answers never given: take-home, investing, everyday, planning figure and birth year null, built and checked clean, Not set in dashboards/figures.md"]
 
 
 def ready_check(root, base):

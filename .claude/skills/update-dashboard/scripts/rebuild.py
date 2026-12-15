@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clock import clock  # noqa: E402
 from flows import totals as flow_totals   # the plan's sums, read from its flows -- one place
 from flows import unset as flow_unset    # the numbers the user never gave
-NOT_SET = "Not set"                       # what the figures table says for one of them
+NOT_SET = "Not set"                       # what dashboards/figures.md says for one of them
 import layout                              # where each findata file lives (schema 6)
 import loans                               # what a borrower still owes, read from the ledgers -- one place
 import deposits                            # what went into the broker each month -- one place
@@ -993,8 +993,8 @@ def derive(d):
         "counterparty": next(({"name": doc["counterparty"]} for doc in d["accounts"].get("documents", [])
                               if doc.get("counterparty")), None),
     }
-    # The FIRE figures at the plan's own values (fire.py): the page shows them, the figures table
-    # in FINANCE.md is written from them, and check_render's R8 holds the page's own sums to them.
+    # The FIRE figures at the plan's own values (fire.py): the page shows them, dashboards/figures.md
+    # is written from them, and check_render's R8 holds the page's own sums to them.
     out["FIRE"] = fire.figures(out["INVEST"]["portfolio"], plan.get("planBase"), today, out["COAST_R"],
                                prof.get("born"), out["LIFE_TO"])
     # The savings rate and the years it takes at that rate (savings.py): what work delivered
@@ -1203,43 +1203,57 @@ def emptied(src, names):
     return src
 
 
-def sync_figures(root, out):
-    """FINANCE.md states every current figure once, in a keyed table that D15 checks against the
-    page. The table is a build product like the dashboards: its values follow findata/, its keys
-    and labels are the user's (a translated label survives)."""
-    fin = os.path.join(root, "FINANCE.md")
-    if not os.path.exists(fin):
-        return None
+FIGURES = "figures.md"   # dashboards/figures.md: today's figures, beside the page they come from
+
+# key, label, where it comes from. The keys are stable (D15 and the selftest read them); the
+# labels and sources are what a person reading the file is told.
+FIGURE_ROWS = (
+    ("plan_base", "Planning spend", "`plan.json` `planBase`, set by the user in Settings"),
+    ("fire_target", "FIRE target", "planning spend × 12 × 25 (FINANCE.md §1)"),
+    ("net_worth", "Net worth", "`INVEST.netWorth` + `FOREIGN.inHome`, all currencies"),
+    ("portfolio", "Portfolio", "`INVEST.portfolio` — the number FIRE is measured on"),
+    ("progress", "Progress", "portfolio ÷ target"),
+    ("gap", "Gap", "target − portfolio"),
+    ("invest_monthly", "Monthly contribution", "`funds.json` flows: `saving` to the broker"),
+    ("everyday", "Everyday", "`funds.json` flows: `everyday`"),
+    ("dry_powder", "Dry powder", "`INVEST.dryPct`"),
+)
+FIGURE_SHARES = {"progress", "dry_powder"}   # the two written as a share; the rest are amounts
+
+
+def figure_values(out):
+    """{key: the value as figures.md writes it}. A number the user never gave is Not set, and so is
+    everything that is a share of a missing planning figure (flows.unset)."""
     inv, pb = out["INVEST"], out["PLAN_BASE_DEFAULT"]
-    fj, plan = out["FOREIGN"], out["FUNDS"]["plan"]
-    nw = inv["netWorth"] + fj["inHome"]
-    port = inv["portfolio"]
-    tgt, F = out["FIRE"]["target"], out["FIRE"]
-    miss = flow_unset(plan)
-    val = {"plan_base": f"${pb:,} /mo", "fire_target": f"${tgt:,}", "net_worth": f"${nw:,}",
-           "portfolio": f"${port:,}",
-           "progress": f"{F['pct']}%", "gap": f"${F['gap']:,}",
-           "invest_monthly": f"${flow_totals(plan)['invest']:,}", "everyday": f"${flow_totals(plan)['everyday']:,}",
-           "dry_powder": f"{inv['dryPct']}%"} if pb is not None else None
-    if val is None:
-        # No planning figure: nothing that is a share of the target is a number yet.
-        val = {"plan_base": NOT_SET, "fire_target": NOT_SET, "progress": NOT_SET, "gap": NOT_SET,
-               "net_worth": f"${nw:,}", "portfolio": f"${port:,}",
-               "invest_monthly": f"${flow_totals(plan)['invest']:,}", "everyday": f"${flow_totals(plan)['everyday']:,}",
-               "dry_powder": f"{inv['dryPct']}%"}
+    plan, F = out["FUNDS"]["plan"], out["FIRE"]
+    tot, miss = flow_totals(plan), flow_unset(plan)
+    val = {"net_worth": f"${inv['netWorth'] + out['FOREIGN']['inHome']:,}", "portfolio": f"${inv['portfolio']:,}",
+           "invest_monthly": f"${tot['invest']:,}", "everyday": f"${tot['everyday']:,}",
+           "dry_powder": f"{inv['dryPct']}%"}
+    if pb is None:
+        val.update(plan_base=NOT_SET, fire_target=NOT_SET, progress=NOT_SET, gap=NOT_SET)
+    else:
+        val.update(plan_base=f"${pb:,} /mo", fire_target=f"${F['target']:,}",
+                   progress=f"{F['pct']}%", gap=f"${F['gap']:,}")
     if "invest" in miss:
         val["invest_monthly"] = NOT_SET
     if "everyday" in miss:
         val["everyday"] = NOT_SET
-    text, hits = open(fin, encoding="utf-8").read(), []
-    for key, v in val.items():
-        pat = re.compile(r'^(\| *' + key + r' *\|[^|]*\| *)([^|]*?)( *\|)', re.M)
-        if pat.search(text):
-            new_text = pat.sub(lambda m: m.group(1) + v + m.group(3), text, count=1)
-            if new_text != text:
-                hits.append(key); text = new_text
-    open(fin, "w", encoding="utf-8").write(text)
-    return hits
+    return val
+
+
+def figures_text(out):
+    """dashboards/figures.md, whole. Today's figures in one short file, so a question about one of
+    them is answered without reading FINANCE.md, which says how each is worked out and states none
+    of them (D15). Derived like the page: overwritten whole, and T1 holds it to findata/
+    (2026-12-15; until then the table sat inside FINANCE.md, with a checker and a sync seam of its own)."""
+    val = figure_values(out)
+    rows = "".join(f"| {k} | {label} | {val[k]} | {src} |\n" for k, label, src in FIGURE_ROWS)
+    return ("# Today's figures\n\n"
+            "> Built by `rebuild.py` from `findata/`, with the dashboard. Never edit it: the next\n"
+            "> rebuild overwrites it, and T1 says when it is not what the data builds. How each figure\n"
+            "> is worked out is in `FINANCE.md`.\n\n"
+            "| key | Figure | Value | Source |\n|---|---|---|---|\n" + rows)
 
 
 def run(root, write=False, template=None, say=None):
@@ -1345,10 +1359,19 @@ def run(root, write=False, template=None, say=None):
             open(path, "w", encoding="utf-8").write(src)
             emit(f"    written. Run the checkers.")
             res["written"].append(os.path.join("dashboards", fn))
-    if write:
-        hits = sync_figures(root, out)
-        if hits:
-            emit(f"\n  FINANCE.md: figures updated — " + ", ".join(hits))
+    if not template:
+        fig_path, fig = os.path.join(root, "dashboards", FIGURES), figures_text(out)
+        old = open(fig_path, encoding="utf-8").read() if os.path.exists(fig_path) else None
+        emit(f"\n  {FIGURES}")
+        if old == fig:
+            emit("    ✓ in sync")
+        else:
+            emit("    → " + ("written" if old is None else "replaced"))
+            total_changes += 1
+            if write:
+                os.makedirs(os.path.dirname(fig_path), exist_ok=True)
+                open(fig_path, "w", encoding="utf-8").write(fig)
+                res["written"].append(os.path.join("dashboards", FIGURES))
     if not write and not template and total_changes:
         emit(f"\n  {total_changes} change(s) NOT written. Re-run with --write to apply.")
     elif not total_changes and not template:

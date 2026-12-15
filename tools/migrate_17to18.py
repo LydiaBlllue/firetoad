@@ -6,13 +6,12 @@
 What changed in 18 (2026-11-02, FINANCE.md §3b): the preset funds are gone. From `funds.json`: the
 `funds` list, any saving flow that names one, and the leftover routing and claim notes. What is
 removed is kept, whole, in `decisions/2026-11-02-funds-parked.json`, so custom funds can start from
-it. The workspace's figures table loses its goal row. `profile.json` becomes "schema": 18.
+it. `profile.json` becomes "schema": 18.
 
 Safe to run twice: a workspace already at 18 is left alone.
 """
 import json
 import os
-import re
 import sys
 
 TOOL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -60,10 +59,6 @@ def main(argv):
             fj["asof_note"] = fj["asof_note"].replace(", two named funds", "")
         dump(fp, fj)
         print(f"→ funds.json: removed {len(funds)} fund(s), {len(flows)} flow(s); kept in decisions/")
-    tp = os.path.join(ws, "FINANCE.md")
-    if os.path.exists(tp):
-        t = open(tp, encoding="utf-8").read()
-        open(tp, "w", encoding="utf-8").write(re.sub(r"\| travel_goal \|.*\n", "", t))
     prof["schema"] = 18
     dump(pp, prof)
     print("→ profile.json: schema 18")
