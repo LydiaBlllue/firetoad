@@ -213,17 +213,22 @@ def by_bank(lang, groups):
     table, the state far right in bold amber). A bank whose rows are all up to date is its name
     and one row that says so. A row still to fetch carries a ? beside its name: the bank's own
     way to download it (parsers/support.py), in a box over the page that the panel opens and
-    closes (panel.html), so nothing below moves."""
+    closes (panel.html), so nothing below moves.
+
+    The data-check-* attributes are for the selftest, which reads the rows by them and never by
+    a class (2026-12-15: the list became li from tr, and a check that looked for tr.todo found
+    none and took that for nothing missing). They say what a row is, not how it looks, so they
+    stay when the look changes; tests/test_check_markers.py ties them to what the selftest reads."""
     out = []
     for inst, g in groups.items():
         rows = g["rows"]
         if all(r[2] == "done" for r in rows):
             rows = [("", "", "done", "")]
         items = "".join(
-            f'<li class="{c}"><span class="mk" aria-hidden="true">{MARK[c]}</span><div>'
-            + (f'<span class="nm">{e(n)}</span>{ask_how(lang, h)}<div class="sub">{w}</div>' if n else f'<span class="nm">{done_said(lang)}</span>')
+            f'<li class="{c}" data-check-need="{c}"><span class="mk" aria-hidden="true">{MARK[c]}</span><div>'
+            + (f'<span class="nm" data-check-name>{e(n)}</span>{ask_how(lang, h)}<div class="sub">{w}</div>' if n else f'<span class="nm">{done_said(lang)}</span>')
             + '</div></li>' for n, w, c, h in rows)
-        out.append(f'<div class="grp">{e(inst)}</div><ul class="need">{items}</ul>')
+        out.append(f'<div class="grp">{e(inst)}</div><ul class="need" data-check-list="need">{items}</ul>')
     return "".join(out)
 
 
@@ -311,14 +316,14 @@ def drop_zone(lang, st, root):
         if r["label"]:
             ready += 1
             more = export_new(lang, r, reg, fresh, shown) if identify.export_of(r["doc"] or {}) else ""
-            items.append(f'<tr class="ok"><td>{e(n)}</td><td class="is">{e(r["label"])}{more}</td>{rm}</tr>')
+            items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(r["label"])}{more}</td>{rm}</tr>')
         elif r["code"] == "new_export" and export_label(lang, r["path"]):
             ready += 1                  # its first file: the import adds the account and the document
-            items.append(f'<tr class="ok"><td>{e(n)}</td><td class="is">{e(export_label(lang, r["path"]))}'
+            items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(export_label(lang, r["path"]))}'
                          f'{export_new(lang, r, reg, fresh, shown)}</td>{rm}</tr>')
         elif r["pending"]:
             ready += 1                  # the import reads it, whatever the page has seen yet
-            items.append(f'<tr class="wait"><td>{e(n)}</td><td class="is">{e(t(lang, "reading"))}</td>{rm}</tr>')
+            items.append(f'<tr class="wait" data-check-file="wait"><td>{e(n)}</td><td class="is">{e(t(lang, "reading"))}</td>{rm}</tr>')
         else:
             # Three things, said apart (2026-12-15: all were a red "Not recognised", a question the
             # user could answer looking like a failure): a file that can never be imported as it is
@@ -326,18 +331,18 @@ def drop_zone(lang, st, root):
             # cannot read yet, grey, kept; and a file the user can name, a question, in amber.
             why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else ""
             if identify.never(r, reg):
-                items.append(f'<tr class="never"><td>{e(n)}</td><td class="is">{e(t(lang, "file_never"))}'
+                items.append(f'<tr class="never" data-check-file="never"><td>{e(n)}</td><td class="is">{e(t(lang, "file_never"))}'
                              f'<small>{e(t(lang, "sentence_gap").join(x for x in (why, t(lang, "file_never_bin")) if x))}</small></td>{rm}</tr>')
                 continue
             q = ask(lang, r, reg)
             cls, said = ("later", "file_later") if r["code"] == "pypdf" else ("asks", "file_asks") if q else ("never", "file_never")
-            items.append(f'<tr class="{cls}"><td>{e(n)}</td><td class="is">{e(t(lang, said))}<small>{e(why)}</small>'
+            items.append(f'<tr class="{cls}" data-check-file="{cls}"><td>{e(n)}</td><td class="is">{e(t(lang, said))}<small>{e(why)}</small>'
                          f'{q}</td>{rm}</tr>')
     out = (f'<div class="drop" id="drop"><b>{e(t(lang, "drop"))}</b>'
            f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick" accept="{e(",".join(identify.ACCEPTS))}"></label>'
            f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')
     if items:
-        out += (f'<table class="tbl" id="infolder"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th><th></th></tr>'
+        out += (f'<table class="tbl" id="infolder" data-check-list="files"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th><th></th></tr>'
                 + "".join(items) + '</table><p class="note" id="rmnote"></p>')
     return out, len(files), ready
 
@@ -520,12 +525,12 @@ def done_head(lang, rec, days, short=()):
     cannot list different things; the way back to step 1 is a link."""
     d = (rec or {}).get("date") or ""
     if not re.match(r"\d{4}-\d{2}-\d{2}$", d):
-        return f'<h2>{e(t(lang, "v4_h"))}</h2>'
+        return f'<h2 data-check-done="plain">{e(t(lang, "v4_h"))}</h2>'
     if short:
         groups = {}
         for inst, name, what, how in short:
             groups.setdefault(inst, {"rows": []})["rows"].append((name, what, "todo", how))
-        return (f'<h2 id="doneshort">{e(t(lang, "done_short_h", n=len(short)))}</h2>'
+        return (f'<h2 id="doneshort" data-check-done="short">{e(t(lang, "done_short_h", n=len(short)))}</h2>'
                 + by_bank(lang, groups) +
                 f'<p class="q"><a class="back1" href="#v1" data-go="1">{e(t(lang, "done_short_back"))}</a></p>')
     m = int(d[5:7])
@@ -533,7 +538,7 @@ def done_head(lang, rec, days, short=()):
     n = streak.months(days)
     run = f'<p class="q">{e(t(lang, "done_run", n=n))}</p>' if n >= 2 else ""
     toad = TOAD.replace("<svg ", '<svg class="toad" ', 1)      # the logo's toad (below); the class is what the page sizes and hops
-    return f'<div class="donehd">{toad}<div><h2>{e(t(lang, "done_h", month=name))}</h2>{run}</div></div>'
+    return f'<div class="donehd">{toad}<div><h2 data-check-done="complete">{e(t(lang, "done_h", month=name))}</h2>{run}</div></div>'
 
 
 def binned(lang, job):

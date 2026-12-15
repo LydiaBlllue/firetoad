@@ -373,3 +373,22 @@ class Templates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StandIn(Folder):
+    """FIRETOAD_TEST_TRASH: the selftest's folder for the Trash (2026-12-15). Every copy it starts
+    inherits it, so a check's import that bins a file never reaches the computer's Trash."""
+
+    def test_a_file_goes_to_the_folder_named_and_the_trash_is_not_asked(self):
+        with mock.patch.dict(os.environ, {"FIRETOAD_TEST_TRASH": self.bin}):
+            res = trash.run(self.ws, "wrong.pdf")
+        self.assertTrue(res["trashed"])
+        self.assertFalse(self.there("inbox/wrong.pdf"))
+        self.assertEqual(os.listdir(self.bin), ["wrong.pdf"])
+        self.moved.assert_not_called()
+
+    def test_without_it_the_trash_is_asked(self):
+        env = {k: v for k, v in os.environ.items() if k != "FIRETOAD_TEST_TRASH"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            trash.run(self.ws, "wrong.pdf")
+        self.moved.assert_called_once()

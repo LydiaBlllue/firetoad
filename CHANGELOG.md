@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **A double click on a question card no longer skips the next one.** The second press landed on
+  the card already leaving and moved on again, so the card after it was never seen.
+- **The self-test reads the import panel by marks made for it.** Step 1's list, Done, the files
+  being read and the import's result carry `data-check-*` attributes that say what each thing
+  is; the self-test reads only those, never how a row is drawn, and says so plainly when it
+  cannot find a list instead of taking that for nothing missing. A unit test holds the two
+  sides to the same marks. It no longer presses the same question card twice on a busy computer.
+- **The self-test never reaches the computer's Trash.** A file a check's import moves to the
+  Trash goes to a folder of the run instead (`FIRETOAD_TEST_TRASH`, read by `trash.py`).
+
 ## 1.11.0 — 2026-12-15
 
 1.10.2 was prepared but not published: what it held is here, as it now works.
