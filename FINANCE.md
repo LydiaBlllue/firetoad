@@ -211,7 +211,7 @@ repaid, a loan's principal.
   cash are never spread.
 - **A month the user says was not usual is left out of every comparison** — a move, a long trip,
   a one-off repair (`plan.json` `skipMonths`, with the reason). It still counts in its own total
-  and the year's. The user leaves a closed month out, or counts it again, from its bar on Year
+  and the year's. The user leaves a closed month out, or counts it again, from its bar on Yearly spending
   (`skip_month.py`, D35); a month the tool leaves out by itself (§4a) is not theirs to count.
 - **Money sent to someone nobody named** is a transfer until the user says otherwise, because a
   program cannot tell a parent from the user's own account abroad; answered with a category
@@ -568,8 +568,8 @@ Debts → liability; a foreign-currency account → asset · abroad, role per ac
   `card_interest.csv` (0.00 included). Never read off a merchant name. The first import after
   1.0.1 reads it out of every card statement already in `archive/`. It stays spending where the
   statement lists it as a row; the file only says how much was interest. Shown only when there is
-  some: Home's first fill card (the last 12 months, split by card), a line in the Year's *What
-  stands out*, and an amber dot on Year while the newest statement of any card charged interest.
+  some: Home's first fill card (the last 12 months, split by card), a line in Yearly spending's *What
+  stands out*, and an amber dot on Yearly spending while the newest statement of any card charged interest.
   No rate is read, and the page never says what to do.
 - **Government pensions** in the drawdown: `plan.json` `retirement.pensions`, each
   `{name, monthly, from, asof}` — CPP and OAS as the user gives them, in today's dollars, said by
