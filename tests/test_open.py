@@ -321,7 +321,7 @@ class SetUp(Asks, unittest.TestCase):
 
     def test_the_first_view_s_way_on_is_a_link_in_the_same_tab(self):
         page = self.get("/panel")[2]                            # nothing to do: the first view's button is the dashboard
-        m = re.search(r'<div class="act">(<a class="btn primary" href="[^"]*"[^>]*>)', page)
+        m = re.search(r'<div class="act end">(<a class="btn primary" href="[^"]*"[^>]*>)', page)
         self.assertTrue(m, "the first view's button")
         self.assertNotIn("target=", m.group(1))
 

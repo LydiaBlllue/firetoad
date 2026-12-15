@@ -320,9 +320,19 @@ def drop_zone(lang, st, root):
             ready += 1                  # the import reads it, whatever the page has seen yet
             items.append(f'<tr class="wait"><td>{e(n)}</td><td class="is">{e(t(lang, "reading"))}</td>{rm}</tr>')
         else:
-            why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else t(lang, "not_read")
-            items.append(f'<tr class="bad"><td>{e(n)}</td><td class="is">{e(t(lang, "not_read"))}<small>{e(why)}</small>'
-                         f'{ask(lang, r, reg)}</td>{rm}</tr>')
+            # Three things, said apart (2026-12-15: all were a red "Not recognised", a question the
+            # user could answer looking like a failure): a file that can never be imported as it is
+            # (identify.never), grey, and the import moves it to the Trash; a PDF this computer
+            # cannot read yet, grey, kept; and a file the user can name, a question, in amber.
+            why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else ""
+            if identify.never(r, reg):
+                items.append(f'<tr class="never"><td>{e(n)}</td><td class="is">{e(t(lang, "file_never"))}'
+                             f'<small>{e(t(lang, "sentence_gap").join(x for x in (why, t(lang, "file_never_bin")) if x))}</small></td>{rm}</tr>')
+                continue
+            q = ask(lang, r, reg)
+            cls, said = ("later", "file_later") if r["code"] == "pypdf" else ("asks", "file_asks") if q else ("never", "file_never")
+            items.append(f'<tr class="{cls}"><td>{e(n)}</td><td class="is">{e(t(lang, said))}<small>{e(why)}</small>'
+                         f'{q}</td>{rm}</tr>')
     out = (f'<div class="drop" id="drop"><b>{e(t(lang, "drop"))}</b>'
            f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick" accept="{e(",".join(identify.ACCEPTS))}"></label>'
            f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')
@@ -526,6 +536,15 @@ def done_head(lang, rec, days, short=()):
     return f'<div class="donehd">{toad}<div><h2>{e(t(lang, "done_h", month=name))}</h2>{run}</div></div>'
 
 
+def binned(lang, job):
+    """What the app's import just moved to the Trash (update.bin_unreadable), said on Done by
+    name: the user put those files in, and is told where they went."""
+    r = (job or {}).get("result") or {}
+    if not (job or {}).get("done") or (job or {}).get("verb") != "import" or not r.get("trashed"):
+        return ""
+    return f'<p class="note">{e(t(lang, "done_binned", files=t(lang, "list_sep").join(r["trashed"])))}</p>'
+
+
 def step5(lang, rec, base):
     if not rec:
         return f'<p class="foot">{e(t(lang, "no_import"))}</p>'
@@ -542,7 +561,7 @@ def step5(lang, rec, base):
     if nw:
         out.append(f'<tr><td>{e(t(lang, "done_nw"))}</td><td>{e(nw.get("from"))} → {e(nw.get("to"))}</td></tr>')
     out.append('</table>')
-    out.append(f'<div class="act"><a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a></div>')
+    out.append(f'<div class="act end"><a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a></div>')
     return "".join(out)
 
 
@@ -793,7 +812,7 @@ def way_on(lang, items, v3_h, base):
     page. One rule for step 1 and for step 2 with nothing to import (2026-12-07: step 2 had no
     button there, only the bar at the top)."""
     if items:
-        return f'<button type="button" class="btn primary" data-go="2">{e(v3_h)}</button>'
+        return f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "next_to", what=v3_h))}</button>'
     return f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
 
 
@@ -835,7 +854,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     # that can be read, else what is waiting to be categorized, else the page
     on = way_on(lang, items, v3_h, base)
     # it opens step 2, which looks first: it says so ("Check 3 files"), not "Import" (2026-12-11)
-    v1_next = f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "v1_go", n=ready))}</button>' if ready else on
+    v1_next = f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "next_to", what=t(lang, "v1_go", n=ready)))}</button>' if ready else on
     # step 2 carries the same way on, shown when there is nothing to import: from the start when
     # nothing in the folder can be read, else by the page once its look finds nothing
     v2_next = f'<span id="v2next"{" hidden" if ready or items else ""}>{on if not items else ""}</span>'
@@ -858,9 +877,9 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_HEAD}}": done_head(lang, rec, import_days(root), need),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come
-            "{{V1_NEXT}}": f'<div class="act">{v1_next}</div>', "{{V2_NEXT}}": v2_next,
+            "{{V1_NEXT}}": f'<div class="act end">{v1_next}</div>', "{{V2_NEXT}}": v2_next,
             "{{QUESTIONS}}": questions(lang, q, bool(ready)), "{{FILED}}": merchants_list(lang, root),
-            "{{STEP5}}": step5(lang, rec, base),
+            "{{STEP5}}": binned(lang, job) + step5(lang, rec, base),
             # what the look found, for the rows on step 2; its questions are QDATA's
             "{{LOOK}}": json.dumps({k: v for k, v in look.items() if k != "questions"}, ensure_ascii=False).replace("</", "<\\/") if look else "null",
             "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint")) if ready else "",

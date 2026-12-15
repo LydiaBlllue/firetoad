@@ -19,6 +19,7 @@ SCRIPTS = os.path.join(_paths.SKILLS, "local-app", "scripts")
 for _skill in ("local-app", "fetch-statements", "monthly-import"):
     sys.path.insert(0, os.path.join(_paths.SKILLS, _skill, "scripts"))
 import panel  # noqa: E402
+import identify  # noqa: E402
 import strings  # noqa: E402
 
 TEMPLATES = os.path.join(_paths.ROOT, "templates", "panel")
@@ -104,6 +105,56 @@ class ABankAtATime(unittest.TestCase):
         self.assertIn(".hq .pop{position:absolute;left:28px;top:calc(100% - 2px);", page)   # under its row, over the page
         self.assertIn("document.querySelectorAll('.hq .q[aria-expanded=\"true\"]')", page)
         self.assertIn("if (ev.key === 'Escape') shutAll(null);", page)
+
+
+class FilesNothingNames(unittest.TestCase):
+    """A file nothing names is one of three, said apart (2026-12-15)."""
+    REG = {"documents": [{"key": "Chequing 4471", "parser": "bmo_banking"}], "accounts": []}
+
+    def row(self, code, kind="pdf", name="x.pdf"):
+        return {"name": name, "path": "/nowhere/" + name, "code": code, "kind": kind, "label": None, "pending": False}
+
+    def test_what_can_never_be_imported(self):
+        never = lambda *a: identify.never(self.row(*a), self.REG)
+        self.assertTrue(never("empty", "csv", "x.csv"))
+        self.assertTrue(never("not_yet", "csv", "x.csv"))
+        self.assertTrue(never("no_shot_doc", "image", "x.png"))
+        self.assertTrue(never("no_ofx_doc", "ofx", "x.ofx"))             # no OFX document to be
+        self.assertFalse(never("unread"))                                # a PDF document it could be: asked
+        self.assertTrue(identify.never(self.row("unread"), {"documents": []}))
+        self.assertFalse(never("pypdf"))                                 # this computer, not the file
+        self.assertFalse(never("new_account"))
+        self.assertFalse(never("ambiguous"))
+        self.assertFalse(identify.never(dict(self.row("empty"), label="Chequing"), self.REG))
+
+    def test_the_three_are_said_apart_and_none_in_red(self):
+        for cls, said in (("never", "不会导入"), ("later", "暂时读不了"), ("asks", "要你选账户")):
+            self.assertEqual(strings.t("zh", "file_" + cls), said)
+        page = read("panel.html")
+        self.assertIn("table.tbl tr.asks td.is{color:var(--warn)", page)
+        self.assertIn("table.tbl tr.never td.is,table.tbl tr.later td.is{color:var(--muted)", page)
+        self.assertNotIn("not_read", strings.S)
+
+    def test_done_names_what_went_to_the_trash(self):
+        job = {"verb": "import", "done": True, "result": {"trashed": ["a.png", "b.csv"]}}
+        self.assertEqual(panel.binned("zh", job), '<p class="note">以下文件无法导入，已移到废纸篓：a.png、b.csv。</p>')
+        self.assertEqual(panel.binned("zh", dict(job, done=False)), "")
+        self.assertEqual(panel.binned("zh", dict(job, verb="sync")), "")
+        self.assertEqual(panel.binned("zh", None), "")
+
+
+class TheWayOn(unittest.TestCase):
+    """A step's way on is bottom right and says it goes on (2026-12-15)."""
+
+    def test_it_says_next_and_what(self):
+        self.assertEqual(strings.t("zh", "next_to", what=strings.t("zh", "v1_go", n=3)), "下一步：检查 3 个文件 \u2192")
+        self.assertIn("下一步：归类", panel.way_on("zh", [{}], "归类 1 笔转账", ""))
+        self.assertNotIn("下一步", panel.way_on("zh", [], "", ""))       # the dashboard is not a step
+
+    def test_it_is_on_the_right(self):
+        page = read("panel.html")
+        self.assertIn(".act.end{justify-content:flex-end}", page)
+        self.assertIn('<div class="act end">\n      <button type="button" class="btn primary big" id="go"', page)
 
 
 class Steps(unittest.TestCase):

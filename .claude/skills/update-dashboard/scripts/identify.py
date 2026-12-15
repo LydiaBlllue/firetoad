@@ -125,6 +125,23 @@ def _family(parser):
     return "pdf" if parser in PDF_PARSERS else None
 
 
+def never(r, reg):
+    """Whether a file nothing names can never be imported as it is, whatever the user answers:
+    nothing in it to import, a kind nothing reads yet, or nothing it could be — no registered
+    document whose reader could read it (`fits`), a picture when no account is kept from one.
+    The panel says "will not be imported" beside it, and the app's import moves it to the Trash
+    once it has written (update.bin_unreadable, 2026-12-15: they stayed in the folder month after
+    month, in red). A file the user can still name, and a PDF this computer cannot read yet, are
+    not: an answer, or the reader, makes them importable."""
+    if r.get("label") or r.get("pending"):
+        return False
+    if r["code"] in ("empty", "not_yet"):
+        return True
+    if r["code"] in ("unread", "no_shot_doc", "no_ofx_doc"):
+        return r.get("kind") == "image" or not any(fits(d, r["path"]) for d in reg.get("documents") or [])
+    return False
+
+
 def fits(doc, path):
     """Whether this document's reader could read this file. The user is never offered, and
     choose() refuses, a document whose reader cannot (2026-12-06: an OFX download pointed at a

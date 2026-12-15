@@ -127,7 +127,10 @@ file's to say first.
 **`trash.py`** (update-dashboard scripts, 2026-12-08) takes one file out of `inbox/`, into the
 computer's Trash — never deleted for good, and nothing in `findata/` or `archive/` is its to
 move. It is *Remove* beside every file the panel and the setup list (`POST /api/trash`): a file
-added by mistake, a duplicate an import held back, a closed account's statement. It replaced a
+added by mistake, a duplicate an import held back, a closed account's statement. The app's import
+calls it too, once it has written, for every file that can never be imported as it is
+(`identify.never`, `update.bin_unreadable`, 2026-12-15), and Done names them; the chat's import
+stops on such a file and asks instead. It replaced a
 mark, "not to be imported", that left the file in the folder and had every reader of the folder
 leave it out (the maintainer: delete the file, and keep only that); a mark an earlier version
 kept is dropped when the answers are read, so such a file is listed again. With it the import's

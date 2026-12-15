@@ -1886,6 +1886,22 @@ def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_u
     return verbs.result(summary, rc, lines)
 
 
+def bin_unreadable(ws, say):
+    """The app's import, once it has written: every file in the folder that can never be imported
+    as it is (identify.never) goes to the Trash, said by name — never deleted for good, and a file
+    the user can still name stays (2026-12-15, the maintainer: they stayed in the folder, in red,
+    every month). The chat's import stops on an unnamed file and asks instead, so it never comes
+    here. Returns the names that went."""
+    import trash
+    gone, reg = [], identify.load_register(ws.root)        # as written: the import may have added documents
+    for r in identify.inbox(ws.root, read=False):
+        if identify.never(r, reg) and not trash.run(ws.root, r["name"])["rc"]:
+            gone.append(r["name"])
+    if gone:
+        say("  to the Trash, as they cannot be imported: " + ", ".join(gone))
+    return gone
+
+
 def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     """(rc, summary) — the import itself, printing through `say`."""
     plan = Plan()
@@ -1993,6 +2009,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
         say(f"  card interest recorded for {len(plan.interest)} statement(s) already filed.")
     if not (plan.archive or plan.delete):
         say("  nothing to import.")
+        if write and leave_unnamed:
+            summary["trashed"] = bin_unreadable(ws, say)
         return 0, summary
     summary["ai"] = ask_ai(root, plan, say)
     summary["asked"] = [d["what"] for d in plan.decisions]
@@ -2057,6 +2075,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     summary["findings"] = findings
     lap("checks")
     summary["seconds"] = secs
+    if leave_unnamed:
+        summary["trashed"] = bin_unreadable(ws, say)
     afterwrite.reseed(root)
     snapshots.drop(root)     # finished: the copy was only for a write that fails
     say("")
