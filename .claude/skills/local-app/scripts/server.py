@@ -83,8 +83,6 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                            updates.check_now            {"check": true}: Check for Updates, by hand (GitHub only);
                            selfupdate (app.py hooks)    {"install": true}: Update Now — download and check the
                                                         newest version, then quit and open it (packaged app)
-  GET  /api/tool           —                            how the folder's copy of the tool compares with the
-                                                        app's (app.py tool_state: same / differs / newer)
   POST /api/sync           tools/sync.py                refreshes the folder's copy from the app's (a job)
   GET  /api/events         server-sent events of the running job: line / done
   GET  /api/job            the running or last job: its lines so far and, when done, its result
@@ -1182,8 +1180,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, confirm.merchants(app.root), t0)
             if path == "/api/job":
                 return self._json(200, True, app.job.public() if app.job else None, t0)
-            if path == "/api/tool":
-                return self._json(200, True, app.tool, t0)
             if path == "/api/ai":
                 return self._json(200, True, ai.status(app.root), t0)
             if path == "/api/updates":
