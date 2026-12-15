@@ -98,7 +98,7 @@ def bank_how(lang, bank, parser):
     fmt = "ofx" if parser == "ofx" else ("csv" if parser == "csv" else "pdf")
     h = _support_how(lang, bank, fmt)
     if h:
-        return e(bank) + " — " + e(h) + e(full_stop(lang)) + e(t(lang, "how_tail"))
+        return e(h) + e(full_stop(lang)) + e(t(lang, "how_tail"))      # the bank's name is the heading above
     return e(t(lang, "how_bank_generic", bank=bank))
 
 
@@ -193,24 +193,37 @@ def need_table(lang, st, base=""):
 
 
 def done_said(lang):
-    return f'<span class="ck" aria-hidden="true">\u2713</span> {e(t(lang, "up_to_date"))}'
+    return e(t(lang, "up_to_date"))
+
+
+# One mark a row, left of its name, all the same size (2026-12-15, the maintainer chose it): a
+# dashed ring for a file still to fetch, a ring with a check for one up to date, a page for one
+# added and not yet imported — grey, for it is not done until the import reads it.
+MARK = {
+    "todo": '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4"/></svg>',
+    "done": '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.6 10.2l2.4 2.4 4.4-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "in": '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M5.5 2.8h6l3.5 3.5v10.9H5.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.3 2.8v3.7h3.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+}
 
 
 def by_bank(lang, groups):
-    """Step 1's table and Done's: a heading a bank, its rows under it (need_table). A bank whose
-    rows are all up to date is the heading with the check. A row whose file is still to fetch
-    carries a ? beside its name: the bank's own way to download it (parsers/support.py), in a
-    box over the page that the panel opens and closes (panel.html), so nothing below moves —
-    it was a fold under the table that pushed the page down (2026-12-15, the maintainer)."""
+    """Step 1's list and Done's: a bank's name over its rows (need_table), each row a mark, the
+    name, and under it what it is waiting for, in grey — the mark is the only colour, so the
+    eye reads down one column instead of across the card (2026-12-15; it was a two-column
+    table, the state far right in bold amber). A bank whose rows are all up to date is its name
+    and one row that says so. A row still to fetch carries a ? beside its name: the bank's own
+    way to download it (parsers/support.py), in a box over the page that the panel opens and
+    closes (panel.html), so nothing below moves."""
     out = []
     for inst, g in groups.items():
         rows = g["rows"]
         if all(r[2] == "done" for r in rows):
-            out.append(f'<div class="grp"><b>{e(inst)}</b><span class="st done">{done_said(lang)}</span></div>')
-            continue
-        out.append(f'<div class="grp"><b>{e(inst)}</b></div><table class="tbl need">'
-                   + "".join(f'<tr class="{c}"><td>{e(n)}{ask_how(lang, h)}</td><td>{w}</td></tr>'
-                             for n, w, c, h in rows) + '</table>')
+            rows = [("", "", "done", "")]
+        items = "".join(
+            f'<li class="{c}"><span class="mk" aria-hidden="true">{MARK[c]}</span><div>'
+            + (f'<span class="nm">{e(n)}</span>{ask_how(lang, h)}<div class="sub">{w}</div>' if n else f'<span class="nm">{done_said(lang)}</span>')
+            + '</div></li>' for n, w, c, h in rows)
+        out.append(f'<div class="grp">{e(inst)}</div><ul class="need">{items}</ul>')
     return "".join(out)
 
 

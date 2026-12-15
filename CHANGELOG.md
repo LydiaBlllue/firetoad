@@ -2,12 +2,13 @@
 
 ## Unreleased
 
-- **Step 1 of the monthly import is easier to read.** The files to fetch are listed a bank at a
-  time, the bank's name over its accounts, in larger type. An account that is up to date has a
-  green check; one that is missing something says what, in amber ("Missing October, November").
-  How to download a file is a small ? beside its account, which opens the bank's own steps over
-  the page instead of a fold that pushed everything below it down. "An account you no longer
-  use?" is said once under the list, not under every account that is behind.
+- **Step 1 of the monthly import is easier to read.** The files to fetch are a list, a bank at a
+  time: a mark beside each account — a dashed ring while something is missing, a check when it
+  is up to date, a grey page for a file added and not yet imported — and under the name, in grey,
+  what it is waiting for. Three months or more in a row are one span ("Missing Oct–Dec"). How to
+  download a file is a small ? beside its account, which opens the bank's own steps over the page
+  instead of a fold that pushed everything below it down. "An account you no longer use?" is said
+  once under the list. The Done screen lists what is still missing the same way.
 - **Today's figures have a small file of their own.** `dashboards/figures.md` is written with the
   dashboard, and holds net worth, the FIRE target, progress and the rest. `FINANCE.md` now only
   says how each one is worked out. To answer a question about one of them, a chat reads a few

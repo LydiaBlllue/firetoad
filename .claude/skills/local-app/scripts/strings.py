@@ -521,7 +521,26 @@ def month(lang, m):
 
 
 def months(lang, ms):
-    return t(lang, "list_sep").join(month(lang, m) for m in (ms or []))
+    """Three or more months in a row as one span, the rest one by one: 'Oct–Dec', 「10–12月」,
+    「9月、11月」 (2026-12-15: three months spelled out were the longest thing on step 1's rows)."""
+    def nxt(m):
+        y, mo = int(m[:4]), int(m[5:7])
+        return f"{y + mo // 12}-{mo % 12 + 1:02d}"
+    runs = []
+    for m in sorted(set(ms or [])):
+        if runs and len(m) == 7 and nxt(runs[-1][-1]) == m:
+            runs[-1].append(m)
+        else:
+            runs.append([m])
+    said = []
+    for r in runs:
+        if len(r) < 3:
+            said += [month(lang, m) for m in r]; continue
+        a, b = month(lang, r[0]), month(lang, r[-1])
+        if r[0][:4] == r[-1][:4] and a.endswith("月") and b.endswith("月"):
+            a = a[:-1]                                   # 10–12月, not 10月–12月
+        said.append(a + "\u2013" + b)
+    return t(lang, "list_sep").join(said)
 
 
 def day(lang, iso):

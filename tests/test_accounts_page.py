@@ -218,7 +218,7 @@ class ThePanel(unittest.TestCase):
         self.assertEqual(len(need), 2)
         self.assertEqual(html.count("有账户不再使用？"), 1)
         self.assertIn('<a href="/t/abc/?lang=zh#p=acct">在看板的「账户」页关闭它，就不再提醒。</a>', html)
-        self.assertGreater(html.index("有账户不再使用"), html.rindex("</table>"))
+        self.assertGreater(html.index("有账户不再使用"), html.rindex("</ul>"))
 
     def test_nothing_asked_says_nothing_about_closing(self):
         st = dict(self.ST, balances=[], statements=[dict(self.ST["statements"][0], state="ok",
