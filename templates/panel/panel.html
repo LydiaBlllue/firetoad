@@ -140,6 +140,9 @@ details.more[open] summary::before{content:"\2212 "}
 .dropped .no{color:var(--bad)}
 .tbl tr.wait td:last-child{color:var(--muted)}
 .ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+/* what the answer did is said in the ink of the page, though the cell it sits in is a file not
+   named, in red; only a failure keeps the red (2026-12-15: "attached" was said in red, as an error) */
+.ask .note{color:var(--ink-2);font-weight:400}.ask .note.bad{color:var(--bad);font-weight:600}
 .ask select{max-width:100%}
 ul.files{list-style:none;font-size:12.5px;margin-top:4px}
 ul.files li{padding:4px 0;border-top:1px solid var(--border)}
@@ -1113,7 +1116,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       var choice = sel.value;
       if (!choice || running) return;
       go.disabled = true; sel.disabled = true;
-      var again = function(text){ go.disabled = false; sel.disabled = false; msg.textContent = text; };
+      var again = function(text){ go.disabled = false; sel.disabled = false; msg.className = 'note bad'; msg.textContent = text; };
+      msg.className = 'note';
       if (choice.indexOf('doc:') === 0) {
         msg.textContent = T.ask_saving;
         api('POST', '/api/identify', {file: file, choice: choice}).then(function(r){
@@ -1132,9 +1136,14 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           if (res.done === 'added') msg.textContent = T.attach_added;
           else {
             var name = sel.options[sel.selectedIndex].text, af = res.after || {}, bf = res.before || {};
-            msg.textContent = bf.balance != null && af.balance != null
+            // The import that follows the attach can stop for what the file does not say (a
+            // Wealthsimple cash download's balance, asked in step 2): the account is attached and
+            // nothing is imported yet, so no balance is said (2026-12-15: it said "the statement
+            // says  on ", blank, and "replaces the balance you typed" when none was typed).
+            msg.textContent = !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later, {name: name})
+              : bf.balance != null
               ? fmtS(T.attach_done, {name: name, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
-              : fmtS(T.attach_done_none, {name: name, after: af.balance != null ? money2(af.balance) : '', date: af.asof || ''});
+              : fmtS(T.attach_done_none, {name: name, after: money2(af.balance), date: af.asof || ''});
           }
           // the sentence stays until the user has read it; the page then moves on
           var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };

@@ -11,6 +11,8 @@
   no running balance, so the first import after attaching it stopped for the balance the app
   shows — and only the chat could give it, so every import stopped. The monthly import now asks
   for it right under the stop, checks again with it, and imports with it.
+  Attaching such a file no longer says "the statement says  on " with the amount and the date
+  blank: it says the account is attached and is imported in the next step.
 - **Attaching a download keeps the broker's account number.** Attaching Wealthsimple's cash
   download to a cash account replaced the number the broker's exports list it by with the one the
   download prints, and the next activities export stopped on an account "not registered". The
