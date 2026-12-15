@@ -1,7 +1,33 @@
 # Changelog
 
-## Unreleased
+## 1.11.0 — 2026-12-15
 
+1.10.2 was prepared but not published: what it held is here, as it now works.
+
+- **Wealthsimple's cash accounts are read from their own download.** Wealthsimple now gives
+  three activity files — investing, cash and credit card — and the cash one was not recognised.
+  It is read now: every account in it, card purchases as spending, a failed transfer left out.
+  The download carries no running balance, so the first import asks, right where it stops, for
+  the balance your banking app shows, checks again with it, and starts the books from it.
+  Attaching the download to an account keeps the number the broker's exports know it by. What
+  reached the broker each month is counted where the deposit lands, so a month is no longer
+  missing from it.
+- **Interactive Brokers is read.** Its activity statement (CSV) is recognised by what it says:
+  the account, its currency, what it holds and every deposit, trade, dividend, tax, interest
+  and fee, each checked against the totals the statement prints before anything is kept. An
+  account holding only cash is an account like any other. The first statement adds the account
+  by itself; the setup drafts it from the same file.
+- **A new broker account no longer stops the import.** An account your broker's files list that
+  you have not registered used to stop the import and say to edit a file. It is added as a
+  long-term investment, and the import says so. If it is for something else, change it on the
+  Accounts page with *Change what it is for*.
+- **Step 1 of the monthly import is easier to read.** The files to fetch are a list, a bank at a
+  time: a mark beside each account — a dashed ring while something is missing, a check when it
+  is up to date, a grey page for a file added and not yet imported — and under the name, in grey,
+  what it is waiting for. Three months or more in a row are one span ("Missing Oct–Dec"). How to
+  download a file is a small ? beside its account, which opens the bank's own steps over the page
+  instead of a fold that pushed everything below it down. "An account you no longer use?" is said
+  once under the list. The Done screen lists what is still missing the same way.
 - **A file FIRE Toad cannot use no longer sits in red every month.** The panel used to call every
   file it could not name "Not recognised", in red, whether it only needed you to say which account
   it is or could never be imported at all. Now it says which: "Which account?" in amber, with the
@@ -13,72 +39,34 @@
   only questions an earlier import left; it used to say "Categorize 1 transfer" under a bar that
   said "Check and import", which left it unclear which came next. In step 2, the button that
   writes says "Import" when there are files and "Save" when there are only answers.
-- **Step 1 of the monthly import is easier to read.** The files to fetch are a list, a bank at a
-  time: a mark beside each account — a dashed ring while something is missing, a check when it
-  is up to date, a grey page for a file added and not yet imported — and under the name, in grey,
-  what it is waiting for. Three months or more in a row are one span ("Missing Oct–Dec"). How to
-  download a file is a small ? beside its account, which opens the bank's own steps over the page
-  instead of a fold that pushed everything below it down. "An account you no longer use?" is said
-  once under the list. The Done screen lists what is still missing the same way.
-- **Today's figures have a small file of their own.** `dashboards/figures.md` is written with the
-  dashboard, and holds net worth, the FIRE target, progress and the rest. `FINANCE.md` now only
-  says how each one is worked out. To answer a question about one of them, a chat reads a few
-  hundred words instead of the whole rules file. The next update replaces the table that an
-  older version kept in your `FINANCE.md`.
-- **The balance a download does not carry is asked in the app.** Wealthsimple's cash download has
-  no running balance, so the first import after attaching it stopped for the balance the app
-  shows — and only the chat could give it, so every import stopped. The monthly import now asks
-  for it right under the stop, checks again with it, and imports with it.
-  Attaching such a file no longer says "the statement says  on " with the amount and the date
-  blank: it says the account is attached and is imported in the next step.
-- **Attaching a download keeps the broker's account number.** Attaching Wealthsimple's cash
-  download to a cash account replaced the number the broker's exports list it by with the one the
-  download prints, and the next activities export stopped on an account "not registered". The
-  account keeps the broker's number, and the download's is kept beside it.
-- **Interactive Brokers is read.** Its activity statement (CSV) is recognised by what it says:
-  the account, its currency, what it holds and every deposit, trade, dividend, tax, interest
-  and fee, each checked against the totals the statement prints before anything is kept. An
-  account holding only cash is an account like any other. The first statement adds the account
-  by itself; the setup drafts it from the same file.
-- **A new broker account is no longer asked about.** An account your broker's files list that
-  you have not registered is added as a long-term investment, and the import says so. If it is
-  for something else, change it on the Accounts page with *Change what it is for*.
 - **A balance you typed is marked.** On the Accounts page a balance you entered yourself says
   *Entered manually*, because no file checks it; one read from a statement or a broker's file
   carries no mark. An open account says where its balance comes from — and, until its first
   file is added, that it has none yet.
 - **An account is dated by the file that carries its balance.** An open account's detail said
-  its *Statements* date beside its *As of* date — the same day — and for a Wealthsimple cash
-  account, the date of the activities export, which lists the account but never carries its
-  balance, so a cash download months old looked current. The *Statements* line is gone; *As
-  of* turns amber past 30 days; the months missing and the year of statements count only the
-  files that carry the balance.
+  its *Statements* date beside its *As of* date — the same day. The *Statements* line is gone;
+  *As of* turns amber past 30 days; the months missing and the year of statements count only the
+  files that carry the balance, so a broker's export that lists an account without its balance
+  no longer makes it look current.
 - **A transfer between brokers is not new saving.** Money moved in from another broker (ATON,
   ACATS) is a transfer, and never counted as a deposit of the month.
 - **One broker's file no longer replaces another's positions.** A holdings file replaces the
   positions of the accounts it lists, and no other.
-- **The broker activity ledger is now `broker_activities.csv`** (was `ws_activities.csv`; data
-  schema 28, converted on opening).
-
-## 1.10.2 — 2026-12-14
-
-- **Wealthsimple's cash accounts are read from their own download.** Wealthsimple now gives
-  three activity files — investing, cash and credit card — and the cash one was not recognised.
-  It is read now: every account in it, card purchases as spending, a failed transfer left out.
-  The first time, the books start at the balance the app shows. What reached the broker each
-  month is counted where the deposit lands, so a month is no longer missing from it.
 - **A new column in the activities export no longer stops the import.** It is kept.
-- **A file nothing can read is not asked which document it is.** The broker's exports were
-  offered for any CSV, and either answer stopped the import; such a file now has only Remove.
+- **The broker's exports are no longer offered for a file nothing can read.** Either answer
+  stopped the import.
 - **A file read as not recognised is read again after an update** that teaches the app its
   layout.
-- **An account you opened at the broker is answered in the app.** When the broker's exports list
-  an account you have not registered, the import used to stop and say to edit a file. Now the
-  monthly import asks, beside the export and where it stopped, what the money is for — long-term
-  investments, set aside, cash on hand, or not yours — and checks again once you answer.
 - **Wealthsimple's credit card file is recognised.** An empty one says it has nothing to import;
   one with transactions says it is not read yet.
 - **Why an import stopped is said in your language**, one sentence after another.
+- **Today's figures have a small file of their own.** `dashboards/figures.md` is written with the
+  dashboard, and holds net worth, the FIRE target, progress and the rest. `FINANCE.md` now only
+  says how each one is worked out. To answer a question about one of them, a chat reads a few
+  hundred words instead of the whole rules file. The next update replaces the table that an
+  older version kept in your `FINANCE.md`.
+- **The broker activity ledger is now `broker_activities.csv`** (was `ws_activities.csv`; data
+  schema 28, converted on opening).
 
 ## 1.10.1 — 2026-12-12
 
