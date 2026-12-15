@@ -105,7 +105,27 @@ class NothingToSay(unittest.TestCase):
     def test_an_account_no_statement_carries_shows_no_year_and_nothing_missing(self):
         # set up from typed balances alone (2026-11-29): no statement is owed, so nothing is drawn
         self.assertIn('if(!docsOf(a).length) return "";', fn("acctYear"))
-        self.assertIn("const docsOf = a => SOURCES.filter(r => !r.optional && (r.covers || []).includes(a.key));", PAGE)
+        self.assertIn("const docsOf = a => SOURCES.filter(r => !r.optional && (r.covers || []).includes(a.key)\n"
+                      "  && !!r.brokerFile === (a.value === \"export\"));", PAGE)
+
+    def test_an_account_is_counted_by_the_documents_that_carry_its_balance(self):
+        # a broker's export lists a cash account and carries none of its balance: the account's
+        # year, its missing months and its age are its own downloads', never the export's (2026-12-15)
+        side = fn("renderAcctSide")
+        self.assertIn("const last = docsOf(a)", side)
+        self.assertNotIn("SOURCES.filter", side)
+        self.assertNotIn('T("acct.statements"), last ? dFull(last) + (age', side)     # no line of its own
+        self.assertIn('[T("acct.th_as_of"), a.asof ? dFull(a.asof) + (age > 30', side)  # the age is the as-of's
+        self.assertIn("a.asof && docsOf(a).length ?", side)                            # and only for a file's balance
+
+    def test_the_page_is_told_which_documents_are_a_brokers_export(self):
+        import rebuild
+        src = open(rebuild.__file__, encoding="utf-8").read()
+        self.assertIn("brokerFile=bool(identify.export_of(x))", src)
+        import identify
+        self.assertTrue(identify.export_of({"into": "broker_activities.csv"}))
+        self.assertTrue(identify.export_of({"into": "holdings_latest.csv"}))
+        self.assertFalse(identify.export_of({"into": "ws_chq.csv", "parser": "csv"}))
 
     def test_a_grey_dot_means_not_due_yet_and_nothing_else(self):
         """A month the document has no statement for (before its first, after its last, its accounts
