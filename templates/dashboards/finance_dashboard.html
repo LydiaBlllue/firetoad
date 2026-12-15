@@ -492,6 +492,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 #acctTable td:last-child, #acctTable th:last-child{padding-right:10px}
 #acctTable .an{font-size:13.5px;font-weight:500}
 #acctTable .as{color:var(--muted);font-size:12px;margin-top:2px}
+#acctTable .src-tag{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--muted);font-size:11px;font-weight:500;vertical-align:1px}
 #acctTable td.bal{font-weight:600}
 #acctTable tr.tiny td.bal{color:var(--muted);font-weight:400}
 #acctTable td.num{white-space:nowrap}
@@ -4079,6 +4080,14 @@ const ACCT = {};
 // The ledger payroll lands in -- where pay-yourself-first is judged. Read off feeds, not named here.
 const PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.closed && /Income/.test(a.feeds||"")) || {}).key;
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
+// Where a balance comes from (2026-12-14, the maintainer: the user should tell a number they typed
+// from one a file checked). The register's `value`: statements and a broker's files are checked at
+// every import (D1, D14); a stated balance was typed, or read off a screenshot and confirmed, and
+// nothing can check it, only date it. Money lent is the amount less the repayments the ledgers
+// show (loans.py); an account abroad is read off a screenshot of it (foreign.json).
+const srcOf = a => a.role === "owed" ? "loan" : a.src === "foreign.json" ? "shot"
+  : a.value === "export" || a.value === "statement" ? a.value : "stated";
+const typedIn = a => a.balance !== null && srcOf(a) === "stated";
 const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), curSign(cur || HOME));
 // A balance under a dollar keeps its decimals: "US$0" reads like an empty account rather than
 // the 8 cents actually sitting there. Whole dollars everywhere else (DESIGN.md §6).
@@ -4160,7 +4169,9 @@ function renderAccounts(){
              : (a.cur || HOME) === HOME ? (note ? numx(money2(a.balance, HOME), [], note) : money2(a.balance, HOME))
              : numx(money2(cad(a), HOME), [[a.cur, money2(a.balance, a.cur)], [T("acct.fx_rate_label"), rateOf(a.cur, TODAY)
                  ? T("acct.fx_rate_value", {rate: rateLine(a.cur), date: dShort(rateOf(a.cur, TODAY).day)}) : T("acct.fx_rate_none")]], note || "")
-               + '<div class="as">' + money2(a.balance, a.cur) + '</div>') + '</td></tr>';
+               + '<div class="as">' + money2(a.balance, a.cur) + '</div>')
+          // only a typed balance is marked: the rest are checked, and a mark on every row says nothing
+          + (typedIn(a) ? '<span class="src-tag">' + T("acct.typed") + '</span>' : '') + '</td></tr>';
     });
   });
   // The maintainer, 2026-09-08: "add a CAD total to the accounts page". This is the one place the page crosses
@@ -4311,6 +4322,7 @@ function renderAcctSide(byKey, roleOf){
     h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || HOME)],
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) : T("acct.no_date")],
+                  [T("acct.th_source"), T("acct.src_" + srcOf(a)), "mut"],
                   [T("acct.statements"), last ? dFull(last) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("src.no_date")],
                   [T("acct.th_for"), roleOf(a, "<br>"), "mut"]])
       + acctYear(a)
