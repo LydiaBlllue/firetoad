@@ -256,13 +256,13 @@
   "What stands out" and the year by category side by side, and the monthly stacked chart, with the
   monthly average a red dashed line (over all categories only) and the months it leaves out greyed
   and marked ×, each with its reason under the chart.
-- **A month is left out on Year** (2026-12-11): a click on a month's bar opens the month against
+- **A month is left out on Yearly spending** (2026-12-11): a click on a month's bar opens the month against
   the monthly average and one button, *Leave out of the monthly average* or *Count in the monthly
   average again* (`skip_month.py`, `POST /api/month/skip`). A month the tool leaves out by itself
   — a first statement covering part of it, a gap between statements — says why and has no
   button; nor does a month not over yet. Opened as a file, the box says to open the app.
 - **Subscriptions** follows no time.
-- No transactions page: a month's purchases are reached through a category on This month.
+- No transactions page: a month's purchases are reached through a category on Monthly spending.
 
 ### Income
 
@@ -370,13 +370,15 @@
   American history and the stretches overlap. Only the years of taking money out are replayed;
   the first day's pot is the steady path's.
 - **One name for a month's spending** (2026-11-05, the maintainer): **A usual month** is the average of
-  up to twelve full months, unusual ones left out — on Year and This
-  month's comparison, and the only average of a month's spending the page shows (2026-12-11: the
-  year's own average beside it on Year was a second figure, and is gone). The **Planning figure**
+  up to twelve full months, unusual ones left out — on Yearly spending and Monthly
+  spending's comparison, and the only average of a month's spending the page shows (2026-12-11: the
+  year's own average beside it on Yearly spending was a second figure, and is gone). The **Planning figure**
   is the one the FIRE target is built on.
-- **There is no Monthly spending page** (2026-12-11, the maintainer: it was two halves of other
-  pages). Its usual month and bar chart are Year's; its planning figure against what is really
-  spent opens from the target on FIRE. An old link lands on Year.
+- **The old planning page is gone** (2026-12-11, the maintainer: it was two halves of other
+  pages). Until then *Monthly spending* was a page of the planning figure against what is really
+  spent; its usual month and bar chart are Yearly spending's, and its planning figure opens from
+  the target on FIRE. An old link to it (`#p=base`) lands on Yearly spending. The name *Monthly
+  spending* now belongs to the page that was *This month* (above).
 
 ### Accounts, and the Monthly import
 
@@ -388,7 +390,7 @@
 
 - **An account has one name, on every screen** (2026-12-11, the maintainer): the name the user
   gave it, as typed, then ` ·` and the last four digits of its number — *Primary Chequing ·4471*.
-  The Accounts list, both transactions tables, the Statements page, Home's lists, the gaps and
+  The Accounts list, both transactions tables, Home's lists, the gaps and
   the monthly import's panel and report all say that, and nothing else; under it the Accounts
   list says the account's kind. A broker's id with letters in it adds no digits (*TFSA*). The
   name is the user's and is never translated; the kind (*Chequing*, 支票) is the tool's word, in
@@ -825,8 +827,9 @@ What breaks is **how much fits on one screen**.
   - `ymLabel()` already appends a short year for a month outside the current year (`Jun ’25`):
     never append it again. `ymFull()` gives "Jun 2026".
 - **② A rolling statistic states its window and never means "all of history".** A reference
-  value — "typical", a median — takes a tail window (`CAT_WINDOW` closed months) and **says that
-  window on screen** ("vs the last 5 closed months"), with the real count when there are fewer.
+  value — the monthly average, a category's median — takes a tail window (at most twelve full
+  months, `WINDOW` in `usual.py`, worked out at build time) and **says that window on screen**
+  ("From 9 full months"), with the real count when there are fewer.
   The gates compose: `covEnd` first (only months where every card has closed), then the window.
 
 ## 6. Restraint in copy
