@@ -3840,8 +3840,8 @@ def panel_words_check(root, base):
             pg.locator("#go").click()
             pg.wait_for_selector("#goon", state="visible", timeout=300000)
             pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
-            todo = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"1\"] tr.todo td:first-child')].map(t => t.textContent.trim())")
-            done = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"3\"] tr.todo td:first-child')].map(t => t.textContent.trim())")
+            todo = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"1\"] li.todo .nm')].map(t => t.textContent.trim())")
+            done = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"3\"] li.todo .nm')].map(t => t.textContent.trim())")
             head = text('.card.view[data-view="3"] h2') or ""
             if todo != done:
                 bad.append(f"step 1 lists {todo} as still missing, Done lists {done}")
