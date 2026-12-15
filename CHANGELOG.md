@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The self-test's walk through the question cards no longer stops on a busy computer.** When a
+  card it pressed was slow to leave, it pressed again whatever skip button it found, and waited
+  half a minute for one when the cards had ended. It now presses only inside the card it
+  pressed, and says in full what it was waiting for when it does stop.
+
 ## 1.11.1 — 2026-12-15
 
 1.10.2 and 1.11.0 were prepared but not published: what they held is here, as it now works.
