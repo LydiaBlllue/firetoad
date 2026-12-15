@@ -506,12 +506,16 @@ def _update(root, fn):
         return st
 
 
-def identify(root, path, reg=None, read=True, name=None, h=None):
+def identify(root, path, reg=None, read=True, name=None, h=None, draft=False):
     """What one file is: {name, path, sha, doc (the register's document or None), key, label,
     by ("contents" | "name" | "user"), kind, why, code, pending}.
 
     read=False never opens the file beyond its hash: a file nobody has read yet comes back
-    `pending` (the panel draws at once and the server reads it in the background)."""
+    `pending` (the panel draws at once and the server reads it in the background).
+
+    draft=True: `reg` is a register not written yet — the import's, with the broker accounts it
+    is about to add (update.broker_accounts). A broker's file kept as having no document is read
+    again against it, and that answer is not kept: it is the written register's to keep."""
     reg = load_register(root) if reg is None else reg
     name = name or os.path.basename(path)
     h = h or sha(path)
@@ -522,7 +526,9 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
            "kind": None, "why": None, "code": None, "end": None, "also": {}, "pending": False}
     mine = st["user"].get(h)
     kept = st["files"].get(h) if st.get("register") == rh else None
-    if kept is None and read:
+    if draft and (kept is None and read or kept and kept.get("code") == "new_export"):
+        kept = name_file(path, reg, name)     # never kept: the written register's answer is
+    elif kept is None and read:
         kept = name_file(path, reg, name)
         if kept.get("code") != "pypdf":       # read again once pypdf is there
             def put(s):
@@ -561,13 +567,15 @@ def files_in(root):
     return out
 
 
-def inbox(root, read=True):
+def inbox(root, read=True, reg=None):
     """identify() for every file in inbox/, in name order; what is kept for a file no longer
-    there is let go (an imported statement's entry, a user's answer about a deleted file)."""
-    reg = load_register(root)
+    there is let go (an imported statement's entry, a user's answer about a deleted file).
+    `reg` is a register not written yet (identify's draft)."""
+    draft = reg is not None
+    reg = load_register(root) if reg is None else reg
     paths = files_in(root)
     hashes = {p: sha(p) for _n, p in paths}
-    out = [identify(root, p, reg, read=read, name=n, h=hashes[p]) for n, p in paths]
+    out = [identify(root, p, reg, read=read, name=n, h=hashes[p], draft=draft) for n, p in paths]
     here = set(hashes.values())
     st = _load(root)
     if set(st["files"]) - here or set(st["user"]) - here:

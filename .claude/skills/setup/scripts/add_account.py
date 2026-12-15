@@ -21,21 +21,17 @@ when the typed row has one), and the user chooses — never this script:
   new          a new account, appended as before.
 
 A broker's export lists every account at the broker, so an account opened there since setup
-turns up in it with nothing to attach: the import stops until the user says what it is
-(2026-12-14: an emergency fund the import stopped on, with nowhere in the app to answer). An
-IBKR statement is one account's, and the first one comes with no document for it at all. Each
-such account (`export_unknown`) is answered by its number:
-
-  export:ID:ROLE   a register row like setup's for a broker account — its balance from the
-                   holdings export or the statement, its name the user's own at the broker — for
-                   what the money is for (grow, set-aside, buffer), covered by that broker's
-                   documents; the first one of its kind is written when the register has none.
-  export:ID:not-mine  someone else's money there: kept in `notOwned`, in no figure.
+turns up in it with nothing to attach; an IBKR statement is one account's, and the first one
+comes with no document for it at all. Such an account (`export_unknown`) is not asked about:
+the import adds it as a long-term investment (`export_row`, the row setup would write for a
+broker account, covered by that broker's documents — the first one of its kind written when the
+register has none) and says so; what the money is for is changed afterwards like any account's
+(set_role.py, the Accounts page). Until 2026-12-14 the import stopped and the panel asked, and
+the user did not want to be asked (the maintainer: a broker account is nearly always invested).
 
     python3 .claude/skills/setup/scripts/add_account.py .                    # the draft and the choices
     python3 .claude/skills/setup/scripts/add_account.py . --attach KEY --write
     python3 .claude/skills/setup/scripts/add_account.py . --new --write      # add it to the register
-    python3 .claude/skills/setup/scripts/add_account.py . --export ID --role set-aside --write
 
 run(root, file=None, choice=None, write=False) is the same for the local app (/api/account) and
 the chat. With --new and no import after it, the same statements are the account's first import.
@@ -161,7 +157,6 @@ def also_in_file(root, reg, doc):
     return out
 
 
-EXPORT_ROLES = ("grow", "set-aside", "buffer", "not-mine")
 # The document a broker's file is filed under, written the first time an account of that broker is
 # answered and the register has none for that kind of file yet (an IBKR statement, the first time).
 # Wealthsimple's are the setup's own (propose.py); IBKR's names one statement a file and account.
@@ -271,40 +266,36 @@ def _doc_for(reg, kind, inst, asof):
     return [d]
 
 
-def add_export(root, reg_p, reg, acct_id, role, emit, lines, res):
-    """One account a broker's file lists, answered: a register row for what the money is for,
-    covered by that broker's documents (the first one written when there is none), or `notOwned`."""
-    x = next((a for a in export_unknown(root, reg) if a["id"] == acct_id), None)
-    if x is None:
-        emit(f"  ✗ no broker's file in inbox/ lists an account {acct_id!r} the register does not have", loud_line=True)
-        return verbs.result(res, 1, lines)
-    if role == "not-mine":
-        reg.setdefault("notOwned", []).append({"id": x["id"], "inst": x["inst"], "name": x["nick"] or x["name"]})
-        res["done"], res["key"] = "not-mine", x["id"]
-    else:
-        used = {a.get("name") for a in reg["accounts"] if a.get("inst") == x["inst"]}
-        name = x["name"] if x["name"] not in used else f"{x['name']} {digits(x['id'])[-4:]}"
-        # The balance of an account read from the holdings is valued in the home currency, each
-        # position at its own currency's rate (money.holdings_balances): so is the row. The
-        # account's own currency (an IBKR base currency, a Wealthsimple USD account) is its
-        # positions' to say, and the question said the balance in it.
-        home = (jload(layout.path(root, "profile.json"), None) or {}).get("home") or "CAD"
-        row = {"inst": x["inst"], "id": x["id"], "name": name, "kind": x["kind"], "cur": home,
-               "balance": None, "asof": None, "src": "holdings_latest.csv", "ledger": None, "feeds": ""}
-        row["key"] = S.acc_key(row, {a["key"] for a in reg["accounts"]})
-        row.update(S.default_axes(row))
-        row["role"], row["reach"] = role, S.reach_for(row, role)
-        reg["accounts"].append(row)
-        docs = [d for k in x["exports"] for d in _doc_for(reg, k, x["inst"], x["asof"])]
-        docs += [d for d in _export_docs(reg, _family(x["exports"][0])) if d not in docs]
-        for d in docs:
-            if d.get("ep") in (None, x["inst"]) and row["key"] not in d.setdefault("covers", []):
-                d["covers"].append(row["key"])
-        res["done"], res["key"] = "added", row["key"]
-    jsave(reg_p, reg)
-    res["written"] = True
-    emit(f"\n  → {res['done']}: {res['key']} in {os.path.relpath(reg_p, root)}. The import after it reads its balance.")
-    return verbs.result(res, 0, lines)
+def export_name(reg, x):
+    """What an account a broker's file lists will be called in the register: the user's own name
+    at the broker, the last digits added when another account there has that name."""
+    used = {a.get("name") for a in reg.get("accounts", []) if a.get("inst") == x["inst"]}
+    return x["name"] if x["name"] not in used else f"{x['name']} {digits(x['id'])[-4:]}"
+
+
+def export_row(root, reg, x, role="grow"):
+    """One account a broker's file lists (an `export_unknown` entry), added to `reg` in memory:
+    the register row setup would write for a broker account, for what the money is for (the
+    import's is always grow), covered by that broker's documents (the first one written when
+    there is none). Returns the row; the caller writes the register."""
+    name = export_name(reg, x)
+    # The balance of an account read from the holdings is valued in the home currency, each
+    # position at its own currency's rate (money.holdings_balances): so is the row. The
+    # account's own currency (an IBKR base currency, a Wealthsimple USD account) is its
+    # positions' to say.
+    home = (jload(layout.path(root, "profile.json"), None) or {}).get("home") or "CAD"
+    row = {"inst": x["inst"], "id": x["id"], "name": name, "kind": x["kind"], "cur": home,
+           "balance": None, "asof": None, "src": "holdings_latest.csv", "ledger": None, "feeds": ""}
+    row["key"] = S.acc_key(row, {a["key"] for a in reg["accounts"]})
+    row.update(S.default_axes(row))
+    row["role"], row["reach"] = role, S.reach_for(row, role)
+    reg["accounts"].append(row)
+    docs = [d for k in x["exports"] for d in _doc_for(reg, k, x["inst"], x["asof"])]
+    docs += [d for d in _export_docs(reg, _family(x["exports"][0])) if d not in docs]
+    for d in docs:
+        if d.get("ep") in (None, x["inst"]) and row["key"] not in d.setdefault("covers", []):
+            d["covers"].append(row["key"])
+    return row
 
 
 def file_of(draft, x):
@@ -358,31 +349,9 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
     if reg is None:
         emit("  ✗ no accounts.json: this folder is not set up yet", loud_line=True)
         return verbs.result(res, 1, lines)
+    # an account a broker's file lists is the import's to add (export_row), never offered here
     exported = export_unknown(root, reg, os.path.join(root, "inbox", os.path.basename(file)) if file else None)
-    res["exports"] = exported
-    if choice and choice.startswith("export:"):
-        _, acct_id, role = (choice.split(":", 2) + ["", ""])[:3]
-        if role not in EXPORT_ROLES:
-            emit(f"  ✗ {role!r}: what the money is for is one of {', '.join(EXPORT_ROLES)}", loud_line=True)
-            return verbs.result(res, 1, lines)
-        if not write:
-            emit(f"\n  nothing written. Run with --write to add {acct_id} as {role}.")
-            return verbs.result(res, 0, lines)
-        mine = jlock.holder(root) is None
-        other = jlock.acquire(root, "add an account")
-        if other:
-            emit(jlock.refusal(other), loud_line=True)
-            return verbs.result(res, 1, lines)
-        try:
-            return add_export(root, reg_p, reg, acct_id, role, emit, lines, res)
-        finally:
-            if mine:
-                jlock.release(root)
-    for x in exported:
-        emit(f"  {x['inst']:<8} {x['nick'] or x['name']:<28} {x['kind']:<14} {x['id']} in a broker's export: "
-             f"--export {x['id']} --role {'|'.join(EXPORT_ROLES)}")
     draft = draft_of(root, file)
-    # an account a broker's export lists is answered above, by what the money is for
     new = [x for x in draft.get("accounts") or [] if known(x, reg) is None
            and x.get("id") not in {e["id"] for e in exported}]
     for x in new:
@@ -394,8 +363,7 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
                                         and (r.get("kind") in S.DEBT_KINDS) == (x.get("kind") in S.DEBT_KINDS)
                                         and family(r.get("kind")) == family(x.get("kind"))]})
     if not new:
-        if not exported:
-            emit("Every account in inbox/ is already in the register. Nothing to add.")
+        emit("Every account in inbox/ is already in the register, or is a broker's the import adds. Nothing to add.")
         return verbs.result(res, 0, lines)
     emit(f"=== add an account — {len(new)} not in the register ===")
     for f_ in res["found"]:
@@ -570,13 +538,10 @@ def main(argv):
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--attach", metavar="KEY", help="the typed account this statement is (accounts.json key)")
     g.add_argument("--new", action="store_true", help="a new account")
-    g.add_argument("--export", metavar="ID", help="an account a broker's export lists (with --role)")
-    ap.add_argument("--role", choices=EXPORT_ROLES, help="what the money in --export ID is for")
     ap.add_argument("--name"); ap.add_argument("--kind"); ap.add_argument("--feeds")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    choice = (f"attach:{a.attach}" if a.attach else "new" if a.new else
-              f"export:{a.export}:{a.role}" if a.export else None)
+    choice = f"attach:{a.attach}" if a.attach else "new" if a.new else None
     r = run(a.root, file=a.file, choice=choice, write=a.write, name=a.name, kind=a.kind, feeds=a.feeds,
             say=None if a.json else print)
     if a.json:

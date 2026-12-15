@@ -303,8 +303,8 @@ def broker_folder():
 
 
 class AnAccountTheBrokerOpened(unittest.TestCase):
-    """An account opened at the broker since setup turns up in its exports, and the import stops
-    on it; what the money is for is the user's answer, given in the app (2026-12-14)."""
+    """An account opened at the broker since setup turns up in its exports; the import adds it as
+    a long-term investment and asks nothing (2026-12-14)."""
 
     def test_it_is_found_once_with_the_holdings_value_and_the_users_own_name(self):
         root, _ = broker_folder()
@@ -314,39 +314,30 @@ class AnAccountTheBrokerOpened(unittest.TestCase):
         self.assertEqual((x["id"], x["name"], x["kind"], x["balance"]), ("WZ1EMRGCAD", "Emergency", "Non-registered", 6150.00))
         self.assertEqual(sorted(x["files"]), ["activities-export-2026-12-14.csv", "holdings-report-2026-12-14.csv"])
 
-    def test_set_aside_it_is_an_exported_account_both_exports_cover(self):
+    def test_the_import_adds_it_as_an_exported_account_both_exports_cover(self):
         root, p = broker_folder()
-        r = add_account.run(root, choice="export:WZ1EMRGCAD:set-aside", write=True)
-        self.assertEqual((r["rc"], r["done"]), (0, "added"))
         reg = add_account.jload(p, None)
+        added = update.broker_accounts(root, reg, update.Plan())
         row = next(a for a in reg["accounts"] if a["id"] == "WZ1EMRGCAD")
-        self.assertEqual((row["role"], row["reach"], row["value"], row["src"]), ("set-aside", "spoken", "export", "holdings_latest.csv"))
+        self.assertEqual(added, [row["key"]])
+        self.assertEqual((row["role"], row["value"], row["src"]), ("grow", "export", "holdings_latest.csv"))
         self.assertIsNone(row["balance"])                  # the import reads it from the export (D14)
         self.assertTrue(all(row["key"] in d["covers"] for d in reg["documents"]))
         self.assertEqual(add_account.export_unknown(root, reg), [])
 
-    def test_not_mine_it_is_kept_out_of_every_figure(self):
+    def test_an_account_said_not_to_be_the_users_is_left_out(self):
         root, p = broker_folder()
-        add_account.run(root, choice="export:WZ1EMRGCAD:not-mine", write=True)
         reg = add_account.jload(p, None)
-        self.assertEqual([x["id"] for x in reg["notOwned"]], ["WZ1EMRGCAD"])
-        self.assertFalse(any(a["id"] == "WZ1EMRGCAD" for a in reg["accounts"]))
+        reg["notOwned"] = [{"id": "WZ1EMRGCAD", "inst": "Wealthsimple"}]
+        self.assertEqual(update.broker_accounts(root, reg, update.Plan()), [])
 
-    def test_a_purpose_that_is_not_one_is_refused(self):
-        root, p = broker_folder()
-        self.assertEqual(add_account.run(root, choice="export:WZ1EMRGCAD:spend", write=True)["rc"], 1)
-
-    def test_the_panel_asks_it_once_beside_the_exports(self):
+    def test_the_panel_says_it_once_beside_the_exports_and_asks_nothing(self):
         import panel
         root, _ = broker_folder()
-        reg = add_account.jload(_paths_reg(root), None)
-        reg["documents"] = [dict(d, key=d["key"]) for d in reg["documents"]]
-        shown, html = set(), ""
-        for f in ("activities-export-2026-12-14.csv", "holdings-report-2026-12-14.csv"):
-            html += panel.ask_export("zh", {"name": f, "path": os.path.join(root, "inbox", f)}, reg, shown)
-        self.assertEqual(html.count('class="ask"'), 1)
-        self.assertIn("6,150.00 CAD", html)
-        self.assertIn('value="export:WZ1EMRGCAD:set-aside">专款专用<', html)
+        identify.fill(root)                                # the server reads the files in the background
+        html = panel.drop_zone("zh", {}, root)[0]
+        self.assertEqual(html.count("新账户 Emergency"), 1)
+        self.assertNotIn("<select", html)
 
 
 def _paths_reg(root):

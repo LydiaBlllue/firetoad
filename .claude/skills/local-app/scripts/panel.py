@@ -234,31 +234,28 @@ def ask(lang, r, reg):
             f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
 
 
-def ask_export(lang, r, reg, shown):
-    """A broker's export that lists an account the register does not have: what that money is
-    for, asked beside the file (add_account.export_unknown, /api/account "export:ID:ROLE"). The
-    import stops on such an account, and until 2026-12-14 the page had nowhere to answer it. An
-    account both exports list is asked once."""
+def export_new(lang, r, reg, fresh, shown):
+    """A broker's account the register does not have, said beside the file that lists it: the
+    import adds it as a long-term investment (update.broker_accounts) and asks nothing
+    (2026-12-14, the maintainer). An account both exports list is said once."""
     out = []
-    # every export in inbox/ at once: the balance is the holdings export's, whichever file asks
-    root = os.path.dirname(os.path.dirname(r["path"]))
-    for x in add_account.export_unknown(root, reg):
+    for x in fresh:
         if x["id"] in shown or r["name"] not in x["files"]:
             continue
         shown.add(x["id"])
-        money = f'{x["balance"]:,.2f} {x["cur"]}' if x["balance"] is not None else x["cur"]
-        # the kind is the tool's word, said in the user's language; with no name of the user's own
-        # the account is called the way every screen will call it (names.py: the name and ·0001)
-        kind = languages.text(strings.W["kind_" + x["kind"]], lang) if "kind_" + x["kind"] in strings.W else x["kind"]
-        name = x["nick"] or naming.account({"name": x["name"], "id": x["id"]})
-        q = t(lang, "export_q", name=name, kind=kind, money=money)
-        # what each purpose is called is the setup's own words (strings.W, the interview)
-        opts = "".join(f'<option value="export:{e(x["id"])}:{role}">{e(languages.text(strings.W["role_" + role], lang))}</option>'
-                       for role in add_account.EXPORT_ROLES)
-        out.append(f'<div class="ask" data-file="{e(r["name"])}"><span class="q">{e(q)}</span><select aria-label="{e(q)}">'
-                   f'<option value="" selected disabled>{e(t(lang, "export_pick"))}</option>{opts}</select>'
-                   f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
+        # called the way every screen will call it (names.py), as the import's sentence does
+        name = naming.account({"name": add_account.export_name(reg, x), "id": x["id"]})
+        out.append(f'<small>{e(t(lang, "export_new", name=name))}</small>')
     return "".join(out)
+
+
+def export_label(lang, path):
+    """What a broker's file with no document yet is: '<broker> <document>' in the user's
+    language, the document the import writes for it (add_account.EXPORT_DOCS)."""
+    kind = identify.sniff_csv(path)
+    if kind not in add_account.EXPORT_DOCS:
+        return None
+    return f'{identify.EXPORTS[kind]["inst"]} {languages.own(add_account.EXPORT_DOCS[kind], "key", lang)}'
 
 
 def remove_btn(lang, name):
@@ -279,21 +276,26 @@ def drop_zone(lang, st, root):
     files = identify.inbox(root, read=False)
     reg = identify.load_register(root)
     items, ready, shown = [], 0, set()
+    fresh = add_account.export_unknown(root, reg) if any(r["code"] == "new_export" or r["label"] and
+                                                         identify.export_of(r["doc"] or {}) for r in files) else []
     for r in files:
         n = r["name"]
         rm = f'<td class="rm">{remove_btn(lang, n)}</td>'
         if r["label"]:
             ready += 1
-            doc = next((d for d in reg.get("documents", []) if d.get("key") == r["key"]), {})
-            more = ask_export(lang, r, reg, shown) if identify.export_of(doc) else ""
+            more = export_new(lang, r, reg, fresh, shown) if identify.export_of(r["doc"] or {}) else ""
             items.append(f'<tr class="ok"><td>{e(n)}</td><td class="is">{e(r["label"])}{more}</td>{rm}</tr>')
+        elif r["code"] == "new_export" and export_label(lang, r["path"]):
+            ready += 1                  # its first file: the import adds the account and the document
+            items.append(f'<tr class="ok"><td>{e(n)}</td><td class="is">{e(export_label(lang, r["path"]))}'
+                         f'{export_new(lang, r, reg, fresh, shown)}</td>{rm}</tr>')
         elif r["pending"]:
             ready += 1                  # the import reads it, whatever the page has seen yet
             items.append(f'<tr class="wait"><td>{e(n)}</td><td class="is">{e(t(lang, "reading"))}</td>{rm}</tr>')
         else:
             why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else t(lang, "not_read")
             items.append(f'<tr class="bad"><td>{e(n)}</td><td class="is">{e(t(lang, "not_read"))}<small>{e(why)}</small>'
-                         f'{ask_export(lang, r, reg, shown) if r["code"] == "new_export" else ask(lang, r, reg)}</td>{rm}</tr>')
+                         f'{ask(lang, r, reg)}</td>{rm}</tr>')
     out = (f'<div class="drop" id="drop"><b>{e(t(lang, "drop"))}</b>'
            f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick" accept="{e(",".join(identify.ACCEPTS))}"></label>'
            f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')

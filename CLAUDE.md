@@ -182,7 +182,7 @@ setup as screens (`setup/scripts/wizard.py`), the same answers the `setup` skill
 |---|---|---|
 | set a balance no file carries | `balance.py` (update-dashboard scripts), by register key | an account with a ledger (D7) or a loan (D23) |
 | read a balance off a phone screenshot | `ocr.py`, ranked by the account's `capture` line | write: it offers, the user says |
-| attach the first statement of an account typed at setup; say what an account a broker's export lists is for | `add_account.py` (setup scripts) `--attach KEY --write` or `--new --write`; `--export ID --role ROLE --write` | choose for the user |
+| attach the first statement of an account typed at setup | `add_account.py` (setup scripts) `--attach KEY --write` or `--new --write` (an account a broker's file lists is not asked about: the import adds it as a long-term investment and says so) | choose for the user |
 | take a file out of `inbox/` | `trash.py . "<file>"` — to the computer's Trash | delete for good, or touch `findata/` or `archive/` |
 | change the import day, planning spend, take-home, the broker amount or the everyday amount | `setting.py` (the table is `settings.py`, FINANCE.md §8e) | a value outside its row's range (D31) |
 | leave a closed month out of comparisons, or count it again | `skip_month.py` (FINANCE.md §3a) | a month the tool leaves out by itself |

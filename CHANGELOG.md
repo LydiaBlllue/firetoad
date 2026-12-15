@@ -13,8 +13,11 @@
 - **Interactive Brokers is read.** Its activity statement (CSV) is recognised by what it says:
   the account, its currency, what it holds and every deposit, trade, dividend, tax, interest
   and fee, each checked against the totals the statement prints before anything is kept. An
-  account holding only cash is an account like any other. The first statement asks, in the
-  monthly import, what the money is for; the setup drafts the account from it.
+  account holding only cash is an account like any other. The first statement adds the account
+  by itself; the setup drafts it from the same file.
+- **A new broker account is no longer asked about.** An account your broker's files list that
+  you have not registered is added as a long-term investment, and the import says so. If it is
+  for something else, change it on the Accounts page with *Change what it is for*.
 - **A transfer between brokers is not new saving.** Money moved in from another broker (ATON,
   ACATS) is a transfer, and never counted as a deposit of the month.
 - **One broker's file no longer replaces another's positions.** A holdings file replaces the
