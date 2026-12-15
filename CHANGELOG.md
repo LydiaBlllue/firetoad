@@ -1,35 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.11.1 — 2026-12-15
 
-- **Two balances asked at once are both kept.** When one Wealthsimple cash download covers two
-  accounts (Canadian and US dollars), the panel asks a balance for each. Saying one replaced the
-  other, so the import stopped on whichever was not said, every time. Both are kept now.
-- **A balance from a download reaches the account even when it is older than the setup.** The
-  US-dollar balance was written into the register but not into the bank balances, so net worth
-  left it out and the Accounts page showed a difference. An account with no balance yet takes
-  the download's, whatever its date.
-- **A file that will not be imported now goes to the Trash after every import**, as the panel
-  says. It only did when the import had nothing to write.
-- **A double click on a question card no longer skips the next one.** The second press landed on
-  the card already leaving and moved on again, so the card after it was never seen.
-- **The self-test reads the import panel by marks made for it.** Step 1's list, Done, the files
-  being read and the import's result carry `data-check-*` attributes that say what each thing
-  is; the self-test reads only those, never how a row is drawn, and says so plainly when it
-  cannot find a list instead of taking that for nothing missing. A unit test holds the two
-  sides to the same marks. It no longer presses the same question card twice on a busy computer.
-- **The self-test never reaches the computer's Trash.** A file a check's import moves to the
-  Trash goes to a folder of the run instead (`FIRETOAD_TEST_TRASH`, read by `trash.py`).
-
-## 1.11.0 — 2026-12-15
-
-1.10.2 was prepared but not published: what it held is here, as it now works.
+1.10.2 and 1.11.0 were prepared but not published: what they held is here, as it now works.
 
 - **Wealthsimple's cash accounts are read from their own download.** Wealthsimple now gives
   three activity files — investing, cash and credit card — and the cash one was not recognised.
   It is read now: every account in it, card purchases as spending, a failed transfer left out.
   The download carries no running balance, so the first import asks, right where it stops, for
   the balance your banking app shows, checks again with it, and starts the books from it.
+  When the download covers two accounts, Canadian and US dollars, it asks a balance for each.
   Attaching the download to an account keeps the number the broker's exports know it by. What
   reached the broker each month is counted where the deposit lands, so a month is no longer
   missing from it.
@@ -88,6 +68,15 @@
   older version kept in your `FINANCE.md`.
 - **The broker activity ledger is now `broker_activities.csv`** (was `ws_activities.csv`; data
   schema 28, converted on opening).
+- **A double click on a question card no longer skips the next one.** The second press landed on
+  the card already leaving and moved on again, so the card after it was never seen.
+- **The self-test reads the import panel by marks made for it.** Step 1's list, Done, the files
+  being read and the import's result carry `data-check-*` attributes that say what each thing
+  is; the self-test reads only those, never how a row is drawn, and says so plainly when it
+  cannot find a list instead of taking that for nothing missing. A unit test holds the two
+  sides to the same marks. It no longer presses the same question card twice on a busy computer.
+- **The self-test never reaches the computer's Trash.** A file a check's import moves to the
+  Trash goes to a folder of the run instead (`FIRETOAD_TEST_TRASH`, read by `trash.py`).
 
 ## 1.10.1 — 2026-12-12
 
