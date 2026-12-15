@@ -39,6 +39,7 @@ import drawdown                            # living on the portfolio and late-li
 import statements                          # one row per statement, and the gaps between them -- worked out there
 import live                                # whether an account is still in use -- one place
 import names as naming                     # what an account and a document are called on every screen -- one place
+import identify                            # which documents are a broker's export -- one place
 import money                               # the home currency and the table of exchange rates -- one place
 
 MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # a user's copy, or the template's
@@ -515,9 +516,14 @@ def derive(d):
     out["BORN"] = prof.get("born")
     # The register, with each account's and each one-account document's name on every screen
     # (`shown`, names.py): the page reads it and never makes a name of its own (2026-12-11).
+    # `brokerFile` says a document is a broker's export (identify.export_of): it lists every
+    # account at the broker, and carries the balance only of those whose value is "export", so
+    # the Accounts page dates and counts an account by the documents that carry its balance
+    # (2026-12-15: a cash account was dated by the activities export, which never carries it).
     out["ACCT"] = dict(d["accounts"],
                        accounts=[dict(a, shown=naming.account(a)) for a in accs],
-                       documents=[dict(x, **({"shown": naming.document(x, accs)} if len(x.get("covers") or []) == 1 else {}))
+                       documents=[dict(x, brokerFile=bool(identify.export_of(x)),
+                                       **({"shown": naming.document(x, accs)} if len(x.get("covers") or []) == 1 else {}))
                                   for x in d["accounts"].get("documents", [])])
     out["FUNDS"] = d["funds"]
 

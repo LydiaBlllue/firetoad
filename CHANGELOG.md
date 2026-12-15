@@ -22,6 +22,12 @@
   *Entered manually*, because no file checks it; one read from a statement or a broker's file
   carries no mark. An open account says where its balance comes from — and, until its first
   file is added, that it has none yet.
+- **An account is dated by the file that carries its balance.** An open account's detail said
+  its *Statements* date beside its *As of* date — the same day — and for a Wealthsimple cash
+  account, the date of the activities export, which lists the account but never carries its
+  balance, so a cash download months old looked current. The *Statements* line is gone; *As
+  of* turns amber past 30 days; the months missing and the year of statements count only the
+  files that carry the balance.
 - **A transfer between brokers is not new saving.** Money moved in from another broker (ATON,
   ACATS) is a transfer, and never counted as a deposit of the month.
 - **One broker's file no longer replaces another's positions.** A holdings file replaces the

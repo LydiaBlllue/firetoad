@@ -417,7 +417,13 @@
   or read off a screenshot and confirmed, which no file can check — carries a small grey
   *Entered manually* beside it; a checked one carries nothing, so the mark stands out. The open
   account says every balance's source in a *Source* line (statements, the broker's files, typed,
-  a screenshot, money lent less its repayments), `srcOf` in the page. **The balance column is in the home currency throughout**: an institution is
+  a screenshot, money lent less its repayments; none yet, before its first file), `srcOf` in the
+  page. How current it is is its *As of* line, the days since in amber past 30; the open account
+  has no line of its own for the statements, which said the same day again (2026-12-15, the
+  maintainer). Its year of statements and the months it misses count only the documents that
+  carry its balance (`docsOf`): a broker's export for an account the export values, its own
+  statements or downloads for any other — never the activities export that lists a cash account
+  and carries none of its balance. **The balance column is in the home currency throughout**: an institution is
   one figure, and an account held in another currency shows its dollar value with its own amount
   beneath and the rate on hover (§7). **No table folds** (2026-12-11, the maintainer: the
   triangle was ugly): a group row is its name and its sum, nothing to click — Accounts by
