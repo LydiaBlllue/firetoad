@@ -228,7 +228,7 @@ def by_bank(lang, groups):
             f'<li class="{c}" data-check-need="{c}"><span class="mk" aria-hidden="true">{MARK[c]}</span><div>'
             + (f'<span class="nm" data-check-name>{e(n)}</span>{ask_how(lang, h)}<div class="sub">{w}</div>' if n else f'<span class="nm">{done_said(lang)}</span>')
             + '</div></li>' for n, w, c, h in rows)
-        out.append(f'<div class="grp">{e(inst)}</div><ul class="need" data-check-list>{items}</ul>')
+        out.append(f'<div class="grp">{e(inst)}</div><ul class="need" data-check-list="need">{items}</ul>')
     return "".join(out)
 
 
@@ -342,7 +342,7 @@ def drop_zone(lang, st, root):
            f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick" accept="{e(",".join(identify.ACCEPTS))}"></label>'
            f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')
     if items:
-        out += (f'<table class="tbl" id="infolder" data-check-list><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th><th></th></tr>'
+        out += (f'<table class="tbl" id="infolder" data-check-list="files"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th><th></th></tr>'
                 + "".join(items) + '</table><p class="note" id="rmnote"></p>')
     return out, len(files), ready
 

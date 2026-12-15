@@ -3758,13 +3758,18 @@ def panel_stays_check(root, base):
 
 def need_rows(pg, view):
     """The names step `view`'s list says are still to fetch, read by the marks the panel writes
-    for this (panel.by_bank: data-check-list, data-check-need, data-check-name), never by a class.
+    for this (panel.by_bank: data-check-list="need", data-check-need, data-check-name), never by a class.
     None when the card has no list at all, so a mark renamed is said as such instead of being
     taken for nothing missing (2026-12-15: tr.todo became li.todo, the check found no rows, and
     reported the panel wrong)."""
     return pg.evaluate("""v => { const c = document.querySelector(`.card.view[data-view="${v}"]`);
-        if (!c || !c.querySelector('[data-check-list]')) return null;
-        return [...c.querySelectorAll('[data-check-need="todo"] [data-check-name]')].map(t => t.textContent.trim()); }""", view)
+        const lists = c ? [...c.querySelectorAll('[data-check-list="need"]')] : [];
+        // every list has rows that say what they are, and every row still to fetch has its name:
+        // any one mark renamed is "not found", never a shorter list
+        if (!lists.length || lists.some(l => !l.querySelector('[data-check-need]'))) return null;
+        const todo = lists.flatMap(l => [...l.querySelectorAll('[data-check-need="todo"]')]);
+        if (todo.some(r => !r.querySelector('[data-check-name]'))) return null;
+        return todo.map(r => r.querySelector('[data-check-name]').textContent.trim()); }""", view)
 
 
 def panel_words_check(root, base):
