@@ -2084,29 +2084,40 @@ def update_batch_check(root, base):
         else:
             did.append(f"an export missing a column merged by name")
 
-    # 2. a broker account the register does not know stops the run; once it is listed as not the
-    # user's, the run files the export and no position of it reaches the page
+    # 2. a broker account listed as not the user's: the run files the export and no position of it
+    # reaches the page. One the register does not know is added as a long-term investment and said
+    # (update.broker_accounts, 2026-12-14: it used to stop the run and be asked about).
     hold = fd("holdings_latest.csv")
     if os.path.exists(hold) and docs.get("Holdings"):
         rows = list(csv.DictReader(open(hold, encoding="utf-8")))
         alien = dict(rows[0], **{"Account Name": "someone else", "Account Number": "ZZ0000000CAD",
                                  "Symbol": "ZZZQ", "Name": "Not the user's fund"})
-        src = os.path.join(ws, "inbox", "holdings-report-2099-01-01.csv")
-        with open(src, "w", encoding="utf-8", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), quoting=csv.QUOTE_ALL); w.writeheader(); w.writerows(rows + [alien])
-        rc, out = go()
-        if rc != 1 or "ZZ0000000CAD" not in out:
-            bad.append(f"a holdings export with an account the register does not know: exit {rc}, expected a stop naming it")
+        new = dict(rows[0], **{"Account Name": "Opened since", "Account Number": "ZZ1111111CAD",
+                               "Symbol": "ZZZR", "Name": "A new account's fund"})
+        def export(name, extra):
+            with open(os.path.join(ws, "inbox", name), "w", encoding="utf-8", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), quoting=csv.QUOTE_ALL); w.writeheader(); w.writerows(rows + extra)
         reg2 = json.load(open(fd("accounts.json"), encoding="utf-8"))
         reg2["notOwned"] = [{"id": "ZZ0000000CAD", "whose": "someone else", "why": "selftest", "asof": "2099-01-01"}]
         json.dump(reg2, open(fd("accounts.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+        export("holdings-report-2099-01-01.csv", [alien])
         rc, out = go()
         page = open(os.path.join(ws, dash_args(ws)[0]), encoding="utf-8").read()   # relative to the copy, not to here
         filed = "ZZZQ" in open(hold, encoding="utf-8").read()
-        if rc not in (0, 2) or not filed or "ZZZQ" in page:
-            bad.append(f"an account listed as not the user's: exit {rc}, in the export {filed}, on the page {'ZZZQ' in page}")
+        listed = any(a.get("id") == "ZZ0000000CAD" for a in json.load(open(fd("accounts.json"), encoding="utf-8"))["accounts"])
+        if rc not in (0, 2) or not filed or "ZZZQ" in page or listed:
+            bad.append(f"an account listed as not the user's: exit {rc}, in the export {filed}, on the page {'ZZZQ' in page}, "
+                       f"registered {listed}")
         else:
-            did.append("an unknown broker account stopped the run, and one not the user's stayed off the page")
+            did.append("an account not the user's filed and kept off the page")
+        export("holdings-report-2099-01-02.csv", [new])
+        rc, out = go()
+        row = next((a for a in json.load(open(fd("accounts.json"), encoding="utf-8"))["accounts"] if a.get("id") == "ZZ1111111CAD"), None)
+        if rc not in (0, 2) or not row or row.get("role") != "grow" or "added as a long-term investment" not in out:
+            bad.append(f"a holdings export with an account the register does not know: exit {rc}, "
+                       f"registered {(row or {}).get('role')!r}, said {'added as a long-term investment' in out}")
+        else:
+            did.append("an unknown broker account added as a long-term investment and said")
 
     if bad:
         return ["  ✗ update.py batch: " + b for b in bad]
@@ -3629,7 +3640,7 @@ def panel_stays_check(root, base):
     mine = {os.path.basename(f) for f in files}
     files += sorted(m["file"] for m in man if os.path.basename(m["file"]) not in mine)[-8:]
     idp = os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "identify.py")
-    src = open(idp, encoding="utf-8").read(); mark = "    if kept is None and read:\n"
+    src = open(idp, encoding="utf-8").read(); mark = "    elif kept is None and read:\n"
     if src.count(mark) != 1:
         return ["  ✗ panel stays put: the line of identify.py this check slows is gone, so nothing was watched"]
     open(idp, "w", encoding="utf-8").write(src.replace(mark, mark + "        import time as _t; _t.sleep(0.4)\n"))
