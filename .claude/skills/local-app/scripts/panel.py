@@ -82,10 +82,6 @@ def row(icon, who, what, state, lang, extra="", kind=None):
             f'<span class="wh">{what}</span>{extra}</div>{pill(lang, state)}</div>')
 
 
-def how(lang, text, bank=""):
-    return f'<details class="how"><summary>{e(t(lang, "how", bank=bank))}</summary><p>{text}</p></details>'
-
-
 def _support_how(lang, inst, fmt):
     if support is None:
         return None
@@ -126,86 +122,104 @@ def balance_form(lang, key, capture, today, with_shot):
 
 # ---------------------------------------------------------------- view 1: get the files
 def need_table(lang, st, base=""):
-    """What is still needed, one account a row: the account left, what is missing right. Then
-    one "How do I download from <bank>?" a bank, and the balances typed by hand under a fold.
-    A table, not sentences (DESIGN.md 6a): "Primary Chequing 471: 2 missing (Oct, Nov)" was a
-    line of prose a row per account (2026-11-12). Returns (html, the rows still needed, the
-    balances fold): the rows as (name, what) pairs, which Done says again (done_head)."""
+    """What is still needed, a bank at a time (2026-12-15, the maintainer chose it): each bank or
+    broker a heading, with *How to download* beside it, and its documents and accounts under it,
+    the name left and its state right — missing what, in amber; up to date, a green check; added,
+    in grey. A bank whose every file is up to date is its heading and the check alone. The way to
+    close an account no longer used is said once, under the table, not under every row. Then the
+    balances typed by hand under a fold. Returns (html, the rows still needed, the balances fold):
+    the rows as (bank, name, what, how), which Done says again (done_head)."""
     today = st.get("today") or ""
     stated = {x["account"]: x for x in st.get("stated") or []}
-    rows, hows, done, forms, shown, need = [], {}, [], [], set(), []
+    groups, forms, shown, need, asks = {}, [], set(), [], []
 
-    def line(name, what, cls=""):
-        rows.append(f'<tr class="{cls}"><td>{e(name)}</td><td>{what}</td></tr>')
+    def line(inst, name, what, cls, acct=None, how=""):
+        groups.setdefault(inst or "", {"rows": []})["rows"].append((name, what, cls, how))
         if cls == "todo":
-            need.append((name, what))
-
-    def no_longer(key):
-        # A row that asks for something every month is where an account no longer used shows up:
-        # the way to that account on the dashboard, where it is closed (2026-12-06, FINANCE.md §8a).
-        if not key:
-            return ""
-        return (f'<small><a href="{e(base)}/?lang={e(lang)}#p=acct&amp;ak={e(urllib.parse.quote(str(key), safe=""))}">'
-                f'{e(t(lang, "no_longer"))}</a></small>')
+            need.append((inst or "", name, what, how))
+            if acct:
+                asks.append(acct)
 
     for b in st.get("statements") or []:
-        if b["state"] == "ok":
-            done.append(b["bank"]); continue
-        parser = None
-        for r in b["docs"]:
+        groups.setdefault(b["bank"], {"rows": []})
+        for r in b.get("docs") or []:
+            name = r.get("shown") or r["key"]
             gaps = r.get("gaps") or []
             # what is still to fetch, the files already in the folder counted (status.still_missing)
-            if r.get("missing") or gaps:
-                line(r.get("shown") or r["key"], e(missing_said(lang, r)) + no_longer(next(iter(r.get("accounts") or []), None)), "todo")
-                parser = parser or r.get("parser")
+            if b["state"] != "ok" and (r.get("missing") or gaps):
+                line(b["bank"], name, e(t(lang, "need_missing", what=missing_said(lang, r))), "todo",
+                     next(iter(r.get("accounts") or []), None), bank_how(lang, b["bank"], r.get("parser")))
             elif r.get("inbox"):
-                line(r.get("shown") or r["key"], e(t(lang, "in_folder")), "ok")
+                line(b["bank"], name, e(t(lang, "in_folder")), "in")
             else:
-                line(r.get("shown") or r["key"], e(t(lang, "up_to_date")), "ok")
-        if b["state"] == "todo":
-            hows.setdefault(b["bank"], []).append(bank_how(lang, b["bank"], parser))
+                line(b["bank"], name, done_said(lang), "done")
     for x in st.get("exports") or []:
-        x = dict(x, key=languages.own(x, "key", lang))
+        name = languages.own(x, "key", lang)
         if x["state"] == "ok":
-            done.append(x["from"]); continue
+            line(x["from"], name, done_said(lang), "done"); continue
         if x["state"] == "inbox":
-            line(f'{x["from"]} {x["key"]}', e(t(lang, "in_folder")), "ok"); continue
-        line(f'{x["from"]} {x["key"]}', e(t(lang, "need_newer")), "todo")
-        if x["state"] == "todo":
-            hows.setdefault(x["from"], []).append(e(x["key"]) + ": " + export_how(lang, x["from"], x.get("kind")))
+            line(x["from"], name, e(t(lang, "in_folder")), "in"); continue
+        line(x["from"], name, e(t(lang, "need_newer")), "todo", None,
+             export_how(lang, x["from"], x.get("kind")) if x["state"] == "todo" else "")
     for kind in ("screenshots", "balances"):
         for s in st.get(kind) or []:
             name = s.get("shown") or s.get("name") or ""          # names.py: one name on every screen
+            inst = s.get("inst") or name
             if s["state"] == "ok":
-                done.append(s.get("inst") or s.get("name")); continue
+                line(inst, name, done_said(lang), "done"); continue
             shown.add(s.get("account"))
-            line(name, e(t(lang, "need_balance")) + no_longer(s.get("account")), "todo")
+            line(inst, name, e(t(lang, "need_balance")), "todo", s.get("account"))
             if s.get("account") in stated:
                 forms.append(f'<div class="bal"><b>{e(name)}</b>'
                              + balance_form(lang, s.get("account"), s.get("capture"), today, bool(s.get("capture"))) + '</div>')
-    uniq = []
-    for d in done:
-        if d and d not in uniq:
-            uniq.append(d)
-    for d in uniq:
-        line(d, e(t(lang, "up_to_date")), "ok")
     for x in stated.values():
         if x["account"] not in shown:
             name = x.get("shown") or x.get("name") or ""
             forms.append(f'<div class="bal"><b>{e(name)}</b>'
                          f'<small>{e(t(lang, "asof", date=x.get("asof") or t(lang, "never")))}</small>'
                          + balance_form(lang, x["account"], x.get("capture"), today, bool(x.get("capture"))) + '</div>')
-    out = ""
-    if rows:
-        out += (f'<table class="tbl"><tr><th>{e(t(lang, "col_account"))}</th><th>{e(t(lang, "col_need"))}</th></tr>'
-                + "".join(rows) + '</table>')
-    # one "how do I download" a bank, its files one a line
-    out += "".join(how(lang, "<br>".join(dict.fromkeys(v)), k) for k, v in hows.items())
+    out = by_bank(lang, groups)
+    # An account no longer used shows up as a row that asks for something every month: the way to
+    # close it, on the dashboard's Accounts page, is said once (2026-12-15; it was a line under
+    # every such row, 2026-12-06, FINANCE.md §8a).
+    if asks:
+        out += (f'<p class="fine">{e(t(lang, "no_longer"))} <a href="{e(base)}/?lang={e(lang)}#p=acct">'
+                f'{e(t(lang, "no_longer_go"))}</a></p>')
     more = ""
     if forms:
         more = (f'<details class="more"{" open" if any(s.get("state") != "ok" and s.get("account") in stated for k in ("screenshots", "balances") for s in st.get(k) or []) else ""}>'
                 f'<summary>{e(t(lang, "other_balances", n=len(forms)))}</summary>{"".join(forms)}</details>')
     return out, need, more
+
+
+def done_said(lang):
+    return f'<span class="ck" aria-hidden="true">\u2713</span> {e(t(lang, "up_to_date"))}'
+
+
+def by_bank(lang, groups):
+    """Step 1's table and Done's: a heading a bank, its rows under it (need_table). A bank whose
+    rows are all up to date is the heading with the check. A row whose file is still to fetch
+    carries a ? beside its name: the bank's own way to download it (parsers/support.py), in a
+    box over the page that the panel opens and closes (panel.html), so nothing below moves —
+    it was a fold under the table that pushed the page down (2026-12-15, the maintainer)."""
+    out = []
+    for inst, g in groups.items():
+        rows = g["rows"]
+        if all(r[2] == "done" for r in rows):
+            out.append(f'<div class="grp"><b>{e(inst)}</b><span class="st done">{done_said(lang)}</span></div>')
+            continue
+        out.append(f'<div class="grp"><b>{e(inst)}</b></div><table class="tbl need">'
+                   + "".join(f'<tr class="{c}"><td>{e(n)}{ask_how(lang, h)}</td><td>{w}</td></tr>'
+                             for n, w, c, h in rows) + '</table>')
+    return "".join(out)
+
+
+def ask_how(lang, text):
+    if not text:
+        return ""
+    label = e(t(lang, "how_short"))
+    return (f'<span class="hq"><button type="button" class="q" aria-label="{label}" title="{label}" '
+            f'aria-expanded="false">?</button><span class="pop" role="tooltip" hidden>{text}</span></span>')
 
 
 def ask(lang, r, reg):
@@ -485,9 +499,11 @@ def done_head(lang, rec, days, short=()):
     if not re.match(r"\d{4}-\d{2}-\d{2}$", d):
         return f'<h2>{e(t(lang, "v4_h"))}</h2>'
     if short:
-        rows = "".join(f'<tr class="todo"><td>{e(name)}</td><td>{what}</td></tr>' for name, what in short)
+        groups = {}
+        for inst, name, what, how in short:
+            groups.setdefault(inst, {"rows": []})["rows"].append((name, what, "todo", how))
         return (f'<h2 id="doneshort">{e(t(lang, "done_short_h", n=len(short)))}</h2>'
-                f'<table class="tbl">{rows}</table>'
+                + by_bank(lang, groups) +
                 f'<p class="q"><a class="back1" href="#v1" data-go="1">{e(t(lang, "done_short_back"))}</a></p>')
     m = int(d[5:7])
     name = t(lang, "month_names").split(",")[m - 1]      # "September", "9月", "septembre"

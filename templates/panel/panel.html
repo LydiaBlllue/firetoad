@@ -62,6 +62,18 @@ details.how{margin-top:6px}
 details.how summary{cursor:pointer;font-size:12px;color:var(--ink);text-decoration:underline dotted;list-style:none;display:inline}
 details.how summary::-webkit-details-marker{display:none}
 details.how p{font-size:12.5px;color:var(--ink-2);background:var(--pill);border-radius:8px;padding:8px 10px;margin-top:6px}
+/* step 1 a bank at a time (2026-12-15): the bank's name a heading, How to download beside it */
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 2px;font-size:14px}
+.grp b{font-weight:600}
+/* How to download, a ? beside the account it is for, opening a box over the page (2026-12-15) */
+.hq{position:relative;display:inline-block;margin-left:6px}
+.hq .q{width:18px;height:18px;border-radius:50%;border:1px solid var(--grid);background:var(--surface);color:var(--ink-2);font-size:11.5px;font-weight:600;line-height:16px;padding:0;cursor:pointer;vertical-align:1px}
+.hq .q:hover,.hq .q[aria-expanded="true"]{border-color:var(--ink-2);color:var(--ink)}
+.hq .pop{position:absolute;left:-6px;top:calc(100% + 6px);z-index:20;width:max-content;max-width:min(360px,70vw);background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:400;line-height:1.5;color:var(--ink-2);text-align:left;white-space:normal;box-shadow:0 4px 14px rgba(28,27,26,.10)}
+.ck{color:var(--ok);font-weight:700}
+.grp .st.done{color:var(--ok);font-weight:600;font-size:14px}
+.fine{font-size:13px;color:var(--ink-2);margin:12px 0 4px}
+.fine a{color:var(--ink)}
 .foot{font-size:12.5px;color:var(--ink-2);margin-top:8px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:7px 8px 7px 14px;border-radius:8px;z-index:50;max-width:560px;display:flex;align-items:center;gap:10px}
 .toast-x{font:inherit;font-size:16px;line-height:1;color:#fff;background:none;border:0;border-radius:6px;width:24px;height:24px;padding:0;cursor:pointer;flex:none}
@@ -251,9 +263,13 @@ body.running .bars a,body.running button[data-go]{pointer-events:none;opacity:.4
 .donehd .toad{width:44px;height:44px;flex:none;color:var(--ink)}
 .donehd h2,.donehd .q{margin-bottom:0}
 .card.view .q{font-size:13px;color:var(--ink-2);margin:2px 0 10px}
-table.tbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
-table.tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--border)}
-table.tbl td{padding:6px 10px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+table.tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--border)}
+table.tbl td{padding:7px 10px 7px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.tbl.need{margin-top:2px}
+table.tbl.need tr:last-child td{border-bottom:0}
+table.tbl tr.done td:last-child{color:var(--ok);font-weight:600}
+table.tbl tr.in td:last-child{color:var(--muted)}
 table.tbl th:last-child,table.tbl td:last-child{text-align:right;padding-right:0}
 /* the files added: what each was read as is the middle column (.is), Remove the last */
 table.tbl td.rm{width:1%;white-space:nowrap;padding-left:14px}
@@ -267,7 +283,7 @@ table.tbl tr.bad td.is{color:var(--bad);font-weight:600}
 table.tbl tr.todo td:last-child{color:var(--warn);font-weight:600}
 table.tbl tr.ok td:last-child{color:var(--muted)}
 table.tbl tr.bad td:last-child{color:var(--bad);font-weight:600}
-table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+table.tbl td small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
 table.tbl td small a{color:inherit}      /* a link in a row's small line is that line's grey, not the browser's blue */
 a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to step 1, when something is still missing */
 .drop small{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
@@ -1253,6 +1269,22 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       {transform: 'translateY(-18px) scale(.94,1.08)', offset: .5}, {transform: 'translateY(0) scale(1.08,.92)', offset: .82},
       {transform: 'translateY(0) scale(1,1)'}], {duration: 620, easing: 'ease-out'});
   })();
+})();
+// How to download: the ? beside an account opens its box over the page; a second press, a press
+// anywhere else or Escape closes it, and one is open at a time (panel.py ask_how, 2026-12-15)
+(function(){
+  function shut(but){ but.setAttribute('aria-expanded', 'false'); but.nextElementSibling.hidden = true; }
+  function shutAll(keep){ document.querySelectorAll('.hq .q[aria-expanded="true"]').forEach(function(b){ if (b !== keep) shut(b); }); }
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest && ev.target.closest('.hq .q');
+    if (ev.target.closest && ev.target.closest('.hq .pop')) return;
+    shutAll(b);
+    if (!b) return;
+    var open = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', open ? 'false' : 'true');
+    b.nextElementSibling.hidden = open;
+  });
+  document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') shutAll(null); });
 })();
 </script>
 </body>
