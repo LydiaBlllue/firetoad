@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **A file FIRE Toad cannot use no longer sits in red every month.** The panel used to call every
+  file it could not name "Not recognised", in red, whether it only needed you to say which account
+  it is or could never be imported at all. Now it says which: "Which account?" in amber, with the
+  question beside it; "Will not be imported" in grey, with the reason — and once the import has
+  written, those files go to the Trash (never deleted for good), and the Done screen names them;
+  "Cannot be read yet" for a PDF this computer cannot read yet, which stays.
+- **Step 2 is called "Check", and every step's button is at the bottom right.** Step 1's button
+  reads "Next: Check →", the name the bar gives step 2, whether step 2 holds files to import or
+  only questions an earlier import left; it used to say "Categorize 1 transfer" under a bar that
+  said "Check and import", which left it unclear which came next. In step 2, the button that
+  writes says "Import" when there are files and "Save" when there are only answers.
 - **Step 1 of the monthly import is easier to read.** The files to fetch are a list, a bank at a
   time: a mark beside each account — a dashed ring while something is missing, a check when it
   is up to date, a grey page for a file added and not yet imported — and under the name, in grey,

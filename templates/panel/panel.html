@@ -89,6 +89,8 @@ ul.need .sub{font-size:13px;color:var(--muted);margin-top:1px}
 .busy.bad{background:var(--bad-bg);border-color:#efc4c1;color:var(--bad)}
 .busy .btn{margin-left:6px}
 .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.act.end{justify-content:flex-end}      /* a step's way on, bottom right: the bar runs left to right (2026-12-15) */
+.act.end .hint{order:-1;margin-right:auto}      /* what it says about the button stays on the left */
 .btn{border:1px solid var(--border);background:var(--pill);color:var(--ink);border-radius:8px;padding:8px 15px;font-size:13.5px;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
 .btn.big{padding:10px 18px;font-size:14px}
@@ -278,6 +280,8 @@ table.tbl td.rm{width:1%;white-space:nowrap;padding-left:14px}
 table.tbl td.rm .lnk{font-size:12.5px;font-weight:400;color:var(--ink-2)}
 table.tbl tr.ok td.is,table.tbl tr.wait td.is{color:var(--muted)}
 table.tbl tr.bad td.is{color:var(--bad);font-weight:600}
+table.tbl tr.asks td.is{color:var(--warn);font-weight:600}
+table.tbl tr.never td.is,table.tbl tr.later td.is{color:var(--muted);font-weight:600}
 .heldf{display:block}
 .heldf+.heldf{margin-top:10px}
 .heldf [data-two]{display:inline-block;margin-top:5px}
@@ -341,7 +345,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     <p class="hint" id="ihint">{{DRY_HINT}}</p>
     <pre class="log" id="log"></pre>
     <div id="step4">{{QUESTIONS}}<div class="err" id="qerr"></div></div>
-    <div class="act">
+    <div class="act end">
       <button type="button" class="btn primary big" id="go" style="display:none">{{GO}}</button>
       {{V2_NEXT}}
     </div>

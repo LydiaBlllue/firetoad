@@ -19,6 +19,7 @@ SCRIPTS = os.path.join(_paths.SKILLS, "local-app", "scripts")
 for _skill in ("local-app", "fetch-statements", "monthly-import"):
     sys.path.insert(0, os.path.join(_paths.SKILLS, _skill, "scripts"))
 import panel  # noqa: E402
+import identify  # noqa: E402
 import strings  # noqa: E402
 
 TEMPLATES = os.path.join(_paths.ROOT, "templates", "panel")
@@ -106,16 +107,67 @@ class ABankAtATime(unittest.TestCase):
         self.assertIn("if (ev.key === 'Escape') shutAll(null);", page)
 
 
+class FilesNothingNames(unittest.TestCase):
+    """A file nothing names is one of three, said apart (2026-12-15)."""
+    REG = {"documents": [{"key": "Chequing 4471", "parser": "bmo_banking"}], "accounts": []}
+
+    def row(self, code, kind="pdf", name="x.pdf"):
+        return {"name": name, "path": "/nowhere/" + name, "code": code, "kind": kind, "label": None, "pending": False}
+
+    def test_what_can_never_be_imported(self):
+        never = lambda *a: identify.never(self.row(*a), self.REG)
+        self.assertTrue(never("empty", "csv", "x.csv"))
+        self.assertTrue(never("not_yet", "csv", "x.csv"))
+        self.assertTrue(never("no_shot_doc", "image", "x.png"))
+        self.assertTrue(never("no_ofx_doc", "ofx", "x.ofx"))             # no OFX document to be
+        self.assertFalse(never("unread"))                                # a PDF document it could be: asked
+        self.assertTrue(identify.never(self.row("unread"), {"documents": []}))
+        self.assertFalse(never("pypdf"))                                 # this computer, not the file
+        self.assertFalse(never("new_account"))
+        self.assertFalse(never("ambiguous"))
+        self.assertFalse(identify.never(dict(self.row("empty"), label="Chequing"), self.REG))
+
+    def test_the_three_are_said_apart_and_none_in_red(self):
+        for cls, said in (("never", "不会导入"), ("later", "暂时读不了"), ("asks", "要你选账户")):
+            self.assertEqual(strings.t("zh", "file_" + cls), said)
+        page = read("panel.html")
+        self.assertIn("table.tbl tr.asks td.is{color:var(--warn)", page)
+        self.assertIn("table.tbl tr.never td.is,table.tbl tr.later td.is{color:var(--muted)", page)
+        self.assertNotIn("not_read", strings.S)
+
+    def test_done_names_what_went_to_the_trash(self):
+        job = {"verb": "import", "done": True, "result": {"trashed": ["a.png", "b.csv"]}}
+        self.assertEqual(panel.binned("zh", job), '<p class="note">以下文件无法导入，已移到废纸篓：a.png、b.csv。</p>')
+        self.assertEqual(panel.binned("zh", dict(job, done=False)), "")
+        self.assertEqual(panel.binned("zh", dict(job, verb="sync")), "")
+        self.assertEqual(panel.binned("zh", None), "")
+
+
+class TheWayOn(unittest.TestCase):
+    """A step's way on is bottom right and says it goes on (2026-12-15)."""
+
+    def test_it_says_next_and_what(self):
+        self.assertEqual(strings.t("zh", "next_to", what=strings.t("zh", "v_name_2")), "下一步：检查 \u2192")
+        self.assertIn(">下一步：检查 \u2192<", panel.way_on("zh", [{}], "归类 1 笔转账", ""))   # the step's name, not its heading
+        self.assertNotIn("下一步", panel.way_on("zh", [], "", ""))       # the dashboard is not a step
+
+    def test_it_is_on_the_right(self):
+        page = read("panel.html")
+        self.assertIn(".act.end{justify-content:flex-end}", page)
+        self.assertIn('<div class="act end">\n      <button type="button" class="btn primary big" id="go"', page)
+        self.assertIn('<div class="act end" id="qend"', panel.questions("zh", {"items": [{"n": 1}]}, False))
+
+
 class Steps(unittest.TestCase):
 
     def test_the_step_line_names_the_step_and_the_bar_names_each_segment(self):
-        self.assertEqual(strings.t("zh", "v_step", i=2, n=3, name=strings.t("zh", "v_name_2")), "第 2 步，共 3 步：检查并导入")
+        self.assertEqual(strings.t("zh", "v_step", i=2, n=3, name=strings.t("zh", "v_name_2")), "第 2 步，共 3 步：检查")
         bars = panel.bars(2, "zh")
-        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["取文件", "检查并导入", "完成"])
+        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["取文件", "检查", "完成"])
 
-    def test_step_1s_button_says_it_checks(self):
-        self.assertEqual(strings.t("zh", "v1_go", n=3), "检查 3 个文件")
-        self.assertEqual(strings.t("en", "v1_go", n=1), "Check 1 file")
+    def test_step_1s_button_names_the_step_it_opens(self):
+        self.assertEqual(strings.t("en", "next_to", what=strings.t("en", "v_name_2")), "Next: Check \u2192")
+        self.assertNotIn("v1_go_one", strings.S)
 
 
 class Cards(unittest.TestCase):

@@ -87,7 +87,7 @@ plants a committed flow the ledger never shows.
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
 the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
-step at a time under a three-part bar, *get the files, check and import, done* — the questions an
+step at a time under a three-part bar, *get the files, check, done* — the questions an
 import raises are answered on the second, before it writes (2026-12-10) — each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
@@ -127,7 +127,10 @@ file's to say first.
 **`trash.py`** (update-dashboard scripts, 2026-12-08) takes one file out of `inbox/`, into the
 computer's Trash — never deleted for good, and nothing in `findata/` or `archive/` is its to
 move. It is *Remove* beside every file the panel and the setup list (`POST /api/trash`): a file
-added by mistake, a duplicate an import held back, a closed account's statement. It replaced a
+added by mistake, a duplicate an import held back, a closed account's statement. The app's import
+calls it too, once it has written, for every file that can never be imported as it is
+(`identify.never`, `update.bin_unreadable`, 2026-12-15), and Done names them; the chat's import
+stops on such a file and asks instead. It replaced a
 mark, "not to be imported", that left the file in the folder and had every reader of the folder
 leave it out (the maintainer: delete the file, and keep only that); a mark an earlier version
 kept is dropped when the answers are read, so such a file is listed again. With it the import's

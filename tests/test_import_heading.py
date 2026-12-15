@@ -73,7 +73,7 @@ class TheHeading(unittest.TestCase):
         import panel
         asks = panel.way_on("zh", [{"id": 1}], "归类 1 项", "/t/x")
         self.assertIn('data-go="2"', asks)
-        self.assertIn("归类 1 项", asks)
+        self.assertIn("下一步：检查", asks)                             # the step it opens, by its name (2026-12-15)
         none = panel.way_on("zh", [], "没有要归类的", "/t/x")
         self.assertIn('href="/t/x/"', none)
         self.assertIn(strings.S["open_dash"]["zh"], none)
