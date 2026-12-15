@@ -1582,13 +1582,19 @@ def write_plan(ws, plan):
             ws.banks.setdefault("debts" if is_debt else "assets", []).append(
                 {"inst": acc.get("inst", ""), "account": name, "balance": signed,
                  "currency": acc.get("cur", "CAD"), "asof": asof, **({"limit": None} if is_debt else {})})
-        for side in ("assets", "debts"):
-            for x in ws.banks.get(side, []):
-                if x.get("account") == name and (not x.get("asof") or x["asof"] <= asof):
-                    x["balance"], x["asof"] = signed, asof
+        # A row is replaced by a balance as of the same day or later — or when it has none: the
+        # setup writes a row with no balance and its own day, and a download's balance as of an
+        # earlier day was skipped there and written into the register, so the two disagreed (D14)
+        # and net worth went without it (2026-12-15, the 1.11.0 test: a cash download's USD part).
+        # The register's row is a copy of banks.json's (D14), so it is copied from it, never
+        # decided apart.
+        rows = [x for side in ("assets", "debts") for x in ws.banks.get(side, []) if x.get("account") == name]
+        for x in rows:
+            if x.get("balance") is None or not x.get("asof") or x["asof"] <= asof:
+                x["balance"], x["asof"] = signed, asof
         for a in ws.accounts:
-            if a.get("src") == "banks.json" and a.get("name") == name and (not a.get("asof") or a["asof"] <= asof):
-                a["balance"], a["asof"] = signed, asof
+            if a.get("src") == "banks.json" and a.get("name") == name and rows:
+                a["balance"], a["asof"] = rows[0]["balance"], rows[0]["asof"]
     if plan.bank:
         jsave(fd("banks.json"), ws.banks)
     if plan.friend:
@@ -1894,7 +1900,10 @@ def bin_unreadable(ws, say):
     here. Returns the names that went."""
     import trash
     gone, reg = [], identify.load_register(ws.root)        # as written: the import may have added documents
-    for r in identify.inbox(ws.root, read=False):
+    # read=True: what was kept about each file was kept for the register before the write, and a
+    # write changes accounts.json, so every file was "not read yet" here, and never() holds for
+    # none (2026-12-15, the 1.11.0 test: only an import that wrote nothing binned anything)
+    for r in identify.inbox(ws.root, read=True):
         if identify.never(r, reg) and not trash.run(ws.root, r["name"])["rc"]:
             gone.append(r["name"])
     if gone:

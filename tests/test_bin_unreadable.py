@@ -42,6 +42,26 @@ class AfterTheAppsImport(unittest.TestCase):
         self.assertEqual(self.binned, [])
         self.assertTrue(os.path.exists(os.path.join(self.tmp, "inbox", "screen.png")))
 
+    def test_after_a_write_that_changes_the_register_it_still_goes(self):
+        # Every write changes accounts.json, and what was kept about each file was kept for the
+        # register before it: read=False saw every file as not read yet, and binned none
+        # (2026-12-15, the 1.11.0 test). Read once, as the panel does, then the register changes.
+        import json
+        import types
+        import identify
+        import layout
+        self.assertTrue(any(identify.never(r, identify.load_register(self.tmp)) for r in identify.inbox(self.tmp)))
+        p = layout.path(self.tmp, "accounts.json")
+        reg = json.load(open(p, encoding="utf-8"))
+        reg["accounts"][0]["asof"] = "2026-12-15"             # what a write does to the register
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(reg, fh)
+        self.assertTrue(all(r["pending"] for r in identify.inbox(self.tmp, read=False)))   # stale, as it was
+        said = []
+        gone = update.bin_unreadable(types.SimpleNamespace(root=self.tmp), said.append)
+        self.assertEqual(gone, ["screen.png"])
+        self.assertEqual(self.binned, ["screen.png"])
+
 
 if __name__ == "__main__":
     unittest.main()
