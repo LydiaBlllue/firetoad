@@ -411,7 +411,11 @@
   beneath, a long number cut to its last four), what it is for in one line, the date (with the
   year when it is not this year; amber, with its age on hover, past 30 days — never a ⚠, which
   is kept for what is unaccounted for), the balance, the heaviest thing on the row; a balance under a
-  dollar is muted. **The balance column is in the home currency throughout**: an institution is
+  dollar is muted. **A typed balance says so** (2026-12-14, the maintainer): a `stated` one — typed,
+  or read off a screenshot and confirmed, which no file can check — carries a small grey
+  *Entered manually* beside it; a checked one carries nothing, so the mark stands out. The open
+  account says every balance's source in a *Source* line (statements, the broker's files, typed,
+  a screenshot, money lent less its repayments), `srcOf` in the page. **The balance column is in the home currency throughout**: an institution is
   one figure, and an account held in another currency shows its dollar value with its own amount
   beneath and the rate on hover (§7). **No table folds** (2026-12-11, the maintainer: the
   triangle was ugly): a group row is its name and its sum, nothing to click — Accounts by

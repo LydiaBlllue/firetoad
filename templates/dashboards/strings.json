@@ -304,6 +304,41 @@
   "zh": "余额",
   "fr": "Solde"
  },
+ "acct.th_source": {
+  "en": "Source",
+  "zh": "来源",
+  "fr": "Source"
+ },
+ "acct.src_statement": {
+  "en": "Statements, each one reconciled",
+  "zh": "对账单，逐份核对",
+  "fr": "Les relevés, chacun rapproché"
+ },
+ "acct.src_export": {
+  "en": "The broker's files, checked at each import",
+  "zh": "券商文件，每次导入时核对",
+  "fr": "Les fichiers du courtier, vérifiés à chaque importation"
+ },
+ "acct.src_stated": {
+  "en": "Entered manually, with no file to check it",
+  "zh": "手动录入，无文件可核对",
+  "fr": "Saisi à la main, sans fichier pour le vérifier"
+ },
+ "acct.src_shot": {
+  "en": "A screenshot of the account, with no file to check it",
+  "zh": "账户截图，无文件可核对",
+  "fr": "Une capture d’écran du compte, sans fichier pour la vérifier"
+ },
+ "acct.src_loan": {
+  "en": "The amount lent, less the repayments",
+  "zh": "借出金额减去已还款项",
+  "fr": "Le montant prêté, moins les remboursements"
+ },
+ "acct.typed": {
+  "en": "Entered manually",
+  "zh": "手动录入",
+  "fr": "Saisi à la main"
+ },
  "acct.th_for": {
   "en": "For",
   "zh": "用途",

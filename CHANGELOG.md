@@ -18,6 +18,9 @@
 - **A new broker account is no longer asked about.** An account your broker's files list that
   you have not registered is added as a long-term investment, and the import says so. If it is
   for something else, change it on the Accounts page with *Change what it is for*.
+- **A balance you typed is marked.** On the Accounts page a balance you entered yourself says
+  *Entered manually*, because no file checks it; one read from a statement or a broker's file
+  carries no mark. An open account says where its balance comes from.
 - **A transfer between brokers is not new saving.** Money moved in from another broker (ATON,
   ACATS) is a transfer, and never counted as a deposit of the month.
 - **One broker's file no longer replaces another's positions.** A holdings file replaces the
