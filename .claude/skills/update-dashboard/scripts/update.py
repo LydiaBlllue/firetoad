@@ -54,7 +54,6 @@ import time
 import collections
 import csv
 import datetime
-import hashlib
 import json
 import os
 import re
@@ -2108,13 +2107,6 @@ def main(argv):
     if a.json:
         print(json.dumps(verbs.public(r), ensure_ascii=False, indent=1))
     return r["rc"]
-
-
-def rebuild_page(root):
-    for n in ("finance_dashboard.html", "ly_finance_dashboard.html"):
-        if os.path.exists(os.path.join(root, "dashboards", n)):
-            return os.path.join("dashboards", n)
-    return os.path.join("dashboards", "finance_dashboard.html")
 
 
 if __name__ == "__main__":

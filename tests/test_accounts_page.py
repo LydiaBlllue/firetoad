@@ -14,7 +14,6 @@ import shutil
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 import _paths
 for _skill in ("local-app", "fetch-statements", "monthly-import"):

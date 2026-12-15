@@ -13,7 +13,6 @@ from unittest import mock
 
 import _paths  # noqa: F401  puts the scripts on the path
 import clock
-import close_account
 import layout
 import scaffold
 import set_role as R

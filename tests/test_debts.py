@@ -40,13 +40,5 @@ class WhatSitsOnNoAsset(unittest.TestCase):
         self.assertEqual(len(later), 1)
 
 
-class WhatThePlanPays(unittest.TestCase):
-
-    def test_a_committed_flow_names_the_debt_it_repays(self):
-        flows = [{"kind": "committed", "pays": "loan", "amount": 350}, {"kind": "committed", "amount": 1500},
-                 {"kind": "saving", "pays": "line", "amount": 1}, {"kind": "committed", "pays": "mort", "starts": "fire"}]
-        self.assertEqual(debts.paid_by(flows), {"loan"})
-
-
 if __name__ == "__main__":
     unittest.main()

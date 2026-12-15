@@ -8,7 +8,6 @@ client. The window itself (AppKit, WebKit) is checked by opening the packaged ap
 import os
 import re
 import sys
-import time
 import unittest
 
 import _paths

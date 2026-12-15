@@ -22,7 +22,6 @@ TALL   = 900                  # viewport height
 CATS = [("build",   "is the artefact current with findata/"),
         ("conform", "does it still follow DESIGN.md")]
 CAT_ORDER = [c[0] for c in CATS]
-CAT_LABEL = {c[0]: c[1] for c in CATS}
 
 # Collected inside the page. Kept here rather than rediscovered every month: the sidebar is a
 # list of [data-k] elements that are CLICKED -- the location hash is a compound state string

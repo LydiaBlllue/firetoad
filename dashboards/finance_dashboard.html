@@ -296,11 +296,9 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .trk-key span{display:inline-flex;align-items:center;gap:6px}
 .trk-key .na{margin:0 5px}
 .trk .cnt{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:10px;white-space:nowrap}
-.grid-2{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin-bottom:10px}
 
 .donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .donut-box{position:relative;width:170px;height:170px;flex-shrink:0}
-.donut-card{max-width:780px}
 .split3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .split3 .sub{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
@@ -326,21 +324,12 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .both-row .nm{color:var(--ink-2);display:flex;align-items:center;gap:8px;font-weight:600}
 .both-row .v{text-align:right;font-weight:600}.both-row .p{text-align:right;color:var(--muted)}
 .both-bar{display:flex;height:12px;border-radius:3px;overflow:hidden;min-width:2px}
-.both-split{grid-column:2/5;color:var(--muted);font-size:12px;line-height:1.45;margin-top:4px}
-.both-split.d{grid-column:2;margin-top:0}
 .both-row.sum{border-top:1.5px solid var(--border);border-bottom:none}.both-row.sum .v{font-weight:700}
-.both-key{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--muted)}
-.both-key span{display:flex;align-items:center;gap:6px}.both-key i{width:9px;height:9px;border-radius:3px}
 .nw-row.sum{border-top:1.5px solid var(--border);border-bottom:none}.nw-row.sum .v{font-weight:700}
 .nw-row .nm{width:158px;flex-shrink:0;color:var(--ink-2);display:flex;align-items:center;gap:8px;font-weight:600}
 .nw-row .d{flex:1;max-width:620px;color:var(--muted);font-size:12px;line-height:1.45}
 .nw-row .v{width:98px;text-align:right;font-weight:600;flex-shrink:0}
 .nw-row .p{width:42px;text-align:right;color:var(--muted);flex-shrink:0}
-.plan-edit{cursor:pointer;border-bottom:1px dashed var(--border)}
-.plan-edit:hover{background:var(--pill);border-radius:6px}
-.baseline-months{margin-top:10px;border-top:1px solid var(--grid);padding-top:8px}
-.bm-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);padding:2.5px 0}
-.trend-svg{width:100%;height:auto;display:block}
 .subs .leg-row{border-bottom:1px solid var(--grid);padding:5.5px 0}
 .subs .leg-row:last-child{border-bottom:none}
 .subs .leg-row.off{opacity:.5}
@@ -359,7 +348,6 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .ph-r .s .gap{display:inline-block;width:14px}
 .empty{color:var(--muted);font-size:13px;padding:14px 0}
 .tabs{display:flex;gap:16px;margin-top:12px;border-bottom:1px solid var(--grid);flex-wrap:wrap}
-#pageOverview,#pageTrends,#pageTx,#pageInv,#pageFire,#pageTask{margin-top:14px}
 .tab{background:none;border:none;font-family:inherit;font-size:13.5px;color:var(--muted);padding:8px 2px 9px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab.sel{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 .year-svg{width:100%;height:auto;display:block}
@@ -414,7 +402,6 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .alert-row .sym.warn{color:#c98500}
 .alert-row .sym.bad{color:#d03b3b}
 .alert-row .sym.ok{color:#006300}
-.stale-banner{background:#f5ebd8;border:1px solid #e0c99a;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#6b4e1b;margin-bottom:12px}
 /* ===== Investing detail (merged from the investment dashboard, 2026-09-10) ===== */
 .delta{font-size:12px;margin-top:1px}.delta.up{color:#006300}.delta.down{color:#a3423a}.delta.flat{color:var(--muted)}
 .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px;white-space:nowrap}
@@ -442,26 +429,11 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .chq-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
 .chq-ctl input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
 .chq-ctl .pills{margin:0}
-.dt td.chq-d{text-align:left;padding-left:12px;white-space:normal}
-.dt td.chq-t{color:var(--muted);font-size:12px;padding-left:12px;text-align:left}
 .dt th{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 0;border-bottom:1px solid var(--grid)}
 .dt th:first-child{text-align:left}
 .dt td{padding:5px 0;border-bottom:1px solid var(--grid);text-align:right}
 .dt td:first-child{text-align:left}
 .dt tr:last-child td{border-bottom:none}
-.catcell{display:inline-flex;align-items:center;gap:8px}
-.catcell .dot{width:9px;height:9px;border-radius:3px}
-.bud-row{padding:10px 0;border-bottom:1px solid var(--grid)}
-.bud-row:last-child{border-bottom:none}
-.bud-head{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:7px}
-.bud-head .sym{font-weight:700;flex-shrink:0}
-.bud-head .sym.ok{color:#006300}
-.bud-head .sym.warn{color:#c98500}
-.bud-head .sym.bad{color:#d03b3b}
-.bud-head .nm{flex:1;color:var(--ink-2);display:flex;align-items:center;gap:8px}
-.bud-head .dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
-.bud-head .v{font-weight:600}
-.bud-head .v .cap-v{color:var(--muted);font-weight:400}
 .bud-track{position:relative;background:var(--pill);border-radius:999px;height:12px}
 .bud-fill{height:100%;border-radius:999px;max-width:100%}
 .bud-tick{position:absolute;top:-3px;width:2px;height:18px;background:var(--ink);opacity:.4;border-radius:1px}
@@ -480,7 +452,6 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .flow .hit{cursor:pointer}
 .dt tr.grp td{padding-top:14px;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--grid)}
 .dt tr.grp.first td{padding-top:2px}
-.dt td.note-c{font-size:11.5px;color:var(--muted);text-align:left;max-width:420px}
 #acctTable th + th, #acctTable td + td{padding-left:16px}
 /* Accounts, for reading at a glance (2026-11-03): an institution is a band in ink, not a grey
    caption; rows have room; the balance is the heaviest thing on the row. */
@@ -545,7 +516,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
    it"): side-by-side cards stack, and a table drops its .opt columns -- secondary detail that the
    row's hover or another page still carries. Below 800px the page scrolls. */
 @media (max-width:1119px){
-  .cat-split,.yr-split,.grid-2,.split3{grid-template-columns:minmax(0,1fr)}
+  .cat-split,.yr-split,.split3{grid-template-columns:minmax(0,1fr)}
   .opt{display:none!important}
   .meta .v{white-space:normal;min-width:0}
 }
@@ -1116,14 +1087,6 @@ function DataTable(cols, rows, o){
 const fmt2 = n => (n <= -0.005 ? "\u2212" : "") + cash(Math.abs(n), "$", 2);
 const monthOf = ym => SPENDING.filter(e => e.date.startsWith(ym) && e.currency === HOME);
 const monthTotal = ym => monthOf(ym).reduce((s,e) => s + e.amount, 0);
-// What FIRE is planned on: every month's spending but what ends (tuition), FINANCE.md §3a.
-// Months compared: a charge paid once a year (`yr`) counts a twelfth in each of the twelve months
-// from the one it was paid in, so its month does not look unusual and the others cheap. A month's
-// own total keeps it whole (FINANCE.md §3a).
-const ymNum = ym => Number(ym.slice(0,4)) * 12 + Number(ym.slice(5,7));
-const cmpOf = ym => monthOf(ym).filter(e => !e.yr).concat(
-  SPENDING.filter(e => e.yr && e.currency === HOME && ymNum(ym) - ymNum(e.date) >= 0 && ymNum(ym) - ymNum(e.date) < 12)
-          .map(e => Object.assign({}, e, {amount: e.amount / 12})));
 function ymShift(ym,d){let[y,m]=ym.split("-").map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}return y+"-"+String(m).padStart(2,"0");}
 // The date helpers are listed after T() at the top of this script; every one reads MN.
 const ymShort = ym => T("common.month_year_short", {mon: MN[Number(ym.slice(5,7))-1], yy: ym.slice(2,4)});
@@ -2054,7 +2017,6 @@ let EVERYDAY  = PLAN.everyday;
 let INVM = PLAN.invest;
 
 const everydayOf = ym => monthOf(ym).filter(inEveryday).reduce((s,e) => s + e.amount, 0);
-const monthsBetween = (a,b) => { const [y1,m1] = a.split("-").map(Number), [y2,m2] = b.split("-").map(Number); return (y2-y1)*12 + (m2-m1); };
 const merchantOf = note => note.replace(/\s*\[[^\]]*\]\s*$/, "").replace(/\s+/g, " ").trim();
 
 function renderPlan(){
@@ -4577,7 +4539,6 @@ const IV = (function(){
   const dryPct    = pc(dry, cadInv);
   const freeSyms  = new Set(positions.filter(p=>!EARMARK.includes(p.account) && !p.cash && !p.cn).map(p=>p.sym));
   const nTick     = freeSyms.size + FGN.rows.length;
-  const symMv     = s => ((DATA.tickers||[]).find(t=>t.sym===s)||{mv:0}).mv;
   // what the broker holds in each currency other than the home one, in the home currency
   const atBroker  = positions.filter(p => p.cur && !p.cn && !EARMARK.includes(p.account));
   const otherCur  = [...new Set(atBroker.map(p => p.cur))].sort().map(c => ({cur: c, v: atBroker.filter(p => p.cur === c).reduce((s,p) => s + p.mv, 0), r: rateOf(c, TODAY)}))
