@@ -43,7 +43,7 @@ class Done(unittest.TestCase):
 
     def test_what_is_still_missing_is_said_first_and_named(self):
         _, need, _ = panel.need_table("en", SHORT)
-        self.assertEqual([n for n, _ in need], ["Primary Chequing \u00b74471", "MasterCard \u00b75518"])
+        self.assertEqual([x[1] for x in need], ["Primary Chequing \u00b74471", "MasterCard \u00b75518"])
         h = html.unescape(panel.done_head("en", REC, [], need))
         self.assertIn("Imported. 2 things are still missing.", h)
         self.assertNotIn("is done", h)
@@ -53,10 +53,57 @@ class Done(unittest.TestCase):
         st = dict(SHORT, exports=[{"from": "Wealthsimple", "key": "Holdings", "state": "todo"}])
         step1, need, _ = panel.need_table("zh", st)
         done = panel.done_head("zh", REC, [], need)
-        todo = lambda h: re.findall(r'<tr class="todo"><td>(.*?)</td><td>(.*?)</td></tr>', h)
+        todo = lambda h: re.findall(r'<li class="todo">(.*?)</li>', h)
         self.assertEqual(todo(step1), todo(done))
         self.assertEqual(len(todo(done)), 3)
         self.assertIn("还缺 3 项", done)
+
+
+class ABankAtATime(unittest.TestCase):
+    """Step 1 a bank at a time, How to download a ? beside the row it is for (2026-12-15)."""
+    ST = {"statements": [
+        {"bank": "BMO", "state": "todo", "docs": [
+            {"key": "Chequing 4471", "shown": "Primary Chequing \u00b74471", "missing": ["2026-11"], "gaps": [], "parser": "bmo_banking"},
+            {"key": "MasterCard 5518", "shown": "MasterCard \u00b75518", "missing": [], "gaps": []}]},
+        {"bank": "Tangerine", "state": "ok", "docs": [{"key": "Savings 1", "shown": "Savings \u00b70001", "missing": [], "gaps": []}]}],
+        "exports": [{"from": "Wealthsimple", "key": "Holdings", "state": "inbox"}]}
+
+    def test_each_bank_is_a_heading_over_its_rows(self):
+        h, need, _ = panel.need_table("zh", self.ST)
+        self.assertEqual(re.findall(r'<div class="grp">(.*?)</div>', h), ["BMO", "Tangerine", "Wealthsimple"])
+        self.assertEqual(len(need), 1)
+
+    def test_only_a_row_still_to_fetch_carries_the_question_mark(self):
+        h, _, _ = panel.need_table("zh", self.ST)
+        self.assertEqual(h.count('class="hq"'), 1)
+        row = re.search(r'<li class="todo">.*?<span class="nm">Primary Chequing \u00b74471</span><span class="hq">(.*?)</span></span>'
+                        r'<div class="sub">缺 11月</div>', h)
+        self.assertIsNotNone(row)
+        self.assertIn('aria-label="怎么下载？"', row.group(1))
+        self.assertIn("Statements", row.group(1))                # the bank's own way, from parsers/support.py
+        self.assertNotIn("BMO", row.group(1))                    # its name is the heading above
+        self.assertNotIn("<details", h)                           # nothing folds open under the table
+
+    def test_up_to_date_is_a_green_check_and_a_bank_all_up_to_date_is_one_line(self):
+        h, _, _ = panel.need_table("zh", self.ST)
+        item = lambda cls, rest: re.search(r'<li class="' + cls + r'"><span class="mk" aria-hidden="true"><svg [^>]*>.*?</svg></span><div>' + rest + '</div></li>', h)
+        self.assertTrue(item("done", '<span class="nm">MasterCard \u00b75518</span><div class="sub">已是最新</div>'))
+        self.assertTrue(item("done", '<span class="nm">已是最新</span>'))     # Tangerine, all up to date: one row
+        self.assertNotIn("Savings \u00b70001", h)
+        self.assertTrue(item("in", '<span class="nm">Holdings</span><div class="sub">已放进来</div>'))
+
+    def test_months_in_a_row_are_one_span(self):
+        self.assertEqual(strings.months("zh", ["2026-10", "2026-11", "2026-12"]), "10\u201312月")
+        self.assertEqual(strings.months("en", ["2026-10", "2026-11", "2026-12"]), "Oct\u2013Dec")
+        self.assertEqual(strings.months("zh", ["2026-09", "2026-11"]), "9月、11月")
+        self.assertEqual(strings.months("zh", ["2026-10", "2026-11"]), "10月、11月")          # two are said one by one
+        self.assertEqual(strings.months("zh", ["2025-11", "2025-12", "2026-01"]), "11月\u20131月")   # across a year, each its 月
+
+    def test_the_question_mark_opens_a_box_over_the_page(self):
+        page = read("panel.html")
+        self.assertIn(".hq .pop{position:absolute;left:28px;top:calc(100% - 2px);", page)   # under its row, over the page
+        self.assertIn("document.querySelectorAll('.hq .q[aria-expanded=\"true\"]')", page)
+        self.assertIn("if (ev.key === 'Escape') shutAll(null);", page)
 
 
 class Steps(unittest.TestCase):

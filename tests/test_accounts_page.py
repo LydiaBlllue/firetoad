@@ -172,7 +172,8 @@ class TheWords(unittest.TestCase):
 
     def test_the_panel_says_what_was_agreed(self):
         said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # the wording agreed for these lines
-        self.assertEqual(said("no_longer"), {"en": "No longer use this account?", "zh": "不再使用该账户？"})
+        self.assertEqual(said("no_longer"), {"en": "An account you no longer use?", "zh": "有账户不再使用？"})
+        self.assertEqual(said("no_longer_go")["zh"], "在看板的「账户」页关闭它，就不再提醒。")
         self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for it was dropped in.",
                                             "zh": "{acct} 已停用，但收到了该账户的对账单。"})
         self.assertEqual(said("held_reopen"), {"en": "Reopen this account", "zh": "重新启用该账户"})
@@ -211,12 +212,20 @@ class ThePanel(unittest.TestCase):
                "accounts": ["bmo-chq-4471"], "parser": "bmo_banking", "file": "y.pdf"}]}],
           "balances": [{"account": "ws tfsa/1", "inst": "Wealthsimple", "name": "TFSA", "state": "todo", "asof": None, "age": None}]}
 
-    def test_a_row_that_asks_leads_to_its_account(self):
+    def test_the_way_to_close_an_account_is_said_once_under_the_table(self):
+        # it was a line under every row that asked (2026-12-06); said once since 2026-12-15
         html, need, _ = panel.need_table("zh", self.ST, "/t/abc")
         self.assertEqual(len(need), 2)
-        self.assertIn('<a href="/t/abc/?lang=zh#p=acct&amp;ak=bmo-mc-5518">不再使用该账户？</a>', html)
-        self.assertIn("ak=ws%20tfsa%2F1", html)                    # a typed balance asked for each month, too
-        self.assertNotIn("bmo-chq-4471", html)                     # a row that asks for nothing has no link
+        self.assertEqual(html.count("有账户不再使用？"), 1)
+        self.assertIn('<a href="/t/abc/?lang=zh#p=acct">在看板的「账户」页关闭它，就不再提醒。</a>', html)
+        self.assertGreater(html.index("有账户不再使用"), html.rindex("</ul>"))
+
+    def test_nothing_asked_says_nothing_about_closing(self):
+        st = dict(self.ST, balances=[], statements=[dict(self.ST["statements"][0], state="ok",
+                  docs=[dict(d, missing=[]) for d in self.ST["statements"][0]["docs"]])])
+        html, need, _ = panel.need_table("zh", st, "/t/abc")
+        self.assertEqual(need, [])
+        self.assertNotIn("有账户不再使用", html)
 
     def test_the_page_opens_the_account_a_link_names(self):
         self.assertIn("let acctOpen = ST.ak || null;", PAGE)
