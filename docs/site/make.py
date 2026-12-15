@@ -79,7 +79,6 @@ from demo import P as DEMO  # noqa: E402
 sys.path.insert(0, HERE)
 import path as road  # noqa: E402  "FIRE questions": one page a question, and an index
 import privacy  # noqa: E402  隐私与条款 / Privacy & Terms, drawn from PRIVACY.md and PRIVACY.zh.md
-CITY_ZH = {"Ottawa": "渥太华", "Toronto": "多伦多", "Vancouver": "温哥华", "Montreal": "蒙特利尔", "Calgary": "卡尔加里"}
 
 EN = dict(
     lang="en", path="", other="zh/", other_name="中文", other_lang="zh",

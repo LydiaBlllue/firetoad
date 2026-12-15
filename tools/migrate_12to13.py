@@ -18,7 +18,6 @@ import csv
 import datetime
 import json
 import os
-import re
 import sys
 
 TOOL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

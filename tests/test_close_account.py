@@ -19,7 +19,6 @@ sys.path.insert(0, os.path.join(_paths.SKILLS, "fetch-statements", "scripts"))
 sys.path.insert(0, os.path.join(_paths.SKILLS, "monthly-import", "scripts"))
 import check_data
 import close_account as C
-import identify
 import layout
 import money
 import status

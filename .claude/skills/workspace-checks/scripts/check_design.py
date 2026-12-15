@@ -137,7 +137,6 @@ CATS = [("reconcile", "does the money add up on its own terms"),
         ("hygiene",   "is the data itself clean"),
         ("conform",   "does it still follow DESIGN.md")]
 CAT_ORDER = [c[0] for c in CATS]
-CAT_LABEL = {c[0]: c[1] for c in CATS}
 
 
 def render(title, F, verbose=False):

@@ -210,7 +210,6 @@ def m_brand_half_renamed(r):
 def m_readme_image_gone(r):
     # The README's hero and pipeline diagram are handed over by <img>/![](), which the backtick
     # sweep never looked at; a broken hero is the first thing a visitor sees (2026-09-09).
-    import glob
     for pat in ("docs/hero.png", "docs/pipeline.svg"):
         f = os.path.join(r, pat)
         if os.path.exists(f):

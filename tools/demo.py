@@ -17,7 +17,7 @@ crypto, no foreign money, nobody owing her anything. Nothing here is copied from
     python3 tools/demo.py .                 the data, the page, then every picture in docs/screens/
     python3 tools/demo.py . --shots-only    only the pictures, from the page as it is (at a release)
 """
-import csv, json, os, random, datetime as dt, math
+import csv, json, os, random, datetime as dt
 
 NOTE_IMPORTS = "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the user was asked (`asked`). Home shows the newest one; the import report IS this record. Every sentence here reaches the page: write it about the user's money, never about the tool — no 'I', no rule numbers, no file names."
 NOTE_DEC = "What is waiting for the user to confirm, written by the import: a merchant seen for the first time, an e-Transfer typed by default, a transfer whose other side is unknown, a file nobody could name. Each item: `added`, `kind` (merchant / transfer / file / classification), `what` (one sentence, about the money), `default` (what was assumed meanwhile), `source` (which statement, which line), `status` open / confirmed, and once confirmed `answer` and `resolved`. Data → Updates lists the open ones and the page header counts them. Separate from tasks.json: these are produced by an import and disappear on a word; tasks are the user's own."
@@ -210,7 +210,6 @@ TARGETS = [
 BACK = {"2026-06-15": dict(port=3 * P["invest"] + 50, bonds=0.019, cash=1450),
         "2026-08-05": dict(port=P["invest"] + 120, bonds=0.007, cash=380)}
 PORT_ACCTS = {"TFSA", "RRSP"}
-EARM_ACCTS = set()
 BONDS = {"ZAG"}
 
 def gen_holdings():

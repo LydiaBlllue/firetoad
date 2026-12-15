@@ -23,13 +23,6 @@ FORMATS = {
     "ibkr": {"en": "Activity statement (CSV)", "zh": "活动报表（CSV）", "fr": "Relevé d’activité (CSV)"},
 }
 
-STATUS = {
-    "confirmed": {"en": "✓ Confirmed on a real file", "zh": "✓ 已用真实文件确认", "fr": "✓ Confirmé sur un vrai fichier"},
-    "expected": {"en": "Expected to work (a standard format), not yet seen", "zh": "应该可用（标准格式），还没见过真实文件", "fr": "Devrait fonctionner (format standard), pas encore vérifié"},
-    "unconfirmed": {"en": "Layout from others' descriptions, not yet seen", "zh": "格式来自他人描述，还没见过真实文件", "fr": "Disposition tirée de descriptions d’autres utilisateurs, pas encore vérifiée"},
-    "no": {"en": "✗ Not read", "zh": "✗ 不读取", "fr": "✗ Non lu"},
-}
-
 # bank, accounts, format, status, csv profile (when a CSV map exists), how to get it, a note — each {language: text}
 SUPPORT = [
     {"bank": "RBC", "accounts": {"en": "Chequing, savings, Visa", "zh": "支票、储蓄、Visa", "fr": "Chèques, épargne, Visa"}, "format": "pdf", "status": "confirmed",

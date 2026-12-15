@@ -25,8 +25,3 @@ def unsecured(liabs, by_key):
     (row, amount). A debt secured on an asset is netted against that asset elsewhere."""
     free = [(a, v) for a, v in liabs if by_key.get(a.get("against") or "") is None]
     return [(a, v) for a, v in free if due(a) == "now"], [(a, v) for a, v in free if due(a) != "now"]
-
-
-def paid_by(flows):
-    """The keys of the liabilities a committed flow paid today repays (`pays`)."""
-    return {f["pays"] for f in flows or [] if f.get("kind") == "committed" and f.get("pays") and not f.get("starts")}
