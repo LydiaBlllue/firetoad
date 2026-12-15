@@ -199,6 +199,81 @@ class OnlyWhatCouldBeIt(unittest.TestCase):
 
 
 
+class AttachedToTheBrokersAccount(unittest.TestCase):
+    """The cash download attached to the account the broker's exports list: the account keeps
+    the broker's reference, which those exports go on naming it by, and the download's own number
+    is kept beside it (2026-12-14, found testing 1.10.2)."""
+
+    def folder(self):
+        import json
+        import layout
+        root = tempfile.mkdtemp()
+        reg = {"accounts": [{"key": "chq", "inst": "Wealthsimple", "name": "Chequing", "kind": "Chequing", "id": "WK1ABCD23CAD",
+                             "cur": "CAD", "side": "asset", "src": "banks.json", "value": "statement", "balance": None,
+                             "asof": None, "role": "buffer", "reach": "today"}],
+               "documents": [{"key": "Activities", "ep": "Wealthsimple", "into": "broker_activities.csv", "covers": ["chq"],
+                              "tags": ["WS"]}]}
+        p = layout.path(root, "accounts.json")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        json.dump(reg, open(p, "w", encoding="utf-8"))
+        json.dump({"home": "CAD"}, open(layout.path(root, "profile.json"), "w", encoding="utf-8"))
+        layout.ensure(root)
+        os.makedirs(os.path.join(root, "inbox"))
+        with open(os.path.join(root, "inbox", "chequing-activities-2026-12-14.csv"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(l for l in CASH.splitlines() if "USD" not in l) + "\n")
+        return root, p
+
+    def test_it_keeps_the_brokers_reference_and_the_downloads_number_beside_it(self):
+        import json
+        root, p = self.folder()
+        r = add_account.run(root, file="chequing-activities-2026-12-14.csv", choice="attach:chq", write=True)
+        self.assertEqual(r["done"], "attached")        # the import after it stops for the balance (below)
+        row = json.load(open(p, encoding="utf-8"))["accounts"][0]
+        self.assertEqual(row["id"], "WK1ABCD23CAD")
+        self.assertTrue(row["downloadId"].endswith("7777"))
+        # the broker's exports still name it, and nothing offers it as an account to add
+        self.assertEqual(add_account.export_unknown(root, json.load(open(p, encoding="utf-8"))), [])
+        self.assertEqual(add_account.known({"id": "…7777"}, json.load(open(p, encoding="utf-8")))["key"], "chq")
+
+    def test_the_import_finds_the_account_by_the_downloads_number(self):
+        root, _ = self.folder()
+        add_account.run(root, file="chequing-activities-2026-12-14.csv", choice="attach:chq", write=True)
+        ws = update.Workspace(root)
+        doc = next(d for d in ws.docs if "chq" in d.get("covers", []) and d.get("parser"))
+        self.assertEqual(ws.account_for(doc, "7777")["key"], "chq")
+
+    def test_it_stops_for_the_balance_and_goes_on_once_it_is_said(self):
+        root, _ = self.folder()
+        add_account.run(root, file="chequing-activities-2026-12-14.csv", choice="attach:chq", write=True)
+        r = update.run(root, write=False)
+        self.assertEqual([o["t"] for o in r["stopped_t"]], ["s_needs_balance"])
+        r = update.run(root, write=False, balance={"chq": 500.0})
+        self.assertEqual(r["stopped"], [])
+
+
+class TheBalanceSaidInTheApp(unittest.TestCase):
+    """The panel asks the balance beside the stop that needs it, and the server hands it to the
+    import, as the chat's --balance does (2026-12-14)."""
+
+    def test_the_stop_names_the_account_by_its_key(self):
+        plan = update.Plan()
+        ws = types.SimpleNamespace(fd=lambda n: os.path.join(tempfile.mkdtemp(), n), doc_name=lambda doc: "Cash")
+        plan.stated = {}
+        acc = {"key": "chq", "name": "Chequing", "side": "asset", "ledger": "ws_chq.csv", "balance": None}
+        part = next(p for p in csv_bank.parse(cash_file(), csv_bank.spec_of("wealthsimple_cash"))["accounts"]
+                    if p["account"] == "7777")
+        self.assertIsNone(update.csv_fit_part(ws, plan, {"key": "cash", "into": "ws_chq.csv"}, acc, part))
+        self.assertEqual((plan.stopped_t[0]["t"], plan.stopped_t[0]["key"]), ("s_needs_balance", "chq"))
+
+    def test_the_server_reads_each_amount_and_refuses_what_is_not_one(self):
+        import server
+        self.assertEqual(server.App._balances({"chq": "$1,234.5"}), {"chq": 1234.5})
+        with self.assertRaises(ValueError):
+            server.App._balances({"chq": "lots"})
+        with self.assertRaises(ValueError):
+            server.App._balances(["chq", 5])
+
+
 HOLD_HEAD = "Account Name,Account Type,Account Classification,Account Number,Symbol,Market Value,Market Value Currency\n"
 ACT_HEAD = "transaction_id,account_id,account_type,activity_type,activity_sub_type,net_cash_amount,effective_date,account_name\n"
 

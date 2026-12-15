@@ -503,6 +503,26 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if ((res.untyped || []).length) notes.push(['warn', TN('r_untyped', {n: res.untyped.length})]);
     notes.forEach(function(n){ rbox.appendChild(el('div', 'nt ' + n[0], '<span class="ic">' + (n[0] === 'ok' ? '✓' : '!') + '</span>' + esc(n[1]))); });
     asks.forEach(function(b){ var c = b.cloneNode(true); rbox.appendChild(c); wireAsk(c, function(){ goTo('v2'); }); });
+    // A download with no running balance (a Wealthsimple cash account's): the balance the banking app
+    // shows is asked here, beside the stop that needs it, and the look runs again with it; the
+    // import that follows takes it too (server.py keeps it). Until 2026-12-14 only the chat could
+    // say it (update.py --balance), and such a file stopped every import in the app.
+    if (!written) (res.stopped_t || []).forEach(function(o){
+      if (!o || o.t !== 's_needs_balance' || !o.key) return;
+      var f = el('div', 'kv bal-ask', '<label class="k" for="bal-' + esc(o.key) + '">' + esc(fmtS(T.bal_ask, {acct: o.acct || o.key})) + '</label>'
+        + '<span class="v"><input type="text" inputmode="decimal" id="bal-' + esc(o.key) + '" autocomplete="off"> '
+        + '<button type="button" class="btn sm primary">' + esc(T.bal_go) + '</button> <small data-msg></small></span>');
+      var inp = f.querySelector('input'), b = f.querySelector('button'), m = f.querySelector('[data-msg]');
+      inp.oninput = function(){ m.textContent = ''; };
+      b.onclick = function(){
+        var v = inp.value.replace(/[$,\s]/g, '');
+        if (!/^-?\d+(\.\d{1,2})?$/.test(v)) { m.textContent = T.bal_bad; inp.focus(); return; }
+        if (running) return;
+        var said = {}; said[o.key] = v;
+        start('/api/import', {write: false, balance: said}, T.dry_hint, function(job){ looked(job.result || {}, job.error); });
+      };
+      rbox.appendChild(f);
+    });
     if (!written && (res.stopped || []).length) rbox.appendChild(el('p', 'hint', esc(T.r_nothing_written)));
     if (written) {
       var day = (res.record || {}).date || new Date().toISOString().slice(0, 10);

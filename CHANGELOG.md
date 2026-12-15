@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The balance a download does not carry is asked in the app.** Wealthsimple's cash download has
+  no running balance, so the first import after attaching it stopped for the balance the app
+  shows — and only the chat could give it, so every import stopped. The monthly import now asks
+  for it right under the stop, checks again with it, and imports with it.
+- **Attaching a download keeps the broker's account number.** Attaching Wealthsimple's cash
+  download to a cash account replaced the number the broker's exports list it by with the one the
+  download prints, and the next activities export stopped on an account "not registered". The
+  account keeps the broker's number, and the download's is kept beside it.
 - **Interactive Brokers is read.** Its activity statement (CSV) is recognised by what it says:
   the account, its currency, what it holds and every deposit, trade, dividend, tax, interest
   and fee, each checked against the totals the statement prints before anything is kept. An

@@ -241,6 +241,7 @@ class App:
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
         self.look = None              # the last look before an import: {"fp", "result"} (fresh_look)
+        self.balance = {}             # {account key: amount} a banking app shows, said for the next import
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
         self.toast_said = set()       # what the app has said about its version in a toast (launch_toast)
         self.bugs = []                # every bug this launch, newest first: the flag on each page (bug)
@@ -541,25 +542,52 @@ class App:
         return None
 
     @staticmethod
+    def _balances(balance):
+        """{account key: amount} from the page, each a number (update.py --balance)."""
+        if not isinstance(balance, dict):
+            raise ValueError("balance has to be an object of {account key: amount}")
+        out = {}
+        for k, v in balance.items():
+            try:
+                out[str(k)] = round(float(str(v).replace(",", "").replace("$", "").strip()), 2)
+            except ValueError:
+                raise ValueError(f"{v!r} is not an amount")
+        return out
+
+    @staticmethod
     def _sets(answers):
         """{key: answer} from the page, as confirm.py's --set strings."""
         if not isinstance(answers, dict):
             raise ValueError("answers have to be an object of {key: answer}")
         return [f"key:{k}={v}" for k, v in answers.items() if str(v).strip()]
 
-    def do_import(self, write, answers=None):
+    def do_import(self, write, answers=None, balance=None):
         """The look (write false), kept with what the folder was; or the import, with the answers
         to the look's questions (2026-12-10: answered before the write, not after it). Answers
-        given, every question not answered is confirmed as filed, as Finish always did."""
+        given, every question not answered is confirmed as filed, as Finish always did.
+
+        `balance` is {account key: amount}: what a banking app shows for an account whose download
+        carries no balance, asked beside the stop that needs it (update.py s_needs_balance) — the
+        chat's --balance. Kept for the write that follows the look (2026-12-14: the app had nowhere
+        to say it, and an attached Wealthsimple cash download stopped every import)."""
+        if balance is not None:
+            self.balance = self._balances(balance)
+        said = dict(self.balance)
         if write:
             sets = None if answers is None else self._sets(answers)
             self.look = None
-            return self.start_job("import", True, lambda say: verbs.public(update.run(
-                self.root, write=True, say=say, loud=say, leave_unnamed=True, answers=sets, ok=sets is not None)))
+
+            def run(say):
+                r = verbs.public(update.run(self.root, write=True, say=say, loud=say, leave_unnamed=True,
+                                            balance=said, answers=sets, ok=sets is not None))
+                if r.get("written"):
+                    self.balance = {}             # said for this import, and written with it
+                return r
+            return self.start_job("import", True, run)
         fp = self.look_fp()
 
         def look(say):
-            r = verbs.public(update.run(self.root, write=False, say=say, loud=say, leave_unnamed=True))
+            r = verbs.public(update.run(self.root, write=False, say=say, loud=say, leave_unnamed=True, balance=said))
             self.look = {"fp": fp, "result": r}
             return r
         return self.start_job("import", False, look)
@@ -1210,7 +1238,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             body = self._body()
             if path == "/api/import":
-                job, busy = app.do_import(body.get("write", False), body.get("answers"))
+                job, busy = app.do_import(body.get("write", False), body.get("answers"), body.get("balance"))
             elif path == "/api/answers":
                 job, busy = app.do_answers(body.get("set") or {}, body.get("ok", True))
             elif path == "/api/refile":
