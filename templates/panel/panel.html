@@ -779,7 +779,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     // a short list is simply gone through; the line is for a first import's long one
     var useLine = merch.length && (smallM.length + moneyRest.length) && Q.items.length > 6;
     var deckItems = useLine ? firsts.concat(bigM, moneyFirst, [ENOUGH]) : firsts.concat(merch, moneyQ);
-    var qd = $('qdeck'), qof = $('qof'), qend = $('qend'), idx = 0, answered = 0;
+    var qd = $('qdeck'), qof = $('qof'), qend = $('qend'), idx = 0, answered = 0, leaving = false;
     // AI assist (DESIGN.md 6a): the merchants nobody knows and nobody has asked AI assist about.
     // Off and never declined: one question above the cards, whose button opens AI assist in
     // Settings. On (turned on since the import ran): the service is asked once, for all of them.
@@ -885,8 +885,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       if (moneyRest.length) b.appendChild(el('div', 'rr', '<span>' + esc(fmtS(T.q_left_money, {n: moneyRest.length})) + '</span>'));
       c.appendChild(b);
       var f = el('div', 'pills');
-      var go = function(more){ deckItems = deckItems.concat(more); idx++; next(); };
-      var fin = el('button', 'pl big sel', esc(T.q_finish)); fin.type = 'button'; fin.onclick = function(){ idx = deckItems.length; next(); }; f.appendChild(fin);
+      var go = function(more){ if (leaving) return; deckItems = deckItems.concat(more); idx++; next(); };
+      var fin = el('button', 'pl big sel', esc(T.q_finish)); fin.type = 'button'; fin.onclick = function(){ if (leaving) return; idx = deckItems.length; next(); }; f.appendChild(fin);
       if (moneyRest.length) { var m = el('button', 'pl big', esc(fmtS(T.q_do_money, {n: moneyRest.length}))); m.type = 'button'; m.onclick = function(){ go(moneyRest); }; f.appendChild(m); }
       if (left.length) { var sm = el('button', 'pl big', esc(T.q_do_small)); sm.type = 'button'; sm.onclick = function(){ go(left.concat(moneyRest)); }; f.appendChild(sm); }
       c.appendChild(f);
@@ -1014,6 +1014,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       ins.gross.focus();
     }
     function answer(it, ch){
+      // a second press on a card already leaving (a double click) is not a second answer: it
+      // moved on twice and the card after it went unseen (2026-12-15, the selftest)
+      if (leaving) return;
       if (ch) {
         // one answer for the same amount moved several times: every one of them is written, and
         // it is one card answered — the count is of cards, as "1 of 1" above it (2026-12-11:
@@ -1054,7 +1057,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           qend.style.display = '';
         }
       };
-      if (old && !reduced && !back) { old.classList.add('out'); setTimeout(draw, 130); } else draw();
+      if (leaving) return;
+      if (old && !reduced && !back) { leaving = true; old.classList.add('out'); setTimeout(function(){ leaving = false; draw(); }, 130); } else draw();
     }
     next();
   }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A double click on a question card no longer skips the next one.** The second press landed on
+  the card already leaving and moved on again, so the card after it was never seen.
 - **The self-test reads the import panel by marks made for it.** Step 1's list, Done, the files
   being read and the import's result carry `data-check-*` attributes that say what each thing
   is; the self-test reads only those, never how a row is drawn, and says so plainly when it

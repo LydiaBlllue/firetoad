@@ -3841,16 +3841,25 @@ def panel_words_check(root, base):
                     break
                 ns, sk = pg.locator("#qdeck .cq .unsure"), pg.locator("#qdeck .cq .skip")
                 # the card pressed leaves before the next is drawn (130 ms, longer on a busy
-                # machine): wait until it is gone, not a set time, or the same card is pressed twice
-                # and counted twice (2026-12-15: "2 card(s) answered, and the deck says '1 answered'")
+                # machine): wait until it is gone, not a set time (2026-12-15: a set 200 ms pressed
+                # the same card twice, "2 card(s) answered, and the deck says '1 answered'"). A
+                # press that did not land is pressed again; one on a card already leaving does
+                # nothing (panel.html, answer), so the card is counted once either way.
                 was = pg.locator("#qdeck .cq").first.element_handle()
                 if ns.count():
-                    ns.first.click(); answered += 1
+                    press = ns.first; answered += 1
                 elif sk.count():
-                    sk.first.click(); skipped += 1
+                    press = sk.first; skipped += 1
                 else:                          # "that's enough for now": the cards after it are not drawn
-                    pg.locator("#qdeck .cq .pl.big.sel").first.click()
-                pg.wait_for_function("c => !c.isConnected", arg=was, timeout=20000)
+                    press = pg.locator("#qdeck .cq .pl.big.sel").first
+                for again in (True, True, True, False):
+                    press.click()
+                    try:
+                        pg.wait_for_function("c => !c.isConnected", arg=was, timeout=5000)
+                        break
+                    except Exception:
+                        if not again:
+                            raise
             foot, keep = text("#qdeck .foot"), text("#qkeep") or ""
             if foot != f"{answered} answered":
                 bad.append(f"{answered} card(s) answered, and the deck says {foot!r}")
@@ -3875,7 +3884,7 @@ def panel_words_check(root, base):
             if not answered:
                 bad.append("no card offered Not sure, so the count of answers was not read")
             said = (f"{answered} answered and {skipped} skipped were counted as such; "
-                    f"Done named the {len(todo)} thing(s) step 1 lists as missing")
+                    f"Done named the {len(todo or [])} thing(s) step 1 lists as missing")
             if errs:
                 bad.append("the page raised " + errs[0][:120])
             br.close()
