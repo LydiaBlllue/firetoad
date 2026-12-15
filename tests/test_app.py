@@ -86,14 +86,15 @@ class ToolState(unittest.TestCase):
         json.dump({"schema": 17}, open(os.path.join(self.ws, "findata", "register", "profile.json"), "w", encoding="utf-8"))
         self.assertEqual(app.tool_state(self.ws)["state"], "migrate")
 
-    def test_finance_md_counts_for_its_prose_never_for_its_figures(self):
-        # the figures table is the workspace's own; the prose around it is the tool's
+    def test_finance_md_is_the_tools_whole(self):
+        # it states no figure of the workspace's (dashboards/figures.md does, 2026-12-15), so a
+        # figures table an older version left in it is a difference, and the sync replaces it
         self.copy_in()
-        fig = "<!-- LINT:FIGURES -->\n| net | {} |\n<!-- LINT:FIGURES:END -->\n"
-        open(os.path.join(self.tool, "FINANCE.md"), "w", encoding="utf-8").write("tool prose\n" + fig.format(1))
-        open(os.path.join(self.ws, "FINANCE.md"), "w", encoding="utf-8").write("tool prose\n" + fig.format(999))
+        open(os.path.join(self.tool, "FINANCE.md"), "w", encoding="utf-8").write("tool prose\n")
+        open(os.path.join(self.ws, "FINANCE.md"), "w", encoding="utf-8").write("tool prose\n")
         self.assertEqual(app.tool_state(self.ws)["state"], "same")
-        open(os.path.join(self.ws, "FINANCE.md"), "w", encoding="utf-8").write("older prose\n" + fig.format(999))
+        open(os.path.join(self.ws, "FINANCE.md"), "w", encoding="utf-8").write(
+            "tool prose\n<!-- LINT:FIGURES -->\n| net_worth | Net worth | $999 |\n<!-- LINT:FIGURES:END -->\n")
         self.assertEqual(app.tool_state(self.ws)["changed"], ["FINANCE.md"])
 
     def test_the_setups_lines_in_gitignore_are_the_users(self):

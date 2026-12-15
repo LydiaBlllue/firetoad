@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Today's figures have a small file of their own.** `dashboards/figures.md` is written with the
+  dashboard, and holds net worth, the FIRE target, progress and the rest. `FINANCE.md` now only
+  says how each one is worked out. To answer a question about one of them, a chat reads a few
+  hundred words instead of the whole rules file. The next update replaces the table that an
+  older version kept in your `FINANCE.md`.
 - **The balance a download does not carry is asked in the app.** Wealthsimple's cash download has
   no running balance, so the first import after attaching it stopped for the balance the app
   shows — and only the chat could give it, so every import stopped. The monthly import now asks

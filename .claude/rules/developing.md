@@ -76,7 +76,7 @@ liability it repays) and `starts: "fire"` (rent a user will pay but does not yet
 §8b. The sums every consumer reads come from one module, `flows.py` in the update-dashboard
 scripts: the page derives take-home, invest and the everyday amount from `FUNDS.plan.flows` at load,
 `rebuild.py` reads the pay-yourself-first amount and `COMMITTED_KEEP` (the fixed part of the
-planning figure) from it, and D13 / D15 read the same sums. D21 matches every committed flow
+planning figure) from it, and D13 and `dashboards/figures.md` read the same sums. D21 matches every committed flow
 paid today against the ledgers, the way `WSDEP` matches the investing transfers, and warns when
 no payment of that size moved in the two whole months before the newest ledger date. Selftest
 plants a committed flow the ledger never shows.
@@ -228,9 +228,10 @@ Contracts that let the prose be reworded or translated without silencing a check
   out of `selftest.py`)
 - this file (above): `<!-- LINT:CONSTS n=N -->` (S7 reads the real number and the names out of
   `rebuild.py`)
-- `FINANCE.md`: the figures table is keyed — column 1 is a stable id, column 2 the label in
-  whatever language the file is written in, and `<!-- LINT:FIGURES:END -->` ends it. D15 looks
-  values up by key and takes the words for its restatement scan from the label column.
+- `FINANCE.md` carries no marker and no figure: today's figures are `dashboards/figures.md`,
+  built with the page (T1), and D15 fails a figure's label followed by an amount or a share in
+  FINANCE.md, taking the labels from `rebuild.py` `FIGURE_ROWS` (2026-12-15; until then a keyed
+  table inside FINANCE.md, with a sync seam of its own).
 
 ## The checkers, in full
 

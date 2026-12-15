@@ -17,9 +17,9 @@ governing documents, and `docs/` minus the demo screenshots. What it never touch
 `inbox/`, `archive/`, `dashboards/` (rebuild.py writes those), `USER.md`, `decisions/` (the
 user's dated history), `.private/`.
 
-FINANCE.md is the one file with a seam: the prose is the tool's, the figures table is the
-workspace's. The table is carried across from the workspace's own copy and the rebuild keeps it
-current.
+FINANCE.md is copied whole: it states no figure of the workspace's (today's figures are
+dashboards/figures.md, which rebuild.py writes; until 2026-12-15 they were a table inside FINANCE.md
+that the sync carried across).
 
 The copy is for the chat, which runs the scripts it finds in the workspace. The packaged app
 writes it at each launch and never reads or runs it: the app runs its own tool (layout.tool_dir,
@@ -141,18 +141,12 @@ OWN_LINES = "# Your own data from here on"     # scaffold.py keep_private writes
 
 
 def seam_text(rel, src, dst):
-    """The two files with a seam, as the sync would write them, or None for any other file.
-    FINANCE.md: the tool's prose around the workspace's own figures table. .gitignore: the tool's
-    lines, then the block the setup added to keep the user's data out of a remote — a sync used
+    """The one file with a seam, as the sync would write it, or None for any other file.
+    .gitignore: the tool's lines, then the block the setup added to keep the user's data out of a remote — a sync used
     to copy the tool's file over it and drop that block, and the app, comparing whole files,
     said a folder it had just set up "differs" (2026-11-12)."""
     if not os.path.exists(dst):
         return None
-    if rel == "FINANCE.md":
-        tool_text = open(src, encoding="utf-8").read()
-        mine = figures_block(open(dst, encoding="utf-8").read())
-        theirs = figures_block(tool_text)
-        return tool_text.replace(theirs, mine) if (mine and theirs) else tool_text
     if rel == ".gitignore":
         tool_lines = open(src, encoding="utf-8").read().splitlines()
         cut = next((i for i, l in enumerate(tool_lines) if l.startswith(OWN_LINES)), None)
@@ -188,11 +182,6 @@ def pending(ws):
         if os.path.isfile(os.path.join(ws, old)) and os.path.exists(os.path.join(TOOL, new)) and not os.path.exists(os.path.join(TOOL, old)):
             out.append(old)
     return out
-
-
-def figures_block(text):
-    m = re.search(r'<!-- LINT:FIGURES.*?<!-- LINT:FIGURES:END -->\n', text, re.S)
-    return m.group(0) if m else None
 
 
 def markers(ws, name):
