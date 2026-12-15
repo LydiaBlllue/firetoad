@@ -242,6 +242,22 @@ class AttachedToTheBrokersAccount(unittest.TestCase):
         doc = next(d for d in ws.docs if "chq" in d.get("covers", []) and d.get("parser"))
         self.assertEqual(ws.account_for(doc, "7777")["key"], "chq")
 
+    def test_attached_and_not_yet_imported_it_says_so_and_no_balance(self):
+        # the import after the attach stops for the balance: attached, nothing imported, no balance
+        # to say; the panel says it is imported in the next step (2026-12-15: "says  on ", blank)
+        root, _ = self.folder()
+        r = add_account.run(root, file="chequing-activities-2026-12-14.csv", choice="attach:chq", write=True)
+        self.assertTrue(r["written"])
+        self.assertFalse(r["import"]["written"])
+        self.assertIsNone(r["after"]["balance"])
+        page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "panel", "panel.html"),
+                    encoding="utf-8").read()
+        self.assertIn("msg.textContent = !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later", page)
+        import strings
+        for lang in ("en", "zh", "fr"):
+            self.assertIn("{name}", strings.S["attach_later"][lang])
+            self.assertNotIn("typed", strings.S["attach_done_none"]["en"])
+
     def test_it_stops_for_the_balance_and_goes_on_once_it_is_said(self):
         root, _ = self.folder()
         add_account.run(root, file="chequing-activities-2026-12-14.csv", choice="attach:chq", write=True)

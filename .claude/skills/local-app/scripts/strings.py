@@ -84,8 +84,11 @@ S = {
     "attach_running": {"en": "Attaching the statement and importing it…", "zh": "正在关联并导入该对账单…", "fr": "Association du relevé et importation…"},
     "attach_done": {"en": "{name}: the statement says {after} on {date}; you had typed {before}. Difference: {diff}. The statement's balance is kept.",
                     "zh": "{name}：对账单显示 {date} 余额为 {after}，手动填写为 {before}，差额 {diff}。以对账单余额为准。", "fr": "{name} : le relevé indique {after} au {date} ; vous aviez saisi {before}. Écart : {diff}. Le solde du relevé est conservé."},
-    "attach_done_none": {"en": "{name}: the statement says {after} on {date}. It replaces the balance you typed.",
-                         "zh": "{name}：对账单显示 {date} 余额为 {after}，已取代手动填写的余额。", "fr": "{name} : le relevé indique {after} au {date}. Ce solde remplace celui que vous aviez saisi."},
+    "attach_done_none": {"en": "{name}: the statement says {after} on {date}.",
+                         "zh": "{name}：对账单显示 {date} 余额为 {after}。", "fr": "{name} : le relevé indique {after} au {date}."},
+    "attach_later": {"en": "{name}: attached. It is imported in the next step, which asks for what the file does not say.",
+                     "zh": "{name}：已关联。文件中缺少的信息，将在下一步导入时询问。",
+                     "fr": "{name} : associé. Il sera importé à l’étape suivante, qui demandera ce que le fichier n’indique pas."},
     "export_new": {"en": "New account {name}: imported as a long-term investment. You can change what it is for on the Accounts page.",
                    "zh": "新账户 {name}：导入时计为长期投资，之后可在「账户」页更改用途。",
                    "fr": "Nouveau compte {name} : importé comme placement à long terme. Vous pouvez changer son usage dans la page Comptes."},
@@ -569,7 +572,7 @@ JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_state
         "err_copy", "err_copied", "err_log", "err_code", "err_run", "err_safe", "err_stopped_h",
         "err_try", "err_close", "err_show", "err_details",
         "attach_q", "attach_new", "attach_go", "ask_saving",
-        "attach_running", "attach_done", "attach_done_none", "attach_added", "attach_next",
+        "attach_running", "attach_done", "attach_done_none", "attach_later", "attach_added", "attach_next",
         "q_pay_stub_next", "save")
 JS_KEYS += ("list_sep", "comma", "sentence_gap", "label_colon", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
          *(f"month_{i}" for i in range(1, 13)))
