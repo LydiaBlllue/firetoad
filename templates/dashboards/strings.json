@@ -329,6 +329,11 @@
   "zh": "账户截图，无文件可核对",
   "fr": "Une capture d’écran du compte, sans fichier pour la vérifier"
  },
+ "acct.src_none": {
+  "en": "None yet: its first file has not been added",
+  "zh": "暂无：第一份文件尚未加入",
+  "fr": "Aucune pour l’instant : son premier fichier n’a pas encore été ajouté"
+ },
  "acct.src_loan": {
   "en": "The amount lent, less the repayments",
   "zh": "借出金额减去已还款项",

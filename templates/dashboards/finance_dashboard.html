@@ -4046,9 +4046,11 @@ const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/86
 // from one a file checked). The register's `value`: statements and a broker's files are checked at
 // every import (D1, D14); a stated balance was typed, or read off a screenshot and confirmed, and
 // nothing can check it, only date it. Money lent is the amount less the repayments the ledgers
-// show (loans.py); an account abroad is read off a screenshot of it (foreign.json).
+// show (loans.py); an account abroad is read off a screenshot of it (foreign.json). An account
+// whose balance a file will carry, before its first file is added, has no source yet: it was
+// said to be "statements, each one reconciled" with none filed (2026-12-14).
 const srcOf = a => a.role === "owed" ? "loan" : a.src === "foreign.json" ? "shot"
-  : a.value === "export" || a.value === "statement" ? a.value : "stated";
+  : a.value === "export" || a.value === "statement" ? (a.balance === null ? "none" : a.value) : "stated";
 const typedIn = a => a.balance !== null && srcOf(a) === "stated";
 const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), curSign(cur || HOME));
 // A balance under a dollar keeps its decimals: "US$0" reads like an empty account rather than
