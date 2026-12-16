@@ -6338,5 +6338,45 @@
   "en": "Show the sidebar",
   "zh": "展开侧栏",
   "fr": "Afficher la barre latérale"
+ },
+ "ref.count_one": {
+  "en": "1 purchase in all, {amount}, filed as {cat}",
+  "zh": "共 {n} 笔，{amount}，现在归为{cat}",
+  "fr": "1 achat en tout, {amount}, classé en {cat}"
+ },
+ "ref.count_many": {
+  "en": "{n} purchases in all, {amount}, filed as {cat}",
+  "zh": "共 {n} 笔，{amount}，现在归为{cat}",
+  "fr": "{n} achats en tout, {amount}, classés en {cat}"
+ },
+ "ref.pick": {
+  "en": "Move this merchant to",
+  "zh": "改成哪个分类",
+  "fr": "Classer ce commerçant dans"
+ },
+ "ref.all_months": {
+  "en": "Every purchase from this merchant moves, in every month, and the next ones are filed the same way.",
+  "zh": "这个商家所有月份的消费都会一起改，以后的消费也按新分类。",
+  "fr": "Tous les achats de ce commerçant sont reclassés, de tous les mois, et les suivants le seront de même."
+ },
+ "ref.do": {
+  "en": "Move to {cat}",
+  "zh": "改成{cat}",
+  "fr": "Classer dans {cat}"
+ },
+ "ref.done_one": {
+  "en": "Moved: 1 purchase",
+  "zh": "已改：{n} 笔",
+  "fr": "Reclassé : 1 achat"
+ },
+ "ref.done_many": {
+  "en": "Moved: {n} purchases",
+  "zh": "已改：{n} 笔",
+  "fr": "Reclassés : {n} achats"
+ },
+ "ref.need_app": {
+  "en": "Open this page with the FIRE Toad app to change a category",
+  "zh": "如需修改分类，请在 FIRE蛙 应用中打开本页",
+  "fr": "Ouvrez cette page avec l’application FIRE Toad pour changer une catégorie"
  }
 }

@@ -506,28 +506,6 @@ def questions(lang, q, importing):
             f'<span class="hint" id="qkeep"></span></div>')
 
 
-def merchants_list(lang, root):
-    """The merchants already filed, biggest first, each with a change link (confirm.refile)."""
-    try:
-        rows = confirm.merchants(root)
-    except Exception:  # noqa: BLE001
-        rows = []
-    if not rows:
-        return f'<details class="more" id="mlist"><summary>{e(t(lang, "filed_before"))}</summary><p class="foot">{e(t(lang, "m_none"))}</p></details>'
-    cats = list(categories.CATEGORIES)
-    out = [f'<details class="more" id="mlist"><summary>{e(t(lang, "filed_before"))}</summary>']
-    for i, m in enumerate(rows):
-        hide = ' style="display:none"' if i >= 20 else ""
-        opts = "".join(f'<option value="{e(c)}"{" selected" if c == m["category"] else ""}>{e(categories.label(c, lang))}</option>' for c in cats)
-        out.append(f'<div class="sug mrow" data-match="{e(m["match"])}"{hide}><span class="m">{e(m["match"])}</span>'
-                   f'<span class="a">${format(m["amount"], ",.0f")}</span>'
-                   f'<select class="mcat">{opts}</select><span class="hint mmsg"></span></div>')
-    if len(rows) > 20:
-        out.append(f'<button type="button" class="lnk hint" id="mmore">{e(t(lang, "m_more", n=len(rows)))}</button>')
-    out.append('</details>')
-    return "".join(out)
-
-
 # ---------------------------------------------------------------- step 5
 def import_days(root):
     """The day of every import on record, for the run of months the Done view says."""
@@ -927,7 +905,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act end">{v1_next}</div>', "{{V2_NEXT}}": v2_next,
-            "{{QUESTIONS}}": questions(lang, q, bool(ready)), "{{FILED}}": merchants_list(lang, root),
+            "{{QUESTIONS}}": questions(lang, q, bool(ready)),
             "{{STEP5}}": binned(lang, job) + step5(lang, rec, base),
             # what the look found, for the rows on step 2; its questions are QDATA's
             "{{LOOK}}": json.dumps({k: v for k, v in look.items() if k != "questions"}, ensure_ascii=False).replace("</", "<\\/") if look else "null",

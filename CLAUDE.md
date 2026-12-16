@@ -195,6 +195,7 @@ setup as screens (`setup/scripts/wizard.py`), the same answers the `setup` skill
 | leave a closed month out of comparisons, or count it again | `skip_month.py` (FINANCE.md §3a) | a month the tool leaves out by itself |
 | change what an account's money is for | `set_role.py` — a look first, then the write | a debt, a loan or a closed account (FINANCE.md §7) |
 | say an account is no longer used, or used again | `close_account.py` — a look first, then the write | — |
+| file a merchant into another category | `confirm.py --refile "MERCHANT=Category"` — every purchase of it, in every month; `--write` writes | file one purchase apart from its merchant |
 | turn AI assist on or off | `ai.py . set` | send anything but merchant strings and category names |
 
 What the app sends over the internet, to whom and on what terms is written only in `PRIVACY.md` /

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Change a category where you see it.** On Monthly spending, click a purchase to open a card
+  under it. Pick a category, and the card first shows what would move: every purchase from that
+  merchant, in every month, and how much leaves which category. Only then does *Move to …* change
+  it, and the page redraws with the new numbers. This replaces the list hidden at the bottom of the
+  monthly import's second step.
 - **A card names the right account after a same-named one is attached.** An older question
   that said "Chequing statement" named the Wealthsimple Chequing once it was attached. A question
   now carries its account; an older one is named by the account its money landed in, and one

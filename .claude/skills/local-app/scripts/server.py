@@ -41,8 +41,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         the look's questions answered, written in the same write
   POST /api/answers        confirm.run(write, ok, sets) {"set": {key: answer}, "ok": bool}: the questions an
                                                         earlier import left, answered with nothing to import; rebuilds
-  GET  /api/merchants      confirm.merchants()          every merchant already filed, biggest first
-  POST /api/refile         confirm.refile(match, cat)   a filed merchant into another category; rebuilds
+  POST /api/refile         confirm.refile(note, cat)    a purchase's merchant into another category: a look, or with
+                                                        write, merchants.json and every row of it; rebuilds
   POST /api/inbox          (multipart)                  files dropped on the panel, saved to inbox/ under
                                                         their own names; each named by what it says
                                                         (identify.py), in the background when not yet read
@@ -621,11 +621,29 @@ class App:
         return self.start_job("answers", True,
                               lambda say: verbs.public(confirm.run(self.root, write=True, ok=bool(ok), sets=args, say=say)))
 
-    def do_refile(self, match, category):
-        if not match or not category:
-            raise ValueError("merchant and category are needed")
-        return self.start_job("refile", True,
-                              lambda say: verbs.public(confirm.refile(self.root, str(match).upper(), str(category), write=True, say=say)))
+    def do_refile(self, note, category, write=False):
+        """A merchant filed into another category, from a purchase on the dashboard's Spending page
+        (confirm.refile, 2026-12-16). Shaped like do_close: without `write` a look only — how many
+        purchases move, and how much from which category — and no lock taken; with it, answered
+        when merchants.json and every row of it are written and the page rebuilt. `note` is the
+        purchase's text: the merchant is the script's to work out. Returns (result, busy)."""
+        if not note or not category:
+            raise ValueError("a purchase and a category are needed")
+        if not write:
+            return confirm.refile(self.root, None, str(category), note=str(note)), None
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire("refile")
+        if held:
+            return None, held
+        try:
+            res = confirm.refile(self.root, None, str(category), write=True, note=str(note))
+        finally:
+            self.lock.release()
+        log.info("merchant %s refiled to %s: %s", res.get("match"), res.get("category"), "written" if res.get("written") else "refused")
+        return res, None
 
     def do_balance(self, key, amount, asof):
         if not key or amount in (None, ""):
@@ -1219,8 +1237,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not look:
                     return self._json(409, False, {"type": "NoLook", "text": "the folder changed since the look: look again"}, t0)
                 return self._json(200, True, panel.qdata(look.get("questions"), app.lang(q), panel.doc_names(app.root), app.root), t0)
-            if path == "/api/merchants":
-                return self._json(200, True, confirm.merchants(app.root), t0)
             if path == "/api/job":
                 return self._json(200, True, app.job.public() if app.job else None, t0)
             if path == "/api/data":
@@ -1286,7 +1302,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif path == "/api/answers":
                 job, busy = app.do_answers(body.get("set") or {}, body.get("ok", True))
             elif path == "/api/refile":
-                job, busy = app.do_refile(body.get("match"), body.get("category"))
+                res, busy = app.do_refile(body.get("note"), body.get("category"), body.get("write", False))
+                if busy:
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                if res["rc"] == 1 or (body.get("write") and not res.get("written")):    # 2: written, its rebuild said
+                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+                    return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
+                return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/balance":
                 job, busy = app.do_balance(body.get("key"), body.get("amount"), body.get("asof"))
             elif path == "/api/account":

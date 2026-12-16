@@ -3372,17 +3372,22 @@ def local_app_setup_check(root, base):
             left = [i for i in ((qq2.get("data") or {}).get("items") or []) if i.get("kind") == "merchant"]
             if left:
                 bad.append(f"{len(left)} merchant question(s) still open after Save")
-            st, ms = req("GET", tok + "/api/merchants")
-            ms = ms.get("data") or []
-            if not ms:
-                bad.append("no filed merchants listed after the answers")
+            # a purchase's merchant filed again, as the Spending page does it: a look, then the write
+            rows = [r for r in csv_rows_of(layout.path(ws, "spending.csv")) if float(r["amount"]) > 0]
+            if not rows:
+                bad.append("no purchase after the answers, so no merchant was filed again")
             else:
-                m0 = ms[0]; to = "Travel" if m0["category"] != "Travel" else "Dining"
-                st, body = req("POST", tok + "/api/refile", {"match": m0["match"], "category": to})
-                job = wait_job() if st == 202 else {}
-                res = job.get("result") or {}
-                if st != 202 or not res.get("written") or res.get("changed") != m0["seen"]:
-                    bad.append(f"refiling {m0['match']} moved {res.get('changed')} rows, expected {m0['seen']}")
+                r0 = rows[0]; to = "Travel" if r0["category"] != "Travel" else "Dining"
+                st, look = req("POST", tok + "/api/refile", {"note": r0["note"], "category": to})
+                look = look.get("data") or {}
+                st2, body = req("POST", tok + "/api/refile", {"note": r0["note"], "category": to, "write": True})
+                res = body.get("data") or {}
+                left = [r for r in csv_rows_of(layout.path(ws, "spending.csv")) if r["note"] == r0["note"] and r["category"] != to]
+                if st != 200 or look.get("written") or not look.get("changed"):
+                    bad.append(f"the look at filing {r0['note'][:30]} again answered {st}, changed {look.get('changed')}, written {look.get('written')}")
+                elif st2 != 200 or not res.get("written") or res.get("changed") != look.get("changed") or left:
+                    bad.append(f"filing {r0['note'][:30]} again moved {res.get('changed')} rows, the look said {look.get('changed')}"
+                               + (f"; {len(left)} of its rows still elsewhere" if left else ""))
     finally:
         proc.kill(); proc.wait()
     prof = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8"))
@@ -3413,7 +3418,7 @@ def local_app_setup_check(root, base):
         return ["  ✗ local app setup: " + x for x in bad[:6]]
     return [f"  ✓ local app setup: a folder made by Create my folder (a profile.json and no data), its dashboard's address the wizard; two statements uploaded, the screens drafted, the answers posted, the workspace built and the first "
             f"month imported through the app; findata/ identical to wizard.py on the command line ({len(a)} files); the panel took over; "
-            f"the questions answered in the browser, saved and closed, and a filed merchant refiled"]
+            f"the questions answered in the browser, saved and closed, and a purchase's merchant filed again, a look first"]
 
 
 NOFILES_ADDED = [{"inst": "BMO", "name": "Everyday chequing", "kind": "Chequing", "balance": "1,200.50"},
@@ -3680,6 +3685,18 @@ def page_redraw_check(root, base):
             d = differs(drawn, pg.evaluate(READ))
             if d:
                 bad.append("after a setting, drawn again is not loaded again — " + d)
+            # a merchant filed into another category from one of its purchases, as Spending does it
+            note = pg.evaluate("() => (SPENDING.find(e => e.amount > 0 && e.category !== 'Shopping') || {}).note")
+            if not note:
+                bad.append("the copy has no purchase to file again")
+            else:
+                if change("api/refile", {"note": note, "category": "Shopping", "write": True}):
+                    bad.append("the page was loaded again after a merchant was filed again")
+                drawn = pg.evaluate(READ)
+                pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+                d = differs(drawn, pg.evaluate(READ))
+                if d:
+                    bad.append("after a merchant was filed again, drawn again is not loaded again — " + d)
             # and changed back with its recompute taken away: shown on most pages, it must be caught
             change("api/setting", {"key": "planBase", "value": round(base_now)}, "PLAN_BASE =")
             stale = pg.evaluate(READ)
@@ -3697,7 +3714,7 @@ def page_redraw_check(root, base):
             proc.kill()
     if bad:
         return ["  ✗ page drawn again: " + "; ".join(bad)]
-    return [f"  ✓ page drawn again: {month} left out, then planning spend changed, on the page through the app — each time the page "
+    return [f"  ✓ page drawn again: {month} left out, planning spend changed, then a merchant filed again, on the page through the app — each time the page "
             f"drawn again where it was, not loaded again, and all {said['pages']} pages, the header and the sidebar word for word "
             f"what the page loaded again shows; planning spend changed back with its recompute taken away, and the difference was caught"]
 
