@@ -1,28 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.11.2 — 2026-12-16
 
-- **After you type a balance the import asks for, its questions are shown.** Checking again
-  with the balance found new merchants to ask about, but the page drew no cards for them, and
-  Import filed each one with its default without asking — for good. The page now loads again
-  with the questions, and an import whose questions the page did not show is refused and the
-  page loads again with them.
-- **The self-test's walk through the question cards no longer stops on a busy computer.** When a
-  card it pressed was slow to leave, it pressed again whatever skip button it found, and waited
-  half a minute for one when the cards had ended. It now presses only inside the card it
-  pressed, and says in full what it was waiting for when it does stop. And it starts only once
-  the page has finished its own check, which can load the page again under the cards.
-
-## 1.11.1 — 2026-12-15
-
-1.10.2 and 1.11.0 were prepared but not published: what they held is here, as it now works.
+1.10.2, 1.11.0 and 1.11.1 were prepared but not published: what they held is here, as it now works.
 
 - **Wealthsimple's cash accounts are read from their own download.** Wealthsimple now gives
   three activity files — investing, cash and credit card — and the cash one was not recognised.
   It is read now: every account in it, card purchases as spending, a failed transfer left out.
-  The download carries no running balance, so the first import asks, right where it stops, for
-  the balance your banking app shows, checks again with it, and starts the books from it.
-  When the download covers two accounts, Canadian and US dollars, it asks a balance for each.
+  The download carries no running balance, so the import asks, right where it stops, for the
+  balance your banking app shows: the first time to start the books from it, after that to check
+  them. When the download covers two accounts, Canadian and US dollars, it asks a balance for
+  each, and the questions the import has are shown once the balance is taken.
   Attaching the download to an account keeps the number the broker's exports know it by. What
   reached the broker each month is counted where the deposit lands, so a month is no longer
   missing from it.
@@ -90,6 +78,11 @@
   sides to the same marks. It no longer presses the same question card twice on a busy computer.
 - **The self-test never reaches the computer's Trash.** A file a check's import moves to the
   Trash goes to a folder of the run instead (`FIRETOAD_TEST_TRASH`, read by `trash.py`).
+- **The self-test's walk through the question cards no longer stops on a busy computer.** When a
+  card it pressed was slow to leave, it pressed again whatever skip button it found, and waited
+  half a minute for one when the cards had ended. It now presses only inside the card it
+  pressed, and says in full what it was waiting for when it does stop. And it starts only once
+  the page has finished its own check, which can load the page again under the cards.
 
 ## 1.10.1 — 2026-12-12
 
