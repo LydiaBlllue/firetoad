@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Closing or reopening an account updates every page right away.** After either change, the page
+  redrew in place but kept the old view of which months were complete. A month could still be
+  marked as missing a statement, and a year of subscriptions and Budget's count of full months
+  could be off until the page was reloaded.
+
 ## 1.11.3 — 2026-12-16
 
 - **The demo starts in January 2026.** Emma Roy, the made-up user every page shows before you
