@@ -290,11 +290,18 @@ of asserting a clean run, and why finding the workspace is done by looking for `
 
 **A check reads the page by marks made for it, not by how it looks.** The panel writes
 `data-check-*` attributes on what the selftest reads (step 1's and Done's rows, the files being
-read, the import's result; `panel.by_bank`, `drop_zone`, `done_head`), and the selftest reads
+read, the import's result, how many questions the page holds; `panel.by_bank`, `drop_zone`,
+`done_head`), and the selftest reads
 only those and says so when a list is not there at all (2026-12-15: step 1's rows became `li`
 from `tr`, the check still read `tr.todo`, found none, and reported Done wrong).
 `tests/test_check_markers.py` holds every mark the selftest asks for to one the panel writes.
 A redesign keeps the marks; a new check that reads a list adds one.
+
+**A path a person found broken is walked by the selftest from then on.** Every planted fault is
+one somebody thought of; the balance bug of 1.11.1 was on a path none of them took (a look run
+again with a balance typed), and it was found by hand, testing the release. *balance then cards*
+walks it now. A
+bug found by hand ends with the selftest walking its path, not only a unit test beside the fix.
 
 ## When a fix needs a new shape
 

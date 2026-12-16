@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The self-test types a balance and counts the questions.** A cash download that stops for
+  two balances is checked in a real browser: once both are typed, the page has to hold every
+  question the check asks, or the self-test fails. It is the path the 1.11.1 bug was on, and no
+  check took it until now.
+
 ## 1.11.2 — 2026-12-16
 
 1.10.2, 1.11.0 and 1.11.1 were prepared but not published: what they held is here, as it now works.

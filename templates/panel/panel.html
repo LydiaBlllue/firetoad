@@ -696,6 +696,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // ---- the questions, drawn here from Q: the look's (to be written with the import), or the
   // ones an earlier import left (saved by Finish)
   var Q = {{QDATA}};
+  // how many questions this page holds, for the selftest to hold against the look's (it is what
+  // Import sends as `shown`)
+  document.body.setAttribute('data-check-asks', String((Q.items || []).length));
   var answers = {};            // n -> the answer chosen (merchants, money questions, accepted suggestions)
   // key (confirm.py key_of) -> answer, sent with Import or Finish. Kept in this tab until then,
   // so the page loading again — a file read, Back from the dashboard — loses no answer.
