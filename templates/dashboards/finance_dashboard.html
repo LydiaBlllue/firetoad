@@ -455,7 +455,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 #acctTable th + th, #acctTable td + td{padding-left:16px}
 /* Accounts, for reading at a glance (2026-11-03): an institution is a band in ink, not a grey
    caption; rows have room; the balance is the heaviest thing on the row. */
-#acctTable tr.grp td{padding:7px 10px;background:var(--pill);color:var(--ink);font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;border-bottom:none}
+#acctTable tr.grp td{padding-top:7px;padding-bottom:7px;background:var(--pill);color:var(--ink);font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;border-bottom:none}
 #acctTable tr.grp td.num{font-weight:600}
 #acctTable tr.gap td{padding:0;height:12px;border:none}
 #acctTable td{padding-top:8px;padding-bottom:8px;vertical-align:top}
@@ -4067,17 +4067,27 @@ function renderAccounts(){
   const OWN = ACCT.accounts.filter(a => a.role === "none" && !a.closed), G = ACCT.gaps;
   const known = A.filter(a => a.balance !== null);
 
-  // Grouped by institution, biggest first, and inside each the biggest account first (2026-11-03,
-  // the maintainer asked for a table that reads at a glance). Four columns: the account, with its type
-  // and number beneath; what it is for, in one line; the date; the balance. A group row gives the
-  // institution's net position in each currency it holds and, for another currency, roughly what
-  // that is in dollars. Currencies are never added together inside a row (§7).
+  // Grouped by what the money is for (2026-12-16, the maintainer, having looked at how other money
+  // apps list accounts — by kind or by role, never by bank): Portfolio, Set aside, Cash on hand,
+  // Owed to you, then Liabilities, and inside each the biggest first. It was by institution, with a
+  // column for what each account was for and how soon it could be reached, which said one thing
+  // twice ("Set aside · Reserved for a goal"). Four columns, in reading order: the account, with its
+  // institution, its type and what is true of it beneath; the balance; its share; the date. A group
+  // row gives the group's total in dollars and its share of all that is owned; an account's share
+  // is of its group. Currencies are never added together inside a row (§7).
   const cad = a => a.balance === null ? 0 : toHome(a.balance, a.cur);
   const byKey = {}; ALL.forEach(a => byKey[a.key] = a);
-  const roleOf = (a, sep) => a.side === "liability"
+  // what the money is for, in a word (the card beside the list): a debt is owed, on what it sits on
+  const roleOf = a => a.side === "liability"
       ? term("liabilities", a.against && byKey[a.against] ? T("acct.for_owed_on", {name: esc(acctName(a.against))}) : T("acct.for_owed"))
-      : [ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : "", REACH_TERM[a.reach] && a.reach !== "today" ? term(REACH_TERM[a.reach]) : ""]
-          .filter(Boolean).join(sep || " \u00b7 ") || T("acct.for_none");
+      : ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : T("acct.for_none");
+  // what is true of the account itself, said beside its type: how soon its money is reached only
+  // where its purpose does not already say it (money set aside is reserved, money lent is on
+  // loan) — taxed on withdrawal, or abroad; and a debt, what it sits on
+  const factsOf = a => a.side === "liability"
+      ? (a.against && byKey[a.against] ? [T("acct.for_owed_on", {name: esc(acctName(a.against))})] : [])
+      : ["costs", "abroad"].includes(a.reach) ? [term(REACH_TERM[a.reach])] : [];
+  const shareOf = (n, d) => d ? pctTxt(Math.abs(n / d) * 100, 0) : "";
   const loanOf = a => LOANS.find(l => l.key === a.key || l.name === a.name);
   // What is still unaccounted for sits on the row it is about (2026-11-03, the maintainer: not a card
   // at the foot): a mark beside the balance, the story and the fix on hover. A gap that belongs to
@@ -4098,34 +4108,36 @@ function renderAccounts(){
     const say = ms.length <= 2 ? T("acct.stmt_missing", {months: listJoin(ms.map(ymLabel))}) : T("acct.stmt_missing_n", {n: ms.length});
     return '<div class="miss-l" title="' + esc(listJoin(ms.map(ymLabel))) + '">' + say + '</div>';
   };
-  let out = '<tr><th style="text-align:left">'+T("acct.th_account")+'</th><th class="opt" style="text-align:left">'+T("acct.th_for")+'</th>'   // S10: a grouped table, kept until 2.0
-          + '<th>'+T("acct.th_as_of")+'</th><th>'+T("acct.th_balance")+'</th></tr>';
-  const groups = [...new Set(A.map(a => a.inst))]
-    .map(inst => ({inst, rows:A.filter(a => a.inst === inst).sort((x,y) => cad(y) - cad(x))}))
-    .map(g => Object.assign(g, {v:g.rows.reduce((t,a) => t + cad(a), 0)}))
-    .sort((x,y) => y.v - x.v);
+  let out = '<tr><th style="text-align:left">'+T("acct.th_account")+'</th><th>'+T("acct.th_balance")+'</th>'   // S10: a grouped table, kept until 2.0
+          + '<th class="opt">'+T("acct.th_share")+'</th><th>'+T("acct.th_as_of")+'</th></tr>';
+  // every asset is in one of the four (D19 holds the register to them); a role this page does not
+  // know is listed last, under its own word, never left out
+  const ROLES = [["grow", T("fire.portfolio")], ["set-aside"], ["buffer"], ["owed"]];
+  const assets = A.filter(a => a.side !== "liability"), ownedAll = assets.reduce((t, a) => t + cad(a), 0);
+  const known4 = ROLES.map(r => r[0]);
+  const groups = ROLES.map(([role, w]) => ({head: term(ROLE_TERM[role], w), rows: assets.filter(a => a.role === role), share: true}))
+    .concat([{head: T("acct.for_none"), rows: assets.filter(a => !known4.includes(a.role)), share: true},
+             {head: term("liabilities", T("acct.grp_owed")), rows: A.filter(a => a.side === "liability"), share: false}])
+    .filter(g => g.rows.length)
+    .map(g => Object.assign(g, {rows: g.rows.sort((x,y) => Math.abs(cad(y)) - Math.abs(cad(x))), v: g.rows.reduce((t,a) => t + cad(a), 0)}));
   groups.forEach((g, gi) => {
-    // One figure per institution, in dollars (2026-11-03, the maintainer: "so many currencies, it is a
+    // One figure per group, in dollars (2026-11-03, the maintainer: "so many currencies, it is a
     // mess"). An account in another currency shows its own amount beneath its dollar figure.
     const sums = g.rows.some(a => a.balance !== null) ? money2(g.v, HOME) : T("acct.group_no_balance");
     out += (gi ? '<tr class="gap"><td colspan="4"></td></tr>' : '')
-         + '<tr class="grp' + (gi ? "" : " first") + '"><td>' + g.inst + '</td><td class="opt"></td><td></td><td class="num">' + sums + '</td></tr>';
+         + '<tr class="grp' + (gi ? "" : " first") + '"><td>' + g.head + '</td><td class="num">' + sums + '</td>'
+         + '<td class="num opt"' + (g.share && ownedAll ? ' title="' + T("acct.share_owned_tip") + '"' : '') + '>' + (g.share ? shareOf(g.v, ownedAll) : '') + '</td><td></td></tr>';
     g.rows.forEach(a => {
       const age = acctAge(a), old = age !== null && age > 30;
       const tiny = a.balance !== null && Math.abs(cad(a)) < 1;
       const l = loanOf(a);
       const note = l ? T(l.last ? "acct.loan_note_last" : "acct.loan_note", {amount: money2(l.agreed, l.cur), date: dShort(l.since),
                          back: money2(l.back, l.cur), last: l.last ? dShort(l.last) : ""}) : own(a, "note");
-      // the name says the number (names.py); under it, what kind of account it is, unless the
-      // name is already that word ("TFSA" under "TFSA")
-      const sub = kindName(a) !== a.name ? kindName(a) : "";
+      // the name says the number (names.py); under it, the institution, what kind of account it is
+      // unless the name is already that word ("TFSA" under "TFSA"), and what is true of it
+      const sub = [a.inst, kindName(a) !== a.name ? kindName(a) : ""].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ");
       out += '<tr class="pick' + (tiny ? ' tiny' : '') + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + esc(acctName(a.key)) + '</div>'
         + (sub ? '<div class="as">' + sub + '</div>' : '') + '</td>'
-        + '<td class="opt" style="text-align:left;font-size:12px">' + roleOf(a) + '</td>'
-        // An old balance is the date in amber, with how old on hover; the mark ⚠ is kept for what
-        // is still unaccounted for, so the two never look alike (2026-11-03, the maintainer).
-        + '<td class="num"' + (old ? ' style="color:#c98500" title="' + T("acct.age_tip", {n: age}) + '"' : '') + '>'
-          + (a.asof ? dShort(a.asof) : T("acct.no_date")) + missLine(a) + '</td>'
         + '<td class="num bal"' + (a.balance === null ? ' style="color:#c98500;font-weight:700"' : '') + '>'
           + gapsOf(a).map(flag).join("")
           // a balance the user left blank at setup is theirs to type, not lost (2026-11-29)
@@ -4135,7 +4147,13 @@ function renderAccounts(){
                  ? T("acct.fx_rate_value", {rate: rateLine(a.cur), date: dShort(rateOf(a.cur, TODAY).day)}) : T("acct.fx_rate_none")]], note || "")
                + '<div class="as">' + money2(a.balance, a.cur) + '</div>')
           // only a typed balance is marked: the rest are checked, and a mark on every row says nothing
-          + (typedIn(a) ? '<span class="src-tag">' + T("acct.typed") + '</span>' : '') + '</td></tr>';
+          + (typedIn(a) ? '<span class="src-tag">' + T("acct.typed") + '</span>' : '') + '</td>'
+        // a share only where the group has more than one account: "100%" under a group of one says nothing
+        + '<td class="num opt">' + (a.balance === null || g.rows.length < 2 ? '' : shareOf(cad(a), g.v)) + '</td>'
+        // An old balance is the date in amber, with how old on hover; the mark ⚠ is kept for what
+        // is still unaccounted for, so the two never look alike (2026-11-03, the maintainer).
+        + '<td class="num"' + (old ? ' style="color:#c98500" title="' + T("acct.age_tip", {n: age}) + '"' : '') + '>'
+          + (a.asof ? dShort(a.asof) : T("acct.no_date")) + missLine(a) + '</td></tr>';
     });
   });
   // The maintainer, 2026-09-08: "add a CAD total to the accounts page". This is the one place the page crosses
@@ -4148,20 +4166,21 @@ function renderAccounts(){
   const rateNote = listJoin(byCurAll.filter(([c]) => c !== HOME).map(([c]) => rateLine(c)).filter(Boolean));
   // the same exact sum rounded once on both sides: equal to the dollar, or the difference is said
   const totEq = Math.round(totCad + ownCad) === NW_GLOBAL, totDiff = fmt(Math.abs(Math.round(totCad + ownCad) - NW_GLOBAL));
-  out += '<tr class="tot"><td style="text-align:left">'+T("acct.tot_all")+'</td><td class="opt"></td>'
-       + '<td class="sub" style="text-align:left">'
+  out += '<tr class="tot"><td style="text-align:left">'+T("acct.tot_all")+'</td>'
+       + '<td class="num">' + numx(fmt(Math.round(totCad)), byCurAll.map(([c,v]) => [money2(v,c), money2(toHome(v, c), HOME)]),
+           (rateNote ? rateNote + T("common.full_stop") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td>'
+       + '<td class="sub" colspan="2" style="text-align:left">'
        + (ownCad ? (totEq ? T("acct.tot_plus_own_equal", {amount: fmt(ownCad)}) : T("acct.tot_plus_own_apart", {amount: fmt(ownCad), diff: totDiff})).replace(/non-financial assets|非金融资产/, w => term("other_assets", w))
                  : totEq ? T("acct.tot_equal") : T("acct.tot_apart", {amount: totDiff}))
-       + '</td><td class="num">' + numx(fmt(Math.round(totCad)), byCurAll.map(([c,v]) => [money2(v,c), money2(toHome(v, c), HOME)]),
-           (rateNote ? rateNote + T("common.full_stop") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td></tr>';
+       + '</td></tr>';
   // Closed, below the total it is no part of: the day it was closed where the others carry the
   // day of their balance, and 0 where they carry the balance.
   if(SHUT.length){
-    out += '<tr class="gap"><td colspan="4"></td></tr><tr class="grp"><td>' + T("acct.closed_group") + '</td><td class="opt"></td><td></td><td></td></tr>';
+    out += '<tr class="gap"><td colspan="4"></td></tr><tr class="grp"><td>' + T("acct.closed_group") + '</td><td></td><td class="opt"></td><td></td></tr>';
     SHUT.forEach(a => {
       out += '<tr class="pick shut' + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + esc(acctName(a.key)) + '</div>'
-        + '<div class="as">' + a.inst + '</div></td><td class="opt"></td><td class="num">' + dShort(a.closed) + '</td>'
-        + '<td class="num bal">' + money2(0, HOME) + '</td></tr>';
+        + '<div class="as">' + a.inst + '</div></td><td class="num bal">' + money2(0, HOME) + '</td>'
+        + '<td class="opt"></td><td class="num">' + dShort(a.closed) + '</td></tr>';
     });
   }
   $("acctTable").innerHTML = out;
@@ -4171,7 +4190,7 @@ function renderAccounts(){
     tr.onclick = ev => { if(!ev.target.closest("a,button,.numx")) open(); };
     tr.onkeydown = ev => { if(ev.key === "Enter"){ ev.preventDefault(); open(); } };
   });
-  renderAcctSide(byKey, roleOf);
+  renderAcctSide(byKey, roleOf, factsOf);
 
   const owned = new Set(ACCT.accounts.map(a => a.gap).filter(Boolean));
   const loose = G.filter(g => !owned.has(g.k));
@@ -4224,7 +4243,7 @@ function acctWrite(body){
   acctCall(Object.assign({write: true}, body)).then(() => { acctAsk = null; saveState(); location.reload(); })
     .catch(e => { if(acctAsk) acctAsk.busy = false; renderAccounts(); acctToast(e); });
 }
-function renderAcctSide(byKey, roleOf){
+function renderAcctSide(byKey, roleOf, factsOf){
   const side = $("acctSide"), a = byKey[acctOpen];
   $("acctWrap").classList.toggle("open", !!a);
   side.hidden = !a;
@@ -4285,11 +4304,11 @@ function renderAcctSide(byKey, roleOf){
     // balance a file carries. A "Statements" line beside it said the same day again, and for a
     // cash account the activities export's (2026-12-15).
     const age = a.asof && docsOf(a).length ? Math.round((new Date(TODAY) - new Date(a.asof)) / 864e5) : null;
-    h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
+    h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || HOME)],
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("acct.no_date")],
                   [T("acct.th_source"), T("acct.src_" + srcOf(a)), "mut"],
-                  [T("acct.th_for"), roleOf(a, "<br>"), "mut"]])
+                  [T("acct.th_for"), roleOf(a), "mut"]])
       + acctYear(a)
       + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn") + '</button>' : "")
                                     + '<button class="pill" data-close>' + T("acct.close_btn") + '</button></div>'

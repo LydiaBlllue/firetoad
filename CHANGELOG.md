@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Accounts are grouped by what the money is for.** Portfolio, Set aside, Cash on hand, then
+  what you owe, each with its total and its share of all you own; inside a group, each account's
+  share of it. The bank is said under the account's name, with what is true of the account —
+  an RRSP is taxable on withdrawal — where a column used to repeat the group in other words.
+  The columns read in order: account, balance, share, date.
 - **The questions appear when the check ends, without the page loading again.** Step 2 used
   to show the questions left from before while it checked the files, then load itself again
   when the check ended, which took you back to the first card if you had started. Now no card
