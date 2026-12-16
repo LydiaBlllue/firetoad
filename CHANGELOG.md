@@ -5,7 +5,8 @@
 - **The self-test's walk through the question cards no longer stops on a busy computer.** When a
   card it pressed was slow to leave, it pressed again whatever skip button it found, and waited
   half a minute for one when the cards had ended. It now presses only inside the card it
-  pressed, and says in full what it was waiting for when it does stop.
+  pressed, and says in full what it was waiting for when it does stop. And it starts only once
+  the page has finished its own check, which can load the page again under the cards.
 
 ## 1.11.1 — 2026-12-15
 
