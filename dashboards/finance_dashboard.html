@@ -2925,7 +2925,8 @@ let baselineAvg; fromData(() => { baselineAvg = ((USUAL.base || {}).rows || []).
 // A month only counts once EVERY card has reported it. Cards are on different statement cycles, so
 // Aug 2026 has MasterCard records but no Visa ones — folding that half-month into the average would
 // understate the baseline and quietly shrink the FIRE target. covEnd = the newest month every card reaches.
-const covEnd = (() => {
+let covEnd;
+fromData(() => { covEnd = (() => {
   // A card covers month M only when its newest statement closes on or after M's last day.
   // Visa closes the 19th and the MasterCard the 20th, so the month in progress is never complete
   // for either — Aug 2026 has 19 days of Visa and 20 of MC, which is a floor, not a month.
@@ -2940,7 +2941,7 @@ const covEnd = (() => {
   // Nothing reported yet means no month is covered -- not "this month is complete". The first
   // fresh workspace counted its whole September as finished on day 10.
   return ends.length ? ends.sort()[0] : "";
-})();
+})(); });
 
 // ===== Card interest (1.0.1): what the cards charged, as a fact and never a verdict =====
 // One row per card statement, from the Interest total it prints. Shown only when there is some.
@@ -2965,7 +2966,7 @@ let SETTINGS = [{"key": "importDay", "kind": "day", "stage": "start", "n": "Impo
 // again where it is (appRefresh). A page opened as a file has nothing to write for it and only shows the values. The demo
 // is nobody's data, so there a change is shown and not kept.
 let SET; fromData(() => { SET = Object.fromEntries(SETTINGS.map(r => [r.key, r])); });
-const SET_MODE = servedByApp ? "save" : PROFILE.demo ? "demo" : "read";
+let SET_MODE; fromData(() => { SET_MODE = servedByApp ? "save" : PROFILE.demo ? "demo" : "read"; });
 const SET_STAGE = Object.fromEntries(["start", "goal", "track", "after"].map((k, i) => [k, (NAV.filter(g => g.sec)[i] || {}).sec || ""]));
 const sameVal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // A setting's name and its line of what it is, in the page's language (settings.py TABLE carries

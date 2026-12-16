@@ -118,7 +118,9 @@ files say: it takes `GET /api/data` — `rebuild.derive`, what the file was writ
 words — and the page draws itself again where it is (`refreshData`, `redrawAll`), loaded again
 only when the app cannot answer. Every constant is declared `let` (`rebuild.DECL`; every reader of
 a built page goes through `rebuild.span` or `rebuild.baked`), and every value the page works out
-from them is written once inside `fromData`, which works it out again with new data; the
+from them is written once inside `fromData`, which works it out again with new data — a function
+run at once, `(() => {…})()`, is a value too (1.11.3 left `covEnd` out; `tests/test_page_data.py`
+now fails such a value); the
 selftest's *page drawn again* check holds every page drawn again to the page loaded again. The page asks `servedByApp` once whether the app serves it; check_design S15 fails a
 second request, reload or test written beside them. The selftest's *local app*
 check imports the same month through `update.py --write` and through `POST /api/import` and

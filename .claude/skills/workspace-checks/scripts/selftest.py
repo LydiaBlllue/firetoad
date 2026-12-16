@@ -3724,6 +3724,20 @@ def page_redraw_check(root, base):
                 d = differs(drawn, pg.evaluate(READ))
                 if d:
                     bad.append("after a merchant was filed again, drawn again is not loaded again — " + d)
+            # a card closed and opened again on Accounts: which months are complete moves with it
+            # (covEnd, from STMT_END — the value 1.11.3 left out of fromData, found by hand)
+            card = pg.evaluate("() => ((ACCT.accounts || []).find(a => !a.closed && a.side === 'liability' && /card/i.test(a.kind || '')) || {}).key")
+            if not card:
+                bad.append("the copy has no card to close")
+            else:
+                for what, body in (("closed", {"key": card, "write": True}), ("opened again", {"key": card, "reopen": True, "write": True})):
+                    if change("api/account/close", body):
+                        bad.append(f"the page was loaded again after a card was {what}")
+                    drawn = pg.evaluate(READ)
+                    pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+                    d = differs(drawn, pg.evaluate(READ))
+                    if d:
+                        bad.append(f"after a card was {what}, drawn again is not loaded again — " + d)
             # and changed back with its recompute taken away: shown on most pages, it must be caught
             change("api/setting", {"key": "planBase", "value": round(base_now)}, "PLAN_BASE =")
             stale = pg.evaluate(READ)
@@ -3741,7 +3755,7 @@ def page_redraw_check(root, base):
             proc.kill()
     if bad:
         return ["  ✗ page drawn again: " + "; ".join(bad)]
-    return [f"  ✓ page drawn again: {month} left out, planning spend changed, then a merchant filed again, on the page through the app — each time the page "
+    return [f"  ✓ page drawn again: {month} left out, planning spend changed, a merchant filed again, a card closed and opened again, on the page through the app — each time the page "
             f"drawn again where it was, not loaded again, and all {said['pages']} pages, the header and the sidebar word for word "
             f"what the page loaded again shows; planning spend changed back with its recompute taken away, and the difference was caught"]
 

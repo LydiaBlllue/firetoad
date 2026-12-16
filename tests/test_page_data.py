@@ -22,6 +22,10 @@ import server  # noqa: E402
 PAGE = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
 
 
+# literals whose every read of the data is inside a function of theirs, read when it is called
+HOLD_FUNCTIONS = {"NAV": "each page's title and line", "WAITS": "what each page waits for"}
+
+
 class WhatThePageTakes(unittest.TestCase):
     def test_every_constant_but_the_words_is_taken_again(self):
         body = re.search(r"^function refreshData\(d\)\{\n(.*?)^\}", PAGE, re.M | re.S).group(1)
@@ -32,6 +36,30 @@ class WhatThePageTakes(unittest.TestCase):
     def test_every_constant_is_declared_so_it_can_be_taken_again(self):
         for name in rebuild.derive(rebuild.load(_paths.ROOT)):
             self.assertRegex(PAGE, r"(?m)^let " + name + r" = ", name)
+
+    def test_no_value_is_worked_out_from_the_data_once_outside_fromData(self):
+        # A top-level value whose initializer reads a constant rebuild.py writes keeps the number
+        # from before a change. 1.11.3 left covEnd out — an immediately run function, `(() => {…})()`,
+        # which a reader takes for a function at a glance — and closing a card showed the months
+        # complete before it (Tomas, 2026-12-16). Functions are read when called; values are not.
+        baked = set(re.findall(r"^let ([A-Z_][A-Z0-9_]*) = ", PAGE, re.M))
+        lines, stale = PAGE.split("\n"), []
+        i = 0
+        while i < len(lines):
+            m = re.match(r"^(?:const|let|var) ([A-Za-z_$][\w$]*)\s*=\s*(.*)$", lines[i])
+            if not m or m.group(1) in baked:
+                i += 1; continue
+            body, k, depth = m.group(2), i, 0
+            depth = sum(body.count(c) for c in "{([") - sum(body.count(c) for c in "})]")
+            while depth > 0 and k < len(lines) - 1:
+                k += 1; body += "\n" + lines[k]
+                depth += sum(lines[k].count(c) for c in "{([") - sum(lines[k].count(c) for c in "})]")
+            called_now = re.match(r"\((\(\)\s*=>|function\s*\()", m.group(2))
+            a_function = not called_now and re.match(r"(\([^)]*\)|[\w$]+)\s*=>|function", m.group(2))
+            if not a_function and m.group(1) not in HOLD_FUNCTIONS and any(re.search(r"(?<![\w.$])" + n + r"\b", body) for n in baked - {"LANGS", "STR"}):
+                stale.append(m.group(1))
+            i = k + 1
+        self.assertEqual(stale, [], "worked out from the data once, outside fromData")
 
     def test_the_page_is_drawn_again_not_loaded_again(self):
         fn = re.search(r"^function appRefresh\(\)\{.*?^\}", PAGE, re.M | re.S).group(0)
