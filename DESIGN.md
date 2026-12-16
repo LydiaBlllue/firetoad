@@ -942,6 +942,18 @@ word at the end of every row, an ×, a chip — chose the word; then: delete the
 only that. The dropdown asks one thing now, which account. Its *Confirm* stays, since one of
 its answers adds an account and imports, which a selection alone should not start.
 
+**A known account's file of another kind is confirmed with Import** (2026-12-16, the maintainer,
+from three drawn: ask once; then: confirm, no second question). An OFX download for an account
+whose statements came as PDFs — the account known by its number — says so on its row: *Primary
+Chequing ·4471: OFX downloads*, beneath it *This account has come as PDF statements; imported, it
+is asked for this way from now on*, and one button, *Import*, beside *Remove*. Import adds the
+document, ends the other kind at its last month filed and imports the file
+(`add_account.switch_format`); the kind last confirmed is the account's. The two may take turns
+(the maintainer, the same day): a PDF brought again for a period after its document ended is
+confirmed the same way, and that document goes on, its `until` taken away; a file of either kind
+for a period already covered is held as an overlap, never counted twice. Until then such a file
+was never importable, and the app's import moved it to the Trash.
+
 **The import and the setup do not name a folder** (2026-12-08, the maintainer: the apps one
 uses do not make one think of a folder). Files are *added* and *removed*; the list is *Files you
 added* (已放进来的文件), a file's state *Added*, the held ones *Not imported (1)*, and the button

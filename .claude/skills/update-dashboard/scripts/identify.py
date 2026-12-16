@@ -54,6 +54,7 @@ from parsers import parse as parse_file, ParserUnavailable, ParseError, NAMES as
 from parsers import csv_bank  # noqa: E402
 import layout  # noqa: E402
 import names  # noqa: E402  what a document is called to the user
+import live  # noqa: E402  whether an account is still in use
 
 STORE = "identified.json"
 IGNORE = {".DS_Store", "README.txt", "Icon\r", ".gitkeep"}
@@ -110,7 +111,7 @@ NOTES = {
 }
 # Why a file was not named, as a code the panel says in the user's language (strings.py
 # `why_<code>`); `why` beside it is the English for the chat.
-WHY = ("new_account", "new_export", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc", "empty", "not_yet")
+WHY = ("new_account", "new_format", "new_export", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc", "empty", "not_yet")
 
 digits = lambda s: re.sub(r"\D", "", s or "")
 
@@ -354,6 +355,27 @@ def by_name(name, docs, reg):
 
 
 # ---------------------------------------------------------------- naming a file
+def ended_for(doc, end):
+    """The account this document carried alone, when it ended (`until`) before the period this
+    file runs to: the account came another way since (add_account.switch_format), and a file of
+    this kind again is that kind again — confirmed, as the first switch was (2026-12-16, the
+    maintainer: the two kinds may take turns). Filed silently, it was a month after `until` (D33)
+    and the account went on being asked for the other kind."""
+    u, covers = doc.get("until"), doc.get("covers") or []
+    if u and end and str(end)[:7] > u and len(covers) == 1:
+        return covers[0]
+    return None
+
+
+def ofx_end(path):
+    """The last day an OFX download runs to (its DTEND), or None."""
+    try:
+        m = re.search(r"<DTEND>\s*(\d{4})(\d{2})(\d{2})", open(path, encoding="utf-8", errors="replace").read())
+    except OSError:
+        return None
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
+
+
 def name_file(path, reg, name=None):
     """{doc: key | None, by, why, code, kind, end}: the register's document this file is, from what
     it says, and for a statement the last day of the period it prints (`end`, so the panel can say
@@ -362,9 +384,10 @@ def name_file(path, reg, name=None):
     name = name or os.path.basename(path)
     low = name.lower()
     docs = reg.get("documents", [])
-    out = lambda doc, by, kind, why=None, code=None, end=None, also=None: {
+    out = lambda doc, by, kind, why=None, code=None, end=None, also=None, acct=None: {
         "doc": doc["key"] if doc else None, "by": by if doc else None, "kind": kind, "why": why,
-        "code": None if doc else code, "end": end if doc else None, "also": (also or {}) if doc else {}}
+        "code": None if doc else code, "end": end if doc else None, "also": (also or {}) if doc else {},
+        **({"acct": acct} if acct and not doc else {})}
 
     if low.endswith(IMAGES):
         shots = [d for d in docs if d.get("into") == "foreign.json"]
@@ -389,16 +412,25 @@ def name_file(path, reg, name=None):
         new = [i for i in ids if key_of(i) is None]
         hit = [d for d in docs if d.get("parser") == "ofx" and keys & set(d.get("covers") or [])]
         if len(hit) == 1 and not new:
+            back = ended_for(hit[0], ofx_end(path))
+            if back:
+                return out(None, None, "ofx", "an OFX download for an account that has come another way since", "new_format", acct=back)
             return out(hit[0], "contents", "ofx")
         if new:
             return out(None, None, "ofx", f"an OFX download for account(s) {', '.join('…' + i[-4:] for i in new)} "
                                           f"the register does not know yet", "new_account")
         if hit:
             return out(None, None, "ofx", "an OFX download whose accounts belong to more than one document", "ambiguous")
+        if len(keys) == 1:
+            # One account the register has, read from another kind of file (a PDF statement): the
+            # user says whether this kind is the account's from now on (add_account.switch_format,
+            # 2026-12-16 — until then the file was never importable and the import binned it).
+            # Both kinds for one account would overlap (statements.py), so it is never guessed.
+            (k,) = keys
+            have = sorted({d["key"] for d in docs if k in (d.get("covers") or [])})
+            return out(None, None, "ofx", f"an OFX download for an account registered with other files ({', '.join(have)})",
+                       "new_format", acct=k)
         if keys:
-            # The accounts are known, but each is registered with another kind of file (a PDF
-            # statement, a CSV): nothing here reads this one until an OFX document is registered.
-            # Using both for one account would overlap (statements.py), so it is never guessed.
             have = sorted({d["key"] for d in docs if keys & set(d.get("covers") or [])})
             return out(None, None, "ofx", "an OFX download for accounts registered with other files ("
                        + ", ".join(have) + "); accounts.json has no OFX document for them", "no_ofx_doc")
@@ -477,6 +509,10 @@ def name_file(path, reg, name=None):
         best = list({d["key"]: d for d in best}.values()) or list({d["key"]: d for d in plain}.values())
         also = lambda d: {k: v for k, v in others.get(d.get("parser"), {}).items() if k != d["key"]}
         if len(best) == 1:
+            back = ended_for(best[0], ends.get(best[0]["key"]))
+            if back:
+                return out(None, None, "statement", "a statement for an account that has come another way since",
+                           "new_format", acct=back)
             return out(best[0], "contents", "statement", end=ends.get(best[0]["key"]), also=also(best[0]))
         if best:
             d = by_name(name, best, reg)
@@ -487,6 +523,13 @@ def name_file(path, reg, name=None):
         if seen:
             parser, part, d4 = seen[0]
             what = part.get("product") or part.get("kind") or "statement"
+            # an account the register has, by its number, whose statements came another way (an
+            # OFX download, a CSV): which kind is the account's is the user's to say (new_format)
+            mine = [a for a in reg.get("accounts", []) if d4 and len(digits(a.get("id"))) >= 4
+                    and digits(a.get("id")).endswith(d4) and not live.is_closed(a)]
+            if len(mine) == 1:
+                return out(None, None, "statement", f"a {parser.split('_')[0].upper()} {what} for an account registered "
+                                                    f"with other files", "new_format", acct=mine[0]["key"])
             return out(None, None, "statement", f"a {parser.split('_')[0].upper()} {what} for the account ending "
                                                 f"{d4 or '(no number)'}, which the register does not have", "new_account")
 
@@ -566,6 +609,8 @@ def identify(root, path, reg=None, read=True, name=None, h=None, draft=False):
             _update(root, put)
     if kept:
         res.update({k: kept.get(k) for k in ("by", "kind", "why", "code", "end")}, also=kept.get("also") or {})
+        if kept.get("acct"):
+            res["acct"] = kept["acct"]                 # new_format: the account the file is, by its number
         res["key"] = kept.get("doc") if kept.get("doc") in docs else None
     elif not mine:
         res["pending"] = True

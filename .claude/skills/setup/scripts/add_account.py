@@ -554,6 +554,99 @@ def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines):
     return verbs.result(res, r["rc"] if r["rc"] in (0, 2) else r["rc"], lines)
 
 
+def switch_format(root, file, write=False, say=None):
+    """A file of an account the register has, of a kind none of its documents reads (identify
+    `new_format`: an OFX download for an account whose statements were PDFs, or the other way):
+    on the user's word, this kind of file is the account's from now on (2026-12-16, the
+    maintainer; until then such a file could never be imported, and the app's import moved it to
+    the Trash). A document for it is added, reading into the account's own ledger; a document of
+    the other kind that carried this account alone ends at its last month filed (`until`), so it
+    is no longer asked for; then the import reads the file. The account's history is untouched.
+    Returns `done` ("switched"), `key` (the account), `doc` (the new document), `ended` (the
+    documents given an `until`) and `import`."""
+    import identify  # noqa: E402  update-dashboard/scripts
+    emit, lines = verbs.speaker(say)
+    root = os.path.abspath(root)
+    reg_p = layout.path(root, "accounts.json")
+    reg = jload(reg_p, None)
+    res = {"done": None, "key": None, "doc": None, "ended": [], "written": False}
+    path = os.path.join(root, "inbox", os.path.basename(file or ""))
+    if reg is None or not file or not os.path.isfile(path):
+        emit("  ✗ name one file in inbox/ (--file)", loud_line=True)
+        return verbs.result(res, 1, lines)
+    r = identify.name_file(path, reg)
+    acc = next((a for a in reg.get("accounts", []) if a.get("key") == r.get("acct")), None)
+    if r.get("code") != "new_format" or acc is None:
+        emit(f"  ✗ {os.path.basename(path)} is not a new kind of file for an account the register has", loud_line=True)
+        return verbs.result(res, 1, lines)
+    # the file's account as its own reading drafts it, matched to the one identify named by the
+    # number it prints (an OFX download drafts its number as `ofxId` and none as `id`)
+    a4 = digits(acc.get("id"))[-4:]
+    x = next((y for y in draft_of(root, file).get("accounts") or []
+              if a4 and (digits(y.get("ofxId")) or digits(y.get("id"))).endswith(a4)), None)
+    if x is None:
+        emit(f"  ✗ {os.path.basename(path)} could not be read as {acc.get('name')}'s", loud_line=True)
+        return verbs.result(res, 1, lines)
+    built = S.build({"user": "—", "accounts": [x], "funds": [], "notOwned": []}, datetime.date.today().isoformat())
+    rows = json.loads(built[layout.rel("accounts.json")])
+    doc = next(d for d in rows["documents"] if d.get("parser") == x["doc"].get("parser"))
+    fam = identify._family(doc.get("parser")) or doc.get("parser")
+    # this kind again: the account's own document of it, ended when it came another way, goes on
+    # (the two kinds may take turns, 2026-12-16); a new one only the first time
+    again = next((d for d in reg.get("documents", []) if d.get("covers") == [acc["key"]] and d.get("until")
+                  and d.get("parser") == doc.get("parser")), None)
+    if again:
+        doc = again
+    else:
+        doc["covers"] = [acc["key"]]
+        if acc.get("ledger"):
+            doc["into"] = acc["ledger"]
+        keys = {d.get("key") for d in reg.get("documents", [])}
+        k = f"{acc.get('name')} {digits(acc.get('id'))[-4:]} {fam.upper()}".strip()
+        doc["key"], n = k, 2
+        while doc["key"] in keys:
+            doc["key"] = f"{k} {n}"; n += 1
+        tags = {t for d in reg.get("documents", []) for t in d.get("tags", [])}
+        doc["tags"] = [t if t not in tags else f"{t}_{fam.upper()}" for t in doc.get("tags") or []]
+        if any(t in tags for t in doc["tags"]):
+            emit(f"  ✗ the archive tag {doc['tags']} is already another document's", loud_line=True)
+            return verbs.result(res, 1, lines)
+    filed = jload(layout.path(root, "filings.json"), {"filed": {}}).get("filed", {})
+    ends = []
+    for d in reg.get("documents", []):
+        if d.get("covers") == [acc["key"]] and (identify._family(d.get("parser")) or d.get("parser")) != fam and not d.get("until"):
+            last = max(filed.get(d["key"]) or [""])
+            if last:
+                ends.append((d, last))
+    res.update(key=acc["key"], doc=doc["key"], ended=[{"doc": d["key"], "until": m} for d, m in ends])
+    who = f"{acc.get('inst')} {acc.get('name')}"
+    emit(f"=== {who}: {fam.upper()} from now on ===")
+    emit(f"  {'takes up again' if again else 'adds'} {doc['key']!r}, read into {doc.get('into')}")
+    for d, m in ends:
+        emit(f"  {d['key']!r} is no longer asked for after {m}, its last month filed")
+    if not write:
+        emit("\n  nothing written. Run with --write to apply; the import reads the file then.")
+        return verbs.result(res, 0, lines)
+    if x.get("ofxId"):
+        acc["ofxId"] = x["ofxId"]
+    for d, m in ends:
+        d["until"] = m
+    if again:
+        doc.pop("until", None)
+    else:
+        reg["documents"].append(doc)
+    jsave(reg_p, reg)
+    fp = layout.path(root, "filings.json")
+    fj = jload(fp, {"filed": {}})
+    fj.setdefault("filed", {}).setdefault(doc["key"], [])
+    jsave(fp, fj)
+    res["done"], res["written"] = "switched", True
+    import update  # noqa: E402  update-dashboard/scripts
+    r2 = update.run(root, write=True, say=emit, leave_unnamed=True)
+    res["import"] = verbs.public(r2)
+    return verbs.result(res, r2["rc"] if r2["rc"] in (0, 2) else r2["rc"], lines)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("root", nargs="?", default=".")
@@ -562,9 +655,15 @@ def main(argv):
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--attach", metavar="KEY", help="the typed account this statement is (accounts.json key)")
     g.add_argument("--new", action="store_true", help="a new account")
+    g.add_argument("--switch", action="store_true", help="this kind of file is the account's from now on (identify new_format)")
     ap.add_argument("--name"); ap.add_argument("--kind"); ap.add_argument("--feeds")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.switch:
+        r = switch_format(a.root, a.file, write=a.write, say=None if a.json else print)
+        if a.json:
+            print(json.dumps(verbs.public(r), ensure_ascii=False, indent=1))
+        return r["rc"]
     choice = f"attach:{a.attach}" if a.attach else "new" if a.new else None
     r = run(a.root, file=a.file, choice=choice, write=a.write, name=a.name, kind=a.kind, feeds=a.feeds,
             say=None if a.json else print)

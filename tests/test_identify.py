@@ -201,10 +201,13 @@ class Ofx(Base):
     registered with other files it says so, and is never pointed at a document that cannot read it
     (2026-12-06: it was called "no account in it", and the user was offered the PDF documents)."""
 
-    def test_accounts_registered_with_pdfs_say_so(self):
+    def test_an_account_registered_with_pdfs_is_a_new_kind_of_file_for_it(self):
+        # 2026-12-16: the user says whether OFX is the account's from now on (new_format); it was
+        # never importable, and the app's import moved it to the Trash
         r = self.named(self.put("download.ofx", ofx("00012341234")))
-        self.assertEqual((r["doc"], r["code"]), (None, "no_ofx_doc"))
+        self.assertEqual((r["doc"], r["code"], r.get("acct")), (None, "new_format", "chq"))
         self.assertIn("Chequing 1234", r["why"])
+        self.assertFalse(identify.never(dict(r, path=os.path.join(self.root, "inbox", "download.ofx")), self.reg))
 
     def test_an_ofx_document_names_it(self):
         reg = json.loads(json.dumps(REGISTER))
