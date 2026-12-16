@@ -3845,17 +3845,27 @@ def panel_words_check(root, base):
                 # the same card twice, "2 card(s) answered, and the deck says '1 answered'"). A
                 # press that did not land is pressed again; one on a card already leaving does
                 # nothing (panel.html, answer), so the card is counted once either way.
+                # The press is the button inside the card pressed, never "the first .skip" again:
+                # a retry after the card had left found the next card's, or none at all once the
+                # deck had ended, and waited 30 s (2026-12-15, a full selftest under load).
                 was = pg.locator("#qdeck .cq").first.element_handle()
                 if ns.count():
-                    press = ns.first; answered += 1
+                    sel = ".unsure"; answered += 1
                 elif sk.count():
-                    press = sk.first; skipped += 1
+                    sel = ".skip"; skipped += 1
                 else:                          # "that's enough for now": the cards after it are not drawn
-                    press = pg.locator("#qdeck .cq .pl.big.sel").first
+                    sel = ".pl.big.sel"
                 for again in (True, True, True, False):
-                    press.click()
+                    if not pg.evaluate("c => c.isConnected", was):
+                        break                                  # it left
+                    btn = was.query_selector(sel)
+                    if btn:
+                        try:
+                            btn.click(timeout=5000)
+                        except Exception:
+                            pass                               # it left as it was pressed
                     try:
-                        pg.wait_for_function("c => !c.isConnected", arg=was, timeout=5000)
+                        pg.wait_for_function("c => !c.isConnected", arg=was, timeout=5000, polling=100)
                         break
                     except Exception:
                         if not again:
@@ -3889,7 +3899,9 @@ def panel_words_check(root, base):
                 bad.append("the page raised " + errs[0][:120])
             br.close()
     except Exception as e_:
-        bad.append("the walk stopped at " + str(e_).strip().split("\n")[0][:140])
+        # the whole of Playwright's message: its first line says what timed out, the next ones
+        # what it was waiting for (2026-12-15: "Locator.click: Timeout" alone named no button)
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
     finally:
         proc.terminate()
         try:
