@@ -93,27 +93,26 @@ def is_demo(root):
     return scaffold.is_demo(root) or setup_pending(root)
 
 
+PENDING = os.path.join(".firetoad", "setup-pending")
+
+
 def setup_pending(root):
-    """The scaffold wrote the folder and the rest of the build did not finish (profile.json
-    `setupPending`). Until 2026-12-16 the scaffold's profile said the folder was set up from the
-    moment it was written: a rebuild that failed after it left a half-built folder the setup
-    refused to run over ("already somebody's") and the app opened on the monthly panel over it.
-    Now the build is the setup's to finish, and run again, until it has."""
-    try:
-        return bool(json.load(open(layout.path(root, "profile.json"), encoding="utf-8")).get("setupPending"))
-    except (OSError, ValueError):
-        return False
+    """The scaffold wrote the folder and the rest of the build did not finish: a mark the app
+    keeps for itself (`.firetoad/setup-pending`), never in findata/, which the page is built from.
+    Until 2026-12-16 the scaffold's profile said the folder was set up from the moment it was
+    written: a rebuild that failed after it left a half-built folder the setup refused to run over
+    ("already somebody's") and the app opened on the monthly panel over it. Now the build is the
+    setup's to finish, and run again, until it has."""
+    return os.path.exists(os.path.join(root, PENDING))
 
 
 def mark_pending(root, on):
-    p = layout.path(root, "profile.json")
-    prof = json.load(open(p, encoding="utf-8"))
+    p = os.path.join(root, PENDING)
     if on:
-        prof["setupPending"] = True
-    else:
-        prof.pop("setupPending", None)
-    with open(p, "w", encoding="utf-8") as fh:
-        json.dump(prof, fh, ensure_ascii=False, indent=2); fh.write("\n")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w", encoding="utf-8").write("the setup wrote this folder and has not built its page yet\n")
+    elif os.path.exists(p):
+        os.remove(p)
 
 
 def blocking(root, rc_ready=None):
