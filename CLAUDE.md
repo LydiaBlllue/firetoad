@@ -108,13 +108,18 @@ The rules that follow, each with the checker that holds it:
 - **One fact lives in one layer.** A copy is allowed only if a checker re-derives it from its
   source every time: the balances in `accounts.json` (D14), the built page and
   `dashboards/figures.md` (T1).
-- **No back-edges.** Derived output is never an input. What the page lets you change — planning
-  spend, the toggles — lives in the browser's localStorage and never flows back into `findata/`.
+- **No back-edges.** Derived output is never an input: nothing reads `dashboards/` to learn a
+  number. The page is the app's screen, and it may change data — but only by asking the app: one
+  request to the script that owns the change (the table under *What the chat can change*), which
+  writes `findata/` and rebuilds. The page never writes a file itself (S15), and opened as a file
+  it only shows. Where the reader is — the open page, the month, a folded sidebar — is kept in
+  the browser, and is no data.
 - **Access is by key, never by position.** `accounts.json` `key` is the join; the statement tag
   at the end of a ledger row points at the archive file; `filings.json` and `archive/` name each
   other (T2). Files may move, keys may not.
-- **The page reads nothing at runtime.** Constants are baked in at build time. That is why the
-  file is self-contained, and why every change to the data needs a rebuild.
+- **The page opens with its data built in.** Constants are baked in at build time, so the file is
+  self-contained — it opens from disk, on the website and in a check with nothing running — and
+  every change to the data is a rebuild.
 - **Time is handled per layer**: facts by statement tag, history by update date, declarations by
   `asof` and the reason next to the value; derived has no time but "now".
 

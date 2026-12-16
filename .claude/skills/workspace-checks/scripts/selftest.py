@@ -509,6 +509,12 @@ def m_home_typed(r):
     # workspace, silently wrong for any other (S13).
     edit(r, "templates/dashboards/finance_dashboard.html",
          lambda s: s.replace('money2(g.v, HOME)', 'money2(g.v, "CAD")', 1))
+def m_page_writes_alone(r):
+    # A button that sends its own request and loads the page again, beside appPost (S15): the way
+    # every change was made until 2026-12-16, five times over.
+    edit(r, "templates/dashboards/finance_dashboard.html",
+         lambda s: s.replace('appPost("api/month/skip", {month: m, undo: !!r}).then(appRefresh)',
+                             'fetch("api/month/skip", {method: "POST", body: JSON.stringify({month: m})}).then(() => location.reload())', 1))
 def m_screens_stale(r):
     # The pictures of the app taken, then the page changed and the release went out with the old
     # pictures on the website (S14, an error only at --release; 2026-12-07).
@@ -723,6 +729,7 @@ CASES = [
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
     ("S13", "the home currency typed into the page code",   m_home_typed,         "dash"),
     ("S14", "the app changed after its pictures were taken", m_screens_stale,     "release"),
+    ("S15", "a button that writes by its own request",      m_page_writes_alone,  "dash"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),

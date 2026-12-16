@@ -36,11 +36,11 @@ def fn(name):
 
 class ThePage(unittest.TestCase):
     def test_it_asks_the_app_what_would_change_before_it_writes(self):
-        self.assertIn('fetch("api/account/close"', PAGE)
+        self.assertIn('const acctCall = body => appPost("api/account/close", body);', PAGE)
         look, write = fn("acctLook"), fn("acctWrite")
         self.assertNotIn("write", look)                       # the first press is a look only
         self.assertIn("write: true", write)
-        self.assertIn("location.reload()", write)             # the answer is a rebuilt page
+        self.assertIn("appRefresh()", write)                  # the answer is what the files now say
 
     def test_the_button_is_there_only_when_the_app_serves_the_page(self):
         side = fn("renderAcctSide")
@@ -336,7 +336,7 @@ class TheRoute(unittest.TestCase):
 class TheRoleScreen(unittest.TestCase):
     """What an account is for, changed beside the list (set_role.py, 2026-12-11)."""
     def test_it_asks_the_app_what_would_move_before_it_writes(self):
-        self.assertIn('fetch("api/account/role"', PAGE)
+        self.assertIn('const roleCall = body => appPost("api/account/role", body);', PAGE)
         self.assertIn("roleCall({key: ask.key, role: ask.role})", PAGE)        # the look, no write
         self.assertIn("write: true", fn("roleWrite"))
 

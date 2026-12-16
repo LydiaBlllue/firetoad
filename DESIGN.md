@@ -586,6 +586,12 @@
   nothing opens by itself, and one click does not take the reader off the page). A tappable
   number shows its sum on hover. Both use one floating light card, clamped to the viewport.
 - **There is no `?` mark.** Every explanation is a term or a sum.
+- **Changing data from the page** (2026-12-16, the maintainer: FIRE Toad is no longer only a
+  dashboard). The page is the app's screen, so a number may be changed where it is read — any
+  page may carry the control. Every such control asks the app: one request to the script that
+  owns the change (`appPost`), then the page shows what the files now say (`appRefresh`); the page
+  never writes a file itself (S15). Opened as a file or as the demo on the website, the control is
+  greyed or hidden and one line says it works with the app, as in Settings.
 
 ## 5a. The top of the page, and the page header
 
