@@ -114,7 +114,12 @@ counts the answers waiting and links to `/panel` when the app serves the page. *
 the app's screen too** (2026-12-16, the maintainer: FIRE Toad is no longer only a dashboard): any
 page may carry a control that changes data, and every one goes through the same door — `appPost`
 sends one request to a route here, which calls the script, and `appRefresh` then shows what the
-files say. The page asks `servedByApp` once whether the app serves it; check_design S15 fails a
+files say: it takes `GET /api/data` — `rebuild.derive`, what the file was written from, but the
+words — and the page draws itself again where it is (`refreshData`, `redrawAll`), loaded again
+only when the app cannot answer. Every constant is declared `let` (`rebuild.DECL`; every reader of
+a built page goes through `rebuild.span` or `rebuild.baked`), and every value the page works out
+from them is written once inside `fromData`, which works it out again with new data; the
+selftest's *page drawn again* check holds every page drawn again to the page loaded again. The page asks `servedByApp` once whether the app serves it; check_design S15 fails a
 second request, reload or test written beside them. The selftest's *local app*
 check imports the same month through `update.py --write` and through `POST /api/import` and
 expects identical `findata/` and `archive/`, with one statement uploaded and one balance typed

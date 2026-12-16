@@ -119,7 +119,8 @@ The rules that follow, each with the checker that holds it:
   other (T2). Files may move, keys may not.
 - **The page opens with its data built in.** Constants are baked in at build time, so the file is
   self-contained — it opens from disk, on the website and in a check with nothing running — and
-  every change to the data is a rebuild.
+  every change to the data is a rebuild. Served by the app, the page takes the same values again
+  after a change it made (`GET /api/data`, `rebuild.derive`) and is drawn again where it is.
 - **Time is handled per layer**: facts by statement tag, history by update date, declarations by
   `asof` and the reason next to the value; derived has no time but "now".
 

@@ -19,6 +19,10 @@
   downloaded in, and said November's statement was missing for every account it carries. An
   export or a download is now never owed a month at a time, the same rule the monthly import
   already used: it is asked for when the balance it carries is more than a month old.
+- **A change you make on the page no longer reloads it.** Changing a setting, leaving a month out
+  of the comparisons, or closing an account or changing what it is for in the app now redraws the
+  page in place, with the new numbers. Nothing flashes, and you stay on the same page and month at
+  the same scroll position.
 - **Accounts are grouped by what the money is for.** Portfolio, Set aside, Cash on hand, then
   what you owe, each with its total and its share of all you own; inside a group, each account's
   share of it. The bank is said under the account's name, with what is true of the account —

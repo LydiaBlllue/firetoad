@@ -24,6 +24,7 @@ os.environ["PYTHONIOENCODING"] = "utf-8"   # every checker started here writes i
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "update-dashboard", "scripts"))
 import layout  # where each findata file lives (schema 6)
+import rebuild  # how a built page carries its constants (rebuild.baked)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -128,7 +129,7 @@ def m_submitted_orphan(r):
               lambda d: d["documents"][1].__setitem__("key", "Renamed 999"))
 def m_sources_literal(r):
     edit(r, main_dash(r),
-         lambda s: s.replace("const SOURCES = ACCT.documents", "const SOURCES = [] || ACCT.documents"))
+         lambda s: s.replace("SOURCES = ACCT.documents", "SOURCES = [] || ACCT.documents"))
 def m_finance_restate(r):
     # A figure of today's written into FINANCE.md's prose, as net worth was four times before
     # 2026-09-08. Planted under the first section's heading, so any FINANCE.md takes it.
@@ -382,7 +383,7 @@ def m_rules_drift(r):
 def m_template_dirty(r):
     # Somebody's data typed into the template -- the one place that must hold nobody's.
     edit(r, "templates/dashboards/finance_dashboard.html",
-         lambda s: s.replace("const IMPORT_DAY = 0;", "const IMPORT_DAY = 26;", 1))
+         lambda s: s.replace("let IMPORT_DAY = 0;", "let IMPORT_DAY = 26;", 1))
 
 
 def m_built_by_hand(r):
@@ -976,9 +977,9 @@ def unset_check(root, base):
     fin = open(figp, encoding="utf-8").read() if os.path.exists(figp) else ""
     page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
     bad = [l.strip() for l in out.splitlines() if "✗" in l and "[" in l]
-    if b.returncode or bad or fin.count("Not set") < 6 or "const BORN = null" not in page:
+    if b.returncode or bad or fin.count("Not set") < 6 or rebuild.baked(page, "BORN") is not None:
         return [f"  ✗ answers never given: rebuild exit {b.returncode}; " + ("; ".join(bad[:3]) or
-                f"{fin.count('Not set')} Not set in dashboards/figures.md, BORN {'null' if 'const BORN = null' in page else 'not null'}")]
+                f"{fin.count('Not set')} Not set in dashboards/figures.md, BORN {'null' if rebuild.baked(page, 'BORN') is None else 'not null'}")]
     return ["  ✓ answers never given: take-home, investing, everyday, planning figure and birth year null, built and checked clean, Not set in dashboards/figures.md"]
 
 
@@ -2858,7 +2859,7 @@ def yearly_check(root, base):
     json.dump(mj, open(fd("merchants.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     subprocess.run([sys.executable, rb, ".", "--write"], cwd=ws, capture_output=True)
     page = open(main_dash(ws) and os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
-    rows = json.loads(re.search(r"^const SPENDING = (\[.*\]);", page, re.M).group(1))
+    rows = rebuild.baked(page, "SPENDING")
     mine = [e for e in rows if categories.brand_of(e["note"]) == categories.brand_of(pick["match"]) and e["amount"] > 0]
     marked = [e for e in rows if e.get("yr")]
     found = categories.yearly([{"date": "2025-03-14", "amount": "480.00", "note": "ACME INSURANCE [X/1]", "category": "Bills"},
@@ -2905,7 +2906,7 @@ def reward_check(root, base):
     rw = [x for x in csv_rows_of(fd("rewards.csv")) if "CASH BACK" in x["note"].upper()]
     spent = [x for x in csv_rows_of(fd("spending.csv")) if "CASH BACK" in x["note"].upper()]
     page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
-    inv = json.loads(re.search(r"^const INVEST = (\{.*\});", page, re.M).group(1))
+    inv = rebuild.baked(page, "INVEST")
     shown = sum(m.get("rewards", 0) for m in inv.get("cashflow", []))
     if r.returncode in (0, 2) and len(rw) == 1 and float(rw[0]["amount"]) == AMT and not spent and abs(shown - AMT) < 0.01:
         return [f"  ✓ update.py: a card's cash back filed as a reward ({AMT:.2f} in rewards.csv, none in spending, the month's Rewards on the page)"]
@@ -2926,7 +2927,7 @@ def broker_gift_check(root, base):
     def gift():
         subprocess.run([sys.executable, rb, ".", "--write"], cwd=ws, capture_output=True)
         page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
-        inv = json.loads(re.search(r"^const INVEST = (\{.*\});", page, re.M).group(1))
+        inv = rebuild.baked(page, "INVEST")
         return sum(m["gift"] for m in inv["cashflow"] if m["ym"] == dep["effective_date"][:7])
     before = gift()
     amt = float(dep["net_cash_amount"])
@@ -3598,6 +3599,107 @@ def local_app_nofiles_check(root, base):
             f"the typed account and attached through POST /api/account and add_account.py --attach — one row, valued statement, "
             f"the statement's {stmt['closing']:,.2f} in place of the typed balance (difference {att.get('diff'):+,.2f} said), "
             f"findata/ and archive/ identical, check_data clean"]
+
+
+def page_redraw_check(root, base):
+    """After a change made on the page, the page takes what the files now say from the app and
+    draws itself again where it is (appRefresh, 2026-12-16), instead of being loaded again. Its
+    risk is a value worked out from the data once, outside fromData: it would keep the number from
+    before the change. So, in a real browser on a staged copy served by its own app: a closed month
+    is left out through the page's own door (appPost, appRefresh); the page must not load again,
+    must show something new, and every page's words must be the ones the page loaded again shows.
+    Then planning spend is changed the same way with its recompute taken away — the comparison
+    must catch that, or it catches nothing."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · page drawn again — not run: playwright is not installed"]
+    ws = os.path.join(base, "page_redraw"); os.makedirs(ws); stage(root, ws)
+    srv = os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py")
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
+                            env=dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1"))
+    bad, said = [], {}
+    # every page's words, each page shown in turn; the header's net worth line too
+    READ = ("() => { const out = {}; for (const p of PAGES) { setPage(p.k); out[p.k] = document.querySelector('.main').innerText; }"
+            " out._header = document.getElementById('hdrMeta').innerText; out._nav = document.querySelector('.side').innerText; return out; }")
+    def differs(a, b):
+        for k in a:
+            if a[k] != b.get(k):
+                la, lb = a[k].split("\n"), (b.get(k) or "").split("\n")
+                i = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
+                return f"{k}: \"{(la[i] if i < len(la) else '')[:70]}\" drawn again, \"{(lb[i] if i < len(lb) else '')[:70]}\" loaded again"
+        return None
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/", line)
+        if not m:
+            return ["  ✗ page drawn again: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1280, "height": 900})
+            errs, loads = [], [0]
+            pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            pg.on("load", lambda _p: loads.__setitem__(0, loads[0] + 1))
+            def change(path, body, take_away=None):
+                n0 = loads[0]
+                with pg.expect_response(lambda r: "/api/data" in r.url, timeout=60000):
+                    pg.evaluate("([p, b, gone]) => { if (gone) { const i = AGAIN.findIndex(f => String(f).includes(gone)); if (i >= 0) AGAIN.splice(i, 1); }"
+                                " return appPost(p, b).then(appRefresh); }", [path, body, take_away])
+                pg.wait_for_timeout(800)
+                return loads[0] != n0
+            pg.goto(url + "/?lang=en"); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+            month = pg.evaluate("() => ((USUAL.base || {}).rows || [])[0] ? USUAL.base.rows[0].m : null")
+            if not month:
+                return ["  ✗ page drawn again: the copy has no month counted in the usual month, so nothing was left out"]
+            before = pg.evaluate(READ)
+            if change("api/month/skip", {"month": month, "undo": False}):
+                bad.append("the page was loaded again after the change, not drawn again")
+            drawn = pg.evaluate(READ)
+            if drawn == before:
+                bad.append(f"leaving {month} out changed nothing on any page, so the drawing again was not tested")
+            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+            loaded = pg.evaluate(READ)
+            d = differs(drawn, loaded)
+            if d:
+                bad.append("drawn again is not loaded again — " + d)
+            said["pages"] = len(loaded) - 2
+            # planning spend changed on the page: drawn again as loaded again too
+            base_now = pg.evaluate("() => PLAN_BASE") or 3000
+            if change("api/setting", {"key": "planBase", "value": round(base_now + 250)}):
+                bad.append("the page was loaded again after a setting was changed")
+            drawn = pg.evaluate(READ)
+            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+            d = differs(drawn, pg.evaluate(READ))
+            if d:
+                bad.append("after a setting, drawn again is not loaded again — " + d)
+            # and changed back with its recompute taken away: shown on most pages, it must be caught
+            change("api/setting", {"key": "planBase", "value": round(base_now)}, "PLAN_BASE =")
+            stale = pg.evaluate(READ)
+            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+            if not differs(stale, pg.evaluate(READ)):
+                bad.append("a value left out of fromData was drawn again unnoticed: the comparison catches nothing")
+            if errs:
+                bad.append("the page threw: " + errs[0][:160])
+            br.close()
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    if bad:
+        return ["  ✗ page drawn again: " + "; ".join(bad)]
+    return [f"  ✓ page drawn again: {month} left out, then planning spend changed, on the page through the app — each time the page "
+            f"drawn again where it was, not loaded again, and all {said['pages']} pages, the header and the sidebar word for word "
+            f"what the page loaded again shows; planning spend changed back with its recompute taken away, and the difference was caught"]
 
 
 def panel_stays_check(root, base):
@@ -4287,7 +4389,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, balance_cards_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above
