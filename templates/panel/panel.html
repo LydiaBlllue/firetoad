@@ -538,7 +538,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           var w = x.value.replace(/[$,\s]/g, '');
           if (x !== inp && /^-?\d+(\.\d{1,2})?$/.test(w)) said[x.getAttribute('data-key')] = w;
         });
-        start('/api/import', {write: false, balance: said}, T.dry_hint, function(job){ lookDone(job, false); });
+        start('/api/import', {write: false, balance: said}, T.dry_hint, lookDone);
       };
       rbox.appendChild(f);
     });
@@ -601,7 +601,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if (running) return;
     ierr.textContent = ''; ihint.textContent = hint; setBusy(true);
     api('POST', path, body).then(function(r){
-      if (!r.ok && (r.error || {}).type === 'NotShown') { goTo('v2'); return; }      // the questions, drawn
+      // the look asks more than this page drew: they are drawn here, and Import waits for a press
+      if (!r.ok && (r.error || {}).type === 'NotShown') { setBusy(false); lookCards(function(){ head('idle', lookN); ihint.textContent = T.dry_plan; go.style.display = ''; }); return; }
       if (!r.ok) { setBusy(false); ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
       follow(function(job){
         setBusy(false);
@@ -633,9 +634,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     else v2h.textContent = stage === 'run' ? T.go_busy : stage === 'done' ? T.r_done_h : stage === 'none' ? T.v2_none_h : T.go;
   }
   function reading(){ return !!document.querySelector('#infolder tr.wait'); }
-  // What the look found, said on the step: the rows, then — the page drawn from it (LOOK) — its
-  // questions and Import. A look that leaves questions loads the page again, which the server
-  // then draws from it (fresh_look): the questions are the server's to say, in the user's words.
+  // What the look found, said on the step: the rows, then its questions (Q, drawn as cards) and
+  // Import.
   function looked(res, err){
     resultCard(res, false, err);
     if (err) { ihint.textContent = T.failed_lines; return; }
@@ -646,26 +646,27 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     ihint.textContent = (Q.items || []).length ? T.dry_plan : '';
     go.style.display = '';
   }
-  // Every look the page starts ends here: one that leaves questions loads the page again, and the
-  // server draws the cards from it (fresh_look). The look run again with a balance said called
-  // looked() itself, so its questions were never drawn and Import confirmed every one with its
-  // default (2026-12-15, testing 1.11.1). `auto`, the look the page runs by itself: once only,
-  // should the server not keep the look (the folder changed under it), the rows are said here
-  // and the page does not go round loading itself again; a press is the user's, never a loop.
-  function lookDone(job, auto){
+  // The look's questions, as the server says them (GET /api/look/questions, panel.qdata), drawn
+  // as cards where the page is. Until 2026-12-16 the page loaded itself again to have the server
+  // draw them; the look run again with a balance said did not, so its questions were never drawn
+  // and Import confirmed every one with its default (testing 1.11.1).
+  function lookCards(then){
+    api('GET', '/api/look/questions?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '')).then(function(r){
+      if (!r.ok) { ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
+      Q = r.data; fromLook = true; adopt(); drawDeck(); then();
+    }).catch(function(e){ ierr.textContent = String(e); });
+  }
+  // Every look the page starts ends here: by itself when the step opens, or run again with a balance
+  function lookDone(job){
     var res = job.result || {};
-    var again = 0; if (auto) try { again = Date.now() - Number(sessionStorage.getItem('firetoad-looked') || 0) < 15000; } catch (e) {}
-    if (!job.error && !again && ((res.questions || {}).items || []).length) {
-      try { sessionStorage.setItem('firetoad-looked', String(Date.now())); } catch (e) {}
-      goTo('v2'); return;
-    }
-    looked(res, job.error);
+    if (!job.error && ((res.questions || {}).items || []).length) lookCards(function(){ looked(res, null); });
+    else looked(res, job.error);
   }
   function autoDry(){
     if (FIRST || dried || running || stale || reading() || !(parseInt(document.body.getAttribute('data-infolder'), 10) > 0)) return;
     dried = true;
     if (LOOK) { looked(LOOK, null); return; }
-    start('/api/import', {write: false}, T.dry_hint, function(job){ lookDone(job, true); });
+    start('/api/import', {write: false}, T.dry_hint, lookDone);
   }
   go.onclick = function(){
     go.style.display = 'none';
@@ -675,7 +676,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     // the answers given on the cards go with the files, in the same write; whatever was not
     // answered stays as it was filed (confirm.py --ok, what Finish always did)
     // `shown`: how many questions this page drew; the server refuses an import whose look asks
-    // more than that, and the page loads again with them (server.py do_import)
+    // more than that, and the page draws them (server.py do_import)
     start('/api/import', {write: true, answers: pending, shown: (Q.items || []).length}, T.go_running, function(job){
       // written (exit 1 is a write refused and put back): the answers went with it, so the cards
       // go too; refused, they stay, with what the user gave
@@ -695,18 +696,23 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   };
   // ---- the questions, drawn here from Q: the look's (to be written with the import), or the
   // ones an earlier import left (saved by Finish)
-  var Q = {{QDATA}};
-  // how many questions this page holds, for the selftest to hold against the look's (it is what
-  // Import sends as `shown`)
-  document.body.setAttribute('data-check-asks', String((Q.items || []).length));
+  // While the page is still to run its look, Q is empty: no card is drawn until the look has ended
+  // (panel.render), and then the look's are, here (lookCards).
+  var Q = {{QDATA}}, fromLook = !!LOOK;
   var answers = {};            // n -> the answer chosen (merchants, money questions, accepted suggestions)
   // key (confirm.py key_of) -> answer, sent with Import or Finish. Kept in this tab until then,
   // so the page loading again — a file read, Back from the dashboard — loses no answer.
   var KEPT = 'firetoad-answers';
   var pending = {};
   try { pending = JSON.parse(sessionStorage.getItem(KEPT) || '{}') || {}; } catch (e) { pending = {}; }
-  (function(){ var known = {}; (Q.items || []).forEach(function(it){ known[it.key] = it; });
-    Object.keys(pending).forEach(function(k){ if (!known[k]) delete pending[k]; else answers[known[k].n] = pending[k]; }); })();
+  // the answers kept for the questions Q holds; and how many it holds, for the selftest to hold
+  // against the look's (it is what Import sends as `shown`)
+  function adopt(){
+    var known = {}; answers = {}; (Q.items || []).forEach(function(it){ known[it.key] = it; });
+    Object.keys(pending).forEach(function(k){ if (!known[k]) delete pending[k]; else answers[known[k].n] = pending[k]; });
+    document.body.setAttribute('data-check-asks', String((Q.items || []).length));
+  }
+  adopt();
   function forget(){ pending = {}; try { sessionStorage.removeItem(KEPT); } catch (e) {} }
   function keep(it, c){ answers[it.n] = c; pending[it.key] = c; try { sessionStorage.setItem(KEPT, JSON.stringify(pending)); } catch (e) {} }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -768,7 +774,14 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // carries what the rows say that helps a person remember (recall.py): the days with their
   // weekdays, a rhythm, what else was paid those days. The answers are written together, with the
   // import (or by Finish); "Not sure" is an answer; Skip leaves the item as it is filed.
-  if (Q.items && Q.items.length) {
+  function drawDeck(){
+    var qd = $('qdeck'), qof = $('qof'), qend = $('qend');
+    if (!qd) return;
+    // drawn again from the start: what an earlier drawing left goes
+    qd.innerHTML = ''; qof.textContent = ''; qend.style.display = 'none';
+    var keepNote0 = $('qkeep'); if (keepNote0) keepNote0.textContent = '';
+    qof.parentNode.querySelectorAll('.aiask, .aiwait').forEach(function(x){ x.remove(); });
+    if (!(Q.items && Q.items.length)) return;
     var LINE = 0.95, WD = String(T.q_weekdays).split(',');
     // facts are joined the way the language joins them, with a comma; never a middle dot (the maintainer)
     var SEP = T.comma;
@@ -796,7 +809,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     // a short list is simply gone through; the line is for a first import's long one
     var useLine = merch.length && (smallM.length + moneyRest.length) && Q.items.length > 6;
     var deckItems = useLine ? firsts.concat(bigM, moneyFirst, [ENOUGH]) : firsts.concat(merch, moneyQ);
-    var qd = $('qdeck'), qof = $('qof'), qend = $('qend'), idx = 0, answered = 0, leaving = false;
+    var idx = 0, answered = 0, leaving = false;
     // AI assist (DESIGN.md 6a): the merchants nobody knows and nobody has asked AI assist about.
     // Off and never declined: one question above the cards, whose button opens AI assist in
     // Settings. On (turned on since the import ran): the service is asked once, for all of them.
@@ -813,10 +826,10 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       aa.appendChild(on); aa.appendChild(no); ask.appendChild(aa);
       ask.appendChild(el('div', 'hint', esc(T.ai_nothing_sent)));
       qof.parentNode.insertBefore(ask, qof);
-    } else if (noSug.length && AI.on && !LOOK) {
+    } else if (noSug.length && AI.on && !fromLook) {
       // the look asked AI assist already for the questions it found (update.py ask_ai); this is
       // for the questions an earlier import left, when it was turned on since
-      var wait0 = el('p', 'hint', esc(T.ai_asking)); qof.parentNode.insertBefore(wait0, qof);
+      var wait0 = el('p', 'hint aiwait', esc(T.ai_asking)); qof.parentNode.insertBefore(wait0, qof);
       // A request that failed marks nothing as asked, so loading the page again would ask
       // again, and again: on a failure the page stays, says why and what to do, and asks
       // again only when the button is pressed.
@@ -1079,6 +1092,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     }
     next();
   }
+  drawDeck();
   var save = $('save');
   if (save) save.onclick = function(){
     $('qerr').textContent = '';

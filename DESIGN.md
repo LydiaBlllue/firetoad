@@ -1133,8 +1133,12 @@ done* — and the second shows what the import will add, then the questions it w
 at a time, then one button: *Import* writes the files and the answers together, and a card
 skipped stays as it is filed. The look writes the import into a temporary copy to ask them, so a
 card shows on the look exactly what it would after the write (`update.look_questions`); the app
-keeps that look while the folder is what it looked at, and draws the step from it. The answers
-wait in the tab until Import — the page loading again loses none. With nothing to import, step 2
+keeps that look while the folder is what it looked at, and draws the step from it. No card is
+drawn while the look runs, and when it ends its questions are drawn where the page is: the page
+does not load again for them (2026-12-16: the open questions were drawn first, the page loaded
+itself again under them when the look ended, and a user part way through was taken back to the
+first card; a look run again with a balance did not load it, and its questions were never
+drawn). The answers wait in the tab until Import — the page loading again loses none. With nothing to import, step 2
 asks the questions an earlier import left and ends on *Finish*. Undo of the last import is gone
 with this: a wrong answer was its main use, and it refused once anything had changed since, which
 a user saw as a button that did nothing. A file not meant for the import is removed before it

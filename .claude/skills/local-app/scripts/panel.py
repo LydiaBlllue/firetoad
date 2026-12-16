@@ -462,7 +462,7 @@ def questions(lang, q, importing):
     """Step 2's questions: one item at a time, drawn by the page from {{QDATA}}; this is the frame
     it fills. With files to import, Import (the step's one button) writes the answers with them;
     with none, the questions an earlier import left end on Save, which saves them."""
-    if not (q or {}).get("items"):
+    if not (q or {}).get("items") and not importing:
         return ""
     end = "" if importing else f'<button type="button" class="btn primary" id="save">{e(t(lang, "save_answers"))}</button>'
     return (f'<p class="q-of" id="qof"></p><div id="qdeck"></div>'
@@ -833,7 +833,10 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
 
     `look` is the look before an import while the folder is still what it looked at
     (server.py fresh_look): step 2 is drawn from it — what will be added, and its questions in
-    place of the open ones, which they include. Without it the page runs the look and comes back."""
+    place of the open ones, which they include. Without it the page runs the look, and draws the
+    look's questions where it is when it ends (GET /api/look/questions); until then it draws no
+    card (2026-12-16: the open questions were drawn first and the page loaded itself again under
+    them when the look ended, and the user was taken back to the first card)."""
     tpl = template()
     if look and look.get("questions"):
         q = look["questions"]
@@ -866,6 +869,8 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     # step 2 carries the same way on, shown when there is nothing to import: from the start when
     # nothing in the folder can be read, else by the page once its look finds nothing
     v2_next = f'<span id="v2next"{" hidden" if ready or items else ""}>{on if not items else ""}</span>'
+    # the page will run the look (files to read, none looked at yet): no card until it has ended
+    looking = bool(ready) and not look and not first
     fill = {"{{BASE}}": e(base), "{{LANG}}": e(languages.LANGS.get(lang, {}).get("tag", lang)), "{{TITLE}}": e(t(lang, "brand")),
             "{{SUBTITLE}}": e(t_w(lang, "w_title") if first else t(lang, "subtitle")),
             # As the setup's last step the view has one way out, Finish, which goes to the dashboard
@@ -895,7 +900,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{SETTINGS}}": e(t(lang, "settings")), "{{MORE}}": e(t(lang, "more_h")),
             "{{JS}}": json.dumps(js_strings(lang), ensure_ascii=False).replace("</", "<\\/"),
             "{{REC}}": json.dumps(rec_strings(lang, root), ensure_ascii=False).replace("</", "<\\/"),
-            "{{QDATA}}": json.dumps(qdata(q, lang, doc_names(root), root), ensure_ascii=False).replace("</", "<\\/"),
+            "{{QDATA}}": json.dumps(qdata(None if looking else q, lang, doc_names(root), root), ensure_ascii=False).replace("</", "<\\/"),
             "{{VERSION}}": e((tool or {}).get("version") or "")}
     for k, v in fill.items():
         tpl = tpl.replace(k, v)
