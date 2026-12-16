@@ -3831,6 +3831,13 @@ def panel_words_check(root, base):
                 bad.append(f"step 1's button says {go1!r}")
             pg.locator('.card.view.show [data-go="2"]').click()
             pg.wait_for_selector("#qdeck .cq", timeout=180000)
+            # The walk starts once the page has settled: step 2 can draw the questions left open
+            # before its own look has finished, and a look that leaves questions loads the page
+            # again (panel.html, lookDone), which takes every card the walk holds with it
+            # (2026-12-16: "Cannot find context with specified id" in the middle of the walk).
+            # Import is shown only when the look has ended on this page.
+            pg.wait_for_selector("#go", state="visible", timeout=180000)
+            pg.wait_for_selector("#qdeck .cq", timeout=20000)
             # 3. every card: Not sure where offered, else skipped; then the count and the note
             answered = skipped = 0
             for _ in range(200):
