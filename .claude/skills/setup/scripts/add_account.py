@@ -115,24 +115,27 @@ def typed_rows(reg):
 
 def candidates(x, reg):
     """The typed rows this statement could be: the same side, the same kind of account, the same
-    bank (an OFX download names no bank, so there the kind alone), and the same number when the
-    typed row has one."""
+    currency and the same number when both say one — the same bank first. The bank is not
+    required: a bank typed as "Royal Bank" prints "RBC", and requiring it left the statement no
+    candidate, so it was added as a second account and the money counted twice (2026-12-16).
+    Nothing else is ever offered or taken: a card's statement attached to a typed chequing
+    account kept the chequing account's side (2026-12-16, both doors)."""
     xd = digits(x.get("id")) or digits(x.get("ofxId"))
     out = []
     for r in typed_rows(reg):
         if (r.get("kind") in S.DEBT_KINDS) != (x.get("kind") in S.DEBT_KINDS) or family(r.get("kind")) != family(x.get("kind")):
             continue
-        if x.get("inst") not in (None, "OFX"):
-            a, b = norm(r.get("inst")), norm(x.get("inst"))
-            if not a or not b or not (a in b or b in a):
-                continue
+        if r.get("cur") and x.get("cur") and r["cur"] != x["cur"]:
+            continue
         # A number with letters in it (WK1ABCD23CAD) is the broker's own reference for the account,
         # not the account number its download prints (12345678): the two cannot be compared.
         rd = digits(r.get("id")) if not re.search(r"[A-Za-z]", r.get("id") or "") else ""
         if rd and xd and not xd.endswith(rd[-4:]):
             continue
         out.append(r)
-    return out
+    same = lambda r: x.get("inst") not in (None, "OFX") and norm(r.get("inst")) and norm(x.get("inst")) \
+        and (norm(r.get("inst")) in norm(x.get("inst")) or norm(x.get("inst")) in norm(r.get("inst")))
+    return sorted(out, key=lambda r: 0 if same(r) else 1)
 
 
 def also_in_file(root, reg, doc):
@@ -325,6 +328,29 @@ def draft_of(root, file=None):
         return P.propose(root, one)
 
 
+_FOR_FILE = {}
+
+
+def candidates_for_file(root, file, reg):
+    """The typed rows one file in inbox/ could be attached to (`candidates`, the same bank first):
+    what the panel offers beside the file, so it offers only what attach takes (2026-12-16: it
+    offered every typed row, a card's statement among chequing accounts). Kept for the life of
+    the process by the file and the register, as the page is drawn again and again."""
+    path = os.path.join(root, "inbox", os.path.basename(file))
+    try:
+        st = os.stat(path)
+    except OSError:
+        return []
+    k = (path, st.st_size, st.st_mtime_ns, json.dumps(reg, sort_keys=True, default=str))
+    if k not in _FOR_FILE:
+        out = []
+        for x in draft_of(root, file).get("accounts") or []:
+            if known(x, reg) is None:
+                out += [r for r in candidates(x, reg) if r not in out]
+        _FOR_FILE[k] = out
+    return _FOR_FILE[k]
+
+
 def balance_of(root, row):
     """What net worth reads for one register row now: banks.json for a bank row, the register's
     own copy otherwise (the import keeps it in step, D14)."""
@@ -338,7 +364,7 @@ def balance_of(root, row):
 def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=None, say=None):
     """The statements in inbox/ the register does not know (verbs.py). Returns `found` — one entry
     a new account: the account as the statement reads it, its file, and the typed rows it could be
-    (`candidates`) or any other typed row (`others`). With `choice` ("attach:KEY" or "new") and
+    (`candidates`, the same bank first). With `choice` ("attach:KEY" or "new") and
     write, that one is done: `done` is "attached" or "added", with `key`, and for an attach
     `before` / `after` ({balance, asof}) and `diff`."""
     emit, lines = verbs.speaker(say)
@@ -357,11 +383,7 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
     for x in new:
         cands = candidates(x, reg)
         res["found"].append({"file": os.path.basename(file) if file else file_of(draft, x),
-                             "account": brief(x), "candidates": [brief(r) for r in cands],
-                             # the user's other typed accounts of the same kind, at another bank
-                             "others": [brief(r) for r in typed_rows(reg) if r not in cands
-                                        and (r.get("kind") in S.DEBT_KINDS) == (x.get("kind") in S.DEBT_KINDS)
-                                        and family(r.get("kind")) == family(x.get("kind"))]})
+                             "account": brief(x), "candidates": [brief(r) for r in cands]})
     if not new:
         emit("Every account in inbox/ is already in the register, or is a broker's the import adds. Nothing to add.")
         return verbs.result(res, 0, lines)
@@ -399,9 +421,11 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
     target = None
     if choice.startswith("attach:"):
         key = choice.split(":", 1)[1]
-        target = next((r for r in typed_rows(reg) if r.get("key") == key), None)
+        # only an account this statement could be: the same side, kind, currency and number
+        target = next((r for x in new for r in candidates(x, reg) if r.get("key") == key), None)
         if target is None:
-            emit(f"  ✗ {key!r} is not an account typed by hand with no statement yet", loud_line=True)
+            emit(f"  ✗ {key!r} is not a typed account this statement could be (the same side, kind, currency and number)",
+                 loud_line=True)
             return verbs.result(res, 1, lines)
     elif choice != "new":
         emit(f"  ✗ {choice!r}: the choice is attach:KEY or new", loud_line=True)

@@ -214,6 +214,36 @@
   "zh": "已有 {n} 天未收到 {name} 的还款，尚欠 {amount}。可询问下一笔还款的时间，或重新约定金额和日期。",
   "fr": "Aucun remboursement n’a été reçu de {name} depuis {n} jours. Il reste {amount} à rembourser. Vous pouvez demander à quel moment aura lieu le prochain remboursement, ou convenir d’un nouveau montant et d’une nouvelle date."
  },
+ "acct.notmine_btn": {
+  "en": "Not my account",
+  "zh": "不是我的账户",
+  "fr": "Pas mon compte"
+ },
+ "acct.notmine_title": {
+  "en": "{account} is not yours",
+  "zh": "{account} 不是你的账户",
+  "fr": "{account} n’est pas à vous"
+ },
+ "acct.notmine_has": {
+  "en": "Its balance of {amount} leaves every total, and net worth goes down by {change}.",
+  "zh": "它的余额 {amount} 将不计入任何数字，净值减少 {change}。",
+  "fr": "Son solde de {amount} sort de tous les totaux, et la valeur nette baisse de {change}."
+ },
+ "acct.notmine_none": {
+  "en": "It has no balance on record; it leaves every total.",
+  "zh": "该账户没有余额记录，将不计入任何数字。",
+  "fr": "Il n’a aucun solde enregistré ; il sort de tous les totaux."
+ },
+ "acct.notmine_after": {
+  "en": "The broker’s files keep listing it: they are kept as they are, and it is counted nowhere.",
+  "zh": "券商文件里仍会列出它：文件照常保留，但不再计入任何数字。",
+  "fr": "Les fichiers du courtier continuent de l’indiquer : ils sont conservés tels quels, et il n’est compté nulle part."
+ },
+ "acct.notmine_do": {
+  "en": "Not mine",
+  "zh": "确认不是我的",
+  "fr": "Ce n’est pas le mien"
+ },
  "acct.no_date": {
   "en": "—",
   "zh": "—",

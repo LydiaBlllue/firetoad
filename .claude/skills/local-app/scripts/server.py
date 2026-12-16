@@ -59,6 +59,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         user's choice for one statement, then its import (a job)
   POST /api/account/close  close_account.run(key, date, reopen, write) {"key", "date"?, "reopen"?, "write"?}: an account
                            closed or opened again, from the dashboard's Accounts page; without "write" a look only
+  POST /api/account/notmine not_mine.run(key, write) {"key", "write"?}: an account a broker's file lists said to be
+                           somebody else's money, from the Accounts page; without "write" a look only
   POST /api/setting        setting.run(key, value, reset, write) one of the user's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh" | "fr"…}         Settings › Language on the dashboard: written where the panel
@@ -119,6 +121,7 @@ import add_account  # noqa: E402  a statement for an account not in the register
 import ai  # noqa: E402  a model, by choice
 import balance  # noqa: E402
 import close_account  # noqa: E402  an account closed, or opened again
+import not_mine  # noqa: E402  an account a broker's file lists that is not the user's money
 import confirm  # noqa: E402
 import fetch  # noqa: E402  find_root
 import jlock  # noqa: E402  one writer at a time, both doors
@@ -741,6 +744,27 @@ class App:
         log.info("account %s %s: %s", key, "reopened" if reopen else "closed", "written" if res.get("written") else "refused")
         return res, None
 
+    def do_not_mine(self, key, write=False):
+        """An account a broker's file lists, said to be somebody else's money (not_mine.py), from the
+        dashboard's Accounts page. Shaped like do_close: without `write` a look only."""
+        if not key:
+            raise ValueError("an account's key is needed")
+        if not write:
+            return not_mine.run(self.root, str(key)), None
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire("not mine")
+        if held:
+            return None, held
+        try:
+            res = not_mine.run(self.root, str(key), write=True)
+        finally:
+            self.lock.release()
+        log.info("account %s not mine: %s", key, "written" if res.get("written") else "refused")
+        return res, None
+
     def do_role(self, key, role, write=False):
         """What an account's money is for, changed from the dashboard's Accounts page
         (set_role.py). Shaped like do_close: without `write` a look only — the portfolio, the
@@ -1331,6 +1355,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/account/close":
                 res, busy = app.do_close(body.get("key"), body.get("date"), body.get("reopen", False), body.get("write", False))
+                if busy:
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                if body.get("write") and not res.get("written"):
+                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
+                                                   "tied": res.get("tied")}, t0)
+                return self._json(200, True, verbs.public(res), t0)
+            elif path == "/api/account/notmine":
+                res, busy = app.do_not_mine(body.get("key"), body.get("write", False))
                 if busy:
                     return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
                 if body.get("write") and not res.get("written"):

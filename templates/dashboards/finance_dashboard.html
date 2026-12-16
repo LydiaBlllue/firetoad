@@ -4283,7 +4283,7 @@ function renderAccounts(){
   $("acctTable").innerHTML = out;
   $("acctCap").innerHTML = "";
   $("acctTable").querySelectorAll("tr.pick").forEach(tr => {
-    const open = () => { acctOpen = tr.dataset.ak; acctAsk = null; roleAsk = null; saveState(); renderAccounts(); };
+    const open = () => { acctOpen = tr.dataset.ak; acctAsk = null; roleAsk = null; nmAsk = null; saveState(); renderAccounts(); };
     tr.onclick = ev => { if(!ev.target.closest("a,button,.numx")) open(); };
     tr.onkeydown = ev => { if(ev.key === "Enter"){ ev.preventDefault(); open(); } };
   });
@@ -4302,6 +4302,7 @@ function renderAccounts(){
 let acctOpen = ST.ak || null;      // the open account's register key
 let acctAsk = null;                // a closing being confirmed: {key, day, res, busy}
 let roleAsk = null;                // a purpose being changed: {key, role, res, busy} (set_role.py, 2026-12-11)
+let nmAsk = null;                  // an export's account said not to be the user's: {key, res, busy} (not_mine.py, 2026-12-16)
 const ROLES = [["buffer", "nw.part.cash"], ["grow", "nw.part.for_fire"], ["set-aside", "nw.part.set_aside"], ["none", "nw.part.other"]];
 const roleCall = body => appPost("api/account/role", body);
 function roleLook(){
@@ -4315,6 +4316,23 @@ function roleLook(){
 function roleWrite(){
   const ask = roleAsk; ask.busy = true; renderAccounts();
   roleCall({key: ask.key, role: ask.role, write: true}).then(() => { roleAsk = null; appRefresh(); })
+    .catch(e => { ask.busy = false; renderAccounts(); acctToast(e); });
+}
+// An account a broker's file lists that is somebody else's money (2026-12-16, the maintainer: a
+// button on the account's card): what it does to net worth first, then the write. Only on an
+// account whose balance a broker's export carries; one the user has stopped using is closed.
+const nmCall = body => appPost("api/account/notmine", body);
+function nmLook(){
+  const ask = nmAsk;
+  nmCall({key: ask.key}).then(res => {
+    if(nmAsk !== ask) return;
+    if(res.refused && res.refused !== "tied"){ nmAsk = null; renderAccounts(); acctToast({text: res.why || res.refused}); return; }
+    ask.res = res; renderAccounts();
+  }).catch(e => { if(nmAsk === ask){ nmAsk = null; renderAccounts(); } acctToast(e); });
+}
+function nmWrite(){
+  const ask = nmAsk; ask.busy = true; renderAccounts();
+  nmCall({key: ask.key, write: true}).then(() => { nmAsk = null; acctOpen = null; saveState(); appRefresh(); })
     .catch(e => { ask.busy = false; renderAccounts(); acctToast(e); });
 }
 const acctCall = body => appPost("api/account/close", body);
@@ -4351,8 +4369,22 @@ function renderAcctSide(byKey, roleOf, factsOf){
   const head = t => back + '<div class="an">' + t + '</div>';
   const ask = acctAsk && acctAsk.key === a.key ? acctAsk : null;
   const rask = roleAsk && roleAsk.key === a.key ? roleAsk : null;
+  const nask = nmAsk && nmAsk.key === a.key ? nmAsk : null;
+  // somebody else's money can be said of an account a broker's export carries, in use
+  const canNotMine = canWrite && a.value === "export" && !isLoan && !a.closed;
   let h;
-  if(rask){
+  if(nask){
+    const r = nask.res, tied = r && r.refused === "tied";
+    const tiedSay = t => T("acct.tied_" + (["fund", "flow", "debt"].includes(t.kind) ? t.kind : "flow"), {name: esc(t.name)});
+    const say = !r ? "" : tied ? T("acct.close_tied", {what: listJoin(r.tied.map(tiedSay))})
+      : r.balance === null || r.balance === undefined ? T("acct.notmine_none")
+      : T("acct.notmine_has", {amount: money2(r.balance, r.cur || HOME), change: fmt(Math.abs(r.delta || 0))});
+    h = head(T("acct.notmine_title", {account: esc(acctName(a.key))}))
+      + (say ? '<p class="say">' + say + '</p>' : "")
+      + (!r || tied ? "" : '<p class="fine">' + T("acct.notmine_after") + '</p>')
+      + '<div class="act"><button class="pill" data-ncancel' + (nask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
+      + (tied ? "" : '<button class="pill go" data-ndo' + (!r || r.refused || nask.busy ? " disabled" : "") + '>' + T("acct.notmine_do") + '</button>') + '</div>';
+  } else if(rask){
     // what it is for: the four purposes, then what changing it moves — never net worth — then the button
     const r = rask.res, b = r && r.before, f = r && r.after;
     const move = (lab, x, y, show) => [lab, show(x) + ' \u2192 <b>' + show(y) + '</b>'];
@@ -4406,12 +4438,16 @@ function renderAcctSide(byKey, roleOf, factsOf){
                   [T("acct.th_for"), roleOf(a), "mut"]])
       + acctYear(a)
       + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn") + '</button>' : "")
-                                    + '<button class="pill" data-close>' + T("acct.close_btn") + '</button></div>'
+                                    + '<button class="pill" data-close>' + T("acct.close_btn") + '</button>'
+                                    + (canNotMine ? '<button class="pill" data-notmine>' + T("acct.notmine_btn") + '</button>' : "") + '</div>'
                                 : '<p class="fine">' + T("set.need_app") + '</p>');
   }
   side.innerHTML = h;
   const on = (sel, fn) => side.querySelectorAll(sel).forEach(b => b.onclick = fn);
-  on("[data-back]", () => { acctOpen = null; acctAsk = null; roleAsk = null; saveState(); renderAccounts(); });
+  on("[data-back]", () => { acctOpen = null; acctAsk = null; roleAsk = null; nmAsk = null; saveState(); renderAccounts(); });
+  on("[data-notmine]", () => { nmAsk = {key: a.key, res: null, busy: false}; renderAccounts(); nmLook(); });
+  on("[data-ncancel]", () => { nmAsk = null; renderAccounts(); });
+  on("[data-ndo]", nmWrite);
   on("[data-role-open]", () => { roleAsk = {key: a.key, role: null, res: null, busy: false}; renderAccounts(); });
   on("[data-role]", ev => { const k = ev.currentTarget.dataset.role; rask.role = k; rask.res = null; renderAccounts(); roleLook(); });
   on("[data-rcancel]", () => { roleAsk = null; renderAccounts(); });
