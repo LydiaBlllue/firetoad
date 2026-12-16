@@ -109,8 +109,11 @@ class Refuses(Demo):
         self.assertIn("not over yet", self.refused(self.today[:7]))
 
     def test_a_month_already_left_out(self):
-        m = next(k for k in self.before["skipMonths"] if k != "translations")
-        self.assertIn("already left out", self.refused(m))
+        # the demo leaves no month out (it starts on 2026-01-01), so one is left out first
+        months, _ = self.counted()
+        self.assertEqual(self.write(months[0])["rc"], 0)
+        self.before = self.plan()
+        self.assertIn("already left out", self.refused(months[0]))
 
     def test_counting_again_a_month_the_tool_leaves_out_by_itself(self):
         # a month rebuild leaves out (a gap, a first part-month) is not in plan.json at all
