@@ -4352,12 +4352,15 @@ const GAPS = [];
 // optional tip behind a ? mark. They used to be typed here with the formatting calls inline.
 // ===== Statements, read per account (a page of their own until 2026-12-11) =====
 // One rule says what a month is for a document: filed; due and never arrived; not due yet (its
-// statement has not closed: each on its own closing day, an export on IMPORT_DAY); or nothing, a
-// month it has no statement for at all (before its first, after its last, its accounts closed —
-// docOwes). A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
+// statement has not closed on its closing day); or nothing, a month it has no statement for at
+// all (before its first, after its last, its accounts closed — docOwes — or an export or a
+// download, which is never owed a month at a time). A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
 // is missing; the account opened beside the list draws this year's twelve.
 function docMonth(r, ym){
   if((SUBMITTED[r.src] || []).includes(ym)) return "done";
+  // an export or a download is never owed a month at a time: one taken later covers what an
+  // earlier one would have, and an old balance is said by its date (live.monthly, 2026-12-16)
+  if(!r.monthly) return "";
   if((r.from && ym < r.from) || !docOwes(r, ym)) return "";
   const nowYM = TODAY.slice(0,7), closeDay = parseInt(r.closes) || IMPORT_DAY;
   if(ym > nowYM || (ym === nowYM && Number(TODAY.slice(8)) < closeDay)) return "na";
