@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **A card names the right account after a same-named one is attached.** An older question
+  that said "Chequing statement" named the Wealthsimple Chequing once it was attached. A question
+  now carries its account; an older one is named by the account its money landed in, and one
+  that cannot be told apart names none rather than the wrong one.
+- **Import takes only the files the check read.** A file added after the check is left where it
+  is, and the result says to check again to read it; it used to be read in the import and called
+  a file no program can read.
+- **Files moved to the Trash are no longer listed as not recognised** on the import's result.
+- **A notes file is not asked "which account?"** once a bank download's account is set up: a
+  download's reader is offered only a file it can read, and anything else is said as not
+  importable, as it was before.
+- **Wealthsimple's Holdings and Activities are named in your language** on the panel's lists.
 - **A broker's export no longer leaves a month "missing".** An activities export downloaded in
   December holds November too, but the Accounts page counted it only for the month it was
   downloaded in, and said November's statement was missing for every account it carries. An

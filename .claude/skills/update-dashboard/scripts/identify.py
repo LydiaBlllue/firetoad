@@ -149,7 +149,8 @@ def fits(doc, path):
     can never work is ruled out: an OFX is read by the OFX reader alone, a PDF reader reads only a
     PDF, a CSV reader no PDF, OFX or picture — and a broker's export only a file with that
     export's columns (2026-12-14: a cash-account download offered the broker's holdings and
-    activities, and either answer stopped the import)."""
+    activities, and either answer stopped the import), and a bank download's reader only a file
+    it reads (2026-12-16)."""
     low = path.lower()
     export = export_of(doc)
     if export:
@@ -162,7 +163,17 @@ def fits(doc, path):
     if fam == "pdf":
         return kind == "pdf"
     if fam == "csv":
-        return kind == "other"
+        # a bank download's reader reads the columns its `csv` map names, and nothing else: a
+        # notes file is no candidate for it (2026-12-16, testing 1.11.2: once a Wealthsimple cash
+        # download's document was in the register, any CSV was asked "which account?", and the
+        # one answer offered would have failed at the import)
+        if kind != "other":
+            return False
+        try:
+            parse_once(path, "csv", doc.get("csv"))
+            return True
+        except (ParseError, OSError, ValueError):
+            return False
     return True
 
 

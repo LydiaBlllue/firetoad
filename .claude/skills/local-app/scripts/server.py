@@ -590,11 +590,14 @@ class App:
             raise NotShown(f"the look asks {len(asks)} question(s), the page showed {int(shown)}")
         if write:
             sets = None if answers is None else self._sets(answers)
+            # what the look read is what is written: a file added since was never shown, and is
+            # left for the next look (update.py `only`); with no look, the whole folder, as the chat
+            only = ((self.look or {}).get("result") or {}).get("seen") if self.look else None
             self.look = None
 
             def run(say):
                 r = verbs.public(update.run(self.root, write=True, say=say, loud=say, leave_unnamed=True,
-                                            balance=said, answers=sets, ok=sets is not None))
+                                            balance=said, answers=sets, ok=sets is not None, only=only))
                 if r.get("written"):
                     self.balance = {}             # said for this import, and written with it
                 return r

@@ -162,9 +162,9 @@ def also_in_file(root, reg, doc):
 # Wealthsimple's are the setup's own (propose.py); IBKR's names one statement a file and account.
 EXPORT_DOCS = {
     "holdings": {"key": "Holdings", "file": "holdings-report-<date>.csv", "feeds": "Portfolio, net worth",
-                 "tags": ["WS_HOLDINGS"]},
+                 "tags": ["WS_HOLDINGS"], "translations": {"zh": {"key": "持仓报告"}, "fr": {"key": "Rapport des positions"}}},
     "activities": {"key": "Activities", "file": "activities-export-<date>.csv", "feeds": "Dividends, trades, deposits",
-                   "tags": ["WS"]},
+                   "tags": ["WS"], "translations": {"zh": {"key": "交易记录"}, "fr": {"key": "Activités"}}},
     # shown after its broker ("Interactive Brokers Activity statement"), in the user's language
     "ibkr": {"key": "Activity statement", "file": "<account>_<from>_<to>.csv", "export": "ibkr",
              "feeds": "Portfolio, net worth, dividends, trades, deposits", "tags": ["IBKR"],

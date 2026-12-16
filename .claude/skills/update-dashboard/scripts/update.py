@@ -544,6 +544,9 @@ class Plan:
         self.gaps = []                                  # the gaps as the books will stand
         self.gaps_closed = []                           # open gap questions a late statement answered
         self.unknown = []
+        self.only = None                                # the look's content hashes, for the app's write
+        self.later = []                                 # files that came after the look (only=)
+        self.seen = []                                  # the content hashes this run read
         self.untyped = []
         self.credits = []
         self.rewards = []                               # rewards.csv rows: cash back a card paid
@@ -617,6 +620,13 @@ def classify_inbox(ws, plan):
     # a broker's file first named against the register this import writes (broker_accounts)
     for r in identify.inbox(ws.root, reg=ws.reg if plan.added else None):
         name, base = r["name"], os.path.basename(r["name"])
+        # the app's import takes the files its look read, and only those: one added since was
+        # never shown to the user, and is left for the next look (2026-12-16, testing 1.11.2: it
+        # was read in the write, and the card said no program could read it)
+        if plan.only is not None and r["sha"] not in plan.only:
+            plan.later.append(name)
+            continue
+        plan.seen.append(r["sha"])
         if r["sha"] in seen:
             plan.delete.append(r["path"])
             continue
@@ -1165,7 +1175,10 @@ def plan_ledger(ws, plan, acc, doc, part, end):
         bal = round(float(r["balance"]), 2) if r.get("balance") is not None else round(bal + amt, 2)
         t, label, ask = type_row(ws, acc, r["description"], amt, r["date"], part.get("holder"))
         if ask:
-            ask.update(source=f"{src}, {short(iso_to_date(r['date']))}")
+            # the account by its key, beside the words: a name can come to be shared (2026-12-16,
+            # testing 1.11.2: an old "Chequing statement" named the Wealthsimple Chequing once
+            # it was attached)
+            ask.update(source=f"{src}, {short(iso_to_date(r['date']))}", account=acc.get("key"))
             if ask.get("kind") == "transfer" and amt < 0 and acc.get("spendTag"):
                 # where the answer lands if the user says it was spent (money to family, say)
                 ask["row"] = {"date": r["date"], "amount": -amt, "cur": acc.get("cur", "CAD"),
@@ -1625,7 +1638,7 @@ def write_plan(ws, plan):
                 {"added": ws.today.isoformat(), "kind": d["kind"], **({"match": d["match"]} if d.get("match") else {}),
                  "what": d["what"], "default": d["default"], "source": d.get("source", ""), "status": "open",
                  # what confirm.py needs to act on the answer: a suggestion, and the row it lands on
-                 **{k: d[k] for k in ("suggest", "suggestBy", "row", "credit", "sender", "facts", "gap") if d.get(k)}})
+                 **{k: d[k] for k in ("suggest", "suggestBy", "row", "credit", "sender", "facts", "gap", "account") if d.get(k)}})
     for d in plan.gaps_closed:
         # the statement the question asked for arrived (or the gap changed shape): answered by it
         d["answer"], d["resolved"], d["status"] = "Arrived", ws.today.isoformat(), "confirmed"
@@ -1868,7 +1881,7 @@ def look_questions(ws, plan):
 
 
 # ---------------------------------------------------------------- run / main
-def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_unnamed=False, answers=None, ok=False):
+def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_unnamed=False, answers=None, ok=False, only=None):
     """The import (verbs.py). `hand` is the list of transcriptions --hand reads from its file;
     `balance` is {account key: amount} for a download with no running balance. Without write it
     is the look, and its summary carries `questions` (look_questions). With write, `answers` are
@@ -1880,7 +1893,10 @@ def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_u
     stops and Claude asks; in the app there is nobody to ask, so the file is left in the folder,
     said, and everything that can be named is imported. Nothing is guessed either way. Without
     it one screenshot in the folder left a whole first import undone, and the setup said the
-    page was ready (2026-11-12: 28 files, 6 screenshots, nothing imported)."""
+    page was ready (2026-11-12: 28 files, 6 screenshots, nothing imported).
+
+    `only` is the app's: the content hashes its look read (the look's summary `seen`). A file not
+    among them came after the look; it is left where it is, untouched, and said (`later`)."""
     root = os.path.abspath(root)
     emit, lines = verbs.speaker(say, loud)
     other = jlock.held_by_other(root) if write else None
@@ -1888,11 +1904,12 @@ def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_u
         emit(jlock.refusal(other), loud_line=True)
         return verbs.result({"date": datetime.date.today().isoformat(), "written": False, "busy": other}, 1, lines)
     rc, summary = _import(root, write, hand or [], balance or {}, emit, leave_unnamed,
-                          None if answers is None and not ok else (list(answers or []), bool(ok)))
+                          None if answers is None and not ok else (list(answers or []), bool(ok)),
+                          None if only is None else set(only))
     return verbs.result(summary, rc, lines)
 
 
-def bin_unreadable(ws, say):
+def bin_unreadable(ws, say, keep=()):
     """The app's import, once it has written: every file in the folder that can never be imported
     as it is (identify.never) goes to the Trash, said by name — never deleted for good, and a file
     the user can still name stays (2026-12-15, the maintainer: they stayed in the folder, in red,
@@ -1903,17 +1920,27 @@ def bin_unreadable(ws, say):
     # read=True: what was kept about each file was kept for the register before the write, and a
     # write changes accounts.json, so every file was "not read yet" here, and never() holds for
     # none (2026-12-15, the 1.11.0 test: only an import that wrote nothing binned anything)
+    # `keep`: the files that came after the look (update `only`) — never shown, so never binned
     for r in identify.inbox(ws.root, read=True):
-        if identify.never(r, reg) and not trash.run(ws.root, r["name"])["rc"]:
+        if r["name"] not in keep and identify.never(r, reg) and not trash.run(ws.root, r["name"])["rc"]:
             gone.append(r["name"])
     if gone:
         say("  to the Trash, as they cannot be imported: " + ", ".join(gone))
     return gone
 
 
-def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
+def binned_out(summary, gone):
+    """The files the Trash took, said as such (`trashed`, Done names them) and no longer among
+    those nothing could name: they are not in the folder (2026-12-16, testing 1.11.2: step 2's
+    card went on listing them as not recognised after the import)."""
+    summary["trashed"] = gone
+    summary["unknown"] = [u for u in summary.get("unknown") or [] if u[0] not in gone]
+
+
+def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, only=None):
     """(rc, summary) — the import itself, printing through `say`."""
     plan = Plan()
+    plan.only = only
     reg = jload(layout.path(root, "accounts.json"))
     if not reg:
         raise SystemExit("no findata/register/accounts.json — the setup skill writes it")
@@ -1981,6 +2008,10 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     for g in plan.gaps:
         say(f"  · gap: {g['account']} {g['from']}..{g['to']} — {g['before']:,.2f} then {g['after']:,.2f} "
             f"({g['diff']:+,.2f} with no rows); {', '.join(statements.months(g))} left out of comparisons")
+    if plan.later:
+        say("\n  --- left for the next look: added after it ---")
+        for name in plan.later:
+            say(f"  · {name}")
     if plan.held:
         say("\n  --- held in inbox/: everything else goes on ---")
         for name, why in plan.held:
@@ -1999,6 +2030,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
         say("\n  --- STOP ---")
         for s in plan.stopped:
             say(f"  ✗ {s}")
+    summary.update(later=plan.later, seen=plan.seen)
     summary.update(files=plan.files, by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
                    stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
@@ -2019,7 +2051,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     if not (plan.archive or plan.delete):
         say("  nothing to import.")
         if write and leave_unnamed:
-            summary["trashed"] = bin_unreadable(ws, say)
+            binned_out(summary, bin_unreadable(ws, say, plan.later))
         return 0, summary
     summary["ai"] = ask_ai(root, plan, say)
     summary["asked"] = [d["what"] for d in plan.decisions]
@@ -2085,7 +2117,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     lap("checks")
     summary["seconds"] = secs
     if leave_unnamed:
-        summary["trashed"] = bin_unreadable(ws, say)
+        binned_out(summary, bin_unreadable(ws, say, plan.later))
     afterwrite.reseed(root)
     snapshots.drop(root)     # finished: the copy was only for a write that fails
     say("")

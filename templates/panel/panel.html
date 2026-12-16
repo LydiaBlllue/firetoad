@@ -514,6 +514,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     }
     if ((res.gaps || []).length) notes.push(['warn', TN('r_gaps', {n: res.gaps.length})]);
     if ((res.by_hand || []).length) notes.push(['warn', TN('r_by_hand', {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
+    // a file added after the look: not read, not imported, left for the next look (update.py `only`)
+    if ((res.later || []).length) notes.push(['warn', TN('r_later', {n: res.later.length}) + T.label_colon + res.later.join(', ')]);
     if ((res.untyped || []).length) notes.push(['warn', TN('r_untyped', {n: res.untyped.length})]);
     notes.forEach(function(n){ rbox.appendChild(el('div', 'nt ' + n[0], '<span class="ic">' + (n[0] === 'ok' ? '✓' : '!') + '</span>' + esc(n[1]))); });
     // A download with no running balance (a Wealthsimple cash account's): the balance the banking app
@@ -940,7 +942,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       // purchase is its amount, day and account; several are their total and count, listed below;
       // a transfer's amount and day are in its question, so only the account is said
       var r0 = it.recall && it.recall.rows && it.recall.rows.length === 1 && (it.recall.n || 1) === 1 ? it.recall.rows[0] : null;
-      var acct = it.source && !it.members ? (it.acct || acctOf(it.source)) : '', meta = '';
+      // the server names the account (panel.qdata); "" is none it can name, and none is said
+      var acct = it.source && !it.members ? (it.acct != null ? it.acct : acctOf(it.source)) : '', meta = '';
       if (it.kind === 'merchant' && r0) {
         var dd = dayS(r0.d, r0.w);
         meta = fmtS(acct ? T.q_paid1 : T.q_paid1_na, {amount: money2(r0.a), day: dd, acct: acct});
