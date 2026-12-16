@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.11.3 — 2026-12-16
 
 - **The demo starts in January 2026.** Emma Roy, the made-up user every page shows before you
   set up, has nothing from 2025 any more: each of her accounts' first statement opens on
@@ -59,8 +59,8 @@
   shows until the check has ended, and its questions appear in place.
 - **The self-test types a balance and counts the questions.** A cash download that stops for
   two balances is checked in a real browser: once both are typed, the page has to hold every
-  question the check asks, or the self-test fails. It is the path the 1.11.1 bug was on, and no
-  check took it until now.
+  question the check asks, or the self-test fails. It is the path the bug fixed before
+  1.11.2 was on, and no check took it until now.
 
 ## 1.11.2 — 2026-12-16
 
