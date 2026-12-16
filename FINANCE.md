@@ -428,8 +428,10 @@ and needs no special case.
 - An account a broker export shows that is not the user's money — opened in their login for
   someone else — is not a row. It goes in the register's `notOwned` list (`id`, `whose`, `why`,
   `asof`), and every read of a broker export drops it, so it reaches no total, position or
-  income figure. An export carrying an account in neither list stops the import until the user
-  says which it is.
+  income figure. The setup asks; after it, an export carrying an account in neither list adds it
+  as an investment (2026-12-14), and *Not my account* on the account's card moves it into
+  `notOwned` (`not_mine.py`, 2026-12-16): the row and its place in the documents go, the export's
+  rows stay where they are, counted nowhere.
 - **An account the user has closed** carries `closed`, the day it stopped (written by
   `close_account.py`, and taken away again by its `--reopen`). The row is never deleted, and that
   is the difference from `notOwned`: the money was the user's, so the ledger, the filed

@@ -5,6 +5,7 @@ with no account stops before anything is written, saying why in words, never an 
 """
 import contextlib
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -218,3 +219,58 @@ class ChatOnly(unittest.TestCase):
                          "2026-12-14")
         self.assertEqual(a["accounts"][1]["against"], "home")
         self.assertEqual(a["plan"]["committed"][0]["pays"], "mortgage-9")
+
+
+class KeptByAccount(unittest.TestCase):
+    """What the user changes on a row of the accounts screen is kept by the account (keyOf), as
+    Build reads it: the role moved there on 2026-12-04, the currency beside it stayed by row and a
+    USD bank download was built as CAD (2026-12-16, #213)."""
+
+    def test_no_choice_on_the_screen_is_kept_by_row(self):
+        import re
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "setup.html"), encoding="utf-8").read()
+        self.assertNotIn("A.accounts[r.i]", page)
+        self.assertIn("(A.accounts[keyOf(r)] = A.accounts[keyOf(r)] || {i: r.i}).cur = cs.value", page)
+        # Build sends what is kept by account, and nothing else
+        self.assertTrue(re.search(r"accounts: scr\.accounts\.rows\.map\(function\(r\)\{ var a = A\.accounts\[keyOf\(r\)\]", page))
+
+
+class Unfinished(unittest.TestCase):
+    """A build that stops after the scaffold has written leaves the folder the setup's, to run
+    again (2026-12-16: the scaffold's profile said "set up" at once, and a rebuild that failed
+    left a half-built folder the setup refused and the app opened the monthly panel over)."""
+
+    def apply(self, root, rebuild_rc, seen, demo):
+        import sys as _sys
+        def scaffold_run(root_, answers=None, write=False, force=False, say=None):
+            seen.append(force)
+            os.makedirs(os.path.join(root_, "findata", "register"), exist_ok=True)
+            with open(wizard.layout.path(root_, "profile.json"), "w", encoding="utf-8") as fh:
+                json.dump({"user": "Test User", "schema": 28}, fh)            # what the scaffold writes: no demo
+            return {"rc": 0, "lines": []}
+        fake = mock.Mock(); fake.run.return_value = {"rc": rebuild_rc, "lines": []}
+        with mock.patch.object(wizard.scaffold, "is_demo", return_value=demo), \
+             mock.patch.object(wizard, "inbox_files", return_value=[]), \
+             mock.patch.object(wizard.propose, "run", return_value={"draft": {"accounts": []}}), \
+             mock.patch.object(wizard.scaffold, "run", side_effect=scaffold_run), \
+             mock.patch.dict(_sys.modules, {"rebuild": fake}), \
+             contextlib.redirect_stdout(io.StringIO()):
+            return wizard.apply(root, {"user": "Test User", "goal": "no",
+                                       "added": [{"inst": "Bank", "name": "Chequing", "kind": "Chequing", "balance": "10"}]},
+                                write=True)
+
+    def test_a_failed_build_can_be_run_again_and_a_finished_one_cannot(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "findata", "register"))
+            with open(wizard.layout.path(root, "profile.json"), "w", encoding="utf-8") as fh:
+                json.dump({"demo": True}, fh)
+            seen = []
+            r = self.apply(root, 1, seen, demo=True)                # the demo's folder, the rebuild fails
+            self.assertEqual(r["rc"], 1)
+            self.assertTrue(wizard.setup_pending(root))
+            self.assertTrue(wizard.is_demo(root))                  # the app opens the setup again
+            r = self.apply(root, 0, seen, demo=False)              # no longer the demo, run again over its own ledgers
+            self.assertEqual(r["rc"], 0)
+            self.assertEqual(seen, [False, True])
+            self.assertFalse(wizard.setup_pending(root))
+            self.assertFalse(wizard.is_demo(root))

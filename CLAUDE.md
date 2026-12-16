@@ -196,6 +196,7 @@ setup as screens (`setup/scripts/wizard.py`), the same answers the `setup` skill
 | change what an account's money is for | `set_role.py` — a look first, then the write | a debt, a loan or a closed account (FINANCE.md §7) |
 | say an account is no longer used, or used again | `close_account.py` — a look first, then the write | — |
 | file a merchant into another category | `confirm.py --refile "MERCHANT=Category"` — every purchase of it, in every month; `--write` writes | file one purchase apart from its merchant |
+| say an account a broker's file lists is somebody else's money | `not_mine.py` — a look first, then the write | an account no broker's export carries (close it instead), money lent |
 | turn AI assist on or off | `ai.py . set` | send anything but merchant strings and category names |
 
 What the app sends over the internet, to whom and on what terms is written only in `PRIVACY.md` /

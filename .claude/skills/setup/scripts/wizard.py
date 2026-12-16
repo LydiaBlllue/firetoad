@@ -89,7 +89,30 @@ def ready_lines(root):
 
 
 def is_demo(root):
-    return scaffold.is_demo(root)
+    """A folder the setup is for: the demo's, a blank one, or one whose build did not finish."""
+    return scaffold.is_demo(root) or setup_pending(root)
+
+
+PENDING = os.path.join(".firetoad", "setup-pending")
+
+
+def setup_pending(root):
+    """The scaffold wrote the folder and the rest of the build did not finish: a mark the app
+    keeps for itself (`.firetoad/setup-pending`), never in findata/, which the page is built from.
+    Until 2026-12-16 the scaffold's profile said the folder was set up from the moment it was
+    written: a rebuild that failed after it left a half-built folder the setup refused to run over
+    ("already somebody's") and the app opened on the monthly panel over it. Now the build is the
+    setup's to finish, and run again, until it has."""
+    return os.path.exists(os.path.join(root, PENDING))
+
+
+def mark_pending(root, on):
+    p = os.path.join(root, PENDING)
+    if on:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w", encoding="utf-8").write("the setup wrote this folder and has not built its page yet\n")
+    elif os.path.exists(p):
+        os.remove(p)
 
 
 def blocking(root, rc_ready=None):
@@ -421,8 +444,10 @@ def apply(root, answers, write=False, say=None):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     with open(dst, "w", encoding="utf-8") as fh:
         json.dump(a, fh, ensure_ascii=False, indent=2); fh.write("\n")
+    # a build that did not finish is run again over what it wrote: those ledgers are its own
+    again = setup_pending(root)
     try:
-        r = scaffold.run(root, answers=dst, write=True, say=emit)
+        r = scaffold.run(root, answers=dst, write=True, force=again, say=emit)
     except SystemExit as e:  # scaffold's refusals (die) are SystemExit, the skill relies on that
         # die() carries its sentence (scaffold.Refused); the exit code alone said nothing
         why = getattr(e, "why", None) or (e.code if isinstance(e.code, str) else f"exit code {e.code}")
@@ -431,9 +456,16 @@ def apply(root, answers, write=False, say=None):
     res["scaffold"] = verbs.public(r)
     if r["rc"]:
         return verbs.result(res, r["rc"], lines)
+    # set up only once the page is built: until then the folder stays the setup's
+    mark_pending(root, True)
     import rebuild  # noqa: E402  update-dashboard/scripts
     import update  # noqa: E402
-    res["rebuild"] = verbs.public(rebuild.run(root, write=True, say=emit))
+    rb = rebuild.run(root, write=True, say=emit)
+    res["rebuild"] = verbs.public(rb)
+    if rb["rc"]:
+        emit("  ✗ the page could not be built; the setup can be run again", loud_line=True)
+        return verbs.result(res, rb["rc"], lines)
+    mark_pending(root, False)
     emit("")
     if not files:
         # nothing to import: the page runs on the typed balances, and the monthly import asks for

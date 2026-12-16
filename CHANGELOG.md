@@ -7,6 +7,19 @@
   merchant, in every month, and how much leaves which category. Only then does *Move to …* change
   it, and the page redraws with the new numbers. This replaces the list hidden at the bottom of the
   monthly import's second step.
+- **A US-dollar bank download chosen at setup is set up in US dollars.** The currency chosen
+  beside a bank's CSV on the setup's accounts screen was kept by row and never reached the build,
+  so the account was made in Canadian dollars.
+- **A statement is offered only the typed accounts it could be.** Attaching a first statement to
+  an account typed at setup now offers, and takes, only an account of the same side, kind,
+  currency and number — a card's statement is no longer offered a chequing account — and the
+  bank's name no longer has to match: "Royal Bank" typed and "RBC" printed are the same account,
+  where it used to be added as a second one and counted twice.
+- **Not my account.** An account a broker's file lists that is somebody else's money can be taken
+  out of every total from its card on the Accounts page; the next export leaves it out.
+- **A setup that stops partway can be run again.** A build that failed after writing the folder
+  left a half-set-up folder the setup would not open again; the folder now stays the setup's
+  until the page is built.
 - **A card names the right account after a same-named one is attached.** An older question
   that said "Chequing statement" named the Wealthsimple Chequing once it was attached. A question
   now carries its account; an older one is named by the account its money landed in, and one

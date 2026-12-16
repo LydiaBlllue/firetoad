@@ -574,9 +574,11 @@ table.cm input{width:100%}
         }
         if (r.askCur) {
           // a bank's CSV names no currency (an OFX does): the user says which
-          var cs = el('select'), cc = (A.accounts[r.i] || {}).cur || r.cur || 'CAD';
+          // kept by the account like the role beside it (keyOf): by row it never reached Build,
+          // which sends A.accounts[keyOf(r)], and a USD account was built as CAD (2026-12-16, #213)
+          var cs = el('select'), cc = (A.accounts[keyOf(r)] || {}).cur || r.cur || 'CAD';
           ['CAD', 'USD'].forEach(function(k){ var o = el('option', null, esc(W['w_cur_' + k])); o.value = k; if (k === cc) o.selected = true; cs.appendChild(o); });
-          cs.onchange = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).cur = cs.value; };
+          cs.onchange = function(){ (A.accounts[keyOf(r)] = A.accounts[keyOf(r)] || {i: r.i}).cur = cs.value; };
           cs.style.marginTop = '5px'; c2.appendChild(cs); c2.appendChild(el('small', null, esc(W.w_cur_csv)));
         }
         if (r.liability) c3.appendChild(el('span', 'fixed', esc(W.w_debt)));

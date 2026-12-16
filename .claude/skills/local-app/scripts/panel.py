@@ -240,7 +240,7 @@ def ask_how(lang, text):
             f'aria-expanded="false">?</button><span class="pop" role="tooltip" hidden>{text}</span></span>')
 
 
-def ask(lang, r, reg):
+def ask(lang, r, reg, root):
     """The question for one file nothing names: which account it is. A statement of an account
     the register does not have can be attached to an account typed by hand or added as a new one
     (add_account.py, /api/account); anything else is one of the registered documents
@@ -253,8 +253,10 @@ def ask(lang, r, reg):
         if rows:
             opts.append(f'<optgroup label="{e(label)}">' + "".join(f'<option value="{e(v)}">{e(x)}</option>' for v, x in rows) + '</optgroup>')
     if r["code"] == "new_account":
+        # only the typed accounts this statement could be: the same side, kind, currency and
+        # number, the same bank first (add_account.candidates) — what attach takes
         group(t(lang, "ask_typed"), [("attach:" + a["key"], naming.account(a))
-                                     for a in add_account.typed_rows(reg)])
+                                     for a in add_account.candidates_for_file(root, r["name"], reg)])
         opts.append(f'<option value="new">{e(t(lang, "attach_new"))}</option>')
     elif r["kind"] != "image":
         group(t(lang, "ask_docs"), [("doc:" + d["key"], identify.label(d, reg.get("accounts") or [])) for d in reg.get("documents", [])
@@ -355,7 +357,7 @@ def drop_zone(lang, st, root):
                 items.append(f'<tr class="never" data-check-file="never"><td>{e(n)}</td><td class="is">{e(t(lang, "file_never"))}'
                              f'<small>{e(t(lang, "sentence_gap").join(x for x in (why, t(lang, "file_never_bin")) if x))}</small></td>{rm}</tr>')
                 continue
-            q = ask(lang, r, reg)
+            q = ask(lang, r, reg, root)
             cls, said = ("later", "file_later") if r["code"] == "pypdf" else ("asks", "file_asks") if q else ("never", "file_never")
             items.append(f'<tr class="{cls}" data-check-file="{cls}"><td>{e(n)}</td><td class="is">{e(t(lang, said))}<small>{e(why)}</small>'
                          f'{q}</td>{rm}</tr>')
