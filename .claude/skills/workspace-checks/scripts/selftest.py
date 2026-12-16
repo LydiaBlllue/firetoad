@@ -2439,8 +2439,10 @@ def statement_review_check(root, base):
     bad, did = [], []
     env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
 
-    def staged(name):
+    def staged(name, prep=None):
         ws = os.path.join(base, name); os.makedirs(ws); stage(root, ws)
+        if prep:
+            prep(ws)                       # before the statements are rendered from the ledgers
         return ws, fixtures_for(ws)
 
     def go(ws, *extra):
@@ -2474,21 +2476,46 @@ def statement_review_check(root, base):
     full_sp = rows_of(layout.path(ws0, "spending.csv"))
     sig = lambda xs: [(x["date"], x["description"], x["amount"], x["balance"], x["statement"]) for x in xs]
 
-    # R1 + R5: a schema-19 workspace with its statements in archive/, migrated.
-    ws, _ = staged("rv_migrate")
-    for m in man:
+    # R1 + R5: a schema-19 workspace with its statements in archive/, migrated. R5 needs a statement
+    # that crosses a year's end, and the demo has none since its data begins on 2026-01-01
+    # (2026-12-16): the first chequing statement is made to open a month earlier, its January rows
+    # again in the December before, the balance carried back so the chain still closes.
+    def year_end(ws):
+        p = layout.path(ws, chq["ledger"]); led = rows_of(p)
+        first = led[0]["statement"]
+        if any(r["date"][5:7] == "12" for r in led if r["statement"] == first):
+            return                         # it crosses one already
+        jan_rows = [r for r in led if r["statement"] == first and r["date"][5:7] == "01"]
+        if not jan_rows:
+            return                         # nothing to make one from: R5 says "0 to mend"
+        dec = lambda d: f"{int(d[:4]) - 1}-12{d[7:]}"
+        bal = round(float(jan_rows[0]["balance"]) - sum(float(r["amount"]) for r in jan_rows)
+                    - float(jan_rows[0]["amount"]), 2)
+        early = []
+        for r in jan_rows:
+            bal = round(bal + float(r["amount"]), 2)
+            early.append(dict(r, date=dec(r["date"]), balance=f"{bal:.2f}"))
+        put(p, early + led)
+        sp_p = layout.path(ws, "spending.csv"); sp = rows_of(sp_p)
+        own = f"[{chq['spendTag']}/{first[-8:]}]"
+        put(sp_p, [dict(r, date=dec(r["date"])) for r in sp if r["note"].rstrip().endswith(own) and r["date"][5:7] == "01"] + sp)
+
+    wy, man_y = staged("rv_year_end", year_end)
+    y_chq, y_sp = rows_of(layout.path(wy, chq["ledger"])), rows_of(layout.path(wy, "spending.csv"))
+    ws, _ = staged("rv_migrate", year_end)
+    for m in man_y:
         d = docs[m["doc"]]
         name = os.path.basename(m["file"])
         shutil.copy(m["file"], os.path.join(ws, "archive", f"{name[-12:-4]}_{d['tags'][0]}_{name}"))
-    ctags = sorted({re.search(r"\[(" + re.escape(card["spendTag"]) + r"/\d{8})\]", r["note"]).group(1) for r in full_sp if "[" + card["spendTag"] + "/" in r["note"]})
+    ctags = sorted({re.search(r"\[(" + re.escape(card["spendTag"]) + r"/\d{8})\]", r["note"]).group(1) for r in y_sp if "[" + card["spendTag"] + "/" in r["note"]})
     pay_only, gone = ctags[4], ctags[2]
-    sp = [r for r in full_sp if not r["note"].rstrip().endswith(f"[{pay_only}]") and not r["note"].rstrip().endswith(f"[{gone}]")]
+    sp = [r for r in y_sp if not r["note"].rstrip().endswith(f"[{pay_only}]") and not r["note"].rstrip().endswith(f"[{gone}]")]
     for f in os.listdir(os.path.join(ws, "archive")):
         if f.endswith(f"{gone.replace('/', '_')}.pdf"):
             os.remove(os.path.join(ws, "archive", f))
-    jan = full_chq[0]["statement"]
+    jan = y_chq[0]["statement"]
     late = lambda x: (str(int(x[:4]) + 1) + x[4:]) if x[5:7] == "12" else x
-    led = [dict(r, date=late(r["date"])) if r["statement"] == jan else r for r in full_chq]
+    led = [dict(r, date=late(r["date"])) if r["statement"] == jan else r for r in y_chq]
     sp = [dict(r, date=late(r["date"])) if r["note"].rstrip().endswith(f"[{chq['spendTag']}/{jan[-8:]}]") else r for r in sp]
     put(layout.path(ws, chq["ledger"]), led)
     put(layout.path(ws, "spending.csv"), sp)
@@ -2505,13 +2532,13 @@ def statement_review_check(root, base):
     else:
         did.append("R1 a card month with only a payment, and one whose copy is gone, migrated with no gap")
     now = rows_of(layout.path(ws, chq["ledger"]))
-    want_sp = sorted((x["date"], x["amount"], x["note"]) for x in full_sp
+    want_sp = sorted((x["date"], x["amount"], x["note"]) for x in y_sp
                      if not x["note"].rstrip().endswith(f"[{pay_only}]") and not x["note"].rstrip().endswith(f"[{gone}]"))
     got_sp = sorted((x["date"], x["amount"], x["note"]) for x in rows_of(layout.path(ws, "spending.csv")))
-    moved = sum(1 for x in full_chq if x["statement"] == jan and x["date"][5:7] == "12")
+    moved = sum(1 for x in y_chq if x["statement"] == jan and x["date"][5:7] == "12")
     errs = d32(ws)
-    if not moved or sig(now) != sig(full_chq) or got_sp != want_sp or errs:
-        bad.append(f"R5: December rows a year late: {moved} to mend, ledger back {sig(now) == sig(full_chq)}, "
+    if not moved or sig(now) != sig(y_chq) or got_sp != want_sp or errs:
+        bad.append(f"R5: December rows a year late: {moved} to mend, ledger back {sig(now) == sig(y_chq)}, "
                    f"spending back {got_sp == want_sp}, D32 {errs[:2]}")
     else:
         did.append(f"R5 {moved} December rows filed a year late put back by the migration, spending too, D32 clean")
@@ -4443,7 +4470,12 @@ def main(argv):
     if fails:
         print(f"  {len(fails)} FAILURE(S):")
         for f in fails:
-            print("   ✗ " + f.splitlines()[0])
+            head, *rest = f.splitlines()
+            print("   ✗ " + head)
+            # a checker's own findings under it (a baseline's), so a run on another computer says
+            # what failed, not only that something did (2026-12-16: Windows said nothing more)
+            for l in [l for l in rest if "✗" in l][:8]:
+                print("       " + l.strip()[:300])
         return 1
     print("  every planted fault was caught.")
     return 0

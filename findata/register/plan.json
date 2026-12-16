@@ -1,20 +1,10 @@
 {
   "note": "Your planning assumptions. `planBase` is the monthly planning spend the FIRE target is built on (× 12 × 25); `skipMonths` are months excluded from every comparison, each with the reason the page shows. `retirement` holds the projection scenarios and the late-life care model; `descriptions` are your own one-liners under the net-worth parts (leave them out and the page describes each part from the register).",
   "planBase": 2950,
-  "skipMonths": {
-    "2025-12": "Only the tail of the first card statement — 11 days, not a month",
-    "translations": {
-      "zh": {
-        "2025-12": "仅有第一份信用卡对账单的最后 11 天，不足一个月"
-      },
-      "fr": {
-        "2025-12": "Seulement la fin du premier relevé de carte : 11 jours, pas un mois"
-      }
-    }
-  },
+  "skipMonths": {},
   "fire": {
     "goal": true,
-    "asked": "2025-12-20"
+    "asked": "2026-01-06"
   },
   "retirement": {
     "scenarios": [
@@ -109,7 +99,7 @@
         "name": "CPP",
         "monthly": 760,
         "from": 65,
-        "asof": "2025-12-20",
+        "asof": "2026-01-06",
         "translations": {
           "fr": {
             "name": "RPC"
@@ -120,7 +110,7 @@
         "name": "OAS",
         "monthly": 740,
         "from": 65,
-        "asof": "2025-12-20",
+        "asof": "2026-01-06",
         "translations": {
           "fr": {
             "name": "SV"

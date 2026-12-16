@@ -737,8 +737,17 @@ def check(root):
                     pass
             tsrc = rb.finish(which, tsrc, os.path.basename(dash))
             if tsrc != bsrc:
+                # say where: the constants that differ, or the page code around them
+                # (2026-12-16: a page built on a Mac was not what Windows built, and T1 said no more)
+                def at(src, name):
+                    try:
+                        a, b = rb.span(src, name)
+                        return src[a:b]
+                    except KeyError:
+                        return None
+                where = [n for n in want if at(tsrc, n) != at(bsrc, n)] or ["the page code, not a constant"]
                 err("T1", f"dashboards/{os.path.basename(built)} is not what templates/ + findata/ "
-                          f"build — something was edited in place. Run rebuild.py --write")
+                          f"build — something was edited in place ({', '.join(where[:6])}). Run rebuild.py --write")
         # Today's figures are built beside the page, from the same constants (2026-12-15).
         if derived and os.path.exists(dash):
             fp = os.path.join(root, "dashboards", rb.FIGURES)

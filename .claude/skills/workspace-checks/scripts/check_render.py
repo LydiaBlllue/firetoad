@@ -353,6 +353,20 @@ def states(src):
     acct = get(src, "ACCT")
     if len(acct.get("accounts") or []) > 1:
         out.append(("one account", put(src, "ACCT", dict(acct, accounts=acct["accounts"][:1])), None))
+    # An earlier year with one month in it: the page read as that year must call it neither "this
+    # year" nor "1 months". The demo's data begins on 2026-01-01 (2026-12-16), so there is no
+    # earlier year in it to read: the first month's spending, chequing rows and cash flow are
+    # copied into the December before (Income counts that year's months from the last two).
+    spend = get(src, "SPENDING")
+    if spend:
+        m0 = min(e["date"][:7] for e in spend)
+        dec = f"{int(m0[:4]) - 1}-12"
+        before = lambda rows, k: [dict(e, **{k: dec + e[k][7:]}) for e in rows if e[k].startswith(m0)] + rows
+        s = put(src, "SPENDING", before(spend, "date"))
+        s = put(s, "CHEQUING", before(get(s, "CHEQUING") or [], "date"))
+        inv_ = get(s, "INVEST")
+        s = put(s, "INVEST", dict(inv_, cashflow=before(inv_.get("cashflow") or [], "ym")))
+        out.append(("a month in the year before", s, None))
     imp = get(src, "IMPORTS")
     if imp:
         import datetime as _d

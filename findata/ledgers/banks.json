@@ -4,7 +4,7 @@
     {
       "inst": "BMO",
       "account": "Primary Chequing",
-      "balance": 7544.93,
+      "balance": 8112.99,
       "currency": "CAD",
       "asof": "2026-09-05"
     },
@@ -21,7 +21,7 @@
     {
       "inst": "BMO",
       "account": "MasterCard",
-      "balance": -991.3,
+      "balance": -1101.51,
       "currency": "CAD",
       "asof": "2026-08-20",
       "limit": 5000

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The demo starts in January 2026.** Emma Roy, the made-up user every page shows before you
+  set up, has nothing from 2025 any more: each of her accounts' first statement opens on
+  January 1, so January is a whole month and none of hers is left out of the comparisons.
 - **Change a category where you see it.** On Monthly spending, click a purchase to open a card
   under it. Pick a category, and the card first shows what would move: every purchase from that
   merchant, in every month, and how much leaves which category. Only then does *Move to …* change
