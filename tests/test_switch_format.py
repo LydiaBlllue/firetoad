@@ -51,13 +51,16 @@ class FromNowOn(unittest.TestCase):
         html, _, _ = panel.drop_zone("zh", {}, self.tmp)
         self.assertIn('data-check-file="asks"', html)
         self.assertIn("data-switch", html)
-        self.assertIn(">导入<", html)
-        self.assertIn("导入后改为按这种文件要", html)        # one confirm: no second question about later
+        self.assertIn(">改用这种<", html)
+        self.assertIn("以后改为按这种文件要", html)          # one confirm: no second question about later
 
     def test_from_now_on_the_account_comes_as_ofx(self):
-        with mock.patch("update.run", return_value={"rc": 0, "lines": [], "written": True}):
+        with mock.patch("update.run", return_value={"rc": 0, "lines": [], "written": True}) as imp:
             r = add_account.switch_format(self.tmp, "download.ofx", write=True)
         self.assertEqual((r["rc"], r["done"]), (0, "switched"))
+        # nothing is imported here: the check reads the file, its questions on their cards
+        # (2026-12-16, testing 1.11.3: it imported at once, past every card)
+        imp.assert_not_called()
         docs = [d for d in self.reg()["documents"] if "bmo-chq-4471" in (d.get("covers") or [])]
         ofx = next(d for d in docs if d.get("parser") == "ofx")
         pdf = next(d for d in docs if d.get("parser") == "bmo_banking")
@@ -72,6 +75,39 @@ class FromNowOn(unittest.TestCase):
         r = add_account.switch_format(self.tmp, "notes.csv", write=True)
         self.assertEqual(r["rc"], 1)
         self.assertFalse(any(d.get("parser") == "ofx" for d in self.reg()["documents"]))
+
+
+class TheCheckReadsIt(FromNowOn):
+    """After the switch the check reads the file like any other, and a payee a bank's download
+    names alone is a purchase: a new one asked on its card, a known one filed by its category, both
+    in spending (2026-12-16, testing 1.11.3: both rows were left untyped, out of spending, and
+    nothing asked)."""
+
+    def test_the_downloads_purchases_are_asked_and_spent(self):
+        import csv
+        import update
+        last = float(list(csv.reader(open(layout.path(self.tmp, "chequing.csv"), encoding="utf-8")))[-1][3])
+        open(os.path.join(self.tmp, "inbox", "download.ofx"), "w", encoding="utf-8").write(
+            OFX.replace("7494.93", f"{last - 62.34:.2f}").replace(
+                "</BANKTRANLIST>", "<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260920<TRNAMT>-12.34<FITID>A2<NAME>NEW PAPER PLACE</STMTTRN></BANKTRANLIST>"))
+        add_account.switch_format(self.tmp, "download.ofx", write=True)
+        with _paths.after_write():
+            look = update.run(self.tmp, write=False, leave_unnamed=True)
+            asked = [q.get("key") for q in (look.get("questions") or {}).get("items") or []]
+            self.assertIn("m:NEW PAPER PLACE", asked)
+            w = update.run(self.tmp, write=True, leave_unnamed=True, answers=[], ok=True, only=look["seen"])
+        self.assertTrue(w.get("written"), w.get("lines"))
+        self.assertEqual(w.get("untyped"), [])
+        spend = open(layout.path(self.tmp, "spending.csv"), encoding="utf-8").read()
+        self.assertIn("CORNER BAKERY (debit)", spend)
+        self.assertIn("NEW PAPER PLACE (debit)", spend)
+
+    def test_the_panel_goes_on_to_the_check(self):
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        block = page[page.index("document.querySelectorAll('.fmt[data-file]')"):]
+        block = block[:block.index("function wireAsk")] if "function wireAsk" in block else block[:2500]
+        self.assertIn("goTo('v2')", block)
+        self.assertNotIn("location.reload", block)
 
 
 if __name__ == "__main__":

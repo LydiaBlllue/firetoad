@@ -942,13 +942,17 @@ word at the end of every row, an ×, a chip — chose the word; then: delete the
 only that. The dropdown asks one thing now, which account. Its *Confirm* stays, since one of
 its answers adds an account and imports, which a selection alone should not start.
 
-**A known account's file of another kind is confirmed with Import** (2026-12-16, the maintainer,
-from three drawn: ask once; then: confirm, no second question). An OFX download for an account
-whose statements came as PDFs — the account known by its number — says so on its row: *Primary
-Chequing ·4471: OFX downloads*, beneath it *This account has come as PDF statements; imported, it
-is asked for this way from now on*, and one button, *Import*, beside *Remove*. Import adds the
-document, ends the other kind at its last month filed and imports the file
-(`add_account.switch_format`); the kind last confirmed is the account's. The two may take turns
+**A known account's file of another kind is confirmed with one press** (2026-12-16, the
+maintainer, from three drawn: ask once; then: confirm, no second question). An OFX download for an
+account whose statements came as PDFs — the account known by its number — says so on its row:
+*Primary Chequing ·4471: OFX downloads*, beneath it *This account has come as PDF statements;
+from now on it is asked for this way, and this file is checked with the rest*, and one button,
+*Use this kind*, beside *Remove*. The press adds the document and ends the other kind at its last
+month filed (`add_account.switch_format`), and the page goes on to the check: the file is read
+there like any other, its questions on their cards, and Import writes it. (The first version
+imported on the press itself, past every card, and a bank download's purchases — named by the
+payee alone — went untyped and out of spending: testing 1.11.3.) The kind last confirmed is the
+account's. The two may take turns
 (the maintainer, the same day): a PDF brought again for a period after its document ended is
 confirmed the same way, and that document goes on, its `until` taken away; a file of either kind
 for a period already covered is held as an overlap, never counted twice. Until then such a file
