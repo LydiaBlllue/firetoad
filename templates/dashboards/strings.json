@@ -135,9 +135,9 @@
   "fr": "Description"
  },
  "acct.every_account": {
-  "en": "Every account, by institution",
-  "zh": "全部账户（按机构）",
-  "fr": "Tous les comptes, par institution"
+  "en": "Every account, by what it is for",
+  "zh": "全部账户（按用途）",
+  "fr": "Tous les comptes, par usage"
  },
  "acct.every_row": {
   "en": "All bank account transactions",
@@ -188,6 +188,11 @@
   "en": "{what}. {why}. To close it: {fix}.",
   "zh": "{what}。{why}。解决办法：{fix}。",
   "fr": "{what}. {why}. Pour y remédier : {fix}."
+ },
+ "acct.grp_owed": {
+  "en": "Liabilities",
+  "zh": "负债",
+  "fr": "Dettes"
  },
  "acct.group_no_balance": {
   "en": "No balance yet",
@@ -254,6 +259,11 @@
   "zh": "对账单",
   "fr": "Relevés"
  },
+ "acct.share_owned_tip": {
+  "en": "Of all you own",
+  "zh": "占全部资产",
+  "fr": "De tout ce que vous possédez"
+ },
  "acct.stmt_gap": {
   "en": "{acct} — no statement from {from} to {to}",
   "zh": "{acct}：缺少 {from} 至 {to} 的对账单",
@@ -303,6 +313,11 @@
   "en": "Balance",
   "zh": "余额",
   "fr": "Solde"
+ },
+ "acct.th_share": {
+  "en": "Share",
+  "zh": "占比",
+  "fr": "Part"
  },
  "acct.th_source": {
   "en": "Source",

@@ -91,8 +91,25 @@ class NothingToSay(unittest.TestCase):
         for k in ("src.still_to_bring", "src.all_in", "src.legend", "src.none_typed"):
             self.assertNotIn(k, WORDS, k)
         self.assertNotIn("function missingSources", PAGE)
-        self.assertIn("missLine(a) + '</td>'", PAGE)
+        self.assertIn("missLine(a) + '</td></tr>'", PAGE)
         self.assertIn('if(!ms.length) return "";', PAGE)                  # nothing missing, nothing said
+
+    def test_the_list_is_grouped_by_what_the_money_is_for(self):
+        # 2026-12-16, the maintainer: by purpose, not by bank; the columns in reading order —
+        # account, balance, share, date — and no column saying the purpose again
+        acc = fn("renderAccounts")
+        self.assertIn('const ROLES = [["grow", T("fire.portfolio")], ["set-aside"], ["buffer"], ["owed"]];', acc)
+        self.assertIn('term("liabilities", T("acct.grp_owed"))', acc)
+        self.assertNotIn("new Set(A.map(a => a.inst))", acc)
+        heads = re.findall(r'T\("acct\.th_(\w+)"\)', acc.split("let out = ", 1)[1].split(";", 1)[0])
+        self.assertEqual(heads, ["account", "balance", "share", "as_of"])
+        # how soon the money is reached, only where the purpose does not say it already
+        facts = re.search(r"const factsOf = .*?;\n", acc, re.S).group(0)
+        self.assertIn('["costs", "abroad"]', facts)
+        for said in ('"spoken"', '"lent"', '"locked"'):
+            self.assertNotIn(said, facts)
+        for k in ("acct.th_share", "acct.grp_owed", "acct.share_owned_tip"):
+            self.assertEqual(set(WORDS[k]), {"en", "zh", "fr"}, k)
 
     def test_the_accounts_year_is_drawn_with_the_grids_own_marks_and_its_key(self):
         yr = fn("acctYear")

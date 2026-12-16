@@ -408,12 +408,20 @@
 - **Accounts**: one row per place money sits — a bank or broker account, a card, a loan, money
   lent. **A home, a car or anything else that is not money (`role: none`) is not an account**: it
   is on Home under Other assets, and here only in the reconciliation (2026-11-03, the maintainer).
-  Grouped by institution, the biggest first and the biggest account first inside it; each
-  institution a band in ink with a gap above it. Four columns: the account (its type and number
-  beneath, a long number cut to its last four), what it is for in one line, the date (with the
-  year when it is not this year; amber, with its age on hover, past 30 days — never a ⚠, which
-  is kept for what is unaccounted for), the balance, the heaviest thing on the row; a balance under a
-  dollar is muted. **A typed balance says so** (2026-12-14, the maintainer): a `stated` one — typed,
+  **Grouped by what the money is for** (2026-12-16, the maintainer, after looking at how other
+  money apps list accounts — by kind or by role, never by bank): *Portfolio*, *Set aside*, *Cash
+  on hand*, *Owed to you*, then *Liabilities*, the biggest account first inside each; each group a
+  band in ink with its total and a gap above it. It was by institution, with a column for what
+  each account was for and how soon its money could be reached, and that column said one thing
+  twice (*Set aside · Reserved for a goal*): the group says the purpose now, and how soon the
+  money is reached is said only where the purpose does not already say it — beside the type.
+  Four columns, in reading order: the account (its name and number, and beneath it the
+  institution, its type and what is true of it — *Taxable on withdrawal*, *Assets abroad*, a
+  debt's *Owed on* what it sits on), the balance, the heaviest thing on the row; its **share** —
+  on a group's band, of all that is owned; on an account, of its group, and none in a group of
+  one; and the date (with the year when it is not this year; amber, with its age on hover, past
+  30 days — never a ⚠, which is kept for what is unaccounted for). A balance under a dollar is
+  muted. **A typed balance says so** (2026-12-14, the maintainer): a `stated` one — typed,
   or read off a screenshot and confirmed, which no file can check — carries a small grey
   *Entered manually* beside it; a checked one carries nothing, so the mark stands out. The open
   account says every balance's source in a *Source* line (statements, the broker's files, typed,
