@@ -3920,6 +3920,128 @@ def panel_words_check(root, base):
     return ["  ✓ panel words: the step line and the bar name the step; step 1's button says Check; " + said]
 
 
+# A Wealthsimple cash download for two accounts typed at setup (made-up numbers): it carries no
+# running balance, so the look stops and asks one for each; with them it reads a merchant never
+# seen, PAPER SHOP, and has something to ask.
+WS_CASH = """transaction_date,transaction_time,account_number,account_name,account_type,transaction_type,transaction_sub_type,status,payee,payee_email,amount,currency,notes,tags
+2026-09-18,12:56:57,WK5ABC842USD,US dollars,USD chequing,Deposit,Eft,Completed,,,500.00,USD,,
+2026-10-01,00:00:00,WK5ABC842USD,US dollars,USD chequing,Interest,,Completed,,,1.25,USD,,
+2026-09-21,04:00:00,11117777,Chequing,Chequing,Internal Transfer,Source,Failed,,,-1000.00,CAD,,
+2026-09-21,04:00:00,11117777,Chequing,Chequing,Deposit,Eft Recurring,Completed,,,1000.00,CAD,,
+2026-10-05,04:00:00,11117777,Chequing,Chequing,Internal Transfer,Source,Completed,,,-1000.00,CAD,,
+2026-10-09,02:27:46,11117777,Chequing,Chequing,Spend,Prepaid,Completed,Corner Bakery,,-9.75,CAD,,
+2026-11-17,05:04:49,11117777,Chequing,Chequing,Prepaid Card,Purchase,Completed,PAPER SHOP,,-12.00,CAD,,
+"""
+
+
+def balance_cards_check(root, base):
+    """After the balance a look stops for is typed, the page holds every question the look run
+    again asks (2026-12-15, testing 1.11.1: the look with the balance found a merchant to ask
+    about, the page drew no card for it, and Import confirmed it with its default, for good).
+    Walked in a real browser: a cash download for two accounts typed at setup, the look stops for
+    both balances, both are typed and pressed; once the page has settled, the number of questions
+    it holds (what Import sends as `shown`) is the number the look asks."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · balance then cards — not run: playwright is not installed"]
+    ws = os.path.join(base, "balance_cards"); os.makedirs(ws); stage(root, ws)
+    pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["demo"] = False
+    json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    row = lambda key, name, cur, id_: {"key": key, "inst": "Wealthsimple", "name": name, "kind": "Chequing", "id": id_, "cur": cur,
+                                       "side": "asset", "src": "banks.json", "value": "statement", "balance": None, "asof": None,
+                                       "role": "buffer", "reach": "today"}
+    rp, bp = layout.path(ws, "accounts.json"), layout.path(ws, "banks.json")
+    reg = json.load(open(rp, encoding="utf-8"))
+    reg["accounts"] += [row("chq", "Cash", "CAD", "WK1ABCD23CAD"), row("usd", "US dollars", "USD", "WK5ABC842USD")]
+    json.dump(reg, open(rp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    banks = json.load(open(bp, encoding="utf-8"))
+    banks["assets"] += [{"inst": "Wealthsimple", "account": n, "balance": None, "currency": c, "asof": "2026-11-30"}
+                        for n, c in (("Cash", "CAD"), ("US dollars", "USD"))]
+    json.dump(banks, open(bp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    name = "cash-activities-2026-12-14.csv"
+    os.makedirs(os.path.join(ws, "inbox"), exist_ok=True)
+    with open(os.path.join(ws, "inbox", name), "w", encoding="utf-8") as fh:
+        fh.write(WS_CASH)
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    add = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "add_account.py"))
+    # attached; the import that follows stops for the balances (exit 1), which is the point
+    r = subprocess.run([sys.executable, add, ".", "--file", name, "--attach", "chq", "--write", "--json"], cwd=ws,
+                       capture_output=True, encoding="utf-8", errors="replace", timeout=600, env=env)
+    try:
+        done = json.loads(r.stdout).get("done")
+    except ValueError:
+        done = None
+    if done != "attached":
+        return [f"  ✗ balance then cards: add_account.py --attach did not attach the download (exit {r.returncode}): "
+                + " | ".join((r.stdout + r.stderr).strip().splitlines()[-2:])[:160]]
+    subprocess.run([sys.executable, os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py")), ".", "--write"],
+                   cwd=ws, capture_output=True, env=env)
+    srv = os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py")
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            encoding="utf-8", errors="replace", env=env)
+    bad, said = [], ""
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ balance then cards: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1120, "height": 1000})
+            errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            pg.goto(url + "/panel?lang=en#v2"); pg.wait_for_selector(".card.view.show")
+            if pg.evaluate("() => +document.querySelector('.card.view.show').dataset.view") != 2:
+                pg.locator('#bars a[data-go="2"]').click()
+            pg.wait_for_selector(".bal-ask input[data-key]", timeout=180000)
+            keys = pg.evaluate("() => [...document.querySelectorAll('.bal-ask input[data-key]')].map(x => x.getAttribute('data-key')).sort()")
+            if keys != ["chq", "usd"]:
+                bad.append(f"the look stopped for the balances of {keys}, not of the two accounts in the download")
+            else:
+                pg.fill('.bal-ask input[data-key="usd"]', "501.25"); pg.fill('.bal-ask input[data-key="chq"]', "1000.00")
+                pg.locator(".bal-ask button").last.click()
+                # the look runs again; the page has settled when Import is shown (looked() ran on it),
+                # whether or not it loaded itself again on the way
+                pg.wait_for_selector("#go", state="visible", timeout=180000)
+                pg.wait_for_load_state("load")
+                held = pg.evaluate("() => +((document.querySelector('[data-check-asks]') || {dataset: {}}).dataset.checkAsks)")
+                job = pg.evaluate("() => fetch(document.body.getAttribute('data-base') + '/api/job').then(r => r.json())")
+                res = (job.get("data") or {}).get("result") or {}
+                asks = len((res.get("questions") or {}).get("items") or [])
+                if held != held:                   # NaN: no mark at all
+                    bad.append("the check cannot find how many questions the page holds: the panel no longer writes "
+                               "the data-check-asks mark this check reads")
+                elif not asks:
+                    bad.append("the look with the balances asked nothing, so there was nothing to hold the page to "
+                               "(the download no longer brings a merchant to ask about)")
+                elif held != asks:
+                    bad.append(f"the look with the balances asks {asks} question(s) and the page holds {held}: "
+                               "Import would confirm the rest with their defaults, unseen")
+                said = f"the look stopped for 2 balances; with them it asks {asks} question(s), and the page holds {held}"
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ balance then cards: " + "; ".join(bad)]
+    return ["  ✓ balance then cards: " + said]
+
+
 def ai_sidecar_check(root, base):
     """AI assist (ai.py; 1.1.0). On a fresh workspace built from two card statements (every
     merchant new), a mock OpenAI-shaped server on loopback answers every merchant "Travel" — and,
@@ -4159,7 +4281,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, balance_cards_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above
