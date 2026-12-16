@@ -4470,7 +4470,12 @@ def main(argv):
     if fails:
         print(f"  {len(fails)} FAILURE(S):")
         for f in fails:
-            print("   ✗ " + f.splitlines()[0])
+            head, *rest = f.splitlines()
+            print("   ✗ " + head)
+            # a checker's own findings under it (a baseline's), so a run on another computer says
+            # what failed, not only that something did (2026-12-16: Windows said nothing more)
+            for l in [l for l in rest if "✗" in l][:8]:
+                print("       " + l.strip()[:300])
         return 1
     print("  every planted fault was caught.")
     return 0
