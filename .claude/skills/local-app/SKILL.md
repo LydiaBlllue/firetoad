@@ -45,9 +45,10 @@ has no menu of its own except as the setup's last step. The setup wizard reads i
 — the wizard says each question in its own words with the draft's figure in it.
 
 Step 4 writes each answer as it is given (`POST /api/answers` with `ok: false`, the item named
-by its `id:` in decisions.json), so a closed tab loses nothing; Save confirms the rest. The
-merchants already filed are listed under it and any can be refiled (`confirm.py --refile
-"MERCHANT=Category" --write` does the same from this chat).
+by its `id:` in decisions.json), so a closed tab loses nothing; Save confirms the rest. A
+merchant filed earlier is filed again from one of its purchases on the dashboard's Monthly
+spending (`POST /api/refile`, a look and then the write); `confirm.py --refile
+"MERCHANT=Category" --write` does the same from this chat.
 
 What the panel can do today (1b + 1c): show what is left to bring (the rows `status.py`
 draws); take files dropped onto it into `inbox/` under their own names, each named by its contents

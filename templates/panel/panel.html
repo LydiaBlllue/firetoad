@@ -194,8 +194,6 @@ details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-a
 .sug .lnk{font-size:11.5px;color:var(--muted)}
 .sug.open{flex-wrap:wrap}
 .sug .pills{width:100%}
-.mrow select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink)}
-.mrow .mmsg{white-space:nowrap}
 .deck{position:relative;margin-top:6px}
 .cq{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(28,27,26,.04);transition:transform .12s ease-out,opacity .12s ease-out}
 .cq.out{transform:translateX(-36px);opacity:0}
@@ -350,7 +348,6 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       {{V2_NEXT}}
     </div>
     <div class="err" id="ierr"></div>
-    {{FILED}}
   </div>
 
   <div class="card view" data-view="3" id="step5">
@@ -1105,20 +1102,6 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       if (FIRST) location.href = base + '/'; else goTo('finish');
     });
   };
-  // merchants already filed: change one, every purchase of it follows
-  document.querySelectorAll('.mrow .mcat').forEach(function(sel){
-    sel.onchange = function(){
-      var row = sel.closest('.mrow'), msg = row.querySelector('.mmsg'); msg.textContent = T.q_saving_one;
-      var post = function(){ api('POST', '/api/refile', {match: row.getAttribute('data-match'), category: sel.value}).then(function(r){
-        if (!r.ok) { if (r.status === 409) { setTimeout(post, 1200); return; } msg.textContent = errSaid(r, 'failed'); return; }
-        var wait = function(){ api('GET', '/api/job').then(function(j){ if (j.ok && j.data && j.data.done) { var res = j.data.result || {}; msg.textContent = j.data.error || !res.written ? T.q_save_failed : TN('m_moved', {n: res.changed}); } else setTimeout(wait, 400); }); };
-        wait();
-      }); };
-      post();
-    };
-  });
-  var mm = $('mmore');
-  if (mm) mm.onclick = function(){ document.querySelectorAll('.mrow').forEach(function(r){ r.style.display = ''; }); mm.remove(); };
   var drop = $('drop'), dropped = $('dropped'), pick = $('pick');
   function upload(files){
     if (!files || !files.length) return;

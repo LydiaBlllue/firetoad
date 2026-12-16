@@ -485,14 +485,21 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .acct-side .trk-key .mk{width:9px;height:9px;margin-right:4px;vertical-align:-1px}
 .acct-side .trk-key .na{width:4px;height:4px;vertical-align:1px}
 .miss-l{color:#c98500;font-size:11.5px;font-weight:400;margin-top:2px;white-space:nowrap}
-.acct-side .act{margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acct-side .act,.ref-card .act{margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .acct-side .say{font-size:13px;line-height:1.55;margin:12px 0 0}
-.acct-side .fine{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.acct-side .fine,.ref-card .fine{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 0}
 .acct-side .from{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--ink-2)}
 .acct-side .from .set-in{margin:0;text-align:left}
 .acct-side .back{font:inherit;font-size:12px;color:var(--bar);background:none;border:0;cursor:pointer;padding:0;margin:0 0 10px;display:none}
-.acct-side .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
-.acct-side .pill:disabled{opacity:.45;cursor:default}
+.acct-side .pill.go,.ref-card .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
+.acct-side .pill:disabled,.ref-card .pill:disabled{opacity:.45;cursor:default}
+tr.pickable{cursor:pointer}tr.pickable:hover td,tr.pickable.open td{background:var(--pill)}
+tr.ref-row td{padding:0 0 8px}
+.ref-card{border:1px solid var(--grid);border-radius:12px;padding:12px 14px;margin-top:6px;background:var(--surface)}
+.ref-card .ref-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ref-card .ref-h b{font-size:14px;word-break:break-word}
+.ref-card .ref-x{font:inherit;font-size:16px;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:0 2px}
+.ref-card .pill-row{margin:10px 0 0}
 .acct-side .role-pick{margin-top:12px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .acct-side .role-pick .pill{text-align:left}
 .acct-side .role-pick .pill.on{border-color:var(--ink);font-weight:600}
@@ -1106,7 +1113,9 @@ function DataTable(cols, rows, o){
   o = o || {};
   const cls = (col, i) => [col.a || (i ? "r" : "l"), col.m ? "m" : "", col.nw ? "nw" : "", col.num === false ? "" : "num"].filter(Boolean).join(" ");
   const head = '<tr>' + cols.map((col, i) => '<th class="'+(col.a || (i ? "r" : "l"))+'">'+col.h+'</th>').join("") + '</tr>';
-  const body = rows.length ? rows.map(r => '<tr>' + cols.map((col, i) => '<td class="'+cls(col, i)+'">'+col.c(r)+'</td>').join("") + '</tr>').join("")
+  // o.attr(r, i): what a row's <tr> carries (a row that opens something); o.under(r, i): a row drawn under it
+  const body = rows.length ? rows.map((r, ri) => '<tr' + (o.attr ? o.attr(r, ri) : "") + '>' + cols.map((col, i) => '<td class="'+cls(col, i)+'">'+col.c(r)+'</td>').join("") + '</tr>'
+      + (o.under ? o.under(r, ri) : "")).join("")
     : '<tr><td class="empty" colspan="'+cols.length+'">'+(o.empty || T("common.empty"))+'</td></tr>';
   const foot = o.foot && rows.length ? '<tr class="tot">' + o.foot.map((h, i) => '<td class="'+cls(cols[i], i)+'">'+h+'</td>').join("") + '</tr>' : "";
   const inner = head + body + foot;
@@ -2603,6 +2612,7 @@ function renderCatPage(){
   $("catCap").innerHTML = refunds < -0.005 ? '<div class="cat-row" style="cursor:default"><span style="width:9px"></span><span class="nm">'+T("cat.refunds_row")+'</span><span class="bar-wrap"></span><span class="v num">'+fmt2(refunds)+'</span></div>' : "";
 
   const sel = rows.find(r => r.k === catSel);
+  if(refOpen && (refOpen.ym !== viewYM || refOpen.k !== catSel)) refOpen = null;
   const win = {length: (catUsual(viewYM) || {n: 0}).n};
   $("catDetLab").textContent = sel ? catName(sel.k) : T("cat.detail_label_default");
   $("catDetail").innerHTML = !sel
@@ -2618,7 +2628,63 @@ function renderCatPage(){
                  T("cat.detail_usual_note", {n: win.length}).replace(/median|中位数/, w => term("median", w)), true),
                isHigh(sel) ? "hi" : ""]
         ])
-      + DataTable(TX_COLS, sel.items, {style: "margin-top:12px"});
+      + DataTable(TX_COLS, sel.items, {style: "margin-top:12px",
+          attr: (e, i) => SET_MODE === "save" ? ' class="pickable' + (refOpen && refOpen.i === i ? " open" : "") + '" data-ref="' + i + '"' : "",
+          under: (e, i) => refOpen && refOpen.i === i ? '<tr class="ref-row"><td colspan="' + TX_COLS.length + '">' + refCard() + '</td></tr>' : ""})
+      + (SET_MODE === "read" && sel.items.length ? '<p class="fine">' + T("ref.need_app") + '</p>' : "");
+  if(sel) refWire(sel.items);
+}
+
+// ===== A merchant filed again, from one of its purchases (2026-12-16; DESIGN.md §4, Spending) =====
+// A purchase in the list opens a card under its row: the merchant, how many purchases and how
+// much it has in all, and the categories. A category picked asks the app first what would move —
+// every purchase of the merchant, in every month, from which category — and only the button
+// writes (confirm.refile, through appPost); the page is then drawn again (appRefresh). Shaped like
+// closing an account. Opened as a file, the rows open nothing and one line says to open the app.
+let refOpen = null;     // {note, i, ym, k, res, cat, look, busy}: the purchase opened, by its row
+const refCall = body => appPost("api/refile", body);
+function refWire(items){
+  const box = $("catDetail");
+  box.querySelectorAll("tr[data-ref]").forEach(tr => tr.onclick = ev => {
+    if(ev.target.closest(".ref-card")) return;
+    const i = Number(tr.dataset.ref), e = items[i];
+    if(refOpen && refOpen.i === i){ refOpen = null; renderCatPage(); return; }
+    const ask = refOpen = {note: e.note, i, ym: viewYM, k: catSel, res: null, cat: null, look: null, busy: false};
+    renderCatPage();
+    refCall({note: e.note, category: e.category}).then(res => { if(refOpen === ask){ ask.res = res; renderCatPage(); } })
+      .catch(err => { if(refOpen === ask){ refOpen = null; renderCatPage(); } acctToast(err); });
+  });
+  const on = (sel, fn) => box.querySelectorAll(sel).forEach(b => b.onclick = fn);
+  on("[data-ref-x], [data-ref-cancel]", () => { refOpen = null; renderCatPage(); });
+  on("[data-ref-cat]", ev => {
+    const ask = refOpen, k = ev.currentTarget.dataset.refCat;
+    ask.cat = k; ask.look = null; renderCatPage();
+    refCall({note: ask.note, category: k}).then(res => { if(refOpen === ask && ask.cat === k){ ask.look = res; renderCatPage(); } })
+      .catch(acctToast);
+  });
+  on("[data-ref-do]", () => {
+    const ask = refOpen; ask.busy = true; renderCatPage();
+    refCall({note: ask.note, category: ask.cat, write: true})
+      .then(res => { refOpen = null; toast(TN("ref.done", res.changed)); appRefresh(); })
+      .catch(err => { ask.busy = false; renderCatPage(); acctToast(err); });
+  });
+}
+function refCard(){
+  const ask = refOpen, r = ask.res;
+  if(!r) return '<div class="ref-card"><p class="fine">…</p></div>';
+  const look = ask.look;
+  return '<div class="ref-card"><div class="ref-h"><b>' + esc(r.match) + '</b>'
+      + '<button class="ref-x" data-ref-x aria-label="' + T("common.dismiss") + '">×</button></div>'
+    + '<p class="fine">' + TN("ref.count", r.rows, {amount: fmt2(r.total), cat: catName(r.now)}) + '</p>'
+    + '<p class="fine" style="margin-top:10px">' + T("ref.pick") + '</p>'
+    + '<div class="pill-row">' + CATS.map(c => '<button class="pill' + (c.k === ask.cat ? " on" : "") + '" data-ref-cat="' + c.k + '"'
+        + (c.k === r.now || ask.busy ? " disabled" : "") + '>' + catName(c.k) + (c.k === r.now ? " \u00b7 " + T("acct.role_now") : "") + '</button>').join("") + '</div>'
+    + (look ? metaList(Object.entries(look.moves).map(([c, v]) => [catName(c), "\u2212" + fmt2(v)])
+                  .concat([[catName(ask.cat), "+" + fmt2(look.amount)]]))
+                + '<p class="fine">' + T("ref.all_months") + '</p>' : "")
+    + '<div class="act"><button class="pill" data-ref-cancel' + (ask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
+    + '<button class="pill go" data-ref-do' + (!look || ask.busy ? " disabled" : "") + '>'
+    + T("ref.do", {cat: ask.cat ? catName(ask.cat) : "\u2026"}) + '</button></div></div>';
 }
 
 // ===== Yearly =====

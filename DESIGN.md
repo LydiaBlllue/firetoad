@@ -261,6 +261,18 @@
   average again* (`skip_month.py`, `POST /api/month/skip`). A month the tool leaves out by itself
   — a first statement covering part of it, a gap between statements — says why and has no
   button; nor does a month not over yet. Opened as a file, the box says to open the app.
+- **A merchant is filed into another category on Monthly spending** (2026-12-16, the maintainer
+  chose this over a picker on every row and a by-merchant view): a purchase in the chosen category's
+  list opens a card under its row — the merchant, how many purchases and how much it has in all,
+  the category it is in now, and the categories as pills, the current one marked and not
+  pressable. A category picked asks the app first what would move — every purchase of the
+  merchant, in every month, from which category, said under the pills — and only *Move to
+  \<category\>* writes (`confirm.refile`, `POST /api/refile`, a look and then the write, as closing
+  an account); the page is then drawn again in place. One purchase alone is never filed apart from
+  its merchant (the maintainer, 2026-12-16: by merchant only). Under the side-by-side columns the
+  card sits under its row, not beside the list, which has no room for it. Opened as a file, the rows
+  open nothing and one line under the list says to open the app. This replaced the monthly
+  import's folded *Change a merchant filed earlier* list, so the change has one place.
 - **Subscriptions** follows no time.
 - No transactions page: a month's purchases are reached through a category on Monthly spending.
 
