@@ -6,6 +6,13 @@
   redrew in place but kept the old view of which months were complete. A month could still be
   marked as missing a statement, and a year of subscriptions and Budget's count of full months
   could be off until the page was reloaded.
+- **A bank download's purchases are asked about and counted.** An OFX or CSV download names a
+  purchase by its payee alone ("CORNER BAKERY"), and such a row was left without a type: out of
+  spending, and in the app nothing asked. It is now a purchase from that payee: a new one asked
+  on its card, a known one filed in its category.
+- **Taking a file of another kind for a known account no longer imports it at once.** The press,
+  now *Use this kind*, changes what the account is asked for; the file is then checked with the
+  rest, its questions on their cards, before Import writes it.
 
 ## 1.11.3 — 2026-12-16
 

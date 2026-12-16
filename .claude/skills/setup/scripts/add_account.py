@@ -561,9 +561,11 @@ def switch_format(root, file, write=False, say=None):
     maintainer; until then such a file could never be imported, and the app's import moved it to
     the Trash). A document for it is added, reading into the account's own ledger; a document of
     the other kind that carried this account alone ends at its last month filed (`until`), so it
-    is no longer asked for; then the import reads the file. The account's history is untouched.
-    Returns `done` ("switched"), `key` (the account), `doc` (the new document), `ended` (the
-    documents given an `until`) and `import`."""
+    is no longer asked for. The account's history is untouched. Nothing is imported here: the file
+    is now the account's like any other, and the check reads it, with its questions on their cards,
+    before the import writes (2026-12-16, testing 1.11.3: it imported at once, past every card).
+    Returns `done` ("switched"), `key` (the account), `doc` (the new document) and `ended` (the
+    documents given an `until`)."""
     import identify  # noqa: E402  update-dashboard/scripts
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
@@ -625,7 +627,7 @@ def switch_format(root, file, write=False, say=None):
     for d, m in ends:
         emit(f"  {d['key']!r} is no longer asked for after {m}, its last month filed")
     if not write:
-        emit("\n  nothing written. Run with --write to apply; the import reads the file then.")
+        emit("\n  nothing written. Run with --write to apply; the check reads the file after it.")
         return verbs.result(res, 0, lines)
     if x.get("ofxId"):
         acc["ofxId"] = x["ofxId"]
@@ -641,10 +643,9 @@ def switch_format(root, file, write=False, say=None):
     fj.setdefault("filed", {}).setdefault(doc["key"], [])
     jsave(fp, fj)
     res["done"], res["written"] = "switched", True
-    import update  # noqa: E402  update-dashboard/scripts
-    r2 = update.run(root, write=True, say=emit, leave_unnamed=True)
-    res["import"] = verbs.public(r2)
-    return verbs.result(res, r2["rc"] if r2["rc"] in (0, 2) else r2["rc"], lines)
+    emit(f"\n  → {doc['key']!r} reads {os.path.basename(path)} from now on. The check reads it next "
+         f"(update.py . without --write, then --write with the answers).")
+    return verbs.result(res, 0, lines)
 
 
 def main(argv):

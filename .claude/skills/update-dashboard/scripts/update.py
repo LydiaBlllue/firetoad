@@ -1174,6 +1174,14 @@ def plan_ledger(ws, plan, acc, doc, part, end):
         amt = round(float(r["amount"]), 2)
         bal = round(float(r["balance"]), 2) if r.get("balance") is not None else round(bal + amt, 2)
         t, label, ask = type_row(ws, acc, r["description"], amt, r["date"], part.get("holder"))
+        if not t and not ask and amt < 0 and doc.get("parser") in ("ofx", "csv"):
+            # A bank's download names a purchase by its payee alone ("CORNER BAKERY", where its PDF
+            # says "Debit Card Purchase, ..."): money out nothing else here names — not a transfer,
+            # a bill, rent or cash, which type_row has looked for — is a purchase from that payee,
+            # filed as a card's is: a new merchant asked on its card, a known one filed by its
+            # category. It was left untyped, out of spending, and in the app nothing asked
+            # (2026-12-16, testing 1.11.3: an OFX for an account whose statements were PDFs).
+            t, label = "Debit purchase", "Debit purchase — " + merchant_key(merchant_of_debit(r["description"])).title()
         if ask:
             # the account by its key, beside the words: a name can come to be shared (2026-12-16,
             # testing 1.11.2: an old "Chequing statement" named the Wealthsimple Chequing once

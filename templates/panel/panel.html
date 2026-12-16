@@ -1167,8 +1167,10 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           setBusy(false);
           var res = job.result || {};
           if (job.error || !res.written) { again(T.failed_lines); return; }
+          // the file is the account's now: the check reads it, its questions on their cards, and
+          // Import writes (2026-12-16: the switch imported at once, past every card)
           msg.textContent = fmtS(T.fmt_done, {fmt: box.getAttribute('data-fmt')});
-          var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };
+          var on = el('button', 'btn sm primary', esc(T.fmt_go)); on.type = 'button'; on.onclick = function(){ goTo('v2'); };
           yes.remove(); box.appendChild(on);
         });
       }).catch(function(e){ setBusy(false); again(String(e)); });
