@@ -110,7 +110,12 @@ sandbox and iOS refuse those — hands in its own with `host.provide` before the
 update-dashboard scripts) makes it one writer at a time **through either door** — the app takes
 it around every verb, and `update`, `confirm` and `balance` refuse to write while another live
 process holds it — and its log is `.firetoad/log/` (both ignored by git). The dashboard's header
-counts the answers waiting and links to `/panel` when the app serves the page. The selftest's *local app*
+counts the answers waiting and links to `/panel` when the app serves the page. **The dashboard is
+the app's screen too** (2026-12-16, the maintainer: FIRE Toad is no longer only a dashboard): any
+page may carry a control that changes data, and every one goes through the same door — `appPost`
+sends one request to a route here, which calls the script, and `appRefresh` then shows what the
+files say. The page asks `servedByApp` once whether the app serves it; check_design S15 fails a
+second request, reload or test written beside them. The selftest's *local app*
 check imports the same month through `update.py --write` and through `POST /api/import` and
 expects identical `findata/` and `archive/`, with one statement uploaded and one balance typed
 through the app. Both doors are the same code, so a change to the import is made once, in the

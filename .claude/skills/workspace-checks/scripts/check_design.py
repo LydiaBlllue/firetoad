@@ -818,6 +818,21 @@ def check(path):
             (err if RELEASE else note)("S14", "the pictures in docs/screens/ were taken from an older page — "
                                        "retake them: python3 tools/demo.py . --shots-only")
 
+    # -- S15 every change the page makes goes through the app, by one door (2026-12-16) ------
+    # The page is the app's screen and may change data, but only by asking the app (CLAUDE.md, "What
+    # the chat can change"): one POST in appPost, one way back to what the files say in appRefresh,
+    # and one test of whether the app serves the page. Until 2026-12-16 each button wrote its own
+    # request and its own reload, and the test was written out seven times; a second copy is where
+    # the next change goes stale (DESIGN.md, "Changing data from the page").
+    if is_main and os.path.exists(tpl):
+        for what, pat, door in (('a POST', r'method:\s*"POST"', "appPost"),
+                                ("location.reload()", r'location\.reload\(', "appRefresh"),
+                                ("the served-by-app test", r'\\/t\\/\[\^/\]\+\\/', "servedByApp")):
+            n = len(re.findall(pat, code))
+            if n != 1:
+                err("S15", f"{what} is written {n} times in the page code; it belongs in {door} alone, "
+                           "and every change the page makes goes through it (DESIGN.md, Changing data from the page)")
+
     # -- §5b one fact per line, no "·" chains -------------------------------
     for line, s in js_strings(src):
         if re.search(r'<[a-z/]', s) or "class=" in s:
