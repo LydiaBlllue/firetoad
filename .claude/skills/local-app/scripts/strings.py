@@ -126,6 +126,8 @@ S = {
     "c_purchases": {"en": "{n} purchases", "zh": "{n} 笔消费", "fr": "{n} achats"},
     "c_refunds_one": {"en": "{n} refund", "zh": "{n} 笔退款", "fr": "{n} remboursement"},
     "c_refunds_many": {"en": "{n} refunds", "zh": "{n} 笔退款", "fr": "{n} remboursements"},
+    "r_later_one": {"en": "{n} file was added after the check and is left for the next one: check again to read it", "zh": "{n} 个文件是检查之后放进来的，这次没有导入：再检查一次就会读", "fr": "{n} fichier a été ajouté après la vérification et attend la prochaine : vérifiez de nouveau pour le lire"},
+    "r_later_many": {"en": "{n} files were added after the check and are left for the next one: check again to read them", "zh": "{n} 个文件是检查之后放进来的，这次没有导入：再检查一次就会读", "fr": "{n} fichiers ont été ajoutés après la vérification et attendent la prochaine : vérifiez de nouveau pour les lire"},
     "r_by_hand_one": {"en": "{n} file no program can read: a person has to", "zh": "{n} 个文件程序读不了，得人来读", "fr": "{n} fichier qu’aucun programme ne peut lire : une personne doit le faire"},
     "r_by_hand_many": {"en": "{n} files no program can read: a person has to", "zh": "{n} 个文件程序读不了，得人来读", "fr": "{n} fichiers qu’aucun programme ne peut lire : une personne doit le faire"},
     "r_untyped_one": {"en": "{n} row nobody could type", "zh": "{n} 行没人认得出是什么", "fr": "{n} ligne que personne n’a pu classer"},
@@ -582,7 +584,7 @@ def full_stop(lang):
 # The strings the page needs after load (progress hints, prompts): each key once
 # (tests/test_panel_words.py).
 JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
-        "r_by_hand", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "bal_ask", "bal_go", "bal_bad",
+        "r_by_hand", "r_later", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "bal_ask", "bal_go", "bal_bad",
         "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
         "r_raw",
         "q_paid_to", "q_skip", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "unanswered_keep", "own_account", "spent_it", "lent_it", "lent_to", "lent_ph", "lent_save", "lent_need", "spent_on", "save_answers", "go", "dry_hint",

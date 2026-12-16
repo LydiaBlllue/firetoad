@@ -154,7 +154,7 @@ def need_table(lang, st, base=""):
             else:
                 line(b["bank"], name, done_said(lang), "done")
     for x in st.get("exports") or []:
-        name = languages.own(x, "key", lang)
+        name = doc_word(lang, x, x.get("kind"))
         if x["state"] == "ok":
             line(x["from"], name, done_said(lang), "done"); continue
         if x["state"] == "inbox":
@@ -281,6 +281,26 @@ def export_new(lang, r, reg, fresh, shown):
     return "".join(out)
 
 
+def doc_word(lang, doc, kind=None):
+    """A document's own word in the user's language: its `translations`, else — a broker's file
+    the tool itself named (add_account.EXPORT_DOCS) — the tool's, which a register written before
+    the tool had them does not carry (2026-12-16, testing 1.11.2: in Chinese, step 1 said
+    "Wealthsimple Activities" and "Holdings"). A word the user typed stays as typed."""
+    said = languages.own(doc, "key", lang)
+    std = add_account.EXPORT_DOCS.get(kind or identify.export_of(doc or {}) or "")
+    if said == (doc or {}).get("key") and std and std["key"] == said:
+        said = languages.own(std, "key", lang)
+    return said
+
+
+def doc_label(lang, doc, accounts):
+    """What step 1 says a file was read as: one account's statement is that account (names.py),
+    any other '<bank> <document>' in the user's language (identify.label, said in the panel's)."""
+    if len(doc.get("covers") or []) == 1 and any(a.get("key") == doc["covers"][0] for a in accounts or ()):
+        return identify.label(doc, accounts)
+    return f"{doc.get('ep', '')} {doc_word(lang, doc)}".strip()
+
+
 def export_label(lang, path):
     """What a broker's file with no document yet is: '<broker> <document>' in the user's
     language, the document the import writes for it (add_account.EXPORT_DOCS)."""
@@ -316,7 +336,8 @@ def drop_zone(lang, st, root):
         if r["label"]:
             ready += 1
             more = export_new(lang, r, reg, fresh, shown) if identify.export_of(r["doc"] or {}) else ""
-            items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(r["label"])}{more}</td>{rm}</tr>')
+            said = doc_label(lang, r["doc"], reg.get("accounts") or []) if r["doc"] else r["label"]
+            items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(said)}{more}</td>{rm}</tr>')
         elif r["code"] == "new_export" and export_label(lang, r["path"]):
             ready += 1                  # its first file: the import adds the account and the document
             items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(export_label(lang, r["path"]))}'
@@ -413,9 +434,10 @@ def option_label(lang, c):
 
 
 def doc_names(root):
-    """The import names a statement by its document without the number ("Chequing statement to
+    """The import named a statement by its document without the number ("Chequing statement to
     Sep 5"); the panel names it the way step 1 does, as its account ("Primary Chequing ·4471",
-    names.py), so a card says which account, not which kind (2026-11-17, 2026-12-11)."""
+    names.py), so a card says which account, not which kind (2026-11-17, 2026-12-11). A word two
+    documents share maps to "": it names no account, and none is said (2026-12-16)."""
     try:
         reg = json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))
     except (OSError, ValueError):
@@ -426,8 +448,8 @@ def doc_names(root):
         short = re.sub(r"\s*\d+$", "", k)
         out.setdefault(short, []).append(d)
     accounts = reg.get("accounts") or []
-    return {short: identify.label(ds[0], accounts) for short, ds in out.items()
-            if len(ds) == 1 and identify.label(ds[0], accounts) != short}
+    return {short: identify.label(ds[0], accounts) if len(ds) == 1 else "" for short, ds in out.items()
+            if len(ds) > 1 or identify.label(ds[0], accounts) != short}
 
 
 def qdata(q, lang="en", names=None, root=None):
@@ -435,15 +457,29 @@ def qdata(q, lang="en", names=None, root=None):
     share is computed from. The page groups them — money first, then the merchants with a
     suggestion, then the unknown ones as cards by amount."""
     items = []
+    try:
+        accounts = json.load(open(layout.path(root, "accounts.json"), encoding="utf-8")).get("accounts") or [] if root else []
+    except (OSError, ValueError):
+        accounts = []
+    by_key = {a.get("key"): a for a in accounts if a.get("key")}
+    by_ledger = {a.get("ledger"): a for a in accounts if a.get("ledger")}
     for it in (q or {}).get("items") or []:
         d = dict(it)
         d["choices"] = choices_for(it)
         if it.get("credit") and d.get("suggest"):
             d["suggest"] = confirm.INCOMING.get(d["suggest"], d["suggest"])
         d["text"] = say(lang, it)
+        # which account, said once: by its key (the import writes it beside each row's question),
+        # else by the ledger a credit lands in, else by the statement's words when only one
+        # document has them; a word two documents share names none, and nothing is said rather
+        # than the wrong one (2026-12-16, testing 1.11.2)
+        cr = it.get("credit")                       # the row a credit lands on, or only "money in"
+        acc = by_key.get(it.get("account")) or by_ledger.get(cr.get("ledger") if isinstance(cr, dict) else None)
         m = re.match(r"^(.*) statement to ", str(it.get("source") or ""))
-        if m and (names or {}).get(m.group(1)):
-            d["acct"] = names[m.group(1)]
+        if acc:
+            d["acct"] = naming.account(acc)
+        elif m:
+            d["acct"] = (names or {}).get(m.group(1), m.group(1))
         d["labels"] = {c: option_label(lang, c) for c in d["choices"]}
         d["labels"].update({x: option_label(lang, x) for x in (d.get("default"), d.get("suggest")) if x})
         items.append(d)
