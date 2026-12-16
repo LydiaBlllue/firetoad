@@ -303,6 +303,27 @@ def doc_label(lang, doc, accounts):
     return f"{doc.get('ep', '')} {doc_word(lang, doc)}".strip()
 
 
+def new_format_row(lang, r, reg, rm):
+    """A file of an account the register has, of a kind none of its documents reads (identify
+    `new_format`): one button, Import, which adds the document, ends the other kind and imports
+    the file (add_account.switch_format, /api/account choice "switch"); the sentence beside it says
+    the account is asked for this way from now on. The kind last confirmed is the account's: a PDF
+    brought again later is confirmed the same way (2026-12-16, the maintainer: confirm, no second
+    question). Remove beside it, as on every file. It was never importable, and the import binned it."""
+    accts = reg.get("accounts") or []
+    acc = next((a for a in accts if a.get("key") == r["acct"]), {})
+    fam = lambda d: identify._family(d.get("parser")) or ("csv" if (d.get("file") or "").lower().endswith(".csv") else None)
+    old = sorted({fam(d) for d in reg.get("documents", []) if r["acct"] in (d.get("covers") or []) and fam(d)})
+    new = "ofx" if r.get("kind") == "ofx" else "pdf" if r.get("kind") == "statement" else "csv"
+    said = t(lang, "fmt_is", acct=naming.account(acc), fmt=t(lang, "fmt_" + new))
+    ask = t(lang, "fmt_ask", old=t(lang, "list_sep").join(t(lang, "fmt_" + o) for o in old if o != new) or t(lang, "fmt_pdf"))
+    n = r["name"]
+    return (f'<tr class="asks" data-check-file="asks"><td>{e(n)}</td><td class="is">{e(said)}<small>{e(ask)}</small>'
+            f'<div class="fmt" data-file="{e(n)}" data-fmt="{e(t(lang, "fmt_" + new))}">'
+            f'<button type="button" class="btn sm primary" data-switch>{e(t(lang, "fmt_yes"))}</button>'
+            f'<span class="note"></span></div></td>{rm}</tr>')
+
+
 def export_label(lang, path):
     """What a broker's file with no document yet is: '<broker> <document>' in the user's
     language, the document the import writes for it (add_account.EXPORT_DOCS)."""
@@ -353,6 +374,9 @@ def drop_zone(lang, st, root):
             # (identify.never), grey, and the import moves it to the Trash; a PDF this computer
             # cannot read yet, grey, kept; and a file the user can name, a question, in amber.
             why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else ""
+            if r["code"] == "new_format" and r.get("acct"):
+                items.append(new_format_row(lang, r, reg, rm))
+                continue
             if identify.never(r, reg):
                 items.append(f'<tr class="never" data-check-file="never"><td>{e(n)}</td><td class="is">{e(t(lang, "file_never"))}'
                              f'<small>{e(t(lang, "sentence_gap").join(x for x in (why, t(lang, "file_never_bin")) if x))}</small></td>{rm}</tr>')

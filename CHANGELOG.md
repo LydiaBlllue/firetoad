@@ -7,6 +7,10 @@
   merchant, in every month, and how much leaves which category. Only then does *Move to …* change
   it, and the page redraws with the new numbers. This replaces the list hidden at the bottom of the
   monthly import's second step.
+- **A file of an account you already have, in another format, is imported on one press.** An OFX
+  download for an account whose statements came as PDFs said it could not be imported, and the
+  import moved it to the Trash. Its row now names the account and has Import: the account is
+  asked for this kind of file from then on. The two may take turns, each change one press.
 - **A US-dollar bank download chosen at setup is set up in US dollars.** The currency chosen
   beside a bank's CSV on the setup's accounts screen was kept by row and never reached the build,
   so the account was made in Canadian dollars.

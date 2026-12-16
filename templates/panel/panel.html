@@ -1153,6 +1153,27 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   function money2(v){ var n = Number(v); return (n < 0 ? '−' : '') + cash(n, 2); }
   // .ask[data-file]: a question card says its own question in a div.ask too ("What did you buy here?")
   document.querySelectorAll('.ask[data-file]').forEach(function(box){ wireAsk(box); });
+  // A known account's file of a new kind (identify new_format, 2026-12-16): Import adds the
+  // document, ends the other kind and imports the file (add_account.switch_format); Remove is beside it.
+  document.querySelectorAll('.fmt[data-file]').forEach(function(box){
+    var file = box.getAttribute('data-file'), msg = box.querySelector('.note'), yes = box.querySelector('[data-switch]');
+    var again = function(text){ yes.disabled = false; msg.className = 'note bad'; msg.textContent = text; };
+    yes.onclick = function(){
+      if (running) return;
+      yes.disabled = true; msg.className = 'note'; msg.textContent = T.attach_running; setBusy(true);
+      api('POST', '/api/account', {file: file, choice: 'switch'}).then(function(p){
+        if (!p.ok) { setBusy(false); again(errSaid(p, 'HTTP ' + p.status)); return; }
+        follow(function(job){
+          setBusy(false);
+          var res = job.result || {};
+          if (job.error || !res.written) { again(T.failed_lines); return; }
+          msg.textContent = fmtS(T.fmt_done, {fmt: box.getAttribute('data-fmt')});
+          var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };
+          yes.remove(); box.appendChild(on);
+        });
+      }).catch(function(e){ setBusy(false); again(String(e)); });
+    };
+  });
   function wireAsk(box){
     var file = box.getAttribute('data-file'), sel = box.querySelector('select'), go = box.querySelector('button'), msg = box.querySelector('.note');
     go.onclick = function(){
