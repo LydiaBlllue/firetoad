@@ -302,6 +302,37 @@ class TheBalanceSaidInTheApp(unittest.TestCase):
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
         self.assertIn("rbox.querySelectorAll('.bal-ask input[data-key]')", page)     # and the page sends both
 
+    def test_an_import_whose_questions_the_page_never_drew_is_refused(self):
+        # the look after a balance was drawn without its cards, and Import sent no answers: every
+        # question was confirmed with its default, and never asked again (2026-12-15, 1.11.1)
+        import server
+        from unittest import mock
+        app = server.App(tempfile.mkdtemp())
+        app.look = {"fp": (), "result": {"questions": {"items": [{"key": "m1"}, {"key": "m2"}]}}}
+        with mock.patch.object(server.App, "start_job", return_value=("job", False)) as job:
+            with self.assertRaises(server.NotShown):
+                app.do_import(True, answers={}, shown=0)
+            with self.assertRaises(server.NotShown):
+                app.do_import(True, answers={}, shown=1)              # an earlier card, not the look's
+            job.assert_not_called()
+            app.do_import(True, answers={}, shown=2)              # drawn, and the cards left alone
+            app.do_import(True, answers={})                       # a caller that does not say: as before
+        self.assertEqual(job.call_count, 2)
+        app.look = {"fp": (), "result": {"questions": {"items": []}}}
+        with mock.patch.object(server.App, "start_job", return_value=("job", False)):
+            app.do_import(True, answers={}, shown=0)              # nothing to ask, nothing refused
+
+    def test_every_look_the_page_starts_draws_its_questions(self):
+        # the look the page runs by itself and the one run again with a balance end in one place,
+        # which loads the page again when the look asks something (panel.html lookDone)
+        import re
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        looks = re.findall(r"start\('/api/import', \{write: false[^}]*\}, T\.dry_hint, function\(job\)\{ (\w+)\(", page)
+        self.assertEqual(len(looks), 2, looks)
+        self.assertEqual(set(looks), {"lookDone"})
+        self.assertIn("shown: (Q.items || []).length", page)
+        self.assertIn("(r.error || {}).type === 'NotShown') { goTo('v2')", page)
+
 
 class TwoAccountsInOneDownload(unittest.TestCase):
     """A cash download with a chequing account and a US-dollar one, both typed at setup with no

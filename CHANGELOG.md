@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **After you type a balance the import asks for, its questions are shown.** Checking again
+  with the balance found new merchants to ask about, but the page drew no cards for them, and
+  Import filed each one with its default without asking — for good. The page now loads again
+  with the questions, and an import whose questions the page did not show is refused and the
+  page loads again with them.
 - **The self-test's walk through the question cards no longer stops on a busy computer.** When a
   card it pressed was slow to leave, it pressed again whatever skip button it found, and waited
   half a minute for one when the cards had ended. It now presses only inside the card it
