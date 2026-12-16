@@ -589,8 +589,10 @@
 - **Changing data from the page** (2026-12-16, the maintainer: FIRE Toad is no longer only a
   dashboard). The page is the app's screen, so a number may be changed where it is read — any
   page may carry the control. Every such control asks the app: one request to the script that
-  owns the change (`appPost`), then the page shows what the files now say (`appRefresh`); the page
-  never writes a file itself (S15). Opened as a file or as the demo on the website, the control is
+  owns the change (`appPost`), then the page shows what the files now say (`appRefresh`): it takes
+  the values `rebuild.py` writes into its file from the app (`GET /api/data`) and is drawn again
+  where it is — the page, the month, how far down — never loaded again, which flashed and went
+  back to the top (2026-12-16). The page never writes a file itself (S15). Opened as a file or as the demo on the website, the control is
   greyed or hidden and one line says it works with the app, as in Settings.
 
 ## 5a. The top of the page, and the page header
@@ -626,18 +628,17 @@
 - **Checks never appear on the page.** A page whose checks fail is not built.
 - **The page's day is today's** (2026-12-04). Its "today" is the day it was built,
   and the app builds it for today before serving it. A page left open past midnight would go on
-  counting ages, the month and what is due from yesterday, so — served by the app — it loads
-  itself again the next time it is looked at on a later day, once the app has answered, and
-  says nothing: what the app can do by itself is not asked of the user (chosen over a line
+  counting ages, the month and what is due from yesterday, so — served by the app — it takes
+  today's from the app and is drawn again where it is the next time it is looked at on a later
+  day, once the app has answered, and says nothing: what the app can do by itself is not asked of the user (chosen over a line
   with *Reload* on it, which a user who keeps the tab open would have met every morning).
   Only a page the app could not build for today — the folder's data is newer than the app, or
   an import is running — says so, in one line under the heading: `This page still takes Dec 4
   as today and cannot be updated to today yet. Your data is not affected. Reload it later.`
   Such a page does not load itself again. The line names the day by what the page takes as
   today, never as *data as of*: that phrase is the header's, for how far the statements reach.
-  The demo, the website and a page opened from disk never reload and never say it. Given up:
-  the place on the page when it reloads (the page and its switches are kept, the scroll is
-  not), and a reason in the line — a folder newer than the app is explained on the panel only.
+  The demo, the website and a page opened from disk never do it and never say it. Given up: a
+  reason in the line — a folder newer than the app is explained on the panel only.
 
 ## 5b. How copy is written
 

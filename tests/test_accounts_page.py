@@ -59,7 +59,7 @@ class ThePage(unittest.TestCase):
         self.assertIn("!docDone(r)", fn("headerLine"))
 
     def test_the_page_does_not_decide_which_documents_ended(self):
-        self.assertRegex(PAGE, r"(?m)^const DOC_ENDED = \{\};$")          # rebuild.py fills it (live.py)
+        self.assertRegex(PAGE, r"(?m)^let DOC_ENDED = \{\};$")          # rebuild.py fills it (live.py)
         self.assertNotIn("covers.every", PAGE)
         self.assertNotIn("r.until", PAGE)                                 # nor reads a document's last month itself
         self.assertEqual(PAGE.count("DOC_ENDED["), 3)                     # the two questions, each asking it

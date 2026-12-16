@@ -84,6 +84,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                            selfupdate (app.py hooks)    {"install": true}: Update Now — download and check the
                                                         newest version, then quit and open it (packaged app)
   POST /api/sync           tools/sync.py                refreshes the folder's copy from the app's (a job)
+  GET  /api/data           rebuild.derive               what the dashboard is built with, but its words: the page
+                                                        takes it after a change and draws itself again in place
   GET  /api/events         server-sent events of the running job: line / done
   GET  /api/job            the running or last job: its lines so far and, when done, its result
   GET  /api/ping           keeps the server alive
@@ -630,6 +632,20 @@ class App:
             raise ValueError("key and amount are needed")
         return self.start_job("balance", True,
                               lambda say: verbs.public(balance.run(self.root, str(key), amount, asof=asof or None, write=True, say=say)))
+
+    def do_data(self):
+        """What the dashboard is built with, now: rebuild.derive on the folder — what rebuild.py
+        writes into the page's file — but the words (STR), which a change never moves (2026-12-16).
+        The page takes it after every change it makes (appRefresh) and draws itself again where it
+        is, instead of being loaded again. None when the folder's data is a newer shape than this
+        app builds, or a job is writing: the page is then loaded again, as before."""
+        if self.tool and self.tool.get("state") == "newer":
+            return None
+        if self.job is not None and not self.job.done.is_set():
+            return None
+        out = rebuild.derive(rebuild.load(self.root))
+        out.pop("STR", None)
+        return out
 
     def do_account_state(self):
         return verbs.public(add_account.run(self.root))
@@ -1207,6 +1223,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, confirm.merchants(app.root), t0)
             if path == "/api/job":
                 return self._json(200, True, app.job.public() if app.job else None, t0)
+            if path == "/api/data":
+                data = app.do_data()
+                if data is None:
+                    return self._json(409, False, {"type": "Busy", "text": "the page is loaded again instead"}, t0)
+                return self._json(200, True, data, t0)
             if path == "/api/ai":
                 return self._json(200, True, ai.status(app.root), t0)
             if path == "/api/updates":

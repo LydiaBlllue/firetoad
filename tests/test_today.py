@@ -30,7 +30,7 @@ import rebuild  # noqa: E402
 import server  # noqa: E402
 from clock import clock  # noqa: E402
 
-DAY = re.compile(r'const TODAY = "(\d{4}-\d{2}-\d{2})"')
+DAY = re.compile(r'(?m)^let TODAY = "(\d{4}-\d{2}-\d{2})"')     # as rebuild.py writes it (rebuild.DECL)
 
 
 def page_at(d, day, before=0):

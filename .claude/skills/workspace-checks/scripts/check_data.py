@@ -103,17 +103,23 @@ def foreign_in_home(root):
     return round(fj["total"] * r) if r else 0
 
 
-def const_field(src, const, field):
-    """One field out of `const NAME = {...}` on a single line, matched by NAME rather than by the
-    order the fields happen to be written in. Positional regexes broke the moment FOREIGN gained
-    currency / symbol / label (2026-09-09), which is the sort of edit a checker should survive."""
-    blk = re.search(r"const " + const + r" = \{[^\n]*", src)
-    if not blk:
+def baked(src, name):
+    """A constant as the built page carries it, read the way rebuild.py writes it (rebuild.baked);
+    None when the page has none. No checker reads a constant with a pattern of its own: each one
+    broke when the page's way of writing them changed (FOREIGN gained fields, 2026-09-09; `const`
+    became `let`, 2026-12-16)."""
+    import rebuild
+    try:
+        return rebuild.baked(src, name)
+    except (KeyError, ValueError):
         return None
-    # The key may be bare (`asof:`) in a hand-written literal or quoted (`"asof":`) once
-    # rebuild.py writes the constant as JSON; both are the same field.
-    m = re.search(r'"?\b' + field + r'"?\s*:\s*"?([\d.\-]+)"?', blk.group(0))
-    return m.group(1) if m else None
+
+
+def const_field(src, const, field):
+    """One field of a constant the page carries, as text (None when either is missing)."""
+    v = baked(src, const)
+    x = v.get(field) if isinstance(v, dict) else None
+    return None if x is None else str(x)
 
 
 def brand(note):
@@ -597,7 +603,7 @@ def check(root):
     hp = load(root, "investment_history.json")
     if os.path.exists(dash) and hp:
         src = open(dash, encoding="utf-8").read()
-        inv = json.loads(re.search(r'^const INVEST = (\{.*\});$', src, re.M).group(1))
+        inv = baked(src, "INVEST") or {}
         # No snapshots yet means no import has happened; there is nothing to disagree with.
         snaps = json.load(open(hp, encoding="utf-8"))["snapshots"]
         snap = snaps[-1] if snaps else None
@@ -665,12 +671,11 @@ def check(root):
             if not os.path.exists(f):
                 continue
             fsrc = open(f, encoding="utf-8").read()
-            m = re.search(r'^const ' + const + r' = (\{.*?\});', fsrc, re.M)
-            if not m:
+            got = baked(fsrc, const)
+            if got is None:
                 err("D17", f"{os.path.basename(f)} has no {const} constant — it is typed in "
                            f"somewhere instead of being read from {srcfile}")
                 continue
-            got = json.loads(m.group(1))
             if got != want:
                 diff = [k for k in set(got) | set(want) if got.get(k) != want.get(k)]
                 err("D17", f"{os.path.basename(f)} {const} disagrees with {srcfile} on "
@@ -782,16 +787,16 @@ def check(root):
     # statement reconciliation.
     if os.path.exists(dash):
         src = open(dash, encoding="utf-8").read()
-        m = re.search(r'const SPENDING = (\[.*?\]);', src, re.S)
+        page_rows = baked(src, "SPENDING")
         sp = load(root, "spending.csv")
-        if m and sp:
+        if page_rows is not None and sp:
             def key(d, a_, n):
                 return (d, round(float(a_), 2), re.sub(r"\s*\[[^\]]+\]\s*$", "", n).strip())
             with open(sp, encoding="utf-8") as fh:
                 csv_rows = collections.Counter(key(r["date"], r["amount"], r["note"])
                                                for r in csv.DictReader(fh))
             dash_rows = collections.Counter(key(e["date"], e["amount"], e["note"])
-                                            for e in json.loads(m.group(1)))
+                                            for e in page_rows)
             for k in csv_rows - dash_rows:
                 err("D12", f"spending.csv has {k[0]} ${k[1]:,.2f} {k[2][:38]} but the dashboard does not")
             for k in dash_rows - csv_rows:
@@ -809,10 +814,10 @@ def check(root):
     if fp and os.path.exists(dash):
         src = open(dash, encoding="utf-8").read()
         fj = json.load(open(fp, encoding="utf-8"))
-        m = re.search(r'^const FUNDS = (\{.*?\});$', src, re.M)
-        if not m:
+        page_funds = baked(src, "FUNDS")
+        if page_funds is None:
             err("D13", "funds.json exists but the dashboard has no FUNDS constant", "build")
-        elif json.loads(m.group(1)) != fj:
+        elif page_funds != fj:
             err("D13", "dashboard FUNDS differs from findata/funds.json -- rebuild the page", "build")
         else:
             note("D13", "funds.json and the dashboard FUNDS constant agree")
@@ -906,15 +911,15 @@ def check(root):
     if ap:
         aj = json.load(open(ap, encoding="utf-8"))
         if os.path.exists(dash):
-            m2 = re.search(r'^const ACCT = (\{.*?\});$', open(dash, encoding="utf-8").read(), re.M | re.S)
-            if not m2:
+            page_acct = baked(open(dash, encoding="utf-8").read(), "ACCT")
+            if page_acct is None:
                 err("D14", "accounts.json exists but the dashboard has no ACCT constant", "build")
             # the page's copy carries each name as shown (`shown`, names.py), whether a document
             # is a broker's export (`brokerFile`, identify.py) and whether it is owed each month
             # (`monthly`, live.py), which the register never stores: everything else is the
             # register's, as is
             elif (lambda pa: dict(pa, **{k: [{f: v for f, v in r.items() if f not in ("shown", "brokerFile", "monthly")} for r in pa.get(k) or []]
-                                         for k in ("accounts", "documents") if k in pa}))(json.loads(m2.group(1))) != aj:
+                                         for k in ("accounts", "documents") if k in pa}))(page_acct) != aj:
                 err("D14", "dashboard ACCT differs from findata/accounts.json -- rebuild the page", "build")
         # A Chinese proper noun inside an English sentence is fine and already appears elsewhere
         # (a bank's name, a fund house, fund names). A Chinese *sentence* on an English page is not. Judge by
@@ -1032,15 +1037,15 @@ def check(root):
         # column of ticks nobody asked for, or a source that can never be marked as filed.
         if os.path.exists(dash):
             src = open(dash, encoding="utf-8").read()
-            m3 = re.search(r'^const SUBMITTED = (\{.*?\});$', src, re.M | re.S)
-            if m3:
-                sub = set(json.loads(m3.group(1)))
+            page_sub = baked(src, "SUBMITTED")
+            if page_sub is not None:
+                sub = set(page_sub)
                 need = {d["key"] for d in docs if not d.get("optional")}
                 for k in sub - set(dkeys):
                     err("D14", f"SUBMITTED has '{k}' but no document by that name")
                 for k in need - sub:
                     warn("D14", f"document '{k}' has no SUBMITTED row, so it can never be ticked")
-            if not re.search(r'^const SOURCES = ACCT\.documents', src, re.M):
+            if not re.search(r'\bSOURCES = ACCT\.documents', src):
                 err("D14", "SOURCES must be derived from ACCT.documents, not written out again")
         # Archive tags: the naming convention YYYYMMDD_<tag>_<original>. The list used to be
         # hand-copied into SKILL.md and lost three tags within a day of being written, so it

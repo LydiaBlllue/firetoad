@@ -1118,9 +1118,16 @@ def wanted(out, which):
 
 
 # ---------------------------------------------------------------- splicing
+# How the page declares a constant this script writes: `let`, so the page can take the same values
+# again from the app after a change without being loaded again (GET /api/data, 2026-12-16; `const`
+# until then, still read from a page an older version built). Every reader of a built page reads a
+# constant through span() or baked(), never with a pattern of its own.
+DECL = r'^(?:let|const) '
+
+
 def span(src, name):
-    """Byte range of the literal after `const NAME = `, string- and escape-aware."""
-    m = re.search(r'^const ' + name + r'\s*=\s*', src, re.M)
+    """Byte range of the literal after `let NAME = `, string- and escape-aware."""
+    m = re.search(DECL + name + r'\s*=\s*', src, re.M)
     if not m:
         raise KeyError(name)
     i = m.end()
@@ -1144,8 +1151,14 @@ def span(src, name):
     raise ValueError(name)
 
 
+def baked(src, name):
+    """The value of one constant as a built page carries it; KeyError when the page has none."""
+    a, b = span(src, name)
+    return json.loads(src[a:b])
+
+
 def apply_one(src, name, want):
-    """Replace the literal after `const NAME =` with `want` as JSON. Returns (src, message|None).
+    """Replace the literal after `let NAME =` with `want` as JSON. Returns (src, message|None).
     A current literal that is not JSON (a JavaScript object with bare keys, or comments inside)
     counts as different: the first rebuild after the shape change rewrites it."""
     a, b = span(src, name)
@@ -1205,7 +1218,7 @@ def emptied(src, names):
         except KeyError:
             continue
         src = src[:a] + json.dumps(empty_like(names[name])) + src[b:]
-        m = re.search(r'^const ' + name + r'\s*=\s*[^;\n]*;([ \t]*//[^\n]*)', src, re.M)
+        m = re.search(DECL + name + r'\s*=\s*[^;\n]*;([ \t]*//[^\n]*)', src, re.M)
         if m:
             src = src[:m.start(1)] + src[m.end(1):]
     return src
@@ -1320,14 +1333,14 @@ def run(root, write=False, template=None, say=None):
                 try:
                     tsrc, _ = apply_one(tsrc, name, val)
                 except KeyError:
-                    skipped.append(f"{name}: no `const {name} =` in templates/dashboards/{tname}")
+                    skipped.append(f"{name}: no `let {name} =` in templates/dashboards/{tname}")
             try:
                 src2, msg = apply_one(src, name, val)
             except KeyError:
                 if tsrc is None:
                     # Not silent: a constant this script believes it maintains, that the page does
                     # not expose under that exact name, is a sync doing nothing at all.
-                    skipped.append(f"{name}: no `const {name} =` in {fn}")
+                    skipped.append(f"{name}: no `let {name} =` in {fn}")
                 else:
                     changes.append(f"{name}: new on this page")
                 continue

@@ -839,8 +839,8 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 // money and percentages, how it sorts, which counts it says in the singular, and whether it is
 // full (in the language list) or a draft (reached by ?lang= only). No code below asks which
 // language the page is in (check_design S11): it reads LANGS[LANG] and the strings.
-const STR = {};
-const LANGS = {};
+let STR = {};
+let LANGS = {};
 const hasLang = l => typeof l === "string" && Object.prototype.hasOwnProperty.call(LANGS, l);
 // languages.choose: the choice (?lang=, else the one this copy last switched to), else the system's
 // (the browser's preferred languages, the first full one), else English.
@@ -952,7 +952,24 @@ const servedByApp = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(
 // appPost sends it and reads the answer one way; appRefresh then shows what the files now say.
 const appPost = (path, body) => fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})})
   .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }));
-function appRefresh(){ saveState(); location.reload(); }
+// After a change the page takes what the files now say from the app (GET /api/data: what
+// rebuild.py writes into the file, but the words) and draws itself again where it is — the page
+// it is on, the month, how far down — instead of being loaded again, which flashed and went back
+// to the top (2026-12-16). An app that cannot answer gets the page loaded again: never old numbers.
+function appRefresh(){
+  saveState();
+  fetch("api/data").then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }))
+    // a card left open says the numbers from before the change: it closes, as a load closed it
+    .then(d => { const main = document.querySelector(".main"), top = main.scrollTop;
+                 hideTip(); refreshData(d); redrawAll(curPage); main.scrollTop = top; })
+    .catch(() => location.reload());
+}
+// A value worked out from the data is written once, inside fromData: worked out now, and again —
+// in the order they were written — whenever the page takes new data (refreshData). One worked out
+// beside it, outside, would keep the number from before the change (the selftest compares the page
+// drawn again with the page loaded again).
+const AGAIN = [];
+function fromData(fn){ AGAIN.push(fn); fn(); }
 function setLang(l){
   if(!hasLang(l) || l === LANG) return;
   try { localStorage.setItem("ftLang", l); } catch(e) {}
@@ -961,18 +978,18 @@ function setLang(l){
   if(servedByApp) appPost("api/lang", {lang: l}).catch(() => {}).then(go);
   else go();
 }
-const SPENDING = [];
-const CHEQUING = [];
-const INVEST = {};
-const TODAY = "";
+let SPENDING = [];
+let CHEQUING = [];
+let INVEST = {};
+let TODAY = "";
 // ===== money in more than one currency (money.py) =====
 // HOME is the currency every total is in (profile.json `home`); RATES holds, for each other
 // currency the workspace holds, the rate of the page's day as [[day, rate, source]], from
 // findata/ledgers/rates.json. toHome() is the page's one way to convert, with money.py's rules:
 // the newest rate on or before the day, and a currency with no rate counts as nothing (never 1)
 // -- D9 says which. Nothing else on the page multiplies by a rate.
-const HOME = "";
-const RATES = {};
+let HOME = "";
+let RATES = {};
 function rateOf(cur, day){
   if(!cur || cur === HOME) return {rate: 1, day: null, src: "home"};
   let p = null;
@@ -991,27 +1008,27 @@ const curName = c => STR["cur." + c] ? T("cur." + c) : c;
 const rateLine = c => { const r = rateOf(c, TODAY); return r ? T("cur.rate_item", {cur: curName(c), rate: num(r.rate, (String(r.rate).split(".")[1] || "").length), home: curName(HOME)}) : ""; };
 // findata/broker_activities.csv — the broker's own ledger. Dividends, interest and stock-lending in CAD,
 // net of non-resident withholding tax; and the deposits the broker actually received.
-const WSINC = [];
-const WSDEP = [];
+let WSINC = [];
+let WSDEP = [];
 // Import day: the day of the month the user drops everything into inbox/. Sources that have no
 // statement cycle (the broker exports, the foreign-account screenshots) become "owed" on this day.
 // It is a constant because it used to be three separate literals — two magic numbers and one
 // English sentence — and the sentence could drift away from the numbers silently.
-const IMPORT_DAY = 0;
+let IMPORT_DAY = 0;
 // A day of the month: "26th", 「26日」, 「1er」 (common.ordinal, with its exceptions common.ordinal_<n>).
 const ordinal = d => TX("common.ordinal", d);
-const STMT_END = {};
-const LEDGER_THRU = {};
-const DOC_LATEST = {};
-const DOC_ENDED = {};
+let STMT_END = {};
+let LEDGER_THRU = {};
+let DOC_LATEST = {};
+let DOC_ENDED = {};
 
 // The categories (categories.py): key, name, group and colour. A colour follows the category and
 // is never reassigned by rank; the categories past the seven validated slots share the rest band.
 // The group decides what a row counts for (FINANCE.md §3a): only `everyday` is measured against
 // the everyday amount, and a category marked as ending before FIRE (tuition) is never in the spending FIRE is planned on.
-const CATS = [];
-const CCOL = Object.fromEntries(CATS.map(c=>[c.k,c.c]));
-const CGRP = Object.fromEntries(CATS.map(c=>[c.k,c.g]));
+let CATS = [];
+let CCOL; fromData(() => { CCOL = Object.fromEntries(CATS.map(c=>[c.k,c.c])); });
+let CGRP; fromData(() => { CGRP = Object.fromEntries(CATS.map(c=>[c.k,c.g])); });
 // A category's name on screen in LANG (categories.py LABELS, as the entry's translations); the key
 // itself stays English.
 const catName = k => { const c = CATS.find(c => c.k === k); return !c ? k : own(c, "n"); };
@@ -1021,7 +1038,7 @@ const inEveryday = e => !e.fx;
 const MONTH_KEYS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
 const MN = MONTH_KEYS.map(m => T("common.month_" + m));
 const MN1 = MONTH_KEYS.map(m => T("common.month_initial_" + m));
-const SUB_KEYS = [];
+let SUB_KEYS = [];
 
 const $ = id => document.getElementById(id);
 
@@ -1030,7 +1047,9 @@ const $ = id => document.getElementById(id);
 // this file is opened straight off iCloud as a file:// URL, and browsers restrict localStorage
 // on file:// origins — which is why settings kept disappearing. A hash always works, survives
 // a reload, and makes the state visible instead of hidden in a store I cannot see.
-const ST = (() => {
+// Read when the page opens, and again when it takes new data (refreshData): saveState has just
+// written where the reader is, and what holds against new data is decided the way a load decides it.
+function readState(){
   let st = {};
   try{ st = JSON.parse(localStorage.getItem("ly_state") || "{}") || {}; }catch(e){}
   if(location.hash.length > 1)
@@ -1039,7 +1058,8 @@ const ST = (() => {
       st[kv.slice(0,i)] = decodeURIComponent(kv.slice(i+1));
     });
   return st;
-})();
+}
+const ST = readState();
 // An edit holds only against the built value it was made over. Otherwise every page turn would
 // save the built value too, and the next rebuild's number would never reach the page.
 const stBuilt = {};
@@ -1139,18 +1159,20 @@ function daysElapsed(ym){
   const [y,m] = ym.split("-").map(Number); return new Date(y,m,0).getDate();
 }
 
-const MONTHS = [...new Set(SPENDING.map(e => e.date.slice(0,7)))].sort();
-const YEARS = [...new Set(MONTHS.map(m => m.slice(0,4)))].sort();
+let MONTHS; fromData(() => { MONTHS = [...new Set(SPENDING.map(e => e.date.slice(0,7)))].sort(); });
+let YEARS; fromData(() => { YEARS = [...new Set(MONTHS.map(m => m.slice(0,4)))].sort(); });
 const MONTHS_IN = y => Array.from({length:12}, (_,i) => y + "-" + String(i+1).padStart(2,"0"));
 // A workspace set up today has no spending yet, so there is no newest month to land on.
 // The current month is the right empty state: the pills show one month with nothing in it,
 // which is true, instead of the page dying before it draws its own navigation.
-let viewYM = (ST.ym && MONTHS.includes(ST.ym)) ? ST.ym : (MONTHS[MONTHS.length-1] || TODAY.slice(0,7));
+let viewYM = ST.ym;
+fromData(() => { if(!(viewYM && MONTHS.includes(viewYM))) viewYM = MONTHS[MONTHS.length-1] || TODAY.slice(0,7); });
 // Year is the container, month is the cursor. One piece of year state drives the month pills,
 // both year charts and the Trends page -- two separate year selectors would drift apart. Without
 // it the month row grows one pill per month forever: 24 months already wraps to two rows, ten
 // years would be ten rows of pills above every page.
-let viewYear = viewYM.slice(0,4);
+let viewYear;
+fromData(() => { viewYear = viewYM.slice(0,4); });
 // A chart is drawn at the size it is shown: its width is the card's, its height follows the
 // window's, so text inside stays the page's size and a short screen gets a shorter chart.
 function fit(id, h){
@@ -1171,15 +1193,15 @@ function setYear(y){
   render();
 }
 // page tabs — pills apply to Overview & Transactions; year view & investments are month-independent
-const PROFILE = {};
-const BROKER = "";          // the institution that holds the portfolio, from accounts.json
-const CP = INVEST.counterparty || null;   // who pays money back, from cashflow.json
+let PROFILE = {};
+let BROKER = "";          // the institution that holds the portfolio, from accounts.json
+let CP; fromData(() => { CP = INVEST.counterparty || null; });   // who pays money back, from cashflow.json
 const VERSION = "1.11.2";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The page's "today" is the day it was built (TODAY), and the app builds it for today before it
 // serves it. Left open past midnight it would go on counting ages, the month and what is due
-// from yesterday (2026-12-04). So, served by the app, the page loads itself again
-// the next time it is looked at on a later day — once the app has answered, since a reload from
-// an app that has quit would put an error where the page was — and says nothing: what the app
+// from yesterday (2026-12-04). So, served by the app, the page takes today's from the app and is
+// drawn again (appRefresh) the next time it is looked at on a later day — once the app has
+// answered, since asking an app that has quit would put an error where the page was — and says nothing: what the app
 // can do by itself is not asked of the user. A page that arrives already behind is one the app
 // could not build for today (the folder's data is newer than the app, or an import is running):
 // that is said, once, under the heading, and such a page does not load itself again. The demo
@@ -1297,7 +1319,7 @@ const INVESTED = () => PORTFOLIO > 0 || !!INVEST.investable;
 // The FIRE goal is the user's declaration (plan.json `fire`), asked once at setup: true, false,
 // or null when never answered. Unanswered reads as yes only for someone already investing, so
 // no page an investor had disappears; otherwise as no.
-const FIRE_GOAL = null;
+let FIRE_GOAL = null;
 const GOAL = () => FIRE_GOAL === true || (FIRE_GOAL === null && INVESTED());
 const WAITS = {
   income: () => (INVEST.cashflow || []).length ? "" : "shell.wait_chequing",
@@ -1977,32 +1999,34 @@ function renderHome(){
 // ONE number to stay under. No category caps, because a category cap is a small guilt machine --
 // it asks you to justify dinner while saying nothing about whether the month was fine overall.
 // findata/funds.json is the source of truth for every number below; check_data D12 checks it.
-const FUNDS = {};
-const PLAN  = FUNDS.plan;
+let FUNDS = {};
+let PLAN;  fromData(() => { PLAN = FUNDS.plan; });
 // The plan as flows (schema 5): what comes in, what is paid before anything is chosen, what is
 // moved out to be saved, what is free. The scalars this page reads are sums of them, so a row
 // added to funds.json shows up here without a line of page code.
-const FLOWS = PLAN.flows || [];
+let FLOWS; fromData(() => { FLOWS = PLAN.flows || []; });
 const flowNow = f => !f.starts;                      // "fire": begins only after FIRE, so not in this month's split
 const flowSum = (kind, pred) => FLOWS.filter(f => f.kind === kind && flowNow(f) && (!pred || pred(f))).reduce((s, f) => s + f.amount, 0);
-PLAN.takeHome     = flowSum("income");
-PLAN.invest       = flowSum("saving", f => (f.to || "broker") === "broker");
-PLAN.everyday     = flowSum("everyday");
+fromData(() => {
+  PLAN.takeHome     = flowSum("income");
+  PLAN.invest       = flowSum("saving", f => (f.to || "broker") === "broker");
+  PLAN.everyday     = flowSum("everyday");
+});
 // A fund's standing contribution is a saving flow that names the fund (`to`), one row of the
 // plan like every other -- not a number kept on the fund. (findata schema 8, 2026-09-10)
 // Funds are the user's own (2026-11-03): any name, any number of them, each a label on money
 // already in one of their accounts. No preset roles, and a month's leftover goes nowhere by itself.
-const FUND_LIST  = FUNDS.funds || [];
+let FUND_LIST;  fromData(() => { FUND_LIST = FUNDS.funds || []; });
 const FUND_C     = ["#4a3aa7", "#1f8a70", "#b5527a", "#8a6d1f", "#3d6f9e", "#a2542c"];
 const fundColor  = key => FUND_C[Math.max(0, FUND_LIST.findIndex(f => f.key === key)) % FUND_C.length];
-const FUND_FLOWS = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && FUND_LIST.some(x => x.key === f.to));
+let FUND_FLOWS; fromData(() => { FUND_FLOWS = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && FUND_LIST.some(x => x.key === f.to)); });
 // Every saving flow that does not go to the broker is a line of the split, a fund's or an
 // account's, and it always has a name: a row drawn as "\u2014" with $0 was a flow with none (#38).
-const OTHER_SAVING = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && (f.to || "broker") !== "broker");
+let OTHER_SAVING; fromData(() => { OTHER_SAVING = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && (f.to || "broker") !== "broker"); });
 const savingName = f => own(f, "name") || own(FUND_LIST.find(x => x.key === f.to), "name")
   || (typeof ACCT === "object" && acctOf(f.to) ? acctName(f.to) : "") || T("budget.saving.name_default");
-const FUND_NOW   = FUND_FLOWS.reduce((s, f) => s + (f.amount || 0), 0);
-PLAN.takeHomeNote = own(FLOWS.find(f => f.kind === "income"), "note") || "";
+let FUND_NOW;   fromData(() => { FUND_NOW = FUND_FLOWS.reduce((s, f) => s + (f.amount || 0), 0); });
+fromData(() => { PLAN.takeHomeNote = own(FLOWS.find(f => f.kind === "income"), "note") || ""; });
 // A number the user never gave is null in the plan, not 0: the first setup that skipped its
 // questions showed take-home pay of $0 and a birth year of 1990 as if they were facts (2026-10-28).
 // Wherever one of these would be shown, the page says Not set and how to set it.
@@ -2015,12 +2039,12 @@ const unset = k =>
   : k === "planBase" ? PLAN_BASE_DEFAULT === null && !(PLAN_BASE > 0)
   : k === "born"     ? BORN === null : false;
 const notSet = k => numx('<span class="unset">'+T("budget.unset.value")+'</span>', [], T("budget.unset.tip."+UNSET_HOW[k]));
-const COMMITTED     = FLOWS.filter(f => f.kind === "committed" && flowNow(f));
-const COMMITTED_NOW = COMMITTED.reduce((s, f) => s + f.amount, 0);
+let COMMITTED;     fromData(() => { COMMITTED = FLOWS.filter(f => f.kind === "committed" && flowNow(f)); });
+let COMMITTED_NOW; fromData(() => { COMMITTED_NOW = COMMITTED.reduce((s, f) => s + f.amount, 0); });
 // Editable in the page. Since 1.0.5 an edit is a setting (FINANCE.md §8e): it is written to
 // funds.json through the local app as it is made, never kept in this browser.
-let EVERYDAY  = PLAN.everyday;
-let INVM = PLAN.invest;
+let EVERYDAY;  fromData(() => { EVERYDAY = PLAN.everyday; });
+let INVM; fromData(() => { INVM = PLAN.invest; });
 
 const everydayOf = ym => monthOf(ym).filter(inEveryday).reduce((s,e) => s + e.amount, 0);
 const merchantOf = note => note.replace(/\s*\[[^\]]*\]\s*$/, "").replace(/\s+/g, " ").trim();
@@ -2498,7 +2522,7 @@ function catMedian(cat, ym){ const u = catUsual(ym); return u ? (u.cats[cat] || 
 // still paid. Investment income, This month and Monthly spending all read this.
 // Computed at build time since 1.0.5 (usual.py), one answer per month the page can be turned to,
 // so the page and everything outside it read the same number.
-const USUAL = {};
+let USUAL = {};
 const usualMonthAt = ym => (USUAL.month || {})[ym] || null;
 const usualMonth = () => usualMonthAt(TODAY.slice(0, 7));
 const TX_COLS = [
@@ -2816,7 +2840,7 @@ function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct,
 // shown on the page rather than buried here.
 // These months still count in totals -- they happened. They are left out of COMPARISONS only:
 // the baseline average, "typical month", and the vs-typical figures on Spending by category.
-const MONTH_SKIP = {};
+let MONTH_SKIP = {};
 const skipped = m => !!MONTH_SKIP[m];
 // why a month is left out: the user's own words, or the page's sentence (a key) written at build time
 const skipReason = m => { const v = MONTH_SKIP[m]; return v && v.t ? T(v.t, {accounts: listJoin((v.accounts || []).map(k => esc(acctName(k))))}) : own(MONTH_SKIP, m); };
@@ -2831,7 +2855,7 @@ const moreMonths = () => {
 };
 // The average the planning figure is checked against: a usual month less what ends before FIRE
 // (usual.py `baseline`), once three full months are in.
-const baselineAvg = ((USUAL.base || {}).rows || []).length >= 3 ? USUAL.base.avg : null;
+let baselineAvg; fromData(() => { baselineAvg = ((USUAL.base || {}).rows || []).length >= 3 ? USUAL.base.avg : null; });
 // A month only counts once EVERY card has reported it. Cards are on different statement cycles, so
 // Aug 2026 has MasterCard records but no Visa ones — folding that half-month into the average would
 // understate the baseline and quietly shrink the FIRE target. covEnd = the newest month every card reaches.
@@ -2854,7 +2878,7 @@ const covEnd = (() => {
 
 // ===== Card interest (1.0.1): what the cards charged, as a fact and never a verdict =====
 // One row per card statement, from the Interest total it prints. Shown only when there is some.
-const CARD_INTEREST = [];
+let CARD_INTEREST = [];
 function cardInterest(){
   const from = ymShift(TODAY.slice(0,7), -11);
   const last12 = CARD_INTEREST.filter(r => r.d.slice(0,7) >= from);
@@ -2868,13 +2892,13 @@ function cardInterest(){
 }
 
 // The numbers that are the user's to choose, each with its value now (settings.py, FINANCE.md §8e).
-const SETTINGS = [];
+let SETTINGS = [];
 // ===== Settings (1.0.5) =====
 // One value, in the data. A change is shown at once and handed to the local app, which writes
-// it, rebuilds and answers; then the page is loaded again, so what it shows is what the files
-// say. A page opened as a file has nothing to write for it and only shows the values. The demo
+// it, rebuilds and answers; then the page takes what the files say from the app and is drawn
+// again where it is (appRefresh). A page opened as a file has nothing to write for it and only shows the values. The demo
 // is nobody's data, so there a change is shown and not kept.
-const SET = Object.fromEntries(SETTINGS.map(r => [r.key, r]));
+let SET; fromData(() => { SET = Object.fromEntries(SETTINGS.map(r => [r.key, r])); });
 const SET_MODE = servedByApp ? "save" : PROFILE.demo ? "demo" : "read";
 const SET_STAGE = Object.fromEntries(["start", "goal", "track", "after"].map((k, i) => [k, (NAV.filter(g => g.sec)[i] || {}).sec || ""]));
 const sameVal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -2905,12 +2929,12 @@ function applySetting(k, v){
   if(k === "planBase") PLAN_BASE = v; else if(k === "everyday") EVERYDAY = v; else if(k === "invest") INVM = v;
 }
 let setQueue = Promise.resolve(), setPending = 0, setSaved = false;
-// Loaded again only when every change has been answered and nothing is being typed: a page
-// loaded while a second change is still being written would show the value from before it.
-function reloadWhenIdle(){
+// Drawn again only when every change has been answered and nothing is being typed: a page drawn
+// while a second change is still being written would show the value from before it.
+function refreshWhenIdle(){
   if(setPending || !setSaved) return;
   const a = document.activeElement;
-  if(a && a.tagName === "INPUT"){ setTimeout(reloadWhenIdle, 400); return; }
+  if(a && a.tagName === "INPUT"){ setTimeout(refreshWhenIdle, 400); return; }
   appRefresh();
 }
 function changeSetting(k, v, reset){
@@ -2933,7 +2957,7 @@ function changeSetting(k, v, reset){
         toast(e.type === "Busy" ? T("set.toast_busy")
             : e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer"));
       })
-      .then(() => { setPending--; reloadWhenIdle(); }));
+      .then(() => { setPending--; refreshWhenIdle(); }));
 }
 const setShow = (r, v) => v === null ? T("set.not_set") : r.kind === "day" ? T("set.show_day", {day: ordinal(v)})
   : r.kind === "age" ? T("set.show_age", {age: v})
@@ -3393,15 +3417,15 @@ function renderInv(){
 }
 
 // ===== foreign-currency assets (findata/foreign.json; rule 8 — never merged into CAD dry powder or net worth) =====
-const FOREIGN = {};
-const FOREIGN_HOME = FOREIGN.inHome || 0;   // the money abroad in the home currency, rounded once by rebuild.py
+let FOREIGN = {};
+let FOREIGN_HOME; fromData(() => { FOREIGN_HOME = FOREIGN.inHome || 0; });   // the money abroad in the home currency, rounded once by rebuild.py
 // FIRE is measured on the PORTFOLIO — the money that will actually be drawn down — not on net
 // worth, which also holds a first-home fund, a chequing buffer and money abroad (the maintainer,
 // 2026-09-10). Net worth stays as the standard reference line in the header and the tables.
-const PORTFOLIO = INVEST.portfolio;
-const PERF = {};   // the benchmark comparison, from prices.json and the snapshots (rebuild.py benchmark_run)
-const PORT_HISTORY = [];   // one portfolio value per month, from investment_history.json
-const NW_GLOBAL = INVEST.netWorth + FOREIGN_HOME;             // net worth  (2026-08-14: the maintainer)
+let PORTFOLIO; fromData(() => { PORTFOLIO = INVEST.portfolio; });
+let PERF = {};   // the benchmark comparison, from prices.json and the snapshots (rebuild.py benchmark_run)
+let PORT_HISTORY = [];   // one portfolio value per month, from investment_history.json
+let NW_GLOBAL; fromData(() => { NW_GLOBAL = INVEST.netWorth + FOREIGN_HOME; });             // net worth  (2026-08-14: the maintainer)
 
 // ===== Line chart: cumulative net transfers to the broker (wsOut − wsIn from chequing) =====
 
@@ -3412,14 +3436,14 @@ const NW_GLOBAL = INVEST.netWorth + FOREIGN_HOME;             // net worth  (202
 // median is still computed — it just moved from driver to check, and shows up beside her figure
 // with the gap spelled out. Seeded at 2790 = the value the old formula produced, so nothing
 // jumped on the day it changed.
-const COMMITTED_KEEP = 0;
+let COMMITTED_KEEP = 0;
 // The user's buckets (findata/rules.json): which symbols are dry powder, and how holdings group.
 // No band or cap is judged on the page since 2026-10-28.
-const RULES = {};
+let RULES = {};
 
-const PLAN_BASE_DEFAULT = 0;
+let PLAN_BASE_DEFAULT = 0;
 const DRIFT_FLAG = 0.10;                  // measured vs planned gap that is worth flagging
-let PLAN_BASE = PLAN_BASE_DEFAULT || 0;   // an edit is a setting (FINANCE.md §8e), saved as it is made
+let PLAN_BASE; fromData(() => { PLAN_BASE = PLAN_BASE_DEFAULT || 0; });   // an edit is a setting (FINANCE.md §8e), saved as it is made
 // What the statements say the same figure would be, for comparison only.
 const measuredBase = () => baselineAvg ? baselineAvg + COMMITTED_KEEP : null;
 const baseDrift = () => { const m = measuredBase(); return m === null || !(PLAN_BASE > 0) ? null : (m - PLAN_BASE) / PLAN_BASE; };
@@ -3484,7 +3508,9 @@ function renderFi(){
   $("fiMoreCard").hidden = done;
   if(done) return;
   const inp = $("fiMore");
-  if(!inp.dataset.set){ inp.value = S.free > 25 ? Math.min(1000, Math.round(S.free/50)*50) : 200; inp.dataset.set = "1"; inp.oninput = renderFi; }
+  // the starting amount follows the data until the user moves it (the page is drawn again with
+  // new data after a change, 2026-12-16); a value the user chose stays theirs
+  if(!inp.dataset.mine){ inp.value = S.free > 25 ? Math.min(1000, Math.round(S.free/50)*50) : 200; inp.oninput = () => { inp.dataset.mine = "1"; renderFi(); }; }
   const more = Number(inp.value), M = S.more.find(x => x.more === more) || S.more[0];
   $("fiMoreV").textContent = T("fire.more_value", {amount: fmt(more)});
   const sooner = S.years[1] !== null && M.years[1] !== null ? Math.round(S.years[1] - M.years[1]) : null;
@@ -3561,35 +3587,35 @@ function renderFire(){
 }
 
 // ===== Trajectory: when does net worth reach the FIRE target? =====
-const MONTHLY_CONTRIB = FUNDS.plan.invest;   // the pay-yourself-first amount, from funds.json
+let MONTHLY_CONTRIB; fromData(() => { MONTHLY_CONTRIB = FUNDS.plan.invest; });   // the pay-yourself-first amount, from funds.json
 // The FIRE figures at the plan's own values, worked out at build time (fire.py). The page keeps
 // the same sums below, because it redraws while a number is being changed; fireNow() is those
 // sums at the page's numbers now, and check_render's R8 fails when a freshly built page's
 // fireNow() is not FIRE.
-const FIRE = {};
+let FIRE = {};
 // The savings rate and the years it takes (savings.py): the page draws it and does no sums.
-const SAVINGS = {};
+let SAVINGS = {};
 function fireNow(){
   const target = PLAN_BASE * 12 * 25;
   return {target, pct: target ? Math.round(PORTFOLIO / target * 1000) / 10 : 0, gap: Math.round(target - PORTFOLIO),
           coastAge: target > 0 && BORN ? coastReachAge(PORTFOLIO, target, COAST_R) : null};
 }
 // x-axis anchored at Jan 2026 permanently; NW_HISTORY = real net-worth snapshots (append one point per month on every "update dashboards", latest per month wins)
-const ANCHOR_Y = 0;
-const NW_HISTORY = [];
+let ANCHOR_Y = 0;
+let NW_HISTORY = [];
 function mIdx(ym){ const [yy,mm] = ym.split("-").map(Number); return (yy-ANCHOR_Y)*12 + (mm-1); }
 // ===== Coast and drawdown =====
 // Two questions the Trajectory chart cannot answer:
 //   1. If contributions stop, does the money still get there on its own? (compounding does the rest)
 //   2. Once withdrawals start, does the pot survive?
 // Everything is in today's dollars at a real return, so the numbers are comparable to today's spending.
-const BORN = 0;
-const AGE_NOW = Number(TODAY.slice(0,4)) - BORN;
-const LIFE_TO = 0;
-const COAST_R = 0;
+let BORN = 0;
+let AGE_NOW; fromData(() => { AGE_NOW = Number(TODAY.slice(0,4)) - BORN; });
+let LIFE_TO = 0;
+let COAST_R = 0;
 // Every year since 1928 as one real return, for the portfolio mixed the way it is today (rebuild.py
 // return_history). The backtest below runs the drawdown through each stretch of those years.
-const RET_HIST = {};
+let RET_HIST = {};
 const PH = {grow:"#2a78d6", coast:"#1baf7a", draw:"#eda100", care:"#4a3aa7", ltc:"#a8324f"};
 
 // ===== Care at home =====
@@ -3605,14 +3631,14 @@ const PH = {grow:"#2a78d6", coast:"#1baf7a", draw:"#eda100", care:"#4a3aa7", ltc
 // also the financially sane rule — past light care, staying home costs several times a bed.
 // Care is labour, and labour outruns the general price level (Baumol). Everything else here is
 // in today's money at a real return, so care carries a REAL escalation on top.
-const HOME_CARE = {};
+let HOME_CARE = {};
 
 // A public long-term-care bed is priced by the province, not by the market. Two things follow:
 // the co-payment is capped, AND it is indexed to OAS rather than to wages — so unlike home care
 // it does not outrun general inflation. Moving is not just cheaper, it removes the escalation
 // risk. The trade is the waitlist, which runs months to years and does not respect your plan.
-const LTC_TIERS = [];
-const CARE_ESC = HOME_CARE.esc;
+let LTC_TIERS = [];
+let CARE_ESC; fromData(() => { CARE_ESC = HOME_CARE.esc; });
 
 // ===== Net worth, split two ways =====
 // Borrowed from Irene Zhu's 10-Year Wealth Dashboard (2026-09-07): do not report one net-worth
@@ -3621,28 +3647,28 @@ const CARE_ESC = HOME_CARE.esc;
 // copy: an RRSP is not locked, it is taxed, so the second cut grades by FRICTION rather than by
 // access. Both lists are derived at rebuild time from the holdings export, banks.json and
 // foreign.json, and both sum to PORTFOLIO.
-const NWPARTS = [];
-const DEBT_ACCTS = [];
-const NW_DEBT = 0;
-const DEBT_NOTE = "";   // the line under "Less what you owe": the user's words, or the debts by name
+let NWPARTS = [];
+let DEBT_ACCTS = [];
+let NW_DEBT = 0;
+let DEBT_NOTE = "";   // the line under "Less what you owe": the user's words, or the debts by name
 
 // What you could actually put your hands on, and what it would cost you to do it.
-const REACH = [];
+let REACH = [];
 
 // Money lent: per borrower, what was agreed as owed on a date and what has come back since —
 // derived at rebuild time from the register's loan rows and the bank ledgers (loans.py).
-const LOANS = [];
+let LOANS = [];
 
 // Market value against book value. Portfolio scope (CLAUDE.md), so FHSA and the high-yield
 // account are out. ⚠ This is NOT contributions-vs-return in Irene's sense: book value is the
 // cost of what you hold TODAY, so it silently absorbs realised gains and reinvested dividends.
 // A true contribution line needs a portfolio value at an older date — see the note on the page.
-const BOOKV = {};
+let BOOKV = {};
 // The drawdown at the ages the page starts from, worked out at build time (drawdown.py):
 // DRAWDOWN.at is those ages, DRAWDOWN.now the plan at them. The page keeps the sums below to
 // redraw as an age is moved; drawNow(at) is those sums at given ages, and check_render's R8
 // fails when a freshly built page's drawNow(DRAWDOWN.at) is not DRAWDOWN.now.
-const DRAWDOWN = {};
+let DRAWDOWN = {};
 // Money that runs out before care begins: everything after it is the shortfall, so there is no
 // "extra for care" to state.
 const brokeBefore = (run, careA) => run.dead !== null && run.dead <= careA;
@@ -3657,15 +3683,20 @@ function drawNow(a){
           extra: brokeBefore(run, a.care) ? null : extraNeeded(run, drawM, a.care, ltcA, ltc),
           bt: bt ? {ok: bt.ok, n: bt.n, N: bt.N, from: bt.from, to: bt.to} : null};
 }
-const DRAW_AT = DRAWDOWN.at || {};
-let stopAge = DRAW_AT.stop ?? AGE_NOW, drawAge = DRAW_AT.draw || 0, careAge = DRAW_AT.care || 0, ltcAge = DRAW_AT.ltc || 0, ltcTier = DRAW_AT.tier || 0;
-try{ const v = JSON.parse(localStorage.getItem("ly_coast")||"null");
-     if(v){ stopAge = v.stop ?? stopAge; drawAge = v.draw ?? drawAge;
-            careAge = v.careAge ?? careAge; ltcAge = v.ltcAge ?? ltcAge;
-            ltcTier = v.ltcTier ?? ltcTier; } }catch(e){}
-stopAge = stNum("stop", stopAge); drawAge = stNum("draw", drawAge);
-careAge = stNum("care", careAge); ltcAge = stNum("ltc", ltcAge);
-if(ST.home !== undefined && LTC_TIERS[Number(ST.home)]) ltcTier = Number(ST.home);
+let DRAW_AT; fromData(() => { DRAW_AT = DRAWDOWN.at || {}; });
+// the ages start from the build's and hold an edit only against the value it was made over (stNum):
+// worked out again with new data, so an age the plan moved moves on the page too
+let stopAge, drawAge, careAge, ltcAge, ltcTier;
+fromData(() => {
+  stopAge = DRAW_AT.stop ?? AGE_NOW; drawAge = DRAW_AT.draw || 0; careAge = DRAW_AT.care || 0; ltcAge = DRAW_AT.ltc || 0; ltcTier = DRAW_AT.tier || 0;
+  try{ const v = JSON.parse(localStorage.getItem("ly_coast")||"null");
+       if(v){ stopAge = v.stop ?? stopAge; drawAge = v.draw ?? drawAge;
+              careAge = v.careAge ?? careAge; ltcAge = v.ltcAge ?? ltcAge;
+              ltcTier = v.ltcTier ?? ltcTier; } }catch(e){}
+  stopAge = stNum("stop", stopAge); drawAge = stNum("draw", drawAge);
+  careAge = stNum("care", careAge); ltcAge = stNum("ltc", ltcAge);
+  if(ST.home !== undefined && LTC_TIERS[Number(ST.home)]) ltcTier = Number(ST.home);
+});
 
 // Care sits ON TOP of ordinary spending: you still eat and still have a roof.
 // How much extra you would have to be holding the day care starts for the pot to still reach
@@ -3695,7 +3726,7 @@ function extraNeeded(run, drawM, careA, ltcA, ltc){
 // month. Both rise with inflation, as the model's returns are real, so they stay flat here. They
 // pay part of what is taken out, spending and care alike, from the age each starts; a pension
 // that starts before the drawdown does not add to the pot.
-const PENSIONS = [];
+let PENSIONS = [];
 const pensionAt = age => PENSIONS.reduce((s, p) => s + (age >= p.from ? p.v : 0), 0);
 const takeOut = (age, spend) => spend > 0 ? Math.max(0, spend - pensionAt(age)) : 0;
 // Two stages, each with its own real escalation, because they are priced by different things.
@@ -3999,7 +4030,7 @@ function drawCoast(run, target, atDraw, careA, ltcA){
 }));
 
 // The user's tasks (tasks.json). No page lists them since the To do page went (2026-10-28).
-const TASKS = [];
+let TASKS = [];
 function renderTasks(){
   renderSources();
   renderAccounts();
@@ -4038,9 +4069,9 @@ function renderSubStats(){
 // from four data files every time it was asked for, which is exactly how an account goes missing.
 // findata/accounts.json is the registry; balances there are copies and check_data D14 re-derives
 // them from banks.json / holdings_latest.csv / foreign.json and errors when they drift.
-const ACCT = {};
+let ACCT = {};
 // The ledger payroll lands in -- where pay-yourself-first is judged. Read off feeds, not named here.
-const PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.closed && /Income/.test(a.feeds||"")) || {}).key;
+let PAY_LEDGER; fromData(() => { PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.closed && /Income/.test(a.feeds||"")) || {}).key; });
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
 // Where a balance comes from (2026-12-14, the maintainer: the user should tell a number they typed
 // from one a file checked). The register's `value`: statements and a broker's files are checked at
@@ -4331,12 +4362,12 @@ function renderAcctSide(byKey, roleOf, factsOf){
 // sources from a different angle (2026-09-06: the maintainer: "some of this repeats and could be brought together").
 // Which months each source has actually been handed in. Derived at build time from the
 // statement ids in the ledgers, the [TAG] in spending.csv, and the archive filenames.
-const SUBMITTED = {};
+let SUBMITTED = {};
 // The documents the user drops each month. Derived from findata/accounts.json, which is the single
 // registry of both accounts and the files that feed them. Until 2026-09-08 this same list lived
 // in three places -- ACCT, SOURCES and a dead IMPORTS constant nobody rendered -- and they had
 // already drifted apart. `src` keeps the old field name because SUBMITTED is keyed on it.
-const SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: esc(d.shown || own(d, "key")), file: esc(d.file)}));
+let SOURCES; fromData(() => { SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: esc(d.shown || own(d, "key")), file: esc(d.file)})); });
 // Where a document stops being expected (DOC_ENDED, worked out by live.py at build time): not in
 // it, the document goes on; "" — every account it covers is closed, nothing more is owed; a
 // month — the last one it printed a statement (`until`), owed up to it and not after. Every
@@ -4344,7 +4375,7 @@ const SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: es
 const docOwes = (r, ym) => !(r.src in DOC_ENDED) || ym <= DOC_ENDED[r.src];
 // it reports nothing further: closed, or its last month is in
 const docDone = r => r.src in DOC_ENDED && (!DOC_ENDED[r.src] || (SUBMITTED[r.src] || []).includes(DOC_ENDED[r.src]));
-const GAPS = [];
+let GAPS = [];
 // Facts about the cash-flow table that only a person knows. Shown under the table.
 // Footnotes under the cash-flow table, from cashflow.json `notes`: a label, the text, and an
 // optional tip behind a ? mark. They used to be typed here with the formatting calls inline.
@@ -4421,8 +4452,8 @@ function renderSources(){
 // the import could not settle on its own. Home shows the newest record; there is no page of them
 // (2026-12-10, the maintainer: the Updates page said again what Home's card says). Every record
 // stays in imports.json, and the chat reads it.
-const IMPORTS = [];
-const DECISIONS = [];
+let IMPORTS = [];
+let DECISIONS = [];
 
 // The next import day: this month's when it is still ahead, else next month's.
 function nextImport(){
@@ -4521,10 +4552,12 @@ function renderInsights(){
 // rate, the per-import history and the foreign funds. RULES and IMPORT_DAY are shared with the
 // rest of the page and declared above. Everything derived lives inside IV so nothing here can
 // collide with the names the rest of the page uses.
-const DATA = {};
-const HIST = [];
-const FGN = {};
-const IV = (function(){
+let DATA = {};
+let HIST = [];
+let FGN = {};
+let IV;
+fromData(() => { IV = makeIV(); });
+function makeIV(){
   const fmtS   = n => (n>=0?"+":"\u2212") + cash(Math.abs(Math.round(n)), "$");
   const fmtFgn = n => cash(Math.round(n), curSign(FGN.currency));
   const pctS   = n => pctTxt(n, 1);
@@ -4744,24 +4777,88 @@ const IV = (function(){
     $("tblFoot").textContent = sentences([shown.length ? T("inv.cur_foot", {rates: listJoin(shown)}) : "",
                                 none.length ? T("inv.cur_no_rate_foot", {cur: listJoin(none)}) : ""]);
   }
+  // the module is made again with the data (fromData above): its buttons are set, never added
+  // to, and show this module's own view and switch
   function wire(){
-    document.querySelectorAll(".tab[data-v]").forEach(t=>t.addEventListener("click",()=>{
-      document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.remove("on"));
-      t.classList.add("on"); view=t.dataset.v; drawHoldings();
-    }));
-    $("plToggle").addEventListener("click", e => { showPL=!showPL; e.currentTarget.classList.toggle("on", showPL); drawHoldings(); });
+    document.querySelectorAll(".tab[data-v]").forEach(t => {
+      t.classList.toggle("on", t.dataset.v === view);
+      t.onclick = () => {
+        document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.remove("on"));
+        t.classList.add("on"); view=t.dataset.v; drawHoldings();
+      };
+    });
+    $("plToggle").classList.toggle("on", showPL);
+    $("plToggle").onclick = e => { showPL=!showPL; e.currentTarget.classList.toggle("on", showPL); drawHoldings(); };
   }
   function renderAll(){ renderStats(); renderMeta(); renderBarbell(); drawHoldings(); wire(); }
   return { renderAll };
-})();
+}
 
-
-render();
-renderInv();
-IV.renderAll();
-renderFire();
-renderTasks();
-renderGlossary();
+// Every constant rebuild.py writes but the words (STR), taken again from the app after a change
+// (appRefresh), and every value worked out from them worked out again (fromData). The list is the
+// one rebuild.derive returns; tests/test_page_data.py holds the two to each other.
+function refreshData(d){
+  ACCT = d.ACCT;
+  ANCHOR_Y = d.ANCHOR_Y;
+  BOOKV = d.BOOKV;
+  BORN = d.BORN;
+  BROKER = d.BROKER;
+  CARD_INTEREST = d.CARD_INTEREST;
+  CATS = d.CATS;
+  CHEQUING = d.CHEQUING;
+  COAST_R = d.COAST_R;
+  COMMITTED_KEEP = d.COMMITTED_KEEP;
+  DATA = d.DATA;
+  DEBT_ACCTS = d.DEBT_ACCTS;
+  DEBT_NOTE = d.DEBT_NOTE;
+  DECISIONS = d.DECISIONS;
+  DOC_ENDED = d.DOC_ENDED;
+  DOC_LATEST = d.DOC_LATEST;
+  DRAWDOWN = d.DRAWDOWN;
+  FGN = d.FGN;
+  FIRE = d.FIRE;
+  FIRE_GOAL = d.FIRE_GOAL;
+  FOREIGN = d.FOREIGN;
+  FUNDS = d.FUNDS;
+  GAPS = d.GAPS;
+  HIST = d.HIST;
+  HOME = d.HOME;
+  HOME_CARE = d.HOME_CARE;
+  IMPORTS = d.IMPORTS;
+  IMPORT_DAY = d.IMPORT_DAY;
+  INVEST = d.INVEST;
+  LANGS = d.LANGS;
+  LEDGER_THRU = d.LEDGER_THRU;
+  LIFE_TO = d.LIFE_TO;
+  LOANS = d.LOANS;
+  LTC_TIERS = d.LTC_TIERS;
+  MONTH_SKIP = d.MONTH_SKIP;
+  NWPARTS = d.NWPARTS;
+  NW_DEBT = d.NW_DEBT;
+  NW_HISTORY = d.NW_HISTORY;
+  PENSIONS = d.PENSIONS;
+  PERF = d.PERF;
+  PLAN_BASE_DEFAULT = d.PLAN_BASE_DEFAULT;
+  PORT_HISTORY = d.PORT_HISTORY;
+  PROFILE = d.PROFILE;
+  RATES = d.RATES;
+  REACH = d.REACH;
+  RET_HIST = d.RET_HIST;
+  RULES = d.RULES;
+  SAVINGS = d.SAVINGS;
+  SETTINGS = d.SETTINGS;
+  SPENDING = d.SPENDING;
+  STMT_END = d.STMT_END;
+  SUBMITTED = d.SUBMITTED;
+  SUB_KEYS = d.SUB_KEYS;
+  TASKS = d.TASKS;
+  TODAY = d.TODAY;
+  USUAL = d.USUAL;
+  WSDEP = d.WSDEP;
+  WSINC = d.WSINC;
+  const st = readState(); Object.keys(ST).forEach(k => delete ST[k]); Object.assign(ST, st);
+  AGAIN.forEach(fn => fn());
+}
 // header band: the one number worth carrying on every page, drawn the same way in the page header
 // and in the slim bar that stands in for it once the header has scrolled away (2026-12-11)
 function drawHeaderMeta(box){
@@ -4772,16 +4869,27 @@ function drawHeaderMeta(box){
   box.querySelector(".s").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
   box.querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("acct"); };
 }
-(function(){
+// Everything the page draws from the data, in the order it is drawn, ending on page p: when the
+// page opens, and again when it takes new data from the app (appRefresh)
+function redrawAll(p){
+  render();
+  renderInv();
+  IV.renderAll();
+  renderFire();
+  renderTasks();
+  renderGlossary();
   drawHeaderMeta($("hdrMeta"));
   drawHeaderMeta(document.querySelector("#pgBar .ph-r"));
+  setPage(p);
+}
+redrawAll(ST.p || "home");
+(function(){
   $("brand").onclick = () => setPage("home");
   // the bar shows once the page header is wholly under it, and goes when the header comes back
   if("IntersectionObserver" in window)
     new IntersectionObserver(es => $("pgBar").classList.toggle("on", !es[0].isIntersecting),
       {root: document.querySelector(".main"), rootMargin: "-82px 0px 0px 0px"}).observe(document.querySelector(".pghead"));
 })();
-setPage(ST.p || "home");
 </script>
 </body>
 </html>
