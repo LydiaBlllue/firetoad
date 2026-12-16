@@ -522,7 +522,9 @@ def derive(d):
     # (2026-12-15: a cash account was dated by the activities export, which never carries it).
     out["ACCT"] = dict(d["accounts"],
                        accounts=[dict(a, shown=naming.account(a)) for a in accs],
-                       documents=[dict(x, brokerFile=bool(identify.export_of(x)),
+                       # `monthly`: a statement owed each month; an export or a download is owed
+                       # only when its balance is old, never a month at a time (live.monthly)
+                       documents=[dict(x, brokerFile=bool(identify.export_of(x)), monthly=live.monthly(x),
                                        **({"shown": naming.document(x, accs)} if len(x.get("covers") or []) == 1 else {}))
                                   for x in d["accounts"].get("documents", [])])
     out["FUNDS"] = d["funds"]

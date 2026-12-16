@@ -71,6 +71,36 @@ class Documents(unittest.TestCase):
         self.assertTrue(live.valid_month("2026-08"))
 
 
+class Monthly(unittest.TestCase):
+    """A statement is owed each month; an export or a download only when its balance is old
+    (2026-12-16: an activities export of 14 December, holding every day of November, left
+    November "missing" on the page, which counted an export by the month it was filed in)."""
+
+    def test_a_bank_statement_is_owed_each_month(self):
+        self.assertTrue(live.monthly({"file": "<Month D, YYYY>.pdf", "closes": "5th"}))
+
+    def test_an_export_a_download_and_a_stub_are_not(self):
+        for d in ({"file": "activities-export-<date>.csv", "closes": "any time"},
+                  {"file": "holdings-report-<date>.csv", "closes": "any time"},
+                  {"file": "cash-activities-<date>.csv", "closes": "any time"},
+                  {"file": "<pay stub PDF>", "closes": "when it changes"},
+                  {"file": "statement.pdf", "closes": "any time"},
+                  {"file": "loan.pdf", "closes": "5th", "counterparty": "Sam"},
+                  {}, None):
+            self.assertFalse(live.monthly(d), d)
+
+    def test_every_reader_asks_live(self):
+        # the panel's list, the statements to fetch and the page's months, one answer
+        import os
+        root = os.path.join(_paths.SKILLS)
+        read = lambda *p: open(os.path.join(root, *p), encoding="utf-8").read()
+        self.assertIn("if not live.monthly(d):", read("monthly-import", "scripts", "status.py"))
+        self.assertIn("if not live.monthly(d):", read("fetch-statements", "scripts", "fetch.py"))
+        self.assertIn("monthly=live.monthly(x)", read("update-dashboard", "scripts", "rebuild.py"))
+        page = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
+        self.assertIn('if(!r.monthly) return "";', page)
+
+
 class Asked(unittest.TestCase):
     """What is still asked of an account: its next statement, a fresher balance."""
     BY = {"chq": OPEN, "sav": SHUT, "old": {"key": "old", "name": "Old card"}}

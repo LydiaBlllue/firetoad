@@ -99,6 +99,22 @@ def doc_end(doc, by_key):
     return u if valid_month(u) else None
 
 
+def monthly(doc):
+    """Is this document owed once a month — a statement a bank prints on its closing day, a PDF?
+    A download or an export is not: it is a span of rows or a snapshot of positions, taken on any
+    day, and one taken later covers what an earlier one would have. It is owed only when the
+    balance it carries has grown old (status.py, one cycle), never month by month. A person's
+    ledger is asked for by a question, never owed.
+
+    One answer for the panel's list (status.py), the list of statements to fetch (fetch.py) and
+    the page's months (rebuild.py `monthly`, docMonth). Until 2026-12-16 the page counted an
+    export by the month it was filed in, the panel by how old its balance was, and an activities
+    export downloaded on 14 December, holding every day of November, left November "missing"."""
+    d = doc or {}
+    return (str(d.get("file") or "").lower().endswith(".pdf") and not d.get("counterparty")
+            and bool(re.search(r"\d+", str(d.get("closes") or ""))))
+
+
 def doc_live(doc, by_key, month):
     """Is this document's statement for `month` (YYYY-MM, or a day in it) still expected."""
     end = doc_end(doc, by_key)

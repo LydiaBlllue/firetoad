@@ -762,9 +762,14 @@ So it is read per account now, by one rule (`docMonth`) over the files that carr
   its first (`from`), after its last (`until`), its accounts closed (`docOwes`). **A mark has one
   meaning** (2026-12-06, the maintainer). For an account, a month is missing when any file that
   carries it is; a file asked for on demand is never owed.
-- **"Due" is judged by each file's own closing day** (`documents[]` in the register), not by the
-  calendar month; one with no statement uses `IMPORT_DAY`. The current month is missing only once
-  its closing day has passed.
+- **Only a monthly statement is owed a month at a time** (`live.monthly`: a PDF with a closing
+  day). A broker's export or a bank download is a span of rows or a snapshot taken on any day,
+  and one taken later covers what an earlier one would have: its months are marked where it was
+  filed and never missing, and an old balance is said by the account's date, in amber past 30
+  days, as the monthly panel asks for a fresher file by the same age (2026-12-16: an activities
+  export of 14 December, every day of November in it, left November missing on every account).
+- **"Due" is judged by each statement's own closing day** (`documents[]` in the register), not by
+  the calendar month. The current month is missing only once its closing day has passed.
 - **The account's row says only what is missing** (§4, Accounts), from the first month any of its
   files is owed or was filed. **No sentence lists what is still to bring** (2026-12-10): the row
   says it once.
