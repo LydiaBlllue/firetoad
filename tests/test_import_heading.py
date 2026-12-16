@@ -94,7 +94,10 @@ class TheHeading(unittest.TestCase):
         left = panel.questions("zh", q, False)
         self.assertIn('id="save"', left)
         self.assertIn(">" + strings.S["save_answers"]["zh"] + "</button>", left)
-        self.assertEqual(panel.questions("zh", {"items": []}, True), "")
+        # with files to import the frame is there before any question is: the look's are drawn in
+        # it where the page is when the look ends (2026-12-16); with none and nothing left, nothing
+        self.assertIn('id="qdeck"', panel.questions("zh", {"items": []}, True))
+        self.assertEqual(panel.questions("zh", {"items": []}, False), "")
 
     def test_the_label_of_held_files_says_nothing_of_the_others(self):
         # it is shown in the look too, before anything is written

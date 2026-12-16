@@ -1193,6 +1193,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_status(), t0)
             if path == "/api/questions":
                 return self._json(200, True, app.do_questions(), t0)
+            if path == "/api/look/questions":
+                # the questions of the look just run, as the panel draws them (panel.qdata): the page
+                # draws its cards from them where it is, never by loading itself again (2026-12-16)
+                look = app.fresh_look()
+                if not look:
+                    return self._json(409, False, {"type": "NoLook", "text": "the folder changed since the look: look again"}, t0)
+                return self._json(200, True, panel.qdata(look.get("questions"), app.lang(q), panel.doc_names(app.root), app.root), t0)
             if path == "/api/merchants":
                 return self._json(200, True, confirm.merchants(app.root), t0)
             if path == "/api/job":

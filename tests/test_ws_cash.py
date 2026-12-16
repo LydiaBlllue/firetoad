@@ -324,14 +324,27 @@ class TheBalanceSaidInTheApp(unittest.TestCase):
 
     def test_every_look_the_page_starts_draws_its_questions(self):
         # the look the page runs by itself and the one run again with a balance end in one place,
-        # which loads the page again when the look asks something (panel.html lookDone)
+        # which draws the look's questions where the page is (panel.html lookDone, lookCards);
+        # an Import the server refuses as NotShown draws them the same way
         import re
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        looks = re.findall(r"start\('/api/import', \{write: false[^}]*\}, T\.dry_hint, function\(job\)\{ (\w+)\(", page)
-        self.assertEqual(len(looks), 2, looks)
-        self.assertEqual(set(looks), {"lookDone"})
+        looks = re.findall(r"start\('/api/import', \{write: false[^}]*\}, T\.dry_hint, (\w+)\)", page)
+        self.assertEqual(looks, ["lookDone", "lookDone"], looks)
         self.assertIn("shown: (Q.items || []).length", page)
-        self.assertIn("(r.error || {}).type === 'NotShown') { goTo('v2')", page)
+        self.assertIn("(r.error || {}).type === 'NotShown') { setBusy(false); lookCards(", page)
+        self.assertIn("'/api/look/questions?lang='", page)
+
+    def test_the_cards_are_drawn_where_the_page_is(self):
+        # 2026-12-16: the page loaded itself again for the server to draw a look's questions, under
+        # the open ones it had drawn first, and took the user back to the first card
+        import re
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        body = lambda name: re.search(r"function " + name + r"\(.*?\n  \}\n", page, re.S).group(0)
+        for name in ("lookDone", "lookCards", "autoDry"):
+            self.assertNotIn("goTo(", body(name), name)
+            self.assertNotIn("location.reload", body(name), name)
+        self.assertNotIn("firetoad-looked", page)
+        self.assertIn("function drawDeck()", page)
 
 
 class TwoAccountsInOneDownload(unittest.TestCase):

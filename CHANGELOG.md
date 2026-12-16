@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The questions appear when the check ends, without the page loading again.** Step 2 used
+  to show the questions left from before while it checked the files, then load itself again
+  when the check ended, which took you back to the first card if you had started. Now no card
+  shows until the check has ended, and its questions appear in place.
 - **The self-test types a balance and counts the questions.** A cash download that stops for
   two balances is checked in a real browser: once both are typed, the page has to hold every
   question the check asks, or the self-test fails. It is the path the 1.11.1 bug was on, and no
