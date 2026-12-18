@@ -118,7 +118,7 @@ class FilesNothingNames(unittest.TestCase):
         never = lambda *a: identify.never(self.row(*a), self.REG)
         self.assertTrue(never("empty", "csv", "x.csv"))
         self.assertTrue(never("not_yet", "csv", "x.csv"))
-        self.assertTrue(never("no_shot_doc", "image", "x.png"))
+        self.assertTrue(never("unread", "image", "x.png"))                # a picture: nothing reads one
         self.assertTrue(never("no_ofx_doc", "ofx", "x.ofx"))             # no OFX document to be
         self.assertFalse(never("unread"))                                # a PDF document it could be: asked
         self.assertTrue(identify.never(self.row("unread"), {"documents": []}))

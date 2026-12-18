@@ -149,6 +149,43 @@ class NoScreenshots(unittest.TestCase):
         self.assertNotIn("or a screenshot)", src)
 
 
+class NoScreenshotReading(unittest.TestCase):
+    """The app reads no screenshot: no button, no image upload for an account, no reader behind
+    them; an account kept from a phone app's screen is typed (2026-12-18, the maintainer: 「一并去掉」)."""
+
+    def test_the_balance_form_takes_a_typed_amount_only(self):
+        form = panel.balance_form("zh", "n26", "2026-12-18")
+        self.assertNotIn('type="file"', form)
+        self.assertIn('class="amt"', form)
+
+    def test_nothing_is_left_of_the_reader(self):
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        src = open(os.path.join(_paths.SKILLS, "local-app", "scripts", "server.py"), encoding="utf-8").read()
+        for gone in ("/api/ocr", ".shot input", "cands_note"):
+            self.assertNotIn(gone, page)
+        self.assertNotIn("/api/ocr", src)
+        self.assertNotIn("import ocr", src)
+        for k in ("read_shot", "cands_note", "cands_none", "why_no_shot_doc"):
+            self.assertNotIn(k, strings.S)
+
+    def test_nothing_reads_a_picture(self):
+        # Claude reads a screenshot by eye: no reader in the tool, the chat's included, and none
+        # bundled (2026-12-18, the maintainer: 「显然Claude 不需要。 claude 更智能」)
+        words = re.compile("ocr" + "mac|ocr" + r"\.py|text_" + "boxes|import " + r"ocr|Vision")
+        found = []
+        for top in (".claude", "build", "tests", "tools", "templates/panel"):
+            for dp, _, fs in os.walk(os.path.join(_paths.ROOT, top)):
+                for f in fs:
+                    p = os.path.join(dp, f)
+                    if f.endswith((".py", ".md", ".html")) and os.path.abspath(p) != os.path.abspath(__file__):
+                        if words.search(open(p, encoding="utf-8", errors="ignore").read()):
+                            found.append(os.path.relpath(p, _paths.ROOT))
+        for f in ("app.py", "CLAUDE.md"):
+            if words.search(open(os.path.join(_paths.ROOT, f), encoding="utf-8").read()):
+                found.append(f)
+        self.assertEqual(found, [])
+
+
 class ThePage(unittest.TestCase):
     """What the page says after a press is formatted there, with the values it has."""
     page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()

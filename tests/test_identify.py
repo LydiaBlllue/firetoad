@@ -149,7 +149,7 @@ class Downloads(Base):
         self.assertEqual((r["doc"], r["by"]), ("Alex", "name"))
 
     def test_what_is_not_a_statement_says_why(self):
-        self.assertEqual(self.named(self.put("wallet.png", data=b"\x89PNG"))["code"], "no_shot_doc")
+        self.assertEqual(self.named(self.put("wallet.png", data=b"\x89PNG"))["code"], "unread")      # no picture is read
         self.assertEqual(self.named(self.put("bill.xlsx", data=b"PK"))["code"], "unread")
         self.assertEqual(self.named(self.put("notes.html", "<p>hi</p>"))["code"], "unread")
 
