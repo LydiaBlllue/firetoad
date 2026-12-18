@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The demo's history starts in January too.** Emma Roy's broker reports and exports are now
+  filed for every month from January. Before, they started in June, while her broker activity
+  started in January, so the TFSA card showed no statements for January to May. Her portfolio
+  and net worth are now recorded every month instead of three times. Every statement she filed
+  is now in the repository's `archive/`, so a fresh clone matches the filings.
 - **Closing or reopening an account updates every page right away.** After either change, the page
   redrew in place but kept the old view of which months were complete. A month could still be
   marked as missing a statement, and a year of subscriptions and Budget's count of full months
