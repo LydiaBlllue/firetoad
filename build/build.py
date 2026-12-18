@@ -163,10 +163,11 @@ def imports_of(src_root):
                 m = re.match(r"\s*(?:import|from)\s+([A-Za-z_][\w.]*)", line)
                 if m:
                     names.add(m.group(1))
-    # the tree's own modules (run from the folder, never bundled as code) and the page checker's
-    # browser driver (check_render, a developer's check, not the app's)
+    # the tree's own modules (run from the folder, never bundled as code), the page checker's
+    # browser driver (check_render, a developer's check, not the app's), and ocrmac (host.py's
+    # text_boxes, the chat's screenshot reader: the app reads none, 2026-12-18)
     own = {os.path.splitext(f)[0] for dp, _, fs in os.walk(src_root) for f in fs if f.endswith(".py")}
-    skip = own | {"playwright"}
+    skip = own | {"playwright", "ocrmac"}
     out = []
     for n in sorted(names):
         parts = n.split(".")
