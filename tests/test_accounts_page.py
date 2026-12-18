@@ -192,7 +192,7 @@ class TheWords(unittest.TestCase):
     def test_the_panel_says_what_was_agreed(self):
         said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # the wording agreed for these lines
         self.assertEqual(said("no_longer"), {"en": "An account you no longer use?", "zh": "有账户不再使用？"})
-        self.assertEqual(said("no_longer_go")["zh"], "在看板的「账户」页关闭它，就不再提醒。")
+        self.assertEqual(said("no_longer_go")["zh"], "在看板的「账户」页关闭不再使用的账户后，将不再提醒。")
         # the account named, never "it", "this account" (2026-12-18, the maintainer)
         self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for {acct} was dropped in.",
                                             "zh": "{acct} 已停用，但收到了 {acct} 的对账单。"})
@@ -237,7 +237,7 @@ class ThePanel(unittest.TestCase):
         html, need, _ = panel.need_table("zh", self.ST, "/t/abc")
         self.assertEqual(len(need), 2)
         self.assertEqual(html.count("有账户不再使用？"), 1)
-        self.assertIn('<a href="/t/abc/?lang=zh#p=acct">在看板的「账户」页关闭它，就不再提醒。</a>', html)
+        self.assertIn('<a href="/t/abc/?lang=zh#p=acct">在看板的「账户」页关闭不再使用的账户后，将不再提醒。</a>', html)
         self.assertGreater(html.index("有账户不再使用"), html.rindex("</ul>"))
 
     def test_nothing_asked_says_nothing_about_closing(self):

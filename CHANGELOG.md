@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The Chinese in the app is written formally.** The import page, the setup screens and the
+  app's dialogs now read like a bank or tax app (获取本月文件, 识别为, 对账单未注明汇款人, 本人资金),
+  and no line points at something with 这 or 那 where it can say the month or the account.
 - **The import page says names, not "this" or "that".** Where it knows the file, the account,
   the bank, the date, the amount, the merchant, the folder or the version, it says the name:
   *Which account does mar.pdf belong to?*, *Reopen Primary Chequing ·4471*, *Check again with
