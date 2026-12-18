@@ -520,7 +520,7 @@ table.cm input{width:100%}
         api('POST', '/api/inbox', fd).then(function(r){
           if (!r.ok) { msg.textContent = errSaid(r, 'failed'); return; }
           // a kind of file nothing reads was not let in: said by name, after the screen is drawn again
-          var no = (r.data || []).filter(function(f){ return f.code === 'format'; }).map(function(f){ return fmt(W.w_refused_format, {name: f.name}); });
+          var no = (r.data || []).filter(function(f){ return f.code === 'format'; }).map(function(f){ var x = (/\.([^.\/\\]+)$/.exec(f.name || '') || [])[1]; return x ? fmt(W.w_refused_format, {name: f.name, type: x.toUpperCase()}) : fmt(W.w_refused_format_na, {name: f.name}); });
           msg.textContent = W.w_reading;
           return api('GET', '/api/setup').then(function(r2){
             if (r2.ok) { S = r2.data; }

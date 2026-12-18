@@ -365,8 +365,9 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
     """The statements in inbox/ the register does not know (verbs.py). Returns `found` — one entry
     a new account: the account as the statement reads it, its file, and the typed rows it could be
     (`candidates`, the same bank first). With `choice` ("attach:KEY" or "new") and
-    write, that one is done: `done` is "attached" or "added", with `key`, and for an attach
-    `before` / `after` ({balance, asof}) and `diff`."""
+    write, that one is done: `done` is "attached" or "added", with `key`, for an add `name` (the
+    new account as every screen names it), and for an attach `before` / `after` ({balance, asof})
+    and `diff`."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
     reg_p = layout.path(root, "accounts.json")
@@ -517,6 +518,8 @@ def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines):
             keys.add(r["key"])
         reg["accounts"] += rows["accounts"]
         res["done"], res["key"] = "added", rows["accounts"][0]["key"]
+        import names  # noqa: E402  update-dashboard/scripts: the new account as every screen names it
+        res["name"] = names.account(rows["accounts"][0])
     for d in rows["documents"]:
         d["covers"] += also_in_file(root, reg, d)
     reg["documents"] += rows["documents"]

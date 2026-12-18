@@ -810,7 +810,7 @@ class App:
                 # a kind nothing here reads never reaches inbox/ (identify.ACCEPTS); `code` is for
                 # the page to say it in the user's language
                 out.append({"name": name, "state": "refused", "code": "format",
-                            "why": "not a kind of file FIRE Toad reads (PDF, CSV, OFX or a screenshot)"}); continue
+                            "why": "not a kind of file FIRE Toad reads (PDF, CSV or OFX)"}); continue
             dest = os.path.join(inbox, name)
             if os.path.exists(dest):
                 if open(dest, "rb").read() == data:

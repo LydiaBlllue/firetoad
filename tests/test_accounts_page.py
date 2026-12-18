@@ -191,9 +191,10 @@ class TheWords(unittest.TestCase):
         said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # the wording agreed for these lines
         self.assertEqual(said("no_longer"), {"en": "An account you no longer use?", "zh": "有账户不再使用？"})
         self.assertEqual(said("no_longer_go")["zh"], "在看板的「账户」页关闭它，就不再提醒。")
-        self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for it was dropped in.",
-                                            "zh": "{acct} 已停用，但收到了该账户的对账单。"})
-        self.assertEqual(said("held_reopen"), {"en": "Reopen this account", "zh": "重新启用该账户"})
+        # the account named, never "it", "this account" (2026-12-18, the maintainer)
+        self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for {acct} was dropped in.",
+                                            "zh": "{acct} 已停用，但收到了 {acct} 的对账单。"})
+        self.assertEqual(said("held_reopen"), {"en": "Reopen {acct}", "zh": "重新启用 {acct}"})
         self.assertEqual(said("file_remove"), {"en": "Remove", "zh": "移除"})       # the other way on, as beside any file
         for k in ("h_closed", "held_reopen", "file_remove"):
             self.assertIn(k, strings.js_strings("zh"), k)
