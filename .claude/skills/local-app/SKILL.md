@@ -57,10 +57,9 @@ PDF itself; a file nothing names gets a question beside it — which account it 
 imported — and the answer is kept by the file's hash (`POST /api/identify`); run the import as a dry run, answer its questions with pills on the same step, and
 then run it for real — the files and the answers in one write — with its lines streaming in;
 answer the questions an earlier import left and save them all at once; type a balance no file carries (`balance.py` behind it — banks.json and foreign.json
-rows with no ledger; the register's copy follows); read such a balance off a phone screenshot
-(`ocr.py`: Apple Vision on this computer, the amounts ranked by the account's `capture` line,
-offered as pills, never written until tapped; the image is kept under .firetoad/shots/); open the
-inbox folder; attach a file nobody can name to an account typed at setup, the user choosing
+rows with no ledger; the register's copy follows — an account kept from a phone app's screen,
+`capture`, is typed the same way: the app reads no screenshot and takes no picture, 2026-12-18);
+open the inbox folder; attach a file nobody can name to an account typed at setup, the user choosing
 which or a new account (`add_account.py`, 2026-11-29: `GET /api/account` lists the typed
 accounts it could be, `POST /api/account` does what was chosen and imports it, saying the
 statement's balance, the typed one and the difference); and show the last import's result. **A fresh folder gets the
@@ -88,9 +87,7 @@ found), never in the workspace, and is deleted when it is turned off; the choice
 answered once is not sent again (.firetoad/ai_cache.json). The same from this chat:
 `python3 .claude/skills/update-dashboard/scripts/ai.py . status | set claude|chatgpt|deepseek|ollama … | off | test "<merchant>"`.
 What it cannot yet: download a statement (the user does that, or this chat does with
-`fetch-statements`). OCR needs `ocrmac`
-(`pip3 install --user ocrmac`; on the system Python 3.9, `pyobjc-core<11` first); without it the
-panel says so and the amount is typed.
+`fetch-statements`), or read a screenshot (the balance is typed).
 
 ## Rules the server keeps
 

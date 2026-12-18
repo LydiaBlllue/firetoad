@@ -63,7 +63,10 @@ IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
 # or pay stub, a bank's or the broker's CSV, an OFX/QFX download, a screenshot of a balance. The
 # app's upload refuses anything else before it reaches inbox/ (server.save_inbox), and both pages'
 # file pickers offer only these; a Word file or a spreadsheet used to go in and sit there unread.
-ACCEPTS = (".pdf", ".csv", ".ofx", ".qfx") + IMAGES
+# What the app takes into inbox/: no picture (2026-12-18, the maintainer: 「目前还不支持截图。」,
+# then of the balance read off one: 「一并去掉」). IMAGES stays for a picture put there another
+# way, the chat's to read by eye for an account kept from a phone app's screen.
+ACCEPTS = (".pdf", ".csv", ".ofx", ".qfx")
 
 
 def accepted(name):
@@ -111,7 +114,7 @@ NOTES = {
 }
 # Why a file was not named, as a code the panel says in the user's language (strings.py
 # `why_<code>`); `why` beside it is the English for the chat.
-WHY = ("new_account", "new_format", "new_export", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc", "empty", "not_yet")
+WHY = ("new_account", "new_format", "new_export", "ambiguous", "unread", "pypdf", "no_ofx_doc", "empty", "not_yet")
 # the codes whose reason names something the file's reading found: the bank, the accounts
 ABOUT = ("not_yet", "no_ofx_doc")
 
@@ -140,7 +143,7 @@ def never(r, reg):
         return False
     if r["code"] in ("empty", "not_yet"):
         return True
-    if r["code"] in ("unread", "no_shot_doc", "no_ofx_doc"):
+    if r["code"] in ("unread", "no_ofx_doc"):
         return r.get("kind") == "image" or not any(fits(d, r["path"]) for d in reg.get("documents") or [])
     return False
 
@@ -397,7 +400,7 @@ def name_file(path, reg, name=None):
         shots = [d for d in docs if d.get("into") == "foreign.json"]
         if shots:
             return out(shots[0], "contents", "image")
-        return out(None, None, "image", "a picture, but no document in accounts.json takes screenshots", "no_shot_doc")
+        return out(None, None, "image", "a picture, and FIRE Toad reads no picture", "unread")
 
     if low.endswith((".ofx", ".qfx")):
         from parsers import ofx

@@ -149,6 +149,31 @@ class NoScreenshots(unittest.TestCase):
         self.assertNotIn("or a screenshot)", src)
 
 
+class NoScreenshotReading(unittest.TestCase):
+    """The app reads no screenshot: no button, no image upload for an account, no reader behind
+    them; an account kept from a phone app's screen is typed (2026-12-18, the maintainer: 「一并去掉」)."""
+
+    def test_the_balance_form_takes_a_typed_amount_only(self):
+        form = panel.balance_form("zh", "n26", "2026-12-18")
+        self.assertNotIn('type="file"', form)
+        self.assertIn('class="amt"', form)
+
+    def test_nothing_is_left_of_the_reader(self):
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        src = open(os.path.join(_paths.SKILLS, "local-app", "scripts", "server.py"), encoding="utf-8").read()
+        for gone in ("/api/ocr", ".shot input", "cands_note"):
+            self.assertNotIn(gone, page)
+        self.assertNotIn("/api/ocr", src)
+        self.assertNotIn("import ocr", src)
+        for k in ("read_shot", "cands_note", "cands_none", "why_no_shot_doc"):
+            self.assertNotIn(k, strings.S)
+
+    def test_the_app_bundles_no_reader(self):
+        build = open(os.path.join(_paths.ROOT, "build", "build.py"), encoding="utf-8").read()
+        for gone in ('"ocrmac"', '"Vision"', '"PIL"', '"--with", "Pillow", "--with", "pyobjc'):
+            self.assertNotIn(gone, build)
+
+
 class ThePage(unittest.TestCase):
     """What the page says after a press is formatted there, with the values it has."""
     page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()

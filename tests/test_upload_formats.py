@@ -18,11 +18,12 @@ import identify  # noqa: E402
 
 class Accepts(unittest.TestCase):
     def test_what_something_reads_is_accepted_whatever_its_case(self):
-        for n in ("May 5, 2026.pdf", "chequing.CSV", "download.qfx", "Bank.ofx", "IMG_0042.HEIC", "shot.png"):
+        for n in ("May 5, 2026.pdf", "chequing.CSV", "download.qfx", "Bank.ofx"):
             self.assertTrue(identify.accepted(n), n)
 
     def test_what_nothing_reads_is_not(self):
-        for n in ("statement.docx", "budget.xlsx", "statements.zip", "notes.txt", "pdf", ""):
+        # a picture among them: the app reads no screenshot (2026-12-18, the maintainer: 「一并去掉」)
+        for n in ("statement.docx", "budget.xlsx", "statements.zip", "notes.txt", "pdf", "", "IMG_0042.HEIC", "shot.png"):
             self.assertFalse(identify.accepted(n), n)
 
 

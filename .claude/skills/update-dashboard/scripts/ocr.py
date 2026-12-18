@@ -10,8 +10,8 @@ shows. The user taps one; balance.py writes it. This file writes nothing.
 
     python3 .claude/skills/update-dashboard/scripts/ocr.py <image> [--capture "某银行 App · 账户页 — 余额"]
 
-Without `ocrmac` (pip3 install --user ocrmac; macOS only) read() says so and the panel falls back
-to a typed amount. The scoring (`amounts`, `candidates`) is pure and unit-tested; the Vision
+Without `ocrmac` (pip3 install --user ocrmac; macOS only) read() says so and the amount is typed.
+The chat's alone: the app reads no screenshot and takes a typed balance (2026-12-18). The scoring (`amounts`, `candidates`) is pure and unit-tested; the Vision
 call, in host.py, is not.
 """
 import argparse

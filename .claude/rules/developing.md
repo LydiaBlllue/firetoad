@@ -130,7 +130,8 @@ script, and the panel follows. Two verbs came with the panel and serve this chat
 **`balance.py`** writes a balance no file carries — a banks.json or foreign.json row with no
 ledger, by register key, the register's copy following (D14, D20), refused for an account with
 a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
-this computer and ranks its amounts by the account's `capture` line; it offers, never writes.
+this computer and ranks its amounts by the account's `capture` line; it offers, never writes. It
+is the chat's alone: the app reads no screenshot and does not bundle ocrmac (2026-12-18).
 **`add_account.py`** (setup scripts, 2026-11-29) attaches the first statement of an account typed
 at setup to that account, on the user's word, or adds it as a new one (`GET`/`POST /api/account`);
 the panel asks it beside the file, in the same question it asks of any file nothing names —
