@@ -13,8 +13,8 @@ it is not set up yet, and the setup writes the user's own data. The interpreter 
 (one folder, not one file). The app runs its own copy of the tool, in this process, and never a
 second Python: not the core's scripts (afterwrite.py), not a conversion (convert.py), and never
 the copy in the user's folder, which is the chat's (layout.tool_dir, 2026-12-12). pypdf and, on macOS, the
-PyObjC bindings for the app's own window (appwindow.py, WebKit) come along. No ocrmac, Vision or
-Pillow: the app reads no screenshot (2026-12-18), and the disk image's picture brings its own
+PyObjC bindings for the app's own window (appwindow.py, WebKit) come along. No text recognition or
+Pillow: nothing reads a screenshot (2026-12-18), and the disk image's picture brings its own
 Pillow (draw_background).
 
 What never goes in: a workspace. The build refuses to run from a checkout whose findata/ is not
@@ -163,11 +163,10 @@ def imports_of(src_root):
                 m = re.match(r"\s*(?:import|from)\s+([A-Za-z_][\w.]*)", line)
                 if m:
                     names.add(m.group(1))
-    # the tree's own modules (run from the folder, never bundled as code), the page checker's
-    # browser driver (check_render, a developer's check, not the app's), and ocrmac (host.py's
-    # text_boxes, the chat's screenshot reader: the app reads none, 2026-12-18)
+    # the tree's own modules (run from the folder, never bundled as code) and the page checker's
+    # browser driver (check_render, a developer's check, not the app's)
     own = {os.path.splitext(f)[0] for dp, _, fs in os.walk(src_root) for f in fs if f.endswith(".py")}
-    skip = own | {"playwright", "ocrmac"}
+    skip = own | {"playwright"}
     out = []
     for n in sorted(names):
         parts = n.split(".")

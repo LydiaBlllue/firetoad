@@ -168,12 +168,22 @@ class NoScreenshotReading(unittest.TestCase):
         for k in ("read_shot", "cands_note", "cands_none", "why_no_shot_doc"):
             self.assertNotIn(k, strings.S)
 
-    def test_the_app_bundles_no_reader(self):
-        build = open(os.path.join(_paths.ROOT, "build", "build.py"), encoding="utf-8").read()
-        for gone in ('"--with", "ocrmac"', '"--collect-all", "ocrmac"', '"--hidden-import", "Vision"',
-                     '"--hidden-import", "PIL"', '"--with", "Pillow", "--with", "pyobjc'):
-            self.assertNotIn(gone, build)
-        self.assertIn('skip = own | {"playwright", "ocrmac"}', build)        # nor found by the import scan
+    def test_nothing_reads_a_picture(self):
+        # Claude reads a screenshot by eye: no reader in the tool, the chat's included, and none
+        # bundled (2026-12-18, the maintainer: 「显然Claude 不需要。 claude 更智能」)
+        words = re.compile("ocr" + "mac|ocr" + r"\.py|text_" + "boxes|import " + r"ocr|Vision")
+        found = []
+        for top in (".claude", "build", "tests", "tools", "templates/panel"):
+            for dp, _, fs in os.walk(os.path.join(_paths.ROOT, top)):
+                for f in fs:
+                    p = os.path.join(dp, f)
+                    if f.endswith((".py", ".md", ".html")) and os.path.abspath(p) != os.path.abspath(__file__):
+                        if words.search(open(p, encoding="utf-8", errors="ignore").read()):
+                            found.append(os.path.relpath(p, _paths.ROOT))
+        for f in ("app.py", "CLAUDE.md"):
+            if words.search(open(os.path.join(_paths.ROOT, f), encoding="utf-8").read()):
+                found.append(f)
+        self.assertEqual(found, [])
 
 
 class ThePage(unittest.TestCase):
