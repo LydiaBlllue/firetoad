@@ -24,6 +24,15 @@
   the file is then checked with the rest, its questions on their cards, before Import writes it.
   The row names both kinds as the account's files have them, and says no kind before when none
   can be read, where it used to say PDF statements.
+- **A guide to using FIRE Toad with Claude.** Besides the app, you can open your folder in Claude
+  Code, say "update dashboards" or ask about your money in your own words. The new page,
+  [Using FIRE Toad with Claude](docs/with-claude.md), also in Chinese, says when that helps, what it
+  needs, what to say, and what it cannot do yet: it is not ready for Windows yet.
+- **Privacy & Terms says what Claude Code sends.** When you use FIRE Toad through Claude, what
+  Claude reads goes to Anthropic under your own agreement with them: what you say, the import's
+  summary, a statement FIRE Toad cannot read itself, the files Claude opens to answer you, and
+  your bank's pages when it downloads statements in Chrome. A statement FIRE Toad reads on your
+  computer is never opened by Claude.
 
 ## 1.11.3 — 2026-12-16
 
