@@ -177,7 +177,7 @@ class TheWords(unittest.TestCase):
         "acct.statements": ("Statements", "对账单"),
         "acct.reopen_btn": ("Reopen {account}", "重新启用 {account}"),
         "acct.close_tied": ("Before {account} can be closed, move {what} to another account.",
-                            "停用 {account} 之前，请先把{what}改到其他账户。"),
+                            "停用 {account} 前，请先将{what}改为关联其他账户。"),
         "acct.close_range": ("The day must be between {from} and today", "停用日期须在 {from} 至今天之间"),
     }
 

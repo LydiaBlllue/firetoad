@@ -1,7 +1,7 @@
 {
  "acct.age_tip": {
   "en": "{n} days old: the next statement or update refreshes the balance",
-  "zh": "已过 {n} 天，下一份对账单或下次导入时会更新余额",
+  "zh": "已过 {n} 天，将于下一份对账单或下次导入时更新余额",
   "fr": "Solde datant de {n} jours : le prochain relevé ou la prochaine importation actualisera le solde"
  },
  "acct.balance_unknown": {
@@ -51,7 +51,7 @@
  },
  "acct.close_tied": {
   "en": "Before {account} can be closed, move {what} to another account.",
-  "zh": "停用 {account} 之前，请先把{what}改到其他账户。",
+  "zh": "停用 {account} 前，请先将{what}改为关联其他账户。",
   "fr": "Avant de fermer {account}, rattachez {what} à un autre compte."
  },
  "acct.close_title": {
@@ -81,7 +81,7 @@
  },
  "acct.role_pick": {
   "en": "Choose what the money in {account} is for. Net worth does not change; only which totals count {account} changes.",
-  "zh": "请选择 {account} 资金的用途。净值不变，变化的只是 {account} 计入哪一项合计。",
+  "zh": "请选择 {account} 资金的用途。净值不变，仅改变 {account} 计入的合计项目。",
   "fr": "Choisissez l’usage de l’argent du compte {account}. La valeur nette ne change pas ; seuls changent les totaux qui comptent le compte {account}."
  },
  "acct.role_after": {
@@ -231,12 +231,12 @@
  },
  "acct.notmine_none": {
   "en": "{account} has no balance on record and leaves every total.",
-  "zh": "{account} 没有余额记录，将不计入任何合计。",
+  "zh": "{account} 无余额记录，将不计入任何合计。",
   "fr": "{account} n’a aucun solde enregistré et sort de tous les totaux."
  },
  "acct.notmine_after": {
   "en": "The broker’s files keep listing {account}. The files are kept as they are, and {account} is counted in no total.",
-  "zh": "券商文件里仍会列出 {account}：文件照常保留，但 {account} 不再计入任何合计。",
+  "zh": "券商文件中仍会列出 {account}，文件照常保留，但 {account} 不再计入任何合计。",
   "fr": "Les fichiers du courtier continuent d’indiquer le compte {account}. Les fichiers sont conservés tels quels, et le compte {account} n’est compté dans aucun total."
  },
  "acct.notmine_do": {
@@ -306,12 +306,12 @@
  },
  "acct.stmt_gap_fix": {
   "en": "Comparisons leave out {months} until the {account} statement is added.",
-  "zh": "{account} 的对账单补齐之前，月度对比不计{months}。",
+  "zh": "{account} 的对账单补齐前，{months}不计入月度对比。",
   "fr": "Les comparaisons laissent de côté {months} tant que le relevé du compte {account} n’est pas ajouté."
  },
  "acct.stmt_gap_gone": {
   "en": "You said the {account} statement cannot be had; comparisons keep leaving out {months}.",
-  "zh": "已确认 {account} 的对账单无法取得，月度对比仍不计{months}。",
+  "zh": "已确认 {account} 的对账单无法取得，{months}仍不计入月度对比。",
   "fr": "Vous avez indiqué que le relevé du compte {account} ne peut pas être obtenu ; les comparaisons continuent de laisser de côté {months}."
  },
  "acct.stmt_missing": {
@@ -376,7 +376,7 @@
  },
  "acct.src_none": {
   "en": "None yet: no file for {account} has been added",
-  "zh": "暂无：{account} 还没有加入任何文件",
+  "zh": "暂无：{account} 尚未添加任何文件",
   "fr": "Aucune pour l’instant : aucun fichier du compte {account} n’a encore été ajouté"
  },
  "acct.src_loan": {
@@ -5381,7 +5381,7 @@
  },
  "set.lang.why": {
   "en": "The dashboard, the monthly import and the setup screens all use {lang}.",
-  "zh": "看板、月度导入和建账都使用{lang}。",
+  "zh": "看板、月度导入和建账均使用{lang}。",
   "fr": "Langue du tableau de bord, de l’importation mensuelle et des écrans de configuration : {lang}."
  },
  "set.pay_detail": {
@@ -5736,7 +5736,7 @@
  },
  "shell.pill_empty_title": {
   "en": "No transactions recorded in {month}",
-  "zh": "{month}没有交易记录",
+  "zh": "{month}无交易记录",
   "fr": "Aucune opération enregistrée en {month}"
  },
  "shell.pill_partial_title": {
@@ -6381,12 +6381,12 @@
  },
  "ref.pick": {
   "en": "Move {merchant} to",
-  "zh": "把 {merchant} 改成哪个分类",
+  "zh": "选择 {merchant} 的新分类",
   "fr": "Classer {merchant} dans"
  },
  "ref.all_months": {
   "en": "Every purchase from {merchant}, in every month, moves to {cat}, and later purchases from {merchant} are filed under {cat} too.",
-  "zh": "{merchant} 所有月份的消费都会改成{cat}，以后 {merchant} 的消费也归入{cat}。",
+  "zh": "{merchant} 各月份的消费将全部改为{cat}，今后 {merchant} 的消费也将归入{cat}。",
   "fr": "Tous les achats du commerçant {merchant}, de tous les mois, passent dans {cat}, et les achats suivants du commerçant {merchant} seront aussi classés dans {cat}."
  },
  "ref.do": {
@@ -6411,7 +6411,7 @@
  },
  "acct.notmine_tied": {
   "en": "Before {account} is marked as not yours, move {what} to another account.",
-  "zh": "确认 {account} 不是你的账户之前，请先把{what}改到其他账户。",
+  "zh": "确认 {account} 不是你的账户前，请先将{what}改为关联其他账户。",
   "fr": "Avant d’indiquer que {account} n’est pas à vous, rattachez {what} à un autre compte."
  }
 }
