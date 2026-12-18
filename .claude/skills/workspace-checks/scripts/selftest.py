@@ -158,7 +158,7 @@ def m_readme_sidebar(r):
 def m_zh_guide_figure(r):
     # Creates the file when the tree has none, so the same fault can be planted in the private
     # workspace (no guide) and in the public one (guide present).
-    p = os.path.join(r, "docs", "zh", "guide.md")
+    p = os.path.join(r, "docs", "zh", "with-claude.md")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     old = open(p, encoding="utf-8").read() if os.path.exists(p) else "# guide\n"
     open(p, "w", encoding="utf-8").write(old + "\n\u6bcf\u6708\u6295\u8d44 $700\u3002\n")

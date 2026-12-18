@@ -1463,20 +1463,22 @@ def check(root):
                     err("D18", f"imports.json record {i}: a noticed line with sev {n.get('sev')!r}", "hygiene")
         note("D18", f"imports.json: {len(recs)} update record(s)", "hygiene")
 
-    # -- D16 the Chinese guide narrates; it never restates a figure ----------
-    # docs/zh/guide.md exists so a reader arriving in Chinese gets the whole story without
-    # having to read three English documents. The moment it quotes an amount there are two
-    # copies of that number, and one of them is always the stale one -- the same disease
-    # FINANCE.md's figures table was built to end. So the rule is mechanical: no currency
-    # amount at all. How a figure is worked out is FINANCE.md's to say.
-    zg = os.path.join(root, "docs", "zh", "guide.md")
-    if os.path.exists(zg):
+    # -- D16 the guides narrate; they never restate a figure -----------------
+    # docs/with-claude.md and docs/zh/with-claude.md tell a user how to use FIRE Toad with
+    # Claude (until 2026-12-13 the narrative was docs/zh/guide.md). The moment a guide quotes an
+    # amount there are two copies of that number, and one of them is always the stale one --
+    # the same disease FINANCE.md's figures table was built to end. So the rule is mechanical:
+    # no currency amount at all. How a figure is worked out is FINANCE.md's to say.
+    for rel in ("docs/with-claude.md", "docs/zh/with-claude.md"):
+        zg = os.path.join(root, *rel.split("/"))
+        if not os.path.exists(zg):
+            continue
         found = re.findall(r"[$¥€£¢]\s?\d[\d,]*(?:\.\d+)?", open(zg, encoding="utf-8").read())
         for b in dict.fromkeys(found):
-            err("D16", f"docs/zh/guide.md states the amount {b}. The guide is narrative — every "
+            err("D16", f"{rel} states the amount {b}. The guide is narrative — every "
                        f"figure lives in dashboards/figures.md, and how it is worked out in FINANCE.md.", "conform")
         if not found:
-            note("D16", "docs/zh/guide.md restates no figure", "conform")
+            note("D16", f"{rel} restates no figure", "conform")
     return F
 
 MONEY = ("reconcile", "rules")

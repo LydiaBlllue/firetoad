@@ -40,7 +40,8 @@ Every later launch opens the same folder straight away.
 ## Do I need Claude?
 
 No. The app works on its own. Claude Code is another way to use it — for a statement the app
-can't read, accounts abroad, or a question in plain words.
+can't read, accounts abroad, or a question in plain words. How: [Using FIRE Toad with
+Claude](with-claude.md).
 
 ## What the signature means
 

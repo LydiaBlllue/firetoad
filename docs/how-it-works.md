@@ -93,7 +93,7 @@ findata/      the only source of truth, three folders by who writes them:
 dashboards/   the built page (one self-contained HTML file)
 templates/    the page code with every number empty; dashboards/ is built from it
 archive/      processed originals, named <date>_<source>_<original name>
-docs/         the pipeline diagram and the Chinese guide
+docs/         the pipeline diagram and the guides
 .claude/      the three skills: setup, update-dashboard, workspace-checks
 tools/        demo data, migrations, sync into a workspace
 ```
