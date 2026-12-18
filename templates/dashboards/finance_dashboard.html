@@ -1018,7 +1018,7 @@ const rateLine = c => { const r = rateOf(c, TODAY); return r ? T("cur.rate_item"
 let WSINC = [];
 let WSDEP = [];
 // Import day: the day of the month the user drops everything into inbox/. Sources that have no
-// statement cycle (the broker exports, the foreign-account screenshots) become "owed" on this day.
+// statement cycle (the broker exports, a balance abroad typed in) become "owed" on this day.
 // It is a constant because it used to be three separate literals — two magic numbers and one
 // English sentence — and the sentence could drift away from the numbers silently.
 let IMPORT_DAY = 0;
@@ -4142,12 +4142,12 @@ let PAY_LEDGER; fromData(() => { PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
 // Where a balance comes from (2026-12-14, the maintainer: the user should tell a number they typed
 // from one a file checked). The register's `value`: statements and a broker's files are checked at
-// every import (D1, D14); a stated balance was typed, or read off a screenshot and confirmed, and
-// nothing can check it, only date it. Money lent is the amount less the repayments the ledgers
-// show (loans.py); an account abroad is read off a screenshot of it (foreign.json). An account
+// every import (D1, D14); a stated balance was typed, and nothing can check it, only date it.
+// Money lent is the amount less the repayments the ledgers show (loans.py); an account abroad
+// (foreign.json) is typed in too (balance.py) — the app reads no screenshot (2026-12-18). An account
 // whose balance a file will carry, before its first file is added, has no source yet: it was
 // said to be "statements, each one reconciled" with none filed (2026-12-14).
-const srcOf = a => a.role === "owed" ? "loan" : a.src === "foreign.json" ? "shot"
+const srcOf = a => a.role === "owed" ? "loan" : a.src === "foreign.json" ? "stated"
   : a.value === "export" || a.value === "statement" ? (a.balance === null ? "none" : a.value) : "stated";
 const typedIn = a => a.balance !== null && srcOf(a) === "stated";
 const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), curSign(cur || HOME));

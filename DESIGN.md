@@ -433,11 +433,11 @@
   on a group's band, of all that is owned; on an account, of its group, and none in a group of
   one; and the date (with the year when it is not this year; amber, with its age on hover, past
   30 days — never a ⚠, which is kept for what is unaccounted for). A balance under a dollar is
-  muted. **A typed balance says so** (2026-12-14, the maintainer): a `stated` one — typed,
-  or read off a screenshot and confirmed, which no file can check — carries a small grey
+  muted. **A typed balance says so** (2026-12-14, the maintainer): a `stated` one, or an
+  account abroad (`foreign.json`) — typed, which no file can check — carries a small grey
   *Entered manually* beside it; a checked one carries nothing, so the mark stands out. The open
   account says every balance's source in a *Source* line (statements, the broker's files, typed,
-  a screenshot, money lent less its repayments; none yet, before its first file), `srcOf` in the
+  money lent less its repayments; none yet, before its first file), `srcOf` in the
   page. How current it is is its *As of* line, the days since in amber past 30; the open account
   has no line of its own for the statements, which said the same day again (2026-12-15, the
   maintainer). Its year of statements and the months it misses count only the documents that

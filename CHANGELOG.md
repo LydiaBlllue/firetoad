@@ -12,6 +12,9 @@
   *Close Primary Chequing ·4471*, not *Close this account*. A statement gap says which months it
   leaves out of comparisons, and an account tied to a savings goal says what to move before the account is
   marked as not yours, no longer "close this one".
+- **A balance abroad is labelled as entered by hand.** The app reads no screenshot now, and an
+  account abroad's balance is typed in; the account's *Source* line said *A screenshot of the account*. It
+  now says *Entered manually*, with the same mark beside the balance as any other typed one.
 - **A bank download's purchases are asked about and counted.** An OFX or CSV download names a
   purchase by its payee alone ("CORNER BAKERY"), and such a row was left without a type: out of
   spending, and in the app nothing asked. It is now a purchase from that payee: a new one asked
