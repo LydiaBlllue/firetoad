@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The import page says names, not "this" or "that".** Where it knows the file, the account,
+  the bank, the date, the amount, the merchant, the folder or the version, it says the name:
+  *Which account does mar.pdf belong to?*, *Reopen Primary Chequing ·4471*, *Check again with
+  $1,234.56*, *Also paid on Tue, Nov 11*, *The folder "FIRE Toad" … needs updating to FIRE Toad
+  1.11.4*. A reason a file is not imported names the bank or the accounts and the files they
+  come as, read from your accounts, never assumed. The first-launch welcome no longer says
+  "this Mac" on Windows.
 - **Closing or reopening an account updates every page right away.** After either change, the page
   redrew in place but kept the old view of which months were complete. A month could still be
   marked as missing a statement, and a year of subscriptions and Budget's count of full months

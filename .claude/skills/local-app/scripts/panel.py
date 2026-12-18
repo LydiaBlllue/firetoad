@@ -263,8 +263,9 @@ def ask(lang, r, reg, root):
                                     if identify.fits(d, r["path"])])
     if not opts:
         return ""                             # nothing it could be: no question with no right answer, only Remove
-    return (f'<div class="ask" data-file="{e(r["name"])}"><select aria-label="{e(t(lang, "attach_q"))}">'
-            f'<option value="" selected disabled>{e(t(lang, "attach_q"))}</option>{"".join(opts)}</select>'
+    q = t(lang, "attach_q", file=r["name"])
+    return (f'<div class="ask" data-file="{e(r["name"])}"><select aria-label="{e(q)}">'
+            f'<option value="" selected disabled>{e(q)}</option>{"".join(opts)}</select>'
             f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
 
 
@@ -307,6 +308,45 @@ def doc_label(lang, doc, accounts):
 NEW_FMT = {"ofx": "ofx", "statement": "pdf"}
 
 
+def acct_name(reg, key):
+    """An account as every screen names it (names.py), by its key in the register."""
+    return naming.account(next((a for a in reg.get("accounts") or [] if a.get("key") == key), {"key": key}))
+
+
+def kinds_of(lang, reg, keys, but=None):
+    """The kinds of file the register has these accounts come as, as strings.py names them
+    ("PDF statements", "OFX downloads"), `but` left out: a document not ended first, one ended
+    only when every one is. "" when none can be read (a file read by hand), and then no kind is
+    said (2026-12-18, the maintainer: read from the data, never a kind assumed)."""
+    fam = lambda d: identify._family(d.get("parser")) or ("csv" if (d.get("file") or "").lower().endswith(".csv") else None)
+    mine = [d for d in reg.get("documents", []) if set(keys) & set(d.get("covers") or []) and fam(d) not in (None, but)]
+    old = sorted({fam(d) for d in ([d for d in mine if not d.get("until")] or mine)})
+    return t(lang, "list_sep").join(t(lang, "fmt_" + o) for o in old)
+
+
+def why_said(lang, r, reg):
+    """Why a file is not imported as it is, in the user's language, naming what the file's
+    reading found — the account, the bank, the kinds of file — and never "this kind" or "these
+    accounts" (2026-12-18, the maintainer). "" for a file with no reason to give."""
+    code = r.get("code")
+    if code not in identify.WHY:
+        return ""
+    about, n = r.get("about") or {}, r.get("name") or ""
+    if code == "new_format" and r.get("acct"):
+        acct = acct_name(reg, r["acct"])
+        old = kinds_of(lang, reg, [r["acct"]], but=NEW_FMT.get(r.get("kind")))
+        return t(lang, "why_new_format", file=n, acct=acct, old=old) if old else t(lang, "why_new_format_na", file=n, acct=acct)
+    if code == "not_yet" and about.get("bank"):
+        return t(lang, "why_not_yet", bank=about["bank"])
+    if code == "no_ofx_doc" and about.get("accts"):
+        accts = t(lang, "list_sep").join(acct_name(reg, k) for k in about["accts"])
+        kinds = kinds_of(lang, reg, about["accts"], but="ofx")
+        return t(lang, "why_no_ofx_doc" if kinds else "why_no_ofx_doc_na", accts=accts, kinds=kinds, new=t(lang, "fmt_ofx"), file=n)
+    if code in identify.ABOUT or code == "new_format":
+        return ""                             # nothing named to say it with: the row's own line says enough
+    return t(lang, "why_" + code)
+
+
 def new_format_row(lang, r, reg, rm):
     """A file of an account the register has, of a kind none of its documents reads (identify
     `new_format`): one button, which adds a document for this kind and ends the other kind
@@ -320,16 +360,10 @@ def new_format_row(lang, r, reg, rm):
     new = NEW_FMT.get(r.get("kind"))
     if new is None:
         return None
-    accts = reg.get("accounts") or []
-    acc = next((a for a in accts if a.get("key") == r["acct"]), {})
-    fam = lambda d: identify._family(d.get("parser")) or ("csv" if (d.get("file") or "").lower().endswith(".csv") else None)
-    mine = [d for d in reg.get("documents", []) if r["acct"] in (d.get("covers") or []) and fam(d) not in (None, new)]
-    # the kind it comes as now: a document not ended; one ended only when every one is
-    old = sorted({fam(d) for d in ([d for d in mine if not d.get("until")] or mine)})
-    acct, now = naming.account(acc), t(lang, "fmt_" + new)
+    acct, now = acct_name(reg, r["acct"]), t(lang, "fmt_" + new)
+    old = kinds_of(lang, reg, [r["acct"]], but=new)
     said = t(lang, "fmt_is", acct=acct, fmt=now)
-    ask = (t(lang, "fmt_ask", old=t(lang, "list_sep").join(t(lang, "fmt_" + o) for o in old), new=now) if old
-           else t(lang, "fmt_ask_new", new=now))
+    ask = t(lang, "fmt_ask", old=old, new=now) if old else t(lang, "fmt_ask_new", new=now)
     n = r["name"]
     return (f'<tr class="asks" data-check-file="asks"><td>{e(n)}</td><td class="is">{e(said)}<small>{e(ask)}</small>'
             f'<div class="fmt" data-file="{e(n)}" data-acct="{e(acct)}" data-new="{e(now)}">'
@@ -386,7 +420,7 @@ def drop_zone(lang, st, root):
             # user could answer looking like a failure): a file that can never be imported as it is
             # (identify.never), grey, and the import moves it to the Trash; a PDF this computer
             # cannot read yet, grey, kept; and a file the user can name, a question, in amber.
-            why = t(lang, "why_" + r["code"]) if r["code"] in identify.WHY else ""
+            why = why_said(lang, r, reg)
             row = new_format_row(lang, r, reg, rm) if r["code"] == "new_format" and r.get("acct") else None
             if row:
                 items.append(row)
@@ -665,7 +699,17 @@ def toast(lang, text, link=None):
             + '})();</script>')
 
 
-def tool_notice(lang, tool):
+def page_version():
+    """The version the pages print (templates/dashboards `const VERSION`), for a tool state that
+    does not carry one."""
+    try:
+        m = re.search(r'const VERSION = "([^"]+)"', open(layout.template("dashboards", "finance_dashboard.html"), encoding="utf-8").read())
+        return m.group(1) if m else ""
+    except OSError:
+        return ""
+
+
+def tool_notice(lang, tool, root=None):
     """A launch's line that the user has something to do about: above the steps, on the panel and
     the setup. That the app updated itself is not one (2026-12-08, the maintainer: not on the
     import page, and able to be closed): it is a toast on whatever page opens (toast, above).
@@ -675,14 +719,15 @@ def tool_notice(lang, tool):
         return ""
     if not tool or tool.get("state") == "same":
         return ""
-    st = tool.get("state"); sc = tool.get("schema") or {}
+    # the folder and the version named (2026-12-18, the maintainer: never "this folder", "this version")
+    st, folder, version = tool.get("state"), os.path.basename(os.path.normpath(root or tool.get("root") or "")), tool.get("version") or page_version()
+    said = lambda k: t(lang, k, folder=folder, version=version)
     if st == "newer":
-        return f'<p class="busy bad">{e(t(lang, "tool_newer", ws=sc.get("workspace"), app=sc.get("app")))}</p>'
+        return f'<p class="busy bad">{e(said("tool_newer"))}</p>'
     if st == "migrate":
-        return f'<p class="busy">{e(t(lang, "tool_migrate", ws=sc.get("workspace"), app=sc.get("app")))}</p>'
-    n = len(tool.get("changed") or [])
-    return (f'<p class="busy">{e(t(lang, "tool_differs", n=n))} '
-            f'<button type="button" class="btn sm" id="syncbtn">{e(t(lang, "refresh_copy"))}</button></p>')
+        return f'<p class="busy">{e(said("tool_migrate"))}</p>'
+    return (f'<p class="busy">{e(said("tool_differs"))} '
+            f'<button type="button" class="btn sm" id="syncbtn" data-folder="{e(folder)}">{e(t(lang, "refresh_copy"))}</button></p>')
 
 
 def bug_flag(lang, bugs):
@@ -897,7 +942,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     items = (q or {}).get("items") or []
     cur = current_step(st, q)
     view = VIEW_OF[cur]
-    busy = tool_notice(lang, tool)
+    busy = tool_notice(lang, tool, root)
     if job and not job.get("done"):
         busy += f'<p class="busy">{e(t(lang, "running_busy", verb=job["verb"]))}</p>'
     elif held:
@@ -990,7 +1035,7 @@ def render_setup(base, root, st, job, tool=None, lang="en"):
             "{{W_TITLE}}": e(t_w(lang, "w_title")), "{{BRAND}}": e(t(lang, "brand")), "{{W_SKIP}}": e(t_w(lang, "w_skip")),
             "{{STATE}}": json.dumps(st, ensure_ascii=False).replace("</", "<\\/"),
             "{{WS}}": json.dumps(wizard_strings(lang), ensure_ascii=False).replace("</", "<\\/"),
-            "{{BUSY}}": tool_notice(lang, tool), "{{INBOX}}": e(os.path.join(root, "inbox")),
+            "{{BUSY}}": tool_notice(lang, tool, root), "{{INBOX}}": e(os.path.join(root, "inbox")),
             "{{VERSION}}": e((tool or {}).get("version") or ""),
             "{{JOB}}": json.dumps(job, ensure_ascii=False).replace("</", "<\\/") if job else "null"}
     for k, v in fill.items():

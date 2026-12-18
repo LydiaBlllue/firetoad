@@ -112,6 +112,8 @@ NOTES = {
 # Why a file was not named, as a code the panel says in the user's language (strings.py
 # `why_<code>`); `why` beside it is the English for the chat.
 WHY = ("new_account", "new_format", "new_export", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc", "empty", "not_yet")
+# the codes whose reason names something the file's reading found: the bank, the accounts
+ABOUT = ("not_yet", "no_ofx_doc")
 
 digits = lambda s: re.sub(r"\D", "", s or "")
 
@@ -384,10 +386,12 @@ def name_file(path, reg, name=None):
     name = name or os.path.basename(path)
     low = name.lower()
     docs = reg.get("documents", [])
-    out = lambda doc, by, kind, why=None, code=None, end=None, also=None, acct=None: {
+    # `about`: what the panel names in its reason (2026-12-18, the maintainer: the bank, the
+    # accounts, never "this kind" or "these accounts")
+    out = lambda doc, by, kind, why=None, code=None, end=None, also=None, acct=None, about=None: {
         "doc": doc["key"] if doc else None, "by": by if doc else None, "kind": kind, "why": why,
         "code": None if doc else code, "end": end if doc else None, "also": (also or {}) if doc else {},
-        **({"acct": acct} if acct and not doc else {})}
+        **({"acct": acct} if acct and not doc else {}), **({"about": about} if about and not doc else {})}
 
     if low.endswith(IMAGES):
         shots = [d for d in docs if d.get("into") == "foreign.json"]
@@ -433,7 +437,8 @@ def name_file(path, reg, name=None):
         if keys:
             have = sorted({d["key"] for d in docs if keys & set(d.get("covers") or [])})
             return out(None, None, "ofx", "an OFX download for accounts registered with other files ("
-                       + ", ".join(have) + "); accounts.json has no OFX document for them", "no_ofx_doc")
+                       + ", ".join(have) + "); accounts.json has no OFX document for them", "no_ofx_doc",
+                       about={"accts": sorted(keys)})
         return out(None, None, "ofx", "an OFX download with no account in it", "unread")
 
     if low.endswith(".csv"):
@@ -474,7 +479,8 @@ def name_file(path, reg, name=None):
             if csv_bank.PROFILES[prof].get("header") and len(csv_bank.read_lines(path)) <= 1:
                 return out(None, None, "bank_csv", f"a {label} download with no transactions in it", "empty")
             if csv_bank.PROFILES[prof].get("notYet"):
-                return out(None, None, "bank_csv", f"a {label} download FIRE Toad does not read yet ({prof})", "not_yet")
+                return out(None, None, "bank_csv", f"a {label} download FIRE Toad does not read yet ({prof})", "not_yet",
+                           about={"bank": label})
             return out(None, None, "bank_csv", f"a {label} transaction download no document "
                                                f"of the register reads", "new_account")
 
@@ -597,6 +603,8 @@ def identify(root, path, reg=None, read=True, name=None, h=None, draft=False):
            "kind": None, "why": None, "code": None, "end": None, "also": {}, "pending": False}
     mine = st["user"].get(h)
     kept = st["files"].get(h) if st.get("register") == rh else None
+    if kept and kept.get("code") in ABOUT and not kept.get("about"):
+        kept = None                           # kept before the reason named its bank or accounts: read again
     if draft and (kept is None and read or kept and kept.get("code") == "new_export"):
         kept = name_file(path, reg, name)     # never kept: the written register's answer is
     elif kept is None and read:
@@ -611,6 +619,8 @@ def identify(root, path, reg=None, read=True, name=None, h=None, draft=False):
         res.update({k: kept.get(k) for k in ("by", "kind", "why", "code", "end")}, also=kept.get("also") or {})
         if kept.get("acct"):
             res["acct"] = kept["acct"]                 # new_format: the account the file is, by its number
+        if kept.get("about"):
+            res["about"] = kept["about"]               # what the reason names (ABOUT)
         res["key"] = kept.get("doc") if kept.get("doc") in docs else None
     elif not mine:
         res["pending"] = True

@@ -1,0 +1,151 @@
+"""The panel names what it knows — the file, the account, the bank, the kind of file, the day,
+the amount, the merchant, the folder, the version — and never points at it with "this kind",
+"these accounts", 「这种」「该账户」 (2026-12-18, the maintainer: 「不要写死文字。读取前后文件格式。
+不要这个 那个的」, and of 「改用这种」: 「不要这种」).
+
+The words are checked in every language, and the values come from the data: panel.py for the
+rows it draws, the page's own script for what it says after a press."""
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+
+import _paths
+import identify
+
+sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
+import panel  # noqa: E402
+import strings  # noqa: E402
+
+# the lines the maintainer's rule was asked of, and the ones beside them said the same way
+KEYS = ("fmt_ask", "fmt_ask_new", "fmt_yes", "fmt_done", "fmt_running", "why_new_format", "why_new_format_na",
+        "why_not_yet", "why_no_ofx_doc", "why_no_ofx_doc_na", "why_empty", "refused_format", "refused_format_na",
+        "attach_q", "file_not_removed", "attach_running", "attach_new_running", "attach_added", "bal_go", "bal_go0",
+        "q_same_day1", "q_same_days", "q_same_day_acct", "q_same_day_acct_na", "q_do_money", "q_do_money_one",
+        "ai_ask", "ai_ask1", "held_reopen", "h_closed", "tool_newer", "tool_migrate", "tool_differs",
+        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q")
+POINTERS = {"zh": re.compile("这个|那个|这种|那种|这些|那些|这几|那几|那天|该|(?<!因)此|其(?!他)|它"),
+            "en": re.compile(r"\b(this|that|these|those|it|its)\b", re.I),
+            "fr": re.compile(r"\bce\b(?! qu)|\b(cet|cette|ces|celui|celle)\b|-là", re.I)}      # « tout ce que » points at nothing
+ROWS = {**strings.S, **strings.HOLD, **strings.W}
+
+
+class TheWords(unittest.TestCase):
+    def test_no_line_points_at_what_it_could_name(self):
+        for k in KEYS:
+            for lang, bad in POINTERS.items():
+                text = ROWS[k][lang]
+                # 「这台电脑」 is the computer the user is looking at: the welcome may say it
+                text = text.replace("这台电脑", "").replace("this computer", "").replace("cet ordinateur", "")
+                self.assertIsNone(bad.search(text), f"{k} [{lang}]: {ROWS[k][lang]}")
+
+    def test_every_language_takes_the_same_names(self):
+        names = lambda x: set(re.findall(r"\{(\w+)\}", x))
+        for k in KEYS:
+            self.assertEqual(names(ROWS[k]["zh"]), names(ROWS[k]["en"]), k)
+            self.assertEqual(names(ROWS[k]["fr"]), names(ROWS[k]["en"]), k)
+
+    def test_the_welcome_names_no_one_computer(self):
+        # Windows users see it too: not "this Mac"
+        for lang in ("en", "zh", "fr"):
+            self.assertNotIn("Mac", ROWS["welcome"][lang])
+
+
+REG = {"accounts": [{"key": "chq", "name": "Primary Chequing", "id": "000123454471"},
+                    {"key": "sav", "name": "Savings", "id": "9032"}],
+       "documents": [{"key": "BMO", "parser": "bmo_banking", "covers": ["chq", "sav"], "file": "a.pdf"}]}
+
+
+class TheReasons(unittest.TestCase):
+    def test_a_download_not_read_yet_names_its_bank(self):
+        r = {"name": "ws.csv", "code": "not_yet", "about": {"bank": "Wealthsimple"}}
+        self.assertEqual(panel.why_said("zh", r, REG), "FIRE蛙 暂时还不读 Wealthsimple 的下载文件。")
+
+    def test_an_ofx_with_no_document_names_the_accounts_and_their_kind(self):
+        r = {"name": "dl.ofx", "code": "no_ofx_doc", "about": {"accts": ["chq", "sav"]}}
+        said = panel.why_said("zh", r, REG)
+        self.assertIn("Primary Chequing ·4471", said)
+        self.assertIn("Savings ·9032", said)
+        self.assertIn("PDF 对账单", said)                    # read from the register, not assumed
+        self.assertIn("dl.ofx", said)
+
+    def test_no_kind_is_said_when_none_can_be_read(self):
+        reg = {**REG, "documents": [{"key": "X", "parser": "by_hand", "covers": ["chq"]}]}
+        said = panel.why_said("en", {"name": "dl.ofx", "code": "no_ofx_doc", "about": {"accts": ["chq"]}}, reg)
+        self.assertNotIn("PDF", said)
+        self.assertIn("Primary Chequing", said)
+
+    def test_a_reason_with_nothing_to_name_says_none(self):
+        # kept before the reading named the bank: the row says its own line, never a guess
+        self.assertEqual(panel.why_said("en", {"name": "ws.csv", "code": "not_yet"}, REG), "")
+
+
+class FromTheFile(unittest.TestCase):
+    """The bank a download not read yet comes from is the file's reading's, kept with it; one kept
+    before the reading named it is read again."""
+    CARD = ("transaction_date,account_name,transaction_type,status,merchant,amount,currency,category\n"
+            "2026-11-03,Credit card,Purchase,Completed,CORNER BAKERY,12.50,CAD,Dining\n")
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="firetoad-named-")
+        self.addCleanup(shutil.rmtree, self.root, True)
+        for d in ("findata", "templates"):
+            shutil.copytree(os.path.join(_paths.ROOT, d), os.path.join(self.root, d))
+        os.makedirs(os.path.join(self.root, "inbox"))
+        open(os.path.join(self.root, "inbox", "card.csv"), "w", encoding="utf-8").write(self.CARD)
+
+    def test_the_bank_is_named(self):
+        r = identify.inbox(self.root, read=True)[0]
+        self.assertEqual((r["code"], r.get("about")), ("not_yet", {"bank": "Wealthsimple"}))
+        self.assertEqual(panel.why_said("en", r, identify.load_register(self.root)), "FIRE Toad does not read Wealthsimple downloads yet.")
+
+    def test_a_reading_kept_without_the_bank_is_read_again(self):
+        identify.inbox(self.root, read=True)
+        p = os.path.join(self.root, ".firetoad", "identified.json")
+        st = json.load(open(p, encoding="utf-8"))
+        for v in st["files"].values():
+            v.pop("about", None)                         # as an older FIRE Toad kept it
+        json.dump(st, open(p, "w", encoding="utf-8"))
+        self.assertTrue(identify.inbox(self.root, read=False)[0]["pending"])     # "Reading…", not a reason with no bank
+        self.assertEqual(identify.inbox(self.root, read=True)[0].get("about"), {"bank": "Wealthsimple"})
+
+
+class TheRows(unittest.TestCase):
+    def test_the_question_names_the_file(self):
+        self.assertEqual(strings.t("zh", "attach_q", file="mar.pdf"), "mar.pdf 属于哪个账户？")
+
+    def test_the_folder_and_the_version_are_named(self):
+        for st in ("differs", "migrate", "newer"):
+            said = panel.tool_notice("zh", {"state": st, "changed": ["x"], "version": "1.11.4"}, os.path.join("w", "Documents", "FIRE Toad"))
+            self.assertIn("「FIRE Toad」", said, st)
+            self.assertIn("1.11.4", said, st)
+        said = panel.tool_notice("en", {"state": "differs", "changed": ["x"], "version": "1.11.4"}, "/w/FIRE Toad")
+        self.assertIn('data-folder="FIRE Toad"', said)        # the page names it while it updates
+
+
+class ThePage(unittest.TestCase):
+    """What the page says after a press is formatted there, with the values it has."""
+    page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+
+    def test_each_line_is_given_its_names(self):
+        for said in ("fmtS(T.held_reopen, {acct:", "fmtS(T.bal_go, {amount:", "fmtS(T.ai_ask1, {merchant:",
+                     "fmtS(T.q_same_day1, {date:", "fmtS(T.q_same_days, {dates:", "T.q_same_day_acct : T.q_same_day_acct_na, {acct:",
+                     "TN('q_do_money'", "fmtS(T.refused_format, {type:", "fmtS(T.file_not_removed, {file:",
+                     "fmtS(T.fmt_running, {acct:", "fmtS(T.attach_running, {file: file, acct:", "fmtS(T.attach_new_running, {file:",
+                     "fmtS(T.attach_added, {acct:", "fmtS(T.refresh_running, {folder:"):
+            self.assertIn(said, self.page)
+        for bare in ("esc(T.held_reopen)", "esc(T.bal_go)", "T.ai_ask1 :", "esc(T.q_same_day_acct)",
+                     "msg.textContent = T.attach_running", "T.attach_added;", "{}, T.refresh_running,"):
+            self.assertNotIn(bare, self.page)
+
+    def test_new_names_reach_the_page(self):
+        js = strings.js_strings("zh")
+        for k in ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "refused_format_na", "q_do_money_one"):
+            self.assertIn(k, js, k)
+
+
+if __name__ == "__main__":
+    unittest.main()
