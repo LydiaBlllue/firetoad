@@ -1,8 +1,8 @@
 {
  "acct.age_tip": {
-  "en": "{n} days old: the next statement or update refreshes it",
-  "zh": "已过 {n} 天，下一份对账单或下次导入时会更新",
-  "fr": "Solde datant de {n} jours : le prochain relevé ou la prochaine importation l’actualisera"
+  "en": "{n} days old: the next statement or update refreshes the balance",
+  "zh": "已过 {n} 天，下一份对账单或下次导入时会更新余额",
+  "fr": "Solde datant de {n} jours : le prochain relevé ou la prochaine importation actualisera le solde"
  },
  "acct.balance_unknown": {
   "en": "⚠ Unknown",
@@ -10,14 +10,14 @@
   "fr": "⚠ Inconnu"
  },
  "acct.close_after": {
-  "en": "Earlier months stay as they are. Its statements are no longer asked for.",
-  "zh": "此前各月的记录保持不变。此后不再需要该账户的对账单。",
-  "fr": "Les mois précédents restent tels quels. Ses relevés ne sont plus demandés."
+  "en": "Months before {day} stay as they are. From {day}, statements for {account} are no longer asked for.",
+  "zh": "{day}之前各月的记录保持不变。自{day}起，不再需要 {account} 的对账单。",
+  "fr": "Les mois avant le {day} restent tels quels. À partir du {day}, les relevés du compte {account} ne sont plus demandés."
  },
  "acct.close_btn": {
-  "en": "Close this account",
-  "zh": "停用该账户",
-  "fr": "Fermer ce compte"
+  "en": "Close {account}",
+  "zh": "停用 {account}",
+  "fr": "Fermer {account}"
  },
  "acct.close_cancel": {
   "en": "Cancel",
@@ -35,14 +35,14 @@
   "fr": "À partir du"
  },
  "acct.close_has": {
-  "en": "This account's last balance is {amount}. Closed, it counts as 0, and net worth goes down by {change}.",
-  "zh": "该账户最终余额为 {amount}。停用后按 0 计，净值将减少 {change}。",
-  "fr": "Le dernier solde de ce compte est de {amount}. Une fois fermé, il compte pour 0 et la valeur nette baisse de {change}."
+  "en": "Once {account} is closed, the last balance of {amount} counts as 0, and net worth goes down by {change}.",
+  "zh": "{account} 停用后，最终余额 {amount} 按 0 计，净值将减少 {change}。",
+  "fr": "Une fois {account} fermé, le dernier solde de {amount} compte pour 0, et la valeur nette baisse de {change}."
  },
  "acct.close_owes": {
-  "en": "This account still owed {amount}. Closed, it counts as 0, and net worth goes up by {change}.",
-  "zh": "该账户最终欠款为 {amount}。停用后按 0 计，净值将增加 {change}。",
-  "fr": "Ce compte devait encore {amount}. Une fois fermé, il compte pour 0 et la valeur nette augmente de {change}."
+  "en": "Once {account} is closed, the {amount} still owed counts as 0, and net worth goes up by {change}.",
+  "zh": "{account} 停用后，最终欠款 {amount} 按 0 计，净值将增加 {change}。",
+  "fr": "Une fois {account} fermé, les {amount} encore dus comptent pour 0, et la valeur nette augmente de {change}."
  },
  "acct.close_range": {
   "en": "The day must be between {from} and today",
@@ -50,9 +50,9 @@
   "fr": "Le jour doit se situer entre le {from} et aujourd’hui"
  },
  "acct.close_tied": {
-  "en": "This account is still tied to {what}. Point that to another account first, then close this one.",
-  "zh": "该账户仍关联{what}。请先将这些项目改为其他账户，再停用。",
-  "fr": "Ce compte est encore lié à {what}. Rattachez d’abord cet élément à un autre compte, puis fermez celui-ci."
+  "en": "Before {account} can be closed, move {what} to another account.",
+  "zh": "停用 {account} 之前，请先把{what}改到其他账户。",
+  "fr": "Avant de fermer {account}, rattachez {what} à un autre compte."
  },
  "acct.close_title": {
   "en": "Close {account}",
@@ -60,14 +60,14 @@
   "fr": "Fermer {account}"
  },
  "acct.close_zero": {
-  "en": "This account's balance is 0. Closing it does not change net worth.",
-  "zh": "该账户余额为 0，停用后净值不变。",
-  "fr": "Le solde de ce compte est de 0. Le fermer ne change pas la valeur nette."
+  "en": "The balance of {account} is 0, so closing {account} does not change net worth.",
+  "zh": "{account} 余额为 0，停用后净值不变。",
+  "fr": "Le solde du compte {account} est de 0 : la fermeture ne change pas la valeur nette."
  },
  "acct.role_btn": {
-  "en": "Change what it is for",
-  "zh": "更改用途",
-  "fr": "Changer l’usage"
+  "en": "Change what {account} is for",
+  "zh": "更改 {account} 的用途",
+  "fr": "Changer l’usage du compte {account}"
  },
  "acct.role_title": {
   "en": "What {account} is for",
@@ -80,9 +80,9 @@
   "fr": "actuel"
  },
  "acct.role_pick": {
-  "en": "Choose what this account's money is for. Net worth does not change; what changes is which totals count it.",
-  "zh": "请选择该账户资金的用途。净值不变，变化的是它计入哪一项合计。",
-  "fr": "Choisissez l’usage de l’argent de ce compte. La valeur nette ne change pas ; ce qui change, ce sont les totaux qui le comptent."
+  "en": "Choose what the money in {account} is for. Net worth does not change; only which totals count {account} changes.",
+  "zh": "请选择 {account} 资金的用途。净值不变，变化的只是 {account} 计入哪一项合计。",
+  "fr": "Choisissez l’usage de l’argent du compte {account}. La valeur nette ne change pas ; seuls changent les totaux qui comptent le compte {account}."
  },
  "acct.role_after": {
   "en": "Net worth does not change. The portfolio figures recorded at earlier updates stay as they were.",
@@ -225,19 +225,19 @@
   "fr": "{account} n’est pas à vous"
  },
  "acct.notmine_has": {
-  "en": "Its balance of {amount} leaves every total, and net worth goes down by {change}.",
-  "zh": "它的余额 {amount} 将不计入任何数字，净值减少 {change}。",
-  "fr": "Son solde de {amount} sort de tous les totaux, et la valeur nette baisse de {change}."
+  "en": "The balance of {account}, {amount}, leaves every total, and net worth goes down by {change}.",
+  "zh": "{account} 的余额 {amount} 将不计入任何合计，净值减少 {change}。",
+  "fr": "Le solde du compte {account}, {amount}, sort de tous les totaux, et la valeur nette baisse de {change}."
  },
  "acct.notmine_none": {
-  "en": "It has no balance on record; it leaves every total.",
-  "zh": "该账户没有余额记录，将不计入任何数字。",
-  "fr": "Il n’a aucun solde enregistré ; il sort de tous les totaux."
+  "en": "{account} has no balance on record and leaves every total.",
+  "zh": "{account} 没有余额记录，将不计入任何合计。",
+  "fr": "{account} n’a aucun solde enregistré et sort de tous les totaux."
  },
  "acct.notmine_after": {
-  "en": "The broker’s files keep listing it: they are kept as they are, and it is counted nowhere.",
-  "zh": "券商文件里仍会列出它：文件照常保留，但不再计入任何数字。",
-  "fr": "Les fichiers du courtier continuent de l’indiquer : ils sont conservés tels quels, et il n’est compté nulle part."
+  "en": "The broker’s files keep listing {account}. The files are kept as they are, and {account} is counted in no total.",
+  "zh": "券商文件里仍会列出 {account}：文件照常保留，但 {account} 不再计入任何合计。",
+  "fr": "Les fichiers du courtier continuent d’indiquer le compte {account}. Les fichiers sont conservés tels quels, et le compte {account} n’est compté dans aucun total."
  },
  "acct.notmine_do": {
   "en": "Not mine",
@@ -260,9 +260,9 @@
   "fr": "Aucune opération ne correspond à votre recherche."
  },
  "acct.reopen_btn": {
-  "en": "Reopen this account",
-  "zh": "重新启用该账户",
-  "fr": "Rouvrir ce compte"
+  "en": "Reopen {account}",
+  "zh": "重新启用 {account}",
+  "fr": "Rouvrir {account}"
  },
  "acct.rows_label": {
   "en": "All bank account transactions",
@@ -301,18 +301,18 @@
  },
  "acct.stmt_gap_detail": {
   "en": "Closed at {before}, opened again at {after}: {diff} moved with no rows.",
-  "zh": "缺口前余额 {before}，缺口后余额 {after}，其间净变动 {diff}，无交易明细。",
+  "zh": "缺口前余额 {before}，缺口后余额 {after}，缺口期间净变动 {diff}，无交易明细。",
   "fr": "Solde de {before} avant la période manquante et de {after} après : variation de {diff} sans aucune opération."
  },
  "acct.stmt_gap_fix": {
-  "en": "Its months are left out of comparisons until the statement is added.",
-  "zh": "补齐该对账单之前，相关月份不参与月度对比。",
-  "fr": "Les mois concernés sont exclus des comparaisons tant que le relevé n’est pas ajouté."
+  "en": "Comparisons leave out {months} until the {account} statement is added.",
+  "zh": "{account} 的对账单补齐之前，月度对比不计{months}。",
+  "fr": "Les comparaisons laissent de côté {months} tant que le relevé du compte {account} n’est pas ajouté."
  },
  "acct.stmt_gap_gone": {
-  "en": "You said this statement cannot be had; its months stay out of comparisons.",
-  "zh": "已确认无法取得该对账单，相关月份仍不参与月度对比。",
-  "fr": "Vous avez indiqué que ce relevé ne peut pas être obtenu ; les mois concernés restent exclus des comparaisons."
+  "en": "You said the {account} statement cannot be had; comparisons keep leaving out {months}.",
+  "zh": "已确认 {account} 的对账单无法取得，月度对比仍不计{months}。",
+  "fr": "Vous avez indiqué que le relevé du compte {account} ne peut pas être obtenu ; les comparaisons continuent de laisser de côté {months}."
  },
  "acct.stmt_missing": {
   "en": "{months} statement missing",
@@ -375,9 +375,9 @@
   "fr": "Une capture d’écran du compte, sans fichier pour la vérifier"
  },
  "acct.src_none": {
-  "en": "None yet: its first file has not been added",
-  "zh": "暂无：第一份文件尚未加入",
-  "fr": "Aucune pour l’instant : son premier fichier n’a pas encore été ajouté"
+  "en": "None yet: no file for {account} has been added",
+  "zh": "暂无：{account} 还没有加入任何文件",
+  "fr": "Aucune pour l’instant : aucun fichier du compte {account} n’a encore été ajouté"
  },
  "acct.src_loan": {
   "en": "The amount lent, less the repayments",
@@ -465,9 +465,9 @@
   "fr": "Disponible après deux mois complets de plus"
  },
  "usual.skip_gap": {
-  "en": "A statement is missing ({accounts}), so this month's money is incomplete",
-  "zh": "缺少对账单（{accounts}），本月收支不完整",
-  "fr": "Il manque un relevé ({accounts}) ; les montants de ce mois sont donc incomplets"
+  "en": "A statement is missing ({accounts}), so the money in and out is incomplete",
+  "zh": "缺少对账单（{accounts}），收支不完整",
+  "fr": "Il manque un relevé ({accounts}) ; les montants entrés et sortis sont donc incomplets"
  },
  "usual.skip_partial_first": {
   "en": "Some statements begin after the first of the month ({accounts})",
@@ -1130,9 +1130,9 @@
   "fr": "Aucune dépense en {month_full}."
  },
  "cat.detail_its_median": {
-  "en": "Its median",
-  "zh": "中位数",
-  "fr": "Sa médiane"
+  "en": "{cat} median",
+  "zh": "{cat}中位数",
+  "fr": "Médiane de la catégorie {cat}"
  },
  "cat.detail_label_default": {
   "en": "Detail",
@@ -1150,14 +1150,14 @@
   "fr": "Part du mois"
  },
  "cat.detail_usual_note": {
-  "en": "The median of this category over the last {n} full months.",
-  "zh": "该类别过去 {n} 个完整月份的中位数。",
-  "fr": "La médiane de cette catégorie sur les {n} derniers mois complets."
+  "en": "The median of {cat} over the last {n} full months.",
+  "zh": "{cat}过去 {n} 个完整月份的中位数。",
+  "fr": "La médiane de la catégorie {cat} sur les {n} derniers mois complets."
  },
  "cat.detail_vs_usual": {
-  "en": "Against its median",
-  "zh": "与中位数相比",
-  "fr": "Par rapport à sa médiane"
+  "en": "Against the {cat} median",
+  "zh": "与{cat}中位数相比",
+  "fr": "Par rapport à la médiane ({cat})"
  },
  "cat.empty_month": {
   "en": "No spending recorded in {month_full}.",
@@ -5380,9 +5380,9 @@
   "fr": "Langue de l’interface"
  },
  "set.lang.why": {
-  "en": "The dashboard, the monthly import and the setup screens all use it.",
-  "zh": "看板、月度导入和建账都使用这一语言。",
-  "fr": "Le tableau de bord, l’importation mensuelle et les écrans de configuration l’utilisent tous."
+  "en": "The dashboard, the monthly import and the setup screens all use {lang}.",
+  "zh": "看板、月度导入和建账都使用{lang}。",
+  "fr": "Langue du tableau de bord, de l’importation mensuelle et des écrans de configuration : {lang}."
  },
  "set.pay_detail": {
   "en": "Worked out from each pay's breakdown. A new figure here clears the breakdown.",
@@ -5735,14 +5735,14 @@
   "fr": "Vous possédez"
  },
  "shell.pill_empty_title": {
-  "en": "No transactions recorded this month",
-  "zh": "该月没有交易记录",
-  "fr": "Aucune opération enregistrée ce mois-ci"
+  "en": "No transactions recorded in {month}",
+  "zh": "{month}没有交易记录",
+  "fr": "Aucune opération enregistrée en {month}"
  },
  "shell.pill_partial_title": {
-  "en": "Some statements for this month have not arrived yet",
-  "zh": "该月的对账单尚未收齐",
-  "fr": "Certains relevés de ce mois ne sont pas encore arrivés"
+  "en": "Some statements for {month} have not arrived yet",
+  "zh": "{month}的对账单尚未收齐",
+  "fr": "Certains relevés pour {month} ne sont pas encore arrivés"
  },
  "shell.term_example": {
   "en": "Example",
@@ -6380,14 +6380,14 @@
   "fr": "{n} achats en tout, {amount}, classés en {cat}"
  },
  "ref.pick": {
-  "en": "Move this merchant to",
-  "zh": "改成哪个分类",
-  "fr": "Classer ce commerçant dans"
+  "en": "Move {merchant} to",
+  "zh": "把 {merchant} 改成哪个分类",
+  "fr": "Classer {merchant} dans"
  },
  "ref.all_months": {
-  "en": "Every purchase from this merchant moves, in every month, and the next ones are filed the same way.",
-  "zh": "这个商家所有月份的消费都会一起改，以后的消费也按新分类。",
-  "fr": "Tous les achats de ce commerçant sont reclassés, de tous les mois, et les suivants le seront de même."
+  "en": "Every purchase from {merchant}, in every month, moves to {cat}, and later purchases from {merchant} are filed under {cat} too.",
+  "zh": "{merchant} 所有月份的消费都会改成{cat}，以后 {merchant} 的消费也归入{cat}。",
+  "fr": "Tous les achats du commerçant {merchant}, de tous les mois, passent dans {cat}, et les achats suivants du commerçant {merchant} seront aussi classés dans {cat}."
  },
  "ref.do": {
   "en": "Move to {cat}",
@@ -6408,5 +6408,10 @@
   "en": "Open this page with the FIRE Toad app to change a category",
   "zh": "如需修改分类，请在 FIRE蛙 应用中打开本页",
   "fr": "Ouvrez cette page avec l’application FIRE Toad pour changer une catégorie"
+ },
+ "acct.notmine_tied": {
+  "en": "Before {account} is marked as not yours, move {what} to another account.",
+  "zh": "确认 {account} 不是你的账户之前，请先把{what}改到其他账户。",
+  "fr": "Avant d’indiquer que {account} n’est pas à vous, rattachez {what} à un autre compte."
  }
 }
