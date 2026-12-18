@@ -433,11 +433,11 @@
   on a group's band, of all that is owned; on an account, of its group, and none in a group of
   one; and the date (with the year when it is not this year; amber, with its age on hover, past
   30 days — never a ⚠, which is kept for what is unaccounted for). A balance under a dollar is
-  muted. **A typed balance says so** (2026-12-14, the maintainer): a `stated` one — typed,
-  or read off a screenshot and confirmed, which no file can check — carries a small grey
+  muted. **A typed balance says so** (2026-12-14, the maintainer): a `stated` one, or an
+  account abroad (`foreign.json`) — typed, which no file can check — carries a small grey
   *Entered manually* beside it; a checked one carries nothing, so the mark stands out. The open
   account says every balance's source in a *Source* line (statements, the broker's files, typed,
-  a screenshot, money lent less its repayments; none yet, before its first file), `srcOf` in the
+  money lent less its repayments; none yet, before its first file), `srcOf` in the
   page. How current it is is its *As of* line, the days since in amber past 30; the open account
   has no line of its own for the statements, which said the same day again (2026-12-15, the
   maintainer). Its year of statements and the months it misses count only the documents that
@@ -476,11 +476,11 @@
   months of marks with their key (§5c) — and the table stays. Under 1120px there
   is no room beside it, so the account takes the table's place, with *All accounts* above it as
   the way back. Two things can be changed there, both shown only when the app serves the page.
-  **Change what it is for** (2026-12-11) turns the card into the four purposes, the current one
+  **Change what {account} is for** (2026-12-11) turns the card into the four purposes, the current one
   marked and off; picking one asks the app what moves — the portfolio, the money set aside, FIRE
   progress, each as before → after — and one line that net worth does not, then *Cancel* and
   *Change* (`set_role.py`, FINANCE.md §7). A debt, money lent and a closed account have no such
-  button. **Close this account** is the other; a page opened as a file says to open it with the app, and
+  button. **Close {account}** is the other; a page opened as a file says to open it with the app, and
   money lent has no such button (a loan is settled, not closed). The press turns the card into a
   second screen: the day (today unless changed; between the account's own newest data and
   today), one sentence with the last balance and what net worth does — down by it, up by it for
@@ -491,7 +491,8 @@
   line or a debt still points at gets that reason and only *Cancel*. **Closed accounts are a last
   group under the total** they are no part of, each at $0, with the day it was closed where the
   others carry the day of their balance; opened, one shows that day, the balance before and its
-  newest statement, and **Reopen this account**, which writes at once. Given up: on a wide
+  newest statement, and **Reopen {account}**, which writes at once. Every button and sentence on
+  the card says the account by its name, never "this account" or "it" (2026-12-18). Given up: on a wide
   window the card stays open until another row is chosen; an account's name, what it is for and
   its number cannot be changed here yet; adding an account is still the setup's and the monthly
   import's.
