@@ -170,8 +170,10 @@ class NoScreenshotReading(unittest.TestCase):
 
     def test_the_app_bundles_no_reader(self):
         build = open(os.path.join(_paths.ROOT, "build", "build.py"), encoding="utf-8").read()
-        for gone in ('"ocrmac"', '"Vision"', '"PIL"', '"--with", "Pillow", "--with", "pyobjc'):
+        for gone in ('"--with", "ocrmac"', '"--collect-all", "ocrmac"', '"--hidden-import", "Vision"',
+                     '"--hidden-import", "PIL"', '"--with", "Pillow", "--with", "pyobjc'):
             self.assertNotIn(gone, build)
+        self.assertIn('skip = own | {"playwright", "ocrmac"}', build)        # nor found by the import scan
 
 
 class ThePage(unittest.TestCase):
