@@ -945,9 +945,11 @@ its answers adds an account and imports, which a selection alone should not star
 **A known account's file of another kind is confirmed with one press** (2026-12-16, the
 maintainer, from three drawn: ask once; then: confirm, no second question). An OFX download for an
 account whose statements came as PDFs — the account known by its number — says so on its row:
-*Primary Chequing ·4471: OFX downloads*, beneath it *This account has come as PDF statements;
-from now on it is asked for this way, and this file is checked with the rest*, and one button,
-*Use this kind*, beside *Remove*. The press adds the document and ends the other kind at its last
+*Primary Chequing ·4471: OFX downloads*, beneath it *Has come as PDF statements; from now on as
+OFX downloads, checked with the other files*, and one button, *Switch to OFX downloads*, beside
+*Remove*. Both kinds are read from the data — the one before from the account's own documents,
+the one after from the file — and no sentence says "this kind" (2026-12-18, the maintainer); when
+the one before cannot be read, only the one after is said. The press adds the document and ends the other kind at its last
 month filed (`add_account.switch_format`), and the page goes on to the check: the file is read
 there like any other, its questions on their cards, and Import writes it. (The first version
 imported on the press itself, past every card, and a bank download's purchases — named by the

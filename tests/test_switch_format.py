@@ -51,8 +51,33 @@ class FromNowOn(unittest.TestCase):
         html, _, _ = panel.drop_zone("zh", {}, self.tmp)
         self.assertIn('data-check-file="asks"', html)
         self.assertIn("data-switch", html)
-        self.assertIn(">改用这种<", html)
-        self.assertIn("以后改为按这种文件要", html)          # one confirm: no second question about later
+        self.assertIn(">改用 OFX 下载<", html)             # the button names the kind after
+        # both kinds named from the data, no "this kind" (2026-12-18, the maintainer); one confirm
+        self.assertIn("以前用 PDF 对账单，以后改用 OFX 下载，与其他文件一起检查。", html)
+        for word in ("这种", "这个", "那个"):
+            self.assertNotIn(word, html[html.index('data-check-file="asks"'):].split("</tr>")[0])
+        self.assertIn('data-acct="', html)
+
+    def test_the_kind_before_is_read_never_assumed(self):
+        # an account whose only file so far is read by hand: no kind before is said, PDF least of all
+        reg = self.reg()
+        for d in reg["documents"]:
+            if "bmo-chq-4471" in (d.get("covers") or []):
+                d["parser"] = "by_hand"
+        r = identify.inbox(self.tmp, read=True)[0]
+        row = panel.new_format_row("zh", r, reg, "")
+        self.assertNotIn("PDF", row)
+        self.assertIn("以后改用 OFX 下载，与其他文件一起检查。", row)
+        self.assertNotIn("以前用", row)
+
+    def test_every_language_names_both_kinds(self):
+        r = identify.inbox(self.tmp, read=True)[0]
+        for lang, before, after in (("en", "PDF statements", "OFX downloads"), ("fr", "relevés PDF", "téléchargements OFX")):
+            row = panel.new_format_row(lang, r, self.reg(), "")
+            self.assertIn(before, row)
+            self.assertIn(after, row.split("data-switch>")[1])          # on the button
+            self.assertNotIn("this kind", row.lower())
+            self.assertNotIn("ce type", row.lower())
 
     def test_from_now_on_the_account_comes_as_ofx(self):
         with mock.patch("update.run", return_value={"rc": 0, "lines": [], "written": True}) as imp:
