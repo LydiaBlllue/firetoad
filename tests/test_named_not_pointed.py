@@ -171,10 +171,14 @@ class NoScreenshotReading(unittest.TestCase):
     def test_nothing_reads_a_picture(self):
         # Claude reads a screenshot by eye: no reader in the tool, the chat's included, and none
         # bundled (2026-12-18, the maintainer: 「显然Claude 不需要。 claude 更智能」)
-        words = re.compile("ocr" + "mac|ocr" + r"\.py|text_" + "boxes|import " + r"ocr|Vision")
+        words = re.compile("ocr" + "mac|ocr" + r"\.py|text_" + "boxes|import " + r"ocr\b|Vision\b")
         found = []
+        # .claude/worktrees holds other sessions' checkouts of other branches (git ignores it):
+        # not this tool's code, and one made before 2026-12-18 still has the reader
+        other = os.path.join(_paths.ROOT, ".claude", "worktrees")
         for top in (".claude", "build", "tests", "tools", "templates/panel"):
-            for dp, _, fs in os.walk(os.path.join(_paths.ROOT, top)):
+            for dp, ds, fs in os.walk(os.path.join(_paths.ROOT, top)):
+                ds[:] = [d for d in ds if os.path.join(dp, d) != other]
                 for f in fs:
                     p = os.path.join(dp, f)
                     if f.endswith((".py", ".md", ".html")) and os.path.abspath(p) != os.path.abspath(__file__):
