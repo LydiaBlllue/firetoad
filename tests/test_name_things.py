@@ -1,0 +1,62 @@
+"""The dashboard says a thing by its name where it knows the name (2026-12-18, the maintainer:
+「不要写死文字。读取前后文件格式。不要这个 那个的」).
+
+Each sentence below is shown beside one account, month, category, merchant or language the page
+knows, and says it by name: no "this account", "it", 「该账户」, 「这个商家」. The name comes in as
+a placeholder the page fills, in every language.
+"""
+import json
+import os
+import re
+import unittest
+
+import _paths
+
+WORDS = json.load(open(os.path.join(_paths.ROOT, "templates", "dashboards", "strings.json"), encoding="utf-8"))
+PAGE = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
+
+# key -> the placeholders that name the thing
+NAMED = {
+    "acct.close_btn": {"account"}, "acct.reopen_btn": {"account"}, "acct.role_btn": {"account"},
+    "acct.close_after": {"account", "day"}, "acct.close_has": {"account"}, "acct.close_owes": {"account"},
+    "acct.close_tied": {"account"}, "acct.close_zero": {"account"}, "acct.role_pick": {"account"},
+    "acct.notmine_has": {"account"}, "acct.notmine_none": {"account"}, "acct.notmine_tied": {"account"},
+    "acct.notmine_after": {"account"}, "acct.src_none": {"account"},
+    "acct.stmt_gap_fix": {"account", "months"}, "acct.stmt_gap_gone": {"account", "months"},
+    "shell.pill_empty_title": {"month"}, "shell.pill_partial_title": {"month"},
+    "cat.detail_usual_note": {"cat"}, "cat.detail_its_median": {"cat"}, "cat.detail_vs_usual": {"cat"},
+    "ref.pick": {"merchant"}, "ref.all_months": {"merchant", "cat"},
+    "set.lang.why": {"lang"},
+}
+POINTING = {
+    "en": re.compile(r"\b(this|that|these|those|it|its)\b", re.I),
+    "fr": re.compile(r"\b(ce|cet|cette|ces|celui-ci|celle-ci|son|sa|ses)\b", re.I),
+    "zh": re.compile(r"该|此|其(?!他)|它|这个|那个|这种|这一|本月"),
+}
+
+
+class SaidByName(unittest.TestCase):
+    def test_every_language_names_the_thing(self):
+        for k, names in NAMED.items():
+            for lang in ("en", "zh", "fr"):
+                s = WORDS[k][lang]
+                self.assertTrue(names <= set(re.findall(r"\{(\w+)\}", s)), (k, lang, s))
+                self.assertIsNone(POINTING[lang].search(s), (k, lang, s))
+
+    def test_the_page_passes_the_name_in(self):
+        for k, names in NAMED.items():
+            if k.startswith("acct.src_"):
+                calls = re.findall(r'T\("acct\.src_" \+ srcOf\(a\),\s*\{([^}]*)\}', PAGE)
+            elif k in ("acct.stmt_gap_fix", "acct.stmt_gap_gone"):
+                calls = re.findall(r'"acct\.stmt_gap_fix"\),?\s*\{([^}]*)\}|"acct\.stmt_gap_fix",\s*\{([^}]*)\}', PAGE)
+                calls = ["".join(c) for c in calls]
+            else:
+                calls = re.findall(r'T\("' + re.escape(k) + r'",\s*\{([^}]*)\}', PAGE)
+            self.assertTrue(calls, k + ": the page never passes it a name")
+            for args in calls:
+                given = {m.group(1) or m.group(2) for m in re.finditer(r"(?:^|,)\s*(?:(\w+)\s*:|(\w+)\s*(?=,|$))", args)}
+                self.assertTrue(names <= given, (k, args))
+
+
+if __name__ == "__main__":
+    unittest.main()

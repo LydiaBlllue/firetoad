@@ -21,6 +21,15 @@
   redrew in place but kept the old view of which months were complete. A month could still be
   marked as missing a statement, and a year of subscriptions and Budget's count of full months
   could be off until the page was reloaded.
+- **The dashboard names what it is talking about.** Buttons and sentences that said "this
+  account", "it", "this month", "this category" or "this merchant" now say the account, the
+  month, the category, the merchant or the language by name, in English, Chinese and French:
+  *Close Primary Chequing ·4471*, not *Close this account*. A statement gap says which months it
+  leaves out of comparisons, and an account tied to a savings goal says what to move before the account is
+  marked as not yours, no longer "close this one".
+- **A balance abroad is labelled as entered by hand.** The app reads no screenshot now, and an
+  account abroad's balance is typed in; the account's *Source* line said *A screenshot of the account*. It
+  now says *Entered manually*, with the same mark beside the balance as any other typed one.
 - **A bank download's purchases are asked about and counted.** An OFX or CSV download names a
   purchase by its payee alone ("CORNER BAKERY"), and such a row was left without a type: out of
   spending, and in the app nothing asked. It is now a purchase from that payee: a new one asked
