@@ -37,9 +37,9 @@ class Today(unittest.TestCase):
         self.assertIn('TODAY < new Date().toLocaleDateString("en-CA")', self.behind)
 
     def test_only_a_page_the_app_serves(self):
-        # a page opened from disk or on the website has nothing to reload from
-        self.assertRegex(self.page, r'const servedByApp = location\.protocol\.startsWith\("http"\) && /\\/t\\/\[\^/\]\+\\//\.test\(location\.pathname\);')
-        self.assertTrue(self.behind.startswith("servedByApp &&"))
+        # the live demo on the website has nothing to reload from (and a page opened from disk is not drawn)
+        self.assertRegex(self.page, r'const SERVED = location\.protocol\.startsWith\("http"\) && /\\/t\\/\[\^/\]\+\\//\.test\(location\.pathname\);')
+        self.assertTrue(self.behind.startswith("SERVED &&"))
 
     def test_never_the_demo_whose_today_is_its_own_newest_data(self):
         # a folder not set up is marked demo too, and is built for the calendar's today: it counts

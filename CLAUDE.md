@@ -108,7 +108,8 @@ The rules that follow, each with the checker that holds it:
   source every time: the balances in `accounts.json` (D14), the
   figures table (D15), the built page (T1).
 - **No back-edges.** Derived output is never an input. What the page lets you change — planning
-  spend, the toggles — lives in the browser's localStorage and never flows back into `findata/`.
+  spend, the toggles — lives in the page's state (its address, and in the app `.firetoad/`; DESIGN.md
+  §4) and never flows back into `findata/`.
 - **Access is by key, never by position.** `accounts.json` `key` is the join; the statement tag
   at the end of a ledger row points at the archive file; `filings.json` and `archive/` name each
   other (T2). Files may move, keys may not.

@@ -68,7 +68,22 @@
 
 ## 4. Page structure
 
-- **One self-contained HTML file**, no external dependencies.
+- **One self-contained HTML file**, no external dependencies. Every number is built into it and it
+  reads nothing at runtime: the live demo on the website has no server behind it, and T1 can prove
+  the page is exactly what the template and `findata/` build.
+- **The app is the one way to look at it** (2026-12-18, the maintainer: a copy opened anywhere else
+  is a worse experience). The page draws in the app (its address carries `/t/<token>/`) and as the
+  live demo (on the web, with the demo's data). Anywhere else — a file opened from disk, a copy
+  synced to another device — it shows the product's name and one line, *Open this page in the FIRE
+  Toad app.*, and nothing else: no sidebar, no number (R13). That is how it looks, not privacy: the
+  numbers are still in the file.
+- **A launch opens where the last one left off** (2026-12-18). The page's state — the page, the
+  month, a shut group, the sidebar folded, the open account, the Drawdown ages — is written to the
+  address (`#p=…&ym=…`) and read from it first, so a reload keeps it. Under it, in the app, what
+  the app kept: the page hands every change to it (`POST api/view`), it keeps it under `view` in
+  `.firetoad/settings.json` and puts it into the dashboard as it sends it. The browser's own
+  storage would not do: it is kept per address, and the app takes a new port at every launch.
+  On the live demo, the browser's storage. Never in `findata/`.
 - **Desktop, down to 800px**: `body` is `min-width:800px` and the whole window at every width — the
   sidebar starts at its left edge and the content column's scrollbar sits at its right one
   (2026-12-12: a capped body was centred in a full-screen window, and the sidebar floated with
@@ -140,7 +155,7 @@
     with the sidebar: an icon for each of 14 pages would be 14 pictures to learn. While it
     opens, what it holds is laid out at its full width and uncovered, never wrapped. The content column takes the width, and the charts
     are drawn again for it once the sidebar has moved (180ms; none under reduced motion).
-    Folded is page state like a shut group (`side=1` in the address and localStorage), so the
+    Folded is page state like a shut group (`side=1` in the page's state, §4), so the
     page loaded again is still folded; nothing folds by itself at any window width. R12 holds
     it at 800 and 1440px wide: a strip no wider than 72px.
   - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
@@ -260,7 +275,7 @@
   the monthly average and one button, *Leave out of the monthly average* or *Count in the monthly
   average again* (`skip_month.py`, `POST /api/month/skip`). A month the tool leaves out by itself
   — a first statement covering part of it, a gap between statements — says why and has no
-  button; nor does a month not over yet. Opened as a file, the box says to open the app.
+  button; nor does a month not over yet. In the demo, the box says to open the app.
 - **Subscriptions** follows no time.
 - No transactions page: a month's purchases are reached through a category on This month.
 
@@ -341,7 +356,7 @@
     `plan.flows`, derived at load; Unallocated is what nothing names and stays where the
     paycheque landed.
   - Invest and Everyday can be edited on the page (`.bud-edit[data-pk]`, kept in the
-    URL hash and localStorage, never written back). Parts that add to more than take-home get a
+    page's state, §4, never written back). Parts that add to more than take-home get a
     `noteBox`.
 - **FIRE** answers *when*: **Years to financial independence** first — one range of years, at
   what really reaches the broker; under it what is kept each month, split by its job, with the
@@ -448,7 +463,7 @@
   marked and off; picking one asks the app what moves — the portfolio, the money set aside, FIRE
   progress, each as before → after — and one line that net worth does not, then *Cancel* and
   *Change* (`set_role.py`, FINANCE.md §7). A debt, money lent and a closed account have no such
-  button. **Close this account** is the other; a page opened as a file says to open it with the app, and
+  button. **Close this account** is the other; the demo says to open it with the app, and
   money lent has no such button (a loan is settled, not closed). The press turns the card into a
   second screen: the day (today unless changed; between the account's own newest data and
   today), one sentence with the last balance and what net worth does — down by it, up by it for
@@ -487,7 +502,7 @@
   that unknown merchants go to that company by name and that a key is paid for in advance.
   Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
-  opened; opened as a file or as the demo, it says it works with the app.
+  opened; in the demo, it says it works with the app.
 - **Software Update** (2026-12-06, the maintainer),
   between AI assist and About, as an iPhone's Settings › General › Software Update: one card with
   `FIRE Toad 1.4.0`, what the last check found — `FIRE Toad 1.4.0 is up to date.`, `FIRE Toad 1.4.1
@@ -506,7 +521,7 @@
   Software Update. Checking by hand works with the switch off, asks only for the newest version
   and counts nothing (`updates.check_now`). The app menu's *Check for Updates…* (检查更新…), after
   *About FIRE Toad*, opens this section, and the panel's line about a newer version links here
-  (*View update ›*). Opened as a file or as the demo, one line says it works with the app.
+  (*View update ›*). In the demo, one line says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*, with *Software Update ›* under it (and that a newer
   version is out, when one is);
   *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms* line.
@@ -516,7 +531,7 @@
   answers it, and nothing is sent until then (`updates.waiting`). Last, *Contact us*,
   a button that opens the user's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
-  opened as a file or as the demo, the switch is greyed and one line says it works with the app,
+  in the demo, the switch is greyed and one line says it works with the app,
   and *Contact us* still works. **What a switch did is said** (2026-12-01, the maintainer: the app
   acted and the user never saw it): turning one runs the day's check at once, a toast says what came of it
   (`Automatic updates are on. FIRE Toad 1.2.1 is the newest version.`, a version being
@@ -538,9 +553,7 @@
 - **The same control on the number's own page.** The two plan figures are changed on Budget —
   one value, one script, wherever it is typed. Planning spend is changed in Settings only: FIRE
   shows it with what is really spent, and links there.
-- **Opened as a file, the numbers are read, not changed**: the controls are greyed and one line
-  says to open the page with the app. The demo is nobody's data, so there a change is shown and
-  not kept, and the page says so.
+- **In the demo, a change is shown and not kept**: the demo is nobody's data, and the page says so.
 
 ### Glossary
 
@@ -609,7 +622,7 @@
   as today and cannot be updated to today yet. Your data is not affected. Reload it later.`
   Such a page does not load itself again. The line names the day by what the page takes as
   today, never as *data as of*: that phrase is the header's, for how far the statements reach.
-  The demo, the website and a page opened from disk never reload and never say it. Given up:
+  The demo, in the app or on the website, never reloads and never says it. Given up:
   the place on the page when it reloads (the page and its switches are kept, the scroll is
   not), and a reason in the line — a folder newer than the app is explained on the panel only.
 
@@ -685,7 +698,7 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
   page with `?lang=` that choice, and sends an address without it
   on with it, so the dashboard, the panel, the setup and the window's title always agree;
   switching POSTs `api/lang` and reloads the page. The menu bar follows the system's language, as
-  every Mac app's does. A page opened as a file, outside the app, applies the same rule itself:
+  every Mac app's does. The live demo, outside the app, applies the same rule itself:
   `?lang=`, else the language that copy last switched to, else the browser's languages, else
   English. The choice is never built into the page: the built page depends on `templates/` and
   `findata/` alone, never on the menu or on the language of the machine that built it, so

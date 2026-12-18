@@ -5374,11 +5374,6 @@
   "zh": "当前为演示版本。修改会显示，但不会保存。",
   "fr": "Ceci est la démo. Les modifications s’affichent, mais ne sont pas enregistrées."
  },
- "set.note_read": {
-  "en": "These numbers can be read here, not changed. Open this page with the FIRE Toad app to change them.",
-  "zh": "此处仅供查看，不可修改。如需修改，请在 FIRE蛙 应用中打开本页。",
-  "fr": "Ces chiffres peuvent être consultés ici, mais pas modifiés. Ouvrez cette page avec l’application FIRE Toad pour les modifier."
- },
  "set.privacy.line": {
   "en": "What FIRE Toad keeps on your Mac, the three features that can reach the internet and how to turn each off, and the public market data it fetches are all in {link}.",
   "zh": "FIRE蛙在你 Mac 上保存什么、有哪三项功能会连接互联网以及如何关闭、会获取哪些公开的市场数据，都写在{link}里。",
@@ -5644,15 +5639,15 @@
   "zh": "最近导入 {date}",
   "fr": "Mis à jour le {date}"
  },
- "shell.header_wait_file": {
-  "en": "{n} to categorize — open FIRE Toad",
-  "zh": "{n} 笔待分类，请在 FIRE蛙 中处理",
-  "fr": "{n} à classer — ouvrez FIRE Toad"
- },
  "shell.header_wait_link": {
   "en": "{n} to categorize →",
   "zh": "{n} 笔待分类 →",
   "fr": "{n} à classer →"
+ },
+ "shell.open_in_app": {
+  "en": "Open this page in the FIRE Toad app.",
+  "zh": "请在 FIRE蛙 应用中打开本页。",
+  "fr": "Ouvrez cette page dans l’application FIRE Toad."
  },
  "shell.month_missing_item_none": {
   "en": "{account}: nothing yet",

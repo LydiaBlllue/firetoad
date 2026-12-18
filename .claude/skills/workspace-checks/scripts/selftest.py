@@ -611,6 +611,10 @@ def m_render_account_by_key(r):
 def m_render_side_no_strip(r):
     # the sidebar's toggle is pressed and nothing folds: the column stays 210px and the content as narrow
     edit(r, main_dash(r), lambda s: s.replace("body.side-mini .side{width:64px;", "body.side-mini .side{width:238px;", 1))
+def m_render_file_drawn(r):
+    # the page opened from disk is drawn again, numbers and all, instead of the line to open the app
+    edit(r, main_dash(r), lambda s: s.replace('const GATE = !SERVED && !(PROFILE.demo && location.protocol.startsWith("http"));',
+                                              "const GATE = false;", 1))
 def m_render_strip_unnamed(r):
     # folded, the toad shows no words and nothing names it: a screen reader says "button"
     edit(r, main_dash(r), lambda s: s.replace('[[$("brand"), T("nav.home")], [tp,', '[[tp,', 1))
@@ -740,6 +744,7 @@ CASES = [
     ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),
     ("R12", "the sidebar does not fold to a strip",          m_render_side_no_strip, "render"),
     ("R12", "a button in the strip has no name",            m_render_strip_unnamed, "render"),
+    ("R13", "the page drawn when opened from disk",          m_render_file_drawn,    "render"),
     ("L1", "the page capped on body, not on the column",      m_design_body_capped, "dash"),
     ("R2", "the sidebar off the window's edge in full screen", m_render_side_off_edge, "render"),
     ("R2", "the column's scrollbar over the header",          m_render_scrollbar_over_head, "render"),

@@ -311,7 +311,9 @@ width while the drawing inside is scaled to the height and centred — the box g
 1434px and the picture stays at 638px. The first version of this check compared bounding rects and
 called that healthy. It now compares `viewBox width x getScreenCTM().a`.
 
-Open a browser yourself only when you changed how something *looks* and want to see it.
+Open a browser yourself only when you changed how something *looks* and want to see it — and
+open it through the app (`python3 app.py`): a page opened from disk shows only the line to open
+it there (DESIGN.md §4).
 
 ---
 

@@ -24,7 +24,7 @@ class Ping(unittest.TestCase):
         self.words = json.load(open(os.path.join(TEMPLATES, "strings.json"), encoding="utf-8"))
 
     def test_the_page_pings_only_when_the_app_serves_it(self):
-        m = re.search(r'if\(location\.protocol\.startsWith\("http"\) && [^\n]+\n(?:[^\n]*\n){0,4}?[^\n]*fetch\("api/ping"\)', self.page)
+        m = re.search(r'if\(SERVED && [^\n]+\n(?:[^\n]*\n){0,4}?[^\n]*fetch\("api/ping"\)', self.page)
         self.assertIsNotNone(m, "the ping is gone, or no longer inside the served-by-the-app test")
         self.assertIn("30000", self.page[m.start():m.end() + 400])
 

@@ -19,6 +19,35 @@ WIDTHS = [800, 1120, 1440, 1760]
 SHORT  = [700, 800]           # R6: a 13-inch laptop's browser window is about this tall   # DESIGN.md §4: min-width 800 (collapsed below 1120), max-width 1760
 TALL   = 900                  # viewport height
 
+# The page is looked at in the app only (2026-12-18): opened from disk it is one line, to open it
+# there. So every probe opens it the way the app serves it — an http address that carries
+# /t/<token>/ — and the browser answers that address itself (page.route), with the page's own
+# bytes and, for the app's api/, an empty answer: what is checked here is how the page draws,
+# not what the app says. The live demo's address, on the web with no token, is the other way a
+# page is drawn; R13 opens the file from disk as well, and expects the one line.
+ORIGIN = "http://firetoad.check"
+IN_APP = ORIGIN + "/t/check/"           # where the app serves the dashboard (server.py, path "/")
+ON_WEB = ORIGIN + "/dashboard.html"
+
+
+def open_page(pg, html, at=IN_APP, query=""):
+    """Load `html` in pg at the address `at`, answered by the browser itself."""
+    def answer(route):
+        u = route.request.url.split("#")[0].split("?")[0]
+        if u == at:
+            route.fulfill(status=200, content_type="text/html; charset=utf-8", body=html)
+        elif "/api/" in u:
+            route.fulfill(status=200, content_type="application/json", body='{"ok": true, "data": {}}')
+        else:
+            route.fulfill(status=404, body="")
+    pg.route(ORIGIN + "/**", answer)
+    pg.goto(at + query)
+
+
+def page_html(path):
+    return open(path, encoding="utf-8").read()
+
+
 CATS = [("build",   "is the artefact current with findata/"),
         ("conform", "does it still follow DESIGN.md")]
 CAT_ORDER = [c[0] for c in CATS]
@@ -116,14 +145,14 @@ def probe(path):
     """Load the page once per width and return {width: result}. Import is inside the function
     so the missing-browser message is a sentence, not a traceback from the top of the file."""
     from playwright.sync_api import sync_playwright
-    out, console = {}, []
+    out, console, html = {}, [], page_html(path)
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         for w in WIDTHS:
             pg = b.new_page(viewport={"width": w, "height": TALL})
             pg.on("console", lambda m: console.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: console.append(str(e)))
-            pg.goto("file://" + os.path.abspath(path))
+            open_page(pg, html)
             pg.wait_for_timeout(400)
             out[w] = pg.evaluate(PROBE)
             if w == WIDTHS[0]:
@@ -282,12 +311,12 @@ async () => {
 
 def probe_names(path):
     from playwright.sync_api import sync_playwright
-    out = {}
+    out, html = {}, page_html(path)
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         for lang in ("en", "zh"):
             pg = b.new_page(viewport={"width": WIDTHS[1], "height": TALL})
-            pg.goto("file://" + os.path.abspath(path) + "?lang=" + lang)
+            open_page(pg, html, query="?lang=" + lang)
             pg.wait_for_timeout(400)
             out[lang] = pg.evaluate(NAME_PROBE)
             pg.close()
@@ -297,14 +326,14 @@ def probe_names(path):
 
 def probe_lang(path, lang):
     from playwright.sync_api import sync_playwright
-    out, console = {}, []
+    out, console, html = {}, [], page_html(path)
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         for w in (WIDTHS[0], WIDTHS[-1]):
             pg = b.new_page(viewport={"width": w, "height": TALL})
             pg.on("console", lambda m: console.append(m.text) if m.type == "error" else None)
             pg.on("pageerror", lambda e: console.append(str(e)))
-            pg.goto("file://" + os.path.abspath(path) + "?lang=" + lang)
+            open_page(pg, html, query="?lang=" + lang)
             pg.wait_for_timeout(400)
             out[w] = pg.evaluate(LANG_PROBE)
             pg.close()
@@ -424,16 +453,16 @@ async () => {
 def probe_fold(path):
     """R12 in its own browser: fold the sidebar in the narrowest and a wide window, short."""
     from playwright.sync_api import sync_playwright
-    out = {}
+    out, html = {}, page_html(path)
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         pg = b.new_page(viewport={"width": WIDE, "height": 900})
-        pg.goto("file://" + os.path.abspath(path)); pg.wait_for_timeout(300)
+        open_page(pg, html); pg.wait_for_timeout(300)
         edges = pg.evaluate(EDGES)
         pg.close()
         for w in (WIDTHS[0], WIDTHS[-2]):
             pg = b.new_page(viewport={"width": w, "height": SHORT[0]})
-            pg.goto("file://" + os.path.abspath(path)); pg.wait_for_timeout(300)
+            open_page(pg, html); pg.wait_for_timeout(300)
             r = pg.evaluate(FOLD)
             pg.reload(); pg.wait_for_timeout(300)                 # the state is in the address too
             r.update(pg.evaluate(UNFOLD))
@@ -443,26 +472,60 @@ def probe_fold(path):
     return out, edges
 
 
+# R13 (2026-12-18, the maintainer: the app is the one way to look at the page). Opened from disk,
+# the page is the line to open it in the app and nothing else: no sidebar, no number. On the web
+# with no token it is the live demo when it carries the demo's data, and the line otherwise.
+GATE_PROBE = r"""
+() => {
+  const g = document.getElementById('gate'), sh = document.querySelector('.shell');
+  const t = (document.body.innerText || '').trim();
+  // what takes room on the screen, not the hidden attribute: a display rule outranks it
+  return {gate: !!g && g.getClientRects().length > 0,
+          shell: !!sh && getComputedStyle(sh).display !== 'none',
+          text: t, digits: (t.match(/\d/g) || []).length,
+          demo: typeof PROFILE === 'object' && !!PROFILE.demo};
+}
+"""
+
+
+def probe_gate(path):
+    """R13: the same page in the app, on the web with no token, and opened from disk."""
+    from playwright.sync_api import sync_playwright
+    out, html = {}, page_html(path)
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for at in ("in the app", "on the web", "from disk"):
+            pg = b.new_page(viewport={"width": WIDTHS[1], "height": TALL})
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            if at == "from disk":
+                pg.goto("file://" + os.path.abspath(path))
+            else:
+                open_page(pg, html, IN_APP if at == "in the app" else ON_WEB)
+            pg.wait_for_timeout(300)
+            out[at] = dict(pg.evaluate(GATE_PROBE), errs=errs)
+            pg.close()
+        b.close()
+    return out
+
+
 def probe_more(path):
     """R6 and R7, in their own browser: the sidebar in short windows, then each kind of user."""
-    import tempfile
     from playwright.sync_api import sync_playwright
-    src = open(path, encoding="utf-8").read()
+    src = page_html(path)
     reach, made = {}, []
-    with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
+    with sync_playwright() as pw:
         b = pw.chromium.launch()
         for h in SHORT:
             pg = b.new_page(viewport={"width": 1120, "height": h})
-            pg.goto("file://" + os.path.abspath(path)); pg.wait_for_timeout(300)
+            open_page(pg, src); pg.wait_for_timeout(300)
             reach[h] = pg.evaluate(REACH)
             pg.close()
         for name, html, waits in states(src):
-            f = os.path.join(tmp, "state.html")
-            open(f, "w", encoding="utf-8").write(html)
             pg = b.new_page(viewport={"width": 1440, "height": 900})
             errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto("file://" + f); pg.wait_for_timeout(300)
+            open_page(pg, html); pg.wait_for_timeout(300)
             r = pg.evaluate(STATE)
             r["errs"] += errs
             made.append((name, waits, r))
@@ -627,6 +690,25 @@ def check(path):
             err("R12", f"{at}: opened again, the sidebar is {r['open']:.0f}px wide and its pages are not back", "conform"); bad12 += 1
     if not bad12:
         note("R12", f"the sidebar folds to a strip and opens again at {' and '.join(map(str, fold))}px wide")
+    # -- R13 the page is drawn in the app and in the live demo, and nowhere else --------------
+    gate, bad13 = probe_gate(path), 0
+    for at, r in gate.items():
+        want = "drawn" if at == "in the app" or (at == "on the web" and r["demo"]) else "the line"
+        for e in r["errs"]:
+            err("R13", f"{at}: uncaught error — {e[:110]}"); bad13 += 1
+        if want == "drawn" and (r["gate"] or not r["shell"]):
+            err("R13", f"{at}: the page shows the line to open it in the app instead of drawing", "conform"); bad13 += 1
+        if want == "the line":
+            if not r["gate"] or r["shell"] or not r["text"]:
+                err("R13", f"{at}: the page is drawn — opened there it must show only the line to open it in the app",
+                    "conform"); bad13 += 1
+            elif r["digits"]:
+                err("R13", f"{at}: the line to open it in the app shows {r['digits']} digit(s) — a number got through",
+                    "conform"); bad13 += 1
+    if not bad13:
+        note("R13", "drawn in the app" + (" and as the live demo" if gate["on the web"]["demo"] else "")
+             + "; opened from disk" + ("" if gate["on the web"]["demo"] else " or on the web")
+             + ", one line and no number")
     # -- R7 every kind of user gets a page that draws, cards with numbers, and the right pages ---
     told = set()
     for name, waits, r in made:

@@ -190,6 +190,12 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .say b{font-weight:700}
 .note-box{max-width:900px;display:flex;gap:8px;align-items:flex-start;background:#fdf6e6;border:1px solid #f0dfb4;border-radius:8px;padding:8px 10px;margin:8px 0 0;font-size:12.5px;line-height:1.45;color:#6b5417}
 .note-box .sym{font-weight:700;color:#c98500;flex-shrink:0}
+/* a page opened anywhere but the app or the live demo: one line, nothing else (GATE) */
+body.gated > :not(#gate){display:none !important}
+.gate[hidden]{display:none}
+.gate{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.gate b{font-size:21px;font-weight:700}
+.gate span{font-size:14px;color:var(--ink-2)}
 /* Settings (FINANCE.md §8e): a row is a name, one line of what it is, and the control */
 .set-grp{margin-top:18px}
 .set-grp:first-child{margin-top:0}
@@ -551,6 +557,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 </style>
 </head>
 <body>
+<div class="gate" id="gate" hidden></div>
 <div class="shell">
 <aside class="side">
   <button class="brand" id="brand">
@@ -860,7 +867,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 // in by rebuild.py) and is read through T().
 // In the app the language is the app's one choice, and every address it opens carries it as
 // ?lang= (DESIGN.md §5b″); Settings › Language tells the app (POST api/lang) and reloads.
-// Opened as a file, outside the app: ?lang=, else the one this copy last switched to, else the
+// Outside the app (the live demo): ?lang=, else the one this copy last switched to, else the
 // browser's languages, else English. The choice is never built in, so switching never leaves the
 // built page stale (T1).
 // LANGS is languages.py's table: each language's own name, its <html lang>, how it writes numbers,
@@ -881,6 +888,11 @@ const LANG = (() => {
 })();
 const L = LANGS[LANG] || {};
 document.documentElement.lang = L.tag || LANG;
+// Where the page is, asked here once (2026-12-18, the maintainer: the app is the one way to look
+// at it). Served by the app, its address carries /t/<token>/. On the web without one it is the
+// live demo. Anywhere else — a file opened from disk, a copy synced to another device — it shows
+// one line, to open it in the app, and draws nothing else (GATE, after the constants).
+const SERVED = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
 function T(k, v){
   const r = STR[k];
   let s = r ? (r[LANG] != null ? r[LANG] : r.en) : k;
@@ -977,7 +989,7 @@ function setLang(l){
   try { localStorage.setItem("ftLang", l); } catch(e) {}
   const u = new URL(location.href); u.searchParams.set("lang", l);
   const go = () => location.replace(u.toString());
-  if(location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname))
+  if(SERVED)
     fetch("api/lang", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({lang: l})}).finally(go);
   else go();
 }
@@ -1045,19 +1057,22 @@ const SUB_KEYS = [];
 
 const $ = id => document.getElementById(id);
 
-// ===== State that survives a refresh =====
-// Written to BOTH the URL hash and localStorage, and read back hash-first. The hash matters:
-// this file is opened straight off iCloud as a file:// URL, and browsers restrict localStorage
-// on file:// origins — which is why settings kept disappearing. A hash always works, survives
-// a reload, and makes the state visible instead of hidden in a store I cannot see.
+// ===== State that survives a refresh, and a launch =====
+// Where the reader was — the page, the month, the sidebar folded, the ages on Drawdown — written
+// to the address (#p=…&ym=…), read back first: it survives the reload after every write the app
+// makes, and it is visible instead of hidden in a store nobody can see. Under it, what was kept
+// from before: in the app, what the app kept (FIRETOAD_VIEW, put into the page as it is sent,
+// 2026-12-18 — the browser's storage is kept per address, and the app takes a new port at every
+// launch, so a launch used to open on Home); on the live demo, the browser's storage.
+const readView = (s, st) => s.split("&").forEach(kv => {
+  const i = kv.indexOf("="); if(i < 1) return;
+  try{ st[kv.slice(0,i)] = decodeURIComponent(kv.slice(i+1)); }catch(e){}
+});
 const ST = (() => {
   let st = {};
-  try{ st = JSON.parse(localStorage.getItem("ly_state") || "{}") || {}; }catch(e){}
-  if(location.hash.length > 1)
-    location.hash.slice(1).split("&").forEach(kv => {
-      const i = kv.indexOf("="); if(i < 1) return;
-      st[kv.slice(0,i)] = decodeURIComponent(kv.slice(i+1));
-    });
+  if(SERVED){ if(typeof window.FIRETOAD_VIEW === "string") readView(window.FIRETOAD_VIEW, st); }
+  else try{ st = JSON.parse(localStorage.getItem("ly_state") || "{}") || {}; }catch(e){}
+  if(location.hash.length > 1) readView(location.hash.slice(1), st);
   return st;
 })();
 // An edit holds only against the built value it was made over. Otherwise every page turn would
@@ -1076,10 +1091,15 @@ function saveState(){
   if(setSec !== "num") st.ss = setSec;
   if(acctOpen) st.ak = acctOpen;
   Object.entries(stBuilt).forEach(([k,v]) => { st["of_"+k] = v; });
-  try{ localStorage.setItem("ly_state", JSON.stringify(st)); }catch(e){}
-  try{ history.replaceState(null, "", "#" + Object.entries(st)
-        .map(([k,v]) => k+"="+encodeURIComponent(v)).join("&")); }catch(e){}
+  const view = Object.entries(st).map(([k,v]) => k+"="+encodeURIComponent(v)).join("&");
+  try{ history.replaceState(null, "", "#" + view); }catch(e){}
+  if(!SERVED){ try{ localStorage.setItem("ly_state", JSON.stringify(st)); }catch(e){} return; }
+  // the app keeps it for the next launch: once things stop moving, and only what changed
+  clearTimeout(viewT);
+  if(view !== viewSent) viewT = setTimeout(() => { viewSent = view;
+    fetch("api/view", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({view})}).catch(() => {}); }, 400);
 }
+let viewT, viewSent = typeof window.FIRETOAD_VIEW === "string" ? window.FIRETOAD_VIEW : null;
 // A negative amount reads "−$61", never "$-61". The +0 turns -0 into 0.
 const fmt = n => { const r = Math.round(n) + 0; return (r < 0 ? "\u2212" : "") + cash(Math.abs(r), "$"); };
 // ===== Components (1.0.1): every stat card and table is drawn by one of these, never by hand =====
@@ -1189,7 +1209,7 @@ function fit(id, h){
 }
 let fitKey = innerWidth + "x" + innerHeight, fitT;
 addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => {
-  const k = innerWidth + "x" + innerHeight; if(k !== fitKey){ fitKey = k; render(); } }, 150); });
+  const k = innerWidth + "x" + innerHeight; if(k !== fitKey){ fitKey = k; if(!GATE) render(); } }, 150); });
 function setYear(y){
   viewYear = y;
   if(!viewYM.startsWith(y)){
@@ -1200,6 +1220,14 @@ function setYear(y){
 }
 // page tabs — pills apply to Overview & Transactions; year view & investments are month-independent
 const PROFILE = {};
+// Not the app and not the live demo: the one line, and nothing drawn behind it (boot, at the end).
+const GATE = !SERVED && !(PROFILE.demo && location.protocol.startsWith("http"));
+if(GATE){
+  document.body.classList.add("gated");
+  const g = document.getElementById("gate");
+  g.innerHTML = "<b>" + T("shell.brand") + "</b><span>" + T("shell.open_in_app") + "</span>";
+  g.hidden = false;
+}
 const BROKER = "";          // the institution that holds the portfolio, from accounts.json
 const CP = INVEST.counterparty || null;   // who pays money back, from cashflow.json
 const VERSION = "1.10.1";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
@@ -1212,8 +1240,7 @@ const VERSION = "1.10.1";   // MAJOR.MINOR.PATCH — a change of technology move
 // could not build for today (the folder's data is newer than the app, or an import is running):
 // that is said, once, under the heading, and such a page does not load itself again. The demo
 // is never behind: its today is its own newest data. A folder not set up is built for today.
-const servedByApp = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
-const dayBehind = () => servedByApp && !(PROFILE.demo && !PROFILE.blank)
+const dayBehind = () => SERVED &&!(PROFILE.demo && !PROFILE.blank)
   && /^\d{4}-\d{2}-\d{2}$/.test(TODAY) && TODAY < new Date().toLocaleDateString("en-CA");
 addEventListener("DOMContentLoaded", () => {
   if(dayBehind()){
@@ -1236,15 +1263,15 @@ addEventListener("DOMContentLoaded", () => {
 // FIRE Toad is the product; the user's name is the instance. Both are shown, neither typed
 // into markup: the name comes from findata/profile.json (the maintainer, 2026-09-10).
 const PRODUCT = T("shell.brand");
-document.title = PROFILE.user ? T("shell.doc_title", {user: PROFILE.user}) : PRODUCT;
+document.title = PROFILE.user && !GATE ? T("shell.doc_title", {user: PROFILE.user}) : PRODUCT;
 addEventListener("DOMContentLoaded", () => {
   const b = document.getElementById("brandText"); if(b) b.textContent = PRODUCT;
   const o = document.getElementById("brandUser"); if(o) o.textContent = PROFILE.user || "";
   const v = document.getElementById("ver");   if(v) v.textContent = T("shell.version", {version: VERSION});
   // served by the local app (its address carries /t/<token>/): the way back to the panel sits
-  // at the foot of the sidebar; opened from disk there is no panel to go to (2026-11-08)
+  // at the foot of the sidebar; the live demo has no panel to go to (2026-11-08)
   const tp = document.getElementById("toPanel");
-  if(tp && location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname)) tp.hidden = false;
+  if(tp && SERVED) tp.hidden = false;
   // not set up yet (the setup's Skip, 1.3.0): the same place leads back to the setup
   if(tp && PROFILE.blank){ $("toPanelText").textContent = T("shell.to_setup"); tp.href = "panel?setup=1"; }
   sideFold(sideMini, false);
@@ -1256,7 +1283,7 @@ addEventListener("DOMContentLoaded", () => {
   // above the heading, in the panel's own sentence; a ping that answers again takes it away.
   // Not in the packaged app's own window (window.FIRETOAD_WINDOW): closing it is quitting, and
   // the app does not quit by itself while it is open (2026-12-06).
-  if(location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname) && !window.FIRETOAD_WINDOW){
+  if(SERVED && !window.FIRETOAD_WINDOW){
     let missed = 0;
     const gone = document.getElementById("appGone");
     setInterval(() => fetch("api/ping").then(r => { if(!r.ok) throw new Error(r.status); missed = 0; gone.hidden = true; })
@@ -1852,9 +1879,8 @@ const hasBand = () => (RULES.buckets || []).some(x => Array.isArray(x.target));
 function renderHome(){
   // a folder not set up yet, opened by the setup's Skip (1.3.0, 2026-12-02): one line, and the way
   // back to the setup when the app serves the page
-  const servedNow = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
   $("homeBlank").hidden = !PROFILE.blank;
-  $("homeBlank").innerHTML = PROFILE.blank ? noteBox(T("home.blank") + (servedNow ? ' <a href="panel?setup=1">' + T("shell.to_setup") + '</a>' : "")) : "";
+  $("homeBlank").innerHTML = PROFILE.blank ? noteBox(T("home.blank") + (SERVED ? ' <a href="panel?setup=1">' + T("shell.to_setup") + '</a>' : "")) : "";
   renderNwChart();
   const yr = TODAY.slice(0,4);
   const invested = INVEST.portfolio;   // every account held to grow, the foreign funds included; 0 until the first holdings export
@@ -2905,10 +2931,10 @@ const SETTINGS = [];
 // ===== Settings (1.0.5) =====
 // One value, in the data. A change is shown at once and handed to the local app, which writes
 // it, rebuilds and answers; then the page is loaded again, so what it shows is what the files
-// say. A page opened as a file has nothing to write for it and only shows the values. The demo
-// is nobody's data, so there a change is shown and not kept.
+// say. The demo is nobody's data, so there a change is shown and not kept. Anywhere else the
+// page is not drawn at all (GATE).
 const SET = Object.fromEntries(SETTINGS.map(r => [r.key, r]));
-const SET_MODE = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname) ? "save" : PROFILE.demo ? "demo" : "read";
+const SET_MODE = SERVED ? "save" : "demo";
 const SET_STAGE = Object.fromEntries(["start", "goal", "track", "after"].map((k, i) => [k, (NAV.filter(g => g.sec)[i] || {}).sec || ""]));
 const sameVal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // A setting's name and its line of what it is, in the page's language (settings.py TABLE carries
@@ -2919,8 +2945,7 @@ const setWhy = r => own(r, "why");
 function cantChange(k){
   const r = SET[k];
   if(!r) return "";
-  if(r.locked) return T("set.locked");
-  return SET_MODE === "read" ? T("set.need_app") : "";
+  return r.locked ? T("set.locked") : "";
 }
 // One toast in the app (2026-12-08): the line, an x that closes it, gone by itself after six
 // seconds. The local app draws the same element for a launch's own line (panel.toast).
@@ -3037,8 +3062,7 @@ function openSetting(key){
 let setSec = ["ai", "update", "lang", "about"].includes(ST.ss) ? ST.ss : "num";
 const SET_SECS = [["num", T("set.sec_numbers")], ["ai", T("set.sec_ai")], ["update", T("set.sec_update")], ["lang", T("set.sec_lang")], ["about", T("set.sec_about")]];
 function renderSettings(){
-  $("setNote").innerHTML = SET_MODE === "read" ? noteBox(T("set.note_read"))
-    : SET_MODE === "demo" ? noteBox(T("set.note_demo")) : "";
+  $("setNote").innerHTML = SET_MODE === "demo" ? noteBox(T("set.note_demo")) : "";
   $("setNote").style.marginBottom = SET_MODE === "save" ? "0" : "10px";
   $("setNav").innerHTML = SET_SECS.map(([k, n]) => '<button data-ss="'+k+'" class="'+(k === setSec ? "on" : "")+'">'+n+'</button>').join("");
   $("setNav").querySelectorAll("[data-ss]").forEach(b => b.onclick = () => { setSec = b.dataset.ss; saveState(); renderSettings(); });
@@ -4438,19 +4462,14 @@ function headerLine(){
   const req = SOURCES.filter(r => !r.optional && !docDone(r)).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
   if(!req.length && !last) return PROFILE.blank ? "" : T(SOURCES.length ? "shell.header_nothing_filed" : "shell.header_typed");
-  // what still waits for an answer, and where to answer it: the panel when the local app serves
-  // this page (its address carries /t/<token>/, and "panel" beside it is the panel), the app or
-  // the chat when the file was opened from disk (2026-11-07)
-  // the count says what is to be done with it: "27 to confirm" left the user asking 27 of
-  // what (2026-11-12). One short line, as before: what each one is, is the panel's to say
-  // On the web (the live demo) there is no app and nobody to answer them, so the line says nothing
-  // (2026-11-16: "open FIRE Toad" read as a broken promise to a visitor).
+  // what still waits for an answer, linking to the panel, where it is answered ("panel" beside
+  // the page's own address, 2026-11-07); the count says what is to be done with it: "27 to
+  // confirm" left the user asking 27 of what (2026-11-12). On the web (the live demo) there is
+  // no app and nobody to answer them, so the line says nothing (2026-11-16: "open FIRE Toad"
+  // read as a broken promise to a visitor).
   const open = (DECISIONS || []).filter(d => d.status === "open").length;
-  const served = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
-  const web = location.protocol.startsWith("http") && !served;
-  const waiting = !open || web ? "" : (served
-    ? '<a class="hdr-wait" href="panel">' + T("shell.header_wait_link", {n: open}) + '</a>'
-    : '<span class="hdr-wait">' + T("shell.header_wait_file", {n: open}) + '</span>');
+  const waiting = !open || !SERVED ? ""
+    : '<a class="hdr-wait" href="panel">' + T("shell.header_wait_link", {n: open}) + '</a>';
   return (req.length ? term("complete_to", T("shell.header_complete_to", {date: dLong(req[0])})) : "")
     + (req.length && last ? '<span class="gap"></span>' : "")
     + (last ? T("shell.header_updated", {date: dLong(last)}) : "")
@@ -4757,12 +4776,6 @@ const IV = (function(){
 })();
 
 
-render();
-renderInv();
-IV.renderAll();
-renderFire();
-renderTasks();
-renderGlossary();
 // header band: the one number worth carrying on every page, drawn the same way in the page header
 // and in the slim bar that stands in for it once the header has scrolled away (2026-12-11)
 function drawHeaderMeta(box){
@@ -4773,7 +4786,14 @@ function drawHeaderMeta(box){
   box.querySelector(".s").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
   box.querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("acct"); };
 }
-(function(){
+// Drawn only in the app and in the live demo; anywhere else the page is the one line (GATE).
+function boot(){
+  render();
+  renderInv();
+  IV.renderAll();
+  renderFire();
+  renderTasks();
+  renderGlossary();
   drawHeaderMeta($("hdrMeta"));
   drawHeaderMeta(document.querySelector("#pgBar .ph-r"));
   $("brand").onclick = () => setPage("home");
@@ -4781,8 +4801,9 @@ function drawHeaderMeta(box){
   if("IntersectionObserver" in window)
     new IntersectionObserver(es => $("pgBar").classList.toggle("on", !es[0].isIntersecting),
       {root: document.querySelector(".main"), rootMargin: "-82px 0px 0px 0px"}).observe(document.querySelector(".pghead"));
-})();
-setPage(ST.p || "home");
+  setPage(ST.p || "home");
+}
+if(!GATE) boot();
 </script>
 </body>
 </html>
