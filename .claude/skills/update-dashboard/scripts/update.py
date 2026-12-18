@@ -615,7 +615,7 @@ def broker_accounts(root, reg, plan):
 def classify_inbox(ws, plan):
     """[(path, document)]: every file in inbox/ to be filed, named by what it says (identify.py,
     1.5.0 — never by its name alone). A byte-identical copy of another is deleted. What nothing
-    names stops the chat's run (plan.unknown). A screenshot is read by hand."""
+    names stops the chat's run (plan.unknown), a picture among them: nothing files one (2026-12-18)."""
     named, seen, no_pdf = [], set(), None
     # a broker's file first named against the register this import writes (broker_accounts)
     for r in identify.inbox(ws.root, reg=ws.reg if plan.added else None):
@@ -649,9 +649,6 @@ def classify_inbox(ws, plan):
             if r["code"] == "new_account" and typed_waiting(ws):
                 why += "; it may be the first statement of an account typed by hand — the monthly panel (or add_account.py) attaches it"
             plan.unknown.append((name, why))
-            continue
-        if r["kind"] == "image":
-            plan.by_hand.append((base, "a screenshot of an account held abroad: read the balances off the image into foreign.json"))
             continue
         named.append((r["path"], doc))
     if no_pdf:

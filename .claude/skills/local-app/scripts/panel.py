@@ -62,7 +62,6 @@ except Exception:  # noqa: BLE001  a workspace without the parsers package still
 ICON = {
     "statement": '<svg viewBox="0 0 20 20"><path d="M5 2h7l4 4v12H5z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 2v4h4M7.5 10h6M7.5 13h6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
     "export": '<svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 8h14M8 8v8M13 8v8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
-    "shot": '<svg viewBox="0 0 20 20"><rect x="6" y="2" width="8" height="16" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 15h2" stroke="currentColor" stroke-width="1.4"/></svg>',
     "typed": '<svg viewBox="0 0 20 20"><rect x="2.5" y="6" width="15" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 9h1M8.5 9h1M11.5 9h1M14.5 9h1M6 12h8" stroke="currentColor" stroke-width="1.4"/></svg>',
     "person": '<svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 17c1-3.5 3-5 6-5s5 1.5 6 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
 }
@@ -109,15 +108,14 @@ def export_how(lang, inst, kind):
     return e(t(lang, "how_bank_generic", bank=inst))
 
 
-def balance_form(lang, key, capture, today, with_shot):
-    """The typed-balance form (balance.py behind it) and, for an account read off a screenshot,
-    the button that reads one (ocr.py behind it)."""
-    shot = (f'<label class="btn sm shot">{e(t(lang, "read_shot"))}<input type="file" accept="image/*" hidden></label>'
-            if with_shot else "")
-    return (f'<form class="bf" data-key="{e(key)}" data-capture="{e(capture or "")}">'
+def balance_form(lang, key, today):
+    """The typed-balance form (balance.py behind it). An account kept from a phone app's screen
+    (`capture`) is typed the same way: the app reads no screenshot (2026-12-18, the maintainer:
+    「一并去掉」)."""
+    return (f'<form class="bf" data-key="{e(key)}">'
             f'<input class="amt" inputmode="decimal" placeholder="{e(t(lang, "amount_ph"))}" aria-label="amount">'
             f'<input class="asof" type="date" value="{e(today)}" aria-label="as of">'
-            f'<button type="button" class="btn sm primary sv">{e(t(lang, "save"))}</button>{shot}</form><div class="cands"></div>')
+            f'<button type="button" class="btn sm primary sv">{e(t(lang, "save"))}</button></form>')
 
 
 # ---------------------------------------------------------------- view 1: get the files
@@ -171,13 +169,13 @@ def need_table(lang, st, base=""):
             line(inst, name, e(t(lang, "need_balance")), "todo", s.get("account"))
             if s.get("account") in stated:
                 forms.append(f'<div class="bal"><b>{e(name)}</b>'
-                             + balance_form(lang, s.get("account"), s.get("capture"), today, bool(s.get("capture"))) + '</div>')
+                             + balance_form(lang, s.get("account"), today) + '</div>')
     for x in stated.values():
         if x["account"] not in shown:
             name = x.get("shown") or x.get("name") or ""
             forms.append(f'<div class="bal"><b>{e(name)}</b>'
                          f'<small>{e(t(lang, "asof", date=x.get("asof") or t(lang, "never")))}</small>'
-                         + balance_form(lang, x["account"], x.get("capture"), today, bool(x.get("capture"))) + '</div>')
+                         + balance_form(lang, x["account"], today) + '</div>')
     out = by_bank(lang, groups)
     # An account no longer used shows up as a row that asks for something every month: the way to
     # close it, on the dashboard's Accounts page, is said once (2026-12-15; it was a line under

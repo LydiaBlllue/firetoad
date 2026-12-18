@@ -51,7 +51,7 @@ account from a filename.
 | a bank row: *Open sign-in* | open that bank | open the bank's sign-in page in Chrome (the bank notes in `fetch-statements`) and stop |
 | an export row: *Signed in* | that broker, signed in | `fetch-statements` for that broker if it has notes for it; otherwise say which export to make, in one line, and wait for *Exported* |
 | an export row: *Exported* | exported | `fetch.py collect`, then redraw |
-| screenshots: *They're in inbox* / an image sent in chat | screenshots are in | look at every image: name the app and page each one shows, match it to a `capture` row, read the balance and its date. Save images sent in chat to inbox/ as `<inst> <page> <date>.<ext>`. A row no image matches stays `todo`; an image no row matches is asked about |
+| screenshots: *They're in inbox* / an image sent in chat | screenshots are in | look at every image: name the app and page each one shows, match it to a `capture` row, read the balance and its date, say them, and write each with `balance.py`. Never save an image to inbox/: a picture there is no document's and stops the import (2026-12-18); one the user put there comes out once its balance is written. A row no image matches stays `todo`; an image no row matches is asked about |
 | screenshots: *Skip this month* | skip | leave them; the page already says how old they are |
 | a balance row: *Read it from the site* | read the balance | read the number and its date off the signed-in page in Chrome; if nobody is signed in, open the sign-in page and wait for *Signed in* rather than asking the user to type it |
 | a person row: *Nothing changed* | nothing to do | drop the row for this run |

@@ -1,6 +1,6 @@
-"""host.py — the four things the core asks of the system, and a host app handing in its own.
+"""host.py — the three things the core asks of the system, and a host app handing in its own.
 
-The native app runs the core where `security`, `defaults`, PyObjC and ocrmac are not there (a
+The native app runs the core where `security`, `defaults` and PyObjC are not there (a
 sandbox, iOS), so the core asks host.py and Swift provides each one (2026-12-12). These pin that:
 every caller goes through host, `provide` replaces what it is given and nothing else, the
 defaults stay out of a system they cannot serve, and no other script calls the system for these.
@@ -20,7 +20,6 @@ import _paths
 import ai  # noqa: E402
 import host  # noqa: E402
 import languages  # noqa: E402
-import ocr  # noqa: E402
 
 SCRIPTS = os.path.join(_paths.SKILLS, "update-dashboard", "scripts")
 
@@ -95,23 +94,6 @@ class Callers(unittest.TestCase):
             self.assertEqual(languages.system(), "zh")
         with mock.patch.object(host, "languages", lambda: ["xx-YY"]):
             self.assertEqual(languages.system(), languages.BASE)
-
-    def test_a_screenshot_is_read_by_the_host(self):
-        seen = []
-        box = {"text": "余额 $1,234.56", "conf": 1.0, "x": 0.1, "y": 0.2, "w": 0.5, "h": 0.05}
-        with mock.patch.object(host, "text_boxes", lambda p, langs: seen.append((p, tuple(langs))) or [box]):
-            res = ocr.read("shot.png")
-        self.assertEqual(seen, [("shot.png", ("zh-Hans", "en-US"))])
-        self.assertEqual((res["boxes"], res["error"]), (1, None))
-        self.assertTrue(res["candidates"])
-
-    def test_a_host_with_no_text_reading_falls_back_to_typing(self):
-        def none(p, langs):
-            raise ImportError("no Vision here")
-        with mock.patch.object(host, "text_boxes", none):
-            res = ocr.read("shot.png")
-        self.assertTrue(res["error"])
-        self.assertEqual(res["candidates"], [])
 
 
 class Defaults(unittest.TestCase):
@@ -217,7 +199,7 @@ class OnlyHostAsksTheSystem(unittest.TestCase):
     has provided all of it. local-app/ is not the core: it is the web app's host (its server, and
     appwindow.py, the packaged app's window, which is AppKit by nature)."""
 
-    SYSTEM = re.compile(r'\[\s*"(security|defaults)"|from ocrmac|from Foundation|NSFileManager|"~/\.Trash"')
+    SYSTEM = re.compile(r'\[\s*"(security|defaults)"|from Foundation|NSFileManager|"~/\.Trash"')
 
     def test_the_four_system_calls_are_in_host_alone(self):
         found = []
@@ -233,7 +215,7 @@ class OnlyHostAsksTheSystem(unittest.TestCase):
     def test_the_guard_finds_them_in_host(self):
         with open(os.path.join(SCRIPTS, "host.py"), encoding="utf-8") as fh:
             src = fh.read()
-        for what in ('["security"', '["defaults"', "from ocrmac", "from Foundation", "NSFileManager", '"~/.Trash"'):
+        for what in ('["security"', '["defaults"', "from Foundation", "NSFileManager", '"~/.Trash"'):
             self.assertTrue(self.SYSTEM.search(what) and what in src, what)
 
 

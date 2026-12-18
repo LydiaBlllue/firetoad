@@ -3212,10 +3212,17 @@ def local_app_check(root, base):
             job = wait_job() if st == 202 else {}
             if st != 202 or not (job.get("result") or {}).get("written"):
                 bad.append(f"POST /api/balance answered {st}: " + " | ".join(job.get("lines", [])[-2:])[:160])
-            data, hdr = form({"key": typed}, {"image": ("shot.png", b"not an image")})
+            # the app reads no screenshot (2026-12-18): a picture is refused at the upload, and
+            # nothing answers for the old reader
+            data, hdr = form({}, {"file": ("shot.png", b"\x89PNG")})
+            st, body = req("POST", tok + "/api/inbox", data, hdr)
+            if st != 200 or [(x.get("state"), x.get("code")) for x in body.get("data") or []] != [("refused", "format")] \
+                    or os.path.exists(os.path.join(ws, "inbox", "shot.png")):
+                bad.append(f"a picture uploaded was not refused as a kind not read ({st})")
+            data, hdr = form({"key": typed}, {"image": ("shot.png", b"\x89PNG")})
             st, body = req("POST", tok + "/api/ocr", data, hdr)
-            if st != 200 or not (body.get("data") or {}).get("error"):
-                bad.append(f"POST /api/ocr with junk answered {st} without a reason")
+            if st == 200:
+                bad.append("POST /api/ocr still answers")
         if os.path.exists(stg):
             st, body = req("POST", tok + "/api/setting", {"key": "growth", "value": 50})
             plan_now = json.load(open(layout.path(ws, "plan.json"), encoding="utf-8"))
