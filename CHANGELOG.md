@@ -1,48 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.11.4 — 2026-12-18
 
-- **The Chinese in the app is written formally.** The import page, the setup screens and the
-  app's dialogs now read like a bank or tax app (获取本月文件, 识别为, 对账单未注明汇款人, 本人资金),
-  and no line points at something with 这 or 那 where it can say the month or the account.
-- **The import page says names, not "this" or "that".** Where it knows the file, the account,
-  the bank, the date, the amount, the merchant, the folder or the version, it says the name:
-  *Which account does mar.pdf belong to?*, *Reopen Primary Chequing ·4471*, *Check again with
-  $1,234.56*, *Also paid on Tue, Nov 11*, *The folder "FIRE Toad" … needs updating to FIRE Toad
-  1.11.4*. A reason a file is not imported names the bank or the accounts and the files they
-  come as, read from your accounts, never assumed. The first-launch welcome no longer says
-  "this Mac" on Windows.
-- **The app no longer reads screenshots.** A balance from a phone app is typed in, like any
-  balance no file carries; a picture dropped in is refused, as any file the app does not read,
-  and one put in the folder another way is not imported.
-  Accounts kept from a phone app and the balances already recorded for them stay as they are.
-  The app is also smaller: it no longer bundles Apple's text recognition.
-- **The lists of what the import reads say PDF, CSV and OFX.** They used to add screenshots,
-  which are not read as files. The Chinese on the import page is also written more formally.
-- **Closing or reopening an account updates every page right away.** After either change, the page
-  redrew in place but kept the old view of which months were complete. A month could still be
-  marked as missing a statement, and a year of subscriptions and Budget's count of full months
-  could be off until the page was reloaded.
-- **The dashboard names what it is talking about.** Buttons and sentences that said "this
-  account", "it", "this month", "this category" or "this merchant" now say the account, the
-  month, the category, the merchant or the language by name, in English, Chinese and French:
-  *Close Primary Chequing ·4471*, not *Close this account*. A statement gap says which months it
-  leaves out of comparisons, and an account tied to a savings goal says what to move before the account is
-  marked as not yours, no longer "close this one".
-- **A balance abroad is labelled as entered by hand.** The app reads no screenshot now, and an
-  account abroad's balance is typed in; the account's *Source* line said *A screenshot of the account*. It
-  now says *Entered manually*, with the same mark beside the balance as any other typed one.
-- **A bank download's purchases are asked about and counted.** An OFX or CSV download names a
-  purchase by its payee alone ("CORNER BAKERY"), and such a row was left without a type: out of
-  spending, and in the app nothing asked. It is now a purchase from that payee: a new one asked
-  on its card, a known one filed in its category.
-- **Taking a file of another kind for a known account no longer imports it at once.** The press,
-  now named for the new kind (*Switch to OFX downloads*), changes what the account is asked for;
-  the file is then checked with the rest, its questions on their cards, before Import writes it.
-  The row names both kinds as the account's files have them, and says no kind before when none
-  can be read, where it used to say PDF statements.
-
-## 1.11.3 — 2026-12-16
+1.11.3 was prepared but not published: what it held is here, as it now works.
 
 - **The demo starts in January 2026.** Emma Roy, the made-up user every page shows before you
   set up, has nothing from 2025 any more: each of her accounts' first statement opens on
@@ -52,10 +12,13 @@
   merchant, in every month, and how much leaves which category. Only then does *Move to …* change
   it, and the page redraws with the new numbers. This replaces the list hidden at the bottom of the
   monthly import's second step.
-- **A file of an account you already have, in another format, is imported on one press.** An OFX
-  download for an account whose statements came as PDFs said it could not be imported, and the
-  import moved it to the Trash. Its row now names the account and has Import: the account is
-  asked for this kind of file from then on. The two may take turns, each change one press.
+- **A file of an account you already have, in another format, is taken in.** An OFX download
+  for an account whose statements came as PDFs said it could not be imported, and the import
+  moved it to the Trash. Its row now names the account and both kinds, as the account's files
+  have them (*Came as PDF statements; from now on as OFX downloads*), with one button named for
+  the new kind, *Switch to OFX downloads*. The press changes what the account is asked for; the
+  file is then checked with the rest, its questions on their cards, before Import writes it. The
+  two kinds may take turns, each change one press.
 - **A US-dollar bank download chosen at setup is set up in US dollars.** The currency chosen
   beside a bank's CSV on the setup's accounts screen was kept by row and never reached the build,
   so the account was made in Canadian dollars.
@@ -87,7 +50,7 @@
   export or a download is now never owed a month at a time, the same rule the monthly import
   already used: it is asked for when the balance it carries is more than a month old.
 - **A change you make on the page no longer reloads it.** Changing a setting, leaving a month out
-  of the comparisons, or closing an account or changing what it is for in the app now redraws the
+  of the comparisons, or closing, reopening or changing what an account is for in the app now redraws the
   page in place, with the new numbers. Nothing flashes, and you stay on the same page and month at
   the same scroll position.
 - **Accounts are grouped by what the money is for.** Portfolio, Set aside, Cash on hand, then
@@ -103,6 +66,45 @@
   two balances is checked in a real browser: once both are typed, the page has to hold every
   question the check asks, or the self-test fails. It is the path the bug fixed before
   1.11.2 was on, and no check took it until now.
+- **The Chinese in the app is written formally.** The import page, the setup screens and the
+  app's dialogs now read like a bank or tax app (获取本月文件, 识别为, 对账单未注明汇款人, 本人资金),
+  and no line points at something with 这 or 那 where it can say the month or the account.
+- **The import page says names, not "this" or "that".** Where it knows the file, the account,
+  the bank, the date, the amount, the merchant, the folder or the version, it says the name:
+  *Which account does mar.pdf belong to?*, *Reopen Primary Chequing ·4471*, *Check again with
+  $1,234.56*, *Also paid on Tue, Nov 11*, *The folder "FIRE Toad" … needs updating to FIRE Toad
+  1.11.4*. A reason a file is not imported names the bank or the accounts and the files they
+  come as, read from your accounts, never assumed. The first-launch welcome no longer says
+  "this Mac" on Windows.
+- **The app no longer reads screenshots.** A balance from a phone app is typed in, like any
+  balance no file carries; a picture dropped in is refused, as any file the app does not read,
+  and one put in the folder another way is not imported.
+  Accounts kept from a phone app and the balances already recorded for them stay as they are.
+  The app is also smaller: it no longer bundles Apple's text recognition.
+- **The lists of what the import reads say PDF, CSV and OFX.** They used to add screenshots,
+  which are not read as files. The Chinese on the import page is also written more formally.
+- **The dashboard names what it is talking about.** Buttons and sentences that said "this
+  account", "it", "this month", "this category" or "this merchant" now say the account, the
+  month, the category, the merchant or the language by name, in English, Chinese and French:
+  *Close Primary Chequing ·4471*, not *Close this account*. A statement gap says which months it
+  leaves out of comparisons, and an account tied to a savings goal says what to move before the account is
+  marked as not yours, no longer "close this one".
+- **A balance abroad is labelled as entered by hand.** The app reads no screenshot now, and an
+  account abroad's balance is typed in; the account's *Source* line said *A screenshot of the account*. It
+  now says *Entered manually*, with the same mark beside the balance as any other typed one.
+- **A bank download's purchases are asked about and counted.** An OFX or CSV download names a
+  purchase by its payee alone ("CORNER BAKERY"), and such a row was left without a type: out of
+  spending, and in the app nothing asked. It is now a purchase from that payee: a new one asked
+  on its card, a known one filed in its category.
+- **A guide to using FIRE Toad with Claude.** Besides the app, you can open your folder in Claude
+  Code, say "update dashboards" or ask about your money in your own words. The new page,
+  [Using FIRE Toad with Claude](docs/with-claude.md), also in Chinese, says when that helps, what it
+  needs, what to say, and what it cannot do yet: it is not ready for Windows yet.
+- **Privacy & Terms says what Claude Code sends.** When you use FIRE Toad through Claude, what
+  Claude reads goes to Anthropic under your own agreement with them: what you say, the import's
+  summary, a statement FIRE Toad cannot read itself, the files Claude opens to answer you, and
+  your bank's pages when it downloads statements in Chrome. A statement FIRE Toad reads on your
+  computer is never opened by Claude.
 
 ## 1.11.2 — 2026-12-16
 
