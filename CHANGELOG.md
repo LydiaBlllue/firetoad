@@ -9,6 +9,8 @@
   1.11.4*. A reason a file is not imported names the bank or the accounts and the files they
   come as, read from your accounts, never assumed. The first-launch welcome no longer says
   "this Mac" on Windows.
+- **The lists of what the import reads say PDF, CSV and OFX.** They used to add screenshots,
+  which are not read as files. The Chinese on the import page is also written more formally.
 - **Closing or reopening an account updates every page right away.** After either change, the page
   redrew in place but kept the old view of which months were complete. A month could still be
   marked as missing a statement, and a year of subscriptions and Budget's count of full months

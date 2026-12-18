@@ -435,7 +435,7 @@ def drop_zone(lang, st, root):
                          f'{q}</td>{rm}</tr>')
     out = (f'<div class="drop" id="drop"><b>{e(t(lang, "drop"))}</b>'
            f'<label class="lnk">{e(t(lang, "or_choose"))}<input type="file" multiple hidden id="pick" accept="{e(",".join(identify.ACCEPTS))}"></label>'
-           f'<small>{e(t(lang, "none_waiting" if st.get("screenshots") else "none_waiting_files"))}</small><div class="dropped" id="dropped"></div></div>')
+           f'<small>{e(t(lang, "none_waiting"))}</small><div class="dropped" id="dropped"></div></div>')
     if items:
         out += (f'<table class="tbl" id="infolder" data-check-list="files"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th><th></th></tr>'
                 + "".join(items) + '</table><p class="note" id="rmnote"></p>')

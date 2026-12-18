@@ -53,7 +53,7 @@ class FromNowOn(unittest.TestCase):
         self.assertIn("data-switch", html)
         self.assertIn(">改用 OFX 下载<", html)             # the button names the kind after
         # both kinds named from the data, no "this kind" (2026-12-18, the maintainer); one confirm
-        self.assertIn("以前用 PDF 对账单，以后改用 OFX 下载，与其他文件一起检查。", html)
+        self.assertIn("原为 PDF 对账单，今后改为 OFX 下载，并与其他文件一同检查。", html)
         for word in ("这种", "这个", "那个"):
             self.assertNotIn(word, html[html.index('data-check-file="asks"'):].split("</tr>")[0])
         self.assertIn('data-acct="', html)
@@ -67,8 +67,8 @@ class FromNowOn(unittest.TestCase):
         r = identify.inbox(self.tmp, read=True)[0]
         row = panel.new_format_row("zh", r, reg, "")
         self.assertNotIn("PDF", row)
-        self.assertIn("以后改用 OFX 下载，与其他文件一起检查。", row)
-        self.assertNotIn("以前用", row)
+        self.assertIn("今后改为 OFX 下载，并与其他文件一同检查。", row)
+        self.assertNotIn("原为", row)
 
     def test_every_language_names_both_kinds(self):
         r = identify.inbox(self.tmp, read=True)[0]

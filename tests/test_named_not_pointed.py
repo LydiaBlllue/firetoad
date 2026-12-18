@@ -26,7 +26,9 @@ KEYS = ("fmt_ask", "fmt_ask_new", "fmt_yes", "fmt_done", "fmt_running", "why_new
         "attach_q", "file_not_removed", "attach_running", "attach_new_running", "attach_added", "bal_go", "bal_go0",
         "q_same_day1", "q_same_days", "q_same_day_acct", "q_same_day_acct_na", "q_do_money", "q_do_money_one",
         "ai_ask", "ai_ask1", "held_reopen", "h_closed", "tool_newer", "tool_migrate", "tool_differs",
-        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q")
+        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q", "none_waiting")
+# spoken Chinese the app does not write (2026-12-18, the maintainer: 「一起改成正式说法」)
+SPOKEN = re.compile("读不了|只收|不认得|还付了|还有|吧|去检查|手填|拿不到")
 POINTERS = {"zh": re.compile("这个|那个|这种|那种|这些|那些|这几|那几|那天|该|(?<!因)此|其(?!他)|它"),
             "en": re.compile(r"\b(this|that|these|those|it|its)\b", re.I),
             "fr": re.compile(r"\bce\b(?! qu)|\b(cet|cette|ces|celui|celle)\b|-là", re.I)}      # « tout ce que » points at nothing
@@ -41,6 +43,10 @@ class TheWords(unittest.TestCase):
                 # 「这台电脑」 is the computer the user is looking at: the welcome may say it
                 text = text.replace("这台电脑", "").replace("this computer", "").replace("cet ordinateur", "")
                 self.assertIsNone(bad.search(text), f"{k} [{lang}]: {ROWS[k][lang]}")
+
+    def test_the_chinese_is_formal(self):
+        for k in KEYS:
+            self.assertIsNone(SPOKEN.search(ROWS[k]["zh"]), f"{k}: {ROWS[k]['zh']}")
 
     def test_every_language_takes_the_same_names(self):
         names = lambda x: set(re.findall(r"\{(\w+)\}", x))
@@ -62,7 +68,7 @@ REG = {"accounts": [{"key": "chq", "name": "Primary Chequing", "id": "0001234544
 class TheReasons(unittest.TestCase):
     def test_a_download_not_read_yet_names_its_bank(self):
         r = {"name": "ws.csv", "code": "not_yet", "about": {"bank": "Wealthsimple"}}
-        self.assertEqual(panel.why_said("zh", r, REG), "FIRE蛙 暂时还不读 Wealthsimple 的下载文件。")
+        self.assertEqual(panel.why_said("zh", r, REG), "FIRE蛙 暂不支持读取 Wealthsimple 的下载文件。")
 
     def test_an_ofx_with_no_document_names_the_accounts_and_their_kind(self):
         r = {"name": "dl.ofx", "code": "no_ofx_doc", "about": {"accts": ["chq", "sav"]}}
@@ -126,6 +132,23 @@ class TheRows(unittest.TestCase):
         self.assertIn('data-folder="FIRE Toad"', said)        # the page names it while it updates
 
 
+class NoScreenshots(unittest.TestCase):
+    """Screenshots are not read as files yet: no line listing what the import reads names them
+    (2026-12-18, the maintainer: 「目前还不支持截图。」)."""
+
+    def test_the_lists_name_pdf_csv_and_ofx_only(self):
+        for k in ("none_waiting", "refused_format", "refused_format_na", "w_refused_format", "w_refused_format_na"):
+            for lang, shot in (("en", "screenshot"), ("zh", "截图"), ("fr", "capture")):
+                self.assertNotIn(shot, ROWS[k][lang], f"{k} [{lang}]")
+                self.assertIn("OFX", ROWS[k][lang])
+        self.assertNotIn("none_waiting_files", strings.S)          # one list, said one way
+
+    def test_the_server_says_the_same(self):
+        src = open(os.path.join(_paths.SKILLS, "local-app", "scripts", "server.py"), encoding="utf-8").read()
+        self.assertIn("(PDF, CSV or OFX)", src)
+        self.assertNotIn("or a screenshot)", src)
+
+
 class ThePage(unittest.TestCase):
     """What the page says after a press is formatted there, with the values it has."""
     page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
@@ -133,7 +156,7 @@ class ThePage(unittest.TestCase):
     def test_each_line_is_given_its_names(self):
         for said in ("fmtS(T.held_reopen, {acct:", "fmtS(T.bal_go, {amount:", "fmtS(T.ai_ask1, {merchant:",
                      "fmtS(T.q_same_day1, {date:", "fmtS(T.q_same_days, {dates:", "T.q_same_day_acct : T.q_same_day_acct_na, {acct:",
-                     "TN('q_do_money'", "fmtS(T.refused_format, {type:", "fmtS(T.file_not_removed, {file:",
+                     "TN('q_do_money'", "fmtS(T.refused_format, {type: ext.toUpperCase()}", "fmtS(T.file_not_removed, {file:",
                      "fmtS(T.fmt_running, {acct:", "fmtS(T.attach_running, {file: file, acct:", "fmtS(T.attach_new_running, {file:",
                      "fmtS(T.attach_added, {acct:", "fmtS(T.refresh_running, {folder:"):
             self.assertIn(said, self.page)
