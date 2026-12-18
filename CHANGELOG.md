@@ -10,7 +10,8 @@
   come as, read from your accounts, never assumed. The first-launch welcome no longer says
   "this Mac" on Windows.
 - **The app no longer reads screenshots.** A balance from a phone app is typed in, like any
-  balance no file carries; a picture dropped in is refused, as any file the app does not read.
+  balance no file carries; a picture dropped in is refused, as any file the app does not read,
+  and one put in the folder another way is not imported.
   Accounts kept from a phone app and the balances already recorded for them stay as they are.
   The app is also smaller: it no longer bundles Apple's text recognition.
 - **The lists of what the import reads say PDF, CSV and OFX.** They used to add screenshots,

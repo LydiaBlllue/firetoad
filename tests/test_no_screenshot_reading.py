@@ -16,6 +16,7 @@ import layout
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
 sys.path.insert(0, os.path.join(_paths.SKILLS, "monthly-import", "scripts"))
 import balance  # noqa: E402
+import identify  # noqa: E402
 import panel  # noqa: E402
 import status  # noqa: E402
 
@@ -26,6 +27,7 @@ class FromAPhoneApp(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root, True)
         for d in ("findata", "templates"):
             shutil.copytree(os.path.join(_paths.ROOT, d), os.path.join(self.root, d))
+        os.makedirs(os.path.join(self.root, "inbox"))
         day = "2026-11-02"
         json.dump({"asof": day, "currency": "EUR", "symbol": "€", "label": "Abroad", "total": 800.0,
                    "accounts": [{"inst": "N26", "name": "Main", "type": "cash", "value": 800.0}],
@@ -55,6 +57,19 @@ class FromAPhoneApp(unittest.TestCase):
         self.assertTrue(r["written"], r["lines"])
         self.assertEqual((r["before"]["balance"], r["after"]["balance"]), (800.0, 1234.5))
         self.assertTrue(os.path.exists(self.shot))            # what an earlier version kept is left alone
+
+
+    def test_a_picture_in_the_folder_is_no_accounts(self):
+        # put there another way than the app's upload, named after the account's bank: still no
+        # document's, never importable, and not the account's file (2026-12-18, the maintainer: 「改成乙」)
+        open(os.path.join(self.root, "inbox", "N26 balance.png"), "wb").write(b"\x89PNG")
+        r = identify.inbox(self.root, read=True)[0]
+        self.assertEqual((r["doc"], r["code"], r["kind"]), (None, "unread", "image"))
+        self.assertTrue(identify.never(r, identify.load_register(self.root)))
+        st = status.run(self.root, read=False)
+        row = next(s for s in st["screenshots"] if s["account"] == "n26-main")
+        self.assertEqual(row["inbox"], [])
+        self.assertNotEqual(row["state"], "inbox")
 
 
 if __name__ == "__main__":

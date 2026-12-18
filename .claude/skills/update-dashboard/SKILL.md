@@ -67,6 +67,8 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   register's capture line>"` ranks the amounts it sees, or your own eyes — and write it with
   `scripts/balance.py . <account key> <amount> --asof <date> --write`, never by editing
   `foreign.json` or `banks.json` by hand (2026-11-06; the local app's panel takes the balance typed, and reads no screenshot).
+  A picture in `inbox/` is no document's (2026-12-18): the import stops on it as a file nothing
+  names, so take it out of `inbox/` once its balance is written.
 - **A row it could not type** (`untyped:` lines): fill the ledger's `type` and `label` for that
   row; D22 points at it until you do.
 - **A card credit it could not place** (`credit not filed:` lines). A refund that gives back an

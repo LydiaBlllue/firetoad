@@ -64,8 +64,8 @@ IMAGES = (".png", ".jpg", ".jpeg", ".heic", ".webp")
 # app's upload refuses anything else before it reaches inbox/ (server.save_inbox), and both pages'
 # file pickers offer only these; a Word file or a spreadsheet used to go in and sit there unread.
 # What the app takes into inbox/: no picture (2026-12-18, the maintainer: 「目前还不支持截图。」,
-# then of the balance read off one: 「一并去掉」). IMAGES stays for a picture put there another
-# way, the chat's to read by eye for an account kept from a phone app's screen.
+# then of the balance read off one: 「一并去掉」). A picture put there another way is named no
+# document's, whatever the register keeps (2026-12-18, the maintainer chose it: 「改成乙」).
 ACCEPTS = (".pdf", ".csv", ".ofx", ".qfx")
 
 
@@ -397,9 +397,8 @@ def name_file(path, reg, name=None):
         **({"acct": acct} if acct and not doc else {}), **({"about": about} if about and not doc else {})}
 
     if low.endswith(IMAGES):
-        shots = [d for d in docs if d.get("into") == "foreign.json"]
-        if shots:
-            return out(shots[0], "contents", "image")
+        # never any document's, an account kept from a phone app's screen's included: its
+        # balance is typed (2026-12-18)
         return out(None, None, "image", "a picture, and FIRE Toad reads no picture", "unread")
 
     if low.endswith((".ofx", ".qfx")):
