@@ -11,8 +11,10 @@
   spending, and in the app nothing asked. It is now a purchase from that payee: a new one asked
   on its card, a known one filed in its category.
 - **Taking a file of another kind for a known account no longer imports it at once.** The press,
-  now *Use this kind*, changes what the account is asked for; the file is then checked with the
-  rest, its questions on their cards, before Import writes it.
+  now named for the new kind (*Switch to OFX downloads*), changes what the account is asked for;
+  the file is then checked with the rest, its questions on their cards, before Import writes it.
+  The row names both kinds as the account's files have them, and says no kind before when none
+  can be read, where it used to say PDF statements.
 
 ## 1.11.3 — 2026-12-16
 

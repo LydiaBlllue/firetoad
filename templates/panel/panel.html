@@ -1153,8 +1153,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   function money2(v){ var n = Number(v); return (n < 0 ? '−' : '') + cash(n, 2); }
   // .ask[data-file]: a question card says its own question in a div.ask too ("What did you buy here?")
   document.querySelectorAll('.ask[data-file]').forEach(function(box){ wireAsk(box); });
-  // A known account's file of a new kind (identify new_format, 2026-12-16): Import adds the
-  // document, ends the other kind and imports the file (add_account.switch_format); Remove is beside it.
+  // A known account's file of a new kind (identify new_format, 2026-12-16): the button adds a
+  // document for it and ends the other kind (add_account.switch_format); the check then reads the
+  // file with the rest. Remove is beside it.
   document.querySelectorAll('.fmt[data-file]').forEach(function(box){
     var file = box.getAttribute('data-file'), msg = box.querySelector('.note'), yes = box.querySelector('[data-switch]');
     var again = function(text){ yes.disabled = false; msg.className = 'note bad'; msg.textContent = text; };
@@ -1169,7 +1170,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           if (job.error || !res.written) { again(T.failed_lines); return; }
           // the file is the account's now: the check reads it, its questions on their cards, and
           // Import writes (2026-12-16: the switch imported at once, past every card)
-          msg.textContent = fmtS(T.fmt_done, {fmt: box.getAttribute('data-fmt')});
+          msg.textContent = fmtS(T.fmt_done, {acct: box.getAttribute('data-acct'), new: box.getAttribute('data-new'), file: file});
           var on = el('button', 'btn sm primary', esc(T.fmt_go)); on.type = 'button'; on.onclick = function(){ goTo('v2'); };
           yes.remove(); box.appendChild(on);
         });
