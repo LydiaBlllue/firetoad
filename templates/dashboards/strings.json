@@ -365,9 +365,9 @@
   "fr": "Les fichiers du courtier, vérifiés à chaque importation"
  },
  "acct.src_stated": {
-  "en": "Entered manually, with no file to check the balance",
-  "zh": "手动录入，无文件可核对",
-  "fr": "Saisi à la main, sans fichier pour vérifier le solde"
+  "en": "Entered manually",
+  "zh": "手动录入",
+  "fr": "Saisi à la main"
  },
  "acct.src_none": {
   "en": "None yet: no file for {account} has been added",
