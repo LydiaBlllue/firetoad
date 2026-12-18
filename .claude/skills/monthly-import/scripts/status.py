@@ -177,7 +177,8 @@ def status(root, today, read=True):
                     "asof": a.get("asof"), "age": ag, "inbox": have,
                     "state": "inbox" if have else ("todo" if ag is None or ag >= CYCLE_DAYS else "ok")})
             continue
-        if when in ("any time", "when it changes") or not d.get("file", "").lower().endswith(".pdf"):
+        # not a monthly statement (live.monthly): a download or an export, owed when its balance is old
+        if not live.monthly(d):
             if not d.get("covers"):
                 # a document about no account (a pay stub) has no balance to go stale: it is
                 # never due, only asked for by a question (pay.drift)
@@ -188,6 +189,9 @@ def status(root, today, read=True):
             ag = age(newest, today)
             have = [n for n, k in named.items() if k == d["key"]]
             out["exports"].append({"from": d["ep"], "key": d["key"], "file": d.get("file"),
+                                   "translations": d.get("translations"),     # its name in the user's language
+                                   # which broker file it is (identify.EXPORTS), for how to get one
+                                   "kind": d.get("export") or (d["key"] or "").lower(),
                                    "asof": newest, "age": ag, "inbox": have,
                                    "state": "inbox" if have else
                                    ("todo" if ag is None or ag >= CYCLE_DAYS else "ok")})

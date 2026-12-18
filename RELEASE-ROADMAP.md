@@ -9,15 +9,12 @@ already shipped is in [`CHANGELOG.md`](CHANGELOG.md).
   an emergency fund, fees, compounding, when to take a pension — set out in order, each in one
   sentence, with a formula or a chart, its source, and where you stand on it today.
 
-## 1.8.0
+## In any version, as they are ready
 
 - **Income that needs no work, of every kind.** Rent from a property, royalties, a pension, an
   annuity: each counts toward the day work becomes optional, beside what your investments can
   pay. The goal becomes "income that needs no work covers your spending", not "the portfolio
   reaches a number"; a property is counted by its rent or by its value, never both.
-
-## In any version, as they are ready
-
 - **More banks and brokers**: TD, Scotiabank, CIBC, Tangerine, Simplii and EQ Bank confirmed on
   real files, and the first brokers beyond Wealthsimple. What is read today:
   [Supported banks and brokers](docs/banks.md).

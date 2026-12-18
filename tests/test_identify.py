@@ -34,6 +34,7 @@ except ImportError:
 
 S, E = datetime.date(2026, 9, 6), datetime.date(2026, 10, 5)
 ROWS = [{"date": "2026-09-20", "description": "Pre-Authorized Payment, EXAMPLE INSURANCE CO", "amount": -88.40, "balance": 911.60}]
+TD_BOTH = "01/05/2026,COFFEE,4.50,,995.50\n"
 TD = {"header": False, "date": 0, "dateFormat": "%m/%d/%Y", "description": 1, "out": 2, "in": 3, "balance": 4}
 
 REGISTER = {
@@ -177,7 +178,7 @@ class Kept(Base):
         self.write_register(reg)
         with self.count() as nf:
             r = identify.identify(self.root, self.p)
-        self.assertEqual((nf.call_count, r["key"], r["code"]), (1, None, "new_account"))
+        self.assertEqual((nf.call_count, r["key"], r["code"]), (1, None, "new_export"))
 
     def test_the_panel_never_reads(self):
         with self.count() as nf:
@@ -200,10 +201,13 @@ class Ofx(Base):
     registered with other files it says so, and is never pointed at a document that cannot read it
     (2026-12-06: it was called "no account in it", and the user was offered the PDF documents)."""
 
-    def test_accounts_registered_with_pdfs_say_so(self):
+    def test_an_account_registered_with_pdfs_is_a_new_kind_of_file_for_it(self):
+        # 2026-12-16: the user says whether OFX is the account's from now on (new_format); it was
+        # never importable, and the app's import moved it to the Trash
         r = self.named(self.put("download.ofx", ofx("00012341234")))
-        self.assertEqual((r["doc"], r["code"]), (None, "no_ofx_doc"))
+        self.assertEqual((r["doc"], r["code"], r.get("acct")), (None, "new_format", "chq"))
         self.assertIn("Chequing 1234", r["why"])
+        self.assertFalse(identify.never(dict(r, path=os.path.join(self.root, "inbox", "download.ofx")), self.reg))
 
     def test_an_ofx_document_names_it(self):
         reg = json.loads(json.dumps(REGISTER))
@@ -229,39 +233,54 @@ class Ofx(Base):
         with self.assertRaises(ValueError):
             identify.choose(self.root, "download.ofx", "doc:Chequing 1234")
 
+    def test_a_bank_download_is_offered_only_a_file_its_reader_reads(self):
+        # 2026-12-16, testing 1.11.2: with a CSV document in the register, a notes file was asked
+        # "which account?" — and, never otherwise, it would have been moved to the Trash
+        docs = {d["key"]: d for d in self.reg["documents"]}
+        rows = "01/05/2026,COFFEE,4.50,,995.50\n01/06/2026,PAY,,1000.00,1995.50\n"
+        self.assertTrue(identify.fits(docs["TD A"], self.put("accountactivity.csv", rows)))
+        notes = self.put("notes.csv", "when,what\nMonday,call the bank\n")
+        self.assertFalse(identify.fits(docs["TD A"], notes))
+        # with no person's ledger in the register (which any file may be), nothing could take it
+        r = next(x for x in identify.inbox(self.root) if x["name"] == "notes.csv")
+        reg = dict(self.reg, documents=[d for d in self.reg["documents"] if not d.get("counterparty")])
+        self.assertTrue(identify.never(r, reg), r)
+
 
 class Asked(Base):
-    """What nothing names is the user's to say, once, for that file."""
+    """What nothing names is the user's to say, once, for that file: here a download both TD
+    documents read the same way, whose name does not say which (a document is offered only a file
+    its reader reads, identify.fits)."""
 
     def setUp(self):
         super().setUp()
-        self.p = self.put("statement.txt", "nothing here names an account\n")
+        self.p = self.put("statement.csv", TD_BOTH)
         identify.inbox(self.root)
 
     def test_the_answer_names_the_file_and_survives_a_rename(self):
-        identify.choose(self.root, "statement.txt", "doc:TD A")
-        os.rename(self.p, os.path.join(self.root, "inbox", "other.txt"))
+        identify.choose(self.root, "statement.csv", "doc:TD A")
+        os.rename(self.p, os.path.join(self.root, "inbox", "other.csv"))
         r = identify.inbox(self.root)[0]
         self.assertEqual((r["key"], r["by"]), ("TD A", "user"))
 
     def test_an_answer_can_be_taken_back(self):
-        identify.choose(self.root, "statement.txt", "doc:TD A")
+        identify.choose(self.root, "statement.csv", "doc:TD A")
         self.assertEqual(identify.inbox(self.root)[0]["key"], "TD A")
-        identify.choose(self.root, "statement.txt", "ask")
+        identify.choose(self.root, "statement.csv", "ask")
         r = identify.inbox(self.root)[0]
         self.assertEqual((r["key"], r["by"] == "user"), (None, False))
 
     def test_the_answer_outlives_a_changed_register(self):
-        identify.choose(self.root, "statement.txt", "doc:TD B")
+        identify.choose(self.root, "statement.csv", "doc:TD B")
         reg = json.loads(json.dumps(REGISTER)); reg["accounts"][0]["name"] = "Everyday"
         self.write_register(reg)
         self.assertEqual(identify.inbox(self.root)[0]["key"], "TD B")
 
     def test_an_answer_is_let_go_with_its_file(self):
-        identify.choose(self.root, "statement.txt", "doc:TD A")
+        identify.choose(self.root, "statement.csv", "doc:TD A")
         os.remove(self.p)
         identify.inbox(self.root)
-        self.put("statement.txt", "nothing here names an account\n")
+        self.put("statement.csv", TD_BOTH)
         self.assertIsNone(identify.inbox(self.root)[0]["key"])
 
     def test_only_a_registered_document_or_ask(self):
@@ -269,7 +288,7 @@ class Asked(Base):
         for bad in ("doc:Nope", "attach:typed", "", "new", "skip"):
             with self.subTest(choice=bad):
                 with self.assertRaises(ValueError):
-                    identify.choose(self.root, "statement.txt", bad)
+                    identify.choose(self.root, "statement.csv", bad)
         with self.assertRaises(ValueError):
             identify.choose(self.root, "../findata/register/accounts.json", "ask")
 

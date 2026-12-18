@@ -23,7 +23,8 @@
 打开后按屏幕提示操作。安装问题见[安装说明](docs/zh/install.md)。
 
 **Claude Code**：适用于应用无法读取的对账单、境外账户，或想用对话提问的情况。下载这个文件夹，在
-Claude 桌面应用的 Code 标签页中选择它，把上个月的对账单放进 `inbox/`，然后说 **"set this up"**。
+Claude 桌面应用的 Code 标签页中选择它，把上个月的对账单放进 `inbox/`，然后说 **"set this up"**。用 app 的人也可以这样打开
+app 的文件夹，见[用 Claude 打开你的 FIRE蛙](docs/zh/with-claude.md)。
 
 此后每月在应用中导入新的对账单，或说 **"更新看板"**。两种方式运行同一套代码、同一套检查。支持哪些银行和券商、
 各自如何下载，见[支持的银行和券商](docs/zh/banks.md)。

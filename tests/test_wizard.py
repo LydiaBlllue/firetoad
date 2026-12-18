@@ -5,6 +5,7 @@ with no account stops before anything is written, saying why in words, never an 
 """
 import contextlib
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -36,7 +37,7 @@ class NotMine(unittest.TestCase):
         return {"accounts": [
             {"inst": "BMO", "name": "Chequing", "kind": "Chequing", "id": "…471", "doc": {"into": "chq.csv"}},
             {"inst": "WS", "name": "TFSA", "kind": "TFSA", "id": "HQ1", "doc": {"key": "Holdings", "into": "holdings_latest.csv"}},
-            {"inst": "WS", "name": "RRSP", "kind": "RRSP", "id": "HQ2", "doc": {"key": "Activities", "into": "ws_activities.csv"}}]}
+            {"inst": "WS", "name": "RRSP", "kind": "RRSP", "id": "HQ2", "doc": {"key": "Activities", "into": "broker_activities.csv"}}]}
 
     def test_only_an_account_on_a_shared_export_can_be_disowned(self):
         chq, tfsa, rrsp = self.draft()["accounts"]
@@ -177,3 +178,99 @@ class Blocking(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChatOnly(unittest.TestCase):
+    """The setup skill asks the wizard's screens in chat and builds through merge, and a few
+    things only the chat asks — money abroad, the holding groups, someone repaying a loan, an
+    account added with its own statement or bank-download map — are carried into the answers
+    file as given (2026-12-14). The app never sends them, and without them nothing changes."""
+    DRAFT = {"accounts": [{"inst": "BMO", "name": "Chequing", "kind": "Chequing", "id": "…471"},
+                          {"inst": "BMO", "name": "Mortgage", "kind": "Mortgage", "id": "…9"}]}
+
+    def test_the_sections_are_carried_as_given(self):
+        ans = {"goal": "no",
+               "rules": {"buckets": [{"key": "eq", "name": "Stocks", "symbols": ["VEQT"], "target": [70, 80]}]},
+               "foreign": {"currency": "CNY", "symbol": "¥", "label": "China", "cadPerUnit": 0.19, "accounts": []},
+               "counterparty": {"name": "Sam", "ledger": "sam.csv"}}
+        a = wizard.merge(self.DRAFT, ans, "2026-12-14")
+        for k in ("rules", "foreign", "counterparty"):
+            self.assertEqual(a[k], ans[k])
+
+    def test_what_the_app_sends_is_unchanged_without_them(self):
+        a = wizard.merge(self.DRAFT, {"goal": "no"}, "2026-12-14")
+        for k in ("rules", "foreign", "counterparty"):
+            self.assertNotIn(k, a)
+        self.assertNotIn("against", a["accounts"][1])
+
+    def test_an_added_account_keeps_its_document_and_currency(self):
+        doc = {"file": "EQ <date>.csv", "parser": "csv", "csv": {"header": True, "date": "Date"}}
+        a = wizard.merge(self.DRAFT, {"goal": "no", "added": [
+            {"inst": "EQ Bank", "name": "Savings", "kind": "Savings", "balance": "5400", "cur": "USD", "doc": doc},
+            {"inst": "ICBC", "name": "Savings", "kind": "Savings", "balance": "52000", "cur": "CNY", "src": "foreign.json"}]},
+            "2026-12-14")
+        eq, icbc = a["accounts"][2], a["accounts"][3]
+        self.assertEqual((eq["cur"], eq["doc"]), ("USD", doc))
+        self.assertEqual(icbc["reach"], "abroad")      # the axes follow the source it was given
+
+    def test_a_debt_on_an_asset_and_the_payment_that_repays_it(self):
+        a = wizard.merge(self.DRAFT, {"goal": "no", "accounts": [{"i": 1, "against": "home"}],
+                                      "money": {"committed": [{"name": "Mortgage", "amount": "1800", "pays": "mortgage-9"}]}},
+                         "2026-12-14")
+        self.assertEqual(a["accounts"][1]["against"], "home")
+        self.assertEqual(a["plan"]["committed"][0]["pays"], "mortgage-9")
+
+
+class KeptByAccount(unittest.TestCase):
+    """What the user changes on a row of the accounts screen is kept by the account (keyOf), as
+    Build reads it: the role moved there on 2026-12-04, the currency beside it stayed by row and a
+    USD bank download was built as CAD (2026-12-16, #213)."""
+
+    def test_no_choice_on_the_screen_is_kept_by_row(self):
+        import re
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "setup.html"), encoding="utf-8").read()
+        self.assertNotIn("A.accounts[r.i]", page)
+        self.assertIn("(A.accounts[keyOf(r)] = A.accounts[keyOf(r)] || {i: r.i}).cur = cs.value", page)
+        # Build sends what is kept by account, and nothing else
+        self.assertTrue(re.search(r"accounts: scr\.accounts\.rows\.map\(function\(r\)\{ var a = A\.accounts\[keyOf\(r\)\]", page))
+
+
+class Unfinished(unittest.TestCase):
+    """A build that stops after the scaffold has written leaves the folder the setup's, to run
+    again (2026-12-16: the scaffold's profile said "set up" at once, and a rebuild that failed
+    left a half-built folder the setup refused and the app opened the monthly panel over)."""
+
+    def apply(self, root, rebuild_rc, seen, demo):
+        import sys as _sys
+        def scaffold_run(root_, answers=None, write=False, force=False, say=None):
+            seen.append(force)
+            os.makedirs(os.path.join(root_, "findata", "register"), exist_ok=True)
+            with open(wizard.layout.path(root_, "profile.json"), "w", encoding="utf-8") as fh:
+                json.dump({"user": "Test User", "schema": 28}, fh)            # what the scaffold writes: no demo
+            return {"rc": 0, "lines": []}
+        fake = mock.Mock(); fake.run.return_value = {"rc": rebuild_rc, "lines": []}
+        with mock.patch.object(wizard.scaffold, "is_demo", return_value=demo), \
+             mock.patch.object(wizard, "inbox_files", return_value=[]), \
+             mock.patch.object(wizard.propose, "run", return_value={"draft": {"accounts": []}}), \
+             mock.patch.object(wizard.scaffold, "run", side_effect=scaffold_run), \
+             mock.patch.dict(_sys.modules, {"rebuild": fake}), \
+             contextlib.redirect_stdout(io.StringIO()):
+            return wizard.apply(root, {"user": "Test User", "goal": "no",
+                                       "added": [{"inst": "Bank", "name": "Chequing", "kind": "Chequing", "balance": "10"}]},
+                                write=True)
+
+    def test_a_failed_build_can_be_run_again_and_a_finished_one_cannot(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "findata", "register"))
+            with open(wizard.layout.path(root, "profile.json"), "w", encoding="utf-8") as fh:
+                json.dump({"demo": True}, fh)
+            seen = []
+            r = self.apply(root, 1, seen, demo=True)                # the demo's folder, the rebuild fails
+            self.assertEqual(r["rc"], 1)
+            self.assertTrue(wizard.setup_pending(root))
+            self.assertTrue(wizard.is_demo(root))                  # the app opens the setup again
+            r = self.apply(root, 0, seen, demo=False)              # no longer the demo, run again over its own ledgers
+            self.assertEqual(r["rc"], 0)
+            self.assertEqual(seen, [False, True])
+            self.assertFalse(wizard.setup_pending(root))
+            self.assertFalse(wizard.is_demo(root))

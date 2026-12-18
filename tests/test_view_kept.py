@@ -72,14 +72,15 @@ class TheApp(unittest.TestCase):
 
 class ThePage(unittest.TestCase):
     def test_in_the_app_it_reads_what_the_app_kept_under_its_address(self):
-        st = re.search(r"const ST = \(\(\) => \{(.*?)\n\}\)\(\);", PAGE, re.S).group(1)
-        self.assertIn('if(SERVED){ if(typeof window.FIRETOAD_VIEW === "string") readView(window.FIRETOAD_VIEW, st); }', st)
+        st = re.search(r"function readState\(\)\{(.*?)\n\}", PAGE, re.S).group(1)
+        self.assertIn('if(servedByApp){ if(typeof window.FIRETOAD_VIEW === "string") readView(window.FIRETOAD_VIEW, st); }', st)
         self.assertLess(st.index("FIRETOAD_VIEW"), st.index("location.hash"))     # the address wins
 
     def test_in_the_app_it_hands_a_change_to_the_app_not_to_the_browser(self):
         save = re.search(r"function saveState\(\)\{(.*?)\n\}", PAGE, re.S).group(1)
-        self.assertIn('if(!SERVED){ try{ localStorage.setItem("ly_state"', save)
-        self.assertIn('fetch("api/view"', save)
+        self.assertIn('if(!servedByApp){ try{ localStorage.setItem("ly_state"', save)
+        self.assertIn('appPost("api/view", {view})', save)
+        self.assertIn("window.FIRETOAD_VIEW = view;", save)                              # read again on a redraw
         self.assertIn("if(view !== viewSent)", save)                                   # only what changed
 
 

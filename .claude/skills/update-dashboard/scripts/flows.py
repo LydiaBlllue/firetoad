@@ -58,7 +58,7 @@ def totals(plan):
 def unset(plan):
     """The plan's numbers the user never gave: a flow whose amount is null, not 0 (2026-10-28:
     a skipped question used to land as $0 and read as a fact). The sums above count
-    it as nothing; the page and the figures table say Not set."""
+    it as nothing; the page and dashboards/figures.md say Not set."""
     flows = plan.get("flows") or []
     miss = lambda pred: any(f.get("amount") is None for f in flows if pred(f))
     return {k for k, pred in (

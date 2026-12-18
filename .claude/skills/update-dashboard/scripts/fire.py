@@ -3,7 +3,7 @@
 The target, how far along the portfolio is, and how many months each return takes to reach it
 were the page's own arithmetic, and FINANCE.md's figures table worked the first three out a
 second time. They are computed here, once: rebuild.py hands the page the result (the FIRE
-constant) and writes the figures table from the same numbers.
+constant) and writes dashboards/figures.md from the same numbers.
 
 The page keeps the same formulas, because it redraws while a number is being changed, before
 the change is saved and the page rebuilt. Two copies of one sum drift unless something holds
@@ -43,7 +43,10 @@ def coast_age(p0, tgt, r, age_now, life_to):
     if p0 <= 0 or r <= 0:
         return None
     yrs = math.log(tgt / p0) / math.log(1 + r)
-    return None if yrs > life_to - age_now else age_now + yrs
+    # Six places: math.log's last digit is the platform's (2026-12-16: the coast age a Mac wrote into
+    # the demo's page was not the one Windows built from the same data, and T1 failed there). The
+    # page shows an age; the page's own sum is held to it far more loosely than this (R8).
+    return None if yrs > life_to - age_now else round(age_now + yrs, 6)
 
 
 def figures(portfolio, plan_base, today, coast_r, born, life_to):

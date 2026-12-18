@@ -76,7 +76,7 @@ liability it repays) and `starts: "fire"` (rent a user will pay but does not yet
 §8b. The sums every consumer reads come from one module, `flows.py` in the update-dashboard
 scripts: the page derives take-home, invest and the everyday amount from `FUNDS.plan.flows` at load,
 `rebuild.py` reads the pay-yourself-first amount and `COMMITTED_KEEP` (the fixed part of the
-planning figure) from it, and D13 / D15 read the same sums. D21 matches every committed flow
+planning figure) from it, and D13 and `dashboards/figures.md` read the same sums. D21 matches every committed flow
 paid today against the ledgers, the way `WSDEP` matches the investing transfers, and warns when
 no payment of that size moved in the two whole months before the newest ledger date. Selftest
 plants a committed flow the ledger never shows.
@@ -87,7 +87,7 @@ plants a committed flow the ledger never shows.
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
 the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
 the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
-step at a time under a three-part bar, *get the files, check and import, done* — the questions an
+step at a time under a three-part bar, *get the files, check, done* — the questions an
 import raises are answered on the second, before it writes (2026-12-10) — each a heading
 that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
@@ -110,7 +110,19 @@ sandbox and iOS refuse those — hands in its own with `host.provide` before the
 update-dashboard scripts) makes it one writer at a time **through either door** — the app takes
 it around every verb, and `update`, `confirm` and `balance` refuse to write while another live
 process holds it — and its log is `.firetoad/log/` (both ignored by git). The dashboard's header
-counts the answers waiting and links to `/panel` when the app serves the page. The selftest's *local app*
+counts the answers waiting and links to `/panel` when the app serves the page. **The dashboard is
+the app's screen too** (2026-12-16, the maintainer: FIRE Toad is no longer only a dashboard): any
+page may carry a control that changes data, and every one goes through the same door — `appPost`
+sends one request to a route here, which calls the script, and `appRefresh` then shows what the
+files say: it takes `GET /api/data` — `rebuild.derive`, what the file was written from, but the
+words — and the page draws itself again where it is (`refreshData`, `redrawAll`), loaded again
+only when the app cannot answer. Every constant is declared `let` (`rebuild.DECL`; every reader of
+a built page goes through `rebuild.span` or `rebuild.baked`), and every value the page works out
+from them is written once inside `fromData`, which works it out again with new data — a function
+run at once, `(() => {…})()`, is a value too (1.11.3 left `covEnd` out; `tests/test_page_data.py`
+now fails such a value); the
+selftest's *page drawn again* check holds every page drawn again to the page loaded again. The page asks `servedByApp` once whether the app serves it; check_design S15 fails a
+second request, reload or test written beside them. The selftest's *local app*
 check imports the same month through `update.py --write` and through `POST /api/import` and
 expects identical `findata/` and `archive/`, with one statement uploaded and one balance typed
 through the app. Both doors are the same code, so a change to the import is made once, in the
@@ -127,14 +139,19 @@ file's to say first.
 **`trash.py`** (update-dashboard scripts, 2026-12-08) takes one file out of `inbox/`, into the
 computer's Trash — never deleted for good, and nothing in `findata/` or `archive/` is its to
 move. It is *Remove* beside every file the panel and the setup list (`POST /api/trash`): a file
-added by mistake, a duplicate an import held back, a closed account's statement. It replaced a
+added by mistake, a duplicate an import held back, a closed account's statement. The app's import
+calls it too, once it has written, for every file that can never be imported as it is
+(`identify.never`, `update.bin_unreadable`, 2026-12-15), and Done names them; the chat's import
+stops on such a file and asks instead. A check never reaches the real Trash: the selftest sets
+`FIRETOAD_TEST_TRASH` to a folder of its run, every copy it starts inherits it, and `trash.py`
+moves the file there instead (the unit tests replace `host.trash`, `tests/_paths.py`). It replaced a
 mark, "not to be imported", that left the file in the folder and had every reader of the folder
 leave it out (the maintainer: delete the file, and keep only that); a mark an earlier version
 kept is dropped when the answers are read, so such a file is listed again. With it the import's
 and the setup's sentences stopped naming a folder: the user adds files to the app and removes
 them from it.
 **`setting.py`** (1.0.5) changes one of the numbers that are the user's to choose — `settings.py` is the one table of them (FINANCE.md §8e): the import day, planning spend, take-home, what goes to the broker, the everyday amount. The dashboard's Settings page posts to it through the app (`POST /api/setting`, answered when the value is written and the page rebuilt); a chat calls the same script; the live demo shows a change and keeps nothing. D31 holds every stored value to its row's range.
-**`skip_month.py`** (2026-12-11) leaves one closed month out of every comparison between months, or counts it again: one entry in plan.json `skipMonths`, the reason the page's own words (FINANCE.md §3a). The Year page's chart posts to it through the app (`POST /api/month/skip`); a chat calls the same script. A month the tool leaves out by itself — a first statement covering part of it, a gap between statements — is rebuild's, and refused.
+**`skip_month.py`** (2026-12-11) leaves one closed month out of every comparison between months, or counts it again: one entry in plan.json `skipMonths`, the reason the page's own words (FINANCE.md §3a). Yearly spending's chart posts to it through the app (`POST /api/month/skip`); a chat calls the same script. A month the tool leaves out by itself — a first statement covering part of it, a gap between statements — is rebuild's, and refused.
 **`set_role.py`** (2026-12-11) changes what an account's money is for — cash on hand, portfolio, set aside, non-financial — after the setup: `role` on its row, the `reach` that follows (`scaffold.reach_for`, the interview's own rule) and `roleChanged`, the day — Portfolio compares no figure with an update made before it. The Accounts page offers it beside *Close* (`POST /api/account/role`: a look first, what the portfolio, the money set aside and FIRE progress would do, then the write); a chat calls the same script. A debt, a loan and a closed account are refused (FINANCE.md §7).
 **`close_account.py`** (2026-12-06) says an account is no longer used, or is used again: it writes one thing, `closed` (the day), on the account's row, and from that day the account is in no total and nothing is asked of it — `live.py` is the one place every reader asks (FINANCE.md §8a), and it answers for a document's `until` too. The dashboard's Accounts page opens an account beside the list and posts to it through the app (`POST /api/account/close`: a look first, what net worth would do, then the write); a chat calls the same script. D33 holds a register edited by hand to the same. The look is `rebuild.derive` on the same files with the one row changed, which is why what a closed account held is taken out in `derive` and not as the files are read; a rebuild or a check that does not finish after the write is said (`rebuilt` false, exit 2), never "the page is rebuilt". `closed` is one reason the data is schema 24: no file changes shape for it, and a tool at 23 would count a closed account again. The other is a name: `OWNER.md` became `USER.md` and the stored `owner` became `user` (profile.json, the typed rate's source, `.firetoad/identified.json`); `tools/migrate_23to24.py` does both, and the tool reads only the new names.
 **Packaged** (`build/build.py` → `dist/FIRE Toad.app`, PyInstaller, one folder, the tool
@@ -150,7 +167,7 @@ chat's: the app writes it and never reads or runs it, so a copy edited or left b
 what the app does. In a clone, and in a workspace the chat runs in, the tool and the workspace are the
 same folder. Released
 builds are signed with a Developer ID and notarised (`build/build.py --sign … --notarize …`). **The setup as screens**: while a folder is not set up (the demo's, or blank), `/panel` is the
-wizard — the setup skill's interview in six screens and a seventh step, categorizing, in the panel's language, drafted by `setup/scripts/wizard.py` from
+wizard — the one setup, in six screens and a seventh step, categorizing (the setup skill asks the same screens in chat, 2026-12-14), in the panel's language, drafted by `setup/scripts/wizard.py` from
 `propose.py`'s draft and written back into `setup-answers.json`, then scaffold, rebuild, first
 import. No file is needed (2026-11-29): with nothing in `inbox/` the user types the accounts and
 today's balances, each one `stated` until a statement is attached to it in the monthly panel
@@ -228,9 +245,10 @@ Contracts that let the prose be reworded or translated without silencing a check
   out of `selftest.py`)
 - this file (above): `<!-- LINT:CONSTS n=N -->` (S7 reads the real number and the names out of
   `rebuild.py`)
-- `FINANCE.md`: the figures table is keyed — column 1 is a stable id, column 2 the label in
-  whatever language the file is written in, and `<!-- LINT:FIGURES:END -->` ends it. D15 looks
-  values up by key and takes the words for its restatement scan from the label column.
+- `FINANCE.md` carries no marker and no figure: today's figures are `dashboards/figures.md`,
+  built with the page (T1), and D15 fails a figure's label followed by an amount or a share in
+  FINANCE.md, taking the labels from `rebuild.py` `FIGURE_ROWS` (2026-12-15; until then a keyed
+  table inside FINANCE.md, with a sync seam of its own).
 
 ## The checkers, in full
 
@@ -239,7 +257,7 @@ The first two are in `CLAUDE.md`, because they are the user's. The third:
 
 | level | when | what |
 |---|---|---|
-| **③ check before a release** — 发版前检查 | when the maintainer says so, and before a release PR | `checks.py . --level release`: the unit tests in `tests/` (one per rule in a pure module — `flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`, `names.py`; standard-library `unittest`, see `tests/README.md`), level ② and the selftest; and check_design's S14 becomes an error: the pictures of the app in `docs/screens/` (the website's) must have been taken from the page as it is — `tools/demo.py` writes `docs/screens-made-from.json` when it has retaken them all, and a page, panel or string changed since fails the release until `python3 tools/demo.py . --shots-only` is run |
+| **③ check before a release** — 发版前检查 | when the maintainer says so, and before a release PR | `checks.py . --level release`: the unit tests in `tests/` (one per rule in a pure module — `flows.py`, `loans.py`, `categories.py`, `layout.py`, `clock.py`, `settings.py`, `usual.py`, `fire.py`, `drawdown.py`, `debts.py`, `recall.py`, `statements.py`, `names.py`, `deposits.py`, `broker.py` and the IBKR reader; standard-library `unittest`, see `tests/README.md`), level ② and the selftest; and check_design's S14 becomes an error: the pictures of the app in `docs/screens/` (the website's) must have been taken from the page as it is — `tools/demo.py` writes `docs/screens-made-from.json` when it has retaken them all, and a page, panel or string changed since fails the release until `python3 tools/demo.py . --shots-only` is run |
 
 ```bash
 python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
@@ -284,6 +302,21 @@ deeper, it linted a directory with no data in it, reported three ledgers "missin
 and went on saying it had passed.** That is why `selftest.py` exists, why it plants faults instead
 of asserting a clean run, and why finding the workspace is done by looking for `findata/` and
 `dashboards/` rather than by counting parents. When you change a checker, run the selftest.
+
+**A check reads the page by marks made for it, not by how it looks.** The panel writes
+`data-check-*` attributes on what the selftest reads (step 1's and Done's rows, the files being
+read, the import's result, how many questions the page holds; `panel.by_bank`, `drop_zone`,
+`done_head`), and the selftest reads
+only those and says so when a list is not there at all (2026-12-15: step 1's rows became `li`
+from `tr`, the check still read `tr.todo`, found none, and reported Done wrong).
+`tests/test_check_markers.py` holds every mark the selftest asks for to one the panel writes.
+A redesign keeps the marks; a new check that reads a list adds one.
+
+**A path a person found broken is walked by the selftest from then on.** Every planted fault is
+one somebody thought of; the balance bug of 1.11.1 was on a path none of them took (a look run
+again with a balance typed), and it was found by hand, testing the release. *balance then cards*
+walks it now. A
+bug found by hand ends with the selftest walking its path, not only a unit test beside the fix.
 
 ## When a fix needs a new shape
 

@@ -14,7 +14,6 @@ import shutil
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 import _paths
 for _skill in ("local-app", "fetch-statements", "monthly-import"):
@@ -37,11 +36,11 @@ def fn(name):
 
 class ThePage(unittest.TestCase):
     def test_it_asks_the_app_what_would_change_before_it_writes(self):
-        self.assertIn('fetch("api/account/close"', PAGE)
+        self.assertIn('const acctCall = body => appPost("api/account/close", body);', PAGE)
         look, write = fn("acctLook"), fn("acctWrite")
         self.assertNotIn("write", look)                       # the first press is a look only
         self.assertIn("write: true", write)
-        self.assertIn("location.reload()", write)             # the answer is a rebuilt page
+        self.assertIn("appRefresh()", write)                  # the answer is what the files now say
 
     def test_the_button_is_there_only_when_the_app_serves_the_page(self):
         side = fn("renderAcctSide")
@@ -60,7 +59,7 @@ class ThePage(unittest.TestCase):
         self.assertIn("!docDone(r)", fn("headerLine"))
 
     def test_the_page_does_not_decide_which_documents_ended(self):
-        self.assertRegex(PAGE, r"(?m)^const DOC_ENDED = \{\};$")          # rebuild.py fills it (live.py)
+        self.assertRegex(PAGE, r"(?m)^let DOC_ENDED = \{\};$")          # rebuild.py fills it (live.py)
         self.assertNotIn("covers.every", PAGE)
         self.assertNotIn("r.until", PAGE)                                 # nor reads a document's last month itself
         self.assertEqual(PAGE.count("DOC_ENDED["), 3)                     # the two questions, each asking it
@@ -92,8 +91,25 @@ class NothingToSay(unittest.TestCase):
         for k in ("src.still_to_bring", "src.all_in", "src.legend", "src.none_typed"):
             self.assertNotIn(k, WORDS, k)
         self.assertNotIn("function missingSources", PAGE)
-        self.assertIn("missLine(a) + '</td>'", PAGE)
+        self.assertIn("missLine(a) + '</td></tr>'", PAGE)
         self.assertIn('if(!ms.length) return "";', PAGE)                  # nothing missing, nothing said
+
+    def test_the_list_is_grouped_by_what_the_money_is_for(self):
+        # 2026-12-16, the maintainer: by purpose, not by bank; the columns in reading order —
+        # account, balance, share, date — and no column saying the purpose again
+        acc = fn("renderAccounts")
+        self.assertIn('const ROLES = [["grow", T("fire.portfolio")], ["set-aside"], ["buffer"], ["owed"]];', acc)
+        self.assertIn('term("liabilities", T("acct.grp_owed"))', acc)
+        self.assertNotIn("new Set(A.map(a => a.inst))", acc)
+        heads = re.findall(r'T\("acct\.th_(\w+)"\)', acc.split("let out = ", 1)[1].split(";", 1)[0])
+        self.assertEqual(heads, ["account", "balance", "share", "as_of"])
+        # how soon the money is reached, only where the purpose does not say it already
+        facts = re.search(r"const factsOf = .*?;\n", acc, re.S).group(0)
+        self.assertIn('["costs", "abroad"]', facts)
+        for said in ('"spoken"', '"lent"', '"locked"'):
+            self.assertNotIn(said, facts)
+        for k in ("acct.th_share", "acct.grp_owed", "acct.share_owned_tip"):
+            self.assertEqual(set(WORDS[k]), {"en", "zh", "fr"}, k)
 
     def test_the_accounts_year_is_drawn_with_the_grids_own_marks_and_its_key(self):
         yr = fn("acctYear")
@@ -106,7 +122,27 @@ class NothingToSay(unittest.TestCase):
     def test_an_account_no_statement_carries_shows_no_year_and_nothing_missing(self):
         # set up from typed balances alone (2026-11-29): no statement is owed, so nothing is drawn
         self.assertIn('if(!docsOf(a).length) return "";', fn("acctYear"))
-        self.assertIn("const docsOf = a => SOURCES.filter(r => !r.optional && (r.covers || []).includes(a.key));", PAGE)
+        self.assertIn("const docsOf = a => SOURCES.filter(r => !r.optional && (r.covers || []).includes(a.key)\n"
+                      "  && !!r.brokerFile === (a.value === \"export\"));", PAGE)
+
+    def test_an_account_is_counted_by_the_documents_that_carry_its_balance(self):
+        # a broker's export lists a cash account and carries none of its balance: the account's
+        # year, its missing months and its age are its own downloads', never the export's (2026-12-15)
+        side = fn("renderAcctSide")
+        self.assertIn("const last = docsOf(a)", side)
+        self.assertNotIn("SOURCES.filter", side)
+        self.assertNotIn('T("acct.statements"), last ? dFull(last) + (age', side)     # no line of its own
+        self.assertIn('[T("acct.th_as_of"), a.asof ? dFull(a.asof) + (age > 30', side)  # the age is the as-of's
+        self.assertIn("a.asof && docsOf(a).length ?", side)                            # and only for a file's balance
+
+    def test_the_page_is_told_which_documents_are_a_brokers_export(self):
+        import rebuild
+        src = open(rebuild.__file__, encoding="utf-8").read()
+        self.assertIn("brokerFile=bool(identify.export_of(x))", src)
+        import identify
+        self.assertTrue(identify.export_of({"into": "broker_activities.csv"}))
+        self.assertTrue(identify.export_of({"into": "holdings_latest.csv"}))
+        self.assertFalse(identify.export_of({"into": "ws_chq.csv", "parser": "csv"}))
 
     def test_a_grey_dot_means_not_due_yet_and_nothing_else(self):
         """A month the document has no statement for (before its first, after its last, its accounts
@@ -153,10 +189,12 @@ class TheWords(unittest.TestCase):
 
     def test_the_panel_says_what_was_agreed(self):
         said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # the wording agreed for these lines
-        self.assertEqual(said("no_longer"), {"en": "No longer use this account?", "zh": "不再使用该账户？"})
-        self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for it was dropped in.",
-                                            "zh": "{acct} 已停用，但收到了该账户的对账单。"})
-        self.assertEqual(said("held_reopen"), {"en": "Reopen this account", "zh": "重新启用该账户"})
+        self.assertEqual(said("no_longer"), {"en": "An account you no longer use?", "zh": "有账户不再使用？"})
+        self.assertEqual(said("no_longer_go")["zh"], "在看板的「账户」页关闭它，就不再提醒。")
+        # the account named, never "it", "this account" (2026-12-18, the maintainer)
+        self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for {acct} was dropped in.",
+                                            "zh": "{acct} 已停用，但收到了 {acct} 的对账单。"})
+        self.assertEqual(said("held_reopen"), {"en": "Reopen {acct}", "zh": "重新启用 {acct}"})
         self.assertEqual(said("file_remove"), {"en": "Remove", "zh": "移除"})       # the other way on, as beside any file
         for k in ("h_closed", "held_reopen", "file_remove"):
             self.assertIn(k, strings.js_strings("zh"), k)
@@ -192,12 +230,20 @@ class ThePanel(unittest.TestCase):
                "accounts": ["bmo-chq-4471"], "parser": "bmo_banking", "file": "y.pdf"}]}],
           "balances": [{"account": "ws tfsa/1", "inst": "Wealthsimple", "name": "TFSA", "state": "todo", "asof": None, "age": None}]}
 
-    def test_a_row_that_asks_leads_to_its_account(self):
+    def test_the_way_to_close_an_account_is_said_once_under_the_table(self):
+        # it was a line under every row that asked (2026-12-06); said once since 2026-12-15
         html, need, _ = panel.need_table("zh", self.ST, "/t/abc")
         self.assertEqual(len(need), 2)
-        self.assertIn('<a href="/t/abc/?lang=zh#p=acct&amp;ak=bmo-mc-5518">不再使用该账户？</a>', html)
-        self.assertIn("ak=ws%20tfsa%2F1", html)                    # a typed balance asked for each month, too
-        self.assertNotIn("bmo-chq-4471", html)                     # a row that asks for nothing has no link
+        self.assertEqual(html.count("有账户不再使用？"), 1)
+        self.assertIn('<a href="/t/abc/?lang=zh#p=acct">在看板的「账户」页关闭它，就不再提醒。</a>', html)
+        self.assertGreater(html.index("有账户不再使用"), html.rindex("</ul>"))
+
+    def test_nothing_asked_says_nothing_about_closing(self):
+        st = dict(self.ST, balances=[], statements=[dict(self.ST["statements"][0], state="ok",
+                  docs=[dict(d, missing=[]) for d in self.ST["statements"][0]["docs"]])])
+        html, need, _ = panel.need_table("zh", st, "/t/abc")
+        self.assertEqual(need, [])
+        self.assertNotIn("有账户不再使用", html)
 
     def test_the_page_opens_the_account_a_link_names(self):
         self.assertIn("let acctOpen = ST.ak || null;", PAGE)
@@ -291,7 +337,7 @@ class TheRoute(unittest.TestCase):
 class TheRoleScreen(unittest.TestCase):
     """What an account is for, changed beside the list (set_role.py, 2026-12-11)."""
     def test_it_asks_the_app_what_would_move_before_it_writes(self):
-        self.assertIn('fetch("api/account/role"', PAGE)
+        self.assertIn('const roleCall = body => appPost("api/account/role", body);', PAGE)
         self.assertIn("roleCall({key: ask.key, role: ask.role})", PAGE)        # the look, no write
         self.assertIn("write: true", fn("roleWrite"))
 

@@ -38,7 +38,6 @@ table.acc.money .payl{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 table.acc.money .payl input.amt{width:84px;max-width:84px;font-size:12px;padding:2px 6px;border-color:var(--border);background:#fff;text-align:right}
 table.acc.money .payl select.warn{border-color:var(--warn)}
 table.acc.money td.num .lnk{margin-left:10px;font-size:12px}
-table.acc.money .payed{margin-top:6px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#fff}
 table.acc.money .payl .who{min-width:150px;color:var(--ink)}
 .moneyres{display:flex;gap:10px;margin-top:12px}
 /* income: a card a pay (2026-12-10) */
@@ -521,7 +520,7 @@ table.cm input{width:100%}
         api('POST', '/api/inbox', fd).then(function(r){
           if (!r.ok) { msg.textContent = errSaid(r, 'failed'); return; }
           // a kind of file nothing reads was not let in: said by name, after the screen is drawn again
-          var no = (r.data || []).filter(function(f){ return f.code === 'format'; }).map(function(f){ return fmt(W.w_refused_format, {name: f.name}); });
+          var no = (r.data || []).filter(function(f){ return f.code === 'format'; }).map(function(f){ var x = (/\.([^.\/\\]+)$/.exec(f.name || '') || [])[1]; return x ? fmt(W.w_refused_format, {name: f.name, type: x.toUpperCase()}) : fmt(W.w_refused_format_na, {name: f.name}); });
           msg.textContent = W.w_reading;
           return api('GET', '/api/setup').then(function(r2){
             if (r2.ok) { S = r2.data; }
@@ -575,9 +574,11 @@ table.cm input{width:100%}
         }
         if (r.askCur) {
           // a bank's CSV names no currency (an OFX does): the user says which
-          var cs = el('select'), cc = (A.accounts[r.i] || {}).cur || r.cur || 'CAD';
+          // kept by the account like the role beside it (keyOf): by row it never reached Build,
+          // which sends A.accounts[keyOf(r)], and a USD account was built as CAD (2026-12-16, #213)
+          var cs = el('select'), cc = (A.accounts[keyOf(r)] || {}).cur || r.cur || 'CAD';
           ['CAD', 'USD'].forEach(function(k){ var o = el('option', null, esc(W['w_cur_' + k])); o.value = k; if (k === cc) o.selected = true; cs.appendChild(o); });
-          cs.onchange = function(){ (A.accounts[r.i] = A.accounts[r.i] || {i: r.i}).cur = cs.value; };
+          cs.onchange = function(){ (A.accounts[keyOf(r)] = A.accounts[keyOf(r)] || {i: r.i}).cur = cs.value; };
           cs.style.marginTop = '5px'; c2.appendChild(cs); c2.appendChild(el('small', null, esc(W.w_cur_csv)));
         }
         if (r.liability) c3.appendChild(el('span', 'fixed', esc(W.w_debt)));

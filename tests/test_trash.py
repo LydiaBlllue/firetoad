@@ -314,9 +314,11 @@ class Page(App):
             self.assertIn(f'data-file="somebody elses.csv">{word}</button>', self.page(lang))
 
     def test_a_file_nothing_names_is_asked_which_account_and_nothing_else(self):
+        with open(os.path.join(self.ws, "inbox", "unread.pdf"), "wb") as fh:
+            fh.write(b"%PDF-1.4 not a statement")                 # a PDF the statements' readers could read
         identify.inbox(self.ws)                                       # read, as the server does behind the page
         page = self.page()
-        self.assertIn('class="ask"', page)
+        self.assertIn('class="ask" data-file="unread.pdf"', page)
         self.assertNotIn('value="skip"', page)
         self.assertNotIn("undo-skip", page)
         self.assertNotIn("openinbox", page)
@@ -331,7 +333,14 @@ class Page(App):
         json.dump(st, open(kept, "w", encoding="utf-8"))
         page = self.page()
         self.assertIn('class="lnk rm-file" data-file="somebody elses.csv"', page)
-        self.assertIn('class="ask" data-file="somebody elses.csv"', page)
+
+    def test_a_csv_no_document_could_read_has_no_question_only_remove(self):
+        # the broker's exports were offered for any CSV, and either answer stopped the import
+        # (2026-12-14): a question with no right answer is not asked
+        identify.inbox(self.ws)
+        page = self.page()
+        self.assertIn('class="lnk rm-file" data-file="somebody elses.csv"', page)
+        self.assertNotIn('class="ask" data-file="somebody elses.csv"', page)
 
     def test_removed_it_is_gone_from_the_page(self):
         self.req("POST", "/api/trash", {"file": "somebody elses.csv"})
@@ -364,3 +373,22 @@ class Templates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StandIn(Folder):
+    """FIRETOAD_TEST_TRASH: the selftest's folder for the Trash (2026-12-15). Every copy it starts
+    inherits it, so a check's import that bins a file never reaches the computer's Trash."""
+
+    def test_a_file_goes_to_the_folder_named_and_the_trash_is_not_asked(self):
+        with mock.patch.dict(os.environ, {"FIRETOAD_TEST_TRASH": self.bin}):
+            res = trash.run(self.ws, "wrong.pdf")
+        self.assertTrue(res["trashed"])
+        self.assertFalse(self.there("inbox/wrong.pdf"))
+        self.assertEqual(os.listdir(self.bin), ["wrong.pdf"])
+        self.moved.assert_not_called()
+
+    def test_without_it_the_trash_is_asked(self):
+        env = {k: v for k, v in os.environ.items() if k != "FIRETOAD_TEST_TRASH"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            trash.run(self.ws, "wrong.pdf")
+        self.moved.assert_called_once()

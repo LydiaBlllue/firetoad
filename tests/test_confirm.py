@@ -1,7 +1,6 @@
 """confirm.py — "not sure" is an answer, and what an open question carries for the user's memory."""
 import csv
 import json
-import os
 import tempfile
 import unittest
 

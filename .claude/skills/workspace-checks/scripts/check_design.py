@@ -14,6 +14,7 @@ import re, sys, os, json
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "update-dashboard", "scripts"))
 import layout                                                   # where each findata file lives
+from rebuild import DECL                                        # how the page declares a built constant
 import languages                                                # the languages every string table holds
 
 RELEASE = False     # set by --release: S14 is an error only before a release
@@ -55,7 +56,7 @@ def css_var(css, name, default=None):
 
 def js_strings(src):
     """String literals that can reach the screen. Skips the giant data constants."""
-    body = re.sub(r'^const (SPENDING|CHEQUING|INVEST|DATA|WSINC|WSDEP|SUBMITTED) = .*?;$',
+    body = re.sub(DECL + r'(SPENDING|CHEQUING|INVEST|DATA|WSINC|WSDEP|SUBMITTED) = .*?;$',
                   '', src, flags=re.M | re.S)
     out = []
     for m in re.finditer(r'"((?:[^"\\\n]|\\.){8,})"|\'((?:[^\'\\\n]|\\.){8,})\'|`((?:[^`\\]|\\.){8,}?)`', body):
@@ -137,7 +138,6 @@ CATS = [("reconcile", "does the money add up on its own terms"),
         ("hygiene",   "is the data itself clean"),
         ("conform",   "does it still follow DESIGN.md")]
 CAT_ORDER = [c[0] for c in CATS]
-CAT_LABEL = {c[0]: c[1] for c in CATS}
 
 
 def render(title, F, verbose=False):
@@ -602,7 +602,7 @@ def check(path):
     tpl = os.path.join(root, "templates", "dashboards",
                        "finance_dashboard.html" if is_main else os.path.basename(path))
     code = open(tpl, encoding="utf-8").read() if os.path.exists(tpl) \
-        else re.sub(r'^const [A-Z_]+ = .*;$', '', src, flags=re.M)
+        else re.sub(DECL + r'[A-Z_]+ = .*;$', '', src, flags=re.M)
     code = re.sub(r'^\s*//.*$', '', code, flags=re.M)            # comments are for the maintainer
     code = re.sub(r'<style>.*?</style>', lambda m: "\n" * m.group(0).count("\n"), code, flags=re.S)
     # `I` followed by a dot is a JavaScript object (INVEST is `I` in the code), not a pronoun.
@@ -818,6 +818,21 @@ def check(path):
         if made != screens_fingerprint(root):
             (err if RELEASE else note)("S14", "the pictures in docs/screens/ were taken from an older page — "
                                        "retake them: python3 tools/demo.py . --shots-only")
+
+    # -- S15 every change the page makes goes through the app, by one door (2026-12-16) ------
+    # The page is the app's screen and may change data, but only by asking the app (CLAUDE.md, "What
+    # the chat can change"): one POST in appPost, one way back to what the files say in appRefresh,
+    # and one test of whether the app serves the page. Until 2026-12-16 each button wrote its own
+    # request and its own reload, and the test was written out seven times; a second copy is where
+    # the next change goes stale (DESIGN.md, "Changing data from the page").
+    if is_main and os.path.exists(tpl):
+        for what, pat, door in (('a POST', r'method:\s*"POST"', "appPost"),
+                                ("location.reload()", r'location\.reload\(', "appRefresh"),
+                                ("the served-by-app test", r'\\/t\\/\[\^/\]\+\\/', "servedByApp")):
+            n = len(re.findall(pat, code))
+            if n != 1:
+                err("S15", f"{what} is written {n} times in the page code; it belongs in {door} alone, "
+                           "and every change the page makes goes through it (DESIGN.md, Changing data from the page)")
 
     # -- §5b one fact per line, no "·" chains -------------------------------
     for line, s in js_strings(src):

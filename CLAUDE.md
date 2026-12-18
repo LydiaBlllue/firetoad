@@ -18,9 +18,10 @@ history), **dated records** (the tool's are `CHANGELOG.md`; a user's are the fil
 **data** (`findata/`). `USER.md` stays short by keeping only the first kind: a replaced decision
 moves, dated, into `decisions/` with a one-line pointer left behind.
 
-⚠ **This file states no current figures.** Every live number is in the `LINT:FIGURES` table in
-`FINANCE.md`, and check_data's D15 verifies that table against the dashboard. Writing a figure in
-a second place is how one of them goes stale.
+⚠ **This file states no current figures.** Today's figures are in `dashboards/figures.md`, a short
+file `rebuild.py` writes with the page (T1 holds it to `findata/`). To answer a question about
+one, read that file, not `FINANCE.md`, which says how each is worked out and states none of them
+(D15). Writing a figure in a second place is how one of them goes stale.
 
 ## The data
 
@@ -70,7 +71,7 @@ The rest of `findata/`, and what each carries:
 | `statements.csv` | one row per statement filed — account, statement tag, the period it prints, its opening and closing balance (a card's as printed, owed positive) — and per bank download into a ledger, for the rows it adds. The gaps between statements are worked out from it (`statements.py` in the update-dashboard scripts, FINANCE.md §4a), never stored |
 | `card_interest.csv` | what each card statement charged in interest, from the total it prints — one row per statement, 0.00 included |
 | each account's ledger CSV | date, description, amount, balance, statement, **`type`**, `label` — the balance chain must close (D1), and `type` is the classification the page shows |
-| `holdings_latest.csv`, `ws_activities.csv` | the broker's exports |
+| `holdings_latest.csv`, `broker_activities.csv` | the brokers' positions and activity, one shape for every broker (`broker.py` in the update-dashboard scripts): Wealthsimple's two exports as they come, Interactive Brokers' activity statement read into the same columns (`parsers/ibkr.py`). Which broker a row is from is the register's to say, by its account |
 | `banks.json` | one balance and one as-of date per bank account |
 | `profile.json` | the user's name (shown under the FIRE Toad wordmark and in the tab), the year of birth, the import day, the home currency (`home`) |
 | `funds.json` | the monthly plan as **flows** — `income`, `committed` (rent, a mortgage, a loan), `saving` (to the broker), `everyday`, each with an amount and, where it applies, `until`, `afterFire`, `pays`, `starts`, `to` — the income flow may carry `pay`, one entry a payer (how often, the deposit, and a pay stub's gross and deductions with the stub it was read from, or `typed`: `pay.py`, D34); and `funds`, the user's own funds, each a label on money in one account |
@@ -97,24 +98,31 @@ checker guards it, and whether the page may read it:
 | layer | answers | only writer | how it changes |
 |---|---|---|---|
 | **evidence** — `inbox/` → `archive/` | where is the original | the import (rename and move) | append only |
-| **facts** — `findata/ledgers/`: the ledgers, `spending.csv`, `rewards.csv`, `statements.csv`, the broker exports, `banks.json`, `foreign.json`, `rates.json` | what actually happened to the money | the import's parse step | a ledger is append only — a statement uploaded late goes in where its dates put it — and every row carries its statement tag; a snapshot (`holdings_latest.csv`, `banks.json`, `foreign.json`) is replaced whole and dated by `asof`, its previous state living in `archive/` and in `history/`; `rates.json` is only added to, by the import and by the app once a day |
+| **facts** — `findata/ledgers/`: the ledgers, `spending.csv`, `rewards.csv`, `statements.csv`, the broker exports, `banks.json`, `foreign.json`, `rates.json` | what actually happened to the money | the import's parse step | a ledger is append only — a statement uploaded late goes in where its dates put it — and every row carries its statement tag; a snapshot (`holdings_latest.csv`, `banks.json`, `foreign.json`) is replaced and dated by `asof` — the holdings one account at a time, for the accounts the file speaks for, so one broker's file never wipes another's, its previous state living in `archive/` and in `history/`; `rates.json` is only added to, by the import and by the app once a day |
 | **history** — `findata/history/`: `imports.json`, `decisions.json`, `filings.json`, the two `*_history.json` | what the world looked like at each update | the import's last step | one record per update, never rewritten — except a `decisions.json` item, which is closed in place (`answer`, `resolved`) when the user answers |
 | **declarations** — `findata/register/`: `accounts.json`, `funds.json`, `plan.json`, `rules.json`, `merchants.json`, `senders.json`, `profile.json`, `tasks.json` | how the user chooses to see the money | the user, through `setup` or out loud | edited, with a dated reason beside the value |
-| **derived** — `dashboards/`, the figures table in `FINANCE.md` | what the page shows | `rebuild.py` | overwritten whole, idempotent |
+| **derived** — `dashboards/`: the page and `figures.md` | what the page shows | `rebuild.py` | overwritten whole, idempotent |
 
 The rules that follow, each with the checker that holds it:
 
 - **One fact lives in one layer.** A copy is allowed only if a checker re-derives it from its
-  source every time: the balances in `accounts.json` (D14), the
-  figures table (D15), the built page (T1).
-- **No back-edges.** Derived output is never an input. What the page lets you change — planning
-  spend, the toggles — lives in the page's state (its address, and in the app `.firetoad/`; DESIGN.md
-  §4) and never flows back into `findata/`.
+  source every time: the balances in `accounts.json` (D14), the built page and
+  `dashboards/figures.md` (T1).
+- **No back-edges.** Derived output is never an input: nothing reads `dashboards/` to learn a
+  number. The page is the app's screen, and it may change data — but only by asking the app: one
+  request to the script that owns the change (the table under *What the chat can change*), which
+  writes `findata/` and rebuilds. The page never writes a file itself (S15), and opened from disk
+  it is not drawn (DESIGN.md §4). Where the reader is — the open page, the month, a folded
+  sidebar — is kept in the page's address and, in the app, in `.firetoad/` (DESIGN.md §4); it is
+  no data.
 - **Access is by key, never by position.** `accounts.json` `key` is the join; the statement tag
   at the end of a ledger row points at the archive file; `filings.json` and `archive/` name each
   other (T2). Files may move, keys may not.
-- **The page reads nothing at runtime.** Constants are baked in at build time. That is why the
-  file is self-contained, and why every change to the data needs a rebuild.
+- **The page opens with its data built in.** Constants are baked in at build time, so the file is
+  self-contained — it draws on the website and in a check with nothing running, and opened from
+  disk it shows only the line to open it in the app (DESIGN.md §4) — and every change to the data
+  is a rebuild. Served by the app, the page takes the same values again
+  after a change it made (`GET /api/data`, `rebuild.derive`) and is drawn again where it is.
 - **Time is handled per layer**: facts by statement tag, history by update date, declarations by
   `asof` and the reason next to the value; derived has no time but "now".
 
@@ -183,12 +191,15 @@ setup as screens (`setup/scripts/wizard.py`), the same answers the `setup` skill
 |---|---|---|
 | set a balance no file carries | `balance.py` (update-dashboard scripts), by register key | an account with a ledger (D7) or a loan (D23) |
 | read a balance off a phone screenshot | `ocr.py`, ranked by the account's `capture` line | write: it offers, the user says |
-| attach the first statement of an account typed at setup | `add_account.py` (setup scripts) `--attach KEY --write` or `--new --write` | choose for the user |
+| attach the first statement of an account typed at setup | `add_account.py` (setup scripts) `--attach KEY --write` or `--new --write` (an account a broker's file lists is not asked about: the import adds it as a long-term investment and says so) | choose for the user |
+| take a known account's file of another kind (an OFX download for an account whose statements were PDFs) | `add_account.py --switch --file NAME --write`: that kind from now on; the import reads the file next, as any other | choose for the user |
 | take a file out of `inbox/` | `trash.py . "<file>"` — to the computer's Trash | delete for good, or touch `findata/` or `archive/` |
 | change the import day, planning spend, take-home, the broker amount or the everyday amount | `setting.py` (the table is `settings.py`, FINANCE.md §8e) | a value outside its row's range (D31) |
 | leave a closed month out of comparisons, or count it again | `skip_month.py` (FINANCE.md §3a) | a month the tool leaves out by itself |
 | change what an account's money is for | `set_role.py` — a look first, then the write | a debt, a loan or a closed account (FINANCE.md §7) |
 | say an account is no longer used, or used again | `close_account.py` — a look first, then the write | — |
+| file a merchant into another category | `confirm.py --refile "MERCHANT=Category"` — every purchase of it, in every month; `--write` writes | file one purchase apart from its merchant |
+| say an account a broker's file lists is somebody else's money | `not_mine.py` — a look first, then the write | an account no broker's export carries (close it instead), money lent |
 | turn AI assist on or off | `ai.py . set` | send anything but merchant strings and category names |
 
 What the app sends over the internet, to whom and on what terms is written only in `PRIVACY.md` /

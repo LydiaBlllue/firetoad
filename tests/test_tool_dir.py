@@ -82,7 +82,7 @@ class ABrokenCopy(unittest.TestCase):
         with open(page, encoding="utf-8") as fh:
             src = fh.read()
         with open(page, "w", encoding="utf-8") as fh:
-            fh.write(src.replace("const IMPORT_DAY = ", "const IMPORT_DAY = 27 || ", 1))
+            fh.write(src.replace("let IMPORT_DAY = ", "let IMPORT_DAY = 27 || ", 1))
         rc, out = self.checked()
         self.assertTrue(re.search(r"✗ \[T1\].*edited in place", out), out)
 

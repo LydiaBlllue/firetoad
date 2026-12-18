@@ -271,13 +271,25 @@
   "What stands out" and the year by category side by side, and the monthly stacked chart, with the
   monthly average a red dashed line (over all categories only) and the months it leaves out greyed
   and marked ×, each with its reason under the chart.
-- **A month is left out on Year** (2026-12-11): a click on a month's bar opens the month against
+- **A month is left out on Yearly spending** (2026-12-11): a click on a month's bar opens the month against
   the monthly average and one button, *Leave out of the monthly average* or *Count in the monthly
   average again* (`skip_month.py`, `POST /api/month/skip`). A month the tool leaves out by itself
   — a first statement covering part of it, a gap between statements — says why and has no
   button; nor does a month not over yet. In the demo, the box says to open the app.
+- **A merchant is filed into another category on Monthly spending** (2026-12-16, the maintainer
+  chose this over a picker on every row and a by-merchant view): a purchase in the chosen category's
+  list opens a card under its row — the merchant, how many purchases and how much it has in all,
+  the category it is in now, and the categories as pills, the current one marked and not
+  pressable. A category picked asks the app first what would move — every purchase of the
+  merchant, in every month, from which category, said under the pills — and only *Move to
+  \<category\>* writes (`confirm.refile`, `POST /api/refile`, a look and then the write, as closing
+  an account); the page is then drawn again in place. One purchase alone is never filed apart from
+  its merchant (the maintainer, 2026-12-16: by merchant only). Under the side-by-side columns the
+  card sits under its row, not beside the list, which has no room for it. In the demo, the rows open
+  nothing. This replaced the monthly
+  import's folded *Change a merchant filed earlier* list, so the change has one place.
 - **Subscriptions** follows no time.
-- No transactions page: a month's purchases are reached through a category on This month.
+- No transactions page: a month's purchases are reached through a category on Monthly spending.
 
 ### Income
 
@@ -385,13 +397,15 @@
   American history and the stretches overlap. Only the years of taking money out are replayed;
   the first day's pot is the steady path's.
 - **One name for a month's spending** (2026-11-05, the maintainer): **A usual month** is the average of
-  up to twelve full months, unusual ones left out — on Year and This
-  month's comparison, and the only average of a month's spending the page shows (2026-12-11: the
-  year's own average beside it on Year was a second figure, and is gone). The **Planning figure**
+  up to twelve full months, unusual ones left out — on Yearly spending and Monthly
+  spending's comparison, and the only average of a month's spending the page shows (2026-12-11: the
+  year's own average beside it on Yearly spending was a second figure, and is gone). The **Planning figure**
   is the one the FIRE target is built on.
-- **There is no Monthly spending page** (2026-12-11, the maintainer: it was two halves of other
-  pages). Its usual month and bar chart are Year's; its planning figure against what is really
-  spent opens from the target on FIRE. An old link lands on Year.
+- **The old planning page is gone** (2026-12-11, the maintainer: it was two halves of other
+  pages). Until then *Monthly spending* was a page of the planning figure against what is really
+  spent; its usual month and bar chart are Yearly spending's, and its planning figure opens from
+  the target on FIRE. An old link to it (`#p=base`) lands on Yearly spending. The name *Monthly
+  spending* now belongs to the page that was *This month* (above).
 
 ### Accounts, and the Monthly import
 
@@ -403,7 +417,7 @@
 
 - **An account has one name, on every screen** (2026-12-11, the maintainer): the name the user
   gave it, as typed, then ` ·` and the last four digits of its number — *Primary Chequing ·4471*.
-  The Accounts list, both transactions tables, the Statements page, Home's lists, the gaps and
+  The Accounts list, both transactions tables, Home's lists, the gaps and
   the monthly import's panel and report all say that, and nothing else; under it the Accounts
   list says the account's kind. A broker's id with letters in it adds no digits (*TFSA*). The
   name is the user's and is never translated; the kind (*Chequing*, 支票) is the tool's word, in
@@ -421,12 +435,30 @@
 - **Accounts**: one row per place money sits — a bank or broker account, a card, a loan, money
   lent. **A home, a car or anything else that is not money (`role: none`) is not an account**: it
   is on Home under Other assets, and here only in the reconciliation (2026-11-03, the maintainer).
-  Grouped by institution, the biggest first and the biggest account first inside it; each
-  institution a band in ink with a gap above it. Four columns: the account (its type and number
-  beneath, a long number cut to its last four), what it is for in one line, the date (with the
-  year when it is not this year; amber, with its age on hover, past 30 days — never a ⚠, which
-  is kept for what is unaccounted for), the balance, the heaviest thing on the row; a balance under a
-  dollar is muted. **The balance column is in the home currency throughout**: an institution is
+  **Grouped by what the money is for** (2026-12-16, the maintainer, after looking at how other
+  money apps list accounts — by kind or by role, never by bank): *Portfolio*, *Set aside*, *Cash
+  on hand*, *Owed to you*, then *Liabilities*, the biggest account first inside each; each group a
+  band in ink with its total and a gap above it. It was by institution, with a column for what
+  each account was for and how soon its money could be reached, and that column said one thing
+  twice (*Set aside · Reserved for a goal*): the group says the purpose now, and how soon the
+  money is reached is said only where the purpose does not already say it — beside the type.
+  Four columns, in reading order: the account (its name and number, and beneath it the
+  institution, its type and what is true of it — *Taxable on withdrawal*, *Assets abroad*, a
+  debt's *Owed on* what it sits on), the balance, the heaviest thing on the row; its **share** —
+  on a group's band, of all that is owned; on an account, of its group, and none in a group of
+  one; and the date (with the year when it is not this year; amber, with its age on hover, past
+  30 days — never a ⚠, which is kept for what is unaccounted for). A balance under a dollar is
+  muted. **A typed balance says so** (2026-12-14, the maintainer): a `stated` one — typed,
+  or read off a screenshot and confirmed, which no file can check — carries a small grey
+  *Entered manually* beside it; a checked one carries nothing, so the mark stands out. The open
+  account says every balance's source in a *Source* line (statements, the broker's files, typed,
+  a screenshot, money lent less its repayments; none yet, before its first file), `srcOf` in the
+  page. How current it is is its *As of* line, the days since in amber past 30; the open account
+  has no line of its own for the statements, which said the same day again (2026-12-15, the
+  maintainer). Its year of statements and the months it misses count only the documents that
+  carry its balance (`docsOf`): a broker's export for an account the export values, its own
+  statements or downloads for any other — never the activities export that lists a cash account
+  and carries none of its balance. **The balance column is in the home currency throughout**: an institution is
   one figure, and an account held in another currency shows its dollar value with its own amount
   beneath and the rate on hover (§7). **No table folds** (2026-12-11, the maintainer: the
   triangle was ugly): a group row is its name and its sum, nothing to click — Accounts by
@@ -579,6 +611,14 @@
   nothing opens by itself, and one click does not take the reader off the page). A tappable
   number shows its sum on hover. Both use one floating light card, clamped to the viewport.
 - **There is no `?` mark.** Every explanation is a term or a sum.
+- **Changing data from the page** (2026-12-16, the maintainer: FIRE Toad is no longer only a
+  dashboard). The page is the app's screen, so a number may be changed where it is read — any
+  page may carry the control. Every such control asks the app: one request to the script that
+  owns the change (`appPost`), then the page shows what the files now say (`appRefresh`): it takes
+  the values `rebuild.py` writes into its file from the app (`GET /api/data`) and is drawn again
+  where it is — the page, the month, how far down — never loaded again, which flashed and went
+  back to the top (2026-12-16). The page never writes a file itself (S15). On the demo on the website the control is
+  greyed or hidden and one line says it works with the app, as in Settings.
 
 ## 5a. The top of the page, and the page header
 
@@ -613,18 +653,17 @@
 - **Checks never appear on the page.** A page whose checks fail is not built.
 - **The page's day is today's** (2026-12-04). Its "today" is the day it was built,
   and the app builds it for today before serving it. A page left open past midnight would go on
-  counting ages, the month and what is due from yesterday, so — served by the app — it loads
-  itself again the next time it is looked at on a later day, once the app has answered, and
-  says nothing: what the app can do by itself is not asked of the user (chosen over a line
+  counting ages, the month and what is due from yesterday, so — served by the app — it takes
+  today's from the app and is drawn again where it is the next time it is looked at on a later
+  day, once the app has answered, and says nothing: what the app can do by itself is not asked of the user (chosen over a line
   with *Reload* on it, which a user who keeps the tab open would have met every morning).
   Only a page the app could not build for today — the folder's data is newer than the app, or
   an import is running — says so, in one line under the heading: `This page still takes Dec 4
   as today and cannot be updated to today yet. Your data is not affected. Reload it later.`
   Such a page does not load itself again. The line names the day by what the page takes as
   today, never as *data as of*: that phrase is the header's, for how far the statements reach.
-  The demo, in the app or on the website, never reloads and never says it. Given up:
-  the place on the page when it reloads (the page and its switches are kept, the scroll is
-  not), and a reason in the line — a folder newer than the app is explained on the panel only.
+  The demo, in the app or on the website, never does it and never says it. Given up: a
+  reason in the line — a folder newer than the app is explained on the panel only.
 
 ## 5b. How copy is written
 
@@ -755,9 +794,14 @@ So it is read per account now, by one rule (`docMonth`) over the files that carr
   its first (`from`), after its last (`until`), its accounts closed (`docOwes`). **A mark has one
   meaning** (2026-12-06, the maintainer). For an account, a month is missing when any file that
   carries it is; a file asked for on demand is never owed.
-- **"Due" is judged by each file's own closing day** (`documents[]` in the register), not by the
-  calendar month; one with no statement uses `IMPORT_DAY`. The current month is missing only once
-  its closing day has passed.
+- **Only a monthly statement is owed a month at a time** (`live.monthly`: a PDF with a closing
+  day). A broker's export or a bank download is a span of rows or a snapshot taken on any day,
+  and one taken later covers what an earlier one would have: its months are marked where it was
+  filed and never missing, and an old balance is said by the account's date, in amber past 30
+  days, as the monthly panel asks for a fresher file by the same age (2026-12-16: an activities
+  export of 14 December, every day of November in it, left November missing on every account).
+- **"Due" is judged by each statement's own closing day** (`documents[]` in the register), not by
+  the calendar month. The current month is missing only once its closing day has passed.
 - **The account's row says only what is missing** (§4, Accounts), from the first month any of its
   files is owed or was filed. **No sentence lists what is still to bring** (2026-12-10): the row
   says it once.
@@ -834,8 +878,9 @@ What breaks is **how much fits on one screen**.
   - `ymLabel()` already appends a short year for a month outside the current year (`Jun ’25`):
     never append it again. `ymFull()` gives "Jun 2026".
 - **② A rolling statistic states its window and never means "all of history".** A reference
-  value — "typical", a median — takes a tail window (`CAT_WINDOW` closed months) and **says that
-  window on screen** ("vs the last 5 closed months"), with the real count when there are fewer.
+  value — the monthly average, a category's median — takes a tail window (at most twelve full
+  months, `WINDOW` in `usual.py`, worked out at build time) and **says that window on screen**
+  ("From 9 full months"), with the real count when there are fewer.
   The gates compose: `covEnd` first (only months where every card has closed), then the window.
 
 ## 6. Restraint in copy
@@ -909,6 +954,24 @@ app opening on step 2. The maintainer found the dropdown clumsy and of three row
 word at the end of every row, an ×, a chip — chose the word; then: delete the file, and keep
 only that. The dropdown asks one thing now, which account. Its *Confirm* stays, since one of
 its answers adds an account and imports, which a selection alone should not start.
+
+**A known account's file of another kind is confirmed with one press** (2026-12-16, the
+maintainer, from three drawn: ask once; then: confirm, no second question). An OFX download for an
+account whose statements came as PDFs — the account known by its number — says so on its row:
+*Primary Chequing ·4471: OFX downloads*, beneath it *Has come as PDF statements; from now on as
+OFX downloads, checked with the other files*, and one button, *Switch to OFX downloads*, beside
+*Remove*. Both kinds are read from the data — the one before from the account's own documents,
+the one after from the file — and no sentence says "this kind" (2026-12-18, the maintainer); when
+the one before cannot be read, only the one after is said. The press adds the document and ends the other kind at its last
+month filed (`add_account.switch_format`), and the page goes on to the check: the file is read
+there like any other, its questions on their cards, and Import writes it. (The first version
+imported on the press itself, past every card, and a bank download's purchases — named by the
+payee alone — went untyped and out of spending: testing 1.11.3.) The kind last confirmed is the
+account's. The two may take turns
+(the maintainer, the same day): a PDF brought again for a period after its document ended is
+confirmed the same way, and that document goes on, its `until` taken away; a file of either kind
+for a period already covered is held as an overlap, never counted twice. Until then such a file
+was never importable, and the app's import moved it to the Trash.
 
 **The import and the setup do not name a folder** (2026-12-08, the maintainer: the apps one
 uses do not make one think of a folder). Files are *added* and *removed*; the list is *Files you
@@ -1128,13 +1191,17 @@ Import is never offered over a page about to load again. An import's result stay
 at once: it is a press.
 
 **The questions come before the import writes** (2026-12-10, the maintainer: why is anything
-written before it is reviewed?). The panel is three steps — *get the files, check and import,
+written before it is reviewed?). The panel is three steps — *get the files, check,
 done* — and the second shows what the import will add, then the questions it will leave, one card
 at a time, then one button: *Import* writes the files and the answers together, and a card
 skipped stays as it is filed. The look writes the import into a temporary copy to ask them, so a
 card shows on the look exactly what it would after the write (`update.look_questions`); the app
-keeps that look while the folder is what it looked at, and draws the step from it. The answers
-wait in the tab until Import — the page loading again loses none. With nothing to import, step 2
+keeps that look while the folder is what it looked at, and draws the step from it. No card is
+drawn while the look runs, and when it ends its questions are drawn where the page is: the page
+does not load again for them (2026-12-16: the open questions were drawn first, the page loaded
+itself again under them when the look ended, and a user part way through was taken back to the
+first card; a look run again with a balance did not load it, and its questions were never
+drawn). The answers wait in the tab until Import — the page loading again loses none. With nothing to import, step 2
 asks the questions an earlier import left and ends on *Finish*. Undo of the last import is gone
 with this: a wrong answer was its main use, and it refused once anything had changed since, which
 a user saw as a button that did nothing. A file not meant for the import is removed before it
@@ -1146,8 +1213,10 @@ screen: one card that stood for two e-Transfers counted as "2 answered"; the not
 cards showed with none skipped; step 1's button said *Import 3 files* after step 2 came to look
 first; the setup said "these five screens" after a sixth was added; and Done said the month's
 import was done over three accounts' missing statements (below). So: the line over the card
-names the step — `Step 2 of 3: Check and import` — and each segment of the bar carries the same
-name for a screen reader; step 1's button says *Check 3 files*; the count under the cards is of
+names the step — `Step 2 of 3: Check` — and each segment of the bar carries the same
+name for a screen reader; step 1's button, bottom right, names the step it opens, *Next: Check →*,
+whether step 2 holds files to import or only questions left (2026-12-15: it said *Categorize 1
+transfer* under a bar that said *Check and import*); the count under the cards is of
 cards, as `1 of 3` above them is; the note about skipped cards says how many, and only when one
 was; the setup counts its screens from the list its rail draws. The selftest's *panel words*
 walk reads these back in a browser.

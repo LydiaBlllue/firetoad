@@ -7,7 +7,7 @@
       "name": "Primary Chequing",
       "kind": "Chequing",
       "cur": "CAD",
-      "balance": 7544.93,
+      "balance": 8112.99,
       "asof": "2026-09-05",
       "src": "banks.json",
       "side": "asset",
@@ -44,7 +44,7 @@
       "name": "MasterCard",
       "kind": "Credit card",
       "cur": "CAD",
-      "balance": -991.3,
+      "balance": -1101.51,
       "asof": "2026-08-20",
       "src": "banks.json",
       "side": "liability",
@@ -171,7 +171,7 @@
         "WS_HOLDINGS"
       ],
       "into": "holdings_latest.csv",
-      "reconcile": "replaced wholesale",
+      "reconcile": "positions replace the account's previous snapshot",
       "from": "2026-06",
       "translations": {
         "zh": {
@@ -195,7 +195,7 @@
       "tags": [
         "WS"
       ],
-      "into": "ws_activities.csv",
+      "into": "broker_activities.csv",
       "reconcile": "deposits, distributions and trades",
       "from": "2026-06",
       "translations": {

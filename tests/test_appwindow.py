@@ -8,7 +8,6 @@ client. The window itself (AppKit, WebKit) is checked by opening the packaged ap
 import os
 import re
 import sys
-import time
 import unittest
 
 import _paths
@@ -121,7 +120,7 @@ class Pages(unittest.TestCase):
 
     def test_the_dashboard_keeps_its_closed_note_out_of_the_window(self):
         page = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
-        m = re.search(r"if\(SERVED[^\n]*\n(?:[^\n]*\n){0,4}?[^\n]*shell\.app_closed", page)
+        m = re.search(r"if\(servedByApp[^\n]*\n(?:[^\n]*\n){0,4}?[^\n]*shell\.app_closed", page)
         self.assertIsNotNone(m)
         self.assertIn("!window.FIRETOAD_WINDOW", page[m.start():m.end()].splitlines()[0])
 

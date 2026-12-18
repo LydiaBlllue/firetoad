@@ -38,8 +38,8 @@ class Today(unittest.TestCase):
 
     def test_only_a_page_the_app_serves(self):
         # the live demo on the website has nothing to reload from (and a page opened from disk is not drawn)
-        self.assertRegex(self.page, r'const SERVED = location\.protocol\.startsWith\("http"\) && /\\/t\\/\[\^/\]\+\\//\.test\(location\.pathname\);')
-        self.assertTrue(self.behind.startswith("SERVED &&"))
+        self.assertRegex(self.page, r'const servedByApp = location\.protocol\.startsWith\("http"\) && /\\/t\\/\[\^/\]\+\\//\.test\(location\.pathname\);')
+        self.assertTrue(self.behind.startswith("servedByApp &&"))
 
     def test_never_the_demo_whose_today_is_its_own_newest_data(self):
         # a folder not set up is marked demo too, and is built for the calendar's today: it counts
@@ -51,8 +51,8 @@ class Today(unittest.TestCase):
     def test_it_reloads_only_after_the_app_has_answered(self):
         # a reload from an app that has quit would put the browser's error where the page was
         self.assertTrue(self.block, "the block is gone")
-        self.assertRegex(self.block, r'fetch\("api/ping"\)\.then\(r => \{ if\(!r\.ok\) throw new Error\(r\.status\); location\.reload\(\); \}\)')
-        self.assertEqual(self.block.count("location.reload()"), 1)
+        self.assertRegex(self.block, r'fetch\("api/ping"\)\.then\(r => \{ if\(!r\.ok\) throw new Error\(r\.status\); appRefresh\(\); \}\)')
+        self.assertEqual(self.block.count("appRefresh()"), 1)
 
     def test_it_looks_when_the_page_is_looked_at_and_not_while_hidden(self):
         for event in ('document.addEventListener("visibilitychange", look)', 'addEventListener("focus", look)', 'addEventListener("pageshow", look)'):

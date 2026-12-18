@@ -25,7 +25,8 @@ open it and follow the screens. Help: [Installing the app](docs/install.md).
 
 **Claude Code**: for statements the app cannot read, accounts abroad, or questions in words.
 Download this folder, choose it in the Code tab of the Claude desktop app, drop last month's
-statements into `inbox/` and say **"set this up"**.
+statements into `inbox/` and say **"set this up"**. If you have the app, open its folder the same
+way: [Using FIRE Toad with Claude](docs/with-claude.md).
 
 Each month after that, import the new statements in the app, or say **"update dashboards"**.
 Both ways run the same code and the same checks. Which banks and brokers are read, and how to

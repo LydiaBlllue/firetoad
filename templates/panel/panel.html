@@ -20,14 +20,13 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
   .wrap{max-width:1000px}
   .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
   .col{min-width:0}
-  .deck,.q-intro,#qmoney,#qsug{max-width:620px}
+  .deck,#qsug{max-width:620px}
 }
 .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:12px}
 .brand h1{font-size:19px;font-weight:700;letter-spacing:-.3px}
 .brand small{color:var(--muted);font-size:12px}
 .brand .r{margin-left:auto;display:flex;gap:12px;font-size:12.5px}
 .brand a{color:var(--ink-2)}
-.intro{font-size:13px;color:var(--ink-2);margin-bottom:12px}
 .muted{color:var(--muted)}
 /* the strip: five steps, the current one lit */
 .strip{display:flex;gap:4px;margin-bottom:8px}
@@ -56,8 +55,6 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .row .rw b{font-size:13.5px}
 .row .kind{font-size:11px;color:var(--muted)}
 .row .wh{font-size:12.5px;color:var(--ink-2);margin-top:2px}
-.row.ok-line .ic{color:var(--ok);font-size:14px;text-align:center}
-.row.ok-line .wh{color:var(--muted)}
 .st{font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap;flex-shrink:0;margin-top:2px;background:var(--pill);color:var(--ink-2)}
 .st.todo{background:var(--warn-bg);color:var(--warn)}
 .st.inbox,.st.ok{background:var(--ok-bg);color:var(--ok)}
@@ -65,6 +62,24 @@ details.how{margin-top:6px}
 details.how summary{cursor:pointer;font-size:12px;color:var(--ink);text-decoration:underline dotted;list-style:none;display:inline}
 details.how summary::-webkit-details-marker{display:none}
 details.how p{font-size:12.5px;color:var(--ink-2);background:var(--pill);border-radius:8px;padding:8px 10px;margin-top:6px}
+/* step 1 a bank at a time (2026-12-15): the bank's name over its rows, each a mark, the name and
+   under it what it waits for; the mark is the only colour (panel.py by_bank) */
+.grp{font-size:12.5px;color:var(--muted);margin:16px 0 2px}
+.grp:first-of-type{margin-top:8px}
+ul.need{list-style:none;margin:0;padding:0}
+ul.need li{position:relative;display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px}
+ul.need .mk{flex:none;width:18px;height:20px;display:flex;align-items:center}
+ul.need li.todo .mk{color:var(--warn)}
+ul.need li.done .mk{color:var(--ok)}
+ul.need li.in .mk{color:var(--muted)}
+ul.need .sub{font-size:13px;color:var(--muted);margin-top:1px}
+/* How to download, a ? beside the account it is for, opening a box over the page under its name */
+.hq{margin-left:7px}
+.hq .q{width:17px;height:17px;margin:0;border:0;border-radius:50%;background:var(--pill);color:var(--muted);font-size:11px;font-weight:600;line-height:17px;padding:0;cursor:pointer;vertical-align:1px}
+.hq .q:hover,.hq .q[aria-expanded="true"]{background:var(--grid);color:var(--ink)}
+.hq .pop{position:absolute;left:28px;top:calc(100% - 2px);z-index:20;width:max-content;max-width:min(380px,75vw);background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:400;line-height:1.5;color:var(--ink-2);white-space:normal;box-shadow:0 4px 14px rgba(28,27,26,.10)}
+.fine{font-size:13px;color:var(--ink-2);margin:12px 0 4px}
+.fine a{color:var(--ink)}
 .foot{font-size:12.5px;color:var(--ink-2);margin-top:8px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:7px 8px 7px 14px;border-radius:8px;z-index:50;max-width:560px;display:flex;align-items:center;gap:10px}
 .toast-x{font:inherit;font-size:16px;line-height:1;color:#fff;background:none;border:0;border-radius:6px;width:24px;height:24px;padding:0;cursor:pointer;flex:none}
@@ -74,6 +89,8 @@ details.how p{font-size:12.5px;color:var(--ink-2);background:var(--pill);border-
 .busy.bad{background:var(--bad-bg);border-color:#efc4c1;color:var(--bad)}
 .busy .btn{margin-left:6px}
 .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.act.end{justify-content:flex-end}      /* a step's way on, bottom right: the bar runs left to right (2026-12-15) */
+.act.end .hint{order:-1;margin-right:auto}      /* what it says about the button stays on the left */
 .btn{border:1px solid var(--border);background:var(--pill);color:var(--ink);border-radius:8px;padding:8px 15px;font-size:13.5px;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
 .btn.big{padding:10px 18px;font-size:14px}
@@ -106,7 +123,6 @@ pre.log.on{display:block}
 .dlg pre{font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f2ee;border-radius:8px;padding:8px 10px;margin-top:6px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
 .rcard{margin-top:8px}
 .rcard .kv .v{text-align:right;max-width:70%;white-space:normal;word-break:break-word}
-.q-intro{font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
 .q{padding:9px 0;border-top:1px solid var(--border)}
 .q:first-of-type{border-top:0}
 .qt{font-size:13px}
@@ -144,6 +160,9 @@ details.more[open] summary::before{content:"\2212 "}
 .dropped .no{color:var(--bad)}
 .tbl tr.wait td:last-child{color:var(--muted)}
 .ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+/* what the answer did is said in the ink of the page, though the cell it sits in is a file not
+   named, in red; only a failure keeps the red (2026-12-15: "attached" was said in red, as an error) */
+.ask .note{color:var(--ink-2);font-weight:400}.ask .note.bad{color:var(--bad);font-weight:600}
 .ask select{max-width:100%}
 ul.files{list-style:none;font-size:12.5px;margin-top:4px}
 ul.files li{padding:4px 0;border-top:1px solid var(--border)}
@@ -175,8 +194,6 @@ details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-a
 .sug .lnk{font-size:11.5px;color:var(--muted)}
 .sug.open{flex-wrap:wrap}
 .sug .pills{width:100%}
-.mrow select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink)}
-.mrow .mmsg{white-space:nowrap}
 .deck{position:relative;margin-top:6px}
 .cq{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(28,27,26,.04);transition:transform .12s ease-out,opacity .12s ease-out}
 .cq.out{transform:translateX(-36px);opacity:0}
@@ -252,15 +269,17 @@ body.running .bars a,body.running button[data-go]{pointer-events:none;opacity:.4
 .donehd .toad{width:44px;height:44px;flex:none;color:var(--ink)}
 .donehd h2,.donehd .q{margin-bottom:0}
 .card.view .q{font-size:13px;color:var(--ink-2);margin:2px 0 10px}
-table.tbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
-table.tbl th{text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--border)}
-table.tbl td{padding:6px 10px 6px 0;border-bottom:1px solid var(--border);vertical-align:top}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+table.tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--border)}
+table.tbl td{padding:7px 10px 7px 0;border-bottom:1px solid var(--border);vertical-align:top}
 table.tbl th:last-child,table.tbl td:last-child{text-align:right;padding-right:0}
 /* the files added: what each was read as is the middle column (.is), Remove the last */
 table.tbl td.rm{width:1%;white-space:nowrap;padding-left:14px}
 table.tbl td.rm .lnk{font-size:12.5px;font-weight:400;color:var(--ink-2)}
 table.tbl tr.ok td.is,table.tbl tr.wait td.is{color:var(--muted)}
 table.tbl tr.bad td.is{color:var(--bad);font-weight:600}
+table.tbl tr.asks td.is{color:var(--warn);font-weight:600}
+table.tbl tr.never td.is,table.tbl tr.later td.is{color:var(--muted);font-weight:600}
 .heldf{display:block}
 .heldf+.heldf{margin-top:10px}
 .heldf [data-two]{display:inline-block;margin-top:5px}
@@ -268,7 +287,7 @@ table.tbl tr.bad td.is{color:var(--bad);font-weight:600}
 table.tbl tr.todo td:last-child{color:var(--warn);font-weight:600}
 table.tbl tr.ok td:last-child{color:var(--muted)}
 table.tbl tr.bad td:last-child{color:var(--bad);font-weight:600}
-table.tbl td small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+table.tbl td small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
 table.tbl td small a{color:inherit}      /* a link in a row's small line is that line's grey, not the browser's blue */
 a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to step 1, when something is still missing */
 .drop small{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
@@ -324,12 +343,11 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     <p class="hint" id="ihint">{{DRY_HINT}}</p>
     <pre class="log" id="log"></pre>
     <div id="step4">{{QUESTIONS}}<div class="err" id="qerr"></div></div>
-    <div class="act">
+    <div class="act end">
       <button type="button" class="btn primary big" id="go" style="display:none">{{GO}}</button>
       {{V2_NEXT}}
     </div>
     <div class="err" id="ierr"></div>
-    {{FILED}}
   </div>
 
   <div class="card view" data-view="3" id="step5">
@@ -408,7 +426,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     }
   }
   // step 3's result as a card from the summary the import returns; its lines stay under a fold
-  var rbox = document.createElement('div'); rbox.className = 'rcard'; log.parentNode.insertBefore(rbox, log);
+  var rbox = document.createElement('div'); rbox.className = 'rcard'; rbox.setAttribute('data-check-result', ''); log.parentNode.insertBefore(rbox, log);
   // A changed or noticed line by the key and values the import recorded (update.py keyed), the
   // way the dashboard's Updates page says it (recT): a day as 10月5日, a month as 10月, or
   // 25年10月 outside the record's year, a category by its name. No key, no Chinese: as stored.
@@ -418,7 +436,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // months in it are said the same way.
   function recSay(o, en, today, words){
     var S = REC.s || {}, W0 = words || S;
-    if (!o || !o.t || !W0[o.t]) return en;
+    // a sentence said by its count is kept as k_one / k_many, never as k alone
+    if (!o || !o.t || !(W0[o.t] || W0[o.t + '_one'] || W0[o.t + '_many'])) return en;
     var mon = function(m){ return S['common.month_' + MKEYS[m - 1]] || m; };
     var val = function(k, v){
       if (typeof v === 'number') return v.toLocaleString(LROW.locale || 'en-CA');
@@ -457,7 +476,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(1); }; });
     }
     var day0 = new Date().toISOString().slice(0, 10);
-    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + ': ' + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.comma)]);
+    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + T.label_colon + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.sentence_gap)]);
     // a file an import did not take, each with its reason in the user's language (1.4.0) and
     // Remove beside it (2026-12-08: until then only a closed account's statement had a way on,
     // and any other held file stayed, was held again by every import, and kept the app on this step)
@@ -466,7 +485,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         + res.held.map(function(h, i){
             var o = (res.held_t || [])[i] || {};
             // a statement for an account that was closed (2026-12-06): the account opened again is the other way on
-            var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(T.held_reopen) + '</button> ' : '';
+            var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(fmtS(T.held_reopen, {acct: o.acct || o.key})) + '</button> ' : '';
             return '<span class="heldf" data-held><b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small><br><span data-two>' + reopen
               + '<button type="button" class="btn sm" aria-label="' + esc(T.file_remove + ' ' + h[0]) + '" data-rm="' + esc(h[0]) + '">' + esc(T.file_remove) + '</button><small data-msg></small></span></span>';
           }).join('') + '</span>');
@@ -492,8 +511,41 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     }
     if ((res.gaps || []).length) notes.push(['warn', TN('r_gaps', {n: res.gaps.length})]);
     if ((res.by_hand || []).length) notes.push(['warn', TN('r_by_hand', {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
+    // a file added after the look: not read, not imported, left for the next look (update.py `only`)
+    if ((res.later || []).length) notes.push(['warn', TN('r_later', {n: res.later.length}) + T.label_colon + res.later.join(', ')]);
     if ((res.untyped || []).length) notes.push(['warn', TN('r_untyped', {n: res.untyped.length})]);
     notes.forEach(function(n){ rbox.appendChild(el('div', 'nt ' + n[0], '<span class="ic">' + (n[0] === 'ok' ? '✓' : '!') + '</span>' + esc(n[1]))); });
+    // A download with no running balance (a Wealthsimple cash account's): the balance the banking app
+    // shows is asked here, beside the stop that needs it, and the look runs again with it; the
+    // import that follows takes it too (server.py keeps it). Until 2026-12-14 only the chat could
+    // say it (update.py --balance), and such a file stopped every import in the app.
+    if (!written) (res.stopped_t || []).forEach(function(o){
+      if (!o || o.t !== 's_needs_balance' || !o.key) return;
+      var f = el('div', 'kv bal-ask', '<label class="k" for="bal-' + esc(o.key) + '">' + esc(fmtS(T.bal_ask, {acct: o.acct || o.key})) + '</label>'
+        + '<span class="v"><input type="text" inputmode="decimal" id="bal-' + esc(o.key) + '" data-key="' + esc(o.key) + '" autocomplete="off"> '
+        + '<button type="button" class="btn sm primary">' + esc(T.bal_go0) + '</button> <small data-msg></small></span>');
+      var inp = f.querySelector('input'), b = f.querySelector('button'), m = f.querySelector('[data-msg]');
+      // the button names the balance typed, once it is one (2026-12-18, the maintainer: never "this balance")
+      inp.oninput = function(){
+        m.textContent = '';
+        var w = inp.value.replace(/[$,\s]/g, '');
+        b.textContent = /^-?\d+(\.\d{1,2})?$/.test(w) ? fmtS(T.bal_go, {amount: money2(w)}) : T.bal_go0;
+      };
+      b.onclick = function(){
+        var v = inp.value.replace(/[$,\s]/g, '');
+        if (!/^-?\d+(\.\d{1,2})?$/.test(v)) { m.textContent = T.bal_bad; inp.focus(); return; }
+        if (running) return;
+        // every balance asked and filled goes with it, not only this one (server.py adds them up
+        // too): one download can stop on two accounts, and each once replaced the other
+        var said = {}; said[o.key] = v;
+        rbox.querySelectorAll('.bal-ask input[data-key]').forEach(function(x){
+          var w = x.value.replace(/[$,\s]/g, '');
+          if (x !== inp && /^-?\d+(\.\d{1,2})?$/.test(w)) said[x.getAttribute('data-key')] = w;
+        });
+        start('/api/import', {write: false, balance: said}, T.dry_hint, lookDone);
+      };
+      rbox.appendChild(f);
+    });
     if (!written && (res.stopped || []).length) rbox.appendChild(el('p', 'hint', esc(T.r_nothing_written)));
     if (written) {
       var day = (res.record || {}).date || new Date().toISOString().slice(0, 10);
@@ -553,6 +605,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if (running) return;
     ierr.textContent = ''; ihint.textContent = hint; setBusy(true);
     api('POST', path, body).then(function(r){
+      // the look asks more than this page drew: they are drawn here, and Import waits for a press
+      if (!r.ok && (r.error || {}).type === 'NotShown') { setBusy(false); lookCards(function(){ head('idle', lookN); ihint.textContent = T.dry_plan; go.style.display = ''; }); return; }
       if (!r.ok) { setBusy(false); ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
       follow(function(job){
         setBusy(false);
@@ -584,9 +638,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     else v2h.textContent = stage === 'run' ? T.go_busy : stage === 'done' ? T.r_done_h : stage === 'none' ? T.v2_none_h : T.go;
   }
   function reading(){ return !!document.querySelector('#infolder tr.wait'); }
-  // What the look found, said on the step: the rows, then — the page drawn from it (LOOK) — its
-  // questions and Import. A look that leaves questions loads the page again, which the server
-  // then draws from it (fresh_look): the questions are the server's to say, in the user's words.
+  // What the look found, said on the step: the rows, then its questions (Q, drawn as cards) and
+  // Import.
   function looked(res, err){
     resultCard(res, false, err);
     if (err) { ihint.textContent = T.failed_lines; return; }
@@ -597,21 +650,27 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     ihint.textContent = (Q.items || []).length ? T.dry_plan : '';
     go.style.display = '';
   }
+  // The look's questions, as the server says them (GET /api/look/questions, panel.qdata), drawn
+  // as cards where the page is. Until 2026-12-16 the page loaded itself again to have the server
+  // draw them; the look run again with a balance said did not, so its questions were never drawn
+  // and Import confirmed every one with its default (testing 1.11.1).
+  function lookCards(then){
+    api('GET', '/api/look/questions?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '')).then(function(r){
+      if (!r.ok) { ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
+      Q = r.data; fromLook = true; adopt(); drawDeck(); then();
+    }).catch(function(e){ ierr.textContent = String(e); });
+  }
+  // Every look the page starts ends here: by itself when the step opens, or run again with a balance
+  function lookDone(job){
+    var res = job.result || {};
+    if (!job.error && ((res.questions || {}).items || []).length) lookCards(function(){ looked(res, null); });
+    else looked(res, job.error);
+  }
   function autoDry(){
     if (FIRST || dried || running || stale || reading() || !(parseInt(document.body.getAttribute('data-infolder'), 10) > 0)) return;
     dried = true;
     if (LOOK) { looked(LOOK, null); return; }
-    start('/api/import', {write: false}, T.dry_hint, function(job){
-      var res = job.result || {};
-      // once only: should the server not keep the look (the folder changed under it), the rows
-      // are said here and the page does not go round loading itself again
-      var again = 0; try { again = Date.now() - Number(sessionStorage.getItem('firetoad-looked') || 0) < 15000; } catch (e) {}
-      if (!job.error && !again && ((res.questions || {}).items || []).length) {
-        try { sessionStorage.setItem('firetoad-looked', String(Date.now())); } catch (e) {}
-        goTo('v2'); return;
-      }
-      looked(res, job.error);
-    });
+    start('/api/import', {write: false}, T.dry_hint, lookDone);
   }
   go.onclick = function(){
     go.style.display = 'none';
@@ -620,7 +679,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if (!running) { go.setAttribute('data-idle', go.textContent); go.setAttribute('data-busy', T.go_busy); head('run', lookN); }
     // the answers given on the cards go with the files, in the same write; whatever was not
     // answered stays as it was filed (confirm.py --ok, what Finish always did)
-    start('/api/import', {write: true, answers: pending}, T.go_running, function(job){
+    // `shown`: how many questions this page drew; the server refuses an import whose look asks
+    // more than that, and the page draws them (server.py do_import)
+    start('/api/import', {write: true, answers: pending, shown: (Q.items || []).length}, T.go_running, function(job){
       // written (exit 1 is a write refused and put back): the answers went with it, so the cards
       // go too; refused, they stay, with what the user gave
       if (!job.error && (job.result || {}).rc !== 1) { forget(); $('step4').style.display = 'none'; }
@@ -639,15 +700,23 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   };
   // ---- the questions, drawn here from Q: the look's (to be written with the import), or the
   // ones an earlier import left (saved by Finish)
-  var Q = {{QDATA}};
+  // While the page is still to run its look, Q is empty: no card is drawn until the look has ended
+  // (panel.render), and then the look's are, here (lookCards).
+  var Q = {{QDATA}}, fromLook = !!LOOK;
   var answers = {};            // n -> the answer chosen (merchants, money questions, accepted suggestions)
   // key (confirm.py key_of) -> answer, sent with Import or Finish. Kept in this tab until then,
   // so the page loading again — a file read, Back from the dashboard — loses no answer.
   var KEPT = 'firetoad-answers';
   var pending = {};
   try { pending = JSON.parse(sessionStorage.getItem(KEPT) || '{}') || {}; } catch (e) { pending = {}; }
-  (function(){ var known = {}; (Q.items || []).forEach(function(it){ known[it.key] = it; });
-    Object.keys(pending).forEach(function(k){ if (!known[k]) delete pending[k]; else answers[known[k].n] = pending[k]; }); })();
+  // the answers kept for the questions Q holds; and how many it holds, for the selftest to hold
+  // against the look's (it is what Import sends as `shown`)
+  function adopt(){
+    var known = {}; answers = {}; (Q.items || []).forEach(function(it){ known[it.key] = it; });
+    Object.keys(pending).forEach(function(k){ if (!known[k]) delete pending[k]; else answers[known[k].n] = pending[k]; });
+    document.body.setAttribute('data-check-asks', String((Q.items || []).length));
+  }
+  adopt();
   function forget(){ pending = {}; try { sessionStorage.removeItem(KEPT); } catch (e) {} }
   function keep(it, c){ answers[it.n] = c; pending[it.key] = c; try { sessionStorage.setItem(KEPT, JSON.stringify(pending)); } catch (e) {} }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -709,7 +778,14 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // carries what the rows say that helps a person remember (recall.py): the days with their
   // weekdays, a rhythm, what else was paid those days. The answers are written together, with the
   // import (or by Finish); "Not sure" is an answer; Skip leaves the item as it is filed.
-  if (Q.items && Q.items.length) {
+  function drawDeck(){
+    var qd = $('qdeck'), qof = $('qof'), qend = $('qend');
+    if (!qd) return;
+    // drawn again from the start: what an earlier drawing left goes
+    qd.innerHTML = ''; qof.textContent = ''; qend.style.display = 'none';
+    var keepNote0 = $('qkeep'); if (keepNote0) keepNote0.textContent = '';
+    qof.parentNode.querySelectorAll('.aiask, .aiwait').forEach(function(x){ x.remove(); });
+    if (!(Q.items && Q.items.length)) return;
     var LINE = 0.95, WD = String(T.q_weekdays).split(',');
     // facts are joined the way the language joins them, with a comma; never a middle dot (the maintainer)
     var SEP = T.comma;
@@ -737,14 +813,14 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     // a short list is simply gone through; the line is for a first import's long one
     var useLine = merch.length && (smallM.length + moneyRest.length) && Q.items.length > 6;
     var deckItems = useLine ? firsts.concat(bigM, moneyFirst, [ENOUGH]) : firsts.concat(merch, moneyQ);
-    var qd = $('qdeck'), qof = $('qof'), qend = $('qend'), idx = 0, answered = 0;
+    var idx = 0, answered = 0, leaving = false;
     // AI assist (DESIGN.md 6a): the merchants nobody knows and nobody has asked AI assist about.
     // Off and never declined: one question above the cards, whose button opens AI assist in
     // Settings. On (turned on since the import ran): the service is asked once, for all of them.
     var noSug = merch.filter(function(m){ return !m.suggest && !m.aiAsked; }), AI = Q.ai || {};
     if (noSug.length && !AI.on && !AI.declined) {
       var ask = el('div', 'aiask');
-      ask.appendChild(el('div', 'w', esc(noSug.length === 1 ? T.ai_ask1 : fmtS(T.ai_ask, {n: noSug.length}))));
+      ask.appendChild(el('div', 'w', esc(noSug.length === 1 ? fmtS(T.ai_ask1, {merchant: noSug[0].what}) : fmtS(T.ai_ask, {n: noSug.length}))));
       var aa = el('div', 'act');
       // Settings opens in this tab, like every way to the dashboard (2026-12-04); back from it
       // the panel loads again, and asks the service if it was turned on
@@ -754,10 +830,10 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       aa.appendChild(on); aa.appendChild(no); ask.appendChild(aa);
       ask.appendChild(el('div', 'hint', esc(T.ai_nothing_sent)));
       qof.parentNode.insertBefore(ask, qof);
-    } else if (noSug.length && AI.on && !LOOK) {
+    } else if (noSug.length && AI.on && !fromLook) {
       // the look asked AI assist already for the questions it found (update.py ask_ai); this is
       // for the questions an earlier import left, when it was turned on since
-      var wait0 = el('p', 'hint', esc(T.ai_asking)); qof.parentNode.insertBefore(wait0, qof);
+      var wait0 = el('p', 'hint aiwait', esc(T.ai_asking)); qof.parentNode.insertBefore(wait0, qof);
       // A request that failed marks nothing as asked, so loading the page again would ask
       // again, and again: on a failure the page stays, says why and what to do, and asks
       // again only when the button is pressed.
@@ -800,7 +876,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       prog.innerHTML = '<div class="pt"><span></span><span class="ln">' + esc(left ? fmtS(T.q_to_line, {n: left}) : T.q_line) + '</span></div>'
         + '<div class="pb"><i style="width:' + (fill * 100).toFixed(1) + '%"></i></div>';
     }
-    function recallBox(it){
+    function recallBox(it, acct){
       var r = it.recall; if (!r) return null;
       var b = el('div', 'rc');
       var rows = it.members ? it.members.map(function(m){ return m.recall && m.recall.rows[0]; }).filter(Boolean) : (r.rows || []);
@@ -820,12 +896,16 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         b.appendChild(el('div', 'rh', esc(parts.join(SEP))));
       }
       if (r.sameDays && r.sameDays.length) {
-        b.appendChild(el('div', 'rl', esc(r.sameDays.length > 1 ? T.q_same_days : T.q_same_day1)));
+        // the day or days named (2026-12-18, the maintainer: never "that day", "those days")
+        b.appendChild(el('div', 'rl', esc(r.sameDays.length > 1
+          ? fmtS(T.q_same_days, {dates: r.sameDays.map(function(x){ return dayS(x.d, x.w); }).join(T.list_sep)})
+          : fmtS(T.q_same_day1, {date: dayS(r.sameDays[0].d, r.sameDays[0].w)}))));
         // one line each, never strung together on one line
         r.sameDays.forEach(function(x){ x['with'].forEach(function(o){ b.appendChild(el('div', 'rs', esc((r.sameDays.length > 1 ? dayS(x.d, x.w) + '  ' : '') + o.what + ' ' + money(o.a)))); }); });
       }
       if (it.kind === 'transfer' && !it.members) {
-        b.appendChild(el('div', 'rl', esc(T.q_same_day_acct)));
+        var r1 = (r.rows || [])[0] || {};
+        b.appendChild(el('div', 'rl', esc(fmtS(acct ? T.q_same_day_acct : T.q_same_day_acct_na, {acct: acct, date: dayS(r1.d, r1.w)}))));
         if ((r.sameDay || []).length) r.sameDay.forEach(function(o){ b.appendChild(el('div', 'rs', esc(o.what + ' ' + money(Math.abs(o.a))))); });
         else b.appendChild(el('div', 'rs', esc(T.q_nothing_else)));
         if (r.match) b.appendChild(el('div', 'rs', esc(fmtS(T.q_match, {name: r.match.name || '', date: dayS(r.match.d)}))));
@@ -843,9 +923,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       if (moneyRest.length) b.appendChild(el('div', 'rr', '<span>' + esc(fmtS(T.q_left_money, {n: moneyRest.length})) + '</span>'));
       c.appendChild(b);
       var f = el('div', 'pills');
-      var go = function(more){ deckItems = deckItems.concat(more); idx++; next(); };
-      var fin = el('button', 'pl big sel', esc(T.q_finish)); fin.type = 'button'; fin.onclick = function(){ idx = deckItems.length; next(); }; f.appendChild(fin);
-      if (moneyRest.length) { var m = el('button', 'pl big', esc(fmtS(T.q_do_money, {n: moneyRest.length}))); m.type = 'button'; m.onclick = function(){ go(moneyRest); }; f.appendChild(m); }
+      var go = function(more){ if (leaving) return; deckItems = deckItems.concat(more); idx++; next(); };
+      var fin = el('button', 'pl big sel', esc(T.q_finish)); fin.type = 'button'; fin.onclick = function(){ if (leaving) return; idx = deckItems.length; next(); }; f.appendChild(fin);
+      if (moneyRest.length) { var m = el('button', 'pl big', esc(TN('q_do_money', {n: moneyRest.length}))); m.type = 'button'; m.onclick = function(){ go(moneyRest); }; f.appendChild(m); }
       if (left.length) { var sm = el('button', 'pl big', esc(T.q_do_small)); sm.type = 'button'; sm.onclick = function(){ go(left.concat(moneyRest)); }; f.appendChild(sm); }
       c.appendChild(f);
       return c;
@@ -868,14 +948,15 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       // purchase is its amount, day and account; several are their total and count, listed below;
       // a transfer's amount and day are in its question, so only the account is said
       var r0 = it.recall && it.recall.rows && it.recall.rows.length === 1 && (it.recall.n || 1) === 1 ? it.recall.rows[0] : null;
-      var acct = it.source && !it.members ? (it.acct || acctOf(it.source)) : '', meta = '';
+      // the server names the account (panel.qdata); "" is none it can name, and none is said
+      var acct = it.source && !it.members ? (it.acct != null ? it.acct : acctOf(it.source)) : '', meta = '';
       if (it.kind === 'merchant' && r0) {
         var dd = dayS(r0.d, r0.w);
         meta = fmtS(acct ? T.q_paid1 : T.q_paid1_na, {amount: money2(r0.a), day: dd, acct: acct});
       } else if (it.kind === 'merchant' && it.amount != null) meta = TN(acct ? 'q_paidn' : 'q_paidn_na', {amount: money(it.amount), n: it.seen || 0, acct: acct});
       else if (acct) meta = fmtS(it.credit ? T.q_into : T.q_out_of, {acct: acct});
       if (meta) c.appendChild(el('div', 'meta', esc(meta)));
-      var rb = recallBox(it); if (rb) c.appendChild(rb);
+      var rb = recallBox(it, acct); if (rb) c.appendChild(rb);
       if (it.brand) c.appendChild(el('div', 'brand', esc(fmtS(T.q_brand, {brand: it.what.split(' ')[0], cat: L(it.brand)}))));
       if (it.kind === 'merchant' && it.choices.length) c.appendChild(el('div', 'ask', esc(it.bank ? T.q_ask_for : T.q_ask_buy)));
       var notSure = function(){ var u = el('button', 'pl big unsure', esc(T.q_unsure)); u.type = 'button'; u.onclick = function(){ answer(it, 'Not sure'); }; return u; };
@@ -972,6 +1053,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       ins.gross.focus();
     }
     function answer(it, ch){
+      // a second press on a card already leaving (a double click) is not a second answer: it
+      // moved on twice and the card after it went unseen (2026-12-15, the selftest)
+      if (leaving) return;
       if (ch) {
         // one answer for the same amount moved several times: every one of them is written, and
         // it is one card answered — the count is of cards, as "1 of 1" above it (2026-12-11:
@@ -1012,10 +1096,12 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           qend.style.display = '';
         }
       };
-      if (old && !reduced && !back) { old.classList.add('out'); setTimeout(draw, 130); } else draw();
+      if (leaving) return;
+      if (old && !reduced && !back) { leaving = true; old.classList.add('out'); setTimeout(function(){ leaving = false; draw(); }, 130); } else draw();
     }
     next();
   }
+  drawDeck();
   var save = $('save');
   if (save) save.onclick = function(){
     $('qerr').textContent = '';
@@ -1025,20 +1111,6 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       if (FIRST) location.href = base + '/'; else goTo('finish');
     });
   };
-  // merchants already filed: change one, every purchase of it follows
-  document.querySelectorAll('.mrow .mcat').forEach(function(sel){
-    sel.onchange = function(){
-      var row = sel.closest('.mrow'), msg = row.querySelector('.mmsg'); msg.textContent = T.q_saving_one;
-      var post = function(){ api('POST', '/api/refile', {match: row.getAttribute('data-match'), category: sel.value}).then(function(r){
-        if (!r.ok) { if (r.status === 409) { setTimeout(post, 1200); return; } msg.textContent = errSaid(r, 'failed'); return; }
-        var wait = function(){ api('GET', '/api/job').then(function(j){ if (j.ok && j.data && j.data.done) { var res = j.data.result || {}; msg.textContent = j.data.error || !res.written ? T.q_save_failed : TN('m_moved', {n: res.changed}); } else setTimeout(wait, 400); }); };
-        wait();
-      }); };
-      post();
-    };
-  });
-  var mm = $('mmore');
-  if (mm) mm.onclick = function(){ document.querySelectorAll('.mrow').forEach(function(r){ r.style.display = ''; }); mm.remove(); };
   var drop = $('drop'), dropped = $('dropped'), pick = $('pick');
   function upload(files){
     if (!files || !files.length) return;
@@ -1052,7 +1124,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         var d = document.createElement('div');
         d.className = f.state === 'refused' ? 'no' : '';
         var word = f.state === 'saved' ? T.saved : (f.state === 'already there' ? T.already : T.refused);
-        var why = f.code === 'format' ? T.refused_format : (f.why || f.note);
+        var ext = (/\.([^.\/\\]+)$/.exec(f.name || '') || [])[1];
+        var why = f.code === 'format' ? (ext ? fmtS(T.refused_format, {type: ext.toUpperCase()}) : fmtS(T.refused_format_na, {file: f.name}))
+          : (f.why || f.note);
         d.textContent = f.name + '\n' + word + (f.label ? ': ' + f.label : (why ? ': ' + why : ''));
         d.style.whiteSpace = 'pre-line';
         dropped.appendChild(d);
@@ -1076,8 +1150,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     b.disabled = true; say(T.file_removing);
     api('POST', '/api/trash', {file: file}).then(function(r){
       if (r.ok) { say(''); done(); return; }
-      b.disabled = false; say(r.status === 409 ? T.file_busy : T.file_not_removed);
-    }).catch(function(){ b.disabled = false; say(T.file_not_removed); });
+      b.disabled = false; say(r.status === 409 ? T.file_busy : fmtS(T.file_not_removed, {file: file}));
+    }).catch(function(){ b.disabled = false; say(fmtS(T.file_not_removed, {file: file})); });
   }
   document.querySelectorAll('.rm-file').forEach(function(b){
     b.onclick = function(){ removeFile(b, b.getAttribute('data-file'), $('rmnote'), function(){ goTo('v1'); }); };
@@ -1089,13 +1163,40 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // the difference is said. The tool never decides.
   function money2(v){ var n = Number(v); return (n < 0 ? '−' : '') + cash(n, 2); }
   // .ask[data-file]: a question card says its own question in a div.ask too ("What did you buy here?")
-  document.querySelectorAll('.ask[data-file]').forEach(function(box){
+  document.querySelectorAll('.ask[data-file]').forEach(function(box){ wireAsk(box); });
+  // A known account's file of a new kind (identify new_format, 2026-12-16): the button adds a
+  // document for it and ends the other kind (add_account.switch_format); the check then reads the
+  // file with the rest. Remove is beside it.
+  document.querySelectorAll('.fmt[data-file]').forEach(function(box){
+    var file = box.getAttribute('data-file'), msg = box.querySelector('.note'), yes = box.querySelector('[data-switch]');
+    var again = function(text){ yes.disabled = false; msg.className = 'note bad'; msg.textContent = text; };
+    yes.onclick = function(){
+      if (running) return;
+      yes.disabled = true; msg.className = 'note'; setBusy(true);
+      msg.textContent = fmtS(T.fmt_running, {acct: box.getAttribute('data-acct'), new: box.getAttribute('data-new')});
+      api('POST', '/api/account', {file: file, choice: 'switch'}).then(function(p){
+        if (!p.ok) { setBusy(false); again(errSaid(p, 'HTTP ' + p.status)); return; }
+        follow(function(job){
+          setBusy(false);
+          var res = job.result || {};
+          if (job.error || !res.written) { again(T.failed_lines); return; }
+          // the file is the account's now: the check reads it, its questions on their cards, and
+          // Import writes (2026-12-16: the switch imported at once, past every card)
+          msg.textContent = fmtS(T.fmt_done, {acct: box.getAttribute('data-acct'), new: box.getAttribute('data-new'), file: file});
+          var on = el('button', 'btn sm primary', esc(T.fmt_go)); on.type = 'button'; on.onclick = function(){ goTo('v2'); };
+          yes.remove(); box.appendChild(on);
+        });
+      }).catch(function(e){ setBusy(false); again(String(e)); });
+    };
+  });
+  function wireAsk(box){
     var file = box.getAttribute('data-file'), sel = box.querySelector('select'), go = box.querySelector('button'), msg = box.querySelector('.note');
     go.onclick = function(){
       var choice = sel.value;
       if (!choice || running) return;
       go.disabled = true; sel.disabled = true;
-      var again = function(text){ go.disabled = false; sel.disabled = false; msg.textContent = text; };
+      var again = function(text){ go.disabled = false; sel.disabled = false; msg.className = 'note bad'; msg.textContent = text; };
+      msg.className = 'note';
       if (choice.indexOf('doc:') === 0) {
         msg.textContent = T.ask_saving;
         api('POST', '/api/identify', {file: file, choice: choice}).then(function(r){
@@ -1104,19 +1205,27 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         }).catch(function(e){ again(String(e)); });
         return;
       }
-      msg.textContent = T.attach_running; setBusy(true);
+      // the file and the account named (2026-12-18, the maintainer: never "the statement", "its")
+      var picked = sel.options[sel.selectedIndex].text;
+      msg.textContent = choice === 'new' ? fmtS(T.attach_new_running, {file: file}) : fmtS(T.attach_running, {file: file, acct: picked});
+      setBusy(true);
       api('POST', '/api/account', {file: file, choice: choice}).then(function(p){
         if (!p.ok) { setBusy(false); again(errSaid(p, 'HTTP ' + p.status)); return; }
         follow(function(job){
           setBusy(false);
           var res = job.result || {};
           if (job.error || !res.written) { again(T.failed_lines); return; }
-          if (res.done === 'added') msg.textContent = T.attach_added;
+          if (res.done === 'added') msg.textContent = fmtS(T.attach_added, {acct: res.name || res.key});
           else {
             var name = sel.options[sel.selectedIndex].text, af = res.after || {}, bf = res.before || {};
-            msg.textContent = bf.balance != null && af.balance != null
+            // The import that follows the attach can stop for what the file does not say (a
+            // Wealthsimple cash download's balance, asked in step 2): the account is attached and
+            // nothing is imported yet, so no balance is said (2026-12-15: it said "the statement
+            // says  on ", blank, and "replaces the balance you typed" when none was typed).
+            msg.textContent = !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later, {name: name})
+              : bf.balance != null
               ? fmtS(T.attach_done, {name: name, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
-              : fmtS(T.attach_done_none, {name: name, after: af.balance != null ? money2(af.balance) : '', date: af.asof || ''});
+              : fmtS(T.attach_done_none, {name: name, after: money2(af.balance), date: af.asof || ''});
           }
           // the sentence stays until the user has read it; the page then moves on
           var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };
@@ -1124,7 +1233,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         });
       }).catch(function(e){ setBusy(false); again(String(e)); });
     };
-  });
+  }
   // Files not read yet say "Reading…": the server reads them in the background, and the page
   // comes back named once nothing is left to read — on the step it is on, and only on the two
   // steps that show the files. On the other two nothing happens (the user is answering, or
@@ -1181,7 +1290,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   });
   var sb = $('syncbtn');
   if (sb) sb.onclick = function(){
-    start('/api/sync', {}, T.refresh_running, function(job){
+    start('/api/sync', {}, fmtS(T.refresh_running, {folder: sb.getAttribute('data-folder')}), function(job){
       var t = job.result && job.result.tool;
       ihint.textContent = t && t.state === 'same' ? T.refresh_done : T.refresh_failed;
       if (t && t.state === 'same') setTimeout(function(){ location.reload(); }, 1400);
@@ -1226,6 +1335,22 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       {transform: 'translateY(-18px) scale(.94,1.08)', offset: .5}, {transform: 'translateY(0) scale(1.08,.92)', offset: .82},
       {transform: 'translateY(0) scale(1,1)'}], {duration: 620, easing: 'ease-out'});
   })();
+})();
+// How to download: the ? beside an account opens its box over the page; a second press, a press
+// anywhere else or Escape closes it, and one is open at a time (panel.py ask_how, 2026-12-15)
+(function(){
+  function shut(but){ but.setAttribute('aria-expanded', 'false'); but.nextElementSibling.hidden = true; }
+  function shutAll(keep){ document.querySelectorAll('.hq .q[aria-expanded="true"]').forEach(function(b){ if (b !== keep) shut(b); }); }
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest && ev.target.closest('.hq .q');
+    if (ev.target.closest && ev.target.closest('.hq .pop')) return;
+    shutAll(b);
+    if (!b) return;
+    var open = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', open ? 'false' : 'true');
+    b.nextElementSibling.hidden = open;
+  });
+  document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') shutAll(null); });
 })();
 </script>
 </body>

@@ -20,7 +20,7 @@ So, one way, for every door: a file is named by what it says.
 
   a PDF    every PDF parser is offered it; the account the statement prints, matched against the
            register's account ids, names the document (a reconciled reading first)
-  a CSV    a broker export by its columns (EXPORTS); a bank's own download by the register's
+  a CSV    a broker's file by what it carries (EXPORTS); a bank's own download by the register's
            `csv` map that reads it
   an OFX   by the account ids inside it (accounts[].ofxId, else the last digits of the number)
   an image a screenshot, for the document that takes screenshots (foreign.json)
@@ -54,6 +54,7 @@ from parsers import parse as parse_file, ParserUnavailable, ParseError, NAMES as
 from parsers import csv_bank  # noqa: E402
 import layout  # noqa: E402
 import names  # noqa: E402  what a document is called to the user
+import live  # noqa: E402  whether an account is still in use
 
 STORE = "identified.json"
 IGNORE = {".DS_Store", "README.txt", "Icon\r", ".gitkeep"}
@@ -70,16 +71,32 @@ def accepted(name):
     return str(name or "").lower().endswith(ACCEPTS)
 PDF_PARSERS = tuple(n for n in PARSERS if n not in ("csv", "ofx"))
 MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
-# Broker exports are recognised by their column set. These two are the column sets the tool's
-# broker reads (rebuild.py reads holdings_latest.csv and ws_activities.csv in exactly this shape).
+# A broker's file is recognised by what it carries: Wealthsimple's two exports by their column
+# sets, an IBKR Activity Statement by its first lines (parsers/ibkr.py). All three land in the
+# broker ledgers (broker.py), in one shape. An IBKR statement is one file for both ledgers; its
+# document names it with `export: "ibkr"` and `into` the holdings, which is where its balance is.
 EXPORTS = {
     "holdings": {"inst": "Wealthsimple", "cols": {"Account Name", "Account Type", "Account Number",
                                                   "Symbol", "Market Value", "Market Value Currency"},
-                 "into": "holdings_latest.csv", "reconcile": "positions replace the previous snapshot"},
+                 "into": "holdings_latest.csv", "reconcile": "positions replace the account's previous snapshot"},
     "activities": {"inst": "Wealthsimple", "cols": {"account_id", "account_type", "activity_type",
                                                     "net_cash_amount", "effective_date"},
-                   "into": "ws_activities.csv", "reconcile": "new rows are added"},
+                   "into": "broker_activities.csv", "reconcile": "new rows are added"},
+    "ibkr": {"inst": "Interactive Brokers", "cols": None, "into": "holdings_latest.csv",
+             "reconcile": "cash, change in net asset value, and positions + cash = net asset value, "
+                          "as the statement prints them"},
 }
+
+
+def export_of(doc):
+    """Which broker file a document is: a key of EXPORTS, or None for any other document."""
+    if doc.get("parser"):
+        return None
+    if doc.get("export") in EXPORTS:
+        return doc["export"]
+    return next((k for k, spec in EXPORTS.items() if spec["cols"] and spec["into"] == doc.get("into")), None)
+
+
 # What to do with each target file, for the chat's report: tool knowledge, keyed by file.
 NOTES = {
     "spending.csv": "Categorise via merchants.json; a miss is a new merchant for the report.",
@@ -88,13 +105,15 @@ NOTES = {
     "rbc_chequing.csv": "Contactless Interac purchases ALSO go to spending.csv, tagged with this "
                         "account's spendTag. An e-Transfer received from the user's own name is a "
                         "move between their banks, not income.",
-    "holdings_latest.csv": "Replaces the file wholesale. Also refresh accounts.json balances.",
-    "ws_activities.csv": "WSDEP / WSINC come from it; the exchange rates come from rates.py, not its 'FX Rate:' rows.",
+    "holdings_latest.csv": "Replaces the positions of the accounts the file speaks for. Also refresh accounts.json balances.",
+    "broker_activities.csv": "WSDEP / WSINC come from it; the exchange rates come from rates.py, not its 'FX Rate:' rows.",
     "foreign.json": "Read the balances off the image; each account carries its own as-of.",
 }
 # Why a file was not named, as a code the panel says in the user's language (strings.py
 # `why_<code>`); `why` beside it is the English for the chat.
-WHY = ("new_account", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc")
+WHY = ("new_account", "new_format", "new_export", "ambiguous", "unread", "pypdf", "no_shot_doc", "no_ofx_doc", "empty", "not_yet")
+# the codes whose reason names something the file's reading found: the bank, the accounts
+ABOUT = ("not_yet", "no_ofx_doc")
 
 digits = lambda s: re.sub(r"\D", "", s or "")
 
@@ -109,13 +128,36 @@ def _family(parser):
     return "pdf" if parser in PDF_PARSERS else None
 
 
-def fits(doc, name):
-    """Whether this document's reader could read a file of this kind. The user is never offered,
-    and choose() refuses, a document whose reader cannot (2026-12-06: an OFX download pointed at a
+def never(r, reg):
+    """Whether a file nothing names can never be imported as it is, whatever the user answers:
+    nothing in it to import, a kind nothing reads yet, or nothing it could be — no registered
+    document whose reader could read it (`fits`), a picture when no account is kept from one.
+    The panel says "will not be imported" beside it, and the app's import moves it to the Trash
+    once it has written (update.bin_unreadable, 2026-12-15: they stayed in the folder month after
+    month, in red). A file the user can still name, and a PDF this computer cannot read yet, are
+    not: an answer, or the reader, makes them importable."""
+    if r.get("label") or r.get("pending"):
+        return False
+    if r["code"] in ("empty", "not_yet"):
+        return True
+    if r["code"] in ("unread", "no_shot_doc", "no_ofx_doc"):
+        return r.get("kind") == "image" or not any(fits(d, r["path"]) for d in reg.get("documents") or [])
+    return False
+
+
+def fits(doc, path):
+    """Whether this document's reader could read this file. The user is never offered, and
+    choose() refuses, a document whose reader cannot (2026-12-06: an OFX download pointed at a
     PDF statement's document would fail at the import, after the user had answered). Only what
     can never work is ruled out: an OFX is read by the OFX reader alone, a PDF reader reads only a
-    PDF, a CSV reader no PDF, OFX or picture."""
-    low = name.lower()
+    PDF, a CSV reader no PDF, OFX or picture — and a broker's export only a file with that
+    export's columns (2026-12-14: a cash-account download offered the broker's holdings and
+    activities, and either answer stopped the import), and a bank download's reader only a file
+    it reads (2026-12-16)."""
+    low = path.lower()
+    export = export_of(doc)
+    if export:
+        return low.endswith(".csv") and sniff_csv(path) == export
     kind = "ofx" if low.endswith((".ofx", ".qfx")) else "pdf" if low.endswith(".pdf") \
         else "image" if low.endswith(IMAGES) else "other"
     fam = _family(doc.get("parser"))
@@ -124,7 +166,17 @@ def fits(doc, name):
     if fam == "pdf":
         return kind == "pdf"
     if fam == "csv":
-        return kind == "other"
+        # a bank download's reader reads the columns its `csv` map names, and nothing else: a
+        # notes file is no candidate for it (2026-12-16, testing 1.11.2: once a Wealthsimple cash
+        # download's document was in the register, any CSV was asked "which account?", and the
+        # one answer offered would have failed at the import)
+        if kind != "other":
+            return False
+        try:
+            parse_once(path, "csv", doc.get("csv"))
+            return True
+        except (ParseError, OSError, ValueError):
+            return False
     return True
 
 
@@ -178,14 +230,17 @@ def read_statement(path):
 
 
 def sniff_csv(path):
-    """"holdings" or "activities" when the CSV has the broker's columns, else None."""
+    """The broker file a CSV is — "holdings", "activities" or "ibkr" (EXPORTS) — else None."""
+    from parsers import ibkr
+    if ibkr.is_statement(path):
+        return "ibkr"
     try:
         with open(path, encoding="utf-8-sig") as fh:
             header = {c.strip() for c in next(csv.reader(fh), [])}
     except (OSError, UnicodeDecodeError):
         return None
     for kind, spec in EXPORTS.items():
-        if spec["cols"] <= header:
+        if spec["cols"] and spec["cols"] <= header:
             return kind
     return None
 
@@ -209,9 +264,28 @@ def load_register(root):
         return {}
 
 
+_READERS = []
+
+
+def readers_hash():
+    """The code that names a file — this module and every reader in parsers/ — as one hash. A
+    reader that learns a new layout changes it, so every answer kept from before is read again
+    (2026-12-14: a cash-account download kept "not recognised" after the update that reads it)."""
+    if not _READERS:
+        h = hashlib.sha256()
+        pdir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "parsers")
+        for p in [os.path.abspath(__file__)] + sorted(os.path.join(pdir, f) for f in os.listdir(pdir) if f.endswith(".py")):
+            with open(p, "rb") as fh:
+                h.update(fh.read())
+        _READERS.append(h.hexdigest()[:16])
+    return _READERS[0]
+
+
 def register_hash(root):
+    """What a kept answer was read against: the register and the readers' code. Either changed,
+    and the answer is read again."""
     try:
-        return sha(layout.path(root, "accounts.json"))
+        return sha(layout.path(root, "accounts.json")) + ":" + readers_hash()
     except OSError:
         return ""
 
@@ -283,6 +357,27 @@ def by_name(name, docs, reg):
 
 
 # ---------------------------------------------------------------- naming a file
+def ended_for(doc, end):
+    """The account this document carried alone, when it ended (`until`) before the period this
+    file runs to: the account came another way since (add_account.switch_format), and a file of
+    this kind again is that kind again — confirmed, as the first switch was (2026-12-16, the
+    maintainer: the two kinds may take turns). Filed silently, it was a month after `until` (D33)
+    and the account went on being asked for the other kind."""
+    u, covers = doc.get("until"), doc.get("covers") or []
+    if u and end and str(end)[:7] > u and len(covers) == 1:
+        return covers[0]
+    return None
+
+
+def ofx_end(path):
+    """The last day an OFX download runs to (its DTEND), or None."""
+    try:
+        m = re.search(r"<DTEND>\s*(\d{4})(\d{2})(\d{2})", open(path, encoding="utf-8", errors="replace").read())
+    except OSError:
+        return None
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else None
+
+
 def name_file(path, reg, name=None):
     """{doc: key | None, by, why, code, kind, end}: the register's document this file is, from what
     it says, and for a statement the last day of the period it prints (`end`, so the panel can say
@@ -291,9 +386,12 @@ def name_file(path, reg, name=None):
     name = name or os.path.basename(path)
     low = name.lower()
     docs = reg.get("documents", [])
-    out = lambda doc, by, kind, why=None, code=None, end=None, also=None: {
+    # `about`: what the panel names in its reason (2026-12-18, the maintainer: the bank, the
+    # accounts, never "this kind" or "these accounts")
+    out = lambda doc, by, kind, why=None, code=None, end=None, also=None, acct=None, about=None: {
         "doc": doc["key"] if doc else None, "by": by if doc else None, "kind": kind, "why": why,
-        "code": None if doc else code, "end": end if doc else None, "also": (also or {}) if doc else {}}
+        "code": None if doc else code, "end": end if doc else None, "also": (also or {}) if doc else {},
+        **({"acct": acct} if acct and not doc else {}), **({"about": about} if about and not doc else {})}
 
     if low.endswith(IMAGES):
         shots = [d for d in docs if d.get("into") == "foreign.json"]
@@ -318,30 +416,41 @@ def name_file(path, reg, name=None):
         new = [i for i in ids if key_of(i) is None]
         hit = [d for d in docs if d.get("parser") == "ofx" and keys & set(d.get("covers") or [])]
         if len(hit) == 1 and not new:
+            back = ended_for(hit[0], ofx_end(path))
+            if back:
+                return out(None, None, "ofx", "an OFX download for an account that has come another way since", "new_format", acct=back)
             return out(hit[0], "contents", "ofx")
         if new:
             return out(None, None, "ofx", f"an OFX download for account(s) {', '.join('…' + i[-4:] for i in new)} "
                                           f"the register does not know yet", "new_account")
         if hit:
             return out(None, None, "ofx", "an OFX download whose accounts belong to more than one document", "ambiguous")
+        if len(keys) == 1:
+            # One account the register has, read from another kind of file (a PDF statement): the
+            # user says whether this kind is the account's from now on (add_account.switch_format,
+            # 2026-12-16 — until then the file was never importable and the import binned it).
+            # Both kinds for one account would overlap (statements.py), so it is never guessed.
+            (k,) = keys
+            have = sorted({d["key"] for d in docs if k in (d.get("covers") or [])})
+            return out(None, None, "ofx", f"an OFX download for an account registered with other files ({', '.join(have)})",
+                       "new_format", acct=k)
         if keys:
-            # The accounts are known, but each is registered with another kind of file (a PDF
-            # statement, a CSV): nothing here reads this one until an OFX document is registered.
-            # Using both for one account would overlap (statements.py), so it is never guessed.
             have = sorted({d["key"] for d in docs if keys & set(d.get("covers") or [])})
             return out(None, None, "ofx", "an OFX download for accounts registered with other files ("
-                       + ", ".join(have) + "); accounts.json has no OFX document for them", "no_ofx_doc")
+                       + ", ".join(have) + "); accounts.json has no OFX document for them", "no_ofx_doc",
+                       about={"accts": sorted(keys)})
         return out(None, None, "ofx", "an OFX download with no account in it", "unread")
 
     if low.endswith(".csv"):
         kind = sniff_csv(path)
         if kind:
-            into = EXPORTS[kind]["into"]
-            hit = [d for d in docs if d.get("into") == into]
+            hit = [d for d in docs if export_of(d) == kind]
             if hit:
                 return out(hit[0], "contents", "export")
-            return out(None, None, "export", f"a {EXPORTS[kind]['inst']} {kind} export, and the register has no document "
-                                             f"for it", "new_account")
+            # a broker the register has no document for yet: what the money is for is asked
+            # beside the file, and the answer adds the account and the document (add_account.py)
+            return out(None, None, "export", f"a file from {EXPORTS[kind]['inst']} ({kind}), and the register has no document "
+                                             f"for it", "new_export")
         readers = []
         for d in docs:
             if d.get("parser") == "csv":
@@ -364,7 +473,15 @@ def name_file(path, reg, name=None):
         except (ParseError, OSError):
             prof = None
         if prof:
-            return out(None, None, "bank_csv", f"a {csv_bank.PROFILES[prof]['label']} transaction download no document "
+            label = csv_bank.PROFILES[prof]["label"]
+            # a download with its columns and not one row under them has nothing to import: said,
+            # never asked which account it is (2026-12-14, Wealthsimple's empty credit card file)
+            if csv_bank.PROFILES[prof].get("header") and len(csv_bank.read_lines(path)) <= 1:
+                return out(None, None, "bank_csv", f"a {label} download with no transactions in it", "empty")
+            if csv_bank.PROFILES[prof].get("notYet"):
+                return out(None, None, "bank_csv", f"a {label} download FIRE Toad does not read yet ({prof})", "not_yet",
+                           about={"bank": label})
+            return out(None, None, "bank_csv", f"a {label} transaction download no document "
                                                f"of the register reads", "new_account")
 
     if low.endswith(".pdf"):
@@ -398,6 +515,10 @@ def name_file(path, reg, name=None):
         best = list({d["key"]: d for d in best}.values()) or list({d["key"]: d for d in plain}.values())
         also = lambda d: {k: v for k, v in others.get(d.get("parser"), {}).items() if k != d["key"]}
         if len(best) == 1:
+            back = ended_for(best[0], ends.get(best[0]["key"]))
+            if back:
+                return out(None, None, "statement", "a statement for an account that has come another way since",
+                           "new_format", acct=back)
             return out(best[0], "contents", "statement", end=ends.get(best[0]["key"]), also=also(best[0]))
         if best:
             d = by_name(name, best, reg)
@@ -408,6 +529,13 @@ def name_file(path, reg, name=None):
         if seen:
             parser, part, d4 = seen[0]
             what = part.get("product") or part.get("kind") or "statement"
+            # an account the register has, by its number, whose statements came another way (an
+            # OFX download, a CSV): which kind is the account's is the user's to say (new_format)
+            mine = [a for a in reg.get("accounts", []) if d4 and len(digits(a.get("id"))) >= 4
+                    and digits(a.get("id")).endswith(d4) and not live.is_closed(a)]
+            if len(mine) == 1:
+                return out(None, None, "statement", f"a {parser.split('_')[0].upper()} {what} for an account registered "
+                                                    f"with other files", "new_format", acct=mine[0]["key"])
             return out(None, None, "statement", f"a {parser.split('_')[0].upper()} {what} for the account ending "
                                                 f"{d4 or '(no number)'}, which the register does not have", "new_account")
 
@@ -455,12 +583,16 @@ def _update(root, fn):
         return st
 
 
-def identify(root, path, reg=None, read=True, name=None, h=None):
+def identify(root, path, reg=None, read=True, name=None, h=None, draft=False):
     """What one file is: {name, path, sha, doc (the register's document or None), key, label,
     by ("contents" | "name" | "user"), kind, why, code, pending}.
 
     read=False never opens the file beyond its hash: a file nobody has read yet comes back
-    `pending` (the panel draws at once and the server reads it in the background)."""
+    `pending` (the panel draws at once and the server reads it in the background).
+
+    draft=True: `reg` is a register not written yet — the import's, with the broker accounts it
+    is about to add (update.broker_accounts). A broker's file kept as having no document is read
+    again against it, and that answer is not kept: it is the written register's to keep."""
     reg = load_register(root) if reg is None else reg
     name = name or os.path.basename(path)
     h = h or sha(path)
@@ -471,7 +603,11 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
            "kind": None, "why": None, "code": None, "end": None, "also": {}, "pending": False}
     mine = st["user"].get(h)
     kept = st["files"].get(h) if st.get("register") == rh else None
-    if kept is None and read:
+    if kept and kept.get("code") in ABOUT and not kept.get("about"):
+        kept = None                           # kept before the reason named its bank or accounts: read again
+    if draft and (kept is None and read or kept and kept.get("code") == "new_export"):
+        kept = name_file(path, reg, name)     # never kept: the written register's answer is
+    elif kept is None and read:
         kept = name_file(path, reg, name)
         if kept.get("code") != "pypdf":       # read again once pypdf is there
             def put(s):
@@ -481,6 +617,10 @@ def identify(root, path, reg=None, read=True, name=None, h=None):
             _update(root, put)
     if kept:
         res.update({k: kept.get(k) for k in ("by", "kind", "why", "code", "end")}, also=kept.get("also") or {})
+        if kept.get("acct"):
+            res["acct"] = kept["acct"]                 # new_format: the account the file is, by its number
+        if kept.get("about"):
+            res["about"] = kept["about"]               # what the reason names (ABOUT)
         res["key"] = kept.get("doc") if kept.get("doc") in docs else None
     elif not mine:
         res["pending"] = True
@@ -510,13 +650,15 @@ def files_in(root):
     return out
 
 
-def inbox(root, read=True):
+def inbox(root, read=True, reg=None):
     """identify() for every file in inbox/, in name order; what is kept for a file no longer
-    there is let go (an imported statement's entry, a user's answer about a deleted file)."""
-    reg = load_register(root)
+    there is let go (an imported statement's entry, a user's answer about a deleted file).
+    `reg` is a register not written yet (identify's draft)."""
+    draft = reg is not None
+    reg = load_register(root) if reg is None else reg
     paths = files_in(root)
     hashes = {p: sha(p) for _n, p in paths}
-    out = [identify(root, p, reg, read=read, name=n, h=hashes[p]) for n, p in paths]
+    out = [identify(root, p, reg, read=read, name=n, h=hashes[p], draft=draft) for n, p in paths]
     here = set(hashes.values())
     st = _load(root)
     if set(st["files"]) - here or set(st["user"]) - here:

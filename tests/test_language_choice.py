@@ -97,7 +97,7 @@ class SwitchingTheLanguage(unittest.TestCase):
         self.assertEqual((st, loc), (302, self.root + "/?lang=zh"))
         st, _, page = self.req("GET", "/?lang=zh")
         self.assertEqual(st, 200)
-        self.assertIn("const STR", page)
+        self.assertIn("let STR", page)
 
 
 if __name__ == "__main__":

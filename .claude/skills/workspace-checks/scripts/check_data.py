@@ -50,7 +50,6 @@ CATS = [("reconcile", "does the money add up on its own terms"),
         ("hygiene",   "is the data itself clean"),
         ("conform",   "does it still follow DESIGN.md")]
 CAT_ORDER = [c[0] for c in CATS]
-CAT_LABEL = {c[0]: c[1] for c in CATS}
 
 
 def render(title, F, verbose=False):
@@ -104,17 +103,23 @@ def foreign_in_home(root):
     return round(fj["total"] * r) if r else 0
 
 
-def const_field(src, const, field):
-    """One field out of `const NAME = {...}` on a single line, matched by NAME rather than by the
-    order the fields happen to be written in. Positional regexes broke the moment FOREIGN gained
-    currency / symbol / label (2026-09-09), which is the sort of edit a checker should survive."""
-    blk = re.search(r"const " + const + r" = \{[^\n]*", src)
-    if not blk:
+def baked(src, name):
+    """A constant as the built page carries it, read the way rebuild.py writes it (rebuild.baked);
+    None when the page has none. No checker reads a constant with a pattern of its own: each one
+    broke when the page's way of writing them changed (FOREIGN gained fields, 2026-09-09; `const`
+    became `let`, 2026-12-16)."""
+    import rebuild
+    try:
+        return rebuild.baked(src, name)
+    except (KeyError, ValueError):
         return None
-    # The key may be bare (`asof:`) in a hand-written literal or quoted (`"asof":`) once
-    # rebuild.py writes the constant as JSON; both are the same field.
-    m = re.search(r'"?\b' + field + r'"?\s*:\s*"?([\d.\-]+)"?', blk.group(0))
-    return m.group(1) if m else None
+
+
+def const_field(src, const, field):
+    """One field of a constant the page carries, as text (None when either is missing)."""
+    v = baked(src, const)
+    x = v.get(field) if isinstance(v, dict) else None
+    return None if x is None else str(x)
 
 
 def brand(note):
@@ -163,7 +168,7 @@ def check(root):
     # does not exist" is a rules problem, "ACCT no longer matches accounts.json" is a build one.
     HOME = {"D1":"reconcile", "D7":"reconcile", "D8":"reconcile",
             "D3":"rules", "D6":"rules", "D10":"rules", "D13":"rules", "D14":"rules",
-            "D11":"build", "D12":"build", "D17":"build", "T1":"build", "T2":"hygiene", "D15":"build", "D16":"conform",
+            "D11":"build", "D12":"build", "D17":"build", "T1":"build", "T2":"hygiene", "D15":"conform", "D16":"conform",
             "D2":"hygiene", "D4":"hygiene", "D9":"hygiene", "D18":"hygiene",
             "D19":"rules", "D20":"hygiene", "D21":"rules", "D22":"hygiene", "D23":"reconcile", "D24":"rules", "D29":"rules", "D30":"reconcile", "D31":"rules", "D32":"reconcile", "D33":"rules", "D34":"reconcile", "D35":"rules", "D25":"hygiene", "D26":"rules", "D27":"hygiene", "D28":"hygiene"}
     F = []          # (severity, rule, message, category)
@@ -308,14 +313,14 @@ def check(root):
     p = load(root, "plan.json")
     gifts = (json.load(open(p, encoding="utf-8")).get("brokerGifts") or []) if p else []
     if gifts:
-        p = load(root, "ws_activities.csv")
+        p = load(root, "broker_activities.csv")
         deposits = {(r["effective_date"], f"{float(r['net_cash_amount'] or 0):.2f}", r["currency"])
                     for r in (csv.DictReader(open(p, encoding="utf-8-sig")) if p else [])
                     if r.get("activity_type") == "MoneyMovement" and float(r.get("net_cash_amount") or 0) > 0}
         for g in gifts:
             if (g.get("date"), f"{float(g.get('amount') or 0):.2f}", g.get("currency", "CAD")) not in deposits:
                 err("D29", f"plan.json brokerGifts {g.get('date')} {g.get('amount')} {g.get('currency', 'CAD')}: "
-                           f"no deposit like it in ws_activities.csv")
+                           f"no deposit like it in broker_activities.csv")
             if not 0 < float(g.get("counted", g.get("amount") or 0)) <= float(g.get("amount") or 0):
                 err("D29", f"plan.json brokerGifts {g.get('date')}: counted {g.get('counted')} is not part of the deposit")
             if not g.get("why"):
@@ -598,7 +603,7 @@ def check(root):
     hp = load(root, "investment_history.json")
     if os.path.exists(dash) and hp:
         src = open(dash, encoding="utf-8").read()
-        inv = json.loads(re.search(r'^const INVEST = (\{.*\});$', src, re.M).group(1))
+        inv = baked(src, "INVEST") or {}
         # No snapshots yet means no import has happened; there is nothing to disagree with.
         snaps = json.load(open(hp, encoding="utf-8"))["snapshots"]
         snap = snaps[-1] if snaps else None
@@ -666,12 +671,11 @@ def check(root):
             if not os.path.exists(f):
                 continue
             fsrc = open(f, encoding="utf-8").read()
-            m = re.search(r'^const ' + const + r' = (\{.*?\});', fsrc, re.M)
-            if not m:
+            got = baked(fsrc, const)
+            if got is None:
                 err("D17", f"{os.path.basename(f)} has no {const} constant — it is typed in "
                            f"somewhere instead of being read from {srcfile}")
                 continue
-            got = json.loads(m.group(1))
             if got != want:
                 diff = [k for k in set(got) | set(want) if got.get(k) != want.get(k)]
                 err("D17", f"{os.path.basename(f)} {const} disagrees with {srcfile} on "
@@ -733,8 +737,25 @@ def check(root):
                     pass
             tsrc = rb.finish(which, tsrc, os.path.basename(dash))
             if tsrc != bsrc:
+                # say where: the constants that differ, or the page code around them
+                # (2026-12-16: a page built on a Mac was not what Windows built, and T1 said no more)
+                def at(src, name):
+                    try:
+                        a, b = rb.span(src, name)
+                        return src[a:b]
+                    except KeyError:
+                        return None
+                where = [n for n in want if at(tsrc, n) != at(bsrc, n)] or ["the page code, not a constant"]
                 err("T1", f"dashboards/{os.path.basename(built)} is not what templates/ + findata/ "
-                          f"build — something was edited in place. Run rebuild.py --write")
+                          f"build — something was edited in place ({', '.join(where[:6])}). Run rebuild.py --write")
+        # Today's figures are built beside the page, from the same constants (2026-12-15).
+        if derived and os.path.exists(dash):
+            fp = os.path.join(root, "dashboards", rb.FIGURES)
+            if not os.path.exists(fp):
+                err("T1", f"dashboards/{rb.FIGURES} is missing. Run rebuild.py --write")
+            elif open(fp, encoding="utf-8").read() != rb.figures_text(derived):
+                err("T1", f"dashboards/{rb.FIGURES} is not what findata/ builds — it was edited in place "
+                          f"or not rebuilt. Run rebuild.py --write")
 
     # -- T2 filings.json and archive/ agree on what has ever been filed ---------------------
     # The filing grid was a constant typed into the page; it is a file the import step writes
@@ -775,16 +796,16 @@ def check(root):
     # statement reconciliation.
     if os.path.exists(dash):
         src = open(dash, encoding="utf-8").read()
-        m = re.search(r'const SPENDING = (\[.*?\]);', src, re.S)
+        page_rows = baked(src, "SPENDING")
         sp = load(root, "spending.csv")
-        if m and sp:
+        if page_rows is not None and sp:
             def key(d, a_, n):
                 return (d, round(float(a_), 2), re.sub(r"\s*\[[^\]]+\]\s*$", "", n).strip())
             with open(sp, encoding="utf-8") as fh:
                 csv_rows = collections.Counter(key(r["date"], r["amount"], r["note"])
                                                for r in csv.DictReader(fh))
             dash_rows = collections.Counter(key(e["date"], e["amount"], e["note"])
-                                            for e in json.loads(m.group(1)))
+                                            for e in page_rows)
             for k in csv_rows - dash_rows:
                 err("D12", f"spending.csv has {k[0]} ${k[1]:,.2f} {k[2][:38]} but the dashboard does not")
             for k in dash_rows - csv_rows:
@@ -802,10 +823,10 @@ def check(root):
     if fp and os.path.exists(dash):
         src = open(dash, encoding="utf-8").read()
         fj = json.load(open(fp, encoding="utf-8"))
-        m = re.search(r'^const FUNDS = (\{.*?\});$', src, re.M)
-        if not m:
+        page_funds = baked(src, "FUNDS")
+        if page_funds is None:
             err("D13", "funds.json exists but the dashboard has no FUNDS constant", "build")
-        elif json.loads(m.group(1)) != fj:
+        elif page_funds != fj:
             err("D13", "dashboard FUNDS differs from findata/funds.json -- rebuild the page", "build")
         else:
             note("D13", "funds.json and the dashboard FUNDS constant agree")
@@ -899,13 +920,15 @@ def check(root):
     if ap:
         aj = json.load(open(ap, encoding="utf-8"))
         if os.path.exists(dash):
-            m2 = re.search(r'^const ACCT = (\{.*?\});$', open(dash, encoding="utf-8").read(), re.M | re.S)
-            if not m2:
+            page_acct = baked(open(dash, encoding="utf-8").read(), "ACCT")
+            if page_acct is None:
                 err("D14", "accounts.json exists but the dashboard has no ACCT constant", "build")
-            # the page's copy carries each name as shown (`shown`, names.py), which the register
-            # never stores: everything else is the register's, as is
-            elif (lambda pa: dict(pa, **{k: [{f: v for f, v in r.items() if f != "shown"} for r in pa.get(k) or []]
-                                         for k in ("accounts", "documents") if k in pa}))(json.loads(m2.group(1))) != aj:
+            # the page's copy carries each name as shown (`shown`, names.py), whether a document
+            # is a broker's export (`brokerFile`, identify.py) and whether it is owed each month
+            # (`monthly`, live.py), which the register never stores: everything else is the
+            # register's, as is
+            elif (lambda pa: dict(pa, **{k: [{f: v for f, v in r.items() if f not in ("shown", "brokerFile", "monthly")} for r in pa.get(k) or []]
+                                         for k in ("accounts", "documents") if k in pa}))(page_acct) != aj:
                 err("D14", "dashboard ACCT differs from findata/accounts.json -- rebuild the page", "build")
         # A Chinese proper noun inside an English sentence is fine and already appears elsewhere
         # (a bank's name, a fund house, fund names). A Chinese *sentence* on an English page is not. Judge by
@@ -963,7 +986,8 @@ def check(root):
             if src == "banks.json":
                 hit = bank_bal.get(a["name"])
             elif src == "holdings_latest.csv":
-                hit = hold_bal.get(a["id"])
+                # a broker's file that left the account with nothing wrote no row for it, and 0
+                hit = hold_bal.get(a["id"], 0.0 if a["balance"] == 0 else None)
             elif src == "foreign.json":
                 hit = fgn_bal.get(FGN_ALIAS.get(a["inst"], a["inst"]))
             else:
@@ -1022,15 +1046,15 @@ def check(root):
         # column of ticks nobody asked for, or a source that can never be marked as filed.
         if os.path.exists(dash):
             src = open(dash, encoding="utf-8").read()
-            m3 = re.search(r'^const SUBMITTED = (\{.*?\});$', src, re.M | re.S)
-            if m3:
-                sub = set(json.loads(m3.group(1)))
+            page_sub = baked(src, "SUBMITTED")
+            if page_sub is not None:
+                sub = set(page_sub)
                 need = {d["key"] for d in docs if not d.get("optional")}
                 for k in sub - set(dkeys):
                     err("D14", f"SUBMITTED has '{k}' but no document by that name")
                 for k in need - sub:
                     warn("D14", f"document '{k}' has no SUBMITTED row, so it can never be ticked")
-            if not re.search(r'^const SOURCES = ACCT\.documents', src, re.M):
+            if not re.search(r'\bSOURCES = ACCT\.documents', src):
                 err("D14", "SOURCES must be derived from ACCT.documents, not written out again")
         # Archive tags: the naming convention YYYYMMDD_<tag>_<original>. The list used to be
         # hand-copied into SKILL.md and lost three tags within a day of being written, so it
@@ -1225,87 +1249,29 @@ def check(root):
         elif ft3["committedNow"]:
             note("D21", "committed flows declared; no ledger yet to observe them in")
 
-    # -- D15 FINANCE.md is a governing document with live numbers in it ------
-    # Added 2026-09-08. DESIGN.md and README have had S4 watching them since 2026-09-06;
-    # FINANCE.md had nothing, and it drifted exactly the way an unwatched document does: the net
-    # worth was restated in four places and two of them were still measured against a target that
-    # had been abandoned a day earlier. The fix was to state each figure ONCE, in a marked table,
-    # and check that table here.
+    # -- D15 FINANCE.md says how each figure is worked out, never what it is today ------
+    # Added 2026-09-08, when net worth stood in FINANCE.md four times and two of them were still
+    # measured against a target abandoned the day before. Today's figures live in
+    # dashboards/figures.md, built with the page (T1, 2026-12-15); a figure written into
+    # FINANCE.md is a second copy that the next import leaves behind. What is looked for is a
+    # figure's own label followed by an amount or a share, whatever the value: the words come from
+    # rebuild's FIGURE_ROWS, so an example amount in the prose (a slider's range) is no finding.
     fm = os.path.join(root, "FINANCE.md")
-    if os.path.exists(fm) and os.path.exists(dash):
+    if os.path.exists(fm):
+        import rebuild as rb15
         txt = open(fm, encoding="utf-8").read()
-        src = open(dash, encoding="utf-8").read()
-        if "<!-- LINT:FIGURES" not in txt:
-            err("D15", "FINANCE.md has no LINT:FIGURES table — its numbers are unchecked again")
-        else:
-            # The table is KEYED, not labelled: column 1 is a stable id, column 2 is whatever
-            # the document calls it in whatever language, column 3 is the value. Until 2026-09-09
-            # this parser matched the Chinese labels, so translating FINANCE.md would have made
-            # D15 report "no figures table" -- a checker silenced by the very edit it polices.
-            body = txt.split("<!-- LINT:FIGURES", 1)[1]
-            head, sep, tail = body.partition("<!-- LINT:FIGURES:END -->")
-            if not sep:
-                err("D15", "FINANCE.md has no <!-- LINT:FIGURES:END --> marker, so D15 cannot "
-                           "tell where the table stops and the prose starts")
-            rows = {}
-            for line in head.splitlines():
-                if not line.startswith("|"):
-                    continue
-                c = [x.strip() for x in line.strip("|").split("|")]
-                if len(c) >= 3 and re.fullmatch(r"[a-z][a-z0-9_]*", c[0]):
-                    rows[c[0]] = (c[1], c[2])          # key -> (label shown, value)
-            # The sign is kept: a card-only user's net worth is what the card owes, and the
-            # table writes it "$-170" (or "−$170") -- read as 170 it disagreed with the page
-            # (2026-10-28).
-            n = lambda t: (-1 if re.search(r"[-−]", t) else 1) * float(re.sub(r"[^\d.]", "", t) or 0)
-
-            inv = json.loads(re.search(r'^const INVEST = (\{.*?\});$', src, re.M | re.S).group(1))
-            nw = inv["netWorth"] + foreign_in_home(root)
-            pbm = re.search(r'const PLAN_BASE_DEFAULT = (\d+|null)', src).group(1)
-            pb = None if pbm == "null" else int(pbm)
-            tgt = (pb or 0) * 300
-            fj2 = json.load(open(load(root, "funds.json"), encoding="utf-8"))
-            port = inv["portfolio"]
-            want = {"plan_base": pb, "fire_target": tgt, "net_worth": nw, "portfolio": port,
-                    "progress": round(port / tgt * 100, 1) if tgt else 0, "gap": tgt - port,
-                    "invest_monthly": flow_totals(fj2["plan"])["invest"],
-                    "everyday": flow_totals(fj2["plan"])["everyday"],
-                    "dry_powder": inv["dryPct"]}
-            # A number never given is Not set in the table, and only then (flows.unset).
-            miss = flow_unset(fj2["plan"])
-            gone = ({"plan_base", "fire_target", "progress", "gap"} if pb is None else set()) \
-                | ({"invest_monthly"} if "invest" in miss else set()) | ({"everyday"} if "everyday" in miss else set())
-            for k in gone:
-                if k in rows and rows[k][1].strip().lower() != "not set":
-                    err("D15", f"FINANCE.md says {rows[k][0]} ({k}) is {rows[k][1]}, but it was never given")
-                want.pop(k, None)
-            for k, v in want.items():
-                if k not in rows:
-                    err("D15", f"FINANCE.md figures table is missing the row '{k}'")
-                elif abs(n(rows[k][1]) - v) > 0.05:
-                    err("D15", f"FINANCE.md says {rows[k][0]} ({k}) is {rows[k][1]}, "
-                               f"but the dashboard says {v:,}")
-            # And the disease itself: the same fact restated elsewhere in section 1. The words
-            # to look for come from the table's own label column, so this survives translation.
-            # The `(?![\d,k])` matters: a care model in the same section talks about "$399k" -- a
-            # different quantity written in thousands, and the lookahead has to exclude digits too
-            # or the regex just backtracks ("$399k" fails on 399, then happily matches 39).
-            sec1 = tail.split("\n## ", 1)[0]
-            for k, v in (("net_worth", nw), ("fire_target", tgt), ("gap", tgt - nw),
-                         ("progress", round(port / tgt * 100, 1) if tgt else 0)):
-                if k not in rows or k in gone:
-                    continue
-                label, shown = rows[k]
-                pat = (re.escape(label) + r"\s*\*{0,2}([\d.]+)%") if "%" in shown \
-                      else (re.escape(label) + r"[^\n]{0,8}?\$([\d,]+)(?![\d,k])")
-                for m4 in re.finditer(pat, sec1):
-                    got = float(m4.group(1).replace(",", ""))
-                    if abs(got - v) > 0.05:
-                        err("D15", f"FINANCE.md restates {label} as {m4.group(1)} outside the "
-                                   f"figures table; it should say {v:,} or be marked historical")
-            if not any(f[0] == "ERROR" and f[1] == "D15" for f in F):
-                note("D15", f"FINANCE.md figures table agrees with the dashboard "
-                            f"({len(want)} rows checked)")
+        said = []
+        for key, label, _src in rb15.FIGURE_ROWS:
+            # a share is a share and an amount an amount: "a portfolio at 4%" is no portfolio figure
+            val = r"\d[\d.]*\s?%" if key in rb15.FIGURE_SHARES else r"[$¥€£]\s?\d[\d,]*(?:\.\d+)?"
+            pat = re.escape(label) + r"[^\n]{0,8}?(" + val + ")"
+            for m15 in re.finditer(pat, txt, re.I):
+                said.append(f"{label} {m15.group(1)}")
+        for s15 in dict.fromkeys(said):
+            err("D15", f"FINANCE.md states a figure ({s15}). Today's figures are in "
+                       f"dashboards/{rb15.FIGURES}; FINANCE.md says how each is worked out.")
+        if not said:
+            note("D15", "FINANCE.md states no figure of today's")
     # -- D22 a cash-flow ledger row with no type is a row the page cannot count -------------
     # The monthly income rows are derived from `type` (schema 9); an untyped Payroll row is
     # payroll the Income page never shows, and nothing said so until now.
@@ -1497,20 +1463,22 @@ def check(root):
                     err("D18", f"imports.json record {i}: a noticed line with sev {n.get('sev')!r}", "hygiene")
         note("D18", f"imports.json: {len(recs)} update record(s)", "hygiene")
 
-    # -- D16 the Chinese guide narrates; it never restates a figure ----------
-    # docs/zh/guide.md exists so a reader arriving in Chinese gets the whole story without
-    # having to read three English documents. The moment it quotes an amount there are two
-    # copies of that number, and one of them is always the stale one -- the same disease
-    # FINANCE.md's figures table was built to end. So the rule is mechanical: no currency
-    # amount at all. Anything numeric links back to FINANCE.md.
-    zg = os.path.join(root, "docs", "zh", "guide.md")
-    if os.path.exists(zg):
+    # -- D16 the guides narrate; they never restate a figure -----------------
+    # docs/with-claude.md and docs/zh/with-claude.md tell a user how to use FIRE Toad with
+    # Claude (until 2026-12-13 the narrative was docs/zh/guide.md). The moment a guide quotes an
+    # amount there are two copies of that number, and one of them is always the stale one --
+    # the same disease FINANCE.md's figures table was built to end. So the rule is mechanical:
+    # no currency amount at all. How a figure is worked out is FINANCE.md's to say.
+    for rel in ("docs/with-claude.md", "docs/zh/with-claude.md"):
+        zg = os.path.join(root, *rel.split("/"))
+        if not os.path.exists(zg):
+            continue
         found = re.findall(r"[$¥€£¢]\s?\d[\d,]*(?:\.\d+)?", open(zg, encoding="utf-8").read())
         for b in dict.fromkeys(found):
-            err("D16", f"docs/zh/guide.md states the amount {b}. The guide is narrative — every "
-                       f"figure lives in FINANCE.md and the guide links to it.", "conform")
+            err("D16", f"{rel} states the amount {b}. The guide is narrative — every "
+                       f"figure lives in dashboards/figures.md, and how it is worked out in FINANCE.md.", "conform")
         if not found:
-            note("D16", "docs/zh/guide.md restates no figure", "conform")
+            note("D16", f"{rel} restates no figure", "conform")
     return F
 
 MONEY = ("reconcile", "rules")
