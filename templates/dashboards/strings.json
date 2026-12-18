@@ -5626,7 +5626,7 @@
  },
  "shell.app_closed": {
   "en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on; this tab can be closed.",
-  "zh": "FIRE蛙 已经关闭，这个标签页不会再更新。要继续，就重新打开 FIRE蛙；这个标签页可以关掉。",
+  "zh": "FIRE蛙 已关闭，当前标签页不再更新。如需继续，请重新打开 FIRE蛙；当前标签页可以关闭。",
   "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer ; vous pouvez fermer cet onglet."
  },
  "shell.brand": {

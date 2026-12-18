@@ -48,6 +48,22 @@ class TheWords(unittest.TestCase):
         for k in KEYS:
             self.assertIsNone(SPOKEN.search(ROWS[k]["zh"]), f"{k}: {ROWS[k]['zh']}")
 
+    def test_every_chinese_line_is_formal_and_names_what_it_means(self):
+        # the whole table, the panel's, the setup's and the app's dialogs: written Chinese, the
+        # register of a bank's or a tax app's, and no pointer word (2026-12-18, the maintainer:
+        # 「甲：先改再发」). Lines the dashboard lends (strings.json) are the dashboard's to check.
+        spoken = re.compile("放进|放到|认出|手填|看不出|没写|进了|(?<!识)别的|自己的|没认|读不了|只收|不认得|还付了"
+                            "|还有|吧|去检查|得人来|东西|没能|好了|先不用|不用了|过完|拿(?!大)|啥|咋")
+        pointer = re.compile("这|那|该|(?<!因)此|它|其(?!他|余)")
+        lent = {id(v) for v in getattr(strings, "_PAGE", {}).values()}
+        bad = []
+        for table in (strings.S, strings.HOLD, strings.W):
+            for k, v in table.items():
+                z = v.get("zh") if isinstance(v, dict) and id(v) not in lent else None
+                if isinstance(z, str) and (spoken.search(z) or pointer.search(z)):
+                    bad.append(f"{k}: {z}")
+        self.assertEqual(bad, [])
+
     def test_every_language_takes_the_same_names(self):
         names = lambda x: set(re.findall(r"\{(\w+)\}", x))
         for k in KEYS:
