@@ -65,9 +65,6 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh" | "fr"…}         Settings › Language on the dashboard: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
-  POST /api/ocr            ocr.read(image, capture)     (multipart: key + image) the amounts Vision sees on a
-                                                        screenshot, ranked by the account's capture line —
-                                                        candidates only; the image is kept under .firetoad/shots/
   POST /api/open-log       —                            shows the app's log in the file manager
   GET  /api/setup          wizard.state()               the setup screens, drafted from inbox/ (demo folders)
   POST /api/setup          wizard.apply(answers, write) the answers file, scaffold, rebuild, first import (a job)
@@ -127,7 +124,6 @@ import fetch  # noqa: E402  find_root
 import jlock  # noqa: E402  one writer at a time, both doors
 import layout  # noqa: E402  where the app's own files live in a workspace
 import languages  # noqa: E402  the languages and the one rule for which is spoken
-import ocr  # noqa: E402
 import panel  # noqa: E402
 import identify  # noqa: E402  which document a file in inbox/ is, by what it says
 import rates  # noqa: E402  the Bank of Canada's exchange rates, at most once a day
@@ -810,7 +806,7 @@ class App:
                 # a kind nothing here reads never reaches inbox/ (identify.ACCEPTS); `code` is for
                 # the page to say it in the user's language
                 out.append({"name": name, "state": "refused", "code": "format",
-                            "why": "not a kind of file FIRE Toad reads (PDF, CSV, OFX or a screenshot)"}); continue
+                            "why": "not a kind of file FIRE Toad reads (PDF, CSV or OFX)"}); continue
             dest = os.path.join(inbox, name)
             if os.path.exists(dest):
                 if open(dest, "rb").read() == data:
@@ -825,26 +821,6 @@ class App:
         if any(o.get("pending") for o in out):
             self.fill_inbox()
         return out
-
-    def do_ocr(self, key, name, data):
-        """A screenshot for one account: kept under .firetoad/shots/, read, the candidates returned.
-        Writes nothing to findata/; the user picks, and /api/balance writes."""
-        reg = json.load(open(os.path.join(self.root, "findata", "register", "accounts.json"), encoding="utf-8")) \
-            if os.path.exists(os.path.join(self.root, "findata", "register", "accounts.json")) else {}
-        acc = next((a for a in reg.get("accounts", []) if a.get("key") == key), None)
-        if acc is None:
-            raise ValueError(f"no account with key {key!r}")
-        ext = os.path.splitext(safe_name(name) or "")[1].lower() or ".png"
-        if ext not in identify.IMAGES:
-            raise ValueError("not an image")
-        shots = os.path.join(layout.state_dir(self.root), "shots")
-        os.makedirs(shots, exist_ok=True)
-        path = os.path.join(shots, f"{re.sub(r'[^A-Za-z0-9_-]', '_', key)}-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}{ext}")
-        with open(path, "wb") as fh:
-            fh.write(data)
-        r = ocr.read(path, acc.get("capture"))
-        r.update(key=key, capture=acc.get("capture"), shot=os.path.relpath(path, self.root))
-        return r
 
     def open_log(self):
         """The app's log, shown in the file manager: a fixed command, the log's own path, no shell."""
@@ -1400,11 +1376,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not removed")
                     return self._json(400, False, {"type": "BadRequest", "text": why, "why": res.get("why")}, t0)
                 return self._json(200, True, verbs.public(res), t0)
-            elif path == "/api/ocr":
-                files = body.get("files") or []
-                if not files:
-                    raise ValueError("no image in the upload")
-                return self._json(200, True, app.do_ocr((body.get("fields") or {}).get("key"), files[0][0], files[0][1]), t0)
             elif path == "/api/open-log":
                 return self._json(200, True, app.open_log(), t0)
             elif path == "/api/sync":

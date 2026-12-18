@@ -103,9 +103,9 @@ through `rebuild.py`; the browser reloads the file. Every verb that writes ends 
 **`afterwrite.py`** in the update-dashboard scripts (2026-12-12): rebuild, re-point preflight's
 fingerprint, check the money — called in this process, never as a second Python (iOS has none to
 start), each step asked whether it finished, and a rebuild that did not is said, never "rebuilt".
-What the core needs from the system — the Trash, the Keychain, the preferred languages, the text
-in a picture — it asks **`host.py`** (2026-12-12), never the system: the defaults are this
-Python's (PyObjC, `security`, `defaults`, ocrmac), and a host app — the native one, where a
+What the core needs from the system — the Trash, the Keychain, the preferred languages — it asks
+**`host.py`** (2026-12-12), never the system: the defaults are this
+Python's (PyObjC, `security`, `defaults`), and a host app — the native one, where a
 sandbox and iOS refuse those — hands in its own with `host.provide` before the first call. One lock file (`.firetoad.lock`, `jlock.py` in the
 update-dashboard scripts) makes it one writer at a time **through either door** — the app takes
 it around every verb, and `update`, `confirm` and `balance` refuse to write while another live
@@ -126,11 +126,11 @@ second request, reload or test written beside them. The selftest's *local app*
 check imports the same month through `update.py --write` and through `POST /api/import` and
 expects identical `findata/` and `archive/`, with one statement uploaded and one balance typed
 through the app. Both doors are the same code, so a change to the import is made once, in the
-script, and the panel follows. Two verbs came with the panel and serve this chat too:
+script, and the panel follows. One verb came with the panel and serves this chat too:
 **`balance.py`** writes a balance no file carries — a banks.json or foreign.json row with no
 ledger, by register key, the register's copy following (D14, D20), refused for an account with
-a ledger (D7) or a loan (D23) — and **`ocr.py`** reads a phone screenshot with Apple Vision on
-this computer and ranks its amounts by the account's `capture` line; it offers, never writes.
+a ledger (D7) or a loan (D23). A balance on a phone screenshot is read by Claude, by eye, and written
+with it; nothing in the tool reads a picture (2026-12-18, the maintainer).
 **`add_account.py`** (setup scripts, 2026-11-29) attaches the first statement of an account typed
 at setup to that account, on the user's word, or adds it as a new one (`GET`/`POST /api/account`);
 the panel asks it beside the file, in the same question it asks of any file nothing names —

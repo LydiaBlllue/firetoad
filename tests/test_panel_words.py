@@ -57,7 +57,7 @@ class Done(unittest.TestCase):
         todo = lambda h: re.findall(r'<li class="todo" data-check-need="todo">(.*?)</li>', h)
         self.assertEqual(todo(step1), todo(done))
         self.assertEqual(len(todo(done)), 3)
-        self.assertIn("还缺 3 项", done)
+        self.assertIn("尚缺 3 项", done)
 
 
 class ABankAtATime(unittest.TestCase):
@@ -78,9 +78,9 @@ class ABankAtATime(unittest.TestCase):
         h, _, _ = panel.need_table("zh", self.ST)
         self.assertEqual(h.count('class="hq"'), 1)
         row = re.search(r'<li class="todo" data-check-need="todo">.*?<span class="nm" data-check-name>Primary Chequing \u00b74471</span><span class="hq">(.*?)</span></span>'
-                        r'<div class="sub">缺 11月</div>', h)
+                        r'<div class="sub">缺少 11月</div>', h)
         self.assertIsNotNone(row)
-        self.assertIn('aria-label="怎么下载？"', row.group(1))
+        self.assertIn('aria-label="如何下载？"', row.group(1))
         self.assertIn("Statements", row.group(1))                # the bank's own way, from parsers/support.py
         self.assertNotIn("BMO", row.group(1))                    # its name is the heading above
         self.assertNotIn("<details", h)                           # nothing folds open under the table
@@ -91,7 +91,7 @@ class ABankAtATime(unittest.TestCase):
         self.assertTrue(item("done", '<span class="nm" data-check-name>MasterCard \u00b75518</span><div class="sub">已是最新</div>'))
         self.assertTrue(item("done", '<span class="nm">已是最新</span>'))     # Tangerine, all up to date: one row
         self.assertNotIn("Savings \u00b70001", h)
-        self.assertTrue(item("in", '<span class="nm" data-check-name>Holdings</span><div class="sub">已放进来</div>'))
+        self.assertTrue(item("in", '<span class="nm" data-check-name>Holdings</span><div class="sub">已添加</div>'))
 
     def test_months_in_a_row_are_one_span(self):
         self.assertEqual(strings.months("zh", ["2026-10", "2026-11", "2026-12"]), "10\u201312月")
@@ -118,7 +118,7 @@ class FilesNothingNames(unittest.TestCase):
         never = lambda *a: identify.never(self.row(*a), self.REG)
         self.assertTrue(never("empty", "csv", "x.csv"))
         self.assertTrue(never("not_yet", "csv", "x.csv"))
-        self.assertTrue(never("no_shot_doc", "image", "x.png"))
+        self.assertTrue(never("unread", "image", "x.png"))                # a picture: nothing reads one
         self.assertTrue(never("no_ofx_doc", "ofx", "x.ofx"))             # no OFX document to be
         self.assertFalse(never("unread"))                                # a PDF document it could be: asked
         self.assertTrue(identify.never(self.row("unread"), {"documents": []}))
@@ -128,7 +128,7 @@ class FilesNothingNames(unittest.TestCase):
         self.assertFalse(identify.never(dict(self.row("empty"), label="Chequing"), self.REG))
 
     def test_the_three_are_said_apart_and_none_in_red(self):
-        for cls, said in (("never", "不会导入"), ("later", "暂时读不了"), ("asks", "要你选账户")):
+        for cls, said in (("never", "不会导入"), ("later", "暂时无法读取"), ("asks", "请选择账户")):
             self.assertEqual(strings.t("zh", "file_" + cls), said)
         page = read("panel.html")
         self.assertIn("table.tbl tr.asks td.is{color:var(--warn)", page)
@@ -163,7 +163,7 @@ class Steps(unittest.TestCase):
     def test_the_step_line_names_the_step_and_the_bar_names_each_segment(self):
         self.assertEqual(strings.t("zh", "v_step", i=2, n=3, name=strings.t("zh", "v_name_2")), "第 2 步，共 3 步：检查")
         bars = panel.bars(2, "zh")
-        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["取文件", "检查", "完成"])
+        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["获取文件", "检查", "完成"])
 
     def test_step_1s_button_names_the_step_it_opens(self):
         self.assertEqual(strings.t("en", "next_to", what=strings.t("en", "v_name_2")), "Next: Check \u2192")

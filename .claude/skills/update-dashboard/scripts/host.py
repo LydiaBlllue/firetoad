@@ -1,8 +1,8 @@
 """host.py — what the core asks of the system it runs on, in one place.
 
-Four things the core cannot do with files and arithmetic alone: move a file to the Trash, keep a
-secret (an AI service's key), say which languages the user prefers, and read the text in a
-picture. Each needs the operating system, and each is done differently by whatever is hosting the
+Three things the core cannot do with files and arithmetic alone: move a file to the Trash, keep a
+secret (an AI service's key), and say which languages the user prefers. (Reading the text in a
+picture left with the screenshot reader, 2026-12-18: Claude reads one by eye.) Each needs the operating system, and each is done differently by whatever is hosting the
 core: this Python on a Mac or Windows for `python3 app.py`, the packaged app and the chat — the
 macOS commands there, Windows' own calls through ctypes (the Recycle Bin, the Credential Manager,
 the display languages; 2026-12-12) — and
@@ -21,7 +21,7 @@ import os
 import re
 import sys
 
-NAMES = ("trash", "secret_get", "secret_set", "secret_delete", "languages", "text_boxes")
+NAMES = ("trash", "secret_get", "secret_set", "secret_delete", "languages")
 
 
 def provide(**fns):
@@ -228,17 +228,3 @@ def _win_languages():
         return []
     return [t for t in ctypes.wstring_at(buf, size.value).split("\0") if t]
 
-
-# ── text in a picture ─────────────────────────────────────────────────────────────────────────
-
-def text_boxes(image_path, languages=("zh-Hans", "en-US")):
-    """The text boxes in an image: [{text, conf, x, y, w, h}], y from the top, all as fractions,
-    in reading order. Apple's Vision through `ocrmac`; raises ImportError when it is not there."""
-    from ocrmac import ocrmac as _o   # pip3 install --user ocrmac (macOS)
-    res = _o.OCR(image_path, language_preference=list(languages), recognition_level="accurate").recognize()
-    out = []
-    for text, conf, (x, y, w, h) in res:
-        out.append({"text": text, "conf": round(float(conf), 3), "x": round(float(x), 4),
-                    "y": round(1 - float(y) - float(h), 4), "w": round(float(w), 4), "h": round(float(h), 4)})
-    out.sort(key=lambda b: (b["y"], b["x"]))
-    return out

@@ -158,7 +158,7 @@ def m_readme_sidebar(r):
 def m_zh_guide_figure(r):
     # Creates the file when the tree has none, so the same fault can be planted in the private
     # workspace (no guide) and in the public one (guide present).
-    p = os.path.join(r, "docs", "zh", "guide.md")
+    p = os.path.join(r, "docs", "zh", "with-claude.md")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     old = open(p, encoding="utf-8").read() if os.path.exists(p) else "# guide\n"
     open(p, "w", encoding="utf-8").write(old + "\n\u6bcf\u6708\u6295\u8d44 $700\u3002\n")
@@ -3207,10 +3207,17 @@ def local_app_check(root, base):
             job = wait_job() if st == 202 else {}
             if st != 202 or not (job.get("result") or {}).get("written"):
                 bad.append(f"POST /api/balance answered {st}: " + " | ".join(job.get("lines", [])[-2:])[:160])
-            data, hdr = form({"key": typed}, {"image": ("shot.png", b"not an image")})
+            # the app reads no screenshot (2026-12-18): a picture is refused at the upload, and
+            # nothing answers for the old reader
+            data, hdr = form({}, {"file": ("shot.png", b"\x89PNG")})
+            st, body = req("POST", tok + "/api/inbox", data, hdr)
+            if st != 200 or [(x.get("state"), x.get("code")) for x in body.get("data") or []] != [("refused", "format")] \
+                    or os.path.exists(os.path.join(ws, "inbox", "shot.png")):
+                bad.append(f"a picture uploaded was not refused as a kind not read ({st})")
+            data, hdr = form({"key": typed}, {"image": ("shot.png", b"\x89PNG")})
             st, body = req("POST", tok + "/api/ocr", data, hdr)
-            if st != 200 or not (body.get("data") or {}).get("error"):
-                bad.append(f"POST /api/ocr with junk answered {st} without a reason")
+            if st == 200:
+                bad.append("POST /api/ocr still answers")
         if os.path.exists(stg):
             st, body = req("POST", tok + "/api/setting", {"key": "growth", "value": 50})
             plan_now = json.load(open(layout.path(ws, "plan.json"), encoding="utf-8"))

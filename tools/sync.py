@@ -62,6 +62,7 @@ SYNCED = [
     "docs/hero.png",
     "docs/banks.md",      # the banks page, written from parsers/support.py (S9)
     "docs/install.md",    # README links it; the Chinese one is in docs/zh
+    "docs/with-claude.md", # using FIRE Toad with Claude Code; the Chinese one is in docs/zh
     "docs/logo.svg",
     "docs/zh",            # the Chinese guide is the tool's, like README; screens/ stays the demo's
     ".gitignore",         # not for git: check_design's S4 reads it to skip files a user writes
@@ -70,7 +71,8 @@ SYNCED = [
 # A tool file that was renamed leaves its old copy in every folder synced before, and a stale
 # copy is read as current. The old name goes when the new one has arrived (2026-11-13).
 RENAMED = {"ROADMAP.md": "RELEASE-ROADMAP.md",
-           ".claude/skills/setup/data/owner_stub.md": ".claude/skills/setup/data/user_stub.md"}
+           ".claude/skills/setup/data/owner_stub.md": ".claude/skills/setup/data/user_stub.md",
+           "docs/zh/guide.md": "docs/zh/with-claude.md"}
 
 NEVER = ("findata", "inbox", "archive", "dashboards", "USER.md", "decisions", ".private", "feedback", "product")
 

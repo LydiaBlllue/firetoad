@@ -1,6 +1,6 @@
 # Privacy & Terms
 
-*Last changed: 6 December 2026.* [中文](PRIVACY.zh.md)
+*Last changed: 16 December 2026.* [中文](PRIVACY.zh.md)
 
 FIRE Toad is a free, open-source app that keeps your finances in a folder on your Mac. This page
 is everything it promises about your data and the terms you use it under. It is the only place
@@ -18,6 +18,8 @@ computer, nothing is sent.
   updates, the anonymous usage count, and AI assist. Apart from them, FIRE Toad fetches public
   market data (exchange rates and fund prices), which carries nothing about you.
 - We never see your financial data, and we do not sell anything.
+- If you use FIRE Toad with Claude Code instead of the app, what Claude reads goes to Anthropic
+  under your own agreement with them: see *If you use FIRE Toad with Claude Code* below.
 
 ## What stays on your Mac
 
@@ -116,7 +118,7 @@ in the subject. You see the whole email before you send it.
 ## What never leaves your Mac
 
 Amounts, balances, transactions, account numbers, statements and every other file in your folder.
-None of the features above carries them.
+None of the features above carries them. Claude Code is different: see below.
 
 ## What you can check
 
@@ -128,10 +130,18 @@ sends.
 
 ## If you use FIRE Toad with Claude Code
 
-FIRE Toad can also be run by Claude Code instead of the app. A statement FIRE Toad's own programs
-read never goes to Anthropic. Claude does read the import's summary, any shop it has not seen
-before, and your answers, as it reads anything you say in Claude Code. That is covered by your
-own agreement with Anthropic.
+FIRE Toad can also be run by Claude Code instead of the app. Then what Claude reads goes to
+Anthropic, under your own agreement with Anthropic, which FIRE Toad cannot control:
+
+- What you say in Claude Code, your answers included.
+- The import's summary: shops it has not seen before, files it could not read, the questions it
+  asks you. A statement FIRE Toad's own programs read is not opened by Claude, so it does not go
+  to Anthropic.
+- A statement those programs cannot read: Claude reads it itself, and all of it goes to Anthropic.
+- The files Claude opens to answer a question, with the amounts, balances and transactions in
+  them.
+- Your bank's web pages, when you ask Claude to download your statements in Chrome. You type the
+  sign-in and any code yourself; Claude never does.
 
 ## The website
 

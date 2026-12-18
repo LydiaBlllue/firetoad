@@ -1018,7 +1018,7 @@ const rateLine = c => { const r = rateOf(c, TODAY); return r ? T("cur.rate_item"
 let WSINC = [];
 let WSDEP = [];
 // Import day: the day of the month the user drops everything into inbox/. Sources that have no
-// statement cycle (the broker exports, the foreign-account screenshots) become "owed" on this day.
+// statement cycle (the broker exports, a balance abroad typed in) become "owed" on this day.
 // It is a constant because it used to be three separate literals — two magic numbers and one
 // English sentence — and the sentence could drift away from the numbers silently.
 let IMPORT_DAY = 0;
@@ -1205,7 +1205,7 @@ function setYear(y){
 let PROFILE = {};
 let BROKER = "";          // the institution that holds the portfolio, from accounts.json
 let CP; fromData(() => { CP = INVEST.counterparty || null; });   // who pays money back, from cashflow.json
-const VERSION = "1.11.3";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
+const VERSION = "1.11.4";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The page's "today" is the day it was built (TODAY), and the app builds it for today before it
 // serves it. Left open past midnight it would go on counting ages, the month and what is due
 // from yesterday (2026-12-04). So, served by the app, the page takes today's from the app and is
@@ -1669,7 +1669,7 @@ function render(){
     const has = MONTHS.includes(m), part = has && m > covEnd;
     return '<button class="pill num'+(m===viewYM?" sel":"")+(part?" part":"")+'" data-m="'+m+'"'
       + (has ? "" : " disabled")
-      + ' title="'+(has ? (part ? T("shell.pill_partial_title") : "") : T("shell.pill_empty_title"))+'">'
+      + ' title="'+(has ? (part ? T("shell.pill_partial_title", {month: ymFull(m)}) : "") : T("shell.pill_empty_title", {month: ymFull(m)}))+'">'
       + MN[i] + (part ? " ·" : "") + '</button>';
   }).join("");
   $("pills").querySelectorAll(".pill:not([disabled])").forEach(b => b.onclick = () => { viewYM = b.dataset.m; render(); saveState(); });
@@ -2622,10 +2622,10 @@ function renderCatPage(){
           [T("cat.detail_share"), pctTxt(pct(sel.v))],
           [T("cat.detail_purchases"), sel.items.length],
           sel.med === null
-            ? [T("cat.detail_vs_usual"), moreMonths(), "mut"]
-            : [T("cat.detail_vs_usual"),
-               numx((over(sel) >= 0 ? "+" : "\u2212") + fmt(Math.abs(over(sel))), [[T("cat.vs_usual_sum_this"), fmt(sel.v)], [T("cat.detail_its_median"), "\u2212"+fmt(sel.med)]],
-                 T("cat.detail_usual_note", {n: win.length}).replace(/median|中位数/, w => term("median", w)), true),
+            ? [T("cat.detail_vs_usual", {cat: catName(sel.k)}), moreMonths(), "mut"]
+            : [T("cat.detail_vs_usual", {cat: catName(sel.k)}),
+               numx((over(sel) >= 0 ? "+" : "\u2212") + fmt(Math.abs(over(sel))), [[T("cat.vs_usual_sum_this"), fmt(sel.v)], [T("cat.detail_its_median", {cat: catName(sel.k)}), "\u2212"+fmt(sel.med)]],
+                 T("cat.detail_usual_note", {n: win.length, cat: catName(sel.k)}).replace(/median|中位数/, w => term("median", w)), true),
                isHigh(sel) ? "hi" : ""]
         ])
       + DataTable(TX_COLS, sel.items, {style: "margin-top:12px",
@@ -2676,12 +2676,12 @@ function refCard(){
   return '<div class="ref-card"><div class="ref-h"><b>' + esc(r.match) + '</b>'
       + '<button class="ref-x" data-ref-x aria-label="' + T("common.dismiss") + '">×</button></div>'
     + '<p class="fine">' + TN("ref.count", r.rows, {amount: fmt2(r.total), cat: catName(r.now)}) + '</p>'
-    + '<p class="fine" style="margin-top:10px">' + T("ref.pick") + '</p>'
+    + '<p class="fine" style="margin-top:10px">' + T("ref.pick", {merchant: esc(r.match)}) + '</p>'
     + '<div class="pill-row">' + CATS.map(c => '<button class="pill' + (c.k === ask.cat ? " on" : "") + '" data-ref-cat="' + c.k + '"'
         + (c.k === r.now || ask.busy ? " disabled" : "") + '>' + catName(c.k) + (c.k === r.now ? " \u00b7 " + T("acct.role_now") : "") + '</button>').join("") + '</div>'
     + (look ? metaList(Object.entries(look.moves).map(([c, v]) => [catName(c), "\u2212" + fmt2(v)])
                   .concat([[catName(ask.cat), "+" + fmt2(look.amount)]]))
-                + '<p class="fine">' + T("ref.all_months") + '</p>' : "")
+                + '<p class="fine">' + T("ref.all_months", {merchant: esc(r.match), cat: catName(ask.cat)}) + '</p>' : "")
     + '<div class="act"><button class="pill" data-ref-cancel' + (ask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
     + '<button class="pill go" data-ref-do' + (!look || ask.busy ? " disabled" : "") + '>'
     + T("ref.do", {cat: ask.cat ? catName(ask.cat) : "\u2026"}) + '</button></div></div>';
@@ -3127,7 +3127,7 @@ function renderLang(){
   const opts = Object.keys(LANGS).filter(l => LANGS[l].status === "full" || l === LANG).map(l =>
     '<button type="button" role="radio" aria-checked="' + (l === LANG) + '" lang="' + LANGS[l].tag + '" data-lang="' + l + '">' + LANGS[l].name + '</button>').join("");
   el.innerHTML = '<h2>' + T("set.sec_lang") + '</h2>'
-    + setRowH(T("set.lang.name"), T("set.lang.why"), '<div class="set-langs" role="radiogroup" aria-label="' + T("set.lang.name") + '">' + opts + '</div>', "");
+    + setRowH(T("set.lang.name"), T("set.lang.why", {lang: LANGS[LANG].name}), '<div class="set-langs" role="radiogroup" aria-label="' + T("set.lang.name") + '">' + opts + '</div>', "");
   el.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 }
 
@@ -4142,12 +4142,12 @@ let PAY_LEDGER; fromData(() => { PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
 // Where a balance comes from (2026-12-14, the maintainer: the user should tell a number they typed
 // from one a file checked). The register's `value`: statements and a broker's files are checked at
-// every import (D1, D14); a stated balance was typed, or read off a screenshot and confirmed, and
-// nothing can check it, only date it. Money lent is the amount less the repayments the ledgers
-// show (loans.py); an account abroad is read off a screenshot of it (foreign.json). An account
+// every import (D1, D14); a stated balance was typed, and nothing can check it, only date it.
+// Money lent is the amount less the repayments the ledgers show (loans.py); an account abroad
+// (foreign.json) is typed in too (balance.py) — the app reads no screenshot (2026-12-18). An account
 // whose balance a file will carry, before its first file is added, has no source yet: it was
 // said to be "statements, each one reconciled" with none filed (2026-12-14).
-const srcOf = a => a.role === "owed" ? "loan" : a.src === "foreign.json" ? "shot"
+const srcOf = a => a.role === "owed" ? "loan" : a.src === "foreign.json" ? "stated"
   : a.value === "export" || a.value === "statement" ? (a.balance === null ? "none" : a.value) : "stated";
 const typedIn = a => a.balance !== null && srcOf(a) === "stated";
 const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), curSign(cur || HOME));
@@ -4367,6 +4367,7 @@ function renderAcctSide(byKey, roleOf, factsOf){
   const canRole = canWrite && a.side !== "liability" && !isLoan && !a.closed && ROLES.some(r => r[0] === a.role);
   const last = docsOf(a).map(r => DOC_LATEST[r.src]).filter(Boolean).sort().pop();
   const back = '<button class="back" data-back>\u2190 ' + T("acct.tot_all") + '</button>';
+  const account = esc(acctName(a.key));   // every sentence on the card says the account by name
   const head = t => back + '<div class="an">' + t + '</div>';
   const ask = acctAsk && acctAsk.key === a.key ? acctAsk : null;
   const rask = roleAsk && roleAsk.key === a.key ? roleAsk : null;
@@ -4377,22 +4378,22 @@ function renderAcctSide(byKey, roleOf, factsOf){
   if(nask){
     const r = nask.res, tied = r && r.refused === "tied";
     const tiedSay = t => T("acct.tied_" + (["fund", "flow", "debt"].includes(t.kind) ? t.kind : "flow"), {name: esc(t.name)});
-    const say = !r ? "" : tied ? T("acct.close_tied", {what: listJoin(r.tied.map(tiedSay))})
-      : r.balance === null || r.balance === undefined ? T("acct.notmine_none")
-      : T("acct.notmine_has", {amount: money2(r.balance, r.cur || HOME), change: fmt(Math.abs(r.delta || 0))});
-    h = head(T("acct.notmine_title", {account: esc(acctName(a.key))}))
+    const say = !r ? "" : tied ? T("acct.notmine_tied", {account, what: listAnd(r.tied.map(tiedSay))})
+      : r.balance === null || r.balance === undefined ? T("acct.notmine_none", {account})
+      : T("acct.notmine_has", {account, amount: money2(r.balance, r.cur || HOME), change: fmt(Math.abs(r.delta || 0))});
+    h = head(T("acct.notmine_title", {account}))
       + (say ? '<p class="say">' + say + '</p>' : "")
-      + (!r || tied ? "" : '<p class="fine">' + T("acct.notmine_after") + '</p>')
+      + (!r || tied ? "" : '<p class="fine">' + T("acct.notmine_after", {account}) + '</p>')
       + '<div class="act"><button class="pill" data-ncancel' + (nask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
       + (tied ? "" : '<button class="pill go" data-ndo' + (!r || r.refused || nask.busy ? " disabled" : "") + '>' + T("acct.notmine_do") + '</button>') + '</div>';
   } else if(rask){
     // what it is for: the four purposes, then what changing it moves — never net worth — then the button
     const r = rask.res, b = r && r.before, f = r && r.after;
     const move = (lab, x, y, show) => [lab, show(x) + ' \u2192 <b>' + show(y) + '</b>'];
-    h = head(T("acct.role_title", {account: esc(acctName(a.key))}))
+    h = head(T("acct.role_title", {account}))
       + '<div class="pill-row role-pick">' + ROLES.map(([k, t]) => '<button class="pill' + (k === (rask.role || a.role) ? ' on' : '') + '" data-role="' + k + '"'
           + (k === a.role || rask.busy ? ' disabled' : '') + '>' + T(t) + (k === a.role ? ' \u00b7 ' + T("acct.role_now") : '') + '</button>').join("") + '</div>'
-      + (!rask.role ? '<p class="fine">' + T("acct.role_pick") + '</p>'
+      + (!rask.role ? '<p class="fine">' + T("acct.role_pick", {account}) + '</p>'
          : !r ? "" : metaList([move(T("nw.part.for_fire"), b.portfolio, f.portfolio, fmt), move(T("nw.part.set_aside"), b.setAside, f.setAside, fmt)]
                 .concat(b.firePct != null && f.firePct != null ? [move(T("fire.progress"), b.firePct, f.firePct, v => pctTxt(v, 1))] : []))
            + '<p class="fine">' + T("acct.role_after") + '</p>')
@@ -4406,40 +4407,40 @@ function renderAcctSide(byKey, roleOf, factsOf){
     // A balance the register does not have is unknown, not 0 (FINANCE.md §8a: a bank balance left
     // blank is in no total): nothing is said about it, only what closing does from then on.
     const unknown = r && (r.balance === null || r.balance === undefined) && !r.delta;
-    const say = !r ? "" : r.refused === "tied" ? T("acct.close_tied", {what: listJoin(r.tied.map(tiedSay))})
+    const say = !r ? "" : r.refused === "tied" ? T("acct.close_tied", {account, what: listAnd(r.tied.map(tiedSay))})
       : range || unknown ? ""
-      : r.delta > 0 ? T("acct.close_owes", {amount: money2(Math.abs(r.balance || 0), cur), change: fmt(r.delta)})
-      : !r.delta && !r.balance ? T("acct.close_zero")
-      : T("acct.close_has", {amount: money2(r.balance || 0, cur), change: fmt(Math.abs(r.delta || 0))});
+      : r.delta > 0 ? T("acct.close_owes", {account, amount: money2(Math.abs(r.balance || 0), cur), change: fmt(r.delta)})
+      : !r.delta && !r.balance ? T("acct.close_zero", {account})
+      : T("acct.close_has", {account, amount: money2(r.balance || 0, cur), change: fmt(Math.abs(r.delta || 0))});
     const tied = r && r.refused === "tied";
-    h = head(T("acct.close_title", {account: esc(acctName(a.key))}))
+    h = head(T("acct.close_title", {account}))
       + (tied ? "" : '<label class="from">' + T("acct.close_from") + '<input type="date" class="set-in" data-day value="' + esc(ask.day || "") + '"'
           + (r && r.earliest ? ' min="' + r.earliest + '"' : "") + (r && r.today ? ' max="' + r.today + '"' : "") + (ask.busy ? " disabled" : "") + '></label>')
       + (say ? '<p class="say">' + say + '</p>' : "")
-      + (!r || tied || range ? "" : '<p class="fine">' + T("acct.close_after") + '</p>')
+      + (!r || tied || range ? "" : '<p class="fine">' + T("acct.close_after", {account, day: dFull(ask.day)}) + '</p>')
       + '<div class="act"><button class="pill" data-cancel' + (ask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
       + (tied ? "" : '<button class="pill go" data-do' + (!r || r.refused || ask.busy ? " disabled" : "") + '>' + T("acct.close_do") + '</button>') + '</div>'
       + (range ? '<p class="why">' + T("acct.close_range", {from: r.earliest ? dFull(r.earliest) : ""}) + '</p>' : "");
   } else if(a.closed){
-    h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
+    h = head(account) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.closed_on"), dFull(a.closed)],
                   [T("acct.closed_before"), a.balance === null || a.balance === undefined ? T("acct.no_date") : money2(a.balance, a.cur || HOME)],
                   [T("acct.statements"), last ? dFull(last) : T("src.no_date")]])
-      + (canWrite ? '<div class="act"><button class="pill" data-reopen>' + T("acct.reopen_btn") + '</button></div>'
+      + (canWrite ? '<div class="act"><button class="pill" data-reopen>' + T("acct.reopen_btn", {account}) + '</button></div>'
                   : '<p class="fine">' + T("set.need_app") + '</p>');
   } else {
     // How current the balance is, on its as-of line: the days since it, in amber past 30, for a
     // balance a file carries. A "Statements" line beside it said the same day again, and for a
     // cash account the activities export's (2026-12-15).
     const age = a.asof && docsOf(a).length ? Math.round((new Date(TODAY) - new Date(a.asof)) / 864e5) : null;
-    h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ") + '</div>'
+    h = head(account) + '<div class="as">' + [a.inst, kindName(a)].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || HOME)],
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("acct.no_date")],
-                  [T("acct.th_source"), T("acct.src_" + srcOf(a)), "mut"],
+                  [T("acct.th_source"), T("acct.src_" + srcOf(a), {account}), "mut"],
                   [T("acct.th_for"), roleOf(a), "mut"]])
       + acctYear(a)
-      + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn") + '</button>' : "")
-                                    + '<button class="pill" data-close>' + T("acct.close_btn") + '</button>'
+      + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn", {account}) + '</button>' : "")
+                                    + '<button class="pill" data-close>' + T("acct.close_btn", {account}) + '</button>'
                                     + (canNotMine ? '<button class="pill" data-notmine>' + T("acct.notmine_btn") + '</button>' : "") + '</div>'
                                 : '<p class="fine">' + T("set.need_app") + '</p>');
   }
@@ -4530,13 +4531,15 @@ function acctYear(a){
     + '</tr></table><div class="trk-key">' + [["done", "src.key_done"], ["miss", "src.key_miss"], ["na", "src.key_na"]]
       .map(([c, k]) => '<span><span class="mk ' + c + '"></span>' + T(k) + '</span>').join("") + '</div></div>';
 }
+// every calendar month a statement gap touches: the months it leaves out of comparisons (statements.months)
+const gapMonths = g => { const out = []; for(let ym = g.from.slice(0,7); ym <= g.to.slice(0,7); ym = nextYM(ym)) out.push(ym); return out; };
 function renderSources(){
   // A statement gap (statements.py, 1.4.0): which account, the days missing, the balance on each
   // side and what moved between them with no rows; one the user said cannot be had says so.
   const gapRow = g => g.kind === "statement"
     ? '<div class="alert-row"><span class="sym" style="color:#c98500">○</span><span><b>'+T("acct.stmt_gap", {acct: esc(acctName(g.acct)), from: dLong(g.from), to: dLong(g.to)})+'</b>'
       +'<div class="cap" style="margin-top:1px">'+T("acct.stmt_gap_detail", {before: fmt2(g.before), after: fmt2(g.after), diff: fmt2(g.diff)})
-      +' '+T(g.unavailable ? "acct.stmt_gap_gone" : "acct.stmt_gap_fix")+'</div></span></div>'
+      +' '+T(g.unavailable ? "acct.stmt_gap_gone" : "acct.stmt_gap_fix", {account: esc(acctName(g.acct)), months: listAnd(gapMonths(g).map(ymFull))})+'</div></span></div>'
     : '<div class="alert-row"><span class="sym" style="color:var(--muted)">○</span><span><b>'+T("acct.gap_item", {source: g.ep, what: g.t})+'</b><div class="cap" style="margin-top:1px">'+g.d+'</div></span></div>';
   // with nothing missing there is no card: nothing is said about all being well (DESIGN.md §4)
   $("secGaps").hidden = !GAPS.length;

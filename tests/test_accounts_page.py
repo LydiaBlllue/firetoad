@@ -158,24 +158,26 @@ class NothingToSay(unittest.TestCase):
 
 class TheWords(unittest.TestCase):
     AGREED = {
-        "acct.close_btn": ("Close this account", "停用该账户"),
+        "acct.close_btn": ("Close {account}", "停用 {account}"),
         "acct.close_title": ("Close {account}", "停用 {account}"),
         "acct.close_from": ("From", "停用日期"),
-        "acct.close_has": ("This account's last balance is {amount}. Closed, it counts as 0, and net worth goes down by {change}.",
-                           "该账户最终余额为 {amount}。停用后按 0 计，净值将减少 {change}。"),
-        "acct.close_owes": ("This account still owed {amount}. Closed, it counts as 0, and net worth goes up by {change}.",
-                            "该账户最终欠款为 {amount}。停用后按 0 计，净值将增加 {change}。"),
-        "acct.close_zero": ("This account's balance is 0. Closing it does not change net worth.", "该账户余额为 0，停用后净值不变。"),
-        "acct.close_after": ("Earlier months stay as they are. Its statements are no longer asked for.", "此前各月的记录保持不变。此后不再需要该账户的对账单。"),
+        "acct.close_has": ("Once {account} is closed, the last balance of {amount} counts as 0, and net worth goes down by {change}.",
+                           "{account} 停用后，最终余额 {amount} 按 0 计，净值将减少 {change}。"),
+        "acct.close_owes": ("Once {account} is closed, the {amount} still owed counts as 0, and net worth goes up by {change}.",
+                            "{account} 停用后，最终欠款 {amount} 按 0 计，净值将增加 {change}。"),
+        "acct.close_zero": ("The balance of {account} is 0, so closing {account} does not change net worth.",
+                            "{account} 余额为 0，停用后净值不变。"),
+        "acct.close_after": ("Months before {day} stay as they are. From {day}, statements for {account} are no longer asked for.",
+                             "{day}之前各月的记录保持不变。自{day}起，不再需要 {account} 的对账单。"),
         "acct.close_cancel": ("Cancel", "取消"),
         "acct.close_do": ("Close", "停用"),
         "acct.closed_group": ("Closed", "已停用"),
         "acct.closed_on": ("Closed on", "停用日期"),
         "acct.closed_before": ("Balance before", "停用前的余额"),
         "acct.statements": ("Statements", "对账单"),
-        "acct.reopen_btn": ("Reopen this account", "重新启用该账户"),
-        "acct.close_tied": ("This account is still tied to {what}. Point that to another account first, then close this one.",
-                            "该账户仍关联{what}。请先将这些项目改为其他账户，再停用。"),
+        "acct.reopen_btn": ("Reopen {account}", "重新启用 {account}"),
+        "acct.close_tied": ("Before {account} can be closed, move {what} to another account.",
+                            "停用 {account} 前，请先将{what}改为关联其他账户。"),
         "acct.close_range": ("The day must be between {from} and today", "停用日期须在 {from} 至今天之间"),
     }
 
@@ -190,10 +192,11 @@ class TheWords(unittest.TestCase):
     def test_the_panel_says_what_was_agreed(self):
         said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # the wording agreed for these lines
         self.assertEqual(said("no_longer"), {"en": "An account you no longer use?", "zh": "有账户不再使用？"})
-        self.assertEqual(said("no_longer_go")["zh"], "在看板的「账户」页关闭它，就不再提醒。")
-        self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for it was dropped in.",
-                                            "zh": "{acct} 已停用，但收到了该账户的对账单。"})
-        self.assertEqual(said("held_reopen"), {"en": "Reopen this account", "zh": "重新启用该账户"})
+        self.assertEqual(said("no_longer_go")["zh"], "在看板的「账户」页关闭不再使用的账户后，将不再提醒。")
+        # the account named, never "it", "this account" (2026-12-18, the maintainer)
+        self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for {acct} was dropped in.",
+                                            "zh": "{acct} 已停用，但收到了 {acct} 的对账单。"})
+        self.assertEqual(said("held_reopen"), {"en": "Reopen {acct}", "zh": "重新启用 {acct}"})
         self.assertEqual(said("file_remove"), {"en": "Remove", "zh": "移除"})       # the other way on, as beside any file
         for k in ("h_closed", "held_reopen", "file_remove"):
             self.assertIn(k, strings.js_strings("zh"), k)
@@ -234,7 +237,7 @@ class ThePanel(unittest.TestCase):
         html, need, _ = panel.need_table("zh", self.ST, "/t/abc")
         self.assertEqual(len(need), 2)
         self.assertEqual(html.count("有账户不再使用？"), 1)
-        self.assertIn('<a href="/t/abc/?lang=zh#p=acct">在看板的「账户」页关闭它，就不再提醒。</a>', html)
+        self.assertIn('<a href="/t/abc/?lang=zh#p=acct">在看板的「账户」页关闭不再使用的账户后，将不再提醒。</a>', html)
         self.assertGreater(html.index("有账户不再使用"), html.rindex("</ul>"))
 
     def test_nothing_asked_says_nothing_about_closing(self):
@@ -261,10 +264,10 @@ class TheCloseScreen(unittest.TestCase):
     def test_a_balance_the_register_does_not_have_is_not_called_zero(self):
         self.assertIn("const unknown = r && (r.balance === null || r.balance === undefined) && !r.delta;", PAGE)
         self.assertIn(': range || unknown ? ""', PAGE)                    # nothing is said about a balance nobody knows
-        zero = PAGE.index('T("acct.close_zero")')
+        zero = PAGE.index('T("acct.close_zero", {account})')
         self.assertLess(PAGE.index(': range || unknown ? ""'), zero)       # asked before "its balance is 0"
         # what closing does from then on is still said
-        self.assertIn("""(!r || tied || range ? "" : '<p class="fine">' + T("acct.close_after") + '</p>')""", PAGE)
+        self.assertIn("""(!r || tied || range ? "" : '<p class="fine">' + T("acct.close_after", {account, day: dFull(ask.day)}) + '</p>')""", PAGE)
 
     def test_a_refusal_the_screen_has_no_words_for_is_said_and_the_screen_left(self):
         look = PAGE[PAGE.index("function acctLook(){"):PAGE.index("function acctWrite(")]
