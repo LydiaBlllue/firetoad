@@ -547,6 +547,7 @@ class Plan:
         self.only = None                                # the look's content hashes, for the app's write
         self.later = []                                 # files that came after the look (only=)
         self.seen = []                                  # the content hashes this run read
+        self.already = []                               # statements imported before (identify.mark_already)
         self.untyped = []
         self.credits = []
         self.rewards = []                               # rewards.csv rows: cash back a card paid
@@ -631,6 +632,11 @@ def classify_inbox(ws, plan):
             plan.delete.append(r["path"])
             continue
         seen.add(r["sha"])
+        # imported before, every account it carries: nothing to add, and never filed again; the
+        # app's import moves it to the Trash (bin_unreadable), the chat says so (2026-12-19)
+        if r.get("already"):
+            plan.already.append(name)
+            continue
         doc = r["doc"]
         if doc is None and base in plan.hand:
             key = plan.hand[base].get("doc")
@@ -2035,7 +2041,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         say("\n  --- STOP ---")
         for s in plan.stopped:
             say(f"  ✗ {s}")
-    summary.update(later=plan.later, seen=plan.seen)
+    summary.update(later=plan.later, seen=plan.seen, already=plan.already)
     summary.update(files=plan.files, by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
                    stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
@@ -2053,6 +2059,9 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         afterwrite.rebuild(root)
         afterwrite.reseed(root)
         say(f"  card interest recorded for {len(plan.interest)} statement(s) already filed.")
+    if plan.already:
+        say("  imported before, so not again: " + ", ".join(plan.already)
+            + ("" if leave_unnamed else " (take them out of inbox/)"))
     if not (plan.archive or plan.delete):
         say("  nothing to import.")
         if write and leave_unnamed:

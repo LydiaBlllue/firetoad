@@ -730,11 +730,13 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // named the same way, so step 2 says them through it too.
   var MON = {Jan:1, Feb:2, Mar:3, Apr:4, May:5, Jun:6, Jul:7, Aug:8, Sep:9, Oct:10, Nov:11, Dec:12};
   function mdSay(m, d){ return fmtS(T.date_md, {mon: T['month_' + m], d: +d === 1 && T.date_day_1 ? fmtS(T.date_day_1, {n: 1}) : d}); }
+  // a statement the import filed, said in the user's language; " (again)" is one whose file was
+  // filed before (update.py), said too (2026-12-19: it stayed in English)
   function srcSay(src){
-    var m = /^(.*) statement to ([A-Z][a-z]{2}) (\d+)(?:, ([A-Z][a-z]{2}) (\d+))?$/.exec(src || '');
+    var m = /^(.*) statement to ([A-Z][a-z]{2}) (\d+)(?:, ([A-Z][a-z]{2}) (\d+))?( \(again\))?$/.exec(src || '');
     if (!m || !MON[m[2]]) return src;
-    return m[4] && MON[m[4]] ? fmtS(T.src_to2, {acct: m[1], date: mdSay(MON[m[2]], m[3]), date2: mdSay(MON[m[4]], m[5])})
-      : fmtS(T.src_to, {acct: m[1], date: mdSay(MON[m[2]], m[3])});
+    return (m[4] && MON[m[4]] ? fmtS(T.src_to2, {acct: m[1], date: mdSay(MON[m[2]], m[3]), date2: mdSay(MON[m[4]], m[5])})
+      : fmtS(T.src_to, {acct: m[1], date: mdSay(MON[m[2]], m[3])})) + (m[6] ? T.src_again : '');
   }
   function acctOf(src){ var m = /^(.*) statement to /.exec(src || ''); return m ? m[1] : srcSay(src); }
   // a real minus before the dollar sign, −$61, never $-61 (DESIGN.md 5b′)
