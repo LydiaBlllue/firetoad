@@ -213,8 +213,7 @@ the next day and never stops the app. **What is sent, to whom and on what terms 
 `PRIVACY.md` / `PRIVACY.zh.md`** (隐私与条款 / Privacy & Terms, on the site at /privacy/): Settings, the
 FAQ and both READMEs say it in a line and link there, and check_design S12 fails a Settings string
 that names a service, the internet address or the counting schedule. A change to what is sent
-changes PRIVACY.md in the same commit. The second door is complete; what follows is a Windows
-build and signing.
+changes PRIVACY.md in the same commit.
 
 ## The page's constants
 

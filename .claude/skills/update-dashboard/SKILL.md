@@ -146,9 +146,7 @@ statement of an account the user typed at setup (2026-11-29): `add_account.py .`
 accounts it could be, the user says which — or that it is a new account — and
 `add_account.py . --attach KEY --write` (or `--new --write`) does it; never choose for them. An
 attached statement's balance replaces the typed one, older or not, and the difference is said.
-Do not infer an account from a filename
-that does not match a known pattern — `LIGHTHOUSE PUBLICATION` was read as a subscription because
-the name looked like one, and it was a shop selling notebooks.
+Never infer an account from a filename: `identify.py` names a file by what it says.
 
 It fingerprints **both `inbox/` and `findata/`** by content hash. Two different things move
 under a long run, and they fail differently:
