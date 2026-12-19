@@ -1,6 +1,7 @@
-"""Where the app opens (server.py /open; 2026-12-04): on the panel when something is
-left to do, on the dashboard when nothing is — and the panel and the dashboard go back and forth
-in one tab.
+"""Where the app opens (server.py /open; 2026-12-04): on the panel when the month's import
+waits for the user, on the dashboard otherwise — and the panel and the dashboard go back and forth
+in one tab. Since 2026-12-19 the import waits from its day (profile.json importDay) until an
+import has run, or whenever files the user put in inbox/ can be imported (panel.import_waits).
 
 "Something to do" is the panel's own judgement, panel.current_step, so each test puts a copy of
 the demo (with `demo` taken off, never anyone's folder) in one of the states current_step knows
@@ -146,12 +147,36 @@ class SetUp(Asks, unittest.TestCase):
         self.assertEqual(self.opens(), "panel")
         self.assertIn('data-view="2"', self.get("/panel")[2])          # the import view
 
-    def test_questions_waiting_open_the_panel(self):
+    def test_questions_waiting_open_the_panel_on_the_import_day(self):
         self.assertTrue(any(x.get("status") == "open" for x in self.asked["decisions"]), "the demo keeps one question open")
         self.questions(open_=True)
+        self.today(self.day_due())
         self.assertEqual(self.step(), 4)
         self.assertEqual(self.opens(), "panel")
         self.assertIn('data-view="3"', self.get("/panel")[2])          # categorize
+
+    def test_mid_month_questions_waiting_open_the_dashboard(self):
+        # 2026-12-19, the maintainer: not asked to import each time the app opens mid-month;
+        # the import is once a month, from its day (profile.json importDay)
+        self.questions(open_=True)
+        self.assertEqual(self.step(), 4)
+        self.assertEqual(self.opens(), "dashboard")
+        self.assertNotIn("window.FIRETOAD_DUE = true;", self.get("/?lang=en")[2])
+
+    def test_the_dashboard_marks_the_import_due(self):
+        self.questions(open_=True)
+        self.today(self.day_due())
+        self.assertIn("window.FIRETOAD_DUE = true;", self.get("/?lang=en")[2])
+
+    def test_an_import_since_the_import_day_is_the_month_done(self):
+        # the demo's last import is 2026-09-06, after its import day, the 1st: September is done
+        self.questions(open_=True)
+        self.today(self.day_due() - datetime.timedelta(days=1))
+        self.assertEqual(self.opens(), "dashboard")
+
+    def day_due(self):
+        """The demo's next import day (the 1st), a month after its last import (2026-09-06)."""
+        return datetime.date(self.pin.year + (self.pin.month == 12), self.pin.month % 12 + 1, 1)
 
     def test_a_statement_to_download_opens_the_panel(self):
         self.today(self.pin + datetime.timedelta(days=70))
@@ -159,9 +184,12 @@ class SetUp(Asks, unittest.TestCase):
         self.assertEqual(self.opens(), "panel")
         self.assertIn('data-view="1"', self.get("/panel")[2])          # get the files
 
-    def test_a_file_nobody_can_name_opens_the_panel(self):
+    def test_a_file_nobody_can_name_waits_for_the_import_day(self):
+        # it stays in the folder and stops nothing (panel.current_step): mid-month it opens nothing
         self.drop("a file nobody can name.txt")
         self.assertEqual(self.step(), 2)
+        self.assertEqual(self.opens(), "dashboard")
+        self.today(self.day_due())
         self.assertEqual(self.opens(), "panel")
 
     def test_a_file_not_read_yet_is_the_import(self):
@@ -171,16 +199,16 @@ class SetUp(Asks, unittest.TestCase):
         self.assertEqual(self.step(read=False), 3)
         self.assertIn(strings.t("en", "reading"), self.get("/panel?lang=en")[2])
 
-    def test_it_is_current_step_that_decides(self):
-        # one judgement of "something to do", the panel's: whatever it says, /open follows
-        real = server.panel.current_step
+    def test_it_is_the_panel_that_decides(self):
+        # one judgement of "the import waits", the panel's: whatever it says, /open follows
+        real = server.panel.import_waits
         try:
-            server.panel.current_step = lambda st, q: 4
+            server.panel.import_waits = lambda root, st, q: True
             self.assertEqual(self.opens(), "panel")
-            server.panel.current_step = lambda st, q: 5
+            server.panel.import_waits = lambda root, st, q: False
             self.assertEqual(self.opens(), "dashboard")
         finally:
-            server.panel.current_step = real
+            server.panel.import_waits = real
 
     # -- what stays as it was
     def test_the_panel_asked_for_by_name_is_the_panel_with_nothing_to_do(self):

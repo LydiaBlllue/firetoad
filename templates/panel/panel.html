@@ -388,13 +388,15 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     view = v;
     document.querySelectorAll('.card.view').forEach(function(c){ c.classList.toggle('show', parseInt(c.getAttribute('data-view'), 10) === v); });
     document.querySelectorAll('#bars a').forEach(function(a){ var i = parseInt(a.getAttribute('data-go'), 10); a.className = i < v ? 'done' : (i === v ? 'on' : ''); });
-    $('stepof').textContent = stepOf.replace('{i}', v).replace('{name}', stepNames[v - 1] || '');
+    // Done (view 3) is the end of step 2, not a step of its own: the bar shows both steps done
+    var sv = Math.min(v, stepNames.length || v);
+    $('stepof').textContent = stepOf.replace('{i}', sv).replace('{name}', stepNames[sv - 1] || '');
     try { history.replaceState(null, '', location.pathname + location.search + '#v' + v); } catch (e) {}
     document.querySelectorAll('.langs-list a').forEach(function(a){ a.hash = 'v' + v; });
     if (v === 2) autoDry();
   }
-  // A step asked for by name: the page loads again, there. 'after' is Done after an import;
-  // 'finish' is Done reached by the answers saved.
+  // A step asked for by name: the page loads again, there. 'finish' is Done reached by the
+  // answers saved (an import ends on its own step, ended()).
   function goTo(tag){ location.hash = tag; location.reload(); }
   // What the page shows is older than the folder or the data (an import has written, files were
   // read while the user was on another step): the next press loads the page again, into the step
@@ -686,16 +688,31 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       resultCard(job.result || {}, true, job.error);
       ihint.textContent = job.error ? T.go_failed : T.go_done;
       if (job.error) head('idle', lookN); else head('done', (job.result || {}).filed || 0);
-      // The result stays until the user has read it (it was on screen 1.8 s): the way on is a
-      // button under it, as it is after a statement is attached.
+      // The result stays where it is (it was on screen 1.8 s once), and the import ends here
+      // (2026-12-19, the maintainer: Continue to a third step was one press too many): the month
+      // said done above it, as Done says it, and the way to the dashboard under it.
       stale = true;
-      if (!job.error) {
-        var on = el('button', 'btn primary big', esc(T.attach_next)); on.type = 'button'; on.id = 'goon';
-        on.onclick = function(){ goTo('after'); };
-        go.parentNode.appendChild(on);
-      }
+      if (!job.error && (job.result || {}).rc !== 1) ended();
     });
   };
+  // The end of the import, on its own step: the Done view's heading from the server (GET
+  // /api/done, panel.done_now) in place of the step's, the bar both steps done, and the
+  // dashboard. The address says Done, so the page loaded again comes back to it.
+  function ended(){
+    var dash = el('a', 'btn primary big', esc(T.open_dash)); dash.id = 'todash';
+    dash.href = base + '/?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '');
+    go.parentNode.appendChild(dash);
+    document.querySelectorAll('#bars a').forEach(function(a){ a.className = 'done'; });
+    try { history.replaceState(null, '', location.pathname + location.search + '#v3'); } catch (e) {}
+    api('GET', '/api/done?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '')).then(function(r){
+      if (!r.ok || !r.data || !r.data.head) return;
+      var box = el('div', 'endhd'); box.id = 'endhd'; box.innerHTML = r.data.head;
+      v2h.style.display = 'none'; ihint.textContent = '';
+      v2h.parentNode.insertBefore(box, v2h);
+      box.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(parseInt(a.getAttribute('data-go'), 10)); }; });
+      hop(box.querySelector('.donehd .toad'));
+    }).catch(function(){});
+  }
   // ---- the questions, drawn here from Q: the look's (to be written with the import), or the
   // ones an earlier import left (saved by Finish)
   // While the page is still to run its look, Q is empty: no card is drawn until the look has ended
@@ -1294,20 +1311,19 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     api('GET', '/api/ping').then(function(){ missed = 0; }).catch(function(){ if (++missed >= 2 && !inWindow) tabNote(T.tab_closed); });
   }, 30000);
   // Where the page lands: the step its address names, else the first thing left to do. show()
-  // then writes the step into the address, so 'after' and 'finish' are read once.
+  // then writes the step into the address, so 'finish' is read once.
   var asked = location.hash.replace('#', '');
-  var landed = asked === 'after' || asked === 'finish' ? 3 : (/^v[1-3]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
+  var landed = asked === 'finish' ? 3 : (/^v[1-3]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
   show(landed);
-  // An import has just ended and this is Done: the toad hops once. Only then — not each time
-  // the page loads on Done.
-  (function(){
-    var toad = document.querySelector('#step5 .donehd .toad');
-    if (!toad || landed !== 3 || (asked !== 'after' && asked !== 'finish')) return;
-    if (!toad.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  // The answers have just been saved and this is Done, or an import has just ended on step 2
+  // (ended()): the toad hops once. Only then — not each time the page loads on Done.
+  if (asked === 'finish') hop(document.querySelector('#step5 .donehd .toad'));
+  function hop(toad){
+    if (!toad || !toad.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     toad.animate([{transform: 'translateY(0) scale(1,1)'}, {transform: 'translateY(4px) scale(1.12,.86)', offset: .18},
       {transform: 'translateY(-18px) scale(.94,1.08)', offset: .5}, {transform: 'translateY(0) scale(1.08,.92)', offset: .82},
       {transform: 'translateY(0) scale(1,1)'}], {duration: 620, easing: 'ease-out'});
-  })();
+  }
 })();
 // How to download: the ? beside an account opens its box over the page; a second press, a press
 // anywhere else or Escape closes it, and one is open at a time (panel.py ask_how, 2026-12-15)

@@ -32,6 +32,7 @@ class TheApp(unittest.TestCase):
         for d in ("findata", "templates"):
             shutil.copytree(os.path.join(_paths.ROOT, d), os.path.join(self.tmp, d))
         self.app = server.App(self.tmp)
+        self.app.import_waits = lambda: False      # the mark beside Monthly import is tested below
         self.settings = os.path.join(layout.state_dir(self.tmp), "settings.json")
 
     def test_nothing_kept_is_nothing_put_into_the_page(self):
@@ -51,6 +52,22 @@ class TheApp(unittest.TestCase):
         self.app.do_view(VIEW)
         out = self.app.with_view(b"<html><head></head><body><div></div><script>const ST = 1;</script></body>")
         self.assertIn('<script>window.FIRETOAD_VIEW = "' + VIEW + '";</script>\n<script>const ST', out)
+
+    def test_the_month_s_import_due_is_said_to_the_page(self):
+        # the dashboard marks "Monthly import" when the import waits (server.import_waits)
+        self.app.import_waits = lambda: True
+        out = self.app.with_view(b"<html><script>x</script>")
+        self.assertIn("<script>window.FIRETOAD_DUE = true;</script>\n<script>x", out)
+        self.app.do_view(VIEW)
+        out = self.app.with_view(b"<html><script>x</script>")
+        self.assertIn('window.FIRETOAD_VIEW = "' + VIEW + '";window.FIRETOAD_DUE = true;</script>', out)
+
+    def test_a_folder_it_cannot_read_has_no_mark(self):
+        def broken():
+            raise OSError("unreadable")
+        self.app.import_waits = broken
+        with self.assertLogs("firetoad.app", "ERROR"):
+            self.assertEqual(self.app.with_view(b"<html><script>x</script>"), b"<html><script>x</script>")
 
     def test_only_the_page_s_own_string_is_kept(self):
         for bad in ('";alert(1)//', "</script><script>", "p=set\n", 3, None, "x" * 4001):
