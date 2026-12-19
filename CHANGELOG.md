@@ -8,6 +8,9 @@
   is unchanged.
 - **FIRE Toad opens where you left it.** Quit on Settings with the sidebar folded, and the next
   launch opens on Settings with the sidebar folded; it used to open on Home every time.
+- **A statement is asked for three days after its closing day, not on the day itself.** A card
+  that closes on the 19th was listed as missing that month's statement on the 19th, before the
+  bank had issued it. Banks post the PDF a day or three after the period ends.
 - **After switching an account to OFX downloads, step 1 names it as before.** It is listed by
   its own name under its bank ("Primary Chequing ·4471" under BMO), not under "OFX" by an
   internal name. The same holds for any bank download of one account.
