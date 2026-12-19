@@ -102,6 +102,43 @@ class FromNowOn(unittest.TestCase):
         self.assertFalse(any(d.get("parser") == "ofx" for d in self.reg()["documents"]))
 
 
+class StepOneNamesTheAccount(FromNowOn):
+    """After the switch, step 1 names the account and its bank, as every screen does: the OFX
+    draft's bank is "OFX" and its document's key "Primary Chequing 4471 OFX" (2026-12-19, testing
+    1.11.4, #242)."""
+
+    def need(self):
+        sys.path.insert(0, os.path.join(_paths.SKILLS, "monthly-import", "scripts"))
+        import status
+        st = status.run(self.tmp, read=False)
+        h, _, _ = panel.need_table("en", st)
+        return st, h
+
+    def test_the_new_document_is_the_accounts_bank(self):
+        with mock.patch("update.run"):
+            add_account.switch_format(self.tmp, "download.ofx", write=True)
+        ofx = next(d for d in self.reg()["documents"] if d.get("parser") == "ofx" and d.get("covers") == ["bmo-chq-4471"])
+        self.assertEqual(ofx["ep"], "BMO")
+        st, h = self.need()
+        row = next(x for x in st["exports"] if x["key"] == ofx["key"])
+        self.assertEqual((row["from"], row["shown"]), ("BMO", "Primary Chequing \u00b74471"))
+        self.assertNotIn('<div class="grp">OFX</div>', h)
+        self.assertNotIn(ofx["key"], h)
+
+    def test_a_register_switched_by_1_11_4_is_named_the_same(self):
+        # written with the reader's bank before the fix: read under the account's own
+        with mock.patch("update.run"):
+            add_account.switch_format(self.tmp, "download.ofx", write=True)
+        reg = self.reg()
+        for d in reg["documents"]:
+            if d.get("parser") == "ofx" and d.get("covers") == ["bmo-chq-4471"]:
+                d["ep"] = "OFX"
+        json.dump(reg, open(layout.path(self.tmp, "accounts.json"), "w", encoding="utf-8"), indent=2)
+        _, h = self.need()
+        self.assertNotIn('<div class="grp">OFX</div>', h)
+        self.assertIn("Primary Chequing \u00b74471", h)
+
+
 class TheCheckReadsIt(FromNowOn):
     """After the switch the check reads the file like any other, and a payee a bank's download
     names alone is a purchase: a new one asked on its card, a known one filed by its category, both

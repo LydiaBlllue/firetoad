@@ -108,6 +108,19 @@ def export_how(lang, inst, kind):
     return e(t(lang, "how_bank_generic", bank=inst))
 
 
+def typed_balance(lang, x, today):
+    """One balance typed by hand (status.py `stated`): the account, the day its balance was last
+    given, where to read it when the register keeps that (`capture`, which app and page — the
+    account's own words, never a default), and the form (2026-12-19, testing 1.11.4: an account
+    kept from a phone app had no date, and the page no longer said where to look)."""
+    name = x.get("shown") or x.get("name") or ""
+    where = (f'<small class="where">{e(t(lang, "capture_where", where=x["capture"]))}</small>'
+             if x.get("capture") else "")
+    return (f'<div class="bal"><b>{e(name)}</b>'
+            f'<small>{e(t(lang, "asof", date=x.get("asof") or t(lang, "never")))}</small>{where}'
+            + balance_form(lang, x["account"], today) + '</div>')
+
+
 def balance_form(lang, key, today):
     """The typed-balance form (balance.py behind it). An account kept from a phone app's screen
     (`capture`) is typed the same way: the app reads no screenshot (2026-12-18, the maintainer:
@@ -152,7 +165,10 @@ def need_table(lang, st, base=""):
             else:
                 line(b["bank"], name, done_said(lang), "done")
     for x in st.get("exports") or []:
-        name = doc_word(lang, x, x.get("kind"))
+        # a bank's download of one account is that account, as on every screen (status.py
+        # `shown`); a broker's file keeps its own word (2026-12-19, testing 1.11.4: after a switch
+        # to OFX the account was "Primary Chequing 4471 OFX" under a heading "OFX")
+        name = x.get("shown") or doc_word(lang, x, x.get("kind"))
         if x["state"] == "ok":
             line(x["from"], name, done_said(lang), "done"); continue
         if x["state"] == "inbox":
@@ -168,14 +184,10 @@ def need_table(lang, st, base=""):
             shown.add(s.get("account"))
             line(inst, name, e(t(lang, "need_balance")), "todo", s.get("account"))
             if s.get("account") in stated:
-                forms.append(f'<div class="bal"><b>{e(name)}</b>'
-                             + balance_form(lang, s.get("account"), today) + '</div>')
+                forms.append(typed_balance(lang, stated[s["account"]], today))
     for x in stated.values():
         if x["account"] not in shown:
-            name = x.get("shown") or x.get("name") or ""
-            forms.append(f'<div class="bal"><b>{e(name)}</b>'
-                         f'<small>{e(t(lang, "asof", date=x.get("asof") or t(lang, "never")))}</small>'
-                         + balance_form(lang, x["account"], today) + '</div>')
+            forms.append(typed_balance(lang, x, today))
     out = by_bank(lang, groups)
     # An account no longer used shows up as a row that asks for something every month: the way to
     # close it, on the dashboard's Accounts page, is said once (2026-12-15; it was a line under

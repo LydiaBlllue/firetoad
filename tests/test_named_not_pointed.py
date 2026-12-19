@@ -26,7 +26,7 @@ KEYS = ("fmt_ask", "fmt_ask_new", "fmt_yes", "fmt_done", "fmt_running", "why_new
         "attach_q", "file_not_removed", "attach_running", "attach_new_running", "attach_added", "bal_go", "bal_go0",
         "q_same_day1", "q_same_days", "q_same_day_acct", "q_same_day_acct_na", "q_do_money", "q_do_money_one",
         "ai_ask", "ai_ask1", "held_reopen", "h_closed", "tool_newer", "tool_migrate", "tool_differs",
-        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q", "none_waiting")
+        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q", "none_waiting", "capture_where")
 # spoken Chinese the app does not write (2026-12-18, the maintainer: 「一起改成正式说法」)
 SPOKEN = re.compile("读不了|只收|不认得|还付了|还有|吧|去检查|手填|拿不到")
 POINTERS = {"zh": re.compile("这个|那个|这种|那种|这些|那些|这几|那几|那天|该|(?<!因)此|其(?!他)|它"),
