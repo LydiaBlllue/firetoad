@@ -123,8 +123,9 @@ def ask_folder(prompt):
 
 
 def ask_choice(text, buttons):
-    """One question with two or three buttons; the button's text comes back. macOS has a dialog;
-    elsewhere the first button is taken, which is always the safe one."""
+    """One question with two or three buttons; the button's text comes back. macOS and Windows
+    have a dialog (Windows: a task dialog, winwindow.ask); elsewhere the first button is taken,
+    which is always the safe one."""
     if sys.platform == "darwin":
         text = text.replace("\\", "\\\\").replace('"', '\\"')   # a folder's name can hold a quote
         bl = ", ".join(f'"{b}"' for b in buttons)
@@ -132,6 +133,9 @@ def ask_choice(text, buttons):
                                                f'default button "{buttons[0]}" with title "{APP_NAME}")'],
                            capture_output=True, encoding="utf-8", errors="replace")
         return r.stdout.strip() if r.returncode == 0 else None
+    if sys.platform.startswith("win"):
+        import winwindow
+        return winwindow.ask(text, buttons, APP_NAME)
     return buttons[0]
 
 
@@ -409,7 +413,25 @@ def relaunch_later(app=None, pid=None, popen=subprocess.Popen):
 
 
 # ---------------------------------------------------------------- main
+def utf8_streams():
+    """Every line this process prints goes out as UTF-8, whatever the system's code page. On
+    Windows the packaged app's output is not a console, so Python picks the code page (cp1252 in
+    English and French): the first "→" or "✗" a script printed stopped the setup with a
+    UnicodeEncodeError (2026-12-13, the first install on Windows 11). A stream that is missing
+    (a windowed app may have none) becomes one that writes nowhere."""
+    for name in ("stdout", "stderr"):
+        s = getattr(sys, name)
+        if s is None:
+            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
+        elif hasattr(s, "reconfigure"):
+            try:
+                s.reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):   # already written to in a way that cannot change
+                pass
+
+
 def main(argv):
+    utf8_streams()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("root", nargs="?", help="the workspace folder (default: the remembered one, or this one)")
     ap.add_argument("--port", type=int, default=0, help="0 picks a free port")
@@ -435,6 +457,11 @@ def main(argv):
     eject_later(a.eject)
     if install_waiting(slog):
         return 0
+    if windows_window(a):
+        import winwindow
+        if winwindow.another_running(os.path.join(support_dir(), "window.pid")):
+            slog.info("opened again; the window already open brought forward")
+            return 0
     root = choose_workspace(a)
     if not root:
         slog.info("no folder chosen; quit")
@@ -521,19 +548,34 @@ def main(argv):
         return 0
 
 
+def windows_window(a):
+    """True when this launch would show the Windows app's own window (winwindow.py)."""
+    return sys.platform.startswith("win") and not a.no_browser and (FROZEN or a.window)
+
+
 def own_window(a, slog, busy):
-    """The packaged Mac app's own window (appwindow.Shell), or None for the browser: `python3
-    app.py`, --no-browser, another system, or a Python without PyObjC's WebKit. --window asks for
-    it from a checkout."""
-    if a.no_browser or sys.platform != "darwin" or not (FROZEN or a.window):
-        return None
-    import appwindow
-    if not appwindow.available():
-        slog.warning("no WebKit in this Python: the browser instead of the window")
+    """The packaged app's own window — appwindow.Shell on a Mac, winwindow.Shell on Windows —
+    or None for the browser: `python3 app.py`, --no-browser, another system, or a system without
+    what the window needs (PyObjC's WebKit; pywebview and the WebView2 runtime). --window asks
+    for it from a checkout."""
+    if a.no_browser or not (FROZEN or a.window):
         return None
     from strings import languages
-    import server
-    return appwindow.Shell(languages.system(), busy, log=server.log)
+    if sys.platform == "darwin":
+        import appwindow
+        if not appwindow.available():
+            slog.warning("no WebKit in this Python: the browser instead of the window")
+            return None
+        import server
+        return appwindow.Shell(languages.system(), busy, log=server.log)
+    if sys.platform.startswith("win"):
+        import winwindow
+        if not winwindow.available():
+            slog.warning("no pywebview or no WebView2 runtime: the browser instead of the window")
+            return None
+        import server
+        return winwindow.Shell(languages.system(), busy, store=support_dir(), log=server.log)
+    return None
 
 
 def run_as_mac_app(serve, reopen):
@@ -575,8 +617,8 @@ def run_as_mac_app(serve, reopen):
 
 def start_failed(e):
     """A launch that raised: its code and traceback in the system log, and — packaged, on macOS,
-    where there is no terminal to read — a dialog that says the code and offers to send it to the
-    maintainer by mail, or to copy it."""
+    where there is no terminal to read, and on Windows — a dialog that says the code and offers to
+    send it to the maintainer by mail, or to copy it."""
     import datetime
     import traceback
     try:
@@ -588,16 +630,22 @@ def start_failed(e):
     except Exception:
         rep = {"code": "FT-START-" + type(e).__name__, "text": f"{type(e).__name__}: {e}", "message": str(e)}
     print("  ✗ " + rep["text"].replace("\n", "\n    "), flush=True)
-    if FROZEN and sys.platform == "darwin":
+    if FROZEN and sys.platform in ("darwin", "win32"):
         from strings import t, languages
         lang = languages.system()
         # the same two ways as the flag on a page (panel.bug_flag): to the maintainer by mail, or copied
         send, copy = t(lang, "bug_send"), t(lang, "err_copy")
         said = ask_choice(t(lang, "err_start", code=rep["code"], message=rep["message"]), [send, copy, t(lang, "quit")])
         if said == send and rep.get("mail"):
-            subprocess.run(["open", rep["mail"]])
+            if sys.platform == "darwin":
+                subprocess.run(["open", rep["mail"]])
+            else:
+                webbrowser.open(rep["mail"])
         elif said == copy:
-            subprocess.run(["pbcopy"], input=rep["text"].encode("utf-8"))
+            if sys.platform == "darwin":
+                subprocess.run(["pbcopy"], input=rep["text"].encode("utf-8"))
+            else:   # clip.exe reads UTF-16 with its mark
+                subprocess.run(["clip"], input=("\ufeff" + rep["text"]).encode("utf-16-le"))
     return 1
 
 

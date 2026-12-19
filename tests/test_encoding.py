@@ -94,3 +94,83 @@ class EveryTextOpenNamesItsEncoding(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ------------------------------------------------------------------ what the app prints
+CORE = [os.path.join(_paths.ROOT, ".claude", "skills", d, "scripts")
+        for d in ("update-dashboard", "setup", "local-app", "monthly-import", "fetch-statements")]
+# the window's own thread, after the server stopped: it has nobody to `say` to
+SHELL = {("appwindow.py", "work"), ("winwindow.py", "work")}
+
+
+def stray_prints(src):
+    """Line numbers of print() outside a script's main() and its `if __name__` block. The app runs
+    these scripts in its own process, where a line reaches the user only through `say`: a print
+    goes to an output the user never sees, and on Windows it stopped the setup on its first "→"
+    (2026-12-13)."""
+    out = []
+
+    def walk(node, fn):
+        for ch in ast.iter_child_nodes(node):
+            where = fn
+            if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                where = ch.name
+            elif isinstance(ch, ast.If) and "__name__" in ast.unparse(ch.test):
+                where = "main"
+            if (isinstance(ch, ast.Call) and isinstance(ch.func, ast.Name) and ch.func.id == "print"
+                    and where != "main"):
+                out.append((where, ch.lineno))
+            walk(ch, where)
+    walk(ast.parse(src), None)
+    return out
+
+
+class TheCoreSpeaksThroughSay(unittest.TestCase):
+    def test_no_core_script_prints_outside_its_main(self):
+        bad = []
+        for d in CORE:
+            for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+                if f.endswith(".py"):
+                    src = open(os.path.join(d, f), encoding="utf-8").read()
+                    bad += [f"{f}:{ln} in {fn}()" for fn, ln in stray_prints(src) if (f, fn) not in SHELL]
+        self.assertEqual(bad, [], "say it through `say` (verbs.speaker), or print it in main()")
+
+    def test_the_guard_sees_a_print_in_a_helper_and_lets_main_print(self):
+        src = ("def helper(root):\n    print('  → x')\n\n"
+               "def main(argv):\n    print('ok')\n\n"
+               "if __name__ == '__main__':\n    print('ok')\n")
+        self.assertEqual(stray_prints(src), [("helper", 2)])
+
+
+class TheAppPrintsUtf8(unittest.TestCase):
+    """What the packaged Windows app met: an output in the system's code page."""
+
+    def setUp(self):
+        import io
+        import sys
+        self.sys, self.io = sys, io
+        self.saved = sys.stdout, sys.stderr
+        self.addCleanup(self.restore)
+
+    def restore(self):
+        self.sys.stdout, self.sys.stderr = self.saved
+
+    def test_an_arrow_goes_out_where_the_code_page_would_refuse_it(self):
+        import app
+        raw = self.io.BytesIO()
+        self.sys.stdout = self.io.TextIOWrapper(raw, encoding="cp1252")
+        self.sys.stderr = self.io.TextIOWrapper(self.io.BytesIO(), encoding="cp1252")
+        with self.assertRaises(UnicodeEncodeError):   # the failure, as it was
+            print("  → USER.md", flush=True)
+        app.utf8_streams()
+        print("  → USER.md · ✗", flush=True)
+        # (Windows ends the line with \r\n: the line itself is what is asked about)
+        self.assertEqual(raw.getvalue().decode("utf-8").rstrip("\r\n"), "  → USER.md · ✗")
+
+    def test_a_missing_output_becomes_one_that_writes_nowhere(self):
+        import app
+        self.sys.stdout = self.sys.stderr = None
+        app.utf8_streams()
+        print("  → nowhere", flush=True)
+        self.assertEqual(self.sys.stdout.encoding, "utf-8")
+        self.sys.stdout.close(); self.sys.stderr.close()

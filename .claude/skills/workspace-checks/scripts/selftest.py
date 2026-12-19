@@ -334,9 +334,7 @@ def m_guard_data(r):
     import importlib
     import scaffold
     importlib.reload(scaffold)
-    import contextlib, io
-    with contextlib.redirect_stdout(io.StringIO()):
-        scaffold.keep_private(r, "2026-11-01")
+    scaffold.keep_private(r, "2026-11-01", lambda *a, **k: None)
     if "findata/" not in open(os.path.join(r, ".gitignore"), encoding="utf-8").read().splitlines():
         return "setup did not add findata/ to .gitignore"
     prof = layout.rel("profile.json")
