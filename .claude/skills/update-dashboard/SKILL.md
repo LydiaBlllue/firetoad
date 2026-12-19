@@ -1,12 +1,12 @@
 ---
 name: update-dashboard
-description: Run the monthly data import for this workspace — one local command (update.py) reads inbox/, parses the bank and broker statements, updates findata/, rebuilds the dashboard, archives the originals and appends the update record; you read its summary and settle only what a program cannot. Use whenever the user says "update dashboards" (or 更新看板, or the older 更新仪表盘), drops new statements in inbox/, or asks what changed this month; also on their import day (profile.json `importDay`). Carries the order the steps have to happen in and the mistakes each one has already caused — a "-2" suffix that is a second account at one bank and a duplicate at another, a merchant guessed into the wrong category, a half-covered month dragging the baseline down, and nine statements that finished syncing after the inbox had already been read.
+description: Run the monthly data import for this workspace — one local command (update.py) reads inbox/, parses the bank and broker statements, updates findata/, rebuilds the dashboard, archives the originals and appends the update record; you read its summary and settle only what a program cannot. Use whenever the user says "update dashboards" (or 更新看板, or the older 更新仪表盘), drops new statements in inbox/, or asks what changed this month; also on their import day (profile.json `importDay`). Carries the order the steps have to happen in and the trap each source has.
 ---
 
 # Update the dashboard
 
-This skill is the ORDER. `CLAUDE.md` holds the definitions — what counts as income, what is in
-the Portfolio, which months are comparable — and it stays there because those are needed whenever
+This skill is the ORDER. `FINANCE.md` holds the definitions — what counts as income, what is in
+the Portfolio, which months are comparable — and they stay there because they are needed whenever
 the dashboard is touched, not only at import time. Read both.
 
 Every warning below is here because it already went wrong once. None of them are hypothetical.
@@ -89,7 +89,7 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   Money out that was lent to someone is answered `--set 3="Lent|<who>"`: the row is typed `Lent`
   and the borrower's loan is found by that name, or made (`confirm.lend`).
 - **The record.** It has appended one to `imports.json` — `files`, `changed`, `noticed`,
-  `judged`, `asked` — and the report to the user is that record read out. Add to it what you
+  `judged`, `asked`, `seconds` — and the report to the user is that record read out. Add to it what you
   decided by hand; never write the report in the chat first.
 
 One step goes online: after the write, `prices.py` fetches the benchmark `rules.json` names
@@ -146,9 +146,7 @@ statement of an account the user typed at setup (2026-11-29): `add_account.py .`
 accounts it could be, the user says which — or that it is a new account — and
 `add_account.py . --attach KEY --write` (or `--new --write`) does it; never choose for them. An
 attached statement's balance replaces the typed one, older or not, and the difference is said.
-Do not infer an account from a filename
-that does not match a known pattern — `LIGHTHOUSE PUBLICATION` was read as a subscription because
-the name looked like one, and it was a shop selling notebooks.
+Never infer an account from a filename: `identify.py` names a file by what it says.
 
 It fingerprints **both `inbox/` and `findata/`** by content hash. Two different things move
 under a long run, and they fail differently:
@@ -209,13 +207,14 @@ when an account nothing delivers is left unexplained.
 - **At one bank a `-2` is a different ACCOUNT**: its chequing and savings statements arrive as
   `<Month D, YYYY>.pdf` and `<Month D, YYYY>-2.pdf` in the same batch, and deleting the `-2`
   file deletes a ledger. `accounts.json` says which documents share a filename pattern.
-- **At another bank a `-2` is a byte-identical DUPLICATE.** Delete it. Preflight decides by
+- **At another bank a `-2` is a byte-identical DUPLICATE.** On the user's word, take it out
+  with `trash.py . "<file>"` (to the computer's Trash, never for good). Preflight decides by
   hashing, never by trusting the name: an identical pair that classifies as two documents means
   one of them never arrived; a pair that classifies as one is a copy.
 
 The user's own banks, and what each one does, are in `USER.md`.
 
-**Two more that have already caused a wrong number:**
+**Three more that have already caused a wrong number:**
 
 - Debit-card purchases on a chequing statement are spending. They stay in that account's ledger
   for the balance chain **and** get a second row in `spending.csv` carrying that account's
@@ -250,9 +249,9 @@ owned elsewhere:
 - `accounts.json` — every `balance` / `asof`. Lint **D14** re-derives all of them from
   `banks.json`, `holdings_latest.csv` and `foreign.json` and fails on drift.
 
-A new account or a new statement means **one** edit now, not three: add a row to `accounts`, and
-a row to `documents` if it produces a file. `SOURCES` is derived from it, and `SUBMITTED` has to
-gain the same key.
+A new account or a new statement means **one** edit: a row in `accounts`, and a row in
+`documents` if it produces a file. Every constant the page reads about it is derived at rebuild
+(T1).
 
 Then `--reseed`, so the dashboard rebuild in Step 4 is checked against what you just wrote rather
 than against what was there this morning.
@@ -313,7 +312,9 @@ width while the drawing inside is scaled to the height and centred — the box g
 1434px and the picture stays at 638px. The first version of this check compared bounding rects and
 called that healthy. It now compares `viewBox width x getScreenCTM().a`.
 
-Open a browser yourself only when you changed how something *looks* and want to see it.
+Open a browser yourself only when you changed how something *looks* and want to see it — and
+open it through the app (`python3 app.py`): a page opened from disk shows only the line to open
+it there (DESIGN.md §4).
 
 ---
 
@@ -335,7 +336,7 @@ Keep the original filename after the tag — it carries the statement date.
 The report is not written in the chat first. It is **one record appended to
 `findata/history/imports.json`** — `update.py` appends it, with what it filed, changed, noticed, judged
 and asked; you add what you settled by hand — and the message to the user is that record read
-out. Five parts, in this order — the same five keys of the record:
+out. Six parts, in this order — the six keys of the record:
 
 1. **`changed`** — net worth: label, from, to. Since 2026-12-10 nothing else: a month's
    spending before → after grew because a statement filled in more of the month, not because
@@ -372,6 +373,6 @@ the Accounts page reads what arrives each month from there.
 
 ## Where things live
 
-`FINANCE.md` the money logic · `DESIGN.md` how it looks · `CLAUDE.md` definitions, sources,
-investment rules · `findata/` the only source of truth · `.claude/skills/workspace-checks/` the
+`FINANCE.md` the money logic and its definitions · `DESIGN.md` how it looks · `CLAUDE.md` the
+data, its layers and the chat's scripts · `findata/` the only source of truth · `.claude/skills/workspace-checks/` the
 checkers.

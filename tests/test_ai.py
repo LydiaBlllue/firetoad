@@ -151,6 +151,39 @@ class Calls(unittest.TestCase):
         ai._post = lambda url, headers, body: {"stop_reason": "max_tokens", "content": [{"type": "thinking", "thinking": "…"}]}
         self.assertEqual(ai.exchange(self.ws, "s", "u"), ("", True))
 
+    def test_a_refusal_is_a_failure_not_an_empty_answer(self):
+        # Claude Haiku 5.5's safety classifiers decline with HTTP 200 and no server-side fallback:
+        # the batch fails with its reason logged, and is not marked answered, so it is asked again
+        ai.save_settings(self.ws, {"provider": "claude"})
+        ai._post = lambda url, headers, body: {"stop_reason": "refusal", "stop_details": {"category": "general_harms"},
+                                               "content": [], "usage": {"input_tokens": 90, "output_tokens": 3}}
+        found, info = ai.suggest_many(self.ws, ["A CAFE", "B MARKET"])
+        self.assertEqual((found, info["error"], info["answered"]), ({}, "error", []))
+        with open(os.path.join(ai.layout.state_dir(self.ws), "log", "ai.jsonl"), encoding="utf-8") as fh:
+            self.assertIn("refusal general_harms", json.loads(fh.readlines()[-1])["error"])
+
+    def test_the_claude_batch_asks_for_its_shape_and_the_log_keeps_the_tokens(self):
+        ai.save_settings(self.ws, {"provider": "claude"})
+        sent = []
+
+        def fake(url, headers, body):
+            sent.append(body)
+            return {"stop_reason": "end_turn", "content": [{"type": "text", "text": '{"1": "Dining", "2": "Grocery"}'}],
+                    "usage": {"input_tokens": 120, "output_tokens": 40, "service_tier": "standard"}}
+        ai._post = fake
+        found, _ = ai.suggest_many(self.ws, ["A CAFE", "B MARKET"])
+        self.assertEqual(found, {"A CAFE": "Dining", "B MARKET": "Grocery"})
+        schema = sent[0]["output_config"]["format"]["schema"]
+        self.assertEqual((schema["required"], schema["properties"]["1"]["enum"]), (["1", "2"], list(ai.CATEGORIES)))
+        with open(os.path.join(ai.layout.state_dir(self.ws), "log", "ai.jsonl"), encoding="utf-8") as fh:
+            self.assertEqual(json.loads(fh.readlines()[-1])["usage"], {"input_tokens": 120, "output_tokens": 40})
+
+    def test_other_services_get_no_output_config(self):
+        self.other()
+        self.reply = '{"1": "Dining", "2": "Grocery"}'
+        ai.suggest_many(self.ws, ["A CAFE", "B MARKET"])
+        self.assertNotIn("output_config", self.calls[-1][2])
+
     def refuse(self, code, body):
         def refused(url, headers, text):
             self.calls.append(url)

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The dashboard opens in the app.** Opened any other way — double-clicked from the folder, or
+  from a copy synced to another device — it now shows only a line asking you to open it in FIRE
+  Toad, instead of a read-only page with its controls greyed out. The live demo on the website
+  is unchanged.
+- **FIRE Toad opens where you left it.** Quit on Settings with the sidebar folded, and the next
+  launch opens on Settings with the sidebar folded; it used to open on Home every time.
 - **After switching an account to OFX downloads, step 1 names it as before.** It is listed by
   its own name under its bank ("Primary Chequing ·4471" under BMO), not under "OFX" by an
   internal name. The same holds for any bank download of one account.

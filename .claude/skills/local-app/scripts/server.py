@@ -65,6 +65,9 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh" | "fr"…}         Settings › Language on the dashboard: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
+  POST /api/view           {"view": "p=set&ym=…"}       where the reader was on the dashboard, kept in
+                                                        .firetoad/settings.json and put into the page the next
+                                                        launch serves (App.with_view)
   POST /api/open-log       —                            shows the app's log in the file manager
   GET  /api/setup          wizard.state()               the setup screens, drafted from inbox/ (demo folders)
   POST /api/setup          wizard.apply(answers, write) the answers file, scaffold, rebuild, first import (a job)
@@ -1048,6 +1051,50 @@ class App:
         log.info("setup %s", "skipped" if skip else "asked for again")
         return {"skipped": skip}
 
+    # Where the reader was on the dashboard — the page, the month, the sidebar folded, the ages on
+    # Drawdown (2026-12-18). The page keeps it in its address and in the browser's storage, and a
+    # browser keeps that storage per address: the app takes a free port at every launch, so every
+    # launch was a new address and opened on Home. So the app keeps it, under "view" in
+    # .firetoad/settings.json, as the page wrote it (its own "#…" string, without the #), and puts
+    # it into the dashboard as it is sent (with_view). Not data: findata/ is not touched.
+    VIEW = re.compile(r"[A-Za-z0-9_.~*'()!%=&-]{0,4000}")
+
+    def view(self):
+        try:
+            with open(self._settings_file(), encoding="utf-8") as fh:
+                v = json.load(fh).get("view")
+        except (OSError, ValueError, AttributeError):
+            return ""
+        return v if isinstance(v, str) and self.VIEW.fullmatch(v) else ""
+
+    def do_view(self, view):
+        if not isinstance(view, str) or not self.VIEW.fullmatch(view):
+            raise ValueError("view must be the page's own address state, at most 4000 characters")
+        if view == self.view():
+            return {"view": view}
+        sp = self._settings_file()
+        try:
+            with open(sp, encoding="utf-8") as fh:
+                allset = json.load(fh)
+        except (OSError, ValueError):
+            allset = {}
+        allset["view"] = view
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        tmp = sp + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(allset, fh, indent=2, ensure_ascii=False)
+        layout.replace(tmp, sp)
+        return {"view": view}
+
+    def with_view(self, page):
+        """The dashboard as it is sent, with the view kept last time before its first script."""
+        html = page.decode("utf-8") if isinstance(page, bytes) else page
+        at = html.find("<script")
+        v = self.view()
+        if at < 0 or not v:
+            return page
+        return html[:at] + "<script>window.FIRETOAD_VIEW = " + json.dumps(v) + ";</script>\n" + html[at:]
+
     def do_setup(self, answers):
         if not isinstance(answers, dict):
             raise ValueError("answers has to be an object")
@@ -1203,7 +1250,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 # browser. The page never has the choice built in (DESIGN.md §5b″).
                 if not languages.known(q.get("lang", [None])[0]):
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
-                return self._send(200, app.dressed(open(p, "rb").read(), q["lang"][0]))
+                return self._send(200, app.dressed(app.with_view(open(p, "rb").read()), q["lang"][0]))
             if path == "/open":
                 return self._send(302, b"", extra=(("Location", app.base + app.opens_on(q)),))
             if path == "/panel" and app.is_demo():
@@ -1360,6 +1407,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
                     return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused")}, t0)
                 return self._json(200, True, verbs.public(res), t0)
+            elif path == "/api/view":
+                return self._json(200, True, app.do_view(body.get("view")), t0)
             elif path == "/api/lang":
                 if not languages.known(body.get("lang")):
                     raise ValueError("lang must be one of " + ", ".join(languages.CODES))
