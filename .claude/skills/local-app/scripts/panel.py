@@ -413,16 +413,13 @@ def drop_zone(lang, st, root):
     for r in files:
         n = r["name"]
         rm = f'<td class="rm">{remove_btn(lang, n)}</td>'
-        if r.get("already"):
-            # imported before: grey, said as what it is and that nothing is recorded twice, and
-            # left out of what is ready (2026-12-19, the maintainer chose it from three drawn)
-            said = doc_label(lang, r["doc"], reg.get("accounts") or []) if r["doc"] else r["label"]
-            items.append(f'<tr class="never" data-check-file="never"><td>{e(n)}</td><td class="is">{e(said)}'
-                         f'<small>{e(t(lang, "file_already", date=strings.day(lang, r["end"])))}</small></td>{rm}</tr>')
-            continue
         if r["label"]:
             ready += 1
             more = export_new(lang, r, reg, fresh, shown) if identify.export_of(r["doc"] or {}) else ""
+            if r.get("already"):
+                # imported before: said beside the file, that nothing is recorded twice (2026-12-19,
+                # the maintainer chose it from three drawn); the import reads it as always
+                more += f'<small>{e(t(lang, "file_already", date=strings.day(lang, r["end"])))}</small>'
             said = doc_label(lang, r["doc"], reg.get("accounts") or []) if r["doc"] else r["label"]
             items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(said)}{more}</td>{rm}</tr>')
         elif r["code"] == "new_export" and export_label(lang, r["path"]):

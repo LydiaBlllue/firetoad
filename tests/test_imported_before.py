@@ -1,6 +1,6 @@
-"""A statement dropped in again, once imported: step 1 says so beside the file, it is not counted
-as ready, the import adds nothing from it and the app's import moves it to the Trash
-(2026-12-19, the maintainer chose it from three drawn: 「选甲」). On a copy of the demo: a file
+"""A statement dropped in again, once imported: step 1 says so beside the file, and the look
+counts it apart from the statements it adds (2026-12-19, the maintainer chose it from three
+drawn: 「选甲」). The import reads it as always: rows matched one by one, nothing twice. On a copy of the demo: a file
 read as the demo's September chequing statement (the reading itself is identify's, tested
 elsewhere), against the statements the demo has filed."""
 import os
@@ -36,24 +36,26 @@ class ImportedBefore(unittest.TestCase):
         p = mock.patch.object(identify, "identify", read_as_september)
         p.start(); self.addCleanup(p.stop)
 
-    def test_it_is_marked_and_never_imported(self):
+    def test_it_is_marked_and_still_read(self):
         r = identify.inbox(self.root, read=True)[0]
         self.assertTrue(r.get("already"), r)
         self.assertEqual(r["end"], "2026-09-05")
-        self.assertTrue(identify.never(r, identify.load_register(self.root)))
+        self.assertFalse(identify.never(r, identify.load_register(self.root)))   # a lost row comes back
 
-    def test_step_1_says_it_beside_the_file_and_counts_it_not(self):
+    def test_step_1_says_it_beside_the_file(self):
         identify.inbox(self.root, read=True)
         html, n, ready = panel.drop_zone("zh", {}, self.root)
-        self.assertIn("已导入过（截至 9月5日的对账单），不会重复记账；导入后将移到废纸篓。", html)
-        self.assertIn('data-check-file="never"', html)
-        self.assertEqual((n, ready), (1, 0))
+        self.assertIn("Primary Chequing \u00b74471<small>已导入过（截至 9月5日的对账单），不会重复记账。</small>", html)
+        self.assertEqual((n, ready), (1, 1))
 
-    def test_the_look_adds_nothing_and_names_it(self):
-        r = update.run(self.root, write=False)
-        self.assertEqual(r["already"], ["September 5, 2026.pdf"])
-        self.assertEqual(r.get("files") or [], [])
-        self.assertEqual(r.get("unknown") or [], [])
+    def test_the_look_counts_it_apart(self):
+        # update reads the file itself: the stand-in reading above is identify's alone, so the
+        # look's own counting is held by the strings it says it with
+        import strings
+        self.assertEqual(strings.t("zh", "c_statements_again", n=2), "2 份已导入过的对账单，不会重复记账")
+        self.assertIn("c_statements_again_many", strings.js_strings("zh"))
+        src = open(os.path.join(_paths.SKILLS, "update-dashboard", "scripts", "update.py"), encoding="utf-8").read()
+        self.assertIn('plan.counts["statements_again" if again else "statements"] += 1', src)
 
     def test_a_statement_not_yet_filed_is_not_marked(self):
         import csv

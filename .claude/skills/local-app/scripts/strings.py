@@ -118,6 +118,8 @@ S = {
     "r_counts": {"en": "In them", "zh": "包含", "fr": "Contenu"},
     "c_statements_one": {"en": "{n} statement", "zh": "{n} 份对账单", "fr": "{n} relevé"},
     "c_statements_many": {"en": "{n} statements", "zh": "{n} 份对账单", "fr": "{n} relevés"},
+    "c_statements_again_one": {"en": "{n} statement imported before, nothing recorded twice", "zh": "{n} 份已导入过的对账单，不会重复记账", "fr": "{n} relevé déjà importé, rien d’inscrit deux fois"},
+    "c_statements_again_many": {"en": "{n} statements imported before, nothing recorded twice", "zh": "{n} 份已导入过的对账单，不会重复记账", "fr": "{n} relevés déjà importés, rien d’inscrit deux fois"},
     "c_ledger rows": {"en": "{n} account rows", "zh": "{n} 行账户流水", "fr": "{n} lignes de compte"},
     "c_purchases": {"en": "{n} purchases", "zh": "{n} 笔消费", "fr": "{n} achats"},
     "c_refunds_one": {"en": "{n} refund", "zh": "{n} 笔退款", "fr": "{n} remboursement"},
@@ -334,7 +336,7 @@ S = {
     "need_missing": {"en": "Missing {what}", "zh": "缺少 {what}", "fr": "Manquant\u202f: {what}"},
     "file_asks": {"en": "Which account?", "zh": "请选择账户", "fr": "Quel compte\u202f?"},
     "file_never": {"en": "Will not be imported", "zh": "不会导入", "fr": "Ne sera pas importé"},
-    "file_already": {"en": "Imported before (statement to {date}); nothing is recorded twice. The file goes to the Trash after the import.", "zh": "已导入过（截至 {date}的对账单），不会重复记账；导入后将移到废纸篓。", "fr": "Déjà importé (relevé jusqu’au {date}) ; rien n’est inscrit deux fois. Le fichier ira à la corbeille après l’import."},
+    "file_already": {"en": "Imported before (statement to {date}); nothing is recorded twice.", "zh": "已导入过（截至 {date}的对账单），不会重复记账。", "fr": "Déjà importé (relevé jusqu’au {date}) ; rien n’est inscrit deux fois."},
     "file_never_bin": {"en": "It goes to the Trash after the import.", "zh": "导入后将移到废纸篓。", "fr": "Il ira à la corbeille après l’import."},
     "file_later": {"en": "Cannot be read yet", "zh": "暂时无法读取", "fr": "Illisible pour l’instant"},
     "done_binned": {"en": "Moved to the Trash, as they cannot be imported: {files}.",
@@ -485,6 +487,7 @@ S.update({
     "src_to2": {"en": "{acct} statement to {date}, {date2}", "zh": "{acct} 对账单（截至 {date}），{date2}",
                 "fr": "Relevé {acct} jusqu’au {date}, {date2}"},
     "src_again": {"en": " (filed before)", "zh": "（曾提交过）", "fr": " (déjà déposé)"},
+    "src_to_again": {"en": "{acct} statement to {date} (filed before)", "zh": "{acct} 对账单（截至 {date}，曾提交过）", "fr": "Relevé {acct} jusqu’au {date} (déjà déposé)"},
     # Finder's names for the home folders, as a notification says where the folder was made
     "finder_Documents": {"en": "Documents", "zh": "文稿", "fr": "Documents"},
     "finder_Desktop": {"en": "Desktop", "zh": "桌面", "fr": "Bureau"},
@@ -604,7 +607,7 @@ JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_state
         "attach_running", "attach_done", "attach_done_none", "attach_later", "attach_added", "attach_next",
         "q_pay_stub_next", "save")
 JS_KEYS += ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "refused_format_na")
-JS_KEYS += ("src_again",)
+JS_KEYS += ("src_again", "src_to_again", "c_statements_again")
 JS_KEYS += ("list_sep", "comma", "sentence_gap", "label_colon", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
          *(f"month_{i}" for i in range(1, 13)))
 

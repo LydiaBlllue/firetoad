@@ -547,7 +547,6 @@ class Plan:
         self.only = None                                # the look's content hashes, for the app's write
         self.later = []                                 # files that came after the look (only=)
         self.seen = []                                  # the content hashes this run read
-        self.already = []                               # statements imported before (identify.mark_already)
         self.untyped = []
         self.credits = []
         self.rewards = []                               # rewards.csv rows: cash back a card paid
@@ -632,11 +631,6 @@ def classify_inbox(ws, plan):
             plan.delete.append(r["path"])
             continue
         seen.add(r["sha"])
-        # imported before, every account it carries: nothing to add, and never filed again; the
-        # app's import moves it to the Trash (bin_unreadable), the chat says so (2026-12-19)
-        if r.get("already"):
-            plan.already.append(name)
-            continue
         doc = r["doc"]
         if doc is None and base in plan.hand:
             key = plan.hand[base].get("doc")
@@ -847,7 +841,7 @@ def plan_statement(ws, plan, path, doc):
     # does not is held with its reason, alone: its account's other statements, every other
     # account and every other file go on (1.4.0, R2 and R5). Decided before any row of it is
     # planned, so a held file leaves nothing behind.
-    recs = {}
+    recs, before = {}, set()                       # before: the parts statements.csv already has
     for part in parts:
         acc = ws.account_for(doc, part.get("account"))
         # A statement that runs past the day its account was closed is held (held_closed). One
@@ -862,6 +856,7 @@ def plan_statement(ws, plan, path, doc):
         plan.statements.extend(unrecorded(ws, plan, acc))
         books = statements_now(ws, plan)
         if any(r["account"] == rec["account"] and r["statement"] == rec["statement"] for r in books):
+            before.add(id(part))
             continue                               # the same statement again: filed as "already", its row kept
         bad = statements.fits(books, rec) or ledger_overlap(ws, plan, acc, rec)
         if bad:
@@ -921,9 +916,13 @@ def plan_statement(ws, plan, path, doc):
             plan.bank[acc["name"]] = (round(float(closing), 2), p_end.isoformat(), acc.get("side") == "liability")
         plan.filed[pdoc["key"]].add(month)
         filed_any = True
-        plan.counts["statements"] += 1
-        plan.file(f"{ws.doc_name(pdoc)} statement to {short(p_end)}" + (" (again)" if redrop else ""),
-                  "upd.rec.f_statement_again" if redrop else "upd.rec.f_statement", doc=ws.doc_name(pdoc), upto=p_end.isoformat())
+        # a statement imported before is counted apart, so the look does not say it adds one
+        # (2026-12-19: two dropped again were "2 statements" to add); its rows are still matched
+        # one by one, and any a ledger lost since comes back
+        again = redrop or id(part) in before
+        plan.counts["statements_again" if again else "statements"] += 1
+        plan.file(f"{ws.doc_name(pdoc)} statement to {short(p_end)}" + (" (again)" if again else ""),
+                  "upd.rec.f_statement_again" if again else "upd.rec.f_statement", doc=ws.doc_name(pdoc), upto=p_end.isoformat())
         plan.reach = max(plan.reach, p_end.isoformat())
     if not filed_any:
         plan.archive.pop()
@@ -2041,7 +2040,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         say("\n  --- STOP ---")
         for s in plan.stopped:
             say(f"  ✗ {s}")
-    summary.update(later=plan.later, seen=plan.seen, already=plan.already)
+    summary.update(later=plan.later, seen=plan.seen)
     summary.update(files=plan.files, by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
                    stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
@@ -2059,9 +2058,6 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         afterwrite.rebuild(root)
         afterwrite.reseed(root)
         say(f"  card interest recorded for {len(plan.interest)} statement(s) already filed.")
-    if plan.already:
-        say("  imported before, so not again: " + ", ".join(plan.already)
-            + ("" if leave_unnamed else " (take them out of inbox/)"))
     if not (plan.archive or plan.delete):
         say("  nothing to import.")
         if write and leave_unnamed:

@@ -735,8 +735,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   function srcSay(src){
     var m = /^(.*) statement to ([A-Z][a-z]{2}) (\d+)(?:, ([A-Z][a-z]{2}) (\d+))?( \(again\))?$/.exec(src || '');
     if (!m || !MON[m[2]]) return src;
-    return (m[4] && MON[m[4]] ? fmtS(T.src_to2, {acct: m[1], date: mdSay(MON[m[2]], m[3]), date2: mdSay(MON[m[4]], m[5])})
-      : fmtS(T.src_to, {acct: m[1], date: mdSay(MON[m[2]], m[3])})) + (m[6] ? T.src_again : '');
+    if (m[4] && MON[m[4]]) return fmtS(T.src_to2, {acct: m[1], date: mdSay(MON[m[2]], m[3]), date2: mdSay(MON[m[4]], m[5])}) + (m[6] ? T.src_again : '');
+    return fmtS(m[6] ? T.src_to_again : T.src_to, {acct: m[1], date: mdSay(MON[m[2]], m[3])});
   }
   function acctOf(src){ var m = /^(.*) statement to /.exec(src || ''); return m ? m[1] : srcSay(src); }
   // a real minus before the dollar sign, −$61, never $-61 (DESIGN.md 5b′)
