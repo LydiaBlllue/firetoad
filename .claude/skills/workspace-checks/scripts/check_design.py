@@ -14,6 +14,7 @@ import re, sys, os, json
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "update-dashboard", "scripts"))
 import layout                                                   # where each findata file lives
+from rebuild import DECL                                        # how the page declares a built constant
 import languages                                                # the languages every string table holds
 
 RELEASE = False     # set by --release: S14 is an error only before a release
@@ -55,7 +56,7 @@ def css_var(css, name, default=None):
 
 def js_strings(src):
     """String literals that can reach the screen. Skips the giant data constants."""
-    body = re.sub(r'^const (SPENDING|CHEQUING|INVEST|DATA|WSINC|WSDEP|SUBMITTED) = .*?;$',
+    body = re.sub(DECL + r'(SPENDING|CHEQUING|INVEST|DATA|WSINC|WSDEP|SUBMITTED) = .*?;$',
                   '', src, flags=re.M | re.S)
     out = []
     for m in re.finditer(r'"((?:[^"\\\n]|\\.){8,})"|\'((?:[^\'\\\n]|\\.){8,})\'|`((?:[^`\\]|\\.){8,}?)`', body):
@@ -137,7 +138,6 @@ CATS = [("reconcile", "does the money add up on its own terms"),
         ("hygiene",   "is the data itself clean"),
         ("conform",   "does it still follow DESIGN.md")]
 CAT_ORDER = [c[0] for c in CATS]
-CAT_LABEL = {c[0]: c[1] for c in CATS}
 
 
 def render(title, F, verbose=False):
@@ -354,7 +354,9 @@ def check(path):
             # Same disease as S6: CLAUDE.md said 15, the public CLAUDE.md said 16, rebuild.py
             # derived 17. The list of names drifts the same way, so both are read from the script.
             rb = os.path.join(root, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
-            for doc in ("CLAUDE.md", "README.md"):
+            # The constants list moved from CLAUDE.md to .claude/rules/developing.md (2026-12-14);
+            # CLAUDE.md stays in the loop so a list put back there is checked too.
+            for doc in ("CLAUDE.md", ".claude/rules/developing.md", "README.md"):
                 dp = os.path.join(root, doc)
                 if not (os.path.exists(rb) and os.path.exists(dp)):
                     continue
@@ -397,8 +399,12 @@ def check(path):
                 # it still said 21 and 24 an hour after the table reached 26 (2026-09-09).
                 # A separate variable: `rd` is what S4 resolves paths out of further down, and
                 # folding CLAUDE.md into it made every backticked word in that file a README path.
-                extra = os.path.join(root, "CLAUDE.md")
-                adv = rd + ("\n" + open(extra, encoding="utf-8").read() if os.path.exists(extra) else "")
+                # Since 2026-12-14 the tool's own notes are in .claude/rules/developing.md, read too.
+                adv = rd
+                for extra in (os.path.join(root, "CLAUDE.md"),
+                              os.path.join(root, ".claude", "rules", "developing.md")):
+                    if os.path.exists(extra):
+                        adv += "\n" + open(extra, encoding="utf-8").read()
                 fm = re.search(r'<!--\s*LINT:FAULTS\s+n=(\d+)\s*-->', adv)
                 if not fm:
                     warn("S6", f"{rname} has no <!-- LINT:FAULTS n=N --> marker; the number of "
@@ -596,7 +602,7 @@ def check(path):
     tpl = os.path.join(root, "templates", "dashboards",
                        "finance_dashboard.html" if is_main else os.path.basename(path))
     code = open(tpl, encoding="utf-8").read() if os.path.exists(tpl) \
-        else re.sub(r'^const [A-Z_]+ = .*;$', '', src, flags=re.M)
+        else re.sub(DECL + r'[A-Z_]+ = .*;$', '', src, flags=re.M)
     code = re.sub(r'^\s*//.*$', '', code, flags=re.M)            # comments are for the maintainer
     code = re.sub(r'<style>.*?</style>', lambda m: "\n" * m.group(0).count("\n"), code, flags=re.S)
     # `I` followed by a dot is a JavaScript object (INVEST is `I` in the code), not a pronoun.
@@ -812,6 +818,21 @@ def check(path):
         if made != screens_fingerprint(root):
             (err if RELEASE else note)("S14", "the pictures in docs/screens/ were taken from an older page — "
                                        "retake them: python3 tools/demo.py . --shots-only")
+
+    # -- S15 every change the page makes goes through the app, by one door (2026-12-16) ------
+    # The page is the app's screen and may change data, but only by asking the app (CLAUDE.md, "What
+    # the chat can change"): one POST in appPost, one way back to what the files say in appRefresh,
+    # and one test of whether the app serves the page. Until 2026-12-16 each button wrote its own
+    # request and its own reload, and the test was written out seven times; a second copy is where
+    # the next change goes stale (DESIGN.md, "Changing data from the page").
+    if is_main and os.path.exists(tpl):
+        for what, pat, door in (('a POST', r'method:\s*"POST"', "appPost"),
+                                ("location.reload()", r'location\.reload\(', "appRefresh"),
+                                ("the served-by-app test", r'\\/t\\/\[\^/\]\+\\/', "servedByApp")):
+            n = len(re.findall(pat, code))
+            if n != 1:
+                err("S15", f"{what} is written {n} times in the page code; it belongs in {door} alone, "
+                           "and every change the page makes goes through it (DESIGN.md, Changing data from the page)")
 
     # -- §5b one fact per line, no "·" chains -------------------------------
     for line, s in js_strings(src):

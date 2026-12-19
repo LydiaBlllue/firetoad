@@ -112,13 +112,11 @@ class AppPicksTheWindow(unittest.TestCase):
         with mock.patch.object(self.app.sys, "platform", "win32"), mock.patch.object(self.app, "FROZEN", True):
             self.assertFalse(self.app.windows_window(self.a))
 
-    def test_the_first_question_is_a_windows_dialog_with_a_pc_sentence(self):
+    def test_the_first_question_is_a_windows_dialog(self):
         with mock.patch.object(self.app.sys, "platform", "win32"), \
              mock.patch.object(winwindow, "ask", return_value="x") as ask:
             self.assertEqual(self.app.ask_choice("?", ["x", "y"]), "x")
         ask.assert_called_once()
-        self.assertNotIn("Mac", strings.t("en", "welcome_pc"))
-        self.assertNotIn("Mac", strings.t("zh", "welcome_pc"))
 
 
 class Installer(unittest.TestCase):

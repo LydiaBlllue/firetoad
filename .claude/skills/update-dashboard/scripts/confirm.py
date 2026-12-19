@@ -233,32 +233,23 @@ def remember_sender(root, who, t, today):
     return True
 
 
-def merchants(root):
-    """Every merchant already filed, with what it comes to: for the panel's "change one" list.
-    [{match, category, seen, amount}], biggest first."""
-    root = os.path.abspath(root)
-    fd = lambda n: layout.path(root, n)
-    table = jload(fd("merchants.json"), {"merchants": []}).get("merchants", [])
-    spend = csv_rows(fd("spending.csv"))
-    count, total = {}, {}
-    for r in spend:
-        if float(r["amount"]) > 0:
-            k = merchant_key(r["note"])
-            count[k] = count.get(k, 0) + 1
-            total[k] = round(total.get(k, 0.0) + float(r["amount"]), 2)
-    out = [{"match": e["match"], "category": e.get("category"), "seen": count.get(e["match"], 0), "amount": total.get(e["match"], 0.0)}
-           for e in table if e.get("match")]
-    out.sort(key=lambda x: -x["amount"])
-    return out
+def refile(root, match, category, write=False, say=None, note=None):
+    """A merchant filed again (verbs.py): the user changed their mind, or the first filing was
+    wrong. merchants.json and every row of it follow; the page is rebuilt. Without write it is a
+    look: what would move, and from which categories — the dashboard's Spending page shows it
+    before the user confirms (2026-12-16), as Accounts shows what closing an account would do.
 
-
-def refile(root, match, category, write=False, say=None):
-    """A merchant already filed, filed again (verbs.py): the user changed their mind, or a first
-    answer was wrong. merchants.json and every row of it follow; the page is rebuilt."""
+    `note` is one purchase's text as the page has it: the merchant is worked out from it here
+    (merchant_key), so no page has to know how. A merchant the starter map filed is not in
+    merchants.json yet; filed by the user, it is added. Only a merchant with no purchase is
+    refused."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
     fd = lambda n: layout.path(root, n)
-    res = {"match": match, "category": None, "changed": 0, "written": False}
+    if note is not None:
+        match = merchant_key(str(note))
+    res = {"match": match, "category": None, "changed": 0, "written": False,
+           "rows": 0, "total": 0.0, "now": None, "amount": 0.0, "moves": {}}
     cat = next((k for k, n, *_ in categories.TABLE if str(category).lower() in (k.lower(), n.lower())), None)
     if cat is None:
         emit(f"  ✗ the category has to be one of {', '.join(categories.CATEGORIES)}")
@@ -266,13 +257,22 @@ def refile(root, match, category, write=False, say=None):
     res["category"] = cat
     merchants_ = jload(fd("merchants.json"), {"merchants": []})
     table = {e["match"]: e for e in merchants_.get("merchants", [])}
-    if match not in table:
-        emit(f"  ✗ {match!r} is not a merchant that has been filed")
-        return verbs.result(res, 1, lines)
     spend = csv_rows(fd("spending.csv"))
+    mine = [r for r in spend if merchant_key(r["note"]) == match]
+    if not mine and match not in table:
+        emit(f"  ✗ {match!r} is no merchant anything was bought from")
+        return verbs.result(res, 1, lines)
+    res["rows"] = len(mine)
+    res["total"] = round(sum(float(r["amount"]) for r in mine), 2)
+    res["now"] = (table.get(match) or {}).get("category") or (max({r["category"] for r in mine}, key=[r["category"] for r in mine].count) if mine else None)
+    for r in spend:                                     # what moves: the rows _file_merchant changes, before it does
+        rk = merchant_key(r["note"])
+        if (rk == match or (match and float(r["amount"]) < 0 and rk.startswith(match + " "))) and r["category"] != cat:
+            res["moves"][r["category"]] = round(res["moves"].get(r["category"], 0.0) + float(r["amount"]), 2)
+    res["amount"] = round(sum(res["moves"].values()), 2)
     n = _file_merchant(match, cat, table, merchants_, spend)
     res["changed"] = n
-    emit(f"=== refile — {match} → {cat}: {n} purchase(s) move ===")
+    emit(f"=== refile — {match} → {cat}: {n} purchase(s) move, {res['amount']:,.2f} ===")
     if not write:
         emit("  nothing written. Run with --write to apply.")
         return verbs.result(res, 0, lines)

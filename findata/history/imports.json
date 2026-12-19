@@ -12,14 +12,14 @@
       "changed": [
         {
           "label": "Portfolio",
-          "from": "$87,580",
+          "from": "$87,788",
           "to": "$90,000",
           "t": "upd.rec.chg_portfolio"
         },
         {
           "label": "Spending in August",
           "from": "$0",
-          "to": "$2,171",
+          "to": "$2,319",
           "t": "upd.rec.chg_spending",
           "month": "2026-08"
         }

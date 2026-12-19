@@ -23,9 +23,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clock import clock  # noqa: E402
 from flows import totals as flow_totals   # the plan's sums, read from its flows -- one place
 from flows import unset as flow_unset    # the numbers the user never gave
-NOT_SET = "Not set"                       # what the figures table says for one of them
+NOT_SET = "Not set"                       # what dashboards/figures.md says for one of them
 import layout                              # where each findata file lives (schema 6)
 import loans                               # what a borrower still owes, read from the ledgers -- one place
+import deposits                            # what went into the broker each month -- one place
 import categories                          # the spending categories and their groups -- one place
 import languages                           # the languages the page speaks -- one table
 import verbs                               # the shape run() returns, shared by every script a month goes through
@@ -38,6 +39,7 @@ import drawdown                            # living on the portfolio and late-li
 import statements                          # one row per statement, and the gaps between them -- worked out there
 import live                                # whether an account is still in use -- one place
 import names as naming                     # what an account and a document are called on every screen -- one place
+import identify                            # which documents are a broker's export -- one place
 import money                               # the home currency and the table of exchange rates -- one place
 
 MAIN_NAMES = ("ly_finance_dashboard.html", "finance_dashboard.html")   # a user's copy, or the template's
@@ -129,7 +131,7 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # 27 = an account is named one way on every screen (names.py): `stmtLabel`, its second name, is
 # gone, and so are an account's translated name and kind; spending rows, "complete to" and the
 # statement gaps name an account by its key (2026-12-11).
-SCHEMA = 27
+SCHEMA = 28
 
 
 def same(a, b):
@@ -189,7 +191,7 @@ def load(root):
             raise SystemExit(f"{layout.rel(n)} is missing — the setup skill writes it")
         return default
     accounts = jd("accounts.json")
-    d = {"spending": rd("spending.csv"), "rewards": rd("rewards.csv"), "acts": rd("ws_activities.csv"),
+    d = {"spending": rd("spending.csv"), "rewards": rd("rewards.csv"), "acts": rd("broker_activities.csv"),
          "hold": rd("holdings_latest.csv"),
          "banks": jd("banks.json"), "foreign": jd("foreign.json"), "profile": jd("profile.json"),
          "rules": jd("rules.json"), "accounts": accounts, "funds": jd("funds.json"),
@@ -240,7 +242,8 @@ def cashflow_rows(d, accs, half, wsinc):
     Repayment, the cash back a card paid (rewards.csv), what moved to the broker and back (a Transfer whose label names the broker), how
     many of the outgoing ones were exactly half the monthly investing amount, and the broker's
     own income for the month. Only ledgers whose `feeds` include "Cash flow" count."""
-    broker = (next((a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export"), "") or "").lower()
+    # every broker that holds part of the portfolio: a transfer to any of them is investing
+    brokers = {(a.get("inst") or "").lower() for a in accs if a.get("role") == "grow" and a.get("value") == "export"} - {""}
     rows = collections.defaultdict(lambda: {"payroll": 0.0, "wsOut": 0.0, "wsIn": 0.0, "gift": 0.0,
                                             "other": 0.0, "repaid": 0.0, "inv": 0.0, "rewards": 0.0, "nRule": 0})
     for a in accs:
@@ -253,7 +256,7 @@ def cashflow_rows(d, accs, half, wsinc):
             elif t == "Gift" and amt > 0: m["gift"] += amt
             elif t in ("Other", "Government", "Rent") and amt > 0: m["other"] += amt   # a refund, a benefit, or rent received, shown with Other
             elif t == "Repayment" and amt > 0: m["repaid"] += amt
-            elif t == "Transfer" and broker and broker in lab:
+            elif t == "Transfer" and any(x in lab for x in brokers):
                 if amt < 0:
                     m["wsOut"] += -amt
                     if abs(-amt - half) < 0.01: m["nRule"] += 1
@@ -505,16 +508,24 @@ def derive(d):
     out["PROFILE"] = clean(prof)
     out["RULES"] = clean(d["rules"])
     out["IMPORT_DAY"] = prof.get("importDay", 1)
-    # The institution that holds the portfolio. Its name was written into a dozen strings on
-    # both pages; now every one of them reads this.
-    broker = next((a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export"), None) or "your broker"
+    # The institutions that hold the portfolio. Its name was written into a dozen strings on
+    # both pages; now every one of them reads this. Two brokers are both named (2026-12-14).
+    broker = " / ".join(dict.fromkeys(a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export")) \
+        or "your broker"
     out["BROKER"] = broker
     out["BORN"] = prof.get("born")
     # The register, with each account's and each one-account document's name on every screen
     # (`shown`, names.py): the page reads it and never makes a name of its own (2026-12-11).
+    # `brokerFile` says a document is a broker's export (identify.export_of): it lists every
+    # account at the broker, and carries the balance only of those whose value is "export", so
+    # the Accounts page dates and counts an account by the documents that carry its balance
+    # (2026-12-15: a cash account was dated by the activities export, which never carries it).
     out["ACCT"] = dict(d["accounts"],
                        accounts=[dict(a, shown=naming.account(a)) for a in accs],
-                       documents=[dict(x, **({"shown": naming.document(x, accs)} if len(x.get("covers") or []) == 1 else {}))
+                       # `monthly`: a statement owed each month; an export or a download is owed
+                       # only when its balance is old, never a month at a time (live.monthly)
+                       documents=[dict(x, brokerFile=bool(identify.export_of(x)), monthly=live.monthly(x),
+                                       **({"shown": naming.document(x, accs)} if len(x.get("covers") or []) == 1 else {}))
                                   for x in d["accounts"].get("documents", [])])
     out["FUNDS"] = d["funds"]
 
@@ -585,24 +596,15 @@ def derive(d):
                      **({"cur": sorted(curs[k])} if curs[k] else {})}
                     for k, v in sorted(inc.items())]
 
-    # --- WSDEP: only EFT landing in the broker's chequing doorway account. Money paid straight
-    # into a registered account is a contribution, not the pay-yourself-first cadence.
-    # A user with no doorway account (most people: the deposit goes straight into the TFSA)
-    # has every EFT counted, wherever it lands (2026-11-03, a general demo user).
+    # --- WSDEP: what went into the broker each month (deposits.py): where a deposit first lands,
+    # the broker's cash account when there is one, read from that account's own ledger once it
+    # keeps one (2026-12-14: the broker's activity export stopped carrying it, and November read 0).
     half = round(flow_totals(d["funds"]["plan"])["invest"] / 2, 2)
-    dep = collections.defaultdict(lambda: {"amt": 0.0, "nRule": 0})
-    doorway = any(r["account_type"] == "Chequing" for r in d["acts"])
-    for r in d["acts"]:
-        if (r["activity_type"] == "MoneyMovement" and r["activity_sub_type"] == "EFT"
-                and (r["account_type"] == "Chequing" or not doorway) and r["currency"] == d["rates"].home):
-            a = float(r["net_cash_amount"] or 0)
-            if a > 0:
-                ym = r["effective_date"][:7]
-                dep[ym]["amt"] += a
-                if abs(a - half) < 0.01: dep[ym]["nRule"] += 1
-    cur_ym = max((r["effective_date"][:7] for r in d["acts"]), default="")
-    out["WSDEP"] = [{"ym": k, "amt": round(v["amt"], 2), "nRule": v["nRule"]}
-                    for k, v in sorted(dep.items()) if k < cur_ym or v["amt"]]
+    brokers = {a["inst"] for a in accs if a.get("value") == "export"}
+    doors = [(a["inst"], a.get("cur") or d["rates"].home, d["ledgers"].get(a["key"], [])) for a in accs
+             if a.get("inst") in brokers and a.get("kind") == "Chequing" and a.get("ledger")]
+    out["WSDEP"] = deposits.monthly(d["acts"], doors, d["rates"].home, half,
+                                    {a["id"]: a["inst"] for a in accs if a.get("id")})
 
     # --- STMT_END / LEDGER_THRU / DOC_LATEST: how far each source reaches, read off the files
     def newest(rows, col, tag):
@@ -689,7 +691,7 @@ def derive(d):
         acc = by_key.get((doc.get("covers") or [None])[0])
         if into == "holdings_latest.csv" and acc:
             v = acc.get("asof")
-        elif into == "ws_activities.csv":
+        elif into == "broker_activities.csv":
             v = acts_latest
         elif into == "foreign.json":
             v = fj.get("asof")
@@ -999,8 +1001,8 @@ def derive(d):
         "counterparty": next(({"name": doc["counterparty"]} for doc in d["accounts"].get("documents", [])
                               if doc.get("counterparty")), None),
     }
-    # The FIRE figures at the plan's own values (fire.py): the page shows them, the figures table
-    # in FINANCE.md is written from them, and check_render's R8 holds the page's own sums to them.
+    # The FIRE figures at the plan's own values (fire.py): the page shows them, dashboards/figures.md
+    # is written from them, and check_render's R8 holds the page's own sums to them.
     out["FIRE"] = fire.figures(out["INVEST"]["portfolio"], plan.get("planBase"), today, out["COAST_R"],
                                prof.get("born"), out["LIFE_TO"])
     # The savings rate and the years it takes at that rate (savings.py): what work delivered
@@ -1116,9 +1118,16 @@ def wanted(out, which):
 
 
 # ---------------------------------------------------------------- splicing
+# How the page declares a constant this script writes: `let`, so the page can take the same values
+# again from the app after a change without being loaded again (GET /api/data, 2026-12-16; `const`
+# until then, still read from a page an older version built). Every reader of a built page reads a
+# constant through span() or baked(), never with a pattern of its own.
+DECL = r'^(?:let|const) '
+
+
 def span(src, name):
-    """Byte range of the literal after `const NAME = `, string- and escape-aware."""
-    m = re.search(r'^const ' + name + r'\s*=\s*', src, re.M)
+    """Byte range of the literal after `let NAME = `, string- and escape-aware."""
+    m = re.search(DECL + name + r'\s*=\s*', src, re.M)
     if not m:
         raise KeyError(name)
     i = m.end()
@@ -1142,8 +1151,14 @@ def span(src, name):
     raise ValueError(name)
 
 
+def baked(src, name):
+    """The value of one constant as a built page carries it; KeyError when the page has none."""
+    a, b = span(src, name)
+    return json.loads(src[a:b])
+
+
 def apply_one(src, name, want):
-    """Replace the literal after `const NAME =` with `want` as JSON. Returns (src, message|None).
+    """Replace the literal after `let NAME =` with `want` as JSON. Returns (src, message|None).
     A current literal that is not JSON (a JavaScript object with bare keys, or comments inside)
     counts as different: the first rebuild after the shape change rewrites it."""
     a, b = span(src, name)
@@ -1203,49 +1218,63 @@ def emptied(src, names):
         except KeyError:
             continue
         src = src[:a] + json.dumps(empty_like(names[name])) + src[b:]
-        m = re.search(r'^const ' + name + r'\s*=\s*[^;\n]*;([ \t]*//[^\n]*)', src, re.M)
+        m = re.search(DECL + name + r'\s*=\s*[^;\n]*;([ \t]*//[^\n]*)', src, re.M)
         if m:
             src = src[:m.start(1)] + src[m.end(1):]
     return src
 
 
-def sync_figures(root, out):
-    """FINANCE.md states every current figure once, in a keyed table that D15 checks against the
-    page. The table is a build product like the dashboards: its values follow findata/, its keys
-    and labels are the user's (a translated label survives)."""
-    fin = os.path.join(root, "FINANCE.md")
-    if not os.path.exists(fin):
-        return None
+FIGURES = "figures.md"   # dashboards/figures.md: today's figures, beside the page they come from
+
+# key, label, where it comes from. The keys are stable (D15 and the selftest read them); the
+# labels and sources are what a person reading the file is told.
+FIGURE_ROWS = (
+    ("plan_base", "Planning spend", "`plan.json` `planBase`, set by the user in Settings"),
+    ("fire_target", "FIRE target", "planning spend × 12 × 25 (FINANCE.md §1)"),
+    ("net_worth", "Net worth", "`INVEST.netWorth` + `FOREIGN.inHome`, all currencies"),
+    ("portfolio", "Portfolio", "`INVEST.portfolio` — the number FIRE is measured on"),
+    ("progress", "Progress", "portfolio ÷ target"),
+    ("gap", "Gap", "target − portfolio"),
+    ("invest_monthly", "Monthly contribution", "`funds.json` flows: `saving` to the broker"),
+    ("everyday", "Everyday", "`funds.json` flows: `everyday`"),
+    ("dry_powder", "Dry powder", "`INVEST.dryPct`"),
+)
+FIGURE_SHARES = {"progress", "dry_powder"}   # the two written as a share; the rest are amounts
+
+
+def figure_values(out):
+    """{key: the value as figures.md writes it}. A number the user never gave is Not set, and so is
+    everything that is a share of a missing planning figure (flows.unset)."""
     inv, pb = out["INVEST"], out["PLAN_BASE_DEFAULT"]
-    fj, plan = out["FOREIGN"], out["FUNDS"]["plan"]
-    nw = inv["netWorth"] + fj["inHome"]
-    port = inv["portfolio"]
-    tgt, F = out["FIRE"]["target"], out["FIRE"]
-    miss = flow_unset(plan)
-    val = {"plan_base": f"${pb:,} /mo", "fire_target": f"${tgt:,}", "net_worth": f"${nw:,}",
-           "portfolio": f"${port:,}",
-           "progress": f"{F['pct']}%", "gap": f"${F['gap']:,}",
-           "invest_monthly": f"${flow_totals(plan)['invest']:,}", "everyday": f"${flow_totals(plan)['everyday']:,}",
-           "dry_powder": f"{inv['dryPct']}%"} if pb is not None else None
-    if val is None:
-        # No planning figure: nothing that is a share of the target is a number yet.
-        val = {"plan_base": NOT_SET, "fire_target": NOT_SET, "progress": NOT_SET, "gap": NOT_SET,
-               "net_worth": f"${nw:,}", "portfolio": f"${port:,}",
-               "invest_monthly": f"${flow_totals(plan)['invest']:,}", "everyday": f"${flow_totals(plan)['everyday']:,}",
-               "dry_powder": f"{inv['dryPct']}%"}
+    plan, F = out["FUNDS"]["plan"], out["FIRE"]
+    tot, miss = flow_totals(plan), flow_unset(plan)
+    val = {"net_worth": f"${inv['netWorth'] + out['FOREIGN']['inHome']:,}", "portfolio": f"${inv['portfolio']:,}",
+           "invest_monthly": f"${tot['invest']:,}", "everyday": f"${tot['everyday']:,}",
+           "dry_powder": f"{inv['dryPct']}%"}
+    if pb is None:
+        val.update(plan_base=NOT_SET, fire_target=NOT_SET, progress=NOT_SET, gap=NOT_SET)
+    else:
+        val.update(plan_base=f"${pb:,} /mo", fire_target=f"${F['target']:,}",
+                   progress=f"{F['pct']}%", gap=f"${F['gap']:,}")
     if "invest" in miss:
         val["invest_monthly"] = NOT_SET
     if "everyday" in miss:
         val["everyday"] = NOT_SET
-    text, hits = open(fin, encoding="utf-8").read(), []
-    for key, v in val.items():
-        pat = re.compile(r'^(\| *' + key + r' *\|[^|]*\| *)([^|]*?)( *\|)', re.M)
-        if pat.search(text):
-            new_text = pat.sub(lambda m: m.group(1) + v + m.group(3), text, count=1)
-            if new_text != text:
-                hits.append(key); text = new_text
-    open(fin, "w", encoding="utf-8").write(text)
-    return hits
+    return val
+
+
+def figures_text(out):
+    """dashboards/figures.md, whole. Today's figures in one short file, so a question about one of
+    them is answered without reading FINANCE.md, which says how each is worked out and states none
+    of them (D15). Derived like the page: overwritten whole, and T1 holds it to findata/
+    (2026-12-15; until then the table sat inside FINANCE.md, with a checker and a sync seam of its own)."""
+    val = figure_values(out)
+    rows = "".join(f"| {k} | {label} | {val[k]} | {src} |\n" for k, label, src in FIGURE_ROWS)
+    return ("# Today's figures\n\n"
+            "> Built by `rebuild.py` from `findata/`, with the dashboard. Never edit it: the next\n"
+            "> rebuild overwrites it, and T1 says when it is not what the data builds. How each figure\n"
+            "> is worked out is in `FINANCE.md`.\n\n"
+            "| key | Figure | Value | Source |\n|---|---|---|---|\n" + rows)
 
 
 def run(root, write=False, template=None, say=None):
@@ -1304,14 +1333,14 @@ def run(root, write=False, template=None, say=None):
                 try:
                     tsrc, _ = apply_one(tsrc, name, val)
                 except KeyError:
-                    skipped.append(f"{name}: no `const {name} =` in templates/dashboards/{tname}")
+                    skipped.append(f"{name}: no `let {name} =` in templates/dashboards/{tname}")
             try:
                 src2, msg = apply_one(src, name, val)
             except KeyError:
                 if tsrc is None:
                     # Not silent: a constant this script believes it maintains, that the page does
                     # not expose under that exact name, is a sync doing nothing at all.
-                    skipped.append(f"{name}: no `const {name} =` in {fn}")
+                    skipped.append(f"{name}: no `let {name} =` in {fn}")
                 else:
                     changes.append(f"{name}: new on this page")
                 continue
@@ -1351,10 +1380,19 @@ def run(root, write=False, template=None, say=None):
             open(path, "w", encoding="utf-8").write(src)
             emit(f"    written. Run the checkers.")
             res["written"].append(os.path.join("dashboards", fn))
-    if write:
-        hits = sync_figures(root, out)
-        if hits:
-            emit(f"\n  FINANCE.md: figures updated — " + ", ".join(hits))
+    if not template:
+        fig_path, fig = os.path.join(root, "dashboards", FIGURES), figures_text(out)
+        old = open(fig_path, encoding="utf-8").read() if os.path.exists(fig_path) else None
+        emit(f"\n  {FIGURES}")
+        if old == fig:
+            emit("    ✓ in sync")
+        else:
+            emit("    → " + ("written" if old is None else "replaced"))
+            total_changes += 1
+            if write:
+                os.makedirs(os.path.dirname(fig_path), exist_ok=True)
+                open(fig_path, "w", encoding="utf-8").write(fig)
+                res["written"].append(os.path.join("dashboards", FIGURES))
     if not write and not template and total_changes:
         emit(f"\n  {total_changes} change(s) NOT written. Re-run with --write to apply.")
     elif not total_changes and not template:

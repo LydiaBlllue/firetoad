@@ -3,30 +3,10 @@
 > This file owns **the money logic**: how the target is computed, how each month is divided, what
 > counts as income. `CLAUDE.md` owns how the work is done, `DESIGN.md` owns how the dashboard
 > looks, and the user's own decisions — why these numbers, which account does what — are in
-> `USER.md`. The figures table below is kept current by `rebuild.py` and checked by D15; the
-> prose refers to it and never restates a number.
+> `USER.md`. It says how each figure is worked out and states none of today's: those are in
+> `dashboards/figures.md`, which `rebuild.py` writes with the page (D15, T1).
 
 ## 1. The goal: FIRE
-
-<!-- LINT:FIGURES — check_data's D15 verifies this table against the dashboard constants and
-     findata/. ⚠ Every current figure is written HERE AND NOWHERE ELSE. The prose refers to the
-     table; it never restates a number. Before 2026-09-08 net worth appeared four times in this
-     file, two of them still measured against a target abandoned the day before, and nobody
-     noticed. A historical figure must say which month it belongs to.
-     Column 1 is a stable key; column 2 is the label, in whatever language this file is in. -->
-
-| key | Figure | Value | Source |
-|---|---|---|---|
-| plan_base | Planning spend | $2,950 /mo | `PLAN_BASE_DEFAULT`, set by hand |
-| fire_target | FIRE target | $885,000 | planning spend × 12 × 25 |
-| net_worth | Net worth | $103,465 | `INVEST.netWorth` + `FOREIGN.inHome`, all currencies |
-| portfolio | Portfolio | $90,000 | `INVEST.portfolio` — the number FIRE is measured on |
-| progress | Progress | 10.2% | portfolio ÷ target |
-| gap | Gap | $795,000 | target − portfolio |
-| invest_monthly | Monthly contribution | $2,300 | `funds.json` flows: `saving` to the broker |
-| everyday | Everyday | $1,500 | `funds.json` flows: `everyday` |
-| dry_powder | Dry powder | 16.6% | `INVEST.dryPct`, band 40–45% |
-<!-- LINT:FIGURES:END -->
 
 - The target is **planning spend × 12 × 25** (the 4% rule), and progress is measured on the
   **portfolio** — the money that will be drawn down — not on net worth, which also holds
@@ -158,8 +138,12 @@ the day work stops: past it, working is a choice.
 
 - The `saving` flow to the broker in `funds.json` goes out each month in **one or more transfers**,
   before anything else is spent.
-- Whether the rule held is judged on the EFTs reaching the broker's chequing account in the
-  activities export (`WSDEP`), because they run ahead of the bank statement.
+- Whether the rule held is judged on the deposits reaching the broker (`WSDEP`), because they run
+  ahead of the bank statement: where the broker has a cash account in front (a chequing account
+  the bank's transfers land in), the deposits into it alone, in the home currency — read from its
+  own ledger once it keeps one, from the activities export for the months before (2026-12-14:
+  Wealthsimple moved the cash accounts' rows out of that export) — and never the moves on from
+  it into the investing accounts, which would count the same money twice (`deposits.py`).
 
 ## 3a. What spending is
 
@@ -207,7 +191,7 @@ repaid, a loan's principal.
   cash are never spread.
 - **A month the user says was not usual is left out of every comparison** — a move, a long trip,
   a one-off repair (`plan.json` `skipMonths`, with the reason). It still counts in its own total
-  and the year's. The user leaves a closed month out, or counts it again, from its bar on Year
+  and the year's. The user leaves a closed month out, or counts it again, from its bar on Yearly spending
   (`skip_month.py`, D35); a month the tool leaves out by itself (§4a) is not theirs to count.
 - **Money sent to someone nobody named** is a transfer until the user says otherwise, because a
   program cannot tell a parent from the user's own account abroad; answered with a category
@@ -292,8 +276,7 @@ therefore after refunds without any of them knowing refunds exist.
 ## 4. The rhythm
 
 - **Import day** (`profile.json` `importDay`): statements and the broker export go into
-  `inbox/`, then say "update dashboards". A scheduled task can remind you that morning and list
-  what has arrived and what is missing.
+  `inbox/`, then say "update dashboards".
 - Each quarter: go through Investing → Rules and Investing → Checkpoints.
 
 ## 4a. Statements that are missing, late or out of order (1.4.0)
@@ -445,8 +428,10 @@ and needs no special case.
 - An account a broker export shows that is not the user's money — opened in their login for
   someone else — is not a row. It goes in the register's `notOwned` list (`id`, `whose`, `why`,
   `asof`), and every read of a broker export drops it, so it reaches no total, position or
-  income figure. An export carrying an account in neither list stops the import until the user
-  says which it is.
+  income figure. The setup asks; after it, an export carrying an account in neither list adds it
+  as an investment (2026-12-14), and *Not my account* on the account's card moves it into
+  `notOwned` (`not_mine.py`, 2026-12-16): the row and its place in the documents go, the export's
+  rows stay where they are, counted nowhere.
 - **An account the user has closed** carries `closed`, the day it stopped (written by
   `close_account.py`, and taken away again by its `--reopen`). The row is never deleted, and that
   is the difference from `notOwned`: the money was the user's, so the ledger, the filed
@@ -506,7 +491,7 @@ order.
 
 - **A number never given is `null`, not 0** — take-home, the investing transfer, the everyday amount,
   `plan.json` `planBase` and `profile.json` `born`. The page says *Not set* where it would show
-  one, the figures table below says the same, and what is a share of a missing number (the
+  one, `dashboards/figures.md` says the same, and what is a share of a missing number (the
   target, progress, the drawdown) is not drawn. A $0 that looks like a fact is the failure this
   rule exists for.
 - **Unallocated** is income less every other kind. It is a hard constraint: below zero the plan
@@ -565,8 +550,8 @@ Debts → liability; a foreign-currency account → asset · abroad, role per ac
   `card_interest.csv` (0.00 included). Never read off a merchant name. The first import after
   1.0.1 reads it out of every card statement already in `archive/`. It stays spending where the
   statement lists it as a row; the file only says how much was interest. Shown only when there is
-  some: Home's first fill card (the last 12 months, split by card), a line in the Year's *What
-  stands out*, and an amber dot on Year while the newest statement of any card charged interest.
+  some: Home's first fill card (the last 12 months, split by card), a line in Yearly spending's *What
+  stands out*, and an amber dot on Yearly spending while the newest statement of any card charged interest.
   No rate is read, and the page never says what to do.
 - **Government pensions** in the drawdown: `plan.json` `retirement.pensions`, each
   `{name, monthly, from, asof}` — CPP and OAS as the user gives them, in today's dollars, said by

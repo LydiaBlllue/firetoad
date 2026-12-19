@@ -296,11 +296,9 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .trk-key span{display:inline-flex;align-items:center;gap:6px}
 .trk-key .na{margin:0 5px}
 .trk .cnt{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:10px;white-space:nowrap}
-.grid-2{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin-bottom:10px}
 
 .donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .donut-box{position:relative;width:170px;height:170px;flex-shrink:0}
-.donut-card{max-width:780px}
 .split3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .split3 .sub{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
@@ -326,21 +324,12 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .both-row .nm{color:var(--ink-2);display:flex;align-items:center;gap:8px;font-weight:600}
 .both-row .v{text-align:right;font-weight:600}.both-row .p{text-align:right;color:var(--muted)}
 .both-bar{display:flex;height:12px;border-radius:3px;overflow:hidden;min-width:2px}
-.both-split{grid-column:2/5;color:var(--muted);font-size:12px;line-height:1.45;margin-top:4px}
-.both-split.d{grid-column:2;margin-top:0}
 .both-row.sum{border-top:1.5px solid var(--border);border-bottom:none}.both-row.sum .v{font-weight:700}
-.both-key{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--muted)}
-.both-key span{display:flex;align-items:center;gap:6px}.both-key i{width:9px;height:9px;border-radius:3px}
 .nw-row.sum{border-top:1.5px solid var(--border);border-bottom:none}.nw-row.sum .v{font-weight:700}
 .nw-row .nm{width:158px;flex-shrink:0;color:var(--ink-2);display:flex;align-items:center;gap:8px;font-weight:600}
 .nw-row .d{flex:1;max-width:620px;color:var(--muted);font-size:12px;line-height:1.45}
 .nw-row .v{width:98px;text-align:right;font-weight:600;flex-shrink:0}
 .nw-row .p{width:42px;text-align:right;color:var(--muted);flex-shrink:0}
-.plan-edit{cursor:pointer;border-bottom:1px dashed var(--border)}
-.plan-edit:hover{background:var(--pill);border-radius:6px}
-.baseline-months{margin-top:10px;border-top:1px solid var(--grid);padding-top:8px}
-.bm-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);padding:2.5px 0}
-.trend-svg{width:100%;height:auto;display:block}
 .subs .leg-row{border-bottom:1px solid var(--grid);padding:5.5px 0}
 .subs .leg-row:last-child{border-bottom:none}
 .subs .leg-row.off{opacity:.5}
@@ -359,7 +348,6 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .ph-r .s .gap{display:inline-block;width:14px}
 .empty{color:var(--muted);font-size:13px;padding:14px 0}
 .tabs{display:flex;gap:16px;margin-top:12px;border-bottom:1px solid var(--grid);flex-wrap:wrap}
-#pageOverview,#pageTrends,#pageTx,#pageInv,#pageFire,#pageTask{margin-top:14px}
 .tab{background:none;border:none;font-family:inherit;font-size:13.5px;color:var(--muted);padding:8px 2px 9px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab.sel{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 .year-svg{width:100%;height:auto;display:block}
@@ -414,7 +402,6 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .alert-row .sym.warn{color:#c98500}
 .alert-row .sym.bad{color:#d03b3b}
 .alert-row .sym.ok{color:#006300}
-.stale-banner{background:#f5ebd8;border:1px solid #e0c99a;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#6b4e1b;margin-bottom:12px}
 /* ===== Investing detail (merged from the investment dashboard, 2026-09-10) ===== */
 .delta{font-size:12px;margin-top:1px}.delta.up{color:#006300}.delta.down{color:#a3423a}.delta.flat{color:var(--muted)}
 .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px;white-space:nowrap}
@@ -442,26 +429,11 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .chq-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
 .chq-ctl input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
 .chq-ctl .pills{margin:0}
-.dt td.chq-d{text-align:left;padding-left:12px;white-space:normal}
-.dt td.chq-t{color:var(--muted);font-size:12px;padding-left:12px;text-align:left}
 .dt th{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 0;border-bottom:1px solid var(--grid)}
 .dt th:first-child{text-align:left}
 .dt td{padding:5px 0;border-bottom:1px solid var(--grid);text-align:right}
 .dt td:first-child{text-align:left}
 .dt tr:last-child td{border-bottom:none}
-.catcell{display:inline-flex;align-items:center;gap:8px}
-.catcell .dot{width:9px;height:9px;border-radius:3px}
-.bud-row{padding:10px 0;border-bottom:1px solid var(--grid)}
-.bud-row:last-child{border-bottom:none}
-.bud-head{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:7px}
-.bud-head .sym{font-weight:700;flex-shrink:0}
-.bud-head .sym.ok{color:#006300}
-.bud-head .sym.warn{color:#c98500}
-.bud-head .sym.bad{color:#d03b3b}
-.bud-head .nm{flex:1;color:var(--ink-2);display:flex;align-items:center;gap:8px}
-.bud-head .dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
-.bud-head .v{font-weight:600}
-.bud-head .v .cap-v{color:var(--muted);font-weight:400}
 .bud-track{position:relative;background:var(--pill);border-radius:999px;height:12px}
 .bud-fill{height:100%;border-radius:999px;max-width:100%}
 .bud-tick{position:absolute;top:-3px;width:2px;height:18px;background:var(--ink);opacity:.4;border-radius:1px}
@@ -480,11 +452,10 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .flow .hit{cursor:pointer}
 .dt tr.grp td{padding-top:14px;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--grid)}
 .dt tr.grp.first td{padding-top:2px}
-.dt td.note-c{font-size:11.5px;color:var(--muted);text-align:left;max-width:420px}
 #acctTable th + th, #acctTable td + td{padding-left:16px}
 /* Accounts, for reading at a glance (2026-11-03): an institution is a band in ink, not a grey
    caption; rows have room; the balance is the heaviest thing on the row. */
-#acctTable tr.grp td{padding:7px 10px;background:var(--pill);color:var(--ink);font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;border-bottom:none}
+#acctTable tr.grp td{padding-top:7px;padding-bottom:7px;background:var(--pill);color:var(--ink);font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;border-bottom:none}
 #acctTable tr.grp td.num{font-weight:600}
 #acctTable tr.gap td{padding:0;height:12px;border:none}
 #acctTable td{padding-top:8px;padding-bottom:8px;vertical-align:top}
@@ -492,6 +463,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 #acctTable td:last-child, #acctTable th:last-child{padding-right:10px}
 #acctTable .an{font-size:13.5px;font-weight:500}
 #acctTable .as{color:var(--muted);font-size:12px;margin-top:2px}
+#acctTable .src-tag{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--muted);font-size:11px;font-weight:500;vertical-align:1px}
 #acctTable td.bal{font-weight:600}
 #acctTable tr.tiny td.bal{color:var(--muted);font-weight:400}
 #acctTable td.num{white-space:nowrap}
@@ -513,14 +485,21 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 .acct-side .trk-key .mk{width:9px;height:9px;margin-right:4px;vertical-align:-1px}
 .acct-side .trk-key .na{width:4px;height:4px;vertical-align:1px}
 .miss-l{color:#c98500;font-size:11.5px;font-weight:400;margin-top:2px;white-space:nowrap}
-.acct-side .act{margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acct-side .act,.ref-card .act{margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .acct-side .say{font-size:13px;line-height:1.55;margin:12px 0 0}
-.acct-side .fine{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.acct-side .fine,.ref-card .fine{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 0}
 .acct-side .from{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--ink-2)}
 .acct-side .from .set-in{margin:0;text-align:left}
 .acct-side .back{font:inherit;font-size:12px;color:var(--bar);background:none;border:0;cursor:pointer;padding:0;margin:0 0 10px;display:none}
-.acct-side .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
-.acct-side .pill:disabled{opacity:.45;cursor:default}
+.acct-side .pill.go,.ref-card .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
+.acct-side .pill:disabled,.ref-card .pill:disabled{opacity:.45;cursor:default}
+tr.pickable{cursor:pointer}tr.pickable:hover td,tr.pickable.open td{background:var(--pill)}
+tr.ref-row td{padding:0 0 8px}
+.ref-card{border:1px solid var(--grid);border-radius:12px;padding:12px 14px;margin-top:6px;background:var(--surface)}
+.ref-card .ref-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ref-card .ref-h b{font-size:14px;word-break:break-word}
+.ref-card .ref-x{font:inherit;font-size:16px;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:0 2px}
+.ref-card .pill-row{margin:10px 0 0}
 .acct-side .role-pick{margin-top:12px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .acct-side .role-pick .pill{text-align:left}
 .acct-side .role-pick .pill.on{border-color:var(--ink);font-weight:600}
@@ -544,7 +523,7 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
    it"): side-by-side cards stack, and a table drops its .opt columns -- secondary detail that the
    row's hover or another page still carries. Below 800px the page scrolls. */
 @media (max-width:1119px){
-  .cat-split,.yr-split,.grid-2,.split3{grid-template-columns:minmax(0,1fr)}
+  .cat-split,.yr-split,.split3{grid-template-columns:minmax(0,1fr)}
   .opt{display:none!important}
   .meta .v{white-space:normal;min-width:0}
 }
@@ -867,8 +846,8 @@ section[data-pg]:not([hidden]){animation:pageIn .12s ease-out}
 // money and percentages, how it sorts, which counts it says in the singular, and whether it is
 // full (in the language list) or a draft (reached by ?lang= only). No code below asks which
 // language the page is in (check_design S11): it reads LANGS[LANG] and the strings.
-const STR = {};
-const LANGS = {};
+let STR = {};
+let LANGS = {};
 const hasLang = l => typeof l === "string" && Object.prototype.hasOwnProperty.call(LANGS, l);
 // languages.choose: the choice (?lang=, else the one this copy last switched to), else the system's
 // (the browser's preferred languages, the first full one), else English.
@@ -936,7 +915,7 @@ const kindName = a => !a || !a.kind ? "" : STR["acct.kind." + a.kind] ? T("acct.
 //                       zh 「2026年8月–9月」 / 「2026年」
 //   dLong(d)            month and day: "Oct 5", zh 「10月5日」
 //   dShort(d)           month and day, with the year only outside the current year:
-//                       "Oct 5" / "Oct 5, 2025", zh 「10月5日」 / 「2025年10月5日」
+//                       "Oct 5" / "Oct 5, 2024", zh 「10月5日」 / 「2024年10月5日」
 //   dFull(d)            month, day and year always: "Oct 5, 2026", zh 「2026年10月5日」
 //   ordinal(n)          a day of the month: "26th", zh 「26日」, fr 「1er」 / 「26」
 //   ageTxt(a)           an age standing alone (axis, slider): "47", zh 「47 岁」. Not for a {age}
@@ -972,27 +951,52 @@ const pctTxt = (n, dp) => (L.percent || "{n}%").replace("{n}", num(n, dp));
 // A chart axis says dollars in thousands or millions: $45k, $1.5M — or 45 k$, 1,5 M$.
 const cashShort = (v, dpM) => { const a = Math.abs(v), m = a >= 1e6;
   return (v < 0 ? "\u2212" : "") + T(m ? "common.cash_m" : "common.cash_k", {n: m ? num(a/1e6, dpM == null ? 1 : dpM) : num(Math.round(a/1e3))}); };
+// Served by the local app: its address carries /t/<token>/. Asked once, here (2026-12-16: the
+// same test was written out seven times).
+const servedByApp = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
+// The page is the app's screen (2026-12-16, CLAUDE.md "What the chat can change"): every change it
+// makes is one POST to the app, which runs the script and rebuilds; the page never writes a file.
+// appPost sends it and reads the answer one way; appRefresh then shows what the files now say.
+const appPost = (path, body) => fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})})
+  .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }));
+// After a change the page takes what the files now say from the app (GET /api/data: what
+// rebuild.py writes into the file, but the words) and draws itself again where it is — the page
+// it is on, the month, how far down — instead of being loaded again, which flashed and went back
+// to the top (2026-12-16). An app that cannot answer gets the page loaded again: never old numbers.
+function appRefresh(){
+  saveState();
+  fetch("api/data").then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }))
+    // a card left open says the numbers from before the change: it closes, as a load closed it
+    .then(d => { const main = document.querySelector(".main"), top = main.scrollTop;
+                 hideTip(); refreshData(d); redrawAll(curPage); main.scrollTop = top; })
+    .catch(() => location.reload());
+}
+// A value worked out from the data is written once, inside fromData: worked out now, and again —
+// in the order they were written — whenever the page takes new data (refreshData). One worked out
+// beside it, outside, would keep the number from before the change (the selftest compares the page
+// drawn again with the page loaded again).
+const AGAIN = [];
+function fromData(fn){ AGAIN.push(fn); fn(); }
 function setLang(l){
   if(!hasLang(l) || l === LANG) return;
   try { localStorage.setItem("ftLang", l); } catch(e) {}
   const u = new URL(location.href); u.searchParams.set("lang", l);
   const go = () => location.replace(u.toString());
-  if(location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname))
-    fetch("api/lang", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({lang: l})}).finally(go);
+  if(servedByApp) appPost("api/lang", {lang: l}).catch(() => {}).then(go);
   else go();
 }
-const SPENDING = [];
-const CHEQUING = [];
-const INVEST = {};
-const TODAY = "";
+let SPENDING = [];
+let CHEQUING = [];
+let INVEST = {};
+let TODAY = "";
 // ===== money in more than one currency (money.py) =====
 // HOME is the currency every total is in (profile.json `home`); RATES holds, for each other
 // currency the workspace holds, the rate of the page's day as [[day, rate, source]], from
 // findata/ledgers/rates.json. toHome() is the page's one way to convert, with money.py's rules:
 // the newest rate on or before the day, and a currency with no rate counts as nothing (never 1)
 // -- D9 says which. Nothing else on the page multiplies by a rate.
-const HOME = "";
-const RATES = {};
+let HOME = "";
+let RATES = {};
 function rateOf(cur, day){
   if(!cur || cur === HOME) return {rate: 1, day: null, src: "home"};
   let p = null;
@@ -1009,29 +1013,29 @@ const curSign = c => SIGNS[c] ? SIGNS[c][c === HOME ? 0 : 1] : c + "\u00a0";
 const curName = c => STR["cur." + c] ? T("cur." + c) : c;
 // "1 USD = 1.3784 CAD", for every currency the page converts
 const rateLine = c => { const r = rateOf(c, TODAY); return r ? T("cur.rate_item", {cur: curName(c), rate: num(r.rate, (String(r.rate).split(".")[1] || "").length), home: curName(HOME)}) : ""; };
-// findata/ws_activities.csv — the broker's own ledger. Dividends, interest and stock-lending in CAD,
+// findata/broker_activities.csv — the broker's own ledger. Dividends, interest and stock-lending in CAD,
 // net of non-resident withholding tax; and the deposits the broker actually received.
-const WSINC = [];
-const WSDEP = [];
+let WSINC = [];
+let WSDEP = [];
 // Import day: the day of the month the user drops everything into inbox/. Sources that have no
-// statement cycle (the broker exports, the foreign-account screenshots) become "owed" on this day.
+// statement cycle (the broker exports, a balance abroad typed in) become "owed" on this day.
 // It is a constant because it used to be three separate literals — two magic numbers and one
 // English sentence — and the sentence could drift away from the numbers silently.
-const IMPORT_DAY = 0;
+let IMPORT_DAY = 0;
 // A day of the month: "26th", 「26日」, 「1er」 (common.ordinal, with its exceptions common.ordinal_<n>).
 const ordinal = d => TX("common.ordinal", d);
-const STMT_END = {};
-const LEDGER_THRU = {};
-const DOC_LATEST = {};
-const DOC_ENDED = {};
+let STMT_END = {};
+let LEDGER_THRU = {};
+let DOC_LATEST = {};
+let DOC_ENDED = {};
 
 // The categories (categories.py): key, name, group and colour. A colour follows the category and
 // is never reassigned by rank; the categories past the seven validated slots share the rest band.
 // The group decides what a row counts for (FINANCE.md §3a): only `everyday` is measured against
 // the everyday amount, and a category marked as ending before FIRE (tuition) is never in the spending FIRE is planned on.
-const CATS = [];
-const CCOL = Object.fromEntries(CATS.map(c=>[c.k,c.c]));
-const CGRP = Object.fromEntries(CATS.map(c=>[c.k,c.g]));
+let CATS = [];
+let CCOL; fromData(() => { CCOL = Object.fromEntries(CATS.map(c=>[c.k,c.c])); });
+let CGRP; fromData(() => { CGRP = Object.fromEntries(CATS.map(c=>[c.k,c.g])); });
 // A category's name on screen in LANG (categories.py LABELS, as the entry's translations); the key
 // itself stays English.
 const catName = k => { const c = CATS.find(c => c.k === k); return !c ? k : own(c, "n"); };
@@ -1041,7 +1045,7 @@ const inEveryday = e => !e.fx;
 const MONTH_KEYS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
 const MN = MONTH_KEYS.map(m => T("common.month_" + m));
 const MN1 = MONTH_KEYS.map(m => T("common.month_initial_" + m));
-const SUB_KEYS = [];
+let SUB_KEYS = [];
 
 const $ = id => document.getElementById(id);
 
@@ -1050,7 +1054,9 @@ const $ = id => document.getElementById(id);
 // this file is opened straight off iCloud as a file:// URL, and browsers restrict localStorage
 // on file:// origins — which is why settings kept disappearing. A hash always works, survives
 // a reload, and makes the state visible instead of hidden in a store I cannot see.
-const ST = (() => {
+// Read when the page opens, and again when it takes new data (refreshData): saveState has just
+// written where the reader is, and what holds against new data is decided the way a load decides it.
+function readState(){
   let st = {};
   try{ st = JSON.parse(localStorage.getItem("ly_state") || "{}") || {}; }catch(e){}
   if(location.hash.length > 1)
@@ -1059,7 +1065,8 @@ const ST = (() => {
       st[kv.slice(0,i)] = decodeURIComponent(kv.slice(i+1));
     });
   return st;
-})();
+}
+const ST = readState();
 // An edit holds only against the built value it was made over. Otherwise every page turn would
 // save the built value too, and the next rebuild's number would never reach the page.
 const stBuilt = {};
@@ -1106,7 +1113,9 @@ function DataTable(cols, rows, o){
   o = o || {};
   const cls = (col, i) => [col.a || (i ? "r" : "l"), col.m ? "m" : "", col.nw ? "nw" : "", col.num === false ? "" : "num"].filter(Boolean).join(" ");
   const head = '<tr>' + cols.map((col, i) => '<th class="'+(col.a || (i ? "r" : "l"))+'">'+col.h+'</th>').join("") + '</tr>';
-  const body = rows.length ? rows.map(r => '<tr>' + cols.map((col, i) => '<td class="'+cls(col, i)+'">'+col.c(r)+'</td>').join("") + '</tr>').join("")
+  // o.attr(r, i): what a row's <tr> carries (a row that opens something); o.under(r, i): a row drawn under it
+  const body = rows.length ? rows.map((r, ri) => '<tr' + (o.attr ? o.attr(r, ri) : "") + '>' + cols.map((col, i) => '<td class="'+cls(col, i)+'">'+col.c(r)+'</td>').join("") + '</tr>'
+      + (o.under ? o.under(r, ri) : "")).join("")
     : '<tr><td class="empty" colspan="'+cols.length+'">'+(o.empty || T("common.empty"))+'</td></tr>';
   const foot = o.foot && rows.length ? '<tr class="tot">' + o.foot.map((h, i) => '<td class="'+cls(cols[i], i)+'">'+h+'</td>').join("") + '</tr>' : "";
   const inner = head + body + foot;
@@ -1115,14 +1124,6 @@ function DataTable(cols, rows, o){
 const fmt2 = n => (n <= -0.005 ? "\u2212" : "") + cash(Math.abs(n), "$", 2);
 const monthOf = ym => SPENDING.filter(e => e.date.startsWith(ym) && e.currency === HOME);
 const monthTotal = ym => monthOf(ym).reduce((s,e) => s + e.amount, 0);
-// What FIRE is planned on: every month's spending but what ends (tuition), FINANCE.md §3a.
-// Months compared: a charge paid once a year (`yr`) counts a twelfth in each of the twelve months
-// from the one it was paid in, so its month does not look unusual and the others cheap. A month's
-// own total keeps it whole (FINANCE.md §3a).
-const ymNum = ym => Number(ym.slice(0,4)) * 12 + Number(ym.slice(5,7));
-const cmpOf = ym => monthOf(ym).filter(e => !e.yr).concat(
-  SPENDING.filter(e => e.yr && e.currency === HOME && ymNum(ym) - ymNum(e.date) >= 0 && ymNum(ym) - ymNum(e.date) < 12)
-          .map(e => Object.assign({}, e, {amount: e.amount / 12})));
 function ymShift(ym,d){let[y,m]=ym.split("-").map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}return y+"-"+String(m).padStart(2,"0");}
 // The date helpers are listed after T() at the top of this script; every one reads MN.
 const ymShort = ym => T("common.month_year_short", {mon: MN[Number(ym.slice(5,7))-1], yy: ym.slice(2,4)});
@@ -1167,18 +1168,20 @@ function daysElapsed(ym){
   const [y,m] = ym.split("-").map(Number); return new Date(y,m,0).getDate();
 }
 
-const MONTHS = [...new Set(SPENDING.map(e => e.date.slice(0,7)))].sort();
-const YEARS = [...new Set(MONTHS.map(m => m.slice(0,4)))].sort();
+let MONTHS; fromData(() => { MONTHS = [...new Set(SPENDING.map(e => e.date.slice(0,7)))].sort(); });
+let YEARS; fromData(() => { YEARS = [...new Set(MONTHS.map(m => m.slice(0,4)))].sort(); });
 const MONTHS_IN = y => Array.from({length:12}, (_,i) => y + "-" + String(i+1).padStart(2,"0"));
 // A workspace set up today has no spending yet, so there is no newest month to land on.
 // The current month is the right empty state: the pills show one month with nothing in it,
 // which is true, instead of the page dying before it draws its own navigation.
-let viewYM = (ST.ym && MONTHS.includes(ST.ym)) ? ST.ym : (MONTHS[MONTHS.length-1] || TODAY.slice(0,7));
+let viewYM = ST.ym;
+fromData(() => { if(!(viewYM && MONTHS.includes(viewYM))) viewYM = MONTHS[MONTHS.length-1] || TODAY.slice(0,7); });
 // Year is the container, month is the cursor. One piece of year state drives the month pills,
 // both year charts and the Trends page -- two separate year selectors would drift apart. Without
 // it the month row grows one pill per month forever: 24 months already wraps to two rows, ten
 // years would be ten rows of pills above every page.
-let viewYear = viewYM.slice(0,4);
+let viewYear;
+fromData(() => { viewYear = viewYM.slice(0,4); });
 // A chart is drawn at the size it is shown: its width is the card's, its height follows the
 // window's, so text inside stays the page's size and a short screen gets a shorter chart.
 function fit(id, h){
@@ -1199,20 +1202,19 @@ function setYear(y){
   render();
 }
 // page tabs — pills apply to Overview & Transactions; year view & investments are month-independent
-const PROFILE = {};
-const BROKER = "";          // the institution that holds the portfolio, from accounts.json
-const CP = INVEST.counterparty || null;   // who pays money back, from cashflow.json
-const VERSION = "1.10.1";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
+let PROFILE = {};
+let BROKER = "";          // the institution that holds the portfolio, from accounts.json
+let CP; fromData(() => { CP = INVEST.counterparty || null; });   // who pays money back, from cashflow.json
+const VERSION = "1.11.4";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The page's "today" is the day it was built (TODAY), and the app builds it for today before it
 // serves it. Left open past midnight it would go on counting ages, the month and what is due
-// from yesterday (2026-12-04). So, served by the app, the page loads itself again
-// the next time it is looked at on a later day — once the app has answered, since a reload from
-// an app that has quit would put an error where the page was — and says nothing: what the app
+// from yesterday (2026-12-04). So, served by the app, the page takes today's from the app and is
+// drawn again (appRefresh) the next time it is looked at on a later day — once the app has
+// answered, since asking an app that has quit would put an error where the page was — and says nothing: what the app
 // can do by itself is not asked of the user. A page that arrives already behind is one the app
 // could not build for today (the folder's data is newer than the app, or an import is running):
 // that is said, once, under the heading, and such a page does not load itself again. The demo
 // is never behind: its today is its own newest data. A folder not set up is built for today.
-const servedByApp = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
 const dayBehind = () => servedByApp && !(PROFILE.demo && !PROFILE.blank)
   && /^\d{4}-\d{2}-\d{2}$/.test(TODAY) && TODAY < new Date().toLocaleDateString("en-CA");
 addEventListener("DOMContentLoaded", () => {
@@ -1225,7 +1227,7 @@ addEventListener("DOMContentLoaded", () => {
   const look = () => {
     if(asking || document.hidden || !dayBehind()) return;
     asking = true;
-    fetch("api/ping").then(r => { if(!r.ok) throw new Error(r.status); location.reload(); }).catch(() => { asking = false; });
+    fetch("api/ping").then(r => { if(!r.ok) throw new Error(r.status); appRefresh(); }).catch(() => { asking = false; });
   };
   document.addEventListener("visibilitychange", look);
   addEventListener("focus", look);
@@ -1244,7 +1246,7 @@ addEventListener("DOMContentLoaded", () => {
   // served by the local app (its address carries /t/<token>/): the way back to the panel sits
   // at the foot of the sidebar; opened from disk there is no panel to go to (2026-11-08)
   const tp = document.getElementById("toPanel");
-  if(tp && location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname)) tp.hidden = false;
+  if(tp && servedByApp) tp.hidden = false;
   // not set up yet (the setup's Skip, 1.3.0): the same place leads back to the setup
   if(tp && PROFILE.blank){ $("toPanelText").textContent = T("shell.to_setup"); tp.href = "panel?setup=1"; }
   sideFold(sideMini, false);
@@ -1256,7 +1258,7 @@ addEventListener("DOMContentLoaded", () => {
   // above the heading, in the panel's own sentence; a ping that answers again takes it away.
   // Not in the packaged app's own window (window.FIRETOAD_WINDOW): closing it is quitting, and
   // the app does not quit by itself while it is open (2026-12-06).
-  if(location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname) && !window.FIRETOAD_WINDOW){
+  if(servedByApp && !window.FIRETOAD_WINDOW){
     let missed = 0;
     const gone = document.getElementById("appGone");
     setInterval(() => fetch("api/ping").then(r => { if(!r.ok) throw new Error(r.status); missed = 0; gone.hidden = true; })
@@ -1326,7 +1328,7 @@ const INVESTED = () => PORTFOLIO > 0 || !!INVEST.investable;
 // The FIRE goal is the user's declaration (plan.json `fire`), asked once at setup: true, false,
 // or null when never answered. Unanswered reads as yes only for someone already investing, so
 // no page an investor had disappears; otherwise as no.
-const FIRE_GOAL = null;
+let FIRE_GOAL = null;
 const GOAL = () => FIRE_GOAL === true || (FIRE_GOAL === null && INVESTED());
 const WAITS = {
   income: () => (INVEST.cashflow || []).length ? "" : "shell.wait_chequing",
@@ -1667,7 +1669,7 @@ function render(){
     const has = MONTHS.includes(m), part = has && m > covEnd;
     return '<button class="pill num'+(m===viewYM?" sel":"")+(part?" part":"")+'" data-m="'+m+'"'
       + (has ? "" : " disabled")
-      + ' title="'+(has ? (part ? T("shell.pill_partial_title") : "") : T("shell.pill_empty_title"))+'">'
+      + ' title="'+(has ? (part ? T("shell.pill_partial_title", {month: ymFull(m)}) : "") : T("shell.pill_empty_title", {month: ymFull(m)}))+'">'
       + MN[i] + (part ? " ·" : "") + '</button>';
   }).join("");
   $("pills").querySelectorAll(".pill:not([disabled])").forEach(b => b.onclick = () => { viewYM = b.dataset.m; render(); saveState(); });
@@ -1852,9 +1854,8 @@ const hasBand = () => (RULES.buckets || []).some(x => Array.isArray(x.target));
 function renderHome(){
   // a folder not set up yet, opened by the setup's Skip (1.3.0, 2026-12-02): one line, and the way
   // back to the setup when the app serves the page
-  const servedNow = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
   $("homeBlank").hidden = !PROFILE.blank;
-  $("homeBlank").innerHTML = PROFILE.blank ? noteBox(T("home.blank") + (servedNow ? ' <a href="panel?setup=1">' + T("shell.to_setup") + '</a>' : "")) : "";
+  $("homeBlank").innerHTML = PROFILE.blank ? noteBox(T("home.blank") + (servedByApp ? ' <a href="panel?setup=1">' + T("shell.to_setup") + '</a>' : "")) : "";
   renderNwChart();
   const yr = TODAY.slice(0,4);
   const invested = INVEST.portfolio;   // every account held to grow, the foreign funds included; 0 until the first holdings export
@@ -2007,32 +2008,34 @@ function renderHome(){
 // ONE number to stay under. No category caps, because a category cap is a small guilt machine --
 // it asks you to justify dinner while saying nothing about whether the month was fine overall.
 // findata/funds.json is the source of truth for every number below; check_data D12 checks it.
-const FUNDS = {};
-const PLAN  = FUNDS.plan;
+let FUNDS = {};
+let PLAN;  fromData(() => { PLAN = FUNDS.plan; });
 // The plan as flows (schema 5): what comes in, what is paid before anything is chosen, what is
 // moved out to be saved, what is free. The scalars this page reads are sums of them, so a row
 // added to funds.json shows up here without a line of page code.
-const FLOWS = PLAN.flows || [];
+let FLOWS; fromData(() => { FLOWS = PLAN.flows || []; });
 const flowNow = f => !f.starts;                      // "fire": begins only after FIRE, so not in this month's split
 const flowSum = (kind, pred) => FLOWS.filter(f => f.kind === kind && flowNow(f) && (!pred || pred(f))).reduce((s, f) => s + f.amount, 0);
-PLAN.takeHome     = flowSum("income");
-PLAN.invest       = flowSum("saving", f => (f.to || "broker") === "broker");
-PLAN.everyday     = flowSum("everyday");
+fromData(() => {
+  PLAN.takeHome     = flowSum("income");
+  PLAN.invest       = flowSum("saving", f => (f.to || "broker") === "broker");
+  PLAN.everyday     = flowSum("everyday");
+});
 // A fund's standing contribution is a saving flow that names the fund (`to`), one row of the
 // plan like every other -- not a number kept on the fund. (findata schema 8, 2026-09-10)
 // Funds are the user's own (2026-11-03): any name, any number of them, each a label on money
 // already in one of their accounts. No preset roles, and a month's leftover goes nowhere by itself.
-const FUND_LIST  = FUNDS.funds || [];
+let FUND_LIST;  fromData(() => { FUND_LIST = FUNDS.funds || []; });
 const FUND_C     = ["#4a3aa7", "#1f8a70", "#b5527a", "#8a6d1f", "#3d6f9e", "#a2542c"];
 const fundColor  = key => FUND_C[Math.max(0, FUND_LIST.findIndex(f => f.key === key)) % FUND_C.length];
-const FUND_FLOWS = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && FUND_LIST.some(x => x.key === f.to));
+let FUND_FLOWS; fromData(() => { FUND_FLOWS = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && FUND_LIST.some(x => x.key === f.to)); });
 // Every saving flow that does not go to the broker is a line of the split, a fund's or an
 // account's, and it always has a name: a row drawn as "\u2014" with $0 was a flow with none (#38).
-const OTHER_SAVING = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && (f.to || "broker") !== "broker");
+let OTHER_SAVING; fromData(() => { OTHER_SAVING = FLOWS.filter(f => f.kind === "saving" && flowNow(f) && (f.to || "broker") !== "broker"); });
 const savingName = f => own(f, "name") || own(FUND_LIST.find(x => x.key === f.to), "name")
   || (typeof ACCT === "object" && acctOf(f.to) ? acctName(f.to) : "") || T("budget.saving.name_default");
-const FUND_NOW   = FUND_FLOWS.reduce((s, f) => s + (f.amount || 0), 0);
-PLAN.takeHomeNote = own(FLOWS.find(f => f.kind === "income"), "note") || "";
+let FUND_NOW;   fromData(() => { FUND_NOW = FUND_FLOWS.reduce((s, f) => s + (f.amount || 0), 0); });
+fromData(() => { PLAN.takeHomeNote = own(FLOWS.find(f => f.kind === "income"), "note") || ""; });
 // A number the user never gave is null in the plan, not 0: the first setup that skipped its
 // questions showed take-home pay of $0 and a birth year of 1990 as if they were facts (2026-10-28).
 // Wherever one of these would be shown, the page says Not set and how to set it.
@@ -2045,15 +2048,14 @@ const unset = k =>
   : k === "planBase" ? PLAN_BASE_DEFAULT === null && !(PLAN_BASE > 0)
   : k === "born"     ? BORN === null : false;
 const notSet = k => numx('<span class="unset">'+T("budget.unset.value")+'</span>', [], T("budget.unset.tip."+UNSET_HOW[k]));
-const COMMITTED     = FLOWS.filter(f => f.kind === "committed" && flowNow(f));
-const COMMITTED_NOW = COMMITTED.reduce((s, f) => s + f.amount, 0);
+let COMMITTED;     fromData(() => { COMMITTED = FLOWS.filter(f => f.kind === "committed" && flowNow(f)); });
+let COMMITTED_NOW; fromData(() => { COMMITTED_NOW = COMMITTED.reduce((s, f) => s + f.amount, 0); });
 // Editable in the page. Since 1.0.5 an edit is a setting (FINANCE.md §8e): it is written to
 // funds.json through the local app as it is made, never kept in this browser.
-let EVERYDAY  = PLAN.everyday;
-let INVM = PLAN.invest;
+let EVERYDAY;  fromData(() => { EVERYDAY = PLAN.everyday; });
+let INVM; fromData(() => { INVM = PLAN.invest; });
 
 const everydayOf = ym => monthOf(ym).filter(inEveryday).reduce((s,e) => s + e.amount, 0);
-const monthsBetween = (a,b) => { const [y1,m1] = a.split("-").map(Number), [y2,m2] = b.split("-").map(Number); return (y2-y1)*12 + (m2-m1); };
 const merchantOf = note => note.replace(/\s*\[[^\]]*\]\s*$/, "").replace(/\s+/g, " ").trim();
 
 function renderPlan(){
@@ -2404,9 +2406,7 @@ function monthPop(ev, m){
   const b = $("skipBtn");
   if(b) b.onclick = () => {
     b.disabled = true;
-    fetch("api/month/skip", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({month: m, undo: !!r})})
-      .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; }))
-      .then(() => { saveState(); location.reload(); })
+    appPost("api/month/skip", {month: m, undo: !!r}).then(appRefresh)
       .catch(e => { hideTip(); acctToast(e); });
   };
 }
@@ -2531,7 +2531,7 @@ function catMedian(cat, ym){ const u = catUsual(ym); return u ? (u.cats[cat] || 
 // still paid. Investment income, This month and Monthly spending all read this.
 // Computed at build time since 1.0.5 (usual.py), one answer per month the page can be turned to,
 // so the page and everything outside it read the same number.
-const USUAL = {};
+let USUAL = {};
 const usualMonthAt = ym => (USUAL.month || {})[ym] || null;
 const usualMonth = () => usualMonthAt(TODAY.slice(0, 7));
 const TX_COLS = [
@@ -2612,6 +2612,7 @@ function renderCatPage(){
   $("catCap").innerHTML = refunds < -0.005 ? '<div class="cat-row" style="cursor:default"><span style="width:9px"></span><span class="nm">'+T("cat.refunds_row")+'</span><span class="bar-wrap"></span><span class="v num">'+fmt2(refunds)+'</span></div>' : "";
 
   const sel = rows.find(r => r.k === catSel);
+  if(refOpen && (refOpen.ym !== viewYM || refOpen.k !== catSel)) refOpen = null;
   const win = {length: (catUsual(viewYM) || {n: 0}).n};
   $("catDetLab").textContent = sel ? catName(sel.k) : T("cat.detail_label_default");
   $("catDetail").innerHTML = !sel
@@ -2621,13 +2622,69 @@ function renderCatPage(){
           [T("cat.detail_share"), pctTxt(pct(sel.v))],
           [T("cat.detail_purchases"), sel.items.length],
           sel.med === null
-            ? [T("cat.detail_vs_usual"), moreMonths(), "mut"]
-            : [T("cat.detail_vs_usual"),
-               numx((over(sel) >= 0 ? "+" : "\u2212") + fmt(Math.abs(over(sel))), [[T("cat.vs_usual_sum_this"), fmt(sel.v)], [T("cat.detail_its_median"), "\u2212"+fmt(sel.med)]],
-                 T("cat.detail_usual_note", {n: win.length}).replace(/median|中位数/, w => term("median", w)), true),
+            ? [T("cat.detail_vs_usual", {cat: catName(sel.k)}), moreMonths(), "mut"]
+            : [T("cat.detail_vs_usual", {cat: catName(sel.k)}),
+               numx((over(sel) >= 0 ? "+" : "\u2212") + fmt(Math.abs(over(sel))), [[T("cat.vs_usual_sum_this"), fmt(sel.v)], [T("cat.detail_its_median", {cat: catName(sel.k)}), "\u2212"+fmt(sel.med)]],
+                 T("cat.detail_usual_note", {n: win.length, cat: catName(sel.k)}).replace(/median|中位数/, w => term("median", w)), true),
                isHigh(sel) ? "hi" : ""]
         ])
-      + DataTable(TX_COLS, sel.items, {style: "margin-top:12px"});
+      + DataTable(TX_COLS, sel.items, {style: "margin-top:12px",
+          attr: (e, i) => SET_MODE === "save" ? ' class="pickable' + (refOpen && refOpen.i === i ? " open" : "") + '" data-ref="' + i + '"' : "",
+          under: (e, i) => refOpen && refOpen.i === i ? '<tr class="ref-row"><td colspan="' + TX_COLS.length + '">' + refCard() + '</td></tr>' : ""})
+      + (SET_MODE === "read" && sel.items.length ? '<p class="fine">' + T("ref.need_app") + '</p>' : "");
+  if(sel) refWire(sel.items);
+}
+
+// ===== A merchant filed again, from one of its purchases (2026-12-16; DESIGN.md §4, Spending) =====
+// A purchase in the list opens a card under its row: the merchant, how many purchases and how
+// much it has in all, and the categories. A category picked asks the app first what would move —
+// every purchase of the merchant, in every month, from which category — and only the button
+// writes (confirm.refile, through appPost); the page is then drawn again (appRefresh). Shaped like
+// closing an account. Opened as a file, the rows open nothing and one line says to open the app.
+let refOpen = null;     // {note, i, ym, k, res, cat, look, busy}: the purchase opened, by its row
+const refCall = body => appPost("api/refile", body);
+function refWire(items){
+  const box = $("catDetail");
+  box.querySelectorAll("tr[data-ref]").forEach(tr => tr.onclick = ev => {
+    if(ev.target.closest(".ref-card")) return;
+    const i = Number(tr.dataset.ref), e = items[i];
+    if(refOpen && refOpen.i === i){ refOpen = null; renderCatPage(); return; }
+    const ask = refOpen = {note: e.note, i, ym: viewYM, k: catSel, res: null, cat: null, look: null, busy: false};
+    renderCatPage();
+    refCall({note: e.note, category: e.category}).then(res => { if(refOpen === ask){ ask.res = res; renderCatPage(); } })
+      .catch(err => { if(refOpen === ask){ refOpen = null; renderCatPage(); } acctToast(err); });
+  });
+  const on = (sel, fn) => box.querySelectorAll(sel).forEach(b => b.onclick = fn);
+  on("[data-ref-x], [data-ref-cancel]", () => { refOpen = null; renderCatPage(); });
+  on("[data-ref-cat]", ev => {
+    const ask = refOpen, k = ev.currentTarget.dataset.refCat;
+    ask.cat = k; ask.look = null; renderCatPage();
+    refCall({note: ask.note, category: k}).then(res => { if(refOpen === ask && ask.cat === k){ ask.look = res; renderCatPage(); } })
+      .catch(acctToast);
+  });
+  on("[data-ref-do]", () => {
+    const ask = refOpen; ask.busy = true; renderCatPage();
+    refCall({note: ask.note, category: ask.cat, write: true})
+      .then(res => { refOpen = null; toast(TN("ref.done", res.changed)); appRefresh(); })
+      .catch(err => { ask.busy = false; renderCatPage(); acctToast(err); });
+  });
+}
+function refCard(){
+  const ask = refOpen, r = ask.res;
+  if(!r) return '<div class="ref-card"><p class="fine">…</p></div>';
+  const look = ask.look;
+  return '<div class="ref-card"><div class="ref-h"><b>' + esc(r.match) + '</b>'
+      + '<button class="ref-x" data-ref-x aria-label="' + T("common.dismiss") + '">×</button></div>'
+    + '<p class="fine">' + TN("ref.count", r.rows, {amount: fmt2(r.total), cat: catName(r.now)}) + '</p>'
+    + '<p class="fine" style="margin-top:10px">' + T("ref.pick", {merchant: esc(r.match)}) + '</p>'
+    + '<div class="pill-row">' + CATS.map(c => '<button class="pill' + (c.k === ask.cat ? " on" : "") + '" data-ref-cat="' + c.k + '"'
+        + (c.k === r.now || ask.busy ? " disabled" : "") + '>' + catName(c.k) + (c.k === r.now ? " \u00b7 " + T("acct.role_now") : "") + '</button>').join("") + '</div>'
+    + (look ? metaList(Object.entries(look.moves).map(([c, v]) => [catName(c), "\u2212" + fmt2(v)])
+                  .concat([[catName(ask.cat), "+" + fmt2(look.amount)]]))
+                + '<p class="fine">' + T("ref.all_months", {merchant: esc(r.match), cat: catName(ask.cat)}) + '</p>' : "")
+    + '<div class="act"><button class="pill" data-ref-cancel' + (ask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
+    + '<button class="pill go" data-ref-do' + (!look || ask.busy ? " disabled" : "") + '>'
+    + T("ref.do", {cat: ask.cat ? catName(ask.cat) : "\u2026"}) + '</button></div></div>';
 }
 
 // ===== Yearly =====
@@ -2849,7 +2906,7 @@ function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct,
 // shown on the page rather than buried here.
 // These months still count in totals -- they happened. They are left out of COMPARISONS only:
 // the baseline average, "typical month", and the vs-typical figures on Spending by category.
-const MONTH_SKIP = {};
+let MONTH_SKIP = {};
 const skipped = m => !!MONTH_SKIP[m];
 // why a month is left out: the user's own words, or the page's sentence (a key) written at build time
 const skipReason = m => { const v = MONTH_SKIP[m]; return v && v.t ? T(v.t, {accounts: listJoin((v.accounts || []).map(k => esc(acctName(k))))}) : own(MONTH_SKIP, m); };
@@ -2864,11 +2921,12 @@ const moreMonths = () => {
 };
 // The average the planning figure is checked against: a usual month less what ends before FIRE
 // (usual.py `baseline`), once three full months are in.
-const baselineAvg = ((USUAL.base || {}).rows || []).length >= 3 ? USUAL.base.avg : null;
+let baselineAvg; fromData(() => { baselineAvg = ((USUAL.base || {}).rows || []).length >= 3 ? USUAL.base.avg : null; });
 // A month only counts once EVERY card has reported it. Cards are on different statement cycles, so
 // Aug 2026 has MasterCard records but no Visa ones — folding that half-month into the average would
 // understate the baseline and quietly shrink the FIRE target. covEnd = the newest month every card reaches.
-const covEnd = (() => {
+let covEnd;
+fromData(() => { covEnd = (() => {
   // A card covers month M only when its newest statement closes on or after M's last day.
   // Visa closes the 19th and the MasterCard the 20th, so the month in progress is never complete
   // for either — Aug 2026 has 19 days of Visa and 20 of MC, which is a floor, not a month.
@@ -2883,11 +2941,11 @@ const covEnd = (() => {
   // Nothing reported yet means no month is covered -- not "this month is complete". The first
   // fresh workspace counted its whole September as finished on day 10.
   return ends.length ? ends.sort()[0] : "";
-})();
+})(); });
 
 // ===== Card interest (1.0.1): what the cards charged, as a fact and never a verdict =====
 // One row per card statement, from the Interest total it prints. Shown only when there is some.
-const CARD_INTEREST = [];
+let CARD_INTEREST = [];
 function cardInterest(){
   const from = ymShift(TODAY.slice(0,7), -11);
   const last12 = CARD_INTEREST.filter(r => r.d.slice(0,7) >= from);
@@ -2901,14 +2959,14 @@ function cardInterest(){
 }
 
 // The numbers that are the user's to choose, each with its value now (settings.py, FINANCE.md §8e).
-const SETTINGS = [];
+let SETTINGS = [];
 // ===== Settings (1.0.5) =====
 // One value, in the data. A change is shown at once and handed to the local app, which writes
-// it, rebuilds and answers; then the page is loaded again, so what it shows is what the files
-// say. A page opened as a file has nothing to write for it and only shows the values. The demo
+// it, rebuilds and answers; then the page takes what the files say from the app and is drawn
+// again where it is (appRefresh). A page opened as a file has nothing to write for it and only shows the values. The demo
 // is nobody's data, so there a change is shown and not kept.
-const SET = Object.fromEntries(SETTINGS.map(r => [r.key, r]));
-const SET_MODE = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname) ? "save" : PROFILE.demo ? "demo" : "read";
+let SET; fromData(() => { SET = Object.fromEntries(SETTINGS.map(r => [r.key, r])); });
+let SET_MODE; fromData(() => { SET_MODE = servedByApp ? "save" : PROFILE.demo ? "demo" : "read"; });
 const SET_STAGE = Object.fromEntries(["start", "goal", "track", "after"].map((k, i) => [k, (NAV.filter(g => g.sec)[i] || {}).sec || ""]));
 const sameVal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // A setting's name and its line of what it is, in the page's language (settings.py TABLE carries
@@ -2938,13 +2996,13 @@ function applySetting(k, v){
   if(k === "planBase") PLAN_BASE = v; else if(k === "everyday") EVERYDAY = v; else if(k === "invest") INVM = v;
 }
 let setQueue = Promise.resolve(), setPending = 0, setSaved = false;
-// Loaded again only when every change has been answered and nothing is being typed: a page
-// loaded while a second change is still being written would show the value from before it.
-function reloadWhenIdle(){
+// Drawn again only when every change has been answered and nothing is being typed: a page drawn
+// while a second change is still being written would show the value from before it.
+function refreshWhenIdle(){
   if(setPending || !setSaved) return;
   const a = document.activeElement;
-  if(a && a.tagName === "INPUT"){ setTimeout(reloadWhenIdle, 400); return; }
-  location.reload();
+  if(a && a.tagName === "INPUT"){ setTimeout(refreshWhenIdle, 400); return; }
+  appRefresh();
 }
 function changeSetting(k, v, reset){
   const r = SET[k];
@@ -2959,16 +3017,14 @@ function changeSetting(k, v, reset){
   if(SET_MODE !== "save") return;
   // one at a time: a second change waits for the first, so the app never answers "busy" to its own page
   setPending++;
-  setQueue = setQueue.then(() => fetch("api/setting", {method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(reset ? {key: k, reset: true} : {key: k, value: v})})
-      .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; }))
+  setQueue = setQueue.then(() => appPost("api/setting", reset ? {key: k, reset: true} : {key: k, value: v})
       .then(() => { setSaved = true; })
       .catch(e => {
         applySetting(k, was.v); r.isDef = was.isDef; r.changed = was.changed; render();
         toast(e.type === "Busy" ? T("set.toast_busy")
             : e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer"));
       })
-      .then(() => { setPending--; reloadWhenIdle(); }));
+      .then(() => { setPending--; refreshWhenIdle(); }));
 }
 const setShow = (r, v) => v === null ? T("set.not_set") : r.kind === "day" ? T("set.show_day", {day: ordinal(v)})
   : r.kind === "age" ? T("set.show_age", {age: v})
@@ -3071,7 +3127,7 @@ function renderLang(){
   const opts = Object.keys(LANGS).filter(l => LANGS[l].status === "full" || l === LANG).map(l =>
     '<button type="button" role="radio" aria-checked="' + (l === LANG) + '" lang="' + LANGS[l].tag + '" data-lang="' + l + '">' + LANGS[l].name + '</button>').join("");
   el.innerHTML = '<h2>' + T("set.sec_lang") + '</h2>'
-    + setRowH(T("set.lang.name"), T("set.lang.why"), '<div class="set-langs" role="radiogroup" aria-label="' + T("set.lang.name") + '">' + opts + '</div>', "");
+    + setRowH(T("set.lang.name"), T("set.lang.why", {lang: LANGS[LANG].name}), '<div class="set-langs" role="radiogroup" aria-label="' + T("set.lang.name") + '">' + opts + '</div>', "");
   el.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 }
 
@@ -3119,8 +3175,7 @@ function updRender(){
 }
 function updPost(body){
   updBusy = true; updChecking = !!body.check; updRender();
-  return fetch("api/updates", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
-    .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; UPD_ST = j.data; toast(updSaid(body, j.data || {})); }))
+  return appPost("api/updates", body).then(d => { UPD_ST = d; toast(updSaid(body, d || {})); })
     .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
     .then(() => { updBusy = false; updChecking = false; updRender(); });
 }
@@ -3285,8 +3340,7 @@ const aiSent = x => {
 };
 function aiPost(path, body){
   aiBusy = true;
-  return fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})})
-    .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; AI_ST = j.data; aiDraft = null; }))
+  return appPost(path, body).then(d => { AI_ST = d; aiDraft = null; })
     .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
     .then(() => { aiBusy = false; renderAI(); });
 }
@@ -3430,15 +3484,15 @@ function renderInv(){
 }
 
 // ===== foreign-currency assets (findata/foreign.json; rule 8 — never merged into CAD dry powder or net worth) =====
-const FOREIGN = {};
-const FOREIGN_HOME = FOREIGN.inHome || 0;   // the money abroad in the home currency, rounded once by rebuild.py
+let FOREIGN = {};
+let FOREIGN_HOME; fromData(() => { FOREIGN_HOME = FOREIGN.inHome || 0; });   // the money abroad in the home currency, rounded once by rebuild.py
 // FIRE is measured on the PORTFOLIO — the money that will actually be drawn down — not on net
 // worth, which also holds a first-home fund, a chequing buffer and money abroad (the maintainer,
 // 2026-09-10). Net worth stays as the standard reference line in the header and the tables.
-const PORTFOLIO = INVEST.portfolio;
-const PERF = {};   // the benchmark comparison, from prices.json and the snapshots (rebuild.py benchmark_run)
-const PORT_HISTORY = [];   // one portfolio value per month, from investment_history.json
-const NW_GLOBAL = INVEST.netWorth + FOREIGN_HOME;             // net worth  (2026-08-14: the maintainer)
+let PORTFOLIO; fromData(() => { PORTFOLIO = INVEST.portfolio; });
+let PERF = {};   // the benchmark comparison, from prices.json and the snapshots (rebuild.py benchmark_run)
+let PORT_HISTORY = [];   // one portfolio value per month, from investment_history.json
+let NW_GLOBAL; fromData(() => { NW_GLOBAL = INVEST.netWorth + FOREIGN_HOME; });             // net worth  (2026-08-14: the maintainer)
 
 // ===== Line chart: cumulative net transfers to the broker (wsOut − wsIn from chequing) =====
 
@@ -3449,14 +3503,14 @@ const NW_GLOBAL = INVEST.netWorth + FOREIGN_HOME;             // net worth  (202
 // median is still computed — it just moved from driver to check, and shows up beside her figure
 // with the gap spelled out. Seeded at 2790 = the value the old formula produced, so nothing
 // jumped on the day it changed.
-const COMMITTED_KEEP = 0;
+let COMMITTED_KEEP = 0;
 // The user's buckets (findata/rules.json): which symbols are dry powder, and how holdings group.
 // No band or cap is judged on the page since 2026-10-28.
-const RULES = {};
+let RULES = {};
 
-const PLAN_BASE_DEFAULT = 0;
+let PLAN_BASE_DEFAULT = 0;
 const DRIFT_FLAG = 0.10;                  // measured vs planned gap that is worth flagging
-let PLAN_BASE = PLAN_BASE_DEFAULT || 0;   // an edit is a setting (FINANCE.md §8e), saved as it is made
+let PLAN_BASE; fromData(() => { PLAN_BASE = PLAN_BASE_DEFAULT || 0; });   // an edit is a setting (FINANCE.md §8e), saved as it is made
 // What the statements say the same figure would be, for comparison only.
 const measuredBase = () => baselineAvg ? baselineAvg + COMMITTED_KEEP : null;
 const baseDrift = () => { const m = measuredBase(); return m === null || !(PLAN_BASE > 0) ? null : (m - PLAN_BASE) / PLAN_BASE; };
@@ -3521,7 +3575,9 @@ function renderFi(){
   $("fiMoreCard").hidden = done;
   if(done) return;
   const inp = $("fiMore");
-  if(!inp.dataset.set){ inp.value = S.free > 25 ? Math.min(1000, Math.round(S.free/50)*50) : 200; inp.dataset.set = "1"; inp.oninput = renderFi; }
+  // the starting amount follows the data until the user moves it (the page is drawn again with
+  // new data after a change, 2026-12-16); a value the user chose stays theirs
+  if(!inp.dataset.mine){ inp.value = S.free > 25 ? Math.min(1000, Math.round(S.free/50)*50) : 200; inp.oninput = () => { inp.dataset.mine = "1"; renderFi(); }; }
   const more = Number(inp.value), M = S.more.find(x => x.more === more) || S.more[0];
   $("fiMoreV").textContent = T("fire.more_value", {amount: fmt(more)});
   const sooner = S.years[1] !== null && M.years[1] !== null ? Math.round(S.years[1] - M.years[1]) : null;
@@ -3598,35 +3654,35 @@ function renderFire(){
 }
 
 // ===== Trajectory: when does net worth reach the FIRE target? =====
-const MONTHLY_CONTRIB = FUNDS.plan.invest;   // the pay-yourself-first amount, from funds.json
+let MONTHLY_CONTRIB; fromData(() => { MONTHLY_CONTRIB = FUNDS.plan.invest; });   // the pay-yourself-first amount, from funds.json
 // The FIRE figures at the plan's own values, worked out at build time (fire.py). The page keeps
 // the same sums below, because it redraws while a number is being changed; fireNow() is those
 // sums at the page's numbers now, and check_render's R8 fails when a freshly built page's
 // fireNow() is not FIRE.
-const FIRE = {};
+let FIRE = {};
 // The savings rate and the years it takes (savings.py): the page draws it and does no sums.
-const SAVINGS = {};
+let SAVINGS = {};
 function fireNow(){
   const target = PLAN_BASE * 12 * 25;
   return {target, pct: target ? Math.round(PORTFOLIO / target * 1000) / 10 : 0, gap: Math.round(target - PORTFOLIO),
           coastAge: target > 0 && BORN ? coastReachAge(PORTFOLIO, target, COAST_R) : null};
 }
 // x-axis anchored at Jan 2026 permanently; NW_HISTORY = real net-worth snapshots (append one point per month on every "update dashboards", latest per month wins)
-const ANCHOR_Y = 0;
-const NW_HISTORY = [];
+let ANCHOR_Y = 0;
+let NW_HISTORY = [];
 function mIdx(ym){ const [yy,mm] = ym.split("-").map(Number); return (yy-ANCHOR_Y)*12 + (mm-1); }
 // ===== Coast and drawdown =====
 // Two questions the Trajectory chart cannot answer:
 //   1. If contributions stop, does the money still get there on its own? (compounding does the rest)
 //   2. Once withdrawals start, does the pot survive?
 // Everything is in today's dollars at a real return, so the numbers are comparable to today's spending.
-const BORN = 0;
-const AGE_NOW = Number(TODAY.slice(0,4)) - BORN;
-const LIFE_TO = 0;
-const COAST_R = 0;
+let BORN = 0;
+let AGE_NOW; fromData(() => { AGE_NOW = Number(TODAY.slice(0,4)) - BORN; });
+let LIFE_TO = 0;
+let COAST_R = 0;
 // Every year since 1928 as one real return, for the portfolio mixed the way it is today (rebuild.py
 // return_history). The backtest below runs the drawdown through each stretch of those years.
-const RET_HIST = {};
+let RET_HIST = {};
 const PH = {grow:"#2a78d6", coast:"#1baf7a", draw:"#eda100", care:"#4a3aa7", ltc:"#a8324f"};
 
 // ===== Care at home =====
@@ -3642,14 +3698,14 @@ const PH = {grow:"#2a78d6", coast:"#1baf7a", draw:"#eda100", care:"#4a3aa7", ltc
 // also the financially sane rule — past light care, staying home costs several times a bed.
 // Care is labour, and labour outruns the general price level (Baumol). Everything else here is
 // in today's money at a real return, so care carries a REAL escalation on top.
-const HOME_CARE = {};
+let HOME_CARE = {};
 
 // A public long-term-care bed is priced by the province, not by the market. Two things follow:
 // the co-payment is capped, AND it is indexed to OAS rather than to wages — so unlike home care
 // it does not outrun general inflation. Moving is not just cheaper, it removes the escalation
 // risk. The trade is the waitlist, which runs months to years and does not respect your plan.
-const LTC_TIERS = [];
-const CARE_ESC = HOME_CARE.esc;
+let LTC_TIERS = [];
+let CARE_ESC; fromData(() => { CARE_ESC = HOME_CARE.esc; });
 
 // ===== Net worth, split two ways =====
 // Borrowed from Irene Zhu's 10-Year Wealth Dashboard (2026-09-07): do not report one net-worth
@@ -3658,28 +3714,28 @@ const CARE_ESC = HOME_CARE.esc;
 // copy: an RRSP is not locked, it is taxed, so the second cut grades by FRICTION rather than by
 // access. Both lists are derived at rebuild time from the holdings export, banks.json and
 // foreign.json, and both sum to PORTFOLIO.
-const NWPARTS = [];
-const DEBT_ACCTS = [];
-const NW_DEBT = 0;
-const DEBT_NOTE = "";   // the line under "Less what you owe": the user's words, or the debts by name
+let NWPARTS = [];
+let DEBT_ACCTS = [];
+let NW_DEBT = 0;
+let DEBT_NOTE = "";   // the line under "Less what you owe": the user's words, or the debts by name
 
 // What you could actually put your hands on, and what it would cost you to do it.
-const REACH = [];
+let REACH = [];
 
 // Money lent: per borrower, what was agreed as owed on a date and what has come back since —
 // derived at rebuild time from the register's loan rows and the bank ledgers (loans.py).
-const LOANS = [];
+let LOANS = [];
 
 // Market value against book value. Portfolio scope (CLAUDE.md), so FHSA and the high-yield
 // account are out. ⚠ This is NOT contributions-vs-return in Irene's sense: book value is the
 // cost of what you hold TODAY, so it silently absorbs realised gains and reinvested dividends.
 // A true contribution line needs a portfolio value at an older date — see the note on the page.
-const BOOKV = {};
+let BOOKV = {};
 // The drawdown at the ages the page starts from, worked out at build time (drawdown.py):
 // DRAWDOWN.at is those ages, DRAWDOWN.now the plan at them. The page keeps the sums below to
 // redraw as an age is moved; drawNow(at) is those sums at given ages, and check_render's R8
 // fails when a freshly built page's drawNow(DRAWDOWN.at) is not DRAWDOWN.now.
-const DRAWDOWN = {};
+let DRAWDOWN = {};
 // Money that runs out before care begins: everything after it is the shortfall, so there is no
 // "extra for care" to state.
 const brokeBefore = (run, careA) => run.dead !== null && run.dead <= careA;
@@ -3694,15 +3750,20 @@ function drawNow(a){
           extra: brokeBefore(run, a.care) ? null : extraNeeded(run, drawM, a.care, ltcA, ltc),
           bt: bt ? {ok: bt.ok, n: bt.n, N: bt.N, from: bt.from, to: bt.to} : null};
 }
-const DRAW_AT = DRAWDOWN.at || {};
-let stopAge = DRAW_AT.stop ?? AGE_NOW, drawAge = DRAW_AT.draw || 0, careAge = DRAW_AT.care || 0, ltcAge = DRAW_AT.ltc || 0, ltcTier = DRAW_AT.tier || 0;
-try{ const v = JSON.parse(localStorage.getItem("ly_coast")||"null");
-     if(v){ stopAge = v.stop ?? stopAge; drawAge = v.draw ?? drawAge;
-            careAge = v.careAge ?? careAge; ltcAge = v.ltcAge ?? ltcAge;
-            ltcTier = v.ltcTier ?? ltcTier; } }catch(e){}
-stopAge = stNum("stop", stopAge); drawAge = stNum("draw", drawAge);
-careAge = stNum("care", careAge); ltcAge = stNum("ltc", ltcAge);
-if(ST.home !== undefined && LTC_TIERS[Number(ST.home)]) ltcTier = Number(ST.home);
+let DRAW_AT; fromData(() => { DRAW_AT = DRAWDOWN.at || {}; });
+// the ages start from the build's and hold an edit only against the value it was made over (stNum):
+// worked out again with new data, so an age the plan moved moves on the page too
+let stopAge, drawAge, careAge, ltcAge, ltcTier;
+fromData(() => {
+  stopAge = DRAW_AT.stop ?? AGE_NOW; drawAge = DRAW_AT.draw || 0; careAge = DRAW_AT.care || 0; ltcAge = DRAW_AT.ltc || 0; ltcTier = DRAW_AT.tier || 0;
+  try{ const v = JSON.parse(localStorage.getItem("ly_coast")||"null");
+       if(v){ stopAge = v.stop ?? stopAge; drawAge = v.draw ?? drawAge;
+              careAge = v.careAge ?? careAge; ltcAge = v.ltcAge ?? ltcAge;
+              ltcTier = v.ltcTier ?? ltcTier; } }catch(e){}
+  stopAge = stNum("stop", stopAge); drawAge = stNum("draw", drawAge);
+  careAge = stNum("care", careAge); ltcAge = stNum("ltc", ltcAge);
+  if(ST.home !== undefined && LTC_TIERS[Number(ST.home)]) ltcTier = Number(ST.home);
+});
 
 // Care sits ON TOP of ordinary spending: you still eat and still have a roof.
 // How much extra you would have to be holding the day care starts for the pot to still reach
@@ -3732,7 +3793,7 @@ function extraNeeded(run, drawM, careA, ltcA, ltc){
 // month. Both rise with inflation, as the model's returns are real, so they stay flat here. They
 // pay part of what is taken out, spending and care alike, from the age each starts; a pension
 // that starts before the drawdown does not add to the pot.
-const PENSIONS = [];
+let PENSIONS = [];
 const pensionAt = age => PENSIONS.reduce((s, p) => s + (age >= p.from ? p.v : 0), 0);
 const takeOut = (age, spend) => spend > 0 ? Math.max(0, spend - pensionAt(age)) : 0;
 // Two stages, each with its own real escalation, because they are priced by different things.
@@ -4036,7 +4097,7 @@ function drawCoast(run, target, atDraw, careA, ltcA){
 }));
 
 // The user's tasks (tasks.json). No page lists them since the To do page went (2026-10-28).
-const TASKS = [];
+let TASKS = [];
 function renderTasks(){
   renderSources();
   renderAccounts();
@@ -4075,10 +4136,20 @@ function renderSubStats(){
 // from four data files every time it was asked for, which is exactly how an account goes missing.
 // findata/accounts.json is the registry; balances there are copies and check_data D14 re-derives
 // them from banks.json / holdings_latest.csv / foreign.json and errors when they drift.
-const ACCT = {};
+let ACCT = {};
 // The ledger payroll lands in -- where pay-yourself-first is judged. Read off feeds, not named here.
-const PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.closed && /Income/.test(a.feeds||"")) || {}).key;
+let PAY_LEDGER; fromData(() => { PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.closed && /Income/.test(a.feeds||"")) || {}).key; });
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
+// Where a balance comes from (2026-12-14, the maintainer: the user should tell a number they typed
+// from one a file checked). The register's `value`: statements and a broker's files are checked at
+// every import (D1, D14); a stated balance was typed, and nothing can check it, only date it.
+// Money lent is the amount less the repayments the ledgers show (loans.py); an account abroad
+// (foreign.json) is typed in too (balance.py) — the app reads no screenshot (2026-12-18). An account
+// whose balance a file will carry, before its first file is added, has no source yet: it was
+// said to be "statements, each one reconciled" with none filed (2026-12-14).
+const srcOf = a => a.role === "owed" ? "loan" : a.src === "foreign.json" ? "stated"
+  : a.value === "export" || a.value === "statement" ? (a.balance === null ? "none" : a.value) : "stated";
+const typedIn = a => a.balance !== null && srcOf(a) === "stated";
 const money = (v, cur) => (v < 0 ? "\u2212" : "") + cash(Math.abs(Math.round(v)), curSign(cur || HOME));
 // A balance under a dollar keeps its decimals: "US$0" reads like an empty account rather than
 // the 8 cents actually sitting there. Whole dollars everywhere else (DESIGN.md §6).
@@ -4094,17 +4165,27 @@ function renderAccounts(){
   const OWN = ACCT.accounts.filter(a => a.role === "none" && !a.closed), G = ACCT.gaps;
   const known = A.filter(a => a.balance !== null);
 
-  // Grouped by institution, biggest first, and inside each the biggest account first (2026-11-03,
-  // the maintainer asked for a table that reads at a glance). Four columns: the account, with its type
-  // and number beneath; what it is for, in one line; the date; the balance. A group row gives the
-  // institution's net position in each currency it holds and, for another currency, roughly what
-  // that is in dollars. Currencies are never added together inside a row (§7).
+  // Grouped by what the money is for (2026-12-16, the maintainer, having looked at how other money
+  // apps list accounts — by kind or by role, never by bank): Portfolio, Set aside, Cash on hand,
+  // Owed to you, then Liabilities, and inside each the biggest first. It was by institution, with a
+  // column for what each account was for and how soon it could be reached, which said one thing
+  // twice ("Set aside · Reserved for a goal"). Four columns, in reading order: the account, with its
+  // institution, its type and what is true of it beneath; the balance; its share; the date. A group
+  // row gives the group's total in dollars and its share of all that is owned; an account's share
+  // is of its group. Currencies are never added together inside a row (§7).
   const cad = a => a.balance === null ? 0 : toHome(a.balance, a.cur);
   const byKey = {}; ALL.forEach(a => byKey[a.key] = a);
-  const roleOf = (a, sep) => a.side === "liability"
+  // what the money is for, in a word (the card beside the list): a debt is owed, on what it sits on
+  const roleOf = a => a.side === "liability"
       ? term("liabilities", a.against && byKey[a.against] ? T("acct.for_owed_on", {name: esc(acctName(a.against))}) : T("acct.for_owed"))
-      : [ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : "", REACH_TERM[a.reach] && a.reach !== "today" ? term(REACH_TERM[a.reach]) : ""]
-          .filter(Boolean).join(sep || " \u00b7 ") || T("acct.for_none");
+      : ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : T("acct.for_none");
+  // what is true of the account itself, said beside its type: how soon its money is reached only
+  // where its purpose does not already say it (money set aside is reserved, money lent is on
+  // loan) — taxed on withdrawal, or abroad; and a debt, what it sits on
+  const factsOf = a => a.side === "liability"
+      ? (a.against && byKey[a.against] ? [T("acct.for_owed_on", {name: esc(acctName(a.against))})] : [])
+      : ["costs", "abroad"].includes(a.reach) ? [term(REACH_TERM[a.reach])] : [];
+  const shareOf = (n, d) => d ? pctTxt(Math.abs(n / d) * 100, 0) : "";
   const loanOf = a => LOANS.find(l => l.key === a.key || l.name === a.name);
   // What is still unaccounted for sits on the row it is about (2026-11-03, the maintainer: not a card
   // at the foot): a mark beside the balance, the story and the fix on hover. A gap that belongs to
@@ -4125,34 +4206,36 @@ function renderAccounts(){
     const say = ms.length <= 2 ? T("acct.stmt_missing", {months: listJoin(ms.map(ymLabel))}) : T("acct.stmt_missing_n", {n: ms.length});
     return '<div class="miss-l" title="' + esc(listJoin(ms.map(ymLabel))) + '">' + say + '</div>';
   };
-  let out = '<tr><th style="text-align:left">'+T("acct.th_account")+'</th><th class="opt" style="text-align:left">'+T("acct.th_for")+'</th>'   // S10: a grouped table, kept until 2.0
-          + '<th>'+T("acct.th_as_of")+'</th><th>'+T("acct.th_balance")+'</th></tr>';
-  const groups = [...new Set(A.map(a => a.inst))]
-    .map(inst => ({inst, rows:A.filter(a => a.inst === inst).sort((x,y) => cad(y) - cad(x))}))
-    .map(g => Object.assign(g, {v:g.rows.reduce((t,a) => t + cad(a), 0)}))
-    .sort((x,y) => y.v - x.v);
+  let out = '<tr><th style="text-align:left">'+T("acct.th_account")+'</th><th>'+T("acct.th_balance")+'</th>'   // S10: a grouped table, kept until 2.0
+          + '<th class="opt">'+T("acct.th_share")+'</th><th>'+T("acct.th_as_of")+'</th></tr>';
+  // every asset is in one of the four (D19 holds the register to them); a role this page does not
+  // know is listed last, under its own word, never left out
+  const ROLES = [["grow", T("fire.portfolio")], ["set-aside"], ["buffer"], ["owed"]];
+  const assets = A.filter(a => a.side !== "liability"), ownedAll = assets.reduce((t, a) => t + cad(a), 0);
+  const known4 = ROLES.map(r => r[0]);
+  const groups = ROLES.map(([role, w]) => ({head: term(ROLE_TERM[role], w), rows: assets.filter(a => a.role === role), share: true}))
+    .concat([{head: T("acct.for_none"), rows: assets.filter(a => !known4.includes(a.role)), share: true},
+             {head: term("liabilities", T("acct.grp_owed")), rows: A.filter(a => a.side === "liability"), share: false}])
+    .filter(g => g.rows.length)
+    .map(g => Object.assign(g, {rows: g.rows.sort((x,y) => Math.abs(cad(y)) - Math.abs(cad(x))), v: g.rows.reduce((t,a) => t + cad(a), 0)}));
   groups.forEach((g, gi) => {
-    // One figure per institution, in dollars (2026-11-03, the maintainer: "so many currencies, it is a
+    // One figure per group, in dollars (2026-11-03, the maintainer: "so many currencies, it is a
     // mess"). An account in another currency shows its own amount beneath its dollar figure.
     const sums = g.rows.some(a => a.balance !== null) ? money2(g.v, HOME) : T("acct.group_no_balance");
     out += (gi ? '<tr class="gap"><td colspan="4"></td></tr>' : '')
-         + '<tr class="grp' + (gi ? "" : " first") + '"><td>' + g.inst + '</td><td class="opt"></td><td></td><td class="num">' + sums + '</td></tr>';
+         + '<tr class="grp' + (gi ? "" : " first") + '"><td>' + g.head + '</td><td class="num">' + sums + '</td>'
+         + '<td class="num opt"' + (g.share && ownedAll ? ' title="' + T("acct.share_owned_tip") + '"' : '') + '>' + (g.share ? shareOf(g.v, ownedAll) : '') + '</td><td></td></tr>';
     g.rows.forEach(a => {
       const age = acctAge(a), old = age !== null && age > 30;
       const tiny = a.balance !== null && Math.abs(cad(a)) < 1;
       const l = loanOf(a);
       const note = l ? T(l.last ? "acct.loan_note_last" : "acct.loan_note", {amount: money2(l.agreed, l.cur), date: dShort(l.since),
                          back: money2(l.back, l.cur), last: l.last ? dShort(l.last) : ""}) : own(a, "note");
-      // the name says the number (names.py); under it, what kind of account it is, unless the
-      // name is already that word ("TFSA" under "TFSA")
-      const sub = kindName(a) !== a.name ? kindName(a) : "";
+      // the name says the number (names.py); under it, the institution, what kind of account it is
+      // unless the name is already that word ("TFSA" under "TFSA"), and what is true of it
+      const sub = [a.inst, kindName(a) !== a.name ? kindName(a) : ""].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ");
       out += '<tr class="pick' + (tiny ? ' tiny' : '') + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + esc(acctName(a.key)) + '</div>'
         + (sub ? '<div class="as">' + sub + '</div>' : '') + '</td>'
-        + '<td class="opt" style="text-align:left;font-size:12px">' + roleOf(a) + '</td>'
-        // An old balance is the date in amber, with how old on hover; the mark ⚠ is kept for what
-        // is still unaccounted for, so the two never look alike (2026-11-03, the maintainer).
-        + '<td class="num"' + (old ? ' style="color:#c98500" title="' + T("acct.age_tip", {n: age}) + '"' : '') + '>'
-          + (a.asof ? dShort(a.asof) : T("acct.no_date")) + missLine(a) + '</td>'
         + '<td class="num bal"' + (a.balance === null ? ' style="color:#c98500;font-weight:700"' : '') + '>'
           + gapsOf(a).map(flag).join("")
           // a balance the user left blank at setup is theirs to type, not lost (2026-11-29)
@@ -4160,7 +4243,15 @@ function renderAccounts(){
              : (a.cur || HOME) === HOME ? (note ? numx(money2(a.balance, HOME), [], note) : money2(a.balance, HOME))
              : numx(money2(cad(a), HOME), [[a.cur, money2(a.balance, a.cur)], [T("acct.fx_rate_label"), rateOf(a.cur, TODAY)
                  ? T("acct.fx_rate_value", {rate: rateLine(a.cur), date: dShort(rateOf(a.cur, TODAY).day)}) : T("acct.fx_rate_none")]], note || "")
-               + '<div class="as">' + money2(a.balance, a.cur) + '</div>') + '</td></tr>';
+               + '<div class="as">' + money2(a.balance, a.cur) + '</div>')
+          // only a typed balance is marked: the rest are checked, and a mark on every row says nothing
+          + (typedIn(a) ? '<span class="src-tag">' + T("acct.typed") + '</span>' : '') + '</td>'
+        // a share only where the group has more than one account: "100%" under a group of one says nothing
+        + '<td class="num opt">' + (a.balance === null || g.rows.length < 2 ? '' : shareOf(cad(a), g.v)) + '</td>'
+        // An old balance is the date in amber, with how old on hover; the mark ⚠ is kept for what
+        // is still unaccounted for, so the two never look alike (2026-11-03, the maintainer).
+        + '<td class="num"' + (old ? ' style="color:#c98500" title="' + T("acct.age_tip", {n: age}) + '"' : '') + '>'
+          + (a.asof ? dShort(a.asof) : T("acct.no_date")) + missLine(a) + '</td></tr>';
     });
   });
   // The maintainer, 2026-09-08: "add a CAD total to the accounts page". This is the one place the page crosses
@@ -4173,30 +4264,31 @@ function renderAccounts(){
   const rateNote = listJoin(byCurAll.filter(([c]) => c !== HOME).map(([c]) => rateLine(c)).filter(Boolean));
   // the same exact sum rounded once on both sides: equal to the dollar, or the difference is said
   const totEq = Math.round(totCad + ownCad) === NW_GLOBAL, totDiff = fmt(Math.abs(Math.round(totCad + ownCad) - NW_GLOBAL));
-  out += '<tr class="tot"><td style="text-align:left">'+T("acct.tot_all")+'</td><td class="opt"></td>'
-       + '<td class="sub" style="text-align:left">'
+  out += '<tr class="tot"><td style="text-align:left">'+T("acct.tot_all")+'</td>'
+       + '<td class="num">' + numx(fmt(Math.round(totCad)), byCurAll.map(([c,v]) => [money2(v,c), money2(toHome(v, c), HOME)]),
+           (rateNote ? rateNote + T("common.full_stop") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td>'
+       + '<td class="sub" colspan="2" style="text-align:left">'
        + (ownCad ? (totEq ? T("acct.tot_plus_own_equal", {amount: fmt(ownCad)}) : T("acct.tot_plus_own_apart", {amount: fmt(ownCad), diff: totDiff})).replace(/non-financial assets|非金融资产/, w => term("other_assets", w))
                  : totEq ? T("acct.tot_equal") : T("acct.tot_apart", {amount: totDiff}))
-       + '</td><td class="num">' + numx(fmt(Math.round(totCad)), byCurAll.map(([c,v]) => [money2(v,c), money2(toHome(v, c), HOME)]),
-           (rateNote ? rateNote + T("common.full_stop") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td></tr>';
+       + '</td></tr>';
   // Closed, below the total it is no part of: the day it was closed where the others carry the
   // day of their balance, and 0 where they carry the balance.
   if(SHUT.length){
-    out += '<tr class="gap"><td colspan="4"></td></tr><tr class="grp"><td>' + T("acct.closed_group") + '</td><td class="opt"></td><td></td><td></td></tr>';
+    out += '<tr class="gap"><td colspan="4"></td></tr><tr class="grp"><td>' + T("acct.closed_group") + '</td><td></td><td class="opt"></td><td></td></tr>';
     SHUT.forEach(a => {
       out += '<tr class="pick shut' + (a.key === acctOpen ? ' sel' : '') + '" data-ak="' + esc(a.key) + '" tabindex="0"><td style="text-align:left"><div class="an">' + esc(acctName(a.key)) + '</div>'
-        + '<div class="as">' + a.inst + '</div></td><td class="opt"></td><td class="num">' + dShort(a.closed) + '</td>'
-        + '<td class="num bal">' + money2(0, HOME) + '</td></tr>';
+        + '<div class="as">' + a.inst + '</div></td><td class="num bal">' + money2(0, HOME) + '</td>'
+        + '<td class="opt"></td><td class="num">' + dShort(a.closed) + '</td></tr>';
     });
   }
   $("acctTable").innerHTML = out;
   $("acctCap").innerHTML = "";
   $("acctTable").querySelectorAll("tr.pick").forEach(tr => {
-    const open = () => { acctOpen = tr.dataset.ak; acctAsk = null; roleAsk = null; saveState(); renderAccounts(); };
+    const open = () => { acctOpen = tr.dataset.ak; acctAsk = null; roleAsk = null; nmAsk = null; saveState(); renderAccounts(); };
     tr.onclick = ev => { if(!ev.target.closest("a,button,.numx")) open(); };
     tr.onkeydown = ev => { if(ev.key === "Enter"){ ev.preventDefault(); open(); } };
   });
-  renderAcctSide(byKey, roleOf);
+  renderAcctSide(byKey, roleOf, factsOf);
 
   const owned = new Set(ACCT.accounts.map(a => a.gap).filter(Boolean));
   const loose = G.filter(g => !owned.has(g.k));
@@ -4211,9 +4303,9 @@ function renderAccounts(){
 let acctOpen = ST.ak || null;      // the open account's register key
 let acctAsk = null;                // a closing being confirmed: {key, day, res, busy}
 let roleAsk = null;                // a purpose being changed: {key, role, res, busy} (set_role.py, 2026-12-11)
+let nmAsk = null;                  // an export's account said not to be the user's: {key, res, busy} (not_mine.py, 2026-12-16)
 const ROLES = [["buffer", "nw.part.cash"], ["grow", "nw.part.for_fire"], ["set-aside", "nw.part.set_aside"], ["none", "nw.part.other"]];
-const roleCall = body => fetch("api/account/role", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
-  .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }));
+const roleCall = body => appPost("api/account/role", body);
 function roleLook(){
   const ask = roleAsk;
   roleCall({key: ask.key, role: ask.role}).then(res => {
@@ -4224,11 +4316,27 @@ function roleLook(){
 }
 function roleWrite(){
   const ask = roleAsk; ask.busy = true; renderAccounts();
-  roleCall({key: ask.key, role: ask.role, write: true}).then(() => { roleAsk = null; saveState(); location.reload(); })
+  roleCall({key: ask.key, role: ask.role, write: true}).then(() => { roleAsk = null; appRefresh(); })
     .catch(e => { ask.busy = false; renderAccounts(); acctToast(e); });
 }
-const acctCall = body => fetch("api/account/close", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
-  .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }));
+// An account a broker's file lists that is somebody else's money (2026-12-16, the maintainer: a
+// button on the account's card): what it does to net worth first, then the write. Only on an
+// account whose balance a broker's export carries; one the user has stopped using is closed.
+const nmCall = body => appPost("api/account/notmine", body);
+function nmLook(){
+  const ask = nmAsk;
+  nmCall({key: ask.key}).then(res => {
+    if(nmAsk !== ask) return;
+    if(res.refused && res.refused !== "tied"){ nmAsk = null; renderAccounts(); acctToast({text: res.why || res.refused}); return; }
+    ask.res = res; renderAccounts();
+  }).catch(e => { if(nmAsk === ask){ nmAsk = null; renderAccounts(); } acctToast(e); });
+}
+function nmWrite(){
+  const ask = nmAsk; ask.busy = true; renderAccounts();
+  nmCall({key: ask.key, write: true}).then(() => { nmAsk = null; acctOpen = null; saveState(); appRefresh(); })
+    .catch(e => { ask.busy = false; renderAccounts(); acctToast(e); });
+}
+const acctCall = body => appPost("api/account/close", body);
 const acctToast = e => toast(e.type === "Busy" ? T("set.toast_busy") : e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer"));
 function acctLook(){
   const ask = acctAsk;
@@ -4246,10 +4354,10 @@ function acctLook(){
 function acctWrite(body){
   if(acctAsk) acctAsk.busy = true;
   renderAccounts();
-  acctCall(Object.assign({write: true}, body)).then(() => { acctAsk = null; saveState(); location.reload(); })
+  acctCall(Object.assign({write: true}, body)).then(() => { acctAsk = null; appRefresh(); })
     .catch(e => { if(acctAsk) acctAsk.busy = false; renderAccounts(); acctToast(e); });
 }
-function renderAcctSide(byKey, roleOf){
+function renderAcctSide(byKey, roleOf, factsOf){
   const side = $("acctSide"), a = byKey[acctOpen];
   $("acctWrap").classList.toggle("open", !!a);
   side.hidden = !a;
@@ -4257,21 +4365,35 @@ function renderAcctSide(byKey, roleOf){
   const canWrite = SET_MODE === "save", isLoan = a.role === "owed" || !!a.agreed;
   // what it is for can be changed on money the user owns: not a debt, not a loan, not a closed account
   const canRole = canWrite && a.side !== "liability" && !isLoan && !a.closed && ROLES.some(r => r[0] === a.role);
-  const docs = SOURCES.filter(r => (r.covers || []).includes(a.key));
-  const last = docs.map(r => DOC_LATEST[r.src]).filter(Boolean).sort().pop();
+  const last = docsOf(a).map(r => DOC_LATEST[r.src]).filter(Boolean).sort().pop();
   const back = '<button class="back" data-back>\u2190 ' + T("acct.tot_all") + '</button>';
+  const account = esc(acctName(a.key));   // every sentence on the card says the account by name
   const head = t => back + '<div class="an">' + t + '</div>';
   const ask = acctAsk && acctAsk.key === a.key ? acctAsk : null;
   const rask = roleAsk && roleAsk.key === a.key ? roleAsk : null;
+  const nask = nmAsk && nmAsk.key === a.key ? nmAsk : null;
+  // somebody else's money can be said of an account a broker's export carries, in use
+  const canNotMine = canWrite && a.value === "export" && !isLoan && !a.closed;
   let h;
-  if(rask){
+  if(nask){
+    const r = nask.res, tied = r && r.refused === "tied";
+    const tiedSay = t => T("acct.tied_" + (["fund", "flow", "debt"].includes(t.kind) ? t.kind : "flow"), {name: esc(t.name)});
+    const say = !r ? "" : tied ? T("acct.notmine_tied", {account, what: listAnd(r.tied.map(tiedSay))})
+      : r.balance === null || r.balance === undefined ? T("acct.notmine_none", {account})
+      : T("acct.notmine_has", {account, amount: money2(r.balance, r.cur || HOME), change: fmt(Math.abs(r.delta || 0))});
+    h = head(T("acct.notmine_title", {account}))
+      + (say ? '<p class="say">' + say + '</p>' : "")
+      + (!r || tied ? "" : '<p class="fine">' + T("acct.notmine_after", {account}) + '</p>')
+      + '<div class="act"><button class="pill" data-ncancel' + (nask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
+      + (tied ? "" : '<button class="pill go" data-ndo' + (!r || r.refused || nask.busy ? " disabled" : "") + '>' + T("acct.notmine_do") + '</button>') + '</div>';
+  } else if(rask){
     // what it is for: the four purposes, then what changing it moves — never net worth — then the button
     const r = rask.res, b = r && r.before, f = r && r.after;
     const move = (lab, x, y, show) => [lab, show(x) + ' \u2192 <b>' + show(y) + '</b>'];
-    h = head(T("acct.role_title", {account: esc(acctName(a.key))}))
+    h = head(T("acct.role_title", {account}))
       + '<div class="pill-row role-pick">' + ROLES.map(([k, t]) => '<button class="pill' + (k === (rask.role || a.role) ? ' on' : '') + '" data-role="' + k + '"'
           + (k === a.role || rask.busy ? ' disabled' : '') + '>' + T(t) + (k === a.role ? ' \u00b7 ' + T("acct.role_now") : '') + '</button>').join("") + '</div>'
-      + (!rask.role ? '<p class="fine">' + T("acct.role_pick") + '</p>'
+      + (!rask.role ? '<p class="fine">' + T("acct.role_pick", {account}) + '</p>'
          : !r ? "" : metaList([move(T("nw.part.for_fire"), b.portfolio, f.portfolio, fmt), move(T("nw.part.set_aside"), b.setAside, f.setAside, fmt)]
                 .concat(b.firePct != null && f.firePct != null ? [move(T("fire.progress"), b.firePct, f.firePct, v => pctTxt(v, 1))] : []))
            + '<p class="fine">' + T("acct.role_after") + '</p>')
@@ -4285,42 +4407,49 @@ function renderAcctSide(byKey, roleOf){
     // A balance the register does not have is unknown, not 0 (FINANCE.md §8a: a bank balance left
     // blank is in no total): nothing is said about it, only what closing does from then on.
     const unknown = r && (r.balance === null || r.balance === undefined) && !r.delta;
-    const say = !r ? "" : r.refused === "tied" ? T("acct.close_tied", {what: listJoin(r.tied.map(tiedSay))})
+    const say = !r ? "" : r.refused === "tied" ? T("acct.close_tied", {account, what: listAnd(r.tied.map(tiedSay))})
       : range || unknown ? ""
-      : r.delta > 0 ? T("acct.close_owes", {amount: money2(Math.abs(r.balance || 0), cur), change: fmt(r.delta)})
-      : !r.delta && !r.balance ? T("acct.close_zero")
-      : T("acct.close_has", {amount: money2(r.balance || 0, cur), change: fmt(Math.abs(r.delta || 0))});
+      : r.delta > 0 ? T("acct.close_owes", {account, amount: money2(Math.abs(r.balance || 0), cur), change: fmt(r.delta)})
+      : !r.delta && !r.balance ? T("acct.close_zero", {account})
+      : T("acct.close_has", {account, amount: money2(r.balance || 0, cur), change: fmt(Math.abs(r.delta || 0))});
     const tied = r && r.refused === "tied";
-    h = head(T("acct.close_title", {account: esc(acctName(a.key))}))
+    h = head(T("acct.close_title", {account}))
       + (tied ? "" : '<label class="from">' + T("acct.close_from") + '<input type="date" class="set-in" data-day value="' + esc(ask.day || "") + '"'
           + (r && r.earliest ? ' min="' + r.earliest + '"' : "") + (r && r.today ? ' max="' + r.today + '"' : "") + (ask.busy ? " disabled" : "") + '></label>')
       + (say ? '<p class="say">' + say + '</p>' : "")
-      + (!r || tied || range ? "" : '<p class="fine">' + T("acct.close_after") + '</p>')
+      + (!r || tied || range ? "" : '<p class="fine">' + T("acct.close_after", {account, day: dFull(ask.day)}) + '</p>')
       + '<div class="act"><button class="pill" data-cancel' + (ask.busy ? " disabled" : "") + '>' + T("acct.close_cancel") + '</button>'
       + (tied ? "" : '<button class="pill go" data-do' + (!r || r.refused || ask.busy ? " disabled" : "") + '>' + T("acct.close_do") + '</button>') + '</div>'
       + (range ? '<p class="why">' + T("acct.close_range", {from: r.earliest ? dFull(r.earliest) : ""}) + '</p>' : "");
   } else if(a.closed){
-    h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
+    h = head(account) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.closed_on"), dFull(a.closed)],
                   [T("acct.closed_before"), a.balance === null || a.balance === undefined ? T("acct.no_date") : money2(a.balance, a.cur || HOME)],
                   [T("acct.statements"), last ? dFull(last) : T("src.no_date")]])
-      + (canWrite ? '<div class="act"><button class="pill" data-reopen>' + T("acct.reopen_btn") + '</button></div>'
+      + (canWrite ? '<div class="act"><button class="pill" data-reopen>' + T("acct.reopen_btn", {account}) + '</button></div>'
                   : '<p class="fine">' + T("set.need_app") + '</p>');
   } else {
-    const age = last ? Math.round((new Date(TODAY) - new Date(last)) / 864e5) : null;
-    h = head(esc(acctName(a.key))) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
+    // How current the balance is, on its as-of line: the days since it, in amber past 30, for a
+    // balance a file carries. A "Statements" line beside it said the same day again, and for a
+    // cash account the activities export's (2026-12-15).
+    const age = a.asof && docsOf(a).length ? Math.round((new Date(TODAY) - new Date(a.asof)) / 864e5) : null;
+    h = head(account) + '<div class="as">' + [a.inst, kindName(a)].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || HOME)],
-                  [T("acct.th_as_of"), a.asof ? dFull(a.asof) : T("acct.no_date")],
-                  [T("acct.statements"), last ? dFull(last) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("src.no_date")],
-                  [T("acct.th_for"), roleOf(a, "<br>"), "mut"]])
+                  [T("acct.th_as_of"), a.asof ? dFull(a.asof) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("acct.no_date")],
+                  [T("acct.th_source"), T("acct.src_" + srcOf(a), {account}), "mut"],
+                  [T("acct.th_for"), roleOf(a), "mut"]])
       + acctYear(a)
-      + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn") + '</button>' : "")
-                                    + '<button class="pill" data-close>' + T("acct.close_btn") + '</button></div>'
+      + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn", {account}) + '</button>' : "")
+                                    + '<button class="pill" data-close>' + T("acct.close_btn", {account}) + '</button>'
+                                    + (canNotMine ? '<button class="pill" data-notmine>' + T("acct.notmine_btn") + '</button>' : "") + '</div>'
                                 : '<p class="fine">' + T("set.need_app") + '</p>');
   }
   side.innerHTML = h;
   const on = (sel, fn) => side.querySelectorAll(sel).forEach(b => b.onclick = fn);
-  on("[data-back]", () => { acctOpen = null; acctAsk = null; roleAsk = null; saveState(); renderAccounts(); });
+  on("[data-back]", () => { acctOpen = null; acctAsk = null; roleAsk = null; nmAsk = null; saveState(); renderAccounts(); });
+  on("[data-notmine]", () => { nmAsk = {key: a.key, res: null, busy: false}; renderAccounts(); nmLook(); });
+  on("[data-ncancel]", () => { nmAsk = null; renderAccounts(); });
+  on("[data-ndo]", nmWrite);
   on("[data-role-open]", () => { roleAsk = {key: a.key, role: null, res: null, busy: false}; renderAccounts(); });
   on("[data-role]", ev => { const k = ev.currentTarget.dataset.role; rask.role = k; rask.res = null; renderAccounts(); roleLook(); });
   on("[data-rcancel]", () => { roleAsk = null; renderAccounts(); });
@@ -4337,12 +4466,12 @@ function renderAcctSide(byKey, roleOf){
 // sources from a different angle (2026-09-06: the maintainer: "some of this repeats and could be brought together").
 // Which months each source has actually been handed in. Derived at build time from the
 // statement ids in the ledgers, the [TAG] in spending.csv, and the archive filenames.
-const SUBMITTED = {};
+let SUBMITTED = {};
 // The documents the user drops each month. Derived from findata/accounts.json, which is the single
 // registry of both accounts and the files that feed them. Until 2026-09-08 this same list lived
 // in three places -- ACCT, SOURCES and a dead IMPORTS constant nobody rendered -- and they had
 // already drifted apart. `src` keeps the old field name because SUBMITTED is keyed on it.
-const SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: esc(d.shown || own(d, "key")), file: esc(d.file)}));
+let SOURCES; fromData(() => { SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: esc(d.shown || own(d, "key")), file: esc(d.file)})); });
 // Where a document stops being expected (DOC_ENDED, worked out by live.py at build time): not in
 // it, the document goes on; "" — every account it covers is closed, nothing more is owed; a
 // month — the last one it printed a statement (`until`), owed up to it and not after. Every
@@ -4350,18 +4479,21 @@ const SOURCES = ACCT.documents.map(d => Object.assign({}, d, {src: d.key, nm: es
 const docOwes = (r, ym) => !(r.src in DOC_ENDED) || ym <= DOC_ENDED[r.src];
 // it reports nothing further: closed, or its last month is in
 const docDone = r => r.src in DOC_ENDED && (!DOC_ENDED[r.src] || (SUBMITTED[r.src] || []).includes(DOC_ENDED[r.src]));
-const GAPS = [];
+let GAPS = [];
 // Facts about the cash-flow table that only a person knows. Shown under the table.
 // Footnotes under the cash-flow table, from cashflow.json `notes`: a label, the text, and an
 // optional tip behind a ? mark. They used to be typed here with the formatting calls inline.
 // ===== Statements, read per account (a page of their own until 2026-12-11) =====
 // One rule says what a month is for a document: filed; due and never arrived; not due yet (its
-// statement has not closed: each on its own closing day, an export on IMPORT_DAY); or nothing, a
-// month it has no statement for at all (before its first, after its last, its accounts closed —
-// docOwes). A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
+// statement has not closed on its closing day); or nothing, a month it has no statement for at
+// all (before its first, after its last, its accounts closed — docOwes — or an export or a
+// download, which is never owed a month at a time). A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
 // is missing; the account opened beside the list draws this year's twelve.
 function docMonth(r, ym){
   if((SUBMITTED[r.src] || []).includes(ym)) return "done";
+  // an export or a download is never owed a month at a time: one taken later covers what an
+  // earlier one would have, and an old balance is said by its date (live.monthly, 2026-12-16)
+  if(!r.monthly) return "";
   if((r.from && ym < r.from) || !docOwes(r, ym)) return "";
   const nowYM = TODAY.slice(0,7), closeDay = parseInt(r.closes) || IMPORT_DAY;
   if(ym > nowYM || (ym === nowYM && Number(TODAY.slice(8)) < closeDay)) return "na";
@@ -4369,7 +4501,11 @@ function docMonth(r, ym){
 }
 // The documents that carry an account (one broker export may carry several accounts). An account's
 // month is missing when any of them is; on demand documents are never owed.
-const docsOf = a => SOURCES.filter(r => !r.optional && (r.covers || []).includes(a.key));
+// the documents that carry an account's balance: a broker's export for an account its export
+// values, its own statements or downloads for any other (a broker's export lists every account
+// at the broker, a cash account included, and carries none of their balances; 2026-12-15)
+const docsOf = a => SOURCES.filter(r => !r.optional && (r.covers || []).includes(a.key)
+  && !!r.brokerFile === (a.value === "export"));
 function acctMonth(a, ym){
   const k = docsOf(a).map(r => docMonth(r, ym));
   return k.includes("miss") ? "miss" : k.includes("done") ? "done" : k.includes("na") ? "na" : "";
@@ -4395,20 +4531,22 @@ function acctYear(a){
     + '</tr></table><div class="trk-key">' + [["done", "src.key_done"], ["miss", "src.key_miss"], ["na", "src.key_na"]]
       .map(([c, k]) => '<span><span class="mk ' + c + '"></span>' + T(k) + '</span>').join("") + '</div></div>';
 }
+// every calendar month a statement gap touches: the months it leaves out of comparisons (statements.months)
+const gapMonths = g => { const out = []; for(let ym = g.from.slice(0,7); ym <= g.to.slice(0,7); ym = nextYM(ym)) out.push(ym); return out; };
 function renderSources(){
   // A statement gap (statements.py, 1.4.0): which account, the days missing, the balance on each
   // side and what moved between them with no rows; one the user said cannot be had says so.
   const gapRow = g => g.kind === "statement"
     ? '<div class="alert-row"><span class="sym" style="color:#c98500">○</span><span><b>'+T("acct.stmt_gap", {acct: esc(acctName(g.acct)), from: dLong(g.from), to: dLong(g.to)})+'</b>'
       +'<div class="cap" style="margin-top:1px">'+T("acct.stmt_gap_detail", {before: fmt2(g.before), after: fmt2(g.after), diff: fmt2(g.diff)})
-      +' '+T(g.unavailable ? "acct.stmt_gap_gone" : "acct.stmt_gap_fix")+'</div></span></div>'
+      +' '+T(g.unavailable ? "acct.stmt_gap_gone" : "acct.stmt_gap_fix", {account: esc(acctName(g.acct)), months: listAnd(gapMonths(g).map(ymFull))})+'</div></span></div>'
     : '<div class="alert-row"><span class="sym" style="color:var(--muted)">○</span><span><b>'+T("acct.gap_item", {source: g.ep, what: g.t})+'</b><div class="cap" style="margin-top:1px">'+g.d+'</div></span></div>';
   // with nothing missing there is no card: nothing is said about all being well (DESIGN.md §4)
   $("secGaps").hidden = !GAPS.length;
   $("gapList").innerHTML = GAPS.map(gapRow).join("");
 }
 
-// ===== Investment income (findata/ws_activities.csv) =====
+// ===== Investment income (findata/broker_activities.csv) =====
 // Money the portfolio produced on its own: dividends, cash interest, stock-lending fees,
 // minus the non-resident tax withheld on US payers. Never previously visible anywhere.
 
@@ -4420,8 +4558,8 @@ function renderSources(){
 // the import could not settle on its own. Home shows the newest record; there is no page of them
 // (2026-12-10, the maintainer: the Updates page said again what Home's card says). Every record
 // stays in imports.json, and the chat reads it.
-const IMPORTS = [];
-const DECISIONS = [];
+let IMPORTS = [];
+let DECISIONS = [];
 
 // The next import day: this month's when it is still ahead, else next month's.
 function nextImport(){
@@ -4446,9 +4584,8 @@ function headerLine(){
   // On the web (the live demo) there is no app and nobody to answer them, so the line says nothing
   // (2026-11-16: "open FIRE Toad" read as a broken promise to a visitor).
   const open = (DECISIONS || []).filter(d => d.status === "open").length;
-  const served = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(location.pathname);
-  const web = location.protocol.startsWith("http") && !served;
-  const waiting = !open || web ? "" : (served
+  const web = location.protocol.startsWith("http") && !servedByApp;
+  const waiting = !open || web ? "" : (servedByApp
     ? '<a class="hdr-wait" href="panel">' + T("shell.header_wait_link", {n: open}) + '</a>'
     : '<span class="hdr-wait">' + T("shell.header_wait_file", {n: open}) + '</span>');
   return (req.length ? term("complete_to", T("shell.header_complete_to", {date: dLong(req[0])})) : "")
@@ -4521,10 +4658,12 @@ function renderInsights(){
 // rate, the per-import history and the foreign funds. RULES and IMPORT_DAY are shared with the
 // rest of the page and declared above. Everything derived lives inside IV so nothing here can
 // collide with the names the rest of the page uses.
-const DATA = {};
-const HIST = [];
-const FGN = {};
-const IV = (function(){
+let DATA = {};
+let HIST = [];
+let FGN = {};
+let IV;
+fromData(() => { IV = makeIV(); });
+function makeIV(){
   const fmtS   = n => (n>=0?"+":"\u2212") + cash(Math.abs(Math.round(n)), "$");
   const fmtFgn = n => cash(Math.round(n), curSign(FGN.currency));
   const pctS   = n => pctTxt(n, 1);
@@ -4565,7 +4704,6 @@ const IV = (function(){
   const dryPct    = pc(dry, cadInv);
   const freeSyms  = new Set(positions.filter(p=>!EARMARK.includes(p.account) && !p.cash && !p.cn).map(p=>p.sym));
   const nTick     = freeSyms.size + FGN.rows.length;
-  const symMv     = s => ((DATA.tickers||[]).find(t=>t.sym===s)||{mv:0}).mv;
   // what the broker holds in each currency other than the home one, in the home currency
   const atBroker  = positions.filter(p => p.cur && !p.cn && !EARMARK.includes(p.account));
   const otherCur  = [...new Set(atBroker.map(p => p.cur))].sort().map(c => ({cur: c, v: atBroker.filter(p => p.cur === c).reduce((s,p) => s + p.mv, 0), r: rateOf(c, TODAY)}))
@@ -4745,24 +4883,88 @@ const IV = (function(){
     $("tblFoot").textContent = sentences([shown.length ? T("inv.cur_foot", {rates: listJoin(shown)}) : "",
                                 none.length ? T("inv.cur_no_rate_foot", {cur: listJoin(none)}) : ""]);
   }
+  // the module is made again with the data (fromData above): its buttons are set, never added
+  // to, and show this module's own view and switch
   function wire(){
-    document.querySelectorAll(".tab[data-v]").forEach(t=>t.addEventListener("click",()=>{
-      document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.remove("on"));
-      t.classList.add("on"); view=t.dataset.v; drawHoldings();
-    }));
-    $("plToggle").addEventListener("click", e => { showPL=!showPL; e.currentTarget.classList.toggle("on", showPL); drawHoldings(); });
+    document.querySelectorAll(".tab[data-v]").forEach(t => {
+      t.classList.toggle("on", t.dataset.v === view);
+      t.onclick = () => {
+        document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.remove("on"));
+        t.classList.add("on"); view=t.dataset.v; drawHoldings();
+      };
+    });
+    $("plToggle").classList.toggle("on", showPL);
+    $("plToggle").onclick = e => { showPL=!showPL; e.currentTarget.classList.toggle("on", showPL); drawHoldings(); };
   }
   function renderAll(){ renderStats(); renderMeta(); renderBarbell(); drawHoldings(); wire(); }
   return { renderAll };
-})();
+}
 
-
-render();
-renderInv();
-IV.renderAll();
-renderFire();
-renderTasks();
-renderGlossary();
+// Every constant rebuild.py writes but the words (STR), taken again from the app after a change
+// (appRefresh), and every value worked out from them worked out again (fromData). The list is the
+// one rebuild.derive returns; tests/test_page_data.py holds the two to each other.
+function refreshData(d){
+  ACCT = d.ACCT;
+  ANCHOR_Y = d.ANCHOR_Y;
+  BOOKV = d.BOOKV;
+  BORN = d.BORN;
+  BROKER = d.BROKER;
+  CARD_INTEREST = d.CARD_INTEREST;
+  CATS = d.CATS;
+  CHEQUING = d.CHEQUING;
+  COAST_R = d.COAST_R;
+  COMMITTED_KEEP = d.COMMITTED_KEEP;
+  DATA = d.DATA;
+  DEBT_ACCTS = d.DEBT_ACCTS;
+  DEBT_NOTE = d.DEBT_NOTE;
+  DECISIONS = d.DECISIONS;
+  DOC_ENDED = d.DOC_ENDED;
+  DOC_LATEST = d.DOC_LATEST;
+  DRAWDOWN = d.DRAWDOWN;
+  FGN = d.FGN;
+  FIRE = d.FIRE;
+  FIRE_GOAL = d.FIRE_GOAL;
+  FOREIGN = d.FOREIGN;
+  FUNDS = d.FUNDS;
+  GAPS = d.GAPS;
+  HIST = d.HIST;
+  HOME = d.HOME;
+  HOME_CARE = d.HOME_CARE;
+  IMPORTS = d.IMPORTS;
+  IMPORT_DAY = d.IMPORT_DAY;
+  INVEST = d.INVEST;
+  LANGS = d.LANGS;
+  LEDGER_THRU = d.LEDGER_THRU;
+  LIFE_TO = d.LIFE_TO;
+  LOANS = d.LOANS;
+  LTC_TIERS = d.LTC_TIERS;
+  MONTH_SKIP = d.MONTH_SKIP;
+  NWPARTS = d.NWPARTS;
+  NW_DEBT = d.NW_DEBT;
+  NW_HISTORY = d.NW_HISTORY;
+  PENSIONS = d.PENSIONS;
+  PERF = d.PERF;
+  PLAN_BASE_DEFAULT = d.PLAN_BASE_DEFAULT;
+  PORT_HISTORY = d.PORT_HISTORY;
+  PROFILE = d.PROFILE;
+  RATES = d.RATES;
+  REACH = d.REACH;
+  RET_HIST = d.RET_HIST;
+  RULES = d.RULES;
+  SAVINGS = d.SAVINGS;
+  SETTINGS = d.SETTINGS;
+  SPENDING = d.SPENDING;
+  STMT_END = d.STMT_END;
+  SUBMITTED = d.SUBMITTED;
+  SUB_KEYS = d.SUB_KEYS;
+  TASKS = d.TASKS;
+  TODAY = d.TODAY;
+  USUAL = d.USUAL;
+  WSDEP = d.WSDEP;
+  WSINC = d.WSINC;
+  const st = readState(); Object.keys(ST).forEach(k => delete ST[k]); Object.assign(ST, st);
+  AGAIN.forEach(fn => fn());
+}
 // header band: the one number worth carrying on every page, drawn the same way in the page header
 // and in the slim bar that stands in for it once the header has scrolled away (2026-12-11)
 function drawHeaderMeta(box){
@@ -4773,16 +4975,27 @@ function drawHeaderMeta(box){
   box.querySelector(".s").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
   box.querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("acct"); };
 }
-(function(){
+// Everything the page draws from the data, in the order it is drawn, ending on page p: when the
+// page opens, and again when it takes new data from the app (appRefresh)
+function redrawAll(p){
+  render();
+  renderInv();
+  IV.renderAll();
+  renderFire();
+  renderTasks();
+  renderGlossary();
   drawHeaderMeta($("hdrMeta"));
   drawHeaderMeta(document.querySelector("#pgBar .ph-r"));
+  setPage(p);
+}
+redrawAll(ST.p || "home");
+(function(){
   $("brand").onclick = () => setPage("home");
   // the bar shows once the page header is wholly under it, and goes when the header comes back
   if("IntersectionObserver" in window)
     new IntersectionObserver(es => $("pgBar").classList.toggle("on", !es[0].isIntersecting),
       {root: document.querySelector(".main"), rootMargin: "-82px 0px 0px 0px"}).observe(document.querySelector(".pghead"));
 })();
-setPage(ST.p || "home");
 </script>
 </body>
 </html>

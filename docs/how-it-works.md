@@ -32,7 +32,7 @@ The detail behind the [README](../README.md).
 
 ## What a month looks like
 
-1. **Import day** (the 1st by default, any day you like; a reminder lists what has arrived and what is missing).
+1. **Import day** (the 1st by default, any day you like).
    Download the month's statements into `inbox/`. Leave the bank's filenames alone — that is how
    each file is recognised.
 2. **Say "update dashboards".** One local script does the month: every file is named and checked
@@ -93,7 +93,7 @@ findata/      the only source of truth, three folders by who writes them:
 dashboards/   the built page (one self-contained HTML file)
 templates/    the page code with every number empty; dashboards/ is built from it
 archive/      processed originals, named <date>_<source>_<original name>
-docs/         the pipeline diagram and the Chinese guide
+docs/         the pipeline diagram and the guides
 .claude/      the three skills: setup, update-dashboard, workspace-checks
 tools/        demo data, migrations, sync into a workspace
 ```
@@ -115,7 +115,7 @@ The folder is called `findata/` because iCloud for Windows refuses to sync any f
 
 | File | Owns |
 |---|---|
-| `CLAUDE.md` | how Claude works here: the information model, the import, the checkers |
+| `CLAUDE.md` | how Claude works for you here: your data, the monthly import, what it may change |
 | `FINANCE.md` | the money logic: the FIRE target, pay-yourself-first, what counts as income |
 | `DESIGN.md` | how the page looks and talks: palette, navigation, copy |
 | `USER.md` | **yours** — your banks, your traps, your decisions; the other three name nobody |

@@ -27,7 +27,7 @@ macOS 会问一次：*"FIRE Toad"是从互联网下载的应用。你确定要�
 
 ## 需要用 Claude 吗？
 
-不需要，app 可以单独使用。Claude Code 是另一种用法，适合处理 app 读不了的对账单、海外账户，或者想直接用一句话提问。
+不需要，app 可以单独使用。Claude Code 是另一种用法，适合处理 app 读不了的对账单、海外账户，或者想直接用一句话提问。怎么用，见[用 Claude 打开你的 FIRE蛙](with-claude.md)。
 
 ## 签名意味着什么
 

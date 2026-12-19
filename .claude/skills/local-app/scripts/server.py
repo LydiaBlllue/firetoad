@@ -41,8 +41,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         the look's questions answered, written in the same write
   POST /api/answers        confirm.run(write, ok, sets) {"set": {key: answer}, "ok": bool}: the questions an
                                                         earlier import left, answered with nothing to import; rebuilds
-  GET  /api/merchants      confirm.merchants()          every merchant already filed, biggest first
-  POST /api/refile         confirm.refile(match, cat)   a filed merchant into another category; rebuilds
+  POST /api/refile         confirm.refile(note, cat)    a purchase's merchant into another category: a look, or with
+                                                        write, merchants.json and every row of it; rebuilds
   POST /api/inbox          (multipart)                  files dropped on the panel, saved to inbox/ under
                                                         their own names; each named by what it says
                                                         (identify.py), in the background when not yet read
@@ -59,13 +59,12 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         user's choice for one statement, then its import (a job)
   POST /api/account/close  close_account.run(key, date, reopen, write) {"key", "date"?, "reopen"?, "write"?}: an account
                            closed or opened again, from the dashboard's Accounts page; without "write" a look only
+  POST /api/account/notmine not_mine.run(key, write) {"key", "write"?}: an account a broker's file lists said to be
+                           somebody else's money, from the Accounts page; without "write" a look only
   POST /api/setting        setting.run(key, value, reset, write) one of the user's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh" | "fr"…}         Settings › Language on the dashboard: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
-  POST /api/ocr            ocr.read(image, capture)     (multipart: key + image) the amounts Vision sees on a
-                                                        screenshot, ranked by the account's capture line —
-                                                        candidates only; the image is kept under .firetoad/shots/
   POST /api/open-log       —                            shows the app's log in the file manager
   GET  /api/setup          wizard.state()               the setup screens, drafted from inbox/ (demo folders)
   POST /api/setup          wizard.apply(answers, write) the answers file, scaffold, rebuild, first import (a job)
@@ -83,9 +82,9 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                            updates.check_now            {"check": true}: Check for Updates, by hand (GitHub only);
                            selfupdate (app.py hooks)    {"install": true}: Update Now — download and check the
                                                         newest version, then quit and open it (packaged app)
-  GET  /api/tool           —                            how the folder's copy of the tool compares with the
-                                                        app's (app.py tool_state: same / differs / newer)
   POST /api/sync           tools/sync.py                refreshes the folder's copy from the app's (a job)
+  GET  /api/data           rebuild.derive               what the dashboard is built with, but its words: the page
+                                                        takes it after a change and draws itself again in place
   GET  /api/events         server-sent events of the running job: line / done
   GET  /api/job            the running or last job: its lines so far and, when done, its result
   GET  /api/ping           keeps the server alive
@@ -119,12 +118,12 @@ import add_account  # noqa: E402  a statement for an account not in the register
 import ai  # noqa: E402  a model, by choice
 import balance  # noqa: E402
 import close_account  # noqa: E402  an account closed, or opened again
+import not_mine  # noqa: E402  an account a broker's file lists that is not the user's money
 import confirm  # noqa: E402
 import fetch  # noqa: E402  find_root
 import jlock  # noqa: E402  one writer at a time, both doors
 import layout  # noqa: E402  where the app's own files live in a workspace
 import languages  # noqa: E402  the languages and the one rule for which is spoken
-import ocr  # noqa: E402
 import panel  # noqa: E402
 import identify  # noqa: E402  which document a file in inbox/ is, by what it says
 import rates  # noqa: E402  the Bank of Canada's exchange rates, at most once a day
@@ -228,6 +227,10 @@ class Job:
 
 
 # ---------------------------------------------------------------- the app
+class NotShown(ValueError):
+    """An import pressed on a page that did not draw every question the look asks (do_import)."""
+
+
 class App:
     def __init__(self, root, token=None, tool=None, tool_hooks=None):
         self.root = os.path.abspath(root)
@@ -241,6 +244,7 @@ class App:
         self.lock = Lock(self.root)   # the same file the core's writers respect (jlock.py)
         self.job = None
         self.look = None              # the last look before an import: {"fp", "result"} (fresh_look)
+        self.balance = {}             # {account key: amount} a banking app shows, said for the next import
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
         self.toast_said = set()       # what the app has said about its version in a toast (launch_toast)
         self.bugs = []                # every bug this launch, newest first: the flag on each page (bug)
@@ -320,7 +324,7 @@ class App:
             return "/panel"
         if not self.notice_said and panel.tool_notice("en", self.tool):
             return "/panel"
-        if panel.current_step(self.do_status(), self.do_questions())[0] != 5:
+        if panel.current_step(self.do_status(), self.do_questions()) != 5:
             return "/panel"
         return "/?lang=" + self.lang(q)
 
@@ -541,25 +545,68 @@ class App:
         return None
 
     @staticmethod
+    def _balances(balance):
+        """{account key: amount} from the page, each a number (update.py --balance)."""
+        if not isinstance(balance, dict):
+            raise ValueError("balance has to be an object of {account key: amount}")
+        out = {}
+        for k, v in balance.items():
+            try:
+                out[str(k)] = round(float(str(v).replace(",", "").replace("$", "").strip()), 2)
+            except ValueError:
+                raise ValueError(f"{v!r} is not an amount")
+        return out
+
+    @staticmethod
     def _sets(answers):
         """{key: answer} from the page, as confirm.py's --set strings."""
         if not isinstance(answers, dict):
             raise ValueError("answers have to be an object of {key: answer}")
         return [f"key:{k}={v}" for k, v in answers.items() if str(v).strip()]
 
-    def do_import(self, write, answers=None):
+    def do_import(self, write, answers=None, balance=None, shown=None):
         """The look (write false), kept with what the folder was; or the import, with the answers
         to the look's questions (2026-12-10: answered before the write, not after it). Answers
-        given, every question not answered is confirmed as filed, as Finish always did."""
+        given, every question not answered is confirmed as filed, as Finish always did.
+
+        `balance` is {account key: amount}: what a banking app shows for an account whose download
+        carries no balance, asked beside the stop that needs it (update.py s_needs_balance) — the
+        chat's --balance. Kept for the write that follows the look (2026-12-14: the app had nowhere
+        to say it, and an attached Wealthsimple cash download stopped every import).
+
+        A balance said is added to those said before, never in place of them: one download can
+        stop on two accounts (a cash download's CAD and USD), each asked in its own field, and
+        each field once replaced the other, so the look stopped on whichever was not said
+        (2026-12-15, the 1.11.0 test)."""
+        if balance is not None:
+            self.balance.update(self._balances(balance))
+        said = dict(self.balance)
+        # `shown`, from the panel: how many questions the page it was pressed on drew. A page drawn
+        # from the look draws every question it asks (panel.render), so fewer is an import whose
+        # questions nobody saw — a page drawn before a look run again with a balance, with no
+        # cards or an earlier one; written, each would be confirmed with its default and never
+        # asked again (2026-12-15, testing 1.11.1). Refused, and the page loads again with them.
+        asks = ((((self.look or {}).get("result") or {}).get("questions") or {}).get("items") or [])
+        if write and shown is not None and int(shown) < len(asks):
+            raise NotShown(f"the look asks {len(asks)} question(s), the page showed {int(shown)}")
         if write:
             sets = None if answers is None else self._sets(answers)
+            # what the look read is what is written: a file added since was never shown, and is
+            # left for the next look (update.py `only`); with no look, the whole folder, as the chat
+            only = ((self.look or {}).get("result") or {}).get("seen") if self.look else None
             self.look = None
-            return self.start_job("import", True, lambda say: verbs.public(update.run(
-                self.root, write=True, say=say, loud=say, leave_unnamed=True, answers=sets, ok=sets is not None)))
+
+            def run(say):
+                r = verbs.public(update.run(self.root, write=True, say=say, loud=say, leave_unnamed=True,
+                                            balance=said, answers=sets, ok=sets is not None, only=only))
+                if r.get("written"):
+                    self.balance = {}             # said for this import, and written with it
+                return r
+            return self.start_job("import", True, run)
         fp = self.look_fp()
 
         def look(say):
-            r = verbs.public(update.run(self.root, write=False, say=say, loud=say, leave_unnamed=True))
+            r = verbs.public(update.run(self.root, write=False, say=say, loud=say, leave_unnamed=True, balance=said))
             self.look = {"fp": fp, "result": r}
             return r
         return self.start_job("import", False, look)
@@ -573,11 +620,29 @@ class App:
         return self.start_job("answers", True,
                               lambda say: verbs.public(confirm.run(self.root, write=True, ok=bool(ok), sets=args, say=say)))
 
-    def do_refile(self, match, category):
-        if not match or not category:
-            raise ValueError("merchant and category are needed")
-        return self.start_job("refile", True,
-                              lambda say: verbs.public(confirm.refile(self.root, str(match).upper(), str(category), write=True, say=say)))
+    def do_refile(self, note, category, write=False):
+        """A merchant filed into another category, from a purchase on the dashboard's Spending page
+        (confirm.refile, 2026-12-16). Shaped like do_close: without `write` a look only — how many
+        purchases move, and how much from which category — and no lock taken; with it, answered
+        when merchants.json and every row of it are written and the page rebuilt. `note` is the
+        purchase's text: the merchant is the script's to work out. Returns (result, busy)."""
+        if not note or not category:
+            raise ValueError("a purchase and a category are needed")
+        if not write:
+            return confirm.refile(self.root, None, str(category), note=str(note)), None
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire("refile")
+        if held:
+            return None, held
+        try:
+            res = confirm.refile(self.root, None, str(category), write=True, note=str(note))
+        finally:
+            self.lock.release()
+        log.info("merchant %s refiled to %s: %s", res.get("match"), res.get("category"), "written" if res.get("written") else "refused")
+        return res, None
 
     def do_balance(self, key, amount, asof):
         if not key or amount in (None, ""):
@@ -585,14 +650,33 @@ class App:
         return self.start_job("balance", True,
                               lambda say: verbs.public(balance.run(self.root, str(key), amount, asof=asof or None, write=True, say=say)))
 
+    def do_data(self):
+        """What the dashboard is built with, now: rebuild.derive on the folder — what rebuild.py
+        writes into the page's file — but the words (STR), which a change never moves (2026-12-16).
+        The page takes it after every change it makes (appRefresh) and draws itself again where it
+        is, instead of being loaded again. None when the folder's data is a newer shape than this
+        app builds, or a job is writing: the page is then loaded again, as before."""
+        if self.tool and self.tool.get("state") == "newer":
+            return None
+        if self.job is not None and not self.job.done.is_set():
+            return None
+        out = rebuild.derive(rebuild.load(self.root))
+        out.pop("STR", None)
+        return out
+
     def do_account_state(self):
         return verbs.public(add_account.run(self.root))
 
     def do_account(self, file, choice):
         """The user's choice for a statement no account has: attach it to a typed account, or a
         new account. Never chosen here (2026-11-29: the user confirms every match)."""
-        if not file or not isinstance(choice, str) or not (choice == "new" or choice.startswith("attach:")):
-            raise ValueError("file and a choice (attach:<key> or new) are needed")
+        if not file or not isinstance(choice, str) or not (choice in ("new", "switch") or choice.startswith("attach:")):
+            raise ValueError("file and a choice (attach:<key>, new or switch) are needed")
+        if choice == "switch":
+            # this kind of file is the account's from now on (identify new_format, 2026-12-16)
+            return self.start_job("account", True,
+                                  lambda say: verbs.public(add_account.switch_format(self.root, os.path.basename(str(file)),
+                                                                                     write=True, say=say)))
         return self.start_job("account", True,
                               lambda say: verbs.public(add_account.run(self.root, file=os.path.basename(str(file)), choice=choice,
                                                                        write=True, say=say)))
@@ -661,6 +745,27 @@ class App:
         log.info("account %s %s: %s", key, "reopened" if reopen else "closed", "written" if res.get("written") else "refused")
         return res, None
 
+    def do_not_mine(self, key, write=False):
+        """An account a broker's file lists, said to be somebody else's money (not_mine.py), from the
+        dashboard's Accounts page. Shaped like do_close: without `write` a look only."""
+        if not key:
+            raise ValueError("an account's key is needed")
+        if not write:
+            return not_mine.run(self.root, str(key)), None
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire("not mine")
+        if held:
+            return None, held
+        try:
+            res = not_mine.run(self.root, str(key), write=True)
+        finally:
+            self.lock.release()
+        log.info("account %s not mine: %s", key, "written" if res.get("written") else "refused")
+        return res, None
+
     def do_role(self, key, role, write=False):
         """What an account's money is for, changed from the dashboard's Accounts page
         (set_role.py). Shaped like do_close: without `write` a look only — the portfolio, the
@@ -701,7 +806,7 @@ class App:
                 # a kind nothing here reads never reaches inbox/ (identify.ACCEPTS); `code` is for
                 # the page to say it in the user's language
                 out.append({"name": name, "state": "refused", "code": "format",
-                            "why": "not a kind of file FIRE Toad reads (PDF, CSV, OFX or a screenshot)"}); continue
+                            "why": "not a kind of file FIRE Toad reads (PDF, CSV or OFX)"}); continue
             dest = os.path.join(inbox, name)
             if os.path.exists(dest):
                 if open(dest, "rb").read() == data:
@@ -716,26 +821,6 @@ class App:
         if any(o.get("pending") for o in out):
             self.fill_inbox()
         return out
-
-    def do_ocr(self, key, name, data):
-        """A screenshot for one account: kept under .firetoad/shots/, read, the candidates returned.
-        Writes nothing to findata/; the user picks, and /api/balance writes."""
-        reg = json.load(open(os.path.join(self.root, "findata", "register", "accounts.json"), encoding="utf-8")) \
-            if os.path.exists(os.path.join(self.root, "findata", "register", "accounts.json")) else {}
-        acc = next((a for a in reg.get("accounts", []) if a.get("key") == key), None)
-        if acc is None:
-            raise ValueError(f"no account with key {key!r}")
-        ext = os.path.splitext(safe_name(name) or "")[1].lower() or ".png"
-        if ext not in identify.IMAGES:
-            raise ValueError("not an image")
-        shots = os.path.join(layout.state_dir(self.root), "shots")
-        os.makedirs(shots, exist_ok=True)
-        path = os.path.join(shots, f"{re.sub(r'[^A-Za-z0-9_-]', '_', key)}-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}{ext}")
-        with open(path, "wb") as fh:
-            fh.write(data)
-        r = ocr.read(path, acc.get("capture"))
-        r.update(key=key, capture=acc.get("capture"), shot=os.path.relpath(path, self.root))
-        return r
 
     def open_log(self):
         """The app's log, shown in the file manager: a fixed command, the log's own path, no shell."""
@@ -1150,12 +1235,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_status(), t0)
             if path == "/api/questions":
                 return self._json(200, True, app.do_questions(), t0)
-            if path == "/api/merchants":
-                return self._json(200, True, confirm.merchants(app.root), t0)
+            if path == "/api/look/questions":
+                # the questions of the look just run, as the panel draws them (panel.qdata): the page
+                # draws its cards from them where it is, never by loading itself again (2026-12-16)
+                look = app.fresh_look()
+                if not look:
+                    return self._json(409, False, {"type": "NoLook", "text": "the folder changed since the look: look again"}, t0)
+                return self._json(200, True, panel.qdata(look.get("questions"), app.lang(q), panel.doc_names(app.root), app.root), t0)
             if path == "/api/job":
                 return self._json(200, True, app.job.public() if app.job else None, t0)
-            if path == "/api/tool":
-                return self._json(200, True, app.tool, t0)
+            if path == "/api/data":
+                data = app.do_data()
+                if data is None:
+                    return self._json(409, False, {"type": "Busy", "text": "the page is loaded again instead"}, t0)
+                return self._json(200, True, data, t0)
             if path == "/api/ai":
                 return self._json(200, True, ai.status(app.root), t0)
             if path == "/api/updates":
@@ -1210,11 +1303,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             body = self._body()
             if path == "/api/import":
-                job, busy = app.do_import(body.get("write", False), body.get("answers"))
+                job, busy = app.do_import(body.get("write", False), body.get("answers"), body.get("balance"), body.get("shown"))
             elif path == "/api/answers":
                 job, busy = app.do_answers(body.get("set") or {}, body.get("ok", True))
             elif path == "/api/refile":
-                job, busy = app.do_refile(body.get("match"), body.get("category"))
+                res, busy = app.do_refile(body.get("note"), body.get("category"), body.get("write", False))
+                if busy:
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                if res["rc"] == 1 or (body.get("write") and not res.get("written")):    # 2: written, its rebuild said
+                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+                    return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
+                return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/balance":
                 job, busy = app.do_balance(body.get("key"), body.get("amount"), body.get("asof"))
             elif path == "/api/account":
@@ -1237,6 +1336,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/account/close":
                 res, busy = app.do_close(body.get("key"), body.get("date"), body.get("reopen", False), body.get("write", False))
+                if busy:
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                if body.get("write") and not res.get("written"):
+                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
+                                                   "tied": res.get("tied")}, t0)
+                return self._json(200, True, verbs.public(res), t0)
+            elif path == "/api/account/notmine":
+                res, busy = app.do_not_mine(body.get("key"), body.get("write", False))
                 if busy:
                     return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
                 if body.get("write") and not res.get("written"):
@@ -1268,11 +1376,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not removed")
                     return self._json(400, False, {"type": "BadRequest", "text": why, "why": res.get("why")}, t0)
                 return self._json(200, True, verbs.public(res), t0)
-            elif path == "/api/ocr":
-                files = body.get("files") or []
-                if not files:
-                    raise ValueError("no image in the upload")
-                return self._json(200, True, app.do_ocr((body.get("fields") or {}).get("key"), files[0][0], files[0][1]), t0)
             elif path == "/api/open-log":
                 return self._json(200, True, app.open_log(), t0)
             elif path == "/api/sync":
@@ -1296,6 +1399,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if busy:
                 return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
             return self._json(202, True, job.public(), t0)
+        except NotShown as e:
+            return self._json(409, False, {"type": "NotShown", "text": str(e)}, t0)
         except ValueError as e:
             return self._json(400, False, {"type": "BadRequest", "text": str(e)}, t0)
         except Exception as e:  # noqa: BLE001

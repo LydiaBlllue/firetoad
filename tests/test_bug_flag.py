@@ -78,7 +78,7 @@ class Kept(unittest.TestCase):
         self.app.bug(rep())
         page = self.app.dressed(b"<html><body><p>x</p></body></html>", "zh")
         self.assertIn('id="ftbug"', page)
-        self.assertIn("发给我们", page)
+        self.assertIn("发送报告", page)
         self.assertIn("FT-IMPORT-KeyError", page)
 
 

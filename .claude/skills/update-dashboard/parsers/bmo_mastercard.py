@@ -28,7 +28,7 @@ once (owed is negative on file, credit positive; FINANCE.md §8a).
 """
 import re
 
-from ._pdf import AMOUNT, ParseError, clean_product, date_in_period, long_date, money, month_no, result, text_lines
+from ._pdf import ParseError, clean_product, date_in_period, long_date, money, month_no, result, text_lines
 
 NAME = "bmo_mastercard"
 RULE = "parsed purchases = Purchases and other charges + interest + Fees; parsed credits = Payments and credits"

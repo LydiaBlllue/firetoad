@@ -6,7 +6,7 @@ more double-click in Applications; a double-click here installs the app and open
 
 The window's geometry lives here, once: build.py reads WINDOW, ICONS and TITLE_BAR and tells
 Finder to put each icon exactly where the picture expects it. Drawn at 1x and 2x and joined into one TIFF
-(tiffutil), so a Retina screen gets the sharp one. Needs Pillow (ocrmac brings it).
+(tiffutil), so a Retina screen gets the sharp one. Needs Pillow, at build time only (build.draw_background brings it with uv when this Python has none).
 
     python3 build/dmg_art.py OUT.tiff        # writes OUT.tiff, prints the geometry
 """

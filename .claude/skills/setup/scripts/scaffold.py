@@ -38,13 +38,7 @@ SPENDING_COLS = ["date", "amount", "currency", "category", "note"]
 # decision, not a typo, so merchants.json is what maps into them.
 from categories import CATEGORIES  # noqa: E402
 
-HOLDINGS_COLS = [
-    "Account Name", "Account Type", "Account Classification", "Account Number", "Symbol",
-    "Exchange", "MIC", "Name", "Security Type", "Quantity", "Position Direction", "Market Price",
-    "Market Price Currency", "Book Value (CAD)", "Book Value Currency (CAD)",
-    "Book Value (Market)", "Book Value Currency (Market)", "Market Value",
-    "Market Value Currency", "Market Unrealized Returns", "Market Unrealized Returns Currency",
-]
+from broker import HOLD_COLS  # noqa: E402  the broker ledgers' columns, said once (broker.py)
 
 RETIREMENT_DEFAULTS = {
     "scenarios": [{"r": 0.03, "c": "#9ec5f4", "n": "3% real"}, {"r": 0.05, "c": "#2a78d6", "n": "5% real"},
@@ -234,7 +228,7 @@ def build(a, today):
     out[layout.rel("profile.json")] = json.dumps({
         "note": "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                 "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting.",
-        "schema": 27,
+        "schema": 28,
         "user": a["user"],
         # the home currency every cross-currency total is in (money.py, schema 22)
         "home": cur,
@@ -317,6 +311,11 @@ def build(a, today):
             # A bank's own download is read by the column map drafted from the file (csv_bank.py).
             if doc.get("csv"):
                 d["csv"] = doc["csv"]
+            # A broker's file that is not named by its `into` alone (an IBKR statement: identify.export_of)
+            if doc.get("export"):
+                d["export"] = doc["export"]
+            if doc.get("translations"):
+                d["translations"] = doc["translations"]
             d["reconcile"] = doc.get("reconcile") or (
                 "opening + in - out = closing" if acc.get("ledger")
                 else "positions replace the previous snapshot" if acc["kind"] == "Investment"
@@ -551,7 +550,7 @@ def build(a, today):
     # Only a holdings export brings positions; a TFSA typed by hand has none, and an empty export
     # would read as "everything sold".
     if any(d.get("into") == "holdings_latest.csv" for d in documents):
-        out[layout.rel("holdings_latest.csv")] = ",".join(HOLDINGS_COLS) + "\n"
+        out[layout.rel("holdings_latest.csv")] = ",".join(HOLD_COLS) + "\n"
 
     # --- the ledgers, headers only --------------------------------------------------------
     out[layout.rel("spending.csv")] = ",".join(SPENDING_COLS) + "\n"

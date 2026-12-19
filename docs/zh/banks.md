@@ -26,19 +26,19 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 
 ## 券商
 
-| 券商 | 持仓导出 | 交易记录导出 |
-|---|:---:|:---:|
-| [Wealthsimple](#wealthsimple) | ✓ | ✓ |
-| [Questrade](#questrade) | — | — |
-| [Interactive Brokers](#interactive-brokers) | — | — |
-| [RBC Direct Investing](#rbc-direct-investing) | — | — |
-| [TD Direct Investing](#td-direct-investing) | — | — |
-| [BMO InvestorLine](#bmo-investorline) | — | — |
-| [CIBC Investor's Edge](#cibc-investors-edge) | — | — |
-| [Scotia iTRADE](#scotia-itrade) | — | — |
-| [National Bank Direct Brokerage](#national-bank-direct-brokerage) | — | — |
-| [Qtrade](#qtrade) | — | — |
-| [其他券商](#其他券商) | — | — |
+| 券商 | 持仓导出 | 交易记录导出 | 活动报表 |
+|---|:---:|:---:|:---:|
+| [Wealthsimple](#wealthsimple) | ✓ | ✓ | — |
+| [Interactive Brokers](#interactive-brokers) | — | — | ○ |
+| [Questrade](#questrade) | — | — | — |
+| [RBC Direct Investing](#rbc-direct-investing) | — | — | — |
+| [TD Direct Investing](#td-direct-investing) | — | — | — |
+| [BMO InvestorLine](#bmo-investorline) | — | — | — |
+| [CIBC Investor's Edge](#cibc-investors-edge) | — | — | — |
+| [Scotia iTRADE](#scotia-itrade) | — | — | — |
+| [National Bank Direct Brokerage](#national-bank-direct-brokerage) | — | — | — |
+| [Qtrade](#qtrade) | — | — | — |
+| [其他券商](#其他券商) | — | — | — |
 
 ✓ 已用真实文件读过并核对通过 · ○ 应该可用，还没用真实文件确认 · ✗ 不读取 · — 没有现成的读取方式（PDF 对账单仍可由 Claude 手读）
 
@@ -114,16 +114,20 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 
 ### Wealthsimple
 
-**推荐**：每月导出**两个 CSV**：持仓和交易记录。现金账户没有导出文件，余额从 App 里看。
+**推荐**：每月导出 **CSV**：持仓、交易记录；有现金账户的，再导出它自己的交易记录，余额按 App 上显示的填。
 
 - ✓ 持仓导出（CSV） · TFSA、RRSP、FHSA、非注册、加密：在 App 里导出持仓报告（CSV） — 每个账户现在持有什么、按今天的价格值多少。
 - ✓ 交易记录导出（CSV） · TFSA、RRSP、FHSA、非注册、加密：在 App 里导出交易记录（CSV），选日期范围 — 存入、买入、卖出和分红；汇率也从这里取。
-
-### Questrade
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
+- ✓ CSV 下载 · 支票账户、美元支票账户：在 App 里导出现金账户的交易记录（CSV） — 所有现金账户在同一个文件里；刷卡消费算支出，失败的转账不算。文件里没有余额，会问你 App 上显示的余额。
+- ✗ CSV 下载 · 信用卡：在 App 里导出信用卡交易记录（CSV） — 能认出，但还不读：还没见过有交易的文件。空文件会直接说明里面没有交易。
 
 ### Interactive Brokers
+
+**推荐**：每月下载 **Activity Statement（CSV）**，每个账户一份：持仓和每笔资金变动都在里面，不用先在 IBKR 里做任何设置。
+
+- ○ 活动报表（CSV） · 个人账户、TFSA、RRSP：网页版 → Performance & Reports → Statements → Activity → 选那个月 → CSV → Download — 每个账户一个文件，持仓和每笔资金变动都在里面；会对上它自己印的合计。已用一份只有现金的真实报表读过；持仓、买卖、分红按 IBKR 的说明读，还没见过真实文件。
+
+### Questrade
 
 **推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
 

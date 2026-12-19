@@ -54,7 +54,6 @@ import time
 import collections
 import csv
 import datetime
-import hashlib
 import json
 import os
 import re
@@ -83,12 +82,15 @@ import money as currency  # noqa: E402  money.py, the table of exchange rates (s
 import rates  # noqa: E402  the Bank of Canada's rates, fetched into that table
 import prices  # noqa: E402  the benchmark's prices, after every import
 import afterwrite  # noqa: E402  rebuild, re-point the fingerprint, check the money
+import broker  # noqa: E402  the broker ledgers, and how a broker's file is read into them
 import snapshots  # noqa: E402  the copy in .undo/ a failed write is put back from
 import tempfile
 from clock import clock  # noqa: E402
 import ai  # noqa: E402  AI assist, where the maps miss (ai.py; off unless the user turned it on)
 import pay  # noqa: E402  pay held to the plan's (pay.py, schema 25)
 import usual  # noqa: E402  the newest month every source has reported in full
+sys.path.insert(0, os.path.join(os.path.dirname(SKILL), "setup", "scripts"))
+import add_account  # noqa: E402  a broker's new account, added the way setup writes one
 sys.path.insert(0, CHECKS)
 from check_data import merchant_key, refund_pool  # noqa: E402  the one definition of "the same merchant"
 
@@ -102,6 +104,9 @@ REWARD_COLS = ["date", "amount", "currency", "note"]
 # already read to reconcile. One row per statement; a card paid in full has rows of 0.00.
 INTEREST_COLS = ["date", "account", "statement", "interest"]
 CARD_PDF_PARSERS = ("rbc_visa", "bmo_mastercard")
+# How a bank's statement names a broker when it does not spell its name: money to or from one is
+# moved, never spent, whether or not its file is in the register yet.
+BROKER_WORDS = {"Wealthsimple": ("WSINVESTMENT", "WSIMPLE"), "Interactive Brokers": ("INTERACTIVEBROKERS", "IBKR")}
 # A card's cash back or points turned into money (2026-10-28: a redemption sat as a
 # credit nobody claimed). Income, shown on its own line, never pay (FINANCE.md §2).
 REWARD = re.compile(r"CASH\s*BACK|REWARDS?\b|REDEMPTION|REDEEM|POINTS\s+(?:CREDIT|CONVERSION)", re.I)
@@ -211,11 +216,12 @@ def csv_rows(p):
 
 # ---------------------------------------------------------------- the workspace as the run sees it
 class Workspace:
-    def __init__(self, root):
+    def __init__(self, root, reg=None):
+        """`reg`, when given, is the register as this import will write it (broker_accounts)."""
         self.root = root
         fd = lambda n: layout.path(root, n)
         self.fd = fd
-        self.reg = jload(fd("accounts.json"))
+        self.reg = reg if reg is not None else jload(fd("accounts.json"))
         if not self.reg:
             raise SystemExit("no findata/register/accounts.json — the setup skill writes it")
         self.accounts = self.reg["accounts"]
@@ -231,6 +237,8 @@ class Workspace:
         self.today = datetime.date.today()
         self.user = (self.profile.get("user") or "").upper()
         self.broker = next((a["inst"] for a in self.accounts if a.get("role") == "grow" and a.get("value") == "export"), "")
+        # every broker an account is read from, each export's institution once (2026-12-14: two)
+        self.brokers = list(dict.fromkeys(a["inst"] for a in self.accounts if a.get("value") == "export" and a.get("inst")))
         cp_doc = next((d for d in self.docs if d.get("counterparty")), None)
         self.cp = cp_doc["counterparty"] if cp_doc else None
         self.cp_rows = csv_rows(fd(cp_doc["into"])) if cp_doc and cp_doc.get("into") else []
@@ -263,6 +271,12 @@ class Workspace:
         exact = [a for a in cands if parsed_digits and a.get("ofxId") == parsed_digits]
         if exact:
             return exact[0]
+        # a broker's account keeps the broker's reference as its id; the number its own download
+        # prints is `downloadId` (add_account.py, 2026-12-14)
+        printed = [a for a in cands if parsed_digits and digits(a.get("downloadId"))
+                   and digits(a.get("downloadId")).endswith(parsed_digits[-4:])]
+        if printed:
+            return printed[0]
         if doc.get("parser") == "ofx":
             # RBC's id ends in the account number the register already has; BMO's is its own and
             # needs ofxId. One account whose number the id ends with is that account, never more.
@@ -291,7 +305,8 @@ def merchant_of_debit(desc):
     'Debit Card Purchase, FORTINOS' -> 'FORTINOS' (BMO's wording, in its PDF and its OFX alike:
     until 2026-11-04 the words stayed on the merchant, so every BMO debit merchant read as new)."""
     m = re.search(r"interac\s+purchase[\s,\-]*(?:\d{3,}\s*)?(.*)$", desc, re.I) \
-        or re.search(r"(?:debit\s*card|point\s+of\s+sale|pos)\s*purchase[\s,\-]*(?:\d{3,}\s*)?(.*)$", desc, re.I)
+        or re.search(r"(?:debit\s*card|point\s+of\s+sale|pos)\s*purchase[\s,\-]*(?:\d{3,}\s*)?(.*)$", desc, re.I) \
+        or re.search(r"^(?:spend\s+prepaid|prepaid\s+card\s+purchase)\s*(.*)$", desc, re.I)
     return (m.group(1) if m else desc).strip(" ,-")
 
 
@@ -376,11 +391,18 @@ def type_row(ws, acc, desc, amt, when, holder=None):
     d = desc.upper()
     dn = re.sub(r"[^A-Z0-9]", "", d)
     owns = {n for n in (re.sub(r"[^A-Z0-9]", "", x.upper()) for x in (ws.user, holder or "")) if n}
-    broker_n = re.sub(r"[^A-Z0-9]", "", ws.broker.upper())
     cp_first = (ws.cp or "").split()[0].upper() if ws.cp else None
 
-    if "INTERACPURCHASE" in dn or "CONTACTLESS" in dn or "POSPURCHASE" in dn or "DEBITCARDPURCHASE" in dn:
+    if "INTERACPURCHASE" in dn or "CONTACTLESS" in dn or "POSPURCHASE" in dn or "DEBITCARDPURCHASE" in dn \
+            or dn.startswith(("SPENDPREPAID", "PREPAIDCARDPURCHASE")):
         return "Debit purchase", "Debit purchase — " + merchant_key(merchant_of_debit(desc)).title(), None
+    # A broker's cash account says what each row is in its own words (csv_bank, wealthsimple_cash):
+    # money between the user's accounts at the broker, and the transfer they set up from their bank
+    # to arrive every two weeks. A one-off EFT in is left alone: it could as well be pay.
+    if dn.startswith("INTERNALTRANSFER"):
+        return "Transfer", f"Transfer {'to' if amt < 0 else 'from'} another {ws.broker or 'broker'} account", None
+    if dn.startswith("DEPOSITEFTRECURRING") and amt > 0:
+        return "Transfer", "Recurring deposit from your bank", None
     # An e-Transfer says so with its hyphen; "OnlineTransfer" contains the letters ETRANSFER and
     # is a bank's own transfer (the first run typed a card payment as one, 2026-09-14).
     if "INTERAC" in dn or re.search(r"E-TRANSFER", d):
@@ -421,9 +443,9 @@ def type_row(ws, acc, desc, amt, when, holder=None):
     # Money to or from a broker is moved, not spent. A broker the statement names is enough, even
     # before its own export is in the register: a first setup from bank statements alone used to
     # file a twice-monthly deposit as a purchase, and then as a subscription (2026-11-15).
-    ws_named = "WSINVESTMENT" in dn or "WSIMPLE" in dn
-    if (broker_n and broker_n in dn) or ws_named:
-        to = ws.broker if broker_n and broker_n in dn else "Wealthsimple"
+    to = next((inst for inst in list(getattr(ws, "brokers", [])) + [i for i in BROKER_WORDS if i not in getattr(ws, "brokers", [])]
+               if any(w in dn for w in BROKER_WORDS.get(inst, ()) + (re.sub(r"[^A-Z0-9]", "", inst.upper()),))), None)
+    if to:
         return "Transfer", f"Transfer {'to' if amt < 0 else 'from'} {to}", None
     if amt > 0 and ("PAYROLL" in dn or ("PAY" in dn and "DEPOSIT" in dn)):
         return "Payroll", "Payroll deposit", None
@@ -522,6 +544,9 @@ class Plan:
         self.gaps = []                                  # the gaps as the books will stand
         self.gaps_closed = []                           # open gap questions a late statement answered
         self.unknown = []
+        self.only = None                                # the look's content hashes, for the app's write
+        self.later = []                                 # files that came after the look (only=)
+        self.seen = []                                  # the content hashes this run read
         self.untyped = []
         self.credits = []
         self.rewards = []                               # rewards.csv rows: cash back a card paid
@@ -533,9 +558,10 @@ class Plan:
         self.judged_t = {}
         self.files_t = {}
         self.reach = ""                                 # the newest statement's closing day read
-        self.holdings = None                            # (src path, asof)
-        self.activities = None
+        self.holdings = []                              # (rows, the accounts they replace, asof), a file each
+        self.activities = []                            # broker_activities.csv rows, every file's
         self.friend = None
+        self.added = []                                 # register keys of broker accounts this import adds
         self.counts = collections.Counter()
 
     def judge(self, text, t, **v):
@@ -569,13 +595,38 @@ def keyed(line, t, **v):
     return line
 
 
+def broker_accounts(root, reg, plan):
+    """Every account a broker's file in inbox/ lists that the register does not have, added to
+    `reg` as a long-term investment and said (2026-12-14, the maintainer: not asked — a broker
+    account is nearly always invested, and set_role.py, the Accounts page's *Change what it is
+    for*, changes it afterwards). The first IBKR statement brings its document with it. In
+    memory: the register is written with the rest of the import, so a look writes nothing.
+    Until then the import stopped on such an account and the panel asked what the money was for."""
+    added = []
+    for x in add_account.export_unknown(root, reg):
+        row = add_account.export_row(root, reg, x)
+        name = naming.account(row)
+        plan.judge(f"{name} ({x['inst']}) is not in the register yet: added as a long-term investment. "
+                   f"What it is for can be changed on the Accounts page.", "upd.rec.j_broker_added", acct=name, inst=x["inst"])
+        added.append(row["key"])
+    return added
+
+
 def classify_inbox(ws, plan):
     """[(path, document)]: every file in inbox/ to be filed, named by what it says (identify.py,
     1.5.0 — never by its name alone). A byte-identical copy of another is deleted. What nothing
-    names stops the chat's run (plan.unknown). A screenshot is read by hand."""
+    names stops the chat's run (plan.unknown), a picture among them: nothing files one (2026-12-18)."""
     named, seen, no_pdf = [], set(), None
-    for r in identify.inbox(ws.root):
+    # a broker's file first named against the register this import writes (broker_accounts)
+    for r in identify.inbox(ws.root, reg=ws.reg if plan.added else None):
         name, base = r["name"], os.path.basename(r["name"])
+        # the app's import takes the files its look read, and only those: one added since was
+        # never shown to the user, and is left for the next look (2026-12-16, testing 1.11.2: it
+        # was read in the write, and the card said no program could read it)
+        if plan.only is not None and r["sha"] not in plan.only:
+            plan.later.append(name)
+            continue
+        plan.seen.append(r["sha"])
         if r["sha"] in seen:
             plan.delete.append(r["path"])
             continue
@@ -598,9 +649,6 @@ def classify_inbox(ws, plan):
             if r["code"] == "new_account" and typed_waiting(ws):
                 why += "; it may be the first statement of an account typed by hand — the monthly panel (or add_account.py) attaches it"
             plan.unknown.append((name, why))
-            continue
-        if r["kind"] == "image":
-            plan.by_hand.append((base, "a screenshot of an account held abroad: read the balances off the image into foreign.json"))
             continue
         named.append((r["path"], doc))
     if no_pdf:
@@ -1001,9 +1049,23 @@ def csv_fit_part(ws, plan, doc, acc, res):
         if said is None:
             plan.stop(f"The {ws.doc_name(doc)} file has no running balance for {acc['name']}. Read the balance your "
                       f"banking app shows for it and run again with --balance \"{acc['key']}=<amount>\"",
-                      "s_needs_balance", doc=ws.doc_name(doc), acct=acc['name'])
+                      "s_needs_balance", doc=ws.doc_name(doc), acct=acc['name'], key=acc["key"])
             return None
         liability = acc.get("side") == "liability"
+        if acc.get("ledger") and not liability and acc.get("balance") is None and not ledger_has_rows(ws, plan, acc):
+            # The account's first download, and no balance was ever known for it: there is
+            # nothing to check its rows against. The balance the app shows is where they end,
+            # so where they start follows, and the books begin there (2026-12-14, a broker's cash
+            # account whose download starts months after the account opened).
+            res["opening"] = round(said - sum(r["amount"] for r in keep), 2)
+            res["closing"] = said
+            res["reconcile"] = {"rule": "a first download starts the books at the balance the app shows", "ok": True,
+                                "detail": f"{len(keep)} row(s) end at {said:,.2f}, the balance the app shows, so they start "
+                                          f"at {res['opening']:,.2f}"}
+            plan.judge(f"{acc['name']} had no balance in the books before this download; its rows start at "
+                       f"{res['opening']:,.2f}, worked back from the {said:,.2f} the app shows.",
+                       "upd.rec.j_first_download", acct=acc["name"], opening=f"{res['opening']:,.2f}", said=f"{said:,.2f}")
+            return res
         before = float(acc.get("balance") or 0.0)
         # The balance known is as of its date: only rows after it move it (a card's purchases
         # before that day are new to spending.csv but already in what the statement said was owed).
@@ -1071,6 +1133,12 @@ def hand_result(ws, plan, doc, h):
             "reconcile": {"rule": "transcribed by eye; chain and printed totals must agree", "ok": True, "detail": detail}}
 
 
+def ledger_has_rows(ws, plan, acc):
+    """Whether the account's ledger holds a row yet, on disk or planned in this run."""
+    led = acc.get("ledger")
+    return bool(led and (plan.ledger.get(led) or (os.path.exists(ws.fd(led)) and csv_rows(ws.fd(led)))))
+
+
 def plan_ledger(ws, plan, acc, doc, part, end):
     ledger = acc.get("ledger")
     if not ledger:
@@ -1103,8 +1171,19 @@ def plan_ledger(ws, plan, acc, doc, part, end):
         amt = round(float(r["amount"]), 2)
         bal = round(float(r["balance"]), 2) if r.get("balance") is not None else round(bal + amt, 2)
         t, label, ask = type_row(ws, acc, r["description"], amt, r["date"], part.get("holder"))
+        if not t and not ask and amt < 0 and doc.get("parser") in ("ofx", "csv"):
+            # A bank's download names a purchase by its payee alone ("CORNER BAKERY", where its PDF
+            # says "Debit Card Purchase, ..."): money out nothing else here names — not a transfer,
+            # a bill, rent or cash, which type_row has looked for — is a purchase from that payee,
+            # filed as a card's is: a new merchant asked on its card, a known one filed by its
+            # category. It was left untyped, out of spending, and in the app nothing asked
+            # (2026-12-16, testing 1.11.3: an OFX for an account whose statements were PDFs).
+            t, label = "Debit purchase", "Debit purchase — " + merchant_key(merchant_of_debit(r["description"])).title()
         if ask:
-            ask.update(source=f"{src}, {short(iso_to_date(r['date']))}")
+            # the account by its key, beside the words: a name can come to be shared (2026-12-16,
+            # testing 1.11.2: an old "Chequing statement" named the Wealthsimple Chequing once
+            # it was attached)
+            ask.update(source=f"{src}, {short(iso_to_date(r['date']))}", account=acc.get("key"))
             if ask.get("kind") == "transfer" and amt < 0 and acc.get("spendTag"):
                 # where the answer lands if the user says it was spent (money to family, say)
                 ask["row"] = {"date": r["date"], "amount": -amt, "cur": acc.get("cur", "CAD"),
@@ -1348,39 +1427,50 @@ def plan_pay(ws, plan):
 def plan_export(ws, plan, path, doc):
     name = os.path.basename(path)
     into = doc.get("into")
+    kind = identify.export_of(doc)
     m = re.search(r"(\d{4}-\d{2}-\d{2})", name)
     asof = m.group(1) if m else datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
+    got = None
+    if kind:
+        try:
+            got = broker.read(path, kind, rate=currency.load(ws.root).rate)
+        except ParseError as e:
+            plan.by_hand.append((name, f"{kind}: {e}"))
+            return
+        asof = got["asof"] or asof                 # a statement prints its own last day
     dst = os.path.join(ws.root, "archive", f"{asof.replace('-', '')}_{doc['tags'][0]}_{name}")
     if os.path.exists(dst):
         base, ext = os.path.splitext(dst)
         dst = f"{base} (redrop){ext}"
-    if into in ("holdings_latest.csv", "ws_activities.csv"):
-        # An account the register has never heard of would be counted as the user's (or not at
-        # all) without anyone deciding which. Ask, the way an unnamed file is asked about.
-        col = "Account Number" if into == "holdings_latest.csv" else "account_id"
+    if got:
+        # Every account the file lists was added before the files were read (broker_accounts):
+        # one still unknown here is one export_unknown did not see, and is never counted unsaid.
         known = {a.get("id") for a in ws.accounts} | {x["id"] for x in ws.reg.get("notOwned", [])}
         seen = collections.OrderedDict()
-        for r in csv.DictReader(open(path, encoding="utf-8")):
-            n = r.get(col)
+        for r in (got["holdings"] or []) + (got["activities"] or []):
+            n = r.get("Account Number") or r.get("account_id")
             if n and n not in known:
                 seen.setdefault(n, r.get("Account Name") or r.get("account_type") or "")
+        for n in got["accounts"]:
+            if n not in known:
+                seen.setdefault(n, "")
         if seen:
             plan.stop(f"{name} carries {len(seen)} account(s) the register does not know: "
-                      + ", ".join(f"{n} ({what})" for n, what in seen.items())
-                      + " — add each to accounts.json, or to notOwned if it is not the user's money",
+                      + ", ".join(f"{n} ({what})" if what else n for n, what in seen.items())
+                      + ", and the import could not add them",
                       "s_export_accounts", file=name, n=len(seen), ids=", ".join(seen))
             return
-        # An export dated after an account was closed that still shows it at work — a position
+        # A file dated after an account was closed that still shows it at work — a position
         # with a value, an activity after the closing day — is held like a statement that runs
         # past that day. Until 2026-12-07 such positions were left out of every total without a
         # word, and the activities were filed.
         shut = {a["id"]: a for a in ws.accounts if live.is_closed(a) and a.get("id")}
         late = {}
-        for r in csv.DictReader(open(path, encoding="utf-8")) if shut else []:
-            acc = shut.get(r.get(col))
+        for r in ((got["holdings"] or []) + (got["activities"] or [])) if shut else []:
+            acc = shut.get(r.get("Account Number") or r.get("account_id"))
             if acc is None:
                 continue
-            if into == "holdings_latest.csv":
+            if "Market Value" in r:
                 try:
                     worth = abs(float(str(r.get("Market Value") or 0).replace(",", "")))
                 except ValueError:
@@ -1396,19 +1486,28 @@ def plan_export(ws, plan, path, doc):
             return
     plan.archive.append((path, dst))
     plan.filed[doc["key"]].add(asof[:7])
-    if into == "holdings_latest.csv":
-        plan.holdings = (path, asof)
-        plan.file(f"Holdings report of {short(iso_to_date(asof))}", "upd.rec.f_holdings", on=asof[:10])
-    elif into == "ws_activities.csv":
-        extra = activities_columns(ws, path)
-        if extra:
-            plan.stop(f"{name} has column(s) ws_activities.csv has never had: {', '.join(extra)} — "
-                      f"merging would drop them; add them to the ledger's header first",
-                      "s_export_columns", file=name, cols=", ".join(extra))
-            plan.archive.pop()
-            return
-        plan.activities = (path, asof)
-        plan.file(f"Activities export of {short(iso_to_date(asof))}", "upd.rec.f_activities", on=asof[:10])
+    if got:
+        if got["holdings"] is not None:
+            # The file speaks for every account it names and, for an export of the whole broker,
+            # every account its document covers: one sold down to nothing is not in the file.
+            ids = {a["key"]: a.get("id") for a in ws.accounts}
+            speaks = set(got["accounts"]) | ({ids.get(k) for k in doc.get("covers") or []} - {None}
+                                             if kind == "holdings" else set())
+            plan.holdings.append((got["holdings"], speaks, asof))
+        if got["activities"] is not None:
+            extra = broker.new_columns(ws.root, got["activities"])
+            if extra:
+                # A column the broker adds is kept: the ledger grows by it and the rows already there
+                # stay blank in it (2026-12-14: Wealthsimple added account_name, and the import stopped).
+                plan.judge(f"The activities export has {len(extra)} new column(s), {', '.join(extra)}; they are kept, "
+                           f"blank in the rows already in the books.", "upd.rec.j_new_columns", cols=", ".join(extra))
+            plan.activities.extend(got["activities"])
+        if kind == "ibkr":
+            plan.file(f"IBKR statement to {short(iso_to_date(asof))}", "upd.rec.f_ibkr", on=asof[:10])
+        elif kind == "holdings":
+            plan.file(f"Holdings report of {short(iso_to_date(asof))}", "upd.rec.f_holdings", on=asof[:10])
+        else:
+            plan.file(f"Activities export of {short(iso_to_date(asof))}", "upd.rec.f_activities", on=asof[:10])
     elif doc.get("counterparty"):
         plan.friend = (path, asof)
         plan.file(f"{doc['counterparty']}'s ledger of {short(iso_to_date(asof))}", "upd.rec.f_ledger",
@@ -1501,24 +1600,31 @@ def write_plan(ws, plan):
             ws.banks.setdefault("debts" if is_debt else "assets", []).append(
                 {"inst": acc.get("inst", ""), "account": name, "balance": signed,
                  "currency": acc.get("cur", "CAD"), "asof": asof, **({"limit": None} if is_debt else {})})
-        for side in ("assets", "debts"):
-            for x in ws.banks.get(side, []):
-                if x.get("account") == name and (not x.get("asof") or x["asof"] <= asof):
-                    x["balance"], x["asof"] = signed, asof
+        # A row is replaced by a balance as of the same day or later — or when it has none: the
+        # setup writes a row with no balance and its own day, and a download's balance as of an
+        # earlier day was skipped there and written into the register, so the two disagreed (D14)
+        # and net worth went without it (2026-12-15, the 1.11.0 test: a cash download's USD part).
+        # The register's row is a copy of banks.json's (D14), so it is copied from it, never
+        # decided apart.
+        rows = [x for side in ("assets", "debts") for x in ws.banks.get(side, []) if x.get("account") == name]
+        for x in rows:
+            if x.get("balance") is None or not x.get("asof") or x["asof"] <= asof:
+                x["balance"], x["asof"] = signed, asof
         for a in ws.accounts:
-            if a.get("src") == "banks.json" and a.get("name") == name and (not a.get("asof") or a["asof"] <= asof):
-                a["balance"], a["asof"] = signed, asof
+            if a.get("src") == "banks.json" and a.get("name") == name and rows:
+                a["balance"], a["asof"] = rows[0]["balance"], rows[0]["asof"]
     if plan.bank:
         jsave(fd("banks.json"), ws.banks)
     if plan.friend:
         shutil.copy2(plan.friend[0], fd(next(d["into"] for d in ws.docs if d.get("counterparty"))))
     if plan.activities:
-        merge_activities(ws, plan.activities[0])
-    if plan.holdings:
-        shutil.copy2(plan.holdings[0], fd("holdings_latest.csv"))
-        refresh_holdings_copies(ws, plan.holdings[1])
+        broker.merge_activities(ws.root, plan.activities)
+    for rows, speaks, _ in plan.holdings:
+        broker.merge_holdings(ws.root, rows, speaks)
+    for _, speaks, asof in plan.holdings:
+        refresh_holdings_copies(ws, asof, speaks)
     lent = refresh_loan_copies(ws) if plan.ledger else False
-    if plan.bank or plan.holdings or lent:
+    if plan.bank or plan.holdings or lent or plan.added:
         jsave(fd("accounts.json"), ws.reg)
     for key, months in plan.filed.items():
         have = ws.filings.setdefault("filed", {}).setdefault(key, [])
@@ -1537,7 +1643,7 @@ def write_plan(ws, plan):
                 {"added": ws.today.isoformat(), "kind": d["kind"], **({"match": d["match"]} if d.get("match") else {}),
                  "what": d["what"], "default": d["default"], "source": d.get("source", ""), "status": "open",
                  # what confirm.py needs to act on the answer: a suggestion, and the row it lands on
-                 **{k: d[k] for k in ("suggest", "suggestBy", "row", "credit", "sender", "facts", "gap") if d.get(k)}})
+                 **{k: d[k] for k in ("suggest", "suggestBy", "row", "credit", "sender", "facts", "gap", "account") if d.get(k)}})
     for d in plan.gaps_closed:
         # the statement the question asked for arrived (or the gap changed shape): answered by it
         d["answer"], d["resolved"], d["status"] = "Arrived", ws.today.isoformat(), "confirmed"
@@ -1588,49 +1694,6 @@ def in_order(p):
     return True
 
 
-def activities_columns(ws, src):
-    """The export's columns the ledger has no place for — checked while planning, before
-    anything is written, because a merge that stops halfway leaves the other files written."""
-    p = ws.fd("ws_activities.csv")
-    if not os.path.exists(p):
-        return []
-    with open(p, encoding="utf-8-sig", newline="") as fh:
-        header = next(csv.reader(fh), None) or []
-    with open(src, encoding="utf-8-sig", newline="") as fh:
-        new_header = next(csv.reader(fh), None) or []
-    return [c for c in new_header if header and c not in header]
-
-
-def merge_activities(ws, src):
-    p = ws.fd("ws_activities.csv")
-    have = []
-    header = None
-    if os.path.exists(p):
-        with open(p, encoding="utf-8-sig", newline="") as fh:
-            rd = csv.reader(fh)
-            header = next(rd, None)
-            have = [r for r in rd if r]
-    with open(src, encoding="utf-8-sig", newline="") as fh:
-        rd = csv.reader(fh)
-        new_header = next(rd, None)
-        new = [r for r in rd if r]
-    if header and new_header and header != new_header:
-        # The broker drops or reorders a column now and then (2026-10: 'underlying symbol' went).
-        # Rows are lined up by column name; a column the export no longer carries is left blank.
-        # A column the ledger has never had is refused while planning (activities_columns), so
-        # nothing reaches here that would be lost.
-        at = {c: i for i, c in enumerate(new_header)}
-        new = [[r[at[c]] if c in at and at[c] < len(r) else "" for c in header] for r in new]
-    common = [i for i, c in enumerate(header or new_header) if c in (new_header or [])]
-    seen = {tuple(r[i] for i in common) for r in have}
-    added = [r for r in new if tuple(r[i] for i in common) not in seen]
-    rows = sorted(have + added, key=lambda r: (r[0], r[1]))
-    with open(p, "w", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(header or new_header)
-        w.writerows(rows)
-
-
 def refresh_loan_copies(ws):
     """Each loan's balance in the register: what was agreed, less what the ledgers now show
     coming back since (loans.py) — a copy D23 re-derives every run. Dated by the newest row that
@@ -1646,13 +1709,13 @@ def refresh_loan_copies(ws):
     return changed
 
 
-def refresh_holdings_copies(ws, asof):
-    """The register's balance for every account the holdings export values — a copy D14 re-derives
-    from the export every run."""
+def refresh_holdings_copies(ws, asof, ids):
+    """The register's balance for every account a broker's file spoke for — a copy D14 re-derives
+    from holdings_latest.csv every run. An account the file left with nothing is worth 0."""
     bal = currency.holdings_balances(ws.root, day=clock(ws.root)[0].isoformat())
     for a in ws.accounts:
-        if a.get("src") == "holdings_latest.csv" and a.get("id") in bal:
-            a["balance"], a["asof"] = round(bal[a["id"]], 2), asof
+        if a.get("src") == "holdings_latest.csv" and a.get("id") in ids:
+            a["balance"], a["asof"] = round(bal.get(a["id"], 0.0), 2), asof
 
 
 # ---------------------------------------------------------------- what the update leaves behind
@@ -1677,7 +1740,7 @@ def write_history(ws, out):
     hp = ws.fd("investment_history.json")
     hist = jload(hp, {"note": "One snapshot per 'update dashboards'.", "snapshots": []})
     tickers = len({r.get("Symbol") for r in csv_rows(ws.fd("holdings_latest.csv"))
-                   if r.get("Symbol") and r.get("Symbol") != "CAD"
+                   if r.get("Symbol") and r.get("Security Type") != "CURRENCY"
                    and r.get("Account Number") in {a["id"] for a in ws.accounts if a.get("role") == "grow"}})
     snap = {"date": inv.get("asof") or ws.today.isoformat(), "cadInv": round(inv["investable"], 2),
             "dry": round(inv["dryCad"], 2), "dryPct": inv["dryPct"], "tickers": tickers,
@@ -1823,7 +1886,7 @@ def look_questions(ws, plan):
 
 
 # ---------------------------------------------------------------- run / main
-def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_unnamed=False, answers=None, ok=False):
+def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_unnamed=False, answers=None, ok=False, only=None):
     """The import (verbs.py). `hand` is the list of transcriptions --hand reads from its file;
     `balance` is {account key: amount} for a download with no running balance. Without write it
     is the look, and its summary carries `questions` (look_questions). With write, `answers` are
@@ -1835,7 +1898,10 @@ def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_u
     stops and Claude asks; in the app there is nobody to ask, so the file is left in the folder,
     said, and everything that can be named is imported. Nothing is guessed either way. Without
     it one screenshot in the folder left a whole first import undone, and the setup said the
-    page was ready (2026-11-12: 28 files, 6 screenshots, nothing imported)."""
+    page was ready (2026-11-12: 28 files, 6 screenshots, nothing imported).
+
+    `only` is the app's: the content hashes its look read (the look's summary `seen`). A file not
+    among them came after the look; it is left where it is, untouched, and said (`later`)."""
     root = os.path.abspath(root)
     emit, lines = verbs.speaker(say, loud)
     other = jlock.held_by_other(root) if write else None
@@ -1843,14 +1909,48 @@ def run(root, write=False, hand=None, balance=None, say=None, loud=None, leave_u
         emit(jlock.refusal(other), loud_line=True)
         return verbs.result({"date": datetime.date.today().isoformat(), "written": False, "busy": other}, 1, lines)
     rc, summary = _import(root, write, hand or [], balance or {}, emit, leave_unnamed,
-                          None if answers is None and not ok else (list(answers or []), bool(ok)))
+                          None if answers is None and not ok else (list(answers or []), bool(ok)),
+                          None if only is None else set(only))
     return verbs.result(summary, rc, lines)
 
 
-def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
+def bin_unreadable(ws, say, keep=()):
+    """The app's import, once it has written: every file in the folder that can never be imported
+    as it is (identify.never) goes to the Trash, said by name — never deleted for good, and a file
+    the user can still name stays (2026-12-15, the maintainer: they stayed in the folder, in red,
+    every month). The chat's import stops on an unnamed file and asks instead, so it never comes
+    here. Returns the names that went."""
+    import trash
+    gone, reg = [], identify.load_register(ws.root)        # as written: the import may have added documents
+    # read=True: what was kept about each file was kept for the register before the write, and a
+    # write changes accounts.json, so every file was "not read yet" here, and never() holds for
+    # none (2026-12-15, the 1.11.0 test: only an import that wrote nothing binned anything)
+    # `keep`: the files that came after the look (update `only`) — never shown, so never binned
+    for r in identify.inbox(ws.root, read=True):
+        if r["name"] not in keep and identify.never(r, reg) and not trash.run(ws.root, r["name"])["rc"]:
+            gone.append(r["name"])
+    if gone:
+        say("  to the Trash, as they cannot be imported: " + ", ".join(gone))
+    return gone
+
+
+def binned_out(summary, gone):
+    """The files the Trash took, said as such (`trashed`, Done names them) and no longer among
+    those nothing could name: they are not in the folder (2026-12-16, testing 1.11.2: step 2's
+    card went on listing them as not recognised after the import)."""
+    summary["trashed"] = gone
+    summary["unknown"] = [u for u in summary.get("unknown") or [] if u[0] not in gone]
+
+
+def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, only=None):
     """(rc, summary) — the import itself, printing through `say`."""
-    ws = Workspace(root)
     plan = Plan()
+    plan.only = only
+    reg = jload(layout.path(root, "accounts.json"))
+    if not reg:
+        raise SystemExit("no findata/register/accounts.json — the setup skill writes it")
+    plan.added = broker_accounts(root, reg, plan)
+    ws = Workspace(root, reg)
     plan.hand = {}
     plan.stated = dict(balance)
     for h in hand:
@@ -1869,7 +1969,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
             if doc.get("parser") == "paystub":
                 plan_paystub(ws, plan, path, doc)
             elif doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
-                    and doc.get("into") not in ("holdings_latest.csv", "ws_activities.csv") and not doc.get("counterparty") \
+                    and not identify.export_of(doc) and not doc.get("counterparty") \
                     or doc.get("into") == "banks.json":
                 plan_statement(ws, plan, path, doc)
             else:
@@ -1913,6 +2013,10 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     for g in plan.gaps:
         say(f"  · gap: {g['account']} {g['from']}..{g['to']} — {g['before']:,.2f} then {g['after']:,.2f} "
             f"({g['diff']:+,.2f} with no rows); {', '.join(statements.months(g))} left out of comparisons")
+    if plan.later:
+        say("\n  --- left for the next look: added after it ---")
+        for name in plan.later:
+            say(f"  · {name}")
     if plan.held:
         say("\n  --- held in inbox/: everything else goes on ---")
         for name, why in plan.held:
@@ -1931,6 +2035,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
         say("\n  --- STOP ---")
         for s in plan.stopped:
             say(f"  ✗ {s}")
+    summary.update(later=plan.later, seen=plan.seen)
     summary.update(files=plan.files, by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
                    stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
@@ -1950,6 +2055,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
         say(f"  card interest recorded for {len(plan.interest)} statement(s) already filed.")
     if not (plan.archive or plan.delete):
         say("  nothing to import.")
+        if write and leave_unnamed:
+            binned_out(summary, bin_unreadable(ws, say, plan.later))
         return 0, summary
     summary["ai"] = ask_ai(root, plan, say)
     summary["asked"] = [d["what"] for d in plan.decisions]
@@ -2014,6 +2121,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None):
     summary["findings"] = findings
     lap("checks")
     summary["seconds"] = secs
+    if leave_unnamed:
+        binned_out(summary, bin_unreadable(ws, say, plan.later))
     afterwrite.reseed(root)
     snapshots.drop(root)     # finished: the copy was only for a write that fails
     say("")
@@ -2064,13 +2173,6 @@ def main(argv):
     if a.json:
         print(json.dumps(verbs.public(r), ensure_ascii=False, indent=1))
     return r["rc"]
-
-
-def rebuild_page(root):
-    for n in ("finance_dashboard.html", "ly_finance_dashboard.html"):
-        if os.path.exists(os.path.join(root, "dashboards", n)):
-            return os.path.join("dashboards", n)
-    return os.path.join("dashboards", "finance_dashboard.html")
 
 
 if __name__ == "__main__":

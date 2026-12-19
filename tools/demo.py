@@ -17,7 +17,7 @@ crypto, no foreign money, nobody owing her anything. Nothing here is copied from
     python3 tools/demo.py .                 the data, the page, then every picture in docs/screens/
     python3 tools/demo.py . --shots-only    only the pictures, from the page as it is (at a release)
 """
-import csv, json, os, random, datetime as dt, math
+import csv, json, os, random, datetime as dt
 
 NOTE_IMPORTS = "One record per 'update dashboards', newest last: the files that came in, what changed (label / from / to), what was noticed (sev ok / warn / bad + text), what was decided without asking (`judged`) and what the user was asked (`asked`). Home shows the newest one; the import report IS this record. Every sentence here reaches the page: write it about the user's money, never about the tool — no 'I', no rule numbers, no file names."
 NOTE_DEC = "What is waiting for the user to confirm, written by the import: a merchant seen for the first time, an e-Transfer typed by default, a transfer whose other side is unknown, a file nobody could name. Each item: `added`, `kind` (merchant / transfer / file / classification), `what` (one sentence, about the money), `default` (what was assumed meanwhile), `source` (which statement, which line), `status` open / confirmed, and once confirmed `answer` and `resolved`. Data → Updates lists the open ones and the page header counts them. Separate from tasks.json: these are produced by an import and disappear on a word; tasks are the user's own."
@@ -34,6 +34,7 @@ import pay  # the register's row for pay stubs (schema 26)
 _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                  ".claude", "skills", "update-dashboard", "scripts"))
 from update import SPENT, payee_of  # which chequing rows are spending, and who was paid: the import's
+from rebuild import SCHEMA  # the shape of findata/ this tool builds: the demo is always the newest
 import layout  # where each findata file lives (schema 6)
 
 TODAY = "2026-09-08"
@@ -106,7 +107,12 @@ ONE_OFF = [      # date, merchant, amount, category, card
 ]
 MC_DAY, BMO_DAY = 20, 5
 MC_LAST = "20260820"                                 # newest card statement on hand
-SPEND_FROM, SPEND_TO = D(2025, 12, 21), D(2026, 8, 20)
+# Her records begin on the first day of 2026 (2026-12-16, the maintainer: nothing of 2025). The
+# first statement of every account opens that day, so January is a whole month and none is left out.
+START = D(2026, 1, 1)
+OPENING_CHQ, OPENING_SAV = 6773.60, 4200.00          # what chequing and savings held that morning
+SPEND_FROM, SPEND_TO = START, D(2026, 8, 20)
+SETUP_DAY = "2026-01-06"                             # the day after her first bank statements closed
 
 def gen_spending(rng):
     rows = []   # dict(date, amount, category, merchant, acct, stmt): everything goes on the one card
@@ -114,7 +120,7 @@ def gen_spending(rng):
         t = tag(d, MC_DAY)
         if t > MC_LAST: return
         rows.append(dict(date=d, amount=r2(amt), category=cat, merchant=merchant, acct=f"BMO{ID['bmo_mc']}", stmt=t))
-    for y, m in months((2025, 12), (2026, 8)):
+    for y, m in months((START.year, START.month), (2026, 8)):
         last = month_end(y, m).day
         for merchant, amt, day, cat in SUBS_FIXED:
             d = D(y, m, min(day, last))
@@ -138,13 +144,12 @@ def gen_ledgers(rng, spend):
     debit_bmo = []
     ev = []             # (date, description, amount, typed desc, type)
     A = ev.append
-    for y, m in months((2025, 12), (2026, 9)):
+    for y, m in months((START.year, START.month), (2026, 9)):
         last = month_end(y, m).day
-        if (y, m) > (2025, 12):
-            A((D(y, m, 1), "Pre-AuthorizedPayment,OTTAWA PROP MGMT RENT", -P["rent"], "Rent (pre-authorized)", "Rent"))
-            A((D(y, m, 2), "Pre-AuthorizedPayment,WSINVESTMENTSINV/PLA", -P["invest"] / 2, "Transfer to Wealthsimple", "Transfer"))
-            A((D(y, m, 5), f"OnlineTransfer,TF0006#{ID['bmo_chq']}-{ID['bmo_sav']}", -float(P["emergency"]), "Transfer to savings", "Transfer"))
-            A((D(y, m, 12), "Pre-AuthorizedPayment,HYDRO OTTAWA", -r2(rng.uniform(58, 96)), "Hydro Ottawa", "Bill"))
+        A((D(y, m, 1), "Pre-AuthorizedPayment,OTTAWA PROP MGMT RENT", -P["rent"], "Rent (pre-authorized)", "Rent"))
+        A((D(y, m, 2), "Pre-AuthorizedPayment,WSINVESTMENTSINV/PLA", -P["invest"] / 2, "Transfer to Wealthsimple", "Transfer"))
+        A((D(y, m, 5), f"OnlineTransfer,TF0006#{ID['bmo_chq']}-{ID['bmo_sav']}", -float(P["emergency"]), "Transfer to savings", "Transfer"))
+        A((D(y, m, 12), "Pre-AuthorizedPayment,HYDRO OTTAWA", -r2(rng.uniform(58, 96)), "Hydro Ottawa", "Bill"))
         A((D(y, m, 15), "DirectDeposit,ADP CANADA PAY/PAY", P["pay"], "Payroll deposit (ADP)", "Payroll"))
         A((D(y, m, 17), "Pre-AuthorizedPayment,WSINVESTMENTSINV/PLA", -P["invest"] / 2, "Transfer to Wealthsimple", "Transfer"))
         mt = mc_tot.get(f"{y}{m:02d}{MC_DAY}", 0.0)
@@ -160,9 +165,9 @@ def gen_ledgers(rng, spend):
         A((d, f"Contactless Interac purchase,{short}", -amt, f"Debit purchase — {short.title()}", "Debit purchase"))
         debit_bmo.append(dict(date=d, amount=amt, category=cat, merchant=f"{short} OTTAWA ON",
                               acct=f"BMO{ID['bmo_chq']}", stmt=tag(d, BMO_DAY), debit=True))
-    ev = [e for e in ev if D(2025, 12, 6) <= e[0] <= D(2026, 9, 5)]     # through the Sep 5 statement
+    ev = [e for e in ev if START <= e[0] <= D(2026, 9, 5)]     # through the Sep 5 statement
     ev.sort(key=lambda e: e[0])
-    bal = 2140.55
+    bal = OPENING_CHQ
     bmo = []
     for d, desc, amt, tdesc, typ in ev:
         bal = r2(bal + amt)
@@ -172,11 +177,11 @@ def gen_ledgers(rng, spend):
 
     # Savings: the emergency fund, $300 a month from chequing on the 5th, and its interest.
     sav_ev = []
-    for y, m in months((2026, 1), (2026, 9)):
+    for y, m in months((START.year, START.month), (2026, 9)):
         sav_ev.append((D(y, m, 5), f"OnlineTransfer,TF0006#{ID['bmo_chq']}-{ID['bmo_sav']}", float(P["emergency"]), "Transfer from chequing", "Transfer"))
         if (y, m) < (2026, 9):
             sav_ev.append((month_end(y, m), "InterestEarned", r2(0.9 + m * 0.11), "Interest", "Interest"))
-    bal = 4200.00; sav = []
+    bal = OPENING_SAV; sav = []
     for d, desc, amt, tdesc, typ in sav_ev:
         bal = r2(bal + amt)
         sav.append(dict(date=d, description=desc, amount=r2(amt), balance=bal,
@@ -204,13 +209,19 @@ TARGETS = [
  ("TFSA", "VEQT", 48300, 1/1.16), ("TFSA", "XAW", 10900, 1/1.12), ("TFSA", "ZAG", 9100, 1.02), ("TFSA", "CAD", 370, 1),
  ("RRSP", "VEQT", 15400, 1/1.14), ("RRSP", "ZAG", 5800, 1.02), ("RRSP", "CAD", 130, 1),
 ]
-# The two earlier updates, counted back from the newest. Every deposit since buys stocks, so the
-# portfolio was smaller by those deposits and a little growth, and the bonds by a little drift.
-# Jun 15 to Sep 6 saw six half-month deposits, Aug 5 to Sep 6 two.
-BACK = {"2026-06-15": dict(port=3 * P["invest"] + 50, bonds=0.019, cash=1450),
-        "2026-08-05": dict(port=P["invest"] + 120, bonds=0.007, cash=380)}
+# The updates before the newest, one a month since she set up: the first on Jan 8, with her
+# first holdings report (a week later than the benchmark's first price, so its prices and rates
+# start in 2026 too), then the 6th of every month, as on Sep 6. Each is counted back from the one
+# after it: take away what moved into the broker in between, then what the market did that month
+# -- about 0.85 of what the benchmark did over the same weeks, since a fifth of hers is bonds, so
+# the Performance page shows her a little behind it. Bonds get no deposits, so they only drift.
+# prices.json and rates.json are fetched (prices.py, rates.py with JADE_TODAY=2026-09-06), not
+# written here: move the first day and fetch both again, or the comparison starts with no price.
+HIST_DAYS = ["2026-01-08"] + [f"2026-{m:02d}-06" for m in range(2, 9)]
+MOVE = {"2026-01": 0.003, "2026-02": -0.028, "2026-03": 0.010, "2026-04": 0.071,
+        "2026-05": 0.011, "2026-06": 0.045, "2026-07": -0.001, "2026-08": -0.001}
+BOND_DRIFT = 0.002
 PORT_ACCTS = {"TFSA", "RRSP"}
-EARM_ACCTS = set()
 BONDS = {"ZAG"}
 
 def gen_holdings():
@@ -334,7 +345,7 @@ def build(out):
                         f"{p['qty']}", "LONG", f"{p['price']}", p["cur"], f"{p['bv_cad']:.2f}", "CAD", f"{p['bv_mkt']:.2f}", p["cur"],
                         f"{p['mv_mkt']:.2f}", p["cur"], f"{p['mv_mkt'] - p['bv_mkt']:.2f}", p["cur"]])
     acts = gen_activities(rng, pos)
-    with W("ws_activities.csv") as f:
+    with W("broker_activities.csv") as f:
         w = csv.writer(f); w.writerow(ACT_HEADER); w.writerows(acts)
 
     # balances
@@ -388,8 +399,8 @@ def build(out):
         doc(f"Savings {ID['bmo_sav']}", "BMO", "<Month D, YYYY>-2.pdf", "5th", "Balance and savings ledger", ["bmo-sav-9032"], ["BMO_SAV9032"], "bmo_savings.csv", "balance chain closes", parser="bmo_banking", **{"from": "2026-01"},
             translations={"zh": OrderedDict(key=f"储蓄账户 {ID['bmo_sav']}"), "fr": OrderedDict(key=f"Épargne {ID['bmo_sav']}")}),
         doc(f"MasterCard {ID['bmo_mc']}", "BMO", "<Month D, YYYY>.pdf", "20th", "Spending, plan, baseline", ["bmo-mc-5518"], ["BMO_MC5518"], "spending.csv", "parsed total = Purchases and other charges + interest + Fees", parser="bmo_mastercard"),
-        doc("Holdings", "Wealthsimple", "holdings-report-<date>.csv", "any time", "Portfolio, net worth", ["ws-tfsa", "ws-rrsp"], ["WS_HOLDINGS"], "holdings_latest.csv", "replaced wholesale", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="持仓报告"), "fr": OrderedDict(key="Rapport des placements")}),
-        doc("Activities", "Wealthsimple", "activities-export-<date>.csv", "any time", "Dividends, trades, deposits", ["ws-tfsa", "ws-rrsp"], ["WS"], "ws_activities.csv", "deposits, distributions and trades", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="交易记录导出"), "fr": OrderedDict(key="Historique des opérations")}),
+        doc("Holdings", "Wealthsimple", "holdings-report-<date>.csv", "any time", "Portfolio, net worth", ["ws-tfsa", "ws-rrsp"], ["WS_HOLDINGS"], "holdings_latest.csv", "positions replace the account's previous snapshot", **{"from": "2026-01"}, translations={"zh": OrderedDict(key="持仓报告"), "fr": OrderedDict(key="Rapport des placements")}),
+        doc("Activities", "Wealthsimple", "activities-export-<date>.csv", "any time", "Dividends, trades, deposits", ["ws-tfsa", "ws-rrsp"], ["WS"], "broker_activities.csv", "deposits, distributions and trades", **{"from": "2026-01"}, translations={"zh": OrderedDict(key="交易记录导出"), "fr": OrderedDict(key="Historique des opérations")}),
         pay.stub_doc(),                       # every register has it (schema 26)
     ]
     J("accounts.json", OrderedDict([
@@ -456,36 +467,48 @@ def build(out):
     J("profile.json", OrderedDict([
         ("note", "Who this workspace belongs to. The FIRST thing to change when you make it yours: "
                  "the name appears in the browser tab and under the FIRE Toad wordmark in the sidebar, and it is read from here so it is never typed into the HTML. FIRE Toad itself is the product, not a setting."),
-        ("schema", 27), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
+        ("schema", SCHEMA), ("demo", True), ("user", P["name"]), ("born", 1994), ("importDay", 1), ("home", "CAD")]))
     J("plan.json", OrderedDict([
         ("note", "Your planning assumptions. `planBase` is the monthly planning spend the FIRE target is built on (× 12 × 25); `skipMonths` are months excluded from every comparison, each with the reason the page shows. `retirement` holds the projection scenarios and the late-life care model; `descriptions` are your own one-liners under the net-worth parts (leave them out and the page describes each part from the register)."),
         ("planBase", int(P["rent"] + P["everyday"])),
-        ("skipMonths", OrderedDict([("2025-12", "Only the tail of the first card statement — 11 days, not a month"),
-                                   ("translations", {"zh": {"2025-12": "仅有第一份信用卡对账单的最后 11 天，不足一个月"},
-                                                    "fr": {"2025-12": "Seulement la fin du premier relevé de carte : 11 jours, pas un mois"}})])),
+        # every month from January is whole, so none is left out
+        ("skipMonths", OrderedDict()),
         # She said yes to FIRE at setup, and gave her pensions: CPP from the estimate her My Service
         # Canada account shows, OAS worked out from her years in Canada. No source label: the page
         # names where each comes from by the pension's name.
-        ("fire", OrderedDict([("goal", True), ("asked", "2025-12-20")])),
+        ("fire", OrderedDict([("goal", True), ("asked", SETUP_DAY)])),
         ("retirement", OrderedDict(list(RETIREMENT_DEFAULTS.items()) + [("pensions", [
-            OrderedDict([("name", "CPP"), ("monthly", 760), ("from", 65), ("asof", "2025-12-20"),
+            OrderedDict([("name", "CPP"), ("monthly", 760), ("from", 65), ("asof", SETUP_DAY),
                          ("translations", {"fr": {"name": "RPC"}})]),
-            OrderedDict([("name", "OAS"), ("monthly", 740), ("from", 65), ("asof", "2025-12-20"),
+            OrderedDict([("name", "OAS"), ("monthly", 740), ("from", 65), ("asof", SETUP_DAY),
                          ("translations", {"fr": {"name": "SV"}})])])])),
     ]))
     J("foreign.json", OrderedDict([("asof", TODAY), ("currency", None), ("symbol", ""), ("label", "Foreign"),
                                    ("total", 0),
                                    ("source", "No foreign-currency accounts in this build. The file exists because the tool reads it; an empty list is the supported way to say 'none'."),
                                    ("accounts", []), ("summary", dict(cash=0, invested=0, cash_share_pct=0))]))
-    hist = []
-    for d, b in BACK.items():
-        inv_then, dry_then = invested - b["port"], round(dry * (1 - b["bonds"]))
-        hist.append(dict(date=d, cadInv=r2(inv_then), dry=r2(dry_then), dryPct=round(dry_then / inv_then * 1000) / 10, tickers=3, foreign=None))
+    # One snapshot per update, one net-worth point per month: the portfolio counted back from the
+    # newest (HIST_DAYS), the bank cash read off the ledgers on the day, the card owed as its last
+    # statement printed it -- the same three parts as today's net worth.
+    moved = defaultdict(float)
+    for r in acts:
+        if r[5] == "MoneyMovement": moved[r[0]] += float(r[16])
+    def last_on(rows, day):
+        before = [r["balance"] for r in rows if iso(r["date"]) <= day]
+        return before[-1] if before else 0.0
+    hist, nw_pts = [], []
+    port, dry_then, after = invested, dry, "2026-09-06"
+    for day in reversed(HIST_DAYS):
+        port = (port - sum(v for d, v in moved.items() if day < d <= after)) / (1 + MOVE[day[:7]])
+        dry_then, after = dry_then / (1 + BOND_DRIFT), day
+        owed = [mc_tot[t] for t in sorted(mc_tot) if t <= day.replace("-", "")]
+        nw = round(port) + round(r2(last_on(bmo, day) + last_on(sav, day))) - round(r2(owed[-1]) if owed else 0)
+        hist.insert(0, dict(date=day, cadInv=r2(port), dry=r2(dry_then), dryPct=round(dry_then / port * 1000) / 10, tickers=3, foreign=None))
+        nw_pts.insert(0, dict(ym=day[:7], v=nw))
     hist.append(dict(date="2026-09-06", cadInv=r2(invested), dry=r2(dry), dryPct=dry_pct, tickers=len(tickers), foreign=None))
     J("investment_history.json", OrderedDict([("note", "One snapshot per 'update dashboards'. Portfolio = the accounts marked Portfolio in accounts.json; dry / dryPct is the share of the bucket with a target band."), ("snapshots", hist)]))
     J("networth_history.json", OrderedDict([("note", "One net-worth point per month, appended on every 'update dashboards' when the holdings export reaches a new month."),
-                                            ("snapshots", [dict(ym=d[:7], v=net_worth - b["port"] - b["cash"]) for d, b in BACK.items()]
-                                                          + [dict(ym="2026-09", v=net_worth)])]))
+                                            ("snapshots", nw_pts + [dict(ym="2026-09", v=net_worth)])]))
 
     # --------------------------------------------------- what an import writes
     J("filings.json", OrderedDict([
@@ -494,7 +517,7 @@ def build(out):
             (f"MasterCard {ID['bmo_mc']}", sorted({f"{t[:4]}-{t[4:6]}" for t in mc_tot})),
             (f"Chequing {ID['bmo_chq']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in bmo})),
             (f"Savings {ID['bmo_sav']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in sav})),
-            ("Holdings", ["2026-06", "2026-07", "2026-08", "2026-09"]), ("Activities", ["2026-06", "2026-07", "2026-08", "2026-09"])]))]))
+            ("Holdings", [h["date"][:7] for h in hist]), ("Activities", [h["date"][:7] for h in hist])]))]))
     # The record of the last update and the queue of what it left for the user to confirm.
     # Every sentence reaches the page (Home), so it is written about the money, not about the
     # tool: no "I", no rule numbers, no file names.
@@ -505,7 +528,7 @@ def build(out):
             ("date", "2026-09-06"),
             ("files", ["MasterCard statement to Aug 20", "Chequing and savings statements to Sep 5",
                        "Holdings report of Sep 6", "Activities export of Sep 6"]),
-            ("changed", [{"label": "Portfolio", "from": f"${invested - BACK['2026-08-05']['port']:,.0f}", "to": f"${invested:,.0f}",
+            ("changed", [{"label": "Portfolio", "from": f"${hist[-2]['cadInv']:,.0f}", "to": f"${invested:,.0f}",
                           "t": "upd.rec.chg_portfolio"},
                          {"label": "Spending in August", "from": "$0", "to": f"${aug:,.0f}", "t": "upd.rec.chg_spending", "month": "2026-08"}]),
             ("noticed", [
@@ -550,15 +573,18 @@ def build(out):
 
     # statements.csv (schema 20): one row per statement, as the import records it. The bank
     # statements from their ledgers; her card is paid in full each month, so each statement opens
-    # on what the one before it closed at and closes on its own purchases.
+    # on what the one before it closed at and closes on its own purchases. The first statement of
+    # each account opens on START: a short first period, not a month reaching back into 2025.
     import statements
     recs = []
     for name, key in (("chequing.csv", f"bmo-chq-{ID['bmo_chq']}"), ("bmo_savings.csv", f"bmo-sav-{ID['bmo_sav']}")):
-        recs += statements.from_ledger(list(csv.DictReader(open(layout.path(out, name), encoding="utf-8"))), key)
+        own = statements.from_ledger(list(csv.DictReader(open(layout.path(out, name), encoding="utf-8"))), key)
+        own[0]["from"] = iso(START)
+        recs += own
     prev, prev_to = 0.0, None
     for t in sorted(mc_tot):
         to = D(int(t[:4]), int(t[4:6]), int(t[6:]))
-        frm = prev_to + dt.timedelta(days=1) if prev_to else statements.month_before(to) + dt.timedelta(days=1)
+        frm = prev_to + dt.timedelta(days=1) if prev_to else START
         recs.append(statements.record(f"bmo-mc-{ID['bmo_mc']}", f"BMO{ID['bmo_mc']}/{t}", iso(frm), iso(to), prev, r2(mc_tot[t])))
         prev, prev_to = r2(mc_tot[t]), to
     statements.save(out, recs)
@@ -573,7 +599,6 @@ def build(out):
 - Bank: BMO (chequing, savings, MasterCard). The chequing and savings statements arrive as
   `<Month D, YYYY>.pdf` and `<Month D, YYYY>-2.pdf` — the `-2` is the savings account.
 - Broker: Wealthsimple, a TFSA and an RRSP. The two monthly deposits go straight into the TFSA.
-- Reply in English.
 """)
     # archive/: an empty placeholder per filed statement, named the way the import names them, so
     # the filing grid has the evidence T2 asks for. (The originals of a made-up person do not exist.)

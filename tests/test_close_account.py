@@ -19,7 +19,6 @@ sys.path.insert(0, os.path.join(_paths.SKILLS, "fetch-statements", "scripts"))
 sys.path.insert(0, os.path.join(_paths.SKILLS, "monthly-import", "scripts"))
 import check_data
 import close_account as C
-import identify
 import layout
 import money
 import status
@@ -298,7 +297,7 @@ class Exports(Demo):
         json.dump(reg, open(layout.path(self.tmp, "accounts.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 
     def drop(self, name, keep=lambda r: True):
-        src = layout.path(self.tmp, "holdings_latest.csv" if name.startswith("holdings") else "ws_activities.csv")
+        src = layout.path(self.tmp, "holdings_latest.csv" if name.startswith("holdings") else "broker_activities.csv")
         rows = [l for i, l in enumerate(open(src, encoding="utf-8").read().splitlines()) if i == 0 or keep(l)]
         open(os.path.join(self.tmp, "inbox", name), "w", encoding="utf-8").write("\n".join(rows) + "\n")
 

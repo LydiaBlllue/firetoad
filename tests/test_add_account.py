@@ -65,7 +65,16 @@ class Candidates(unittest.TestCase):
         reg = self.reg(typed(inst="BMO"), typed(inst="BMO", name="Card", kind="Credit card", bal=-5.0),
                        typed(inst="RBC", name="Other"))
         got = [r["name"] for r in A.candidates(drafted(inst="BMO"), reg)]
-        self.assertEqual(got, ["Everyday"])                 # not the card, not the other bank
+        self.assertEqual(got, ["Everyday", "Other"])        # not the card; the same bank first
+
+    def test_a_bank_written_another_way_is_still_a_candidate(self):
+        # 2026-12-16: typed "Royal Bank", printed "RBC" — no candidate, so a second account
+        reg = self.reg(typed(inst="Royal Bank"))
+        self.assertEqual([r["name"] for r in A.candidates(drafted(inst="RBC"), reg)], ["Everyday"])
+
+    def test_another_currency_is_not_a_candidate(self):
+        reg = self.reg(dict(typed(inst="BMO"), cur="USD"))
+        self.assertEqual(A.candidates(dict(drafted(inst="BMO"), cur="CAD"), reg), [])
 
     def test_a_card_matches_a_card(self):
         reg = self.reg(typed(inst="BMO"), typed(inst="BMO", name="Card", kind="Credit card", bal=-5.0))
@@ -166,6 +175,14 @@ class Write(unittest.TestCase):
         self.assertEqual(len(keys), 2)
         self.assertEqual(len(set(keys)), 2)
         self.assertEqual(docs(reg_of(root))[0]["covers"], [r["key"]])
+
+    def test_attach_refuses_an_account_the_statement_could_not_be(self):
+        # 2026-12-16: a card's statement attached to a typed chequing account kept its side
+        root = workspace([typed(inst="BMO")])
+        r = self.run_it(root, "attach:" + reg_of(root)["accounts"][0]["key"],
+                        drafted(inst="BMO", kind="Credit card", name="Mastercard"))
+        self.assertEqual(r["rc"], 1)
+        self.assertEqual(len(docs(reg_of(root))), 0)
 
     def test_attach_refuses_a_row_that_is_not_typed(self):
         root = workspace([typed(inst="BMO")])

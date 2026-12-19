@@ -106,7 +106,7 @@ class Converts(unittest.TestCase):
         self.assertEqual(convert.schema_of_workspace(self.ws), want)
         self.assertEqual(digest(os.path.join(res["backup"], "findata")), before)     # the backup is the folder as it was
         self.assertTrue(convert.money_ok(self.ws), "the converted money does not add up")
-        self.assertIn("const TODAY", open(os.path.join(self.ws, "dashboards", "finance_dashboard.html"), encoding="utf-8").read())
+        self.assertIn("let TODAY", open(os.path.join(self.ws, "dashboards", "finance_dashboard.html"), encoding="utf-8").read())
         self.assertFalse(convert.needed(self.ws, "x"))
         self.assertIsNone(convert.run(self.ws, version="x"))                         # current: nothing to do
 

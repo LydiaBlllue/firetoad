@@ -43,8 +43,13 @@ def run(root, name, say=None):
     if other:
         emit(jlock.refusal(other))
         return verbs.result(dict(res, why="busy", busy=other), 1, lines)
+    # FIRETOAD_TEST_TRASH: a folder that stands in for the Trash, set by the selftest for every
+    # copy it starts, so a check never reaches the computer's own (as tests/_paths.py does for
+    # the unit tests). Whether to use the Trash is the caller's rule, as FIRETOAD_AI_NO_KEYCHAIN
+    # is ai.py's: host.py only does what it is asked.
+    stand_in = os.environ.get("FIRETOAD_TEST_TRASH")
     try:
-        host.trash(path)
+        host.into_folder(path, stand_in) if stand_in else host.trash(path)
     except OSError as ex:
         emit(f"  ✗ {name}: {ex}")
         return verbs.result(dict(res, why="trash"), 1, lines)

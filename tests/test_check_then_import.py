@@ -102,7 +102,7 @@ class ThePage(unittest.TestCase):
         self.assertEqual(sorted(set(panel.VIEW_OF.values())), [1, 2, 3])
         self.assertEqual(page.count('class="card view"'), 3)
         self.assertNotIn("/api/undo", page)
-        self.assertIn("{write: true, answers: pending}", page, "Import no longer carries the answers")
+        self.assertIn("{write: true, answers: pending, shown: (Q.items || []).length}", page, "Import no longer carries the answers")
 
 
 if __name__ == "__main__":

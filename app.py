@@ -235,7 +235,7 @@ def choose_workspace(args):
     from strings import t, languages
     lang = languages.system()
     create, open_, again, quit_ = (t(lang, k) for k in ("create_folder", "open_folder", "choose_again", "quit"))
-    pick = ask_choice(t(lang, "welcome_pc" if sys.platform.startswith("win") else "welcome"), [create, open_, quit_])
+    pick = ask_choice(t(lang, "welcome"), [create, open_, quit_])
     while True:
         if pick == create:
             ws = make_workspace(new_folder())

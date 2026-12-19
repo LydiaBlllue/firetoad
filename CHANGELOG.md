@@ -1,5 +1,203 @@
 # Changelog
 
+## Unreleased
+
+- **The demo's history starts in January too.** Emma Roy's broker reports and exports are now
+  filed for every month from January. Before, they started in June, while her broker activity
+  started in January, so the TFSA card showed no statements for January to May. Her portfolio
+  and net worth are now recorded every month instead of three times. Every statement she filed
+  is now in the repository's `archive/`, so a fresh clone matches the filings.
+
+## 1.11.4 — 2026-12-18
+
+1.11.3 was prepared but not published: what it held is here, as it now works.
+
+- **The demo starts in January 2026.** Emma Roy, the made-up user every page shows before you
+  set up, has nothing from 2025 any more: each of her accounts' first statement opens on
+  January 1, so January is a whole month and none of hers is left out of the comparisons.
+- **Change a category where you see it.** On Monthly spending, click a purchase to open a card
+  under it. Pick a category, and the card first shows what would move: every purchase from that
+  merchant, in every month, and how much leaves which category. Only then does *Move to …* change
+  it, and the page redraws with the new numbers. This replaces the list hidden at the bottom of the
+  monthly import's second step.
+- **A file of an account you already have, in another format, is taken in.** An OFX download
+  for an account whose statements came as PDFs said it could not be imported, and the import
+  moved it to the Trash. Its row now names the account and both kinds, as the account's files
+  have them (*Came as PDF statements; from now on as OFX downloads*), with one button named for
+  the new kind, *Switch to OFX downloads*. The press changes what the account is asked for; the
+  file is then checked with the rest, its questions on their cards, before Import writes it. The
+  two kinds may take turns, each change one press.
+- **A US-dollar bank download chosen at setup is set up in US dollars.** The currency chosen
+  beside a bank's CSV on the setup's accounts screen was kept by row and never reached the build,
+  so the account was made in Canadian dollars.
+- **A statement is offered only the typed accounts it could be.** Attaching a first statement to
+  an account typed at setup now offers, and takes, only an account of the same side, kind,
+  currency and number — a card's statement is no longer offered a chequing account — and the
+  bank's name no longer has to match: "Royal Bank" typed and "RBC" printed are the same account,
+  where it used to be added as a second one and counted twice.
+- **Not my account.** An account a broker's file lists that is somebody else's money can be taken
+  out of every total from its card on the Accounts page; the next export leaves it out.
+- **A setup that stops partway can be run again.** A build that failed after writing the folder
+  left a half-set-up folder the setup would not open again; the folder now stays the setup's
+  until the page is built.
+- **A card names the right account after a same-named one is attached.** An older question
+  that said "Chequing statement" named the Wealthsimple Chequing once it was attached. A question
+  now carries its account; an older one is named by the account its money landed in, and one
+  that cannot be told apart names none rather than the wrong one.
+- **Import takes only the files the check read.** A file added after the check is left where it
+  is, and the result says to check again to read it; it used to be read in the import and called
+  a file no program can read.
+- **Files moved to the Trash are no longer listed as not recognised** on the import's result.
+- **A notes file is not asked "which account?"** once a bank download's account is set up: a
+  download's reader is offered only a file it can read, and anything else is said as not
+  importable, as it was before.
+- **Wealthsimple's Holdings and Activities are named in your language** on the panel's lists.
+- **A broker's export no longer leaves a month "missing".** An activities export downloaded in
+  December holds November too, but the Accounts page counted it only for the month it was
+  downloaded in, and said November's statement was missing for every account it carries. An
+  export or a download is now never owed a month at a time, the same rule the monthly import
+  already used: it is asked for when the balance it carries is more than a month old.
+- **A change you make on the page no longer reloads it.** Changing a setting, leaving a month out
+  of the comparisons, or closing, reopening or changing what an account is for in the app now redraws the
+  page in place, with the new numbers. Nothing flashes, and you stay on the same page and month at
+  the same scroll position.
+- **Accounts are grouped by what the money is for.** Portfolio, Set aside, Cash on hand, then
+  what you owe, each with its total and its share of all you own; inside a group, each account's
+  share of it. The bank is said under the account's name, with what is true of the account —
+  an RRSP is taxable on withdrawal — where a column used to repeat the group in other words.
+  The columns read in order: account, balance, share, date.
+- **The questions appear when the check ends, without the page loading again.** Step 2 used
+  to show the questions left from before while it checked the files, then load itself again
+  when the check ended, which took you back to the first card if you had started. Now no card
+  shows until the check has ended, and its questions appear in place.
+- **The self-test types a balance and counts the questions.** A cash download that stops for
+  two balances is checked in a real browser: once both are typed, the page has to hold every
+  question the check asks, or the self-test fails. It is the path the bug fixed before
+  1.11.2 was on, and no check took it until now.
+- **The Chinese in the app is written formally.** The import page, the setup screens and the
+  app's dialogs now read like a bank or tax app (获取本月文件, 识别为, 对账单未注明汇款人, 本人资金),
+  and no line points at something with 这 or 那 where it can say the month or the account.
+- **The import page says names, not "this" or "that".** Where it knows the file, the account,
+  the bank, the date, the amount, the merchant, the folder or the version, it says the name:
+  *Which account does mar.pdf belong to?*, *Reopen Primary Chequing ·4471*, *Check again with
+  $1,234.56*, *Also paid on Tue, Nov 11*, *The folder "FIRE Toad" … needs updating to FIRE Toad
+  1.11.4*. A reason a file is not imported names the bank or the accounts and the files they
+  come as, read from your accounts, never assumed. The first-launch welcome no longer says
+  "this Mac" on Windows.
+- **The app no longer reads screenshots.** A balance from a phone app is typed in, like any
+  balance no file carries; a picture dropped in is refused, as any file the app does not read,
+  and one put in the folder another way is not imported.
+  Accounts kept from a phone app and the balances already recorded for them stay as they are.
+  The app is also smaller: it no longer bundles Apple's text recognition.
+- **The lists of what the import reads say PDF, CSV and OFX.** They used to add screenshots,
+  which are not read as files. The Chinese on the import page is also written more formally.
+- **The dashboard names what it is talking about.** Buttons and sentences that said "this
+  account", "it", "this month", "this category" or "this merchant" now say the account, the
+  month, the category, the merchant or the language by name, in English, Chinese and French:
+  *Close Primary Chequing ·4471*, not *Close this account*. A statement gap says which months it
+  leaves out of comparisons, and an account tied to a savings goal says what to move before the account is
+  marked as not yours, no longer "close this one".
+- **A balance abroad is labelled as entered by hand.** The app reads no screenshot now, and an
+  account abroad's balance is typed in; the account's *Source* line said *A screenshot of the account*. It
+  now says *Entered manually*, with the same mark beside the balance as any other typed one.
+- **A bank download's purchases are asked about and counted.** An OFX or CSV download names a
+  purchase by its payee alone ("CORNER BAKERY"), and such a row was left without a type: out of
+  spending, and in the app nothing asked. It is now a purchase from that payee: a new one asked
+  on its card, a known one filed in its category.
+- **A guide to using FIRE Toad with Claude.** Besides the app, you can open your folder in Claude
+  Code, say "update dashboards" or ask about your money in your own words. The new page,
+  [Using FIRE Toad with Claude](docs/with-claude.md), also in Chinese, says when that helps, what it
+  needs, what to say, and what it cannot do yet: it is not ready for Windows yet.
+- **Privacy & Terms says what Claude Code sends.** When you use FIRE Toad through Claude, what
+  Claude reads goes to Anthropic under your own agreement with them: what you say, the import's
+  summary, a statement FIRE Toad cannot read itself, the files Claude opens to answer you, and
+  your bank's pages when it downloads statements in Chrome. A statement FIRE Toad reads on your
+  computer is never opened by Claude.
+
+## 1.11.2 — 2026-12-16
+
+1.10.2, 1.11.0 and 1.11.1 were prepared but not published: what they held is here, as it now works.
+
+- **Wealthsimple's cash accounts are read from their own download.** Wealthsimple now gives
+  three activity files — investing, cash and credit card — and the cash one was not recognised.
+  It is read now: every account in it, card purchases as spending, a failed transfer left out.
+  The download carries no running balance, so the import asks, right where it stops, for the
+  balance your banking app shows: the first time to start the books from it, after that to check
+  them. When the download covers two accounts, Canadian and US dollars, it asks a balance for
+  each, and the questions the import has are shown once the balance is taken.
+  Attaching the download to an account keeps the number the broker's exports know it by. What
+  reached the broker each month is counted where the deposit lands, so a month is no longer
+  missing from it.
+- **Interactive Brokers is read.** Its activity statement (CSV) is recognised by what it says:
+  the account, its currency, what it holds and every deposit, trade, dividend, tax, interest
+  and fee, each checked against the totals the statement prints before anything is kept. An
+  account holding only cash is an account like any other. The first statement adds the account
+  by itself; the setup drafts it from the same file.
+- **A new broker account no longer stops the import.** An account your broker's files list that
+  you have not registered used to stop the import and say to edit a file. It is added as a
+  long-term investment, and the import says so. If it is for something else, change it on the
+  Accounts page with *Change what it is for*.
+- **Step 1 of the monthly import is easier to read.** The files to fetch are a list, a bank at a
+  time: a mark beside each account — a dashed ring while something is missing, a check when it
+  is up to date, a grey page for a file added and not yet imported — and under the name, in grey,
+  what it is waiting for. Three months or more in a row are one span ("Missing Oct–Dec"). How to
+  download a file is a small ? beside its account, which opens the bank's own steps over the page
+  instead of a fold that pushed everything below it down. "An account you no longer use?" is said
+  once under the list. The Done screen lists what is still missing the same way.
+- **A file FIRE Toad cannot use no longer sits in red every month.** The panel used to call every
+  file it could not name "Not recognised", in red, whether it only needed you to say which account
+  it is or could never be imported at all. Now it says which: "Which account?" in amber, with the
+  question beside it; "Will not be imported" in grey, with the reason — and once the import has
+  written, those files go to the Trash (never deleted for good), and the Done screen names them;
+  "Cannot be read yet" for a PDF this computer cannot read yet, which stays.
+- **Step 2 is called "Check", and every step's button is at the bottom right.** Step 1's button
+  reads "Next: Check →", the name the bar gives step 2, whether step 2 holds files to import or
+  only questions an earlier import left; it used to say "Categorize 1 transfer" under a bar that
+  said "Check and import", which left it unclear which came next. In step 2, the button that
+  writes says "Import" when there are files and "Save" when there are only answers.
+- **A balance you typed is marked.** On the Accounts page a balance you entered yourself says
+  *Entered manually*, because no file checks it; one read from a statement or a broker's file
+  carries no mark. An open account says where its balance comes from — and, until its first
+  file is added, that it has none yet.
+- **An account is dated by the file that carries its balance.** An open account's detail said
+  its *Statements* date beside its *As of* date — the same day. The *Statements* line is gone;
+  *As of* turns amber past 30 days; the months missing and the year of statements count only the
+  files that carry the balance, so a broker's export that lists an account without its balance
+  no longer makes it look current.
+- **A transfer between brokers is not new saving.** Money moved in from another broker (ATON,
+  ACATS) is a transfer, and never counted as a deposit of the month.
+- **One broker's file no longer replaces another's positions.** A holdings file replaces the
+  positions of the accounts it lists, and no other.
+- **A new column in the activities export no longer stops the import.** It is kept.
+- **The broker's exports are no longer offered for a file nothing can read.** Either answer
+  stopped the import.
+- **A file read as not recognised is read again after an update** that teaches the app its
+  layout.
+- **Wealthsimple's credit card file is recognised.** An empty one says it has nothing to import;
+  one with transactions says it is not read yet.
+- **Why an import stopped is said in your language**, one sentence after another.
+- **Today's figures have a small file of their own.** `dashboards/figures.md` is written with the
+  dashboard, and holds net worth, the FIRE target, progress and the rest. `FINANCE.md` now only
+  says how each one is worked out. To answer a question about one of them, a chat reads a few
+  hundred words instead of the whole rules file. The next update replaces the table that an
+  older version kept in your `FINANCE.md`.
+- **The broker activity ledger is now `broker_activities.csv`** (was `ws_activities.csv`; data
+  schema 28, converted on opening).
+- **A double click on a question card no longer skips the next one.** The second press landed on
+  the card already leaving and moved on again, so the card after it was never seen.
+- **The self-test reads the import panel by marks made for it.** Step 1's list, Done, the files
+  being read and the import's result carry `data-check-*` attributes that say what each thing
+  is; the self-test reads only those, never how a row is drawn, and says so plainly when it
+  cannot find a list instead of taking that for nothing missing. A unit test holds the two
+  sides to the same marks. It no longer presses the same question card twice on a busy computer.
+- **The self-test never reaches the computer's Trash.** A file a check's import moves to the
+  Trash goes to a folder of the run instead (`FIRETOAD_TEST_TRASH`, read by `trash.py`).
+- **The self-test's walk through the question cards no longer stops on a busy computer.** When a
+  card it pressed was slow to leave, it pressed again whatever skip button it found, and waited
+  half a minute for one when the cards had ended. It now presses only inside the card it
+  pressed, and says in full what it was waiting for when it does stop. And it starts only once
+  the page has finished its own check, which can load the page again under the cards.
+
 ## 1.10.1 — 2026-12-12
 
 - **The sidebar stays at the window's left edge at any width.** In a window wider than 1760px —
@@ -13,8 +211,6 @@
 - **Monthly spending leads with what the month cost.** The big number is what you spent that
   month, split into fixed costs and everyday spending. If you have set an everyday amount in
   your monthly plan, one row under it shows how much of it is left.
-- **A page that could not be rebuilt is said.** Changing a balance, a setting, a skipped month or
-  an answer now tells you when the page could not be rebuilt, instead of saying it was.
 
 ## 1.10.0 — 2026-12-11
 

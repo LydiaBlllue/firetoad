@@ -24,6 +24,7 @@ os.environ["PYTHONIOENCODING"] = "utf-8"   # every checker started here writes i
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "update-dashboard", "scripts"))
 import layout  # where each findata file lives (schema 6)
+import rebuild  # how a built page carries its constants (rebuild.baked)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -128,23 +129,15 @@ def m_submitted_orphan(r):
               lambda d: d["documents"][1].__setitem__("key", "Renamed 999"))
 def m_sources_literal(r):
     edit(r, main_dash(r),
-         lambda s: s.replace("const SOURCES = ACCT.documents", "const SOURCES = [] || ACCT.documents"))
-def m_finance_figure(r):
-    # Anchored on the key column, so it plants the same fault in a FINANCE.md written in any
-    # language (2026-09-09: it used to match the Chinese label instead of the key).
-    edit(r, "FINANCE.md",
-         lambda s: re.sub(r"(^\| net_worth \|[^|]*\|)[^|]*\|", r"\1 $1 |", s, count=1, flags=re.M))
+         lambda s: s.replace("SOURCES = ACCT.documents", "SOURCES = [] || ACCT.documents"))
 def m_finance_restate(r):
-    # Plant the restatement right under the figures table, inside section 1 -- D15 scans only
-    # that section. Anchored on the table's last row, not on a sentence of prose, so the same
-    # fault can be planted in any FINANCE.md that carries the table (2026-09-09: the public
-    # build's FINANCE.md has different prose and this used to assert "mutation did nothing").
-    def f(s):
-        m = re.search(r"^\| gap \|\s*([^|]+?)\s*\|", s, re.M)      # the label this file uses
-        label = m.group(1) if m else "gap"
-        return s.replace("<!-- LINT:FIGURES:END -->",
-                         "<!-- LINT:FIGURES:END -->\n\n" + label + " $1,234,567.", 1)
-    edit(r, "FINANCE.md", f)
+    # A figure of today's written into FINANCE.md's prose, as net worth was four times before
+    # 2026-09-08. Planted under the first section's heading, so any FINANCE.md takes it.
+    edit(r, "FINANCE.md", lambda s: re.sub(r"^(## 1\..*\n)", r"\1\nNet worth $1,234,567.\n", s, count=1, flags=re.M))
+def m_figures_by_hand(r):
+    # dashboards/figures.md is built with the page; a value typed into it is T1's (2026-12-15)
+    edit(r, "dashboards/figures.md",
+         lambda s: re.sub(r"(^\| net_worth \|[^|]*\|)[^|]*\|", r"\1 $1 |", s, count=1, flags=re.M))
 # The 2026-09-09 markers. Each of these used to be a Chinese phrase inside prose, so a reword or
 # a translation switched the check off without a word. A missing marker must WARN, not pass.
 def m_pages_marker_wrong(r):
@@ -161,13 +154,11 @@ def m_readme_sidebar(r):
     # the "·" list under the marker is what a reader is shown; it has to match the real sidebar
     edit(r, "README.md",
          lambda s: s.replace(" · Set a goal · Stay on track · ", " · Set a goal · Stay on trackk · ", 1))
-def m_figures_end_gone(r):
-    edit(r, "FINANCE.md", lambda s: s.replace("<!-- LINT:FIGURES:END -->", "", 1))
 
 def m_zh_guide_figure(r):
     # Creates the file when the tree has none, so the same fault can be planted in the private
     # workspace (no guide) and in the public one (guide present).
-    p = os.path.join(r, "docs", "zh", "guide.md")
+    p = os.path.join(r, "docs", "zh", "with-claude.md")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     old = open(p, encoding="utf-8").read() if os.path.exists(p) else "# guide\n"
     open(p, "w", encoding="utf-8").write(old + "\n\u6bcf\u6708\u6295\u8d44 $700\u3002\n")
@@ -210,7 +201,6 @@ def m_brand_half_renamed(r):
 def m_readme_image_gone(r):
     # The README's hero and pipeline diagram are handed over by <img>/![](), which the backtick
     # sweep never looked at; a broken hero is the first thing a visitor sees (2026-09-09).
-    import glob
     for pat in ("docs/hero.png", "docs/pipeline.svg"):
         f = os.path.join(r, pat)
         if os.path.exists(f):
@@ -391,7 +381,7 @@ def m_rules_drift(r):
 def m_template_dirty(r):
     # Somebody's data typed into the template -- the one place that must hold nobody's.
     edit(r, "templates/dashboards/finance_dashboard.html",
-         lambda s: s.replace("const IMPORT_DAY = 0;", "const IMPORT_DAY = 26;", 1))
+         lambda s: s.replace("let IMPORT_DAY = 0;", "let IMPORT_DAY = 26;", 1))
 
 
 def m_built_by_hand(r):
@@ -518,6 +508,12 @@ def m_home_typed(r):
     # workspace, silently wrong for any other (S13).
     edit(r, "templates/dashboards/finance_dashboard.html",
          lambda s: s.replace('money2(g.v, HOME)', 'money2(g.v, "CAD")', 1))
+def m_page_writes_alone(r):
+    # A button that sends its own request and loads the page again, beside appPost (S15): the way
+    # every change was made until 2026-12-16, five times over.
+    edit(r, "templates/dashboards/finance_dashboard.html",
+         lambda s: s.replace('appPost("api/month/skip", {month: m, undo: !!r}).then(appRefresh)',
+                             'fetch("api/month/skip", {method: "POST", body: JSON.stringify({month: m})}).then(() => location.reload())', 1))
 def m_screens_stale(r):
     # The pictures of the app taken, then the page changed and the release went out with the old
     # pictures on the website (S14, an error only at --release; 2026-12-07).
@@ -690,8 +686,7 @@ CASES = [
     ("D14", "a document covers an account that is gone",    m_bad_cover,       "find"),
     ("D14", "SUBMITTED key with no matching document",      m_submitted_orphan,"find"),
     ("D14", "SOURCES written out instead of derived",       m_sources_literal, "find"),
-    ("D15", "FINANCE.md figure disagrees with the page",    m_finance_figure,  "find"),
-    ("D15", "a figure restated in prose, as it was before", m_finance_restate, "find"),
+    ("D15", "a figure of today's written into FINANCE.md",  m_finance_restate, "find"),
     ("D1",  "a broken balance chain",                       m_chain_break,     "find"),
     ("D8",  "foreign.json total no longer sums to its accounts", m_foreign_internal,    "find"),
     ("D8",  "money abroad with no currency",                m_foreign_no_currency, "find"),
@@ -701,7 +696,6 @@ CASES = [
     ("S4", "README LINT:NAV count is wrong",                m_nav_marker_wrong,   "dash"),
     ("S4", "README LINT:NAV marker deleted",                m_nav_marker_gone,    "dash"),
     ("S4", "README sidebar list drifts from NAV",           m_readme_sidebar,     "dash"),
-    ("D15", "FINANCE.md LINT:FIGURES:END marker deleted",   m_figures_end_gone,   "find"),
     ("D16", "the Chinese guide restates a figure",          m_zh_guide_figure,    "find"),
     ("D17", "profile.json renamed but the page did not follow", m_brand_half_renamed, "find"),
     ("S4", "a README image that no longer exists",          m_readme_image_gone,  "dash"),
@@ -710,6 +704,7 @@ CASES = [
     ("D17", "rules.json changed but the investment page did not", m_rules_drift,  "find"),
     ("T1",  "somebody's data typed into the template",          m_template_dirty, "find"),
     ("T1",  "a dashboard edited in place, not rebuilt",         m_built_by_hand,  "find"),
+    ("T1",  "a value typed into dashboards/figures.md",         m_figures_by_hand, "find"),
     ("T2",  "a month filed for a document that does not exist", m_filed_ghost,    "find"),
     ("S5", "the sidebar wordmark lost its mark",            m_brand_mark_gone,    "dash"),
     ("D18", "alerts.json left behind after the migration",  m_alerts_left_behind, "find"),
@@ -733,6 +728,7 @@ CASES = [
     ("S12", "a Settings sentence names who receives a request", m_settings_technical, "dash"),
     ("S13", "the home currency typed into the page code",   m_home_typed,         "dash"),
     ("S14", "the app changed after its pictures were taken", m_screens_stale,     "release"),
+    ("S15", "a button that writes by its own request",      m_page_writes_alone,  "dash"),
     ("R3", "a chart pinned to a fixed height",              m_render_chart_capped,"render"),
     ("R6", "the sidebar cannot scroll in a short window",   m_render_sidebar_stuck,"render"),
     ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),
@@ -962,7 +958,7 @@ def unset_check(root, base):
     """A question skipped at setup is null and reads Not set (2026-10-28: take-home
     pay of $0 and a 1990 birth year went onto the page as facts). Null out take-home, the
     investing transfer, the everyday amount, the planning figure and the birth year in a copy: it has
-    to build, check clean, and say Not set in the figures table."""
+    to build, check clean, and say Not set in dashboards/figures.md."""
     ws = os.path.join(base, "unset")
     os.makedirs(ws); stage(root, ws)
     def flows(d):
@@ -975,13 +971,14 @@ def unset_check(root, base):
     rb = os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py")
     b = subprocess.run([sys.executable, rb, ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     out = run("check_data.py", ["."], ws)
-    fin = open(os.path.join(ws, "FINANCE.md"), encoding="utf-8").read() if os.path.exists(os.path.join(ws, "FINANCE.md")) else ""
+    figp = os.path.join(ws, "dashboards", "figures.md")
+    fin = open(figp, encoding="utf-8").read() if os.path.exists(figp) else ""
     page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
     bad = [l.strip() for l in out.splitlines() if "✗" in l and "[" in l]
-    if b.returncode or bad or (fin and fin.count("Not set") < 6) or "const BORN = null" not in page:
+    if b.returncode or bad or fin.count("Not set") < 6 or rebuild.baked(page, "BORN") is not None:
         return [f"  ✗ answers never given: rebuild exit {b.returncode}; " + ("; ".join(bad[:3]) or
-                f"{fin.count('Not set')} Not set in FINANCE.md, BORN {'null' if 'const BORN = null' in page else 'not null'}")]
-    return ["  ✓ answers never given: take-home, investing, everyday, planning figure and birth year null, built and checked clean, Not set in the figures table"]
+                f"{fin.count('Not set')} Not set in dashboards/figures.md, BORN {'null' if rebuild.baked(page, 'BORN') is None else 'not null'}")]
+    return ["  ✓ answers never given: take-home, investing, everyday, planning figure and birth year null, built and checked clean, Not set in dashboards/figures.md"]
 
 
 def ready_check(root, base):
@@ -1656,7 +1653,7 @@ def propose_check(ws, man):
         shutil.copy(m["file"], inbox)
     led = os.path.join(ws, "findata", "ledgers")
     for src_, dst in (("holdings_latest.csv", "holdings-report-2026-09-06.csv"),
-                      ("ws_activities.csv", "activities-export-2026-09-06.csv")):
+                      ("broker_activities.csv", "activities-export-2026-09-06.csv")):
         if os.path.exists(os.path.join(led, src_)):
             shutil.copy(os.path.join(led, src_), os.path.join(inbox, dst))
     r = subprocess.run([sys.executable, prop, ws, "--inbox", inbox, "--json"], capture_output=True, encoding="utf-8", errors="replace")
@@ -2040,35 +2037,37 @@ def update_batch_check(root, base):
         else:
             did.append("two months under archive names filed by the period they print")
 
-        # 3b. an activities export with a column the ledger never had stops the run BEFORE the
-        # statement dropped beside it is written — a run that stops halfway leaves the books torn
-        act = fd("ws_activities.csv")
+        # 3b. an activities export with a column the ledger never had is kept, the column added
+        # and left blank in the rows already in the books, and the statement dropped beside it is
+        # written too (2026-12-14: Wealthsimple added account_name, and the import used to stop)
+        act = fd("broker_activities.csv")
         if os.path.exists(act) and docs.get("Activities"):
             hdr = next(csv.reader(open(act, encoding="utf-8")))
             n_led = len(list(csv.DictReader(open(fd(ledger), encoding="utf-8"))))
+            n_act = len(list(csv.DictReader(open(act, encoding="utf-8"))))
             strip(two[1])
-            n_stripped = len(list(csv.DictReader(open(fd(ledger), encoding="utf-8"))))
+            row = dict(next(csv.DictReader(open(act, encoding="utf-8"))), effective_date="2099-01-02", net_cash_amount="4.56")
             with open(os.path.join(ws, "inbox", "activities-export-2099-01-02.csv"), "w", encoding="utf-8", newline="") as fh:
-                w = csv.writer(fh); w.writerow(hdr + ["brand new column"]); w.writerow(["2099-01-02"] + [""] * len(hdr))
+                w = csv.DictWriter(fh, fieldnames=hdr + ["brand new column"]); w.writeheader()
+                w.writerow(dict(row, **{"brand new column": "x"}))
             rc, out = go()
             after = len(list(csv.DictReader(open(fd(ledger), encoding="utf-8"))))
-            if rc != 1 or "never had" not in out or after != n_stripped:
-                bad.append(f"an activities export with a new column: exit {rc}, {ledger} {n_stripped} → {after} rows (expected a stop and nothing written)")
+            now = list(csv.DictReader(open(act, encoding="utf-8")))
+            if rc not in (0, 2) or after != n_led or len(now) != n_act + 1 or list(now[0].keys()) != hdr + ["brand new column"] \
+                    or now[0]["brand new column"] != "" or now[-1]["brand new column"] != "x":
+                bad.append(f"an activities export with a new column: exit {rc}, {ledger} {after} of {n_led} rows, "
+                           f"activities {len(now)} of {n_act + 1} (expected the column kept and both files written)")
             else:
-                did.append("an export with a new column stopped before anything was written")
-            if os.path.exists(os.path.join(ws, "inbox", "activities-export-2099-01-02.csv")):
-                os.remove(os.path.join(ws, "inbox", "activities-export-2099-01-02.csv"))
-            go()   # the statement alone, so the books are whole again for what follows
-            if len(list(csv.DictReader(open(fd(ledger), encoding="utf-8")))) != n_led:
-                bad.append("the statement left behind by the stopped run did not file on its own")
+                did.append("an export with a new column kept it, and the statement beside it was written")
 
     # 3a. the broker drops a column: rows are lined up by name, the missing one left blank
-    act = fd("ws_activities.csv")
+    act = fd("broker_activities.csv")
     if os.path.exists(act) and docs.get("Activities"):
         rows = list(csv.DictReader(open(act, encoding="utf-8")))
         hdr = list(rows[0].keys()); gone = hdr[-7]          # any column but the first
-        new = dict(rows[-1], effective_date="2099-01-01", net_cash_amount="1.23")
-        with open(os.path.join(ws, "inbox", "activities-export-2099-01-01.csv"), "w", encoding="utf-8", newline="") as fh:
+        # dated after the row 3b leaves in the books, so it is the last row once merged
+        new = dict(rows[-1], effective_date="2099-01-03", net_cash_amount="1.23")
+        with open(os.path.join(ws, "inbox", "activities-export-2099-01-03.csv"), "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=[c for c in hdr if c != gone]); w.writeheader()
             w.writerow({c: v for c, v in new.items() if c != gone})
         rc, out = go()
@@ -2080,29 +2079,40 @@ def update_batch_check(root, base):
         else:
             did.append(f"an export missing a column merged by name")
 
-    # 2. a broker account the register does not know stops the run; once it is listed as not the
-    # user's, the run files the export and no position of it reaches the page
+    # 2. a broker account listed as not the user's: the run files the export and no position of it
+    # reaches the page. One the register does not know is added as a long-term investment and said
+    # (update.broker_accounts, 2026-12-14: it used to stop the run and be asked about).
     hold = fd("holdings_latest.csv")
     if os.path.exists(hold) and docs.get("Holdings"):
         rows = list(csv.DictReader(open(hold, encoding="utf-8")))
         alien = dict(rows[0], **{"Account Name": "someone else", "Account Number": "ZZ0000000CAD",
                                  "Symbol": "ZZZQ", "Name": "Not the user's fund"})
-        src = os.path.join(ws, "inbox", "holdings-report-2099-01-01.csv")
-        with open(src, "w", encoding="utf-8", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), quoting=csv.QUOTE_ALL); w.writeheader(); w.writerows(rows + [alien])
-        rc, out = go()
-        if rc != 1 or "ZZ0000000CAD" not in out:
-            bad.append(f"a holdings export with an account the register does not know: exit {rc}, expected a stop naming it")
+        new = dict(rows[0], **{"Account Name": "Opened since", "Account Number": "ZZ1111111CAD",
+                               "Symbol": "ZZZR", "Name": "A new account's fund"})
+        def export(name, extra):
+            with open(os.path.join(ws, "inbox", name), "w", encoding="utf-8", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), quoting=csv.QUOTE_ALL); w.writeheader(); w.writerows(rows + extra)
         reg2 = json.load(open(fd("accounts.json"), encoding="utf-8"))
         reg2["notOwned"] = [{"id": "ZZ0000000CAD", "whose": "someone else", "why": "selftest", "asof": "2099-01-01"}]
         json.dump(reg2, open(fd("accounts.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+        export("holdings-report-2099-01-01.csv", [alien])
         rc, out = go()
         page = open(os.path.join(ws, dash_args(ws)[0]), encoding="utf-8").read()   # relative to the copy, not to here
         filed = "ZZZQ" in open(hold, encoding="utf-8").read()
-        if rc not in (0, 2) or not filed or "ZZZQ" in page:
-            bad.append(f"an account listed as not the user's: exit {rc}, in the export {filed}, on the page {'ZZZQ' in page}")
+        listed = any(a.get("id") == "ZZ0000000CAD" for a in json.load(open(fd("accounts.json"), encoding="utf-8"))["accounts"])
+        if rc not in (0, 2) or not filed or "ZZZQ" in page or listed:
+            bad.append(f"an account listed as not the user's: exit {rc}, in the export {filed}, on the page {'ZZZQ' in page}, "
+                       f"registered {listed}")
         else:
-            did.append("an unknown broker account stopped the run, and one not the user's stayed off the page")
+            did.append("an account not the user's filed and kept off the page")
+        export("holdings-report-2099-01-02.csv", [new])
+        rc, out = go()
+        row = next((a for a in json.load(open(fd("accounts.json"), encoding="utf-8"))["accounts"] if a.get("id") == "ZZ1111111CAD"), None)
+        if rc not in (0, 2) or not row or row.get("role") != "grow" or "added as a long-term investment" not in out:
+            bad.append(f"a holdings export with an account the register does not know: exit {rc}, "
+                       f"registered {(row or {}).get('role')!r}, said {'added as a long-term investment' in out}")
+        else:
+            did.append("an unknown broker account added as a long-term investment and said")
 
     if bad:
         return ["  ✗ update.py batch: " + b for b in bad]
@@ -2427,8 +2437,10 @@ def statement_review_check(root, base):
     bad, did = [], []
     env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
 
-    def staged(name):
+    def staged(name, prep=None):
         ws = os.path.join(base, name); os.makedirs(ws); stage(root, ws)
+        if prep:
+            prep(ws)                       # before the statements are rendered from the ledgers
         return ws, fixtures_for(ws)
 
     def go(ws, *extra):
@@ -2462,21 +2474,46 @@ def statement_review_check(root, base):
     full_sp = rows_of(layout.path(ws0, "spending.csv"))
     sig = lambda xs: [(x["date"], x["description"], x["amount"], x["balance"], x["statement"]) for x in xs]
 
-    # R1 + R5: a schema-19 workspace with its statements in archive/, migrated.
-    ws, _ = staged("rv_migrate")
-    for m in man:
+    # R1 + R5: a schema-19 workspace with its statements in archive/, migrated. R5 needs a statement
+    # that crosses a year's end, and the demo has none since its data begins on 2026-01-01
+    # (2026-12-16): the first chequing statement is made to open a month earlier, its January rows
+    # again in the December before, the balance carried back so the chain still closes.
+    def year_end(ws):
+        p = layout.path(ws, chq["ledger"]); led = rows_of(p)
+        first = led[0]["statement"]
+        if any(r["date"][5:7] == "12" for r in led if r["statement"] == first):
+            return                         # it crosses one already
+        jan_rows = [r for r in led if r["statement"] == first and r["date"][5:7] == "01"]
+        if not jan_rows:
+            return                         # nothing to make one from: R5 says "0 to mend"
+        dec = lambda d: f"{int(d[:4]) - 1}-12{d[7:]}"
+        bal = round(float(jan_rows[0]["balance"]) - sum(float(r["amount"]) for r in jan_rows)
+                    - float(jan_rows[0]["amount"]), 2)
+        early = []
+        for r in jan_rows:
+            bal = round(bal + float(r["amount"]), 2)
+            early.append(dict(r, date=dec(r["date"]), balance=f"{bal:.2f}"))
+        put(p, early + led)
+        sp_p = layout.path(ws, "spending.csv"); sp = rows_of(sp_p)
+        own = f"[{chq['spendTag']}/{first[-8:]}]"
+        put(sp_p, [dict(r, date=dec(r["date"])) for r in sp if r["note"].rstrip().endswith(own) and r["date"][5:7] == "01"] + sp)
+
+    wy, man_y = staged("rv_year_end", year_end)
+    y_chq, y_sp = rows_of(layout.path(wy, chq["ledger"])), rows_of(layout.path(wy, "spending.csv"))
+    ws, _ = staged("rv_migrate", year_end)
+    for m in man_y:
         d = docs[m["doc"]]
         name = os.path.basename(m["file"])
         shutil.copy(m["file"], os.path.join(ws, "archive", f"{name[-12:-4]}_{d['tags'][0]}_{name}"))
-    ctags = sorted({re.search(r"\[(" + re.escape(card["spendTag"]) + r"/\d{8})\]", r["note"]).group(1) for r in full_sp if "[" + card["spendTag"] + "/" in r["note"]})
+    ctags = sorted({re.search(r"\[(" + re.escape(card["spendTag"]) + r"/\d{8})\]", r["note"]).group(1) for r in y_sp if "[" + card["spendTag"] + "/" in r["note"]})
     pay_only, gone = ctags[4], ctags[2]
-    sp = [r for r in full_sp if not r["note"].rstrip().endswith(f"[{pay_only}]") and not r["note"].rstrip().endswith(f"[{gone}]")]
+    sp = [r for r in y_sp if not r["note"].rstrip().endswith(f"[{pay_only}]") and not r["note"].rstrip().endswith(f"[{gone}]")]
     for f in os.listdir(os.path.join(ws, "archive")):
         if f.endswith(f"{gone.replace('/', '_')}.pdf"):
             os.remove(os.path.join(ws, "archive", f))
-    jan = full_chq[0]["statement"]
+    jan = y_chq[0]["statement"]
     late = lambda x: (str(int(x[:4]) + 1) + x[4:]) if x[5:7] == "12" else x
-    led = [dict(r, date=late(r["date"])) if r["statement"] == jan else r for r in full_chq]
+    led = [dict(r, date=late(r["date"])) if r["statement"] == jan else r for r in y_chq]
     sp = [dict(r, date=late(r["date"])) if r["note"].rstrip().endswith(f"[{chq['spendTag']}/{jan[-8:]}]") else r for r in sp]
     put(layout.path(ws, chq["ledger"]), led)
     put(layout.path(ws, "spending.csv"), sp)
@@ -2493,13 +2530,13 @@ def statement_review_check(root, base):
     else:
         did.append("R1 a card month with only a payment, and one whose copy is gone, migrated with no gap")
     now = rows_of(layout.path(ws, chq["ledger"]))
-    want_sp = sorted((x["date"], x["amount"], x["note"]) for x in full_sp
+    want_sp = sorted((x["date"], x["amount"], x["note"]) for x in y_sp
                      if not x["note"].rstrip().endswith(f"[{pay_only}]") and not x["note"].rstrip().endswith(f"[{gone}]"))
     got_sp = sorted((x["date"], x["amount"], x["note"]) for x in rows_of(layout.path(ws, "spending.csv")))
-    moved = sum(1 for x in full_chq if x["statement"] == jan and x["date"][5:7] == "12")
+    moved = sum(1 for x in y_chq if x["statement"] == jan and x["date"][5:7] == "12")
     errs = d32(ws)
-    if not moved or sig(now) != sig(full_chq) or got_sp != want_sp or errs:
-        bad.append(f"R5: December rows a year late: {moved} to mend, ledger back {sig(now) == sig(full_chq)}, "
+    if not moved or sig(now) != sig(y_chq) or got_sp != want_sp or errs:
+        bad.append(f"R5: December rows a year late: {moved} to mend, ledger back {sig(now) == sig(y_chq)}, "
                    f"spending back {got_sp == want_sp}, D32 {errs[:2]}")
     else:
         did.append(f"R5 {moved} December rows filed a year late put back by the migration, spending too, D32 clean")
@@ -2678,9 +2715,9 @@ def drift_check(root, base):
     and one new, and expect both named; drop it with the same columns and expect silence."""
     pre = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "preflight.py"))
     ws = os.path.join(base, "drift"); os.makedirs(ws); stage(root, ws)
-    act = layout.path(ws, "ws_activities.csv")
+    act = layout.path(ws, "broker_activities.csv")
     reg = json.load(open(layout.path(ws, "accounts.json"), encoding="utf-8"))
-    doc = next((d for d in reg.get("documents", []) if d.get("into") == "ws_activities.csv"), None)
+    doc = next((d for d in reg.get("documents", []) if d.get("into") == "broker_activities.csv"), None)
     if not (os.path.exists(pre) and os.path.exists(act) and doc and doc.get("tags")):
         return []
     hdr = next(csv.reader(open(act, encoding="utf-8")))
@@ -2847,7 +2884,7 @@ def yearly_check(root, base):
     json.dump(mj, open(fd("merchants.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     subprocess.run([sys.executable, rb, ".", "--write"], cwd=ws, capture_output=True)
     page = open(main_dash(ws) and os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
-    rows = json.loads(re.search(r"^const SPENDING = (\[.*\]);", page, re.M).group(1))
+    rows = rebuild.baked(page, "SPENDING")
     mine = [e for e in rows if categories.brand_of(e["note"]) == categories.brand_of(pick["match"]) and e["amount"] > 0]
     marked = [e for e in rows if e.get("yr")]
     found = categories.yearly([{"date": "2025-03-14", "amount": "480.00", "note": "ACME INSURANCE [X/1]", "category": "Bills"},
@@ -2894,7 +2931,7 @@ def reward_check(root, base):
     rw = [x for x in csv_rows_of(fd("rewards.csv")) if "CASH BACK" in x["note"].upper()]
     spent = [x for x in csv_rows_of(fd("spending.csv")) if "CASH BACK" in x["note"].upper()]
     page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
-    inv = json.loads(re.search(r"^const INVEST = (\{.*\});", page, re.M).group(1))
+    inv = rebuild.baked(page, "INVEST")
     shown = sum(m.get("rewards", 0) for m in inv.get("cashflow", []))
     if r.returncode in (0, 2) and len(rw) == 1 and float(rw[0]["amount"]) == AMT and not spent and abs(shown - AMT) < 0.01:
         return [f"  ✓ update.py: a card's cash back filed as a reward ({AMT:.2f} in rewards.csv, none in spending, the month's Rewards on the page)"]
@@ -2908,14 +2945,14 @@ def broker_gift_check(root, base):
     rb = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py"))
     ws = os.path.join(base, "brokergift"); os.makedirs(ws); stage(root, ws)
     fd = lambda n: layout.path(ws, n)
-    dep = next((r for r in csv_rows_of(fd("ws_activities.csv")) if r["activity_type"] == "MoneyMovement"
+    dep = next((r for r in csv_rows_of(fd("broker_activities.csv")) if r["activity_type"] == "MoneyMovement"
                 and r["currency"] == "CAD" and float(r["net_cash_amount"] or 0) > 0), None)
     if dep is None:
         return []
     def gift():
         subprocess.run([sys.executable, rb, ".", "--write"], cwd=ws, capture_output=True)
         page = open(os.path.join(ws, main_dash(ws)), encoding="utf-8").read()
-        inv = json.loads(re.search(r"^const INVEST = (\{.*\});", page, re.M).group(1))
+        inv = rebuild.baked(page, "INVEST")
         return sum(m["gift"] for m in inv["cashflow"] if m["ym"] == dep["effective_date"][:7])
     before = gift()
     amt = float(dep["net_cash_amount"])
@@ -3168,10 +3205,17 @@ def local_app_check(root, base):
             job = wait_job() if st == 202 else {}
             if st != 202 or not (job.get("result") or {}).get("written"):
                 bad.append(f"POST /api/balance answered {st}: " + " | ".join(job.get("lines", [])[-2:])[:160])
-            data, hdr = form({"key": typed}, {"image": ("shot.png", b"not an image")})
+            # the app reads no screenshot (2026-12-18): a picture is refused at the upload, and
+            # nothing answers for the old reader
+            data, hdr = form({}, {"file": ("shot.png", b"\x89PNG")})
+            st, body = req("POST", tok + "/api/inbox", data, hdr)
+            if st != 200 or [(x.get("state"), x.get("code")) for x in body.get("data") or []] != [("refused", "format")] \
+                    or os.path.exists(os.path.join(ws, "inbox", "shot.png")):
+                bad.append(f"a picture uploaded was not refused as a kind not read ({st})")
+            data, hdr = form({"key": typed}, {"image": ("shot.png", b"\x89PNG")})
             st, body = req("POST", tok + "/api/ocr", data, hdr)
-            if st != 200 or not (body.get("data") or {}).get("error"):
-                bad.append(f"POST /api/ocr with junk answered {st} without a reason")
+            if st == 200:
+                bad.append("POST /api/ocr still answers")
         if os.path.exists(stg):
             st, body = req("POST", tok + "/api/setting", {"key": "growth", "value": 50})
             plan_now = json.load(open(layout.path(ws, "plan.json"), encoding="utf-8"))
@@ -3360,17 +3404,22 @@ def local_app_setup_check(root, base):
             left = [i for i in ((qq2.get("data") or {}).get("items") or []) if i.get("kind") == "merchant"]
             if left:
                 bad.append(f"{len(left)} merchant question(s) still open after Save")
-            st, ms = req("GET", tok + "/api/merchants")
-            ms = ms.get("data") or []
-            if not ms:
-                bad.append("no filed merchants listed after the answers")
+            # a purchase's merchant filed again, as the Spending page does it: a look, then the write
+            rows = [r for r in csv_rows_of(layout.path(ws, "spending.csv")) if float(r["amount"]) > 0]
+            if not rows:
+                bad.append("no purchase after the answers, so no merchant was filed again")
             else:
-                m0 = ms[0]; to = "Travel" if m0["category"] != "Travel" else "Dining"
-                st, body = req("POST", tok + "/api/refile", {"match": m0["match"], "category": to})
-                job = wait_job() if st == 202 else {}
-                res = job.get("result") or {}
-                if st != 202 or not res.get("written") or res.get("changed") != m0["seen"]:
-                    bad.append(f"refiling {m0['match']} moved {res.get('changed')} rows, expected {m0['seen']}")
+                r0 = rows[0]; to = "Travel" if r0["category"] != "Travel" else "Dining"
+                st, look = req("POST", tok + "/api/refile", {"note": r0["note"], "category": to})
+                look = look.get("data") or {}
+                st2, body = req("POST", tok + "/api/refile", {"note": r0["note"], "category": to, "write": True})
+                res = body.get("data") or {}
+                left = [r for r in csv_rows_of(layout.path(ws, "spending.csv")) if r["note"] == r0["note"] and r["category"] != to]
+                if st != 200 or look.get("written") or not look.get("changed"):
+                    bad.append(f"the look at filing {r0['note'][:30]} again answered {st}, changed {look.get('changed')}, written {look.get('written')}")
+                elif st2 != 200 or not res.get("written") or res.get("changed") != look.get("changed") or left:
+                    bad.append(f"filing {r0['note'][:30]} again moved {res.get('changed')} rows, the look said {look.get('changed')}"
+                               + (f"; {len(left)} of its rows still elsewhere" if left else ""))
     finally:
         proc.kill(); proc.wait()
     prof = json.load(open(layout.path(ws, "profile.json"), encoding="utf-8"))
@@ -3401,7 +3450,7 @@ def local_app_setup_check(root, base):
         return ["  ✗ local app setup: " + x for x in bad[:6]]
     return [f"  ✓ local app setup: a folder made by Create my folder (a profile.json and no data), its dashboard's address the wizard; two statements uploaded, the screens drafted, the answers posted, the workspace built and the first "
             f"month imported through the app; findata/ identical to wizard.py on the command line ({len(a)} files); the panel took over; "
-            f"the questions answered in the browser, saved and closed, and a filed merchant refiled"]
+            f"the questions answered in the browser, saved and closed, and a purchase's merchant filed again, a look first"]
 
 
 NOFILES_ADDED = [{"inst": "BMO", "name": "Everyday chequing", "kind": "Chequing", "balance": "1,200.50"},
@@ -3589,6 +3638,133 @@ def local_app_nofiles_check(root, base):
             f"findata/ and archive/ identical, check_data clean"]
 
 
+def page_redraw_check(root, base):
+    """After a change made on the page, the page takes what the files now say from the app and
+    draws itself again where it is (appRefresh, 2026-12-16), instead of being loaded again. Its
+    risk is a value worked out from the data once, outside fromData: it would keep the number from
+    before the change. So, in a real browser on a staged copy served by its own app: a closed month
+    is left out through the page's own door (appPost, appRefresh); the page must not load again,
+    must show something new, and every page's words must be the ones the page loaded again shows.
+    Then planning spend is changed the same way with its recompute taken away — the comparison
+    must catch that, or it catches nothing."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · page drawn again — not run: playwright is not installed"]
+    ws = os.path.join(base, "page_redraw"); os.makedirs(ws); stage(root, ws)
+    srv = os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py")
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
+                            env=dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1"))
+    bad, said = [], {}
+    # every page's words, each page shown in turn; the header's net worth line too
+    READ = ("() => { const out = {}; for (const p of PAGES) { setPage(p.k); out[p.k] = document.querySelector('.main').innerText; }"
+            " out._header = document.getElementById('hdrMeta').innerText; out._nav = document.querySelector('.side').innerText; return out; }")
+    def differs(a, b):
+        for k in a:
+            if a[k] != b.get(k):
+                la, lb = a[k].split("\n"), (b.get(k) or "").split("\n")
+                i = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
+                return f"{k}: \"{(la[i] if i < len(la) else '')[:70]}\" drawn again, \"{(lb[i] if i < len(lb) else '')[:70]}\" loaded again"
+        return None
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/", line)
+        if not m:
+            return ["  ✗ page drawn again: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1280, "height": 900})
+            errs, loads = [], [0]
+            pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            pg.on("load", lambda _p: loads.__setitem__(0, loads[0] + 1))
+            def change(path, body, take_away=None):
+                n0 = loads[0]
+                with pg.expect_response(lambda r: "/api/data" in r.url, timeout=60000):
+                    pg.evaluate("([p, b, gone]) => { if (gone) { const i = AGAIN.findIndex(f => String(f).includes(gone)); if (i >= 0) AGAIN.splice(i, 1); }"
+                                " return appPost(p, b).then(appRefresh); }", [path, body, take_away])
+                pg.wait_for_timeout(800)
+                return loads[0] != n0
+            pg.goto(url + "/?lang=en"); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+            month = pg.evaluate("() => ((USUAL.base || {}).rows || [])[0] ? USUAL.base.rows[0].m : null")
+            if not month:
+                return ["  ✗ page drawn again: the copy has no month counted in the usual month, so nothing was left out"]
+            before = pg.evaluate(READ)
+            if change("api/month/skip", {"month": month, "undo": False}):
+                bad.append("the page was loaded again after the change, not drawn again")
+            drawn = pg.evaluate(READ)
+            if drawn == before:
+                bad.append(f"leaving {month} out changed nothing on any page, so the drawing again was not tested")
+            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+            loaded = pg.evaluate(READ)
+            d = differs(drawn, loaded)
+            if d:
+                bad.append("drawn again is not loaded again — " + d)
+            said["pages"] = len(loaded) - 2
+            # planning spend changed on the page: drawn again as loaded again too
+            base_now = pg.evaluate("() => PLAN_BASE") or 3000
+            if change("api/setting", {"key": "planBase", "value": round(base_now + 250)}):
+                bad.append("the page was loaded again after a setting was changed")
+            drawn = pg.evaluate(READ)
+            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+            d = differs(drawn, pg.evaluate(READ))
+            if d:
+                bad.append("after a setting, drawn again is not loaded again — " + d)
+            # a merchant filed into another category from one of its purchases, as Spending does it
+            note = pg.evaluate("() => (SPENDING.find(e => e.amount > 0 && e.category !== 'Shopping') || {}).note")
+            if not note:
+                bad.append("the copy has no purchase to file again")
+            else:
+                if change("api/refile", {"note": note, "category": "Shopping", "write": True}):
+                    bad.append("the page was loaded again after a merchant was filed again")
+                drawn = pg.evaluate(READ)
+                pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+                d = differs(drawn, pg.evaluate(READ))
+                if d:
+                    bad.append("after a merchant was filed again, drawn again is not loaded again — " + d)
+            # a card closed and opened again on Accounts: which months are complete moves with it
+            # (covEnd, from STMT_END — the value 1.11.3 left out of fromData, found by hand)
+            card = pg.evaluate("() => ((ACCT.accounts || []).find(a => !a.closed && a.side === 'liability' && /card/i.test(a.kind || '')) || {}).key")
+            if not card:
+                bad.append("the copy has no card to close")
+            else:
+                for what, body in (("closed", {"key": card, "write": True}), ("opened again", {"key": card, "reopen": True, "write": True})):
+                    if change("api/account/close", body):
+                        bad.append(f"the page was loaded again after a card was {what}")
+                    drawn = pg.evaluate(READ)
+                    pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+                    d = differs(drawn, pg.evaluate(READ))
+                    if d:
+                        bad.append(f"after a card was {what}, drawn again is not loaded again — " + d)
+            # and changed back with its recompute taken away: shown on most pages, it must be caught
+            change("api/setting", {"key": "planBase", "value": round(base_now)}, "PLAN_BASE =")
+            stale = pg.evaluate(READ)
+            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+            if not differs(stale, pg.evaluate(READ)):
+                bad.append("a value left out of fromData was drawn again unnoticed: the comparison catches nothing")
+            if errs:
+                bad.append("the page threw: " + errs[0][:160])
+            br.close()
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    if bad:
+        return ["  ✗ page drawn again: " + "; ".join(bad)]
+    return [f"  ✓ page drawn again: {month} left out, planning spend changed, a merchant filed again, a card closed and opened again, on the page through the app — each time the page "
+            f"drawn again where it was, not loaded again, and all {said['pages']} pages, the header and the sidebar word for word "
+            f"what the page loaded again shows; planning spend changed back with its recompute taken away, and the difference was caught"]
+
+
 def panel_stays_check(root, base):
     """In the panel the step changes only when the user presses something (DESIGN.md 6a,
     2026-12-06). Until then the page loaded again on the first thing left to do: files dropped on
@@ -3625,7 +3801,7 @@ def panel_stays_check(root, base):
     mine = {os.path.basename(f) for f in files}
     files += sorted(m["file"] for m in man if os.path.basename(m["file"]) not in mine)[-8:]
     idp = os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "identify.py")
-    src = open(idp, encoding="utf-8").read(); mark = "    if kept is None and read:\n"
+    src = open(idp, encoding="utf-8").read(); mark = "    elif kept is None and read:\n"
     if src.count(mark) != 1:
         return ["  ✗ panel stays put: the line of identify.py this check slows is gone, so nothing was watched"]
     open(idp, "w", encoding="utf-8").write(src.replace(mark, mark + "        import time as _t; _t.sleep(0.4)\n"))
@@ -3653,14 +3829,14 @@ def panel_stays_check(root, base):
             pg.on("load", lambda _p: loads.__setitem__(0, loads[0] + 1))
             pg.on("request", lambda r: looks.append(time.time()) if r.method == "POST" and r.url.endswith("/api/import") else None)
             shown = lambda: pg.evaluate("() => { const c = document.querySelector('.card.view.show'); return c ? +c.getAttribute('data-view') : 0; }")
-            waiting = lambda: pg.evaluate("() => document.querySelectorAll('#infolder tr.wait').length")
+            waiting = lambda: pg.evaluate("() => document.querySelectorAll('[data-check-file=\"wait\"]').length")
             pending = lambda: pg.evaluate("() => fetch(document.body.getAttribute('data-base') + '/api/identified').then(r => r.json()).then(j => j.data.pending)")
             pg.goto(url + "/panel?lang=en"); pg.wait_for_selector(".card.view.show")
             if shown() != 1:
                 pg.locator('#bars a[data-go="1"]').click()
             # 1. files dropped on step 1: the page loads again to list them, and is still on step 1
             n0 = loads[0]; pg.set_input_files("#pick", files)
-            pg.wait_for_function("() => document.querySelector('#infolder tr.wait')", timeout=20000)
+            pg.wait_for_function("() => document.querySelector('[data-check-file=\"wait\"]')", timeout=20000)
             pg.wait_for_timeout(400)
             if loads[0] == n0:
                 bad.append("the page did not load again after files were dropped")
@@ -3718,9 +3894,9 @@ def panel_stays_check(root, base):
                     bad.append(f"after the import the heading of step 2 says {heading()!r}; it said {n_in} before, and {filed} file(s) reached archive/")
             if not bad:
                 n5 = loads[0]; pg.wait_for_timeout(3000)
-                if shown() != 2 or loads[0] != n5 or not pg.locator(".rcard .kv").count():
+                if shown() != 2 or loads[0] != n5 or not pg.locator("[data-check-result] > *").count():
                     bad.append(f"three seconds after the import the page is on step {shown()}"
-                               + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator(".rcard .kv").count() else ", the result gone"))
+                               + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator("[data-check-result] > *").count() else ", the result gone"))
                 left = len(os.listdir(inbox))
                 pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
                 want = 3          # Done: the questions were answered before the import (2026-12-10)
@@ -3750,6 +3926,22 @@ def panel_stays_check(root, base):
     return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
             "the reading ending moved nothing under a user on step 3; the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
             "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
+
+
+def need_rows(pg, view):
+    """The names step `view`'s list says are still to fetch, read by the marks the panel writes
+    for this (panel.by_bank: data-check-list="need", data-check-need, data-check-name), never by a class.
+    None when the card has no list at all, so a mark renamed is said as such instead of being
+    taken for nothing missing (2026-12-15: tr.todo became li.todo, the check found no rows, and
+    reported the panel wrong)."""
+    return pg.evaluate("""v => { const c = document.querySelector(`.card.view[data-view="${v}"]`);
+        const lists = c ? [...c.querySelectorAll('[data-check-list="need"]')] : [];
+        // every list has rows that say what they are, and every row still to fetch has its name:
+        // any one mark renamed is "not found", never a shorter list
+        if (!lists.length || lists.some(l => !l.querySelector('[data-check-need]'))) return null;
+        const todo = lists.flatMap(l => [...l.querySelectorAll('[data-check-need="todo"]')]);
+        if (todo.some(r => !r.querySelector('[data-check-name]'))) return null;
+        return todo.map(r => r.querySelector('[data-check-name]').textContent.trim()); }""", view)
 
 
 def panel_words_check(root, base):
@@ -3803,14 +3995,20 @@ def panel_words_check(root, base):
             if text("#stepof") != "Step 1 of 3: Get the files":
                 bad.append(f"step 1's line says {text('#stepof')!r}")
             names = pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.getAttribute('aria-label'))")
-            if names != ["Get the files", "Check and import", "Done"]:
+            if names != ["Get the files", "Check", "Done"]:
                 bad.append(f"the bar's segments are named {names}")
-            # 2. step 1's button says what it does: it opens the step that looks first
+            # 2. step 1's button names the step it opens, as the bar does (2026-12-15)
             go1 = text('.card.view.show [data-go="2"]') or ""
-            if not re.match(r"Check \d+ files?$", go1):
+            if go1 != "Next: Check \u2192":
                 bad.append(f"step 1's button says {go1!r}")
             pg.locator('.card.view.show [data-go="2"]').click()
             pg.wait_for_selector("#qdeck .cq", timeout=180000)
+            # The walk starts once the look has ended: Import is shown only then (panel.html,
+            # looked), after the look's cards are drawn. Until 2026-12-16 step 2 drew the open
+            # questions first and loaded itself again under them when the look ended, which took
+            # every card the walk held with it ("Cannot find context with specified id").
+            pg.wait_for_selector("#go", state="visible", timeout=180000)
+            pg.wait_for_selector("#qdeck .cq", timeout=20000)
             # 3. every card: Not sure where offered, else skipped; then the count and the note
             answered = skipped = 0
             for _ in range(200):
@@ -3820,13 +4018,36 @@ def panel_words_check(root, base):
                 if pg.locator("#qdeck .foot").count():
                     break
                 ns, sk = pg.locator("#qdeck .cq .unsure"), pg.locator("#qdeck .cq .skip")
+                # the card pressed leaves before the next is drawn (130 ms, longer on a busy
+                # machine): wait until it is gone, not a set time (2026-12-15: a set 200 ms pressed
+                # the same card twice, "2 card(s) answered, and the deck says '1 answered'"). A
+                # press that did not land is pressed again; one on a card already leaving does
+                # nothing (panel.html, answer), so the card is counted once either way.
+                # The press is the button inside the card pressed, never "the first .skip" again:
+                # a retry after the card had left found the next card's, or none at all once the
+                # deck had ended, and waited 30 s (2026-12-15, a full selftest under load).
+                was = pg.locator("#qdeck .cq").first.element_handle()
                 if ns.count():
-                    ns.first.click(); answered += 1
+                    sel = ".unsure"; answered += 1
                 elif sk.count():
-                    sk.first.click(); skipped += 1
+                    sel = ".skip"; skipped += 1
                 else:                          # "that's enough for now": the cards after it are not drawn
-                    pg.locator("#qdeck .cq .pl.big.sel").first.click()
-                pg.wait_for_timeout(200)
+                    sel = ".pl.big.sel"
+                for again in (True, True, True, False):
+                    if not pg.evaluate("c => c.isConnected", was):
+                        break                                  # it left
+                    btn = was.query_selector(sel)
+                    if btn:
+                        try:
+                            btn.click(timeout=5000)
+                        except Exception:
+                            pass                               # it left as it was pressed
+                    try:
+                        pg.wait_for_function("c => !c.isConnected", arg=was, timeout=5000, polling=100)
+                        break
+                    except Exception:
+                        if not again:
+                            raise
             foot, keep = text("#qdeck .foot"), text("#qkeep") or ""
             if foot != f"{answered} answered":
                 bad.append(f"{answered} card(s) answered, and the deck says {foot!r}")
@@ -3836,24 +4057,29 @@ def panel_words_check(root, base):
             pg.locator("#go").click()
             pg.wait_for_selector("#goon", state="visible", timeout=300000)
             pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
-            todo = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"1\"] tr.todo td:first-child')].map(t => t.textContent.trim())")
-            done = pg.evaluate("() => [...document.querySelectorAll('.card.view[data-view=\"3\"] tr.todo td:first-child')].map(t => t.textContent.trim())")
-            head = text('.card.view[data-view="3"] h2') or ""
-            if todo != done:
+            todo, done, head = need_rows(pg, 1), need_rows(pg, 3), text('[data-check-done]') or ""
+            done_is = pg.evaluate("() => (document.querySelector('[data-check-done]') || {}).dataset?.checkDone || ''")
+            if todo is None or (done is None and done_is == "short") or not done_is:
+                bad.append("the check cannot find " + ("step 1's list" if todo is None else "Done's heading" if not done_is else "Done's list")
+                           + ": the panel no longer writes the data-check-* marks this check reads (panel.by_bank, done_head)")
+                todo = done = None
+            elif todo != (done or []):
                 bad.append(f"step 1 lists {todo} as still missing, Done lists {done}")
             if todo and ("is done" in head or str(len(todo)) not in head):
                 bad.append(f"{len(todo)} thing(s) still missing, and Done says {head!r}")
-            if not todo and "is done" not in head:
+            if todo == [] and "is done" not in head:
                 bad.append(f"nothing missing, and Done says {head!r}")
             if not answered:
                 bad.append("no card offered Not sure, so the count of answers was not read")
             said = (f"{answered} answered and {skipped} skipped were counted as such; "
-                    f"Done named the {len(todo)} thing(s) step 1 lists as missing")
+                    f"Done named the {len(todo or [])} thing(s) step 1 lists as missing")
             if errs:
                 bad.append("the page raised " + errs[0][:120])
             br.close()
     except Exception as e_:
-        bad.append("the walk stopped at " + str(e_).strip().split("\n")[0][:140])
+        # the whole of Playwright's message: its first line says what timed out, the next ones
+        # what it was waiting for (2026-12-15: "Locator.click: Timeout" alone named no button)
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
     finally:
         proc.terminate()
         try:
@@ -3863,6 +4089,128 @@ def panel_words_check(root, base):
     if bad:
         return ["  ✗ panel words: " + "; ".join(bad)]
     return ["  ✓ panel words: the step line and the bar name the step; step 1's button says Check; " + said]
+
+
+# A Wealthsimple cash download for two accounts typed at setup (made-up numbers): it carries no
+# running balance, so the look stops and asks one for each; with them it reads a merchant never
+# seen, PAPER SHOP, and has something to ask.
+WS_CASH = """transaction_date,transaction_time,account_number,account_name,account_type,transaction_type,transaction_sub_type,status,payee,payee_email,amount,currency,notes,tags
+2026-09-18,12:56:57,WK5ABC842USD,US dollars,USD chequing,Deposit,Eft,Completed,,,500.00,USD,,
+2026-10-01,00:00:00,WK5ABC842USD,US dollars,USD chequing,Interest,,Completed,,,1.25,USD,,
+2026-09-21,04:00:00,11117777,Chequing,Chequing,Internal Transfer,Source,Failed,,,-1000.00,CAD,,
+2026-09-21,04:00:00,11117777,Chequing,Chequing,Deposit,Eft Recurring,Completed,,,1000.00,CAD,,
+2026-10-05,04:00:00,11117777,Chequing,Chequing,Internal Transfer,Source,Completed,,,-1000.00,CAD,,
+2026-10-09,02:27:46,11117777,Chequing,Chequing,Spend,Prepaid,Completed,Corner Bakery,,-9.75,CAD,,
+2026-11-17,05:04:49,11117777,Chequing,Chequing,Prepaid Card,Purchase,Completed,PAPER SHOP,,-12.00,CAD,,
+"""
+
+
+def balance_cards_check(root, base):
+    """After the balance a look stops for is typed, the page holds every question the look run
+    again asks (2026-12-15, testing 1.11.1: the look with the balance found a merchant to ask
+    about, the page drew no card for it, and Import confirmed it with its default, for good).
+    Walked in a real browser: a cash download for two accounts typed at setup, the look stops for
+    both balances, both are typed and pressed; once the page has settled, the number of questions
+    it holds (what Import sends as `shown`) is the number the look asks."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · balance then cards — not run: playwright is not installed"]
+    ws = os.path.join(base, "balance_cards"); os.makedirs(ws); stage(root, ws)
+    pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["demo"] = False
+    json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    row = lambda key, name, cur, id_: {"key": key, "inst": "Wealthsimple", "name": name, "kind": "Chequing", "id": id_, "cur": cur,
+                                       "side": "asset", "src": "banks.json", "value": "statement", "balance": None, "asof": None,
+                                       "role": "buffer", "reach": "today"}
+    rp, bp = layout.path(ws, "accounts.json"), layout.path(ws, "banks.json")
+    reg = json.load(open(rp, encoding="utf-8"))
+    reg["accounts"] += [row("chq", "Cash", "CAD", "WK1ABCD23CAD"), row("usd", "US dollars", "USD", "WK5ABC842USD")]
+    json.dump(reg, open(rp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    banks = json.load(open(bp, encoding="utf-8"))
+    banks["assets"] += [{"inst": "Wealthsimple", "account": n, "balance": None, "currency": c, "asof": "2026-11-30"}
+                        for n, c in (("Cash", "CAD"), ("US dollars", "USD"))]
+    json.dump(banks, open(bp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    name = "cash-activities-2026-12-14.csv"
+    os.makedirs(os.path.join(ws, "inbox"), exist_ok=True)
+    with open(os.path.join(ws, "inbox", name), "w", encoding="utf-8") as fh:
+        fh.write(WS_CASH)
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    add = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "add_account.py"))
+    # attached; the import that follows stops for the balances (exit 1), which is the point
+    r = subprocess.run([sys.executable, add, ".", "--file", name, "--attach", "chq", "--write", "--json"], cwd=ws,
+                       capture_output=True, encoding="utf-8", errors="replace", timeout=600, env=env)
+    try:
+        done = json.loads(r.stdout).get("done")
+    except ValueError:
+        done = None
+    if done != "attached":
+        return [f"  ✗ balance then cards: add_account.py --attach did not attach the download (exit {r.returncode}): "
+                + " | ".join((r.stdout + r.stderr).strip().splitlines()[-2:])[:160]]
+    subprocess.run([sys.executable, os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py")), ".", "--write"],
+                   cwd=ws, capture_output=True, env=env)
+    srv = os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py")
+    proc = subprocess.Popen([sys.executable, srv, ".", "--port", "0"], cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            encoding="utf-8", errors="replace", env=env)
+    bad, said = [], ""
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ balance then cards: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1120, "height": 1000})
+            errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            pg.goto(url + "/panel?lang=en#v2"); pg.wait_for_selector(".card.view.show")
+            if pg.evaluate("() => +document.querySelector('.card.view.show').dataset.view") != 2:
+                pg.locator('#bars a[data-go="2"]').click()
+            pg.wait_for_selector(".bal-ask input[data-key]", timeout=180000)
+            keys = pg.evaluate("() => [...document.querySelectorAll('.bal-ask input[data-key]')].map(x => x.getAttribute('data-key')).sort()")
+            if keys != ["chq", "usd"]:
+                bad.append(f"the look stopped for the balances of {keys}, not of the two accounts in the download")
+            else:
+                pg.fill('.bal-ask input[data-key="usd"]', "501.25"); pg.fill('.bal-ask input[data-key="chq"]', "1000.00")
+                pg.locator(".bal-ask button").last.click()
+                # the look runs again; the page has settled when Import is shown (looked() ran on it),
+                # whether or not it loaded itself again on the way
+                pg.wait_for_selector("#go", state="visible", timeout=180000)
+                pg.wait_for_load_state("load")
+                held = pg.evaluate("() => +((document.querySelector('[data-check-asks]') || {dataset: {}}).dataset.checkAsks)")
+                job = pg.evaluate("() => fetch(document.body.getAttribute('data-base') + '/api/job').then(r => r.json())")
+                res = (job.get("data") or {}).get("result") or {}
+                asks = len((res.get("questions") or {}).get("items") or [])
+                if held != held:                   # NaN: no mark at all
+                    bad.append("the check cannot find how many questions the page holds: the panel no longer writes "
+                               "the data-check-asks mark this check reads")
+                elif not asks:
+                    bad.append("the look with the balances asked nothing, so there was nothing to hold the page to "
+                               "(the download no longer brings a merchant to ask about)")
+                elif held != asks:
+                    bad.append(f"the look with the balances asks {asks} question(s) and the page holds {held}: "
+                               "Import would confirm the rest with their defaults, unseen")
+                said = f"the look stopped for 2 balances; with them it asks {asks} question(s), and the page holds {held}"
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ balance then cards: " + "; ".join(bad)]
+    return ["  ✓ balance then cards: " + said]
 
 
 def ai_sidecar_check(root, base):
@@ -4030,6 +4378,11 @@ def main(argv):
     root = os.path.abspath(argv[1]) if len(argv) > 1 else os.getcwd()
     base = tempfile.mkdtemp(prefix="ly_selftest_")
     fails, seen = [], set()
+    # A file a check's import sends to the Trash (trash.run; update.bin_unreadable since 1.11.0)
+    # goes to a folder of this run instead: every copy, app and script below is started from here
+    # and inherits it, and the Trash is the whole computer's, not a check's (2026-12-15).
+    bin_ = os.path.join(base, "trash"); os.makedirs(bin_)
+    os.environ["FIRETOAD_TEST_TRASH"] = bin_
     try:
         # 0. the linters must be clean on an UNMODIFIED copy, or every result below is noise.
         clean = os.path.join(base, "clean")
@@ -4099,7 +4452,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above
@@ -4126,6 +4479,9 @@ def main(argv):
         print(f"\n  {'✓' if ok else '✗'} hook.py resolves ROOT to a real workspace ({h.ROOT})")
         if not ok:
             fails.append("hook.py ROOT does not contain findata/ — it would lint the wrong folder")
+        binned = sorted(os.listdir(bin_))
+        print(f"  · {len(binned)} file(s) a check sent to the Trash went to this run's own folder instead"
+              + (f": {', '.join(binned)}" if binned else ""))
     finally:
         shutil.rmtree(base, ignore_errors=True)
 
@@ -4133,7 +4489,12 @@ def main(argv):
     if fails:
         print(f"  {len(fails)} FAILURE(S):")
         for f in fails:
-            print("   ✗ " + f.splitlines()[0])
+            head, *rest = f.splitlines()
+            print("   ✗ " + head)
+            # a checker's own findings under it (a baseline's), so a run on another computer says
+            # what failed, not only that something did (2026-12-16: Windows said nothing more)
+            for l in [l for l in rest if "✗" in l][:8]:
+                print("       " + l.strip()[:300])
         return 1
     print("  every planted fault was caught.")
     return 0

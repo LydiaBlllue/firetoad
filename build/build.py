@@ -13,8 +13,10 @@ nothing else: *Create my folder* starts a folder holding only the tool and a pro
 it is not set up yet, and the setup writes the user's own data. The interpreter is PyInstaller's
 (one folder, not one file). The app runs its own copy of the tool, in this process, and never a
 second Python: not the core's scripts (afterwrite.py), not a conversion (convert.py), and never
-the copy in the user's folder, which is the chat's (layout.tool_dir, 2026-12-12). pypdf and, on macOS, ocrmac, the Vision bindings and WebKit's (the
-app's own window, appwindow.py) come along.
+the copy in the user's folder, which is the chat's (layout.tool_dir, 2026-12-12). pypdf and, on macOS, the
+PyObjC bindings for the app's own window (appwindow.py, WebKit) come along. No text recognition or
+Pillow: nothing reads a screenshot (2026-12-18), and the disk image's picture brings its own
+Pillow (draw_background).
 
 What never goes in: a workspace. The build refuses to run from a checkout whose findata/ is not
 the demo (profile.json `demo: true`), a sign it is someone's folder, and it adds no inbox/,
@@ -196,7 +198,7 @@ def pyinstaller_cmd(arch="arm64"):
         py = (f"cpython-{PYTHON}-macos-{ARCH_UV[arch]}-none" if sys.platform == "darwin" else PYTHON)
         return ["uv", "run", "--no-project", "--managed-python", "--python", py,
                 "--with", "pyinstaller", "--with", "pypdf", "--with", "cryptography"] \
-            + (["--with", "ocrmac", "--with", "Pillow", "--with", "pyobjc-framework-WebKit"] if sys.platform == "darwin" else []) \
+            + (["--with", "pyobjc-framework-WebKit"] if sys.platform == "darwin" else []) \
             + (["--with", "pywebview"] if sys.platform.startswith("win") else []) \
             + ["pyinstaller"]
     if sys.platform == "darwin" and arch != platform.machine():
@@ -217,10 +219,10 @@ def build(args):
         "--collect-all", "pypdf", "--hidden-import", "cryptography",
     ]
     if sys.platform == "darwin":
-        cmd += ["--collect-all", "ocrmac", "--hidden-import", "objc", "--hidden-import", "Vision", "--hidden-import", "Quartz",
+        cmd += ["--hidden-import", "objc",
                 "--hidden-import", "AppKit", "--hidden-import", "PyObjCTools.AppHelper",   # app.py run_as_mac_app
                 "--hidden-import", "Foundation", "--collect-all", "WebKit",   # appwindow.py, the app's own window
-                "--hidden-import", "PIL", "--osx-bundle-identifier", "app.firetoad.local"]
+                "--osx-bundle-identifier", "app.firetoad.local"]
     if sys.platform.startswith("win"):
         # winwindow.py, the app's own window: pywebview, its WebView2 loader and .NET bridge
         cmd += ["--collect-all", "webview", "--hidden-import", "clr",

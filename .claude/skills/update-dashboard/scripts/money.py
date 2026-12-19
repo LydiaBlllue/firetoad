@@ -173,7 +173,7 @@ def held(root):
         see(x.get("currency"))
     for r in _rows(root, "holdings_latest.csv"):
         see(r.get("Market Value Currency"))
-    for r in _rows(root, "ws_activities.csv"):
+    for r in _rows(root, "broker_activities.csv"):
         see(r.get("currency"), r.get("effective_date"))
     for name in ("spending.csv", "rewards.csv"):
         for r in _rows(root, name):

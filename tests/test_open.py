@@ -133,7 +133,7 @@ class SetUp(Asks, unittest.TestCase):
         in the background; read=False is the moment before)."""
         if read:
             server.identify.fill(self.ws)
-        return server.panel.current_step(self.a.do_status(), self.a.do_questions())[0]
+        return server.panel.current_step(self.a.do_status(), self.a.do_questions())
 
     # -- the four states, and the fifth current_step knows
     def test_nothing_to_do_opens_the_dashboard(self):
@@ -175,9 +175,9 @@ class SetUp(Asks, unittest.TestCase):
         # one judgement of "something to do", the panel's: whatever it says, /open follows
         real = server.panel.current_step
         try:
-            server.panel.current_step = lambda st, q: (4, "lead_questions", {"n": 1})
+            server.panel.current_step = lambda st, q: 4
             self.assertEqual(self.opens(), "panel")
-            server.panel.current_step = lambda st, q: (5, "lead_done", {})
+            server.panel.current_step = lambda st, q: 5
             self.assertEqual(self.opens(), "dashboard")
         finally:
             server.panel.current_step = real
@@ -321,7 +321,7 @@ class SetUp(Asks, unittest.TestCase):
 
     def test_the_first_view_s_way_on_is_a_link_in_the_same_tab(self):
         page = self.get("/panel")[2]                            # nothing to do: the first view's button is the dashboard
-        m = re.search(r'<div class="act">(<a class="btn primary" href="[^"]*"[^>]*>)', page)
+        m = re.search(r'<div class="act end">(<a class="btn primary" href="[^"]*"[^>]*>)', page)
         self.assertTrue(m, "the first view's button")
         self.assertNotIn("target=", m.group(1))
 

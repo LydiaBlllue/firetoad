@@ -109,10 +109,9 @@ def missing(root, bank, today):
         end = live.doc_end(d, by_key)
         if end == "":
             continue
-        day = re.search(r"\d+", d.get("closes") or "")
-        if not day or not (d.get("file") or "").lower().endswith(".pdf") or d.get("counterparty"):
+        if not live.monthly(d):
             continue                          # exports "any time", screenshots, a person's ledger
-        day = int(day.group(0))
+        day = int(re.search(r"\d+", d.get("closes") or "").group(0))
         # a bank moves its closing day by a couple of days around weekends; until today is past
         # the day this month's statement may simply not be out yet
         through = (today.year, today.month) if today.day >= day else \
