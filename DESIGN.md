@@ -1161,7 +1161,12 @@ to do was shown *Done* and last month's import at every launch). Opened — at l
 Dock, by a second double-click — the app asks the panel's own judgement (`panel.current_step`,
 through `/open`): a file in the folder that can be read, a question waiting, a statement or a
 balance still to get, or a file nobody can name opens the panel on that view; none of them opens
-the dashboard. What is not set up is as before: the setup, and after *Skip* the empty dashboard.
+the dashboard. **Once a month** (2026-12-19, the maintainer: not asked to import each time the
+app is opened mid-month): what is left to do opens the panel only from the import day
+(`profile.json importDay`) until an import has run (`panel.import_waits`); before then the app
+opens on the dashboard, and *Monthly import* in its sidebar carries a dot while the import is due.
+A file in the folder that can be read still opens the panel any day: the user put it there.
+What is not set up is as before: the setup, and after *Skip* the empty dashboard.
 The panel asked for by name — the dashboard's *Monthly import →* — is always the panel, its
 *Done* view included. A launch with a line of its own — the data converted, the folder's copy of
 the tool not the app's — opens on the panel that once, so the line is seen; opened again, it goes
@@ -1187,13 +1192,15 @@ that loads again is on the step it was on, whatever made it load; only the panel
 with no step in its address, lands on the first thing left to do. While files are being read the
 two steps that show them come back named, in place; on the other two nothing happens, and the
 next press loads the page again. The look before an import waits until the files are read, so
-Import is never offered over a page about to load again. An import's result stays until
-*Continue* is pressed, as the sentence after a statement is attached always did. *Finish* moves
-at once: it is a press.
+Import is never offered over a page about to load again. An import's result stays on step 2,
+where it ran: the month said done above it — *Done*'s own heading, or what is still missing — and
+*Open the dashboard* under it (2026-12-19, the maintainer: *Continue*, to a third step, was one
+press too many). The page loaded again after it is *Done*. *Finish* moves at once: it is a press.
 
 **The questions come before the import writes** (2026-12-10, the maintainer: why is anything
-written before it is reviewed?). The panel is three steps — *get the files, check,
-done* — and the second shows what the import will add, then the questions it will leave, one card
+written before it is reviewed?). The panel is two steps — *get the files, check and import*
+(three until 2026-12-19, with *Done* the third; *Done* is now the end of the second) — and the
+second shows what the import will add, then the questions it will leave, one card
 at a time, then one button: *Import* writes the files and the answers together, and a card
 skipped stays as it is filed. The look writes the import into a temporary copy to ask them, so a
 card shows on the look exactly what it would after the write (`update.look_questions`); the app
@@ -1214,8 +1221,8 @@ screen: one card that stood for two e-Transfers counted as "2 answered"; the not
 cards showed with none skipped; step 1's button said *Import 3 files* after step 2 came to look
 first; the setup said "these five screens" after a sixth was added; and Done said the month's
 import was done over three accounts' missing statements (below). So: the line over the card
-names the step — `Step 2 of 3: Check` — and each segment of the bar carries the same
-name for a screen reader; step 1's button, bottom right, names the step it opens, *Next: Check →*,
+names the step — `Step 2 of 2: Check and import` — and each segment of the bar carries the same
+name for a screen reader; step 1's button, bottom right, names the step it opens, *Next: Check and import →*,
 whether step 2 holds files to import or only questions left (2026-12-15: it said *Categorize 1
 transfer* under a bar that said *Check and import*); the count under the cards is of
 cards, as `1 of 3` above them is; the note about skipped cards says how many, and only when one
@@ -1225,8 +1232,7 @@ walk reads these back in a browser.
 it imports): the bar and every button that leads to a step, as the setup's rail is off while it
 builds. The look before an import counts too; it is a few seconds.
 Given up: two presses fewer a month (the page went on from the files to the import, and from the
-import to the questions, by itself); and *Continue* does not say where it leads — what is left
-to categorize is known only once the page has loaded again.
+import to the questions, by itself).
 
 **The packaged Mac app is one window, not tabs** (2026-12-06, `local-app/scripts/appwindow.py`):
 the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language.

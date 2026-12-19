@@ -290,8 +290,7 @@ S = {
     "v_step": {"en": "Step {i} of {n}: {name}", "zh": "第 {i} 步，共 {n} 步：{name}", "fr": "Étape {i} sur {n} : {name}"},
     # the three steps by name: the line above the card says which one this is (the bar has no words)
     "v_name_1": {"en": "Get the files", "zh": "获取文件", "fr": "Obtenir les fichiers"},
-    "v_name_2": {"en": "Check", "zh": "检查", "fr": "Vérifier"},
-    "v_name_3": {"en": "Done", "zh": "完成", "fr": "Terminé"},
+    "v_name_2": {"en": "Check and import", "zh": "检查并导入", "fr": "Vérifier et importer"},
     # step 1's button: it opens step 2, which looks at the files before anything is written
     "v1_h": {"en": "Get this month's files", "zh": "获取本月文件", "fr": "Obtenir les fichiers du mois"},
     "v1_s": {"en": "Download these from your bank, then drop them below.", "zh": "从银行下载以下文件，然后拖到下方。", "fr": "Téléchargez-les auprès de votre banque, puis déposez-les ci-dessous."},
@@ -585,7 +584,7 @@ def full_stop(lang):
 
 # The strings the page needs after load (progress hints, prompts): each key once
 # (tests/test_panel_words.py).
-JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
+JS_KEYS = ("open_dash", "r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
         "r_by_hand", "r_later", "fmt_done", "fmt_go", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "bal_ask", "bal_go", "bal_bad",
         "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
         "r_raw",

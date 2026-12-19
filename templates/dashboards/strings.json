@@ -5764,6 +5764,11 @@
   "zh": "月度导入 →",
   "fr": "Importation mensuelle →"
  },
+ "shell.import_due": {
+  "en": "This month's import is due",
+  "zh": "本月导入已到期",
+  "fr": "L'importation du mois est à faire"
+ },
  "shell.to_setup": {
   "en": "Set up →",
   "zh": "开始建账 →",

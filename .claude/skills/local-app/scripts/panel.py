@@ -30,6 +30,7 @@ it says anything but done, on the dashboard when it says done. The ways to the d
 plain links in this tab — the dashboard's own way back is too — so going back and forth leaves
 one tab; only a link that leaves the app (the download, a merchant looked up) opens another.
 """
+import datetime
 import html
 import json
 import re
@@ -672,6 +673,13 @@ def step5(lang, rec, base):
     return "".join(out)
 
 
+def done_now(lang, root, st, rec, base, job=None):
+    """The end of an import, said on step 2 where the import ran (GET /api/done, 2026-12-19): the
+    Done view's own heading — the month done and the run of months, or what is still missing,
+    the same rows as step 1 — and the files moved to the Trash. One judgement for both places."""
+    return done_head(lang, rec, import_days(root), need_table(lang, st, base)[1]) + binned(lang, job)
+
+
 def rec_strings(lang, root):
     """What the panel needs to say an import's changed and noticed lines in the user's language
     the way the dashboard does: the record carries each line's key (`t`) and values (update.py
@@ -855,13 +863,50 @@ def current_step(st, q):
 
 
 VIEW_OF = {1: 1, 2: 1, 3: 2, 4: 2, 5: 3}     # the five states the user can be in → the three views
+STEPS = 2       # the steps the bar shows: get the files, check and import (2026-12-19)
 
 
 def bars(view, lang="en"):
-    """The panel's progress bar: three segments, done, here, to come. Each is a link to its view,
-    named for a screen reader; the line under it says the step's name (`v_step`)."""
+    """The panel's progress bar: two segments, done, here, to come. Each is a link to its view,
+    named for a screen reader; the line under it says the step's name (`v_step`).
+
+    Two steps since 2026-12-19, the maintainer's: Done was a third step that the import's result
+    reached only by Continue, one more press after Import. The import now ends on its own step,
+    with the month said done there and the way to the dashboard; view 3, Done, is that same end,
+    reached by opening the panel with nothing left to do, and the bar shows both steps done."""
     return "".join(f'<a href="#v{i}" data-go="{i}" aria-label="{e(t(lang, f"v_name_{i}"))}" '
-                   f'class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, 4))
+                   f'class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, STEPS + 1))
+
+
+def cycle_start(day, today):
+    """The day this month's import fell due: the import day of this month once it has come, else
+    last month's. A day the profile does not hold is the 1st (settings.py `importDay`)."""
+    try:
+        day = min(max(int(day or 1), 1), 28)
+    except (TypeError, ValueError):
+        day = 1
+    if today.day >= day:
+        return today.replace(day=day)
+    y, m = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
+    return datetime.date(y, m, day)
+
+
+def import_due(root, st):
+    """Whether the month's import is due: its day has come (profile.json `importDay`) and no
+    import has run since. Until 2026-12-19 the app opened on the panel whenever a statement was
+    owed, and so on most days of the month; the maintainer wants it once a month."""
+    today = datetime.date.fromisoformat(st.get("today") or datetime.date.today().isoformat())
+    since = cycle_start(st.get("importDay"), today).isoformat()
+    return not any((d or "")[:10] >= since for d in import_days(root))
+
+
+def import_waits(root, st, q):
+    """Whether the app opens on the panel and the dashboard marks "Monthly import": the files
+    the user put in inbox/ wait to be imported, whatever the day; or the import is due and the
+    panel has something to do (current_step). Mid-month, a statement owed or a question open
+    waits for the import day."""
+    cur = current_step(st, q)
+    return cur == 3 or (cur != 5 and import_due(root, st))
 
 
 def template(name="panel.html"):
@@ -997,8 +1042,8 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?first=1&amp;") if first else "",
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
             "{{BARS}}": bars(view, lang), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
-            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=3, name="{name}")),
-            "{{STEP_NAMES}}": e(json.dumps([t(lang, f"v_name_{i}") for i in range(1, 4)], ensure_ascii=False)),
+            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=STEPS, name="{name}")),
+            "{{STEP_NAMES}}": e(json.dumps([t(lang, f"v_name_{i}") for i in range(1, STEPS + 1)], ensure_ascii=False)),
             "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
             "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_HEAD}}": done_head(lang, rec, import_days(root), need),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,

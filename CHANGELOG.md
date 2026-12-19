@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The monthly import is two steps, and ends where you import.** Step 2 is now "Check and
+  import". When the import finishes, the month is said done right there, under the import's
+  result, with "Open the dashboard" beside it; there is no "Continue" to a third step.
+- **FIRE Toad asks for the import once a month.** It opens on the monthly import from your
+  import day until you have imported, and on the dashboard the rest of the month, where a dot
+  beside "Monthly import" says the import is due. Files you put in the inbox folder still open
+  the import any day.
 - **The dashboard opens in the app.** Opened any other way — double-clicked from the folder, or
   from a copy synced to another device — it now shows only a line asking you to open it in FIRE
   Toad, instead of a read-only page with its controls greyed out. The live demo on the website
