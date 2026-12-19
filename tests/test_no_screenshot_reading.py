@@ -51,6 +51,9 @@ class FromAPhoneApp(unittest.TestCase):
         _, _, more = panel.need_table("zh", st)
         self.assertIn('data-key="n26-main"', more)            # the typed-balance form
         self.assertNotIn('type="file"', more)                 # and no picture to read
+        # the day it was last given, and where to read it, in the account's own words (#243)
+        self.assertIn("截至 2026-11-02", more)
+        self.assertIn("余额查看位置：N26 app · Main — balance", more)
 
     def test_a_typed_balance_is_written_and_the_old_ones_stay(self):
         r = balance.run(self.root, "n26-main", "1,234.50", asof="2026-12-01", write=True)

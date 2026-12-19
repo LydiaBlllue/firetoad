@@ -40,7 +40,8 @@ Every place money sits and every file that arrives is registered in
   on the page ("Income" for the ledger payroll lands in, "Spending", "Cash flow", "Repayments"
   for a counterparty's ledger); `ledger` names its CSV; `label` is what the Investing pages call
   it; `capture`, on an account read off a phone screenshot, says which app and page carries its
-  balance — the monthly import panel shows that line, so the user can take it without asking.
+  balance — the monthly import panel shows that line beside the account's typed balance, so the
+  user knows where to read it.
 - An account is shown by one name everywhere — its `name`, as typed and never translated, and
   the last four digits of its `id` ("Primary Chequing ·4471", `names.py` in the update-dashboard
   scripts). Spending rows, "complete to" and the statement gaps name an account by

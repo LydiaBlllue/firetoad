@@ -8,6 +8,12 @@
   is unchanged.
 - **FIRE Toad opens where you left it.** Quit on Settings with the sidebar folded, and the next
   launch opens on Settings with the sidebar folded; it used to open on Home every time.
+- **After switching an account to OFX downloads, step 1 names it as before.** It is listed by
+  its own name under its bank ("Primary Chequing ·4471" under BMO), not under "OFX" by an
+  internal name. The same holds for any bank download of one account.
+- **A typed balance for an account kept from a phone app shows its date and where to read it.**
+  Under *Balances you type by hand*, the account now says when its balance was last given and
+  which app and page show it.
 - **The demo's history starts in January too.** Emma Roy's broker reports and exports are now
   filed for every month from January. Before, they started in June, while her broker activity
   started in January, so the TFSA card showed no statements for January to May. Her portfolio

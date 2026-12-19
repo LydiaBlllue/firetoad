@@ -616,6 +616,9 @@ def switch_format(root, file, write=False, say=None):
         if any(t in tags for t in doc["tags"]):
             emit(f"  ✗ the archive tag {doc['tags']} is already another document's", loud_line=True)
             return verbs.result(res, 1, lines)
+    # the account's bank, not the reader's: an OFX download names none, and its draft says "OFX"
+    # (2026-12-19, testing 1.11.4: step 1 grouped the account under a heading "OFX")
+    doc["ep"] = acc.get("inst") or doc.get("ep")
     filed = jload(layout.path(root, "filings.json"), {"filed": {}}).get("filed", {})
     ends = []
     for d in reg.get("documents", []):
