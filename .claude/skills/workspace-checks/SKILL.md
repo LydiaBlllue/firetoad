@@ -93,15 +93,11 @@ Exit code is 1 if anything is an ERROR, 0 otherwise. Three levels:
 
 ## What it cannot see
 
-The script reads the file. It does not open a browser, so it is blind to anything that only exists
-once the page renders. After a structural change, check these yourself:
-
-1. **Every page renders and has content.** Walk `PAGES`, call `setPage(k)`, confirm the
-   section is visible and not near-empty. A page that throws leaves the rest of the script dead.
-2. **No horizontal scroll at 1280, 1920 and 2560.** Desktop-only does not mean one width.
-3. **Charts actually got wider, not just their container.** Measure the rendered `<svg>` box.
-   Measuring the element and declaring victory is exactly how the fixed-height bug survived a
-   round of "verification" — the element was 1434px while the drawing inside stayed 940px.
+`check_design.py` reads the file and does not open a browser, so it is blind to anything that
+only exists once the page renders. That is `check_render.py`'s, at level ②: every page drawn and
+not empty, no sideways scroll at each width it opens, and a chart's **painted** width — not its
+element box, which is how the fixed-height bug once survived a round of "verification" (the
+element was 1434px while the drawing inside stayed 940px).
 
 ## Reporting
 
@@ -141,15 +137,16 @@ which matters more — a merchant filed wrong moved the FIRE target by $33,000.
 |---|---|
 | D1 | every ledger's `balance` column actually chains from row to row |
 | D2 | each spending row carries a `[SOURCE/YYYYMMDD]` tag from a known source |
-| D3 | categories stay inside the fixed seven |
+| D3 | every category is one of the fifteen in `categories.py` |
 | D4 | no duplicate date+amount+merchant rows survived the merge |
 | D5 | retired 2026-10-29: Subscription is no longer a category; a charge that repeats is measured (`categories.py` `recurring`), so a brand seen once can never be one |
 | D6 | one merchant, one category; and repeat merchants are in merchants.json |
 | D7 | banks.json agrees with the ledger's closing balance |
 | D8 | foreign.json total is the sum of its accounts, and each has an institution |
 | D9 | every currency held other than the home one has a rate in rates.json (none is an error: it counts as nothing), and the newest is under 45 days old; the demo's age is counted from its own newest data, not today |
-| D10 | an e-Transfer matching the counterparty ledger named in cashflow.json is typed Repayment, never income |
+| D10 | an e-Transfer matching the counterparty's ledger (the register document that carries `counterparty`) is typed Repayment, never income |
 | D11 | the dashboard's baked-in INVEST / NW_HISTORY match findata |
 
-Adding a rule means editing the relevant script and this table. Keep it to rules that are
+The table shows the first rules; `check_data.py . -v` lists every rule and what passed. Adding a
+rule means editing the relevant script. Keep it to rules that are
 mechanically decidable; taste stays with the maintainer.

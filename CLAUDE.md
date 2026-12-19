@@ -152,8 +152,7 @@ report template are all in that file. **Do not work from memory.**
   for two accounts) or names a document nothing can read (a counterparty's ledger). Every door
   uses it — the import, preflight, the panel, `fetch.py`, the setup's reading — and each answer
   is kept in `.firetoad/identified.json` under the file's hash, so a file is read once and the
-  panel never reads a PDF itself (until 1.5.0 the panel went by the name alone, and listed a
-  user's 68 renamed files as not recognised while the import could name 47 of them). It also
+  panel never reads a PDF itself. It also
   fingerprints `inbox/` **and** `findata/` by content hash, because two different things move
   under a long run: a file *arrives* in inbox, or a file you already *read* changes behind you.
   The second cannot be grepped for — the file is right, the write is right, and the only thing
