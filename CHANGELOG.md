@@ -11,6 +11,11 @@
 - **A statement is asked for three days after its closing day, not on the day itself.** A card
   that closes on the 19th was listed as missing that month's statement on the 19th, before the
   bank had issued it. Banks post the PDF a day or three after the period ends.
+- **A statement imported before says so.** Dropped in again, step 1 says beside the file that it
+  was imported before, with the day it runs to, and that nothing is recorded twice; step 2
+  counts it apart ("1 statement imported before") instead of among the statements to add, and
+  says the file line in your language, where it said "(again)" in English. The import reads it
+  as always: a row since taken out of a ledger comes back, nothing else is added.
 - **After switching an account to OFX downloads, step 1 names it as before.** It is listed by
   its own name under its bank ("Primary Chequing ·4471" under BMO), not under "OFX" by an
   internal name. The same holds for any bank download of one account.
