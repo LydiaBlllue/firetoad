@@ -42,6 +42,7 @@ S = {
                          "zh": "登录 {bank} 网上银行 → 对账单（Statements）→ 下载上月的 PDF，然后拖到下方。文件名不限。", "fr": "Connectez-vous aux services bancaires en ligne de {bank} → Statements → téléchargez le PDF du mois dernier, puis déposez-le ci-dessous. Le nom du fichier n’a pas d’importance."},
     "how_tail": {"en": "Then drop it below. Any file name will do.", "zh": "然后拖到下方。文件名不限。", "fr": "Puis déposez-le ci-dessous. Le nom du fichier n’a pas d’importance."},
     "other_balances": {"en": "Balances you type by hand ({n})", "zh": "手动填写的余额（{n} 个）", "fr": "Soldes saisis à la main ({n})"},
+    "capture_where": {"en": "The balance is shown in: {where}", "zh": "余额查看位置：{where}", "fr": "Solde affiché dans : {where}"},
     "asof": {"en": "as of {date}", "zh": "截至 {date}", "fr": "au {date}"},
     "never": {"en": "never", "zh": "从未", "fr": "jamais"},
     "amount_ph": {"en": "the amount the app shows", "zh": "App 中显示的金额", "fr": "le montant affiché dans l’application"},
