@@ -209,11 +209,18 @@ TARGETS = [
  ("TFSA", "VEQT", 48300, 1/1.16), ("TFSA", "XAW", 10900, 1/1.12), ("TFSA", "ZAG", 9100, 1.02), ("TFSA", "CAD", 370, 1),
  ("RRSP", "VEQT", 15400, 1/1.14), ("RRSP", "ZAG", 5800, 1.02), ("RRSP", "CAD", 130, 1),
 ]
-# The two earlier updates, counted back from the newest. Every deposit since buys stocks, so the
-# portfolio was smaller by those deposits and a little growth, and the bonds by a little drift.
-# Jun 15 to Sep 6 saw six half-month deposits, Aug 5 to Sep 6 two.
-BACK = {"2026-06-15": dict(port=3 * P["invest"] + 50, bonds=0.019, cash=1450),
-        "2026-08-05": dict(port=P["invest"] + 120, bonds=0.007, cash=380)}
+# The updates before the newest, one a month since she set up: the first on Jan 8, with her
+# first holdings report (a week later than the benchmark's first price, so its prices and rates
+# start in 2026 too), then the 6th of every month, as on Sep 6. Each is counted back from the one
+# after it: take away what moved into the broker in between, then what the market did that month
+# -- about 0.85 of what the benchmark did over the same weeks, since a fifth of hers is bonds, so
+# the Performance page shows her a little behind it. Bonds get no deposits, so they only drift.
+# prices.json and rates.json are fetched (prices.py, rates.py with JADE_TODAY=2026-09-06), not
+# written here: move the first day and fetch both again, or the comparison starts with no price.
+HIST_DAYS = ["2026-01-08"] + [f"2026-{m:02d}-06" for m in range(2, 9)]
+MOVE = {"2026-01": 0.003, "2026-02": -0.028, "2026-03": 0.010, "2026-04": 0.071,
+        "2026-05": 0.011, "2026-06": 0.045, "2026-07": -0.001, "2026-08": -0.001}
+BOND_DRIFT = 0.002
 PORT_ACCTS = {"TFSA", "RRSP"}
 BONDS = {"ZAG"}
 
@@ -392,8 +399,8 @@ def build(out):
         doc(f"Savings {ID['bmo_sav']}", "BMO", "<Month D, YYYY>-2.pdf", "5th", "Balance and savings ledger", ["bmo-sav-9032"], ["BMO_SAV9032"], "bmo_savings.csv", "balance chain closes", parser="bmo_banking", **{"from": "2026-01"},
             translations={"zh": OrderedDict(key=f"储蓄账户 {ID['bmo_sav']}"), "fr": OrderedDict(key=f"Épargne {ID['bmo_sav']}")}),
         doc(f"MasterCard {ID['bmo_mc']}", "BMO", "<Month D, YYYY>.pdf", "20th", "Spending, plan, baseline", ["bmo-mc-5518"], ["BMO_MC5518"], "spending.csv", "parsed total = Purchases and other charges + interest + Fees", parser="bmo_mastercard"),
-        doc("Holdings", "Wealthsimple", "holdings-report-<date>.csv", "any time", "Portfolio, net worth", ["ws-tfsa", "ws-rrsp"], ["WS_HOLDINGS"], "holdings_latest.csv", "positions replace the account's previous snapshot", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="持仓报告"), "fr": OrderedDict(key="Rapport des placements")}),
-        doc("Activities", "Wealthsimple", "activities-export-<date>.csv", "any time", "Dividends, trades, deposits", ["ws-tfsa", "ws-rrsp"], ["WS"], "broker_activities.csv", "deposits, distributions and trades", **{"from": "2026-06"}, translations={"zh": OrderedDict(key="交易记录导出"), "fr": OrderedDict(key="Historique des opérations")}),
+        doc("Holdings", "Wealthsimple", "holdings-report-<date>.csv", "any time", "Portfolio, net worth", ["ws-tfsa", "ws-rrsp"], ["WS_HOLDINGS"], "holdings_latest.csv", "positions replace the account's previous snapshot", **{"from": "2026-01"}, translations={"zh": OrderedDict(key="持仓报告"), "fr": OrderedDict(key="Rapport des placements")}),
+        doc("Activities", "Wealthsimple", "activities-export-<date>.csv", "any time", "Dividends, trades, deposits", ["ws-tfsa", "ws-rrsp"], ["WS"], "broker_activities.csv", "deposits, distributions and trades", **{"from": "2026-01"}, translations={"zh": OrderedDict(key="交易记录导出"), "fr": OrderedDict(key="Historique des opérations")}),
         pay.stub_doc(),                       # every register has it (schema 26)
     ]
     J("accounts.json", OrderedDict([
@@ -480,15 +487,28 @@ def build(out):
                                    ("total", 0),
                                    ("source", "No foreign-currency accounts in this build. The file exists because the tool reads it; an empty list is the supported way to say 'none'."),
                                    ("accounts", []), ("summary", dict(cash=0, invested=0, cash_share_pct=0))]))
-    hist = []
-    for d, b in BACK.items():
-        inv_then, dry_then = invested - b["port"], round(dry * (1 - b["bonds"]))
-        hist.append(dict(date=d, cadInv=r2(inv_then), dry=r2(dry_then), dryPct=round(dry_then / inv_then * 1000) / 10, tickers=3, foreign=None))
+    # One snapshot per update, one net-worth point per month: the portfolio counted back from the
+    # newest (HIST_DAYS), the bank cash read off the ledgers on the day, the card owed as its last
+    # statement printed it -- the same three parts as today's net worth.
+    moved = defaultdict(float)
+    for r in acts:
+        if r[5] == "MoneyMovement": moved[r[0]] += float(r[16])
+    def last_on(rows, day):
+        before = [r["balance"] for r in rows if iso(r["date"]) <= day]
+        return before[-1] if before else 0.0
+    hist, nw_pts = [], []
+    port, dry_then, after = invested, dry, "2026-09-06"
+    for day in reversed(HIST_DAYS):
+        port = (port - sum(v for d, v in moved.items() if day < d <= after)) / (1 + MOVE[day[:7]])
+        dry_then, after = dry_then / (1 + BOND_DRIFT), day
+        owed = [mc_tot[t] for t in sorted(mc_tot) if t <= day.replace("-", "")]
+        nw = round(port) + round(r2(last_on(bmo, day) + last_on(sav, day))) - round(r2(owed[-1]) if owed else 0)
+        hist.insert(0, dict(date=day, cadInv=r2(port), dry=r2(dry_then), dryPct=round(dry_then / port * 1000) / 10, tickers=3, foreign=None))
+        nw_pts.insert(0, dict(ym=day[:7], v=nw))
     hist.append(dict(date="2026-09-06", cadInv=r2(invested), dry=r2(dry), dryPct=dry_pct, tickers=len(tickers), foreign=None))
     J("investment_history.json", OrderedDict([("note", "One snapshot per 'update dashboards'. Portfolio = the accounts marked Portfolio in accounts.json; dry / dryPct is the share of the bucket with a target band."), ("snapshots", hist)]))
     J("networth_history.json", OrderedDict([("note", "One net-worth point per month, appended on every 'update dashboards' when the holdings export reaches a new month."),
-                                            ("snapshots", [dict(ym=d[:7], v=net_worth - b["port"] - b["cash"]) for d, b in BACK.items()]
-                                                          + [dict(ym="2026-09", v=net_worth)])]))
+                                            ("snapshots", nw_pts + [dict(ym="2026-09", v=net_worth)])]))
 
     # --------------------------------------------------- what an import writes
     J("filings.json", OrderedDict([
@@ -497,7 +517,7 @@ def build(out):
             (f"MasterCard {ID['bmo_mc']}", sorted({f"{t[:4]}-{t[4:6]}" for t in mc_tot})),
             (f"Chequing {ID['bmo_chq']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in bmo})),
             (f"Savings {ID['bmo_sav']}", sorted({r["statement"][-8:-4] + "-" + r["statement"][-4:-2] for r in sav})),
-            ("Holdings", ["2026-06", "2026-07", "2026-08", "2026-09"]), ("Activities", ["2026-06", "2026-07", "2026-08", "2026-09"])]))]))
+            ("Holdings", [h["date"][:7] for h in hist]), ("Activities", [h["date"][:7] for h in hist])]))]))
     # The record of the last update and the queue of what it left for the user to confirm.
     # Every sentence reaches the page (Home), so it is written about the money, not about the
     # tool: no "I", no rule numbers, no file names.
@@ -508,7 +528,7 @@ def build(out):
             ("date", "2026-09-06"),
             ("files", ["MasterCard statement to Aug 20", "Chequing and savings statements to Sep 5",
                        "Holdings report of Sep 6", "Activities export of Sep 6"]),
-            ("changed", [{"label": "Portfolio", "from": f"${invested - BACK['2026-08-05']['port']:,.0f}", "to": f"${invested:,.0f}",
+            ("changed", [{"label": "Portfolio", "from": f"${hist[-2]['cadInv']:,.0f}", "to": f"${invested:,.0f}",
                           "t": "upd.rec.chg_portfolio"},
                          {"label": "Spending in August", "from": "$0", "to": f"${aug:,.0f}", "t": "upd.rec.chg_spending", "month": "2026-08"}]),
             ("noticed", [

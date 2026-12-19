@@ -55,7 +55,7 @@ class Table(unittest.TestCase):
 
 class Lookup(unittest.TestCase):
     def test_formats_and_falls_back(self):
-        self.assertEqual(strings.t("zh", "v_name_1"), "取文件")
+        self.assertEqual(strings.t("zh", "v_name_1"), "获取文件")
         self.assertIn("2", strings.t("en", "missing", doc="Chequing", n=2, months="Oct, Nov"))
         self.assertEqual(strings.t("xx", "v_name_1"), strings.t("en", "v_name_1"))
         self.assertEqual(strings.t("fr", "q_unsure"), "Je ne sais pas")

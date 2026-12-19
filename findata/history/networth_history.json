@@ -2,12 +2,36 @@
   "note": "One net-worth point per month, appended on every 'update dashboards' when the holdings export reaches a new month.",
   "snapshots": [
     {
+      "ym": "2026-01",
+      "v": 70250
+    },
+    {
+      "ym": "2026-02",
+      "v": 73020
+    },
+    {
+      "ym": "2026-03",
+      "v": 75871
+    },
+    {
+      "ym": "2026-04",
+      "v": 79620
+    },
+    {
+      "ym": "2026-05",
+      "v": 87628
+    },
+    {
       "ym": "2026-06",
-      "v": 95522
+      "v": 90895
+    },
+    {
+      "ym": "2026-07",
+      "v": 97398
     },
     {
       "ym": "2026-08",
-      "v": 101122
+      "v": 100547
     },
     {
       "ym": "2026-09",
