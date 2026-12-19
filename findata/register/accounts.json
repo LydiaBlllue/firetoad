@@ -172,7 +172,7 @@
       ],
       "into": "holdings_latest.csv",
       "reconcile": "positions replace the account's previous snapshot",
-      "from": "2026-06",
+      "from": "2026-01",
       "translations": {
         "zh": {
           "key": "持仓报告"
@@ -197,7 +197,7 @@
       ],
       "into": "broker_activities.csv",
       "reconcile": "deposits, distributions and trades",
-      "from": "2026-06",
+      "from": "2026-01",
       "translations": {
         "zh": {
           "key": "交易记录导出"
