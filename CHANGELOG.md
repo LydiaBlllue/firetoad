@@ -34,6 +34,11 @@
   started in January, so the TFSA card showed no statements for January to May. Her portfolio
   and net worth are now recorded every month instead of three times. Every statement she filed
   is now in the repository's `archive/`, so a fresh clone matches the filings.
+- **The dashboard's Chinese is written Chinese throughout.** Every Chinese line of the dashboard
+  reads the way the import panel's has since 1.11.4: the register of a bank's or a tax app's,
+  short, and naming what it means instead of pointing at it (改为 for 改成, 请输入 for 请填,
+  完整月份 for 整月; the account, the month or the rule by name where a line said 该, 此 or 它).
+  The few import notes that said 您 now say 你, as every other line does.
 
 ## 1.11.4 — 2026-12-18
 

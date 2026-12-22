@@ -86,7 +86,7 @@
  },
  "acct.role_after": {
   "en": "Net worth does not change. The portfolio figures recorded at earlier updates stay as they were.",
-  "zh": "净值不变。此前各次导入记录的投资组合金额保持不变。",
+  "zh": "净值不变。更改前各次导入记录的投资组合金额保持不变。",
   "fr": "La valeur nette ne change pas. Les montants du portefeuille enregistrés lors des mises à jour précédentes restent inchangés."
  },
  "acct.role_do": {
@@ -201,12 +201,12 @@
  },
  "acct.loan_note": {
   "en": "Loan of {amount} agreed on {date}. {back} has been repaid since. Each repayment is deducted from the balance automatically.",
-  "zh": "{date}约定借款 {amount}，此后已还款 {back}。每笔还款会自动从余额中扣除。",
+  "zh": "{date}约定借款 {amount}，约定后已还款 {back}。每笔还款会自动从余额中扣除。",
   "fr": "Prêt de {amount} convenu le {date}. Depuis, {back} a été remboursé. Chaque remboursement est déduit automatiquement du solde."
  },
  "acct.loan_note_last": {
   "en": "Loan of {amount} agreed on {date}. {back} has been repaid since, most recently on {last}. Each repayment is deducted from the balance automatically.",
-  "zh": "{date}约定借款 {amount}，此后已还款 {back}，最近一笔于 {last}。每笔还款会自动从余额中扣除。",
+  "zh": "{date}约定借款 {amount}，约定后已还款 {back}，最近一笔于 {last}。每笔还款会自动从余额中扣除。",
   "fr": "Prêt de {amount} convenu le {date}. Depuis, {back} a été remboursé, dernier remboursement le {last}. Chaque remboursement est déduit automatiquement du solde."
  },
  "acct.loan_quiet": {
@@ -281,7 +281,7 @@
  },
  "acct.show_more": {
   "en": "Show {n} more of {m}",
-  "zh": "再显示 {n} 条（共还有 {m} 条）",
+  "zh": "再显示 {n} 条（尚余 {m} 条）",
   "fr": "Afficher {n} de plus sur {m}"
  },
  "acct.statements": {
@@ -496,7 +496,7 @@
  },
  "usual.click_hint": {
   "en": "Click a month's bar to compare it with the monthly average, or to leave it out.",
-  "zh": "点击某月的柱子，可与月均支出对比，或将该月排除在外。",
+  "zh": "点击某月的柱子，可与月均支出对比，或将所选月份排除在外。",
   "fr": "Cliquez sur la barre d’un mois pour la comparer à la moyenne mensuelle, ou pour l’exclure."
  },
  "usual.pop_more": {
@@ -581,7 +581,7 @@
  },
  "bt.caveat": {
   "en": "This backtest uses US market history, the best-performing stock market of the past century, and the periods tested overlap. The actual success rate is likely lower.",
-  "zh": "此回测使用美国市场的历史数据。美国股市是过去一个世纪表现最好的股市，且各测试期相互重叠，因此实际成功率可能更低。",
+  "zh": "回测使用美国市场的历史数据。美国股市是过去一个世纪表现最好的股市，且各测试期相互重叠，因此实际成功率可能更低。",
   "fr": "Cette simulation historique s’appuie sur les données du marché américain, le marché boursier le plus performant du dernier siècle, et les périodes testées se chevauchent. Le taux de réussite réel est probablement plus faible."
  },
  "bt.closest_call": {
@@ -641,7 +641,7 @@
  },
  "bt.stretch_note": {
   "en": "Each starting year begins with the portfolio you would have at {age} at a steady {pct} a year. Every year after that earns the actual real return of that year in history.",
-  "zh": "每个起始年份的起点，是按每年稳定 {pct} 增长到 {age} 岁时的投资组合；此后每一年按历史上该年的实际回报（扣除通胀后）计算。",
+  "zh": "每个起始年份的起点，是按每年稳定 {pct} 增长到 {age} 岁时的投资组合；之后每一年按历史上同一年份的实际回报（扣除通胀后）计算。",
   "fr": "Chaque année de départ commence avec le portefeuille que vous auriez à {age} ans avec un rendement constant de {pct} par an. Chaque année suivante obtient le rendement réel (après inflation) observé cette année-là."
  },
  "bt.stretch_value": {
@@ -926,7 +926,7 @@
  },
  "budget.saving.note_default": {
   "en": "Monthly contribution to this savings goal.",
-  "zh": "每月存入此专项储蓄的金额。",
+  "zh": "每月存入专项储蓄的金额。",
   "fr": "Versement mensuel à cet objectif d’épargne."
  },
  "budget.split": {
@@ -936,12 +936,12 @@
  },
  "budget.split.edited_demo.many": {
   "en": "{n} numbers were changed here. This is the demo, so the changes are shown but not saved.",
-  "zh": "此处已修改 {n} 个数字。当前为演示版本，修改会显示，但不会保存。",
+  "zh": "已修改 {n} 个数字。演示版本会显示修改，但不会保存。",
   "fr": "{n} valeurs ont été modifiées ici. Comme il s’agit de la démo, les modifications sont affichées, mais pas enregistrées."
  },
  "budget.split.edited_demo.one": {
   "en": "{n} number was changed here. This is the demo, so the change is shown but not saved.",
-  "zh": "此处已修改 {n} 个数字。当前为演示版本，修改会显示，但不会保存。",
+  "zh": "已修改 {n} 个数字。演示版本会显示修改，但不会保存。",
   "fr": "{n} valeur a été modifiée ici. Comme il s’agit de la démo, la modification est affichée, mais pas enregistrée."
  },
  "budget.split.edited_saving.many": {
@@ -976,12 +976,12 @@
  },
  "budget.split.warn_no_pay": {
   "en": "This plan has no income, so the <b>{amount}</b> a month is drawn from savings. Enter take-home pay on the Settings page.",
-  "zh": "此计划没有收入，每月 <b>{amount}</b> 将从储蓄中支出。请在「设置」页填写每月税后收入。",
+  "zh": "月度计划没有收入，每月 <b>{amount}</b> 将从储蓄中支出。请在「设置」页填写每月税后收入。",
   "fr": "Ce plan ne comporte aucun revenu : les <b>{amount}</b> par mois sont donc puisés dans l’épargne. Saisissez votre salaire net dans les Réglages."
  },
  "budget.split.warn_over": {
   "en": "This plan allocates <b>{used}</b> a month, but income is <b>{income}</b>. The <b>{gap}</b> shortfall is drawn from savings. To close it, lower Everyday spending or Invest.",
-  "zh": "此计划每月分配 <b>{used}</b>，但收入为 <b>{income}</b>。差额 <b>{gap}</b> 将从储蓄中支出。如需补足，可调低日常支出或投资。",
+  "zh": "月度计划每月分配 <b>{used}</b>，但收入为 <b>{income}</b>。差额 <b>{gap}</b> 将从储蓄中支出。如需补足，可调低日常支出或投资。",
   "fr": "Ce plan répartit <b>{used}</b> par mois, mais les revenus sont de <b>{income}</b>. Le manque de <b>{gap}</b> est puisé dans l’épargne. Pour le combler, réduisez les dépenses courantes ou le montant à investir."
  },
  "budget.unallocated.label": {
@@ -996,7 +996,7 @@
  },
  "budget.unset.tip.born": {
   "en": "Not set yet. Your year of birth is needed for this figure.",
-  "zh": "尚未设置。此项需要出生年份。",
+  "zh": "尚未设置。需先填写出生年份。",
   "fr": "Pas encore défini. Votre année de naissance est nécessaire pour ce chiffre."
  },
  "budget.unset.tip.everyday": {
@@ -1076,7 +1076,7 @@
  },
  "care.rising_note": {
   "en": "{description}. The cost is assumed to rise {pct} a year faster than inflation.",
-  "zh": "{description}。假设该费用每年涨幅比通胀高 {pct}。",
+  "zh": "{description}。假设护理费用每年涨幅比通胀高 {pct}。",
   "fr": "{description}. On suppose que ce coût augmente chaque année de {pct} de plus que l’inflation."
  },
  "care.today": {
@@ -1801,7 +1801,7 @@
  },
  "draw.inflation_cap": {
   "en": "Every figure is in today’s money, so the {amount} you invest each month has to rise with inflation each year to stay on this line.",
-  "zh": "所有数字均按当前币值计算，因此每月投资的 {amount} 需每年随通胀上调，才能保持在这条线上。",
+  "zh": "所有数字均按当前币值计算，因此每月投资的 {amount} 需每年随通胀上调，才能保持在图中曲线上。",
   "fr": "Tous les montants sont en dollars d’aujourd’hui ; les {amount} que vous investissez chaque mois doivent donc augmenter chaque année avec l’inflation pour suivre cette courbe."
  },
  "draw.lasts_to": {
@@ -1811,7 +1811,7 @@
  },
  "draw.line_empty": {
   "en": "Nothing is invested yet, so there is nothing to withdraw. A withdrawal plan is shown once money is invested.",
-  "zh": "目前尚无投资，因此没有可提取的资金。有投资后，此处将显示提取计划。",
+  "zh": "目前尚无投资，因此没有可提取的资金。有投资后，图中将显示提取计划。",
   "fr": "Rien n’est encore investi, il n’y a donc rien à retirer. Un plan de retrait s’affichera dès que de l’argent sera investi."
  },
  "draw.line_peak": {
@@ -1881,12 +1881,12 @@
  },
  "fire.avg_sum": {
   "en": "Average of the last {n} full months. Months with large expenses are included, because such expenses also occur after FIRE.",
-  "zh": "最近 {n} 个完整月份的平均值。大额支出的月份也计入，因为实现 FIRE 后同样会有这类支出。",
+  "zh": "最近 {n} 个完整月份的平均值。大额支出的月份也计入，因为实现 FIRE 后同样会有大额支出。",
   "fr": "Moyenne des {n} derniers mois complets. Les mois comportant de grosses dépenses sont inclus, car ce genre de dépenses survient aussi une fois FIRE atteint."
  },
  "fire.avg_sum_short": {
   "en": "Average of the {n} full months available so far. Once there are twelve, the last twelve are used. Months with large expenses are included, because such expenses also occur after FIRE.",
-  "zh": "目前共有 {n} 个完整月份，取其平均值；满 12 个月后取最近 12 个月。大额支出的月份也计入，因为实现 FIRE 后同样会有这类支出。",
+  "zh": "目前共有 {n} 个完整月份，取平均值；满 12 个月后取最近 12 个月。大额支出的月份也计入，因为实现 FIRE 后同样会有大额支出。",
   "fr": "Moyenne des {n} mois complets disponibles jusqu’ici. Dès qu’il y en aura douze, les douze derniers seront utilisés. Les mois comportant de grosses dépenses sont inclus, car ce genre de dépenses survient aussi une fois FIRE atteint."
  },
  "fire.axis_k": {
@@ -2011,7 +2011,7 @@
  },
  "fire.more_res_free": {
   "en": "Investing {amount} more a month: about {years} years. That is about what is left over and not invested.",
-  "zh": "每月追加投资 {amount}：约 {years} 年。该金额与未投资结余大致相当。",
+  "zh": "每月追加投资 {amount}：约 {years} 年。追加金额与未投资结余大致相当。",
   "fr": "En investissant {amount} de plus par mois : environ {years} ans. Cela correspond à peu près au surplus non investi."
  },
  "fire.more_res_sooner_many": {
@@ -2021,7 +2021,7 @@
  },
  "fire.more_res_sooner_many_free": {
   "en": "Investing {amount} more a month: about {years} years — about {n} years sooner. That is about what is left over and not invested.",
-  "zh": "每月追加投资 {amount}：约 {years} 年，提前约 {n} 年。该金额与未投资结余大致相当。",
+  "zh": "每月追加投资 {amount}：约 {years} 年，提前约 {n} 年。追加金额与未投资结余大致相当。",
   "fr": "En investissant {amount} de plus par mois : environ {years} ans — environ {n} ans plus tôt. Cela correspond à peu près au surplus non investi."
  },
  "fire.more_res_sooner_one": {
@@ -2031,7 +2031,7 @@
  },
  "fire.more_res_sooner_one_free": {
   "en": "Investing {amount} more a month: about {years} years — about {n} year sooner. That is about what is left over and not invested.",
-  "zh": "每月追加投资 {amount}：约 {years} 年，提前约 {n} 年。该金额与未投资结余大致相当。",
+  "zh": "每月追加投资 {amount}：约 {years} 年，提前约 {n} 年。追加金额与未投资结余大致相当。",
   "fr": "En investissant {amount} de plus par mois : environ {years} ans — environ {n} an plus tôt. Cela correspond à peu près au surplus non investi."
  },
  "fire.more_value": {
@@ -2186,7 +2186,7 @@
  },
  "fire.years_to_fi": {
   "en": "Years to financial independence",
-  "zh": "离财务自由几年",
+  "zh": "距财务自由的年数",
   "fr": "Années avant l’indépendance financière"
  },
  "gloss.asset_allocation.def": {
@@ -2236,7 +2236,7 @@
  },
  "gloss.backtest.def": {
   "en": "Running a plan through real past years to see how it would have done.",
-  "zh": "用真实的历史年份检验一项计划，看其当时的表现。",
+  "zh": "用真实的历史年份检验一项计划在各个年份中的表现。",
   "fr": "Application d’un plan à des années passées réelles pour voir quels résultats il aurait donnés."
  },
  "gloss.backtest.pos": {
@@ -2326,7 +2326,7 @@
  },
  "gloss.card_interest.not": {
   "en": "A fee, such as an annual fee, which is charged whatever you pay.",
-  "zh": "不是指年费等费用，这类费用无论还款多少都会收取。",
+  "zh": "年费等费用无论还款多少都会收取，不属于利息。",
   "fr": "Des frais, comme les frais annuels, qui sont facturés quel que soit le montant payé."
  },
  "gloss.card_interest.pos": {
@@ -2401,7 +2401,7 @@
  },
  "gloss.complete_to.def": {
   "en": "The latest date for which every account’s figures are complete. After it, some accounts are still waiting for their next statement.",
-  "zh": "所有账户数据均已齐全的最后日期。此日期之后，部分账户仍在等待下一份对账单。",
+  "zh": "所有账户数据均已齐全的最后日期。数据截至日之后，部分账户仍在等待下一份对账单。",
   "fr": "Date la plus récente pour laquelle les données de tous les comptes sont complètes. Au-delà, certains comptes attendent encore leur prochain relevé."
  },
  "gloss.complete_to.pos": {
@@ -2416,7 +2416,7 @@
  },
  "gloss.compound_growth.def": {
   "en": "Growth earned on earlier growth, so money grows faster the longer it is left alone.",
-  "zh": "在此前增长的基础上继续产生的增长，因此资金存放越久，增长越快。",
+  "zh": "在已有增长的基础上继续产生的增长，因此资金存放越久，增长越快。",
   "fr": "Croissance produite par la croissance antérieure, de sorte que l’argent croît d’autant plus vite qu’on le laisse fructifier longtemps."
  },
  "gloss.compound_growth.pos": {
@@ -2526,7 +2526,7 @@
  },
  "gloss.equity.def": {
   "en": "The part of something you own outright once what is borrowed against it is taken off.",
-  "zh": "一项资产扣除以其抵押的借款后，完全归自己所有的部分。",
+  "zh": "一项资产扣除以资产作抵押的借款后，完全归自己所有的部分。",
   "fr": "Part d’un bien qui vous appartient réellement, une fois déduites les dettes garanties par ce bien."
  },
  "gloss.equity.eg": {
@@ -2561,7 +2561,7 @@
  },
  "gloss.everyday.def": {
   "en": "The amount you set each month for day-to-day spending. Inside it, no purchase needs a reason. Bills and housing are not in it.",
-  "zh": "每月为日常支出设定的金额。在此范围内，任何消费都无需理由。账单和住房费用不在其中。",
+  "zh": "每月为日常支出设定的金额。在设定金额内，任何消费都无需理由。账单和住房费用不在日常支出之内。",
   "fr": "Montant que vous fixez chaque mois pour les dépenses de tous les jours. À l’intérieur de ce montant, aucun achat n’a à être justifié. Les factures et le logement n’en font pas partie."
  },
  "gloss.everyday.pos": {
@@ -2656,7 +2656,7 @@
  },
  "gloss.four_pct.def": {
   "en": "A finding from US market history: taking 4% of the portfolio in the first year, then the same amount raised with inflation, lasted at least 30 years in almost every past period.",
-  "zh": "源自美国市场历史的一项发现：第一年提取投资组合的 4%，此后每年提取相同金额并随通胀上调，在过去几乎所有时期中都能维持至少 30 年。",
+  "zh": "源自美国市场历史的一项发现：第一年提取投资组合的 4%，之后每年提取相同金额并随通胀上调，在过去几乎所有时期中都能维持至少 30 年。",
   "fr": "Constat tiré de l’historique des marchés américains : retirer 4 % du portefeuille la première année, puis le même montant indexé à l’inflation, a suffi pendant au moins 30 ans dans presque toutes les périodes passées."
  },
  "gloss.four_pct.pos": {
@@ -2671,7 +2671,7 @@
  },
  "gloss.fund.def": {
   "en": "A name you put on part of the money in one of your accounts, for something you are saving toward. Nothing is moved: the money stays where it is, and the plan can add to it each month.",
-  "zh": "为某个账户中的一部分资金设定的名称，用于为某项目标储蓄。资金不会转移，仍留在原账户中；计划可每月向其追加。",
+  "zh": "为某个账户中的一部分资金设定的名称，用于为某项目标储蓄。资金不会转移，仍留在原账户中；计划可每月追加金额。",
   "fr": "Nom que vous donnez à une partie de l’argent d’un de vos comptes, pour un projet en vue duquel vous épargnez. Rien n’est déplacé : l’argent reste où il est, et le plan peut l’augmenter chaque mois."
  },
  "gloss.fund.pos": {
@@ -2686,7 +2686,7 @@
  },
  "gloss.grace_period.def": {
   "en": "On a credit card, the days between the statement and the due date. Pay the whole balance in that window and no interest is charged.",
-  "zh": "信用卡账单日至还款截止日之间的期间。在此期间内全额还清账单，不收取利息。",
+  "zh": "信用卡账单日至还款截止日之间的期间。在免息期内全额还清账单，不收取利息。",
   "fr": "Pour une carte de crédit, les jours entre la date du relevé et la date d’échéance. Si vous payez le solde complet dans ce délai, aucun intérêt n’est facturé."
  },
  "gloss.grace_period.pos": {
@@ -2716,7 +2716,7 @@
  },
  "gloss.in_property.def": {
   "en": "What a property is worth minus what is still owed on it. You reach it only by selling or borrowing against it.",
-  "zh": "房产的市值减去尚欠的贷款。只有出售房产或以其抵押借款才能动用。",
+  "zh": "房产的市值减去尚欠的贷款。只有出售房产或以房产抵押借款才能动用。",
   "fr": "Valeur d’une propriété moins ce qui reste dû sur celle-ci. Vous n’y avez accès qu’en la vendant ou en empruntant sur sa valeur."
  },
  "gloss.in_property.pos": {
@@ -2731,7 +2731,7 @@
  },
  "gloss.index_fund.def": {
   "en": "A fund that holds a whole market index instead of picking stocks, so it rises and falls with that market.",
-  "zh": "持有整个市场指数、而非挑选个股的基金，因此随该市场同步涨跌。",
+  "zh": "持有整个市场指数、而非挑选个股的基金，因此随所跟踪的市场同步涨跌。",
   "fr": "Fonds qui détient tout un indice de marché plutôt que de choisir des actions, si bien qu’il monte et baisse avec ce marché."
  },
  "gloss.index_fund.eg": {
@@ -2751,7 +2751,7 @@
  },
  "gloss.inflation.def": {
   "en": "The rise in prices over time, so the same money buys less each year.",
-  "zh": "物价随时间上涨，使同样的钱每年能购买的东西减少。",
+  "zh": "物价随时间上涨，使同等金额每年可购买的商品和服务减少。",
   "fr": "Hausse des prix au fil du temps, qui fait qu’une même somme permet d’acheter moins chaque année."
  },
  "gloss.inflation.pos": {
@@ -2881,7 +2881,7 @@
  },
  "gloss.median.def": {
   "en": "The middle value once a list is sorted. Unlike the average, one unusual month barely moves it.",
-  "zh": "将一组数从小到大排列后位于中间的数值。与平均数不同，个别异常月份几乎不会影响它。",
+  "zh": "将一组数从小到大排列后位于中间的数值。与平均数不同，个别异常月份几乎不会影响中位数。",
   "fr": "Valeur du milieu d’une liste une fois triée. Contrairement à la moyenne, un mois inhabituel la fait à peine bouger."
  },
  "gloss.median.eg": {
@@ -3036,7 +3036,7 @@
  },
  "gloss.planning_figure.def": {
   "en": "The monthly spending your FIRE target is based on. You set it yourself; your actual spending does not change it and is used only for comparison.",
-  "zh": "FIRE 目标所依据的每月支出。由你自行设定；实际支出不会改变它，仅用于对照。",
+  "zh": "FIRE 目标所依据的每月支出。由你自行设定；实际支出不会改变规划支出，仅用于对照。",
   "fr": "Dépenses mensuelles sur lesquelles repose votre cible FIRE. Vous les fixez vous-même ; vos dépenses réelles ne les modifient pas et ne servent qu’à titre de comparaison."
  },
  "gloss.planning_figure.pos": {
@@ -3071,7 +3071,7 @@
  },
  "gloss.promised_to_a_goal.def": {
   "en": "Money you could take out, but only by giving up the goal it is set aside for.",
-  "zh": "可以取出的资金，但取出即意味着放弃其对应的目标。",
+  "zh": "可以取出的资金，但取出即意味着放弃资金对应的目标。",
   "fr": "Argent que vous pourriez retirer, mais seulement en renonçant à l’objectif auquel il est destiné."
  },
  "gloss.promised_to_a_goal.pos": {
@@ -3126,7 +3126,7 @@
  },
  "gloss.repayment.def": {
   "en": "Money someone returns on a loan you made. It lowers what they owe you, and it is never income.",
-  "zh": "他人归还你借出的款项。它会减少对方所欠的金额，任何情况下都不计为收入。",
+  "zh": "他人归还你借出的款项。还款会减少对方所欠的金额，任何情况下都不计为收入。",
   "fr": "Argent qu’une personne vous rend sur un prêt que vous lui avez consenti. Il réduit ce qu’elle vous doit et n’est jamais un revenu."
  },
  "gloss.repayment.pos": {
@@ -3141,7 +3141,7 @@
  },
  "gloss.rewards.def": {
   "en": "Money a card pays back for spending on it: cash back, or points turned into money. It counts as income but never as pay, and it stays on the card.",
-  "zh": "信用卡按消费金额返还的钱：现金返现，或兑换成现金的积分。计为收入，但不计为工资，且留在卡内。",
+  "zh": "信用卡按消费金额返还的款项：现金返现，或兑换成现金的积分。计为收入，但不计为工资，且留在卡内。",
   "fr": "Argent qu’une carte vous redonne sur vos achats : remise en argent ou points convertis en argent. Les récompenses comptent comme un revenu, mais jamais comme un salaire, et restent sur la carte."
  },
  "gloss.rewards.eg": {
@@ -3181,7 +3181,7 @@
  },
  "gloss.savings_rate.def": {
   "en": "The share of income from work that is left after spending. It determines both how quickly your portfolio grows and how much each year after work will cost, so it affects the years to FIRE more than the level of pay does. Gifts, repayments and investment income are not counted as income from work.",
-  "zh": "工作收入中扣除支出后剩余的比例。它既决定投资组合增长的速度，也决定停止工作后每年的支出，因此对实现 FIRE 所需年数的影响大于工资高低。赠与、还款和投资收入都不计入工作收入。",
+  "zh": "工作收入中扣除支出后剩余的比例。储蓄率既决定投资组合增长的速度，也决定停止工作后每年的支出，因此对实现 FIRE 所需年数的影响大于工资高低。赠与、还款和投资收入都不计入工作收入。",
   "fr": "Part des revenus de travail qui reste après les dépenses. Ce taux détermine à la fois la vitesse de croissance de votre portefeuille et le coût de chaque année sans travail ; il influe donc davantage sur le nombre d’années avant FIRE que le niveau de salaire. Les dons reçus, les remboursements et les revenus de placement ne comptent pas comme revenus de travail."
  },
  "gloss.savings_rate.pos": {
@@ -3246,7 +3246,7 @@
  },
  "gloss.shortfall.def": {
   "en": "What is still to pay after the money set aside for it has run out. It says how much is missing, not where it would come from.",
-  "zh": "专门留出的资金用完后仍需支付的部分。它只表示差额多少，不表示资金从何而来。",
+  "zh": "专门留出的资金用完后仍需支付的部分。缺口只表示差额多少，不表示资金从何而来。",
   "fr": "Ce qui reste à payer une fois épuisé l’argent mis de côté à cette fin. Il indique combien il manque, et non d’où viendrait l’argent."
  },
  "gloss.shortfall.pos": {
@@ -3291,7 +3291,7 @@
  },
  "gloss.subscription.def": {
   "en": "A charge that comes back at the same price month after month, whatever it buys: a phone plan as well as a streaming service. A purchase seen once is never one.",
-  "zh": "每月以相同价格重复扣款的费用，无论购买的是什么：手机套餐和流媒体服务都算。只出现过一次的消费不算订阅。",
+  "zh": "每月以相同价格重复扣款的费用，无论购买的是什么：手机套餐和流媒体服务均属于订阅。只出现过一次的消费不算订阅。",
   "fr": "Somme facturée au même prix mois après mois, quoi qu’elle paie : un forfait cellulaire aussi bien qu’un service de diffusion en continu. Un achat vu une seule fois n’en est jamais un."
  },
  "gloss.subscription.pos": {
@@ -3391,7 +3391,7 @@
  },
  "gloss.unallocated.def": {
   "en": "What is left of income once every line of the plan is paid. It stays where the income landed.",
-  "zh": "收入支付完计划中各项后剩余的部分。这部分资金留在收入到账的账户中。",
+  "zh": "收入支付完计划中各项后剩余的部分。剩余资金留在收入到账的账户中。",
   "fr": "Ce qui reste des revenus une fois chaque ligne du plan payée. Cet argent reste dans le compte où les revenus ont été versés."
  },
  "gloss.unallocated.pos": {
@@ -3446,7 +3446,7 @@
  },
  "gloss.why.compound.p1": {
   "en": "Each year’s growth is earned on the whole balance, including the growth from earlier years. So the curve bends upward, and the late years add far more than the early ones.",
-  "zh": "每年的增长都基于全部余额计算，包括此前各年产生的增长。因此曲线向上弯曲，后期年份的增加额远大于早期。",
+  "zh": "每年的增长都基于全部余额计算，包括以往各年产生的增长。因此曲线向上弯曲，后期年份的增加额远大于早期。",
   "fr": "La croissance de chaque année s’applique à tout le solde, y compris à la croissance des années précédentes. La courbe s’incurve donc vers le haut, et les dernières années ajoutent bien plus que les premières."
  },
  "gloss.why.compound.p2": {
@@ -3461,7 +3461,7 @@
  },
  "gloss.why.compound.p4": {
   "en": "<b>It works against you too.</b> A 1% yearly fee takes about a quarter of what you would have had after 30 years. Credit card interest compounds. So does inflation: at 2% a year, money loses half its buying power in about 36 years.",
-  "zh": "<b>复利同样可能带来不利影响。</b>每年 1% 的费用，30 年后会使最终金额减少约四分之一。信用卡利息也按复利计算。通胀同样如此：按每年 2% 计算，约 36 年后资金的购买力将减少一半。",
+  "zh": "<b>复利同样可能带来不利影响。</b>每年 1% 的费用，30 年后会使最终金额减少约四分之一。信用卡利息也按复利计算。通胀也按复利累积：按每年 2% 计算，约 36 年后资金的购买力将减少一半。",
   "fr": "<b>La capitalisation joue aussi contre vous.</b> Des frais de 1 % par an retranchent environ le quart de ce que vous auriez eu après 30 ans. Les intérêts d’une carte de crédit se capitalisent aussi. L’inflation de même : à 2 % par an, l’argent perd la moitié de son pouvoir d’achat en environ 36 ans."
  },
  "gloss.why.compound.wrong1": {
@@ -3481,7 +3481,7 @@
  },
  "gloss.why.registered.p1": {
   "en": "All three answer one question: when is the tax paid?",
-  "zh": "这三种账户回答的是同一个问题：税在什么时候缴纳？",
+  "zh": "TFSA、RRSP 和 FHSA 回答的是同一个问题：何时缴税？",
   "fr": "Les trois répondent à une seule question : quand l’impôt est-il payé ?"
  },
  "gloss.why.registered.p2": {
@@ -3496,12 +3496,12 @@
  },
  "gloss.why.registered.p4": {
   "en": "<b>FHSA: never, if the money buys a first home.</b> It is deductible going in, like an RRSP, and tax-free coming out, like a TFSA. It is the only account with both, which is why it is limited to a first home, $8,000 a year and $40,000 in all.",
-  "zh": "<b>FHSA：如资金用于购买首套房，则始终无需缴税。</b>存入时可抵税，与 RRSP 相同；取出时免税，与 TFSA 相同。它是唯一同时具备这两项优惠的账户，因此仅限用于购买首套房，每年上限 $8,000，累计上限 $40,000。",
+  "zh": "<b>FHSA：如资金用于购买首套房，则始终无需缴税。</b>存入时可抵税，与 RRSP 相同；取出时免税，与 TFSA 相同。FHSA 是唯一同时具备两项优惠的账户，因此仅限用于购买首套房，每年上限 $8,000，累计上限 $40,000。",
   "fr": "<b>CELIAPP : jamais, si l’argent sert à acheter une première maison.</b> Les cotisations sont déductibles, comme dans un REER, et les retraits sont non imposables, comme dans un CELI. C’est le seul compte qui offre les deux avantages ; c’est pourquoi il est limité à une première maison, à 8 000 $ par an et à 40 000 $ au total."
  },
  "gloss.why.registered.p5": {
   "en": "<b>If the tax rate is the same at both ends, the TFSA and the RRSP come out identical.</b> Say you earn $1,000 and the tax rate is 30%. In a TFSA, $700 goes in, doubles to $1,400, and you take out $1,400. In an RRSP, $1,000 goes in, doubles to $2,000, and 30% is taxed on the way out: $1,400 again. The RRSP comes out ahead only when your rate on the way out is lower than your rate on the way in, and the TFSA comes out ahead when it is higher. (This assumes the RRSP’s tax refund is invested too.)",
-  "zh": "<b>如果存入和取出时的税率相同，TFSA 和 RRSP 的结果完全相同。</b>假设收入 $1,000，税率 30%。存入 TFSA 的是 $700，翻倍至 $1,400，取出 $1,400。存入 RRSP 的是 $1,000，翻倍至 $2,000，取出时缴纳 30% 的税：同样是 $1,400。只有取出时的税率低于存入时，RRSP 才更有利；取出时税率更高，则 TFSA 更有利。（此处假设 RRSP 带来的退税也用于投资。）",
+  "zh": "<b>如果存入和取出时的税率相同，TFSA 和 RRSP 的结果完全相同。</b>假设收入 $1,000，税率 30%。存入 TFSA 的是 $700，翻倍至 $1,400，取出 $1,400。存入 RRSP 的是 $1,000，翻倍至 $2,000，取出时缴纳 30% 的税：同样是 $1,400。只有取出时的税率低于存入时，RRSP 才更有利；取出时税率更高，则 TFSA 更有利。（以上计算假设 RRSP 带来的退税也用于投资。）",
   "fr": "<b>Si le taux d’imposition est le même à l’entrée et à la sortie, le CELI et le REER donnent exactement le même résultat.</b> Supposons que vous gagniez 1 000 $ et que le taux d’imposition soit de 30 %. Dans un CELI, vous versez 700 $, qui doublent à 1 400 $, et vous retirez 1 400 $. Dans un REER, vous versez 1 000 $, qui doublent à 2 000 $, et 30 % sont imposés à la sortie : encore 1 400 $. Le REER n’est avantageux que si votre taux à la sortie est plus bas qu’à l’entrée, et le CELI l’est s’il est plus élevé. (On suppose que le remboursement d’impôt du REER est aussi investi.)"
  },
  "gloss.why.registered.wrong1": {
@@ -3521,7 +3521,7 @@
  },
  "gloss.why.registered.wrong4": {
   "en": "FHSA room starts in the year you open the account. Earlier years do not count. FHSA money you do not use for a home can move to an RRSP without using RRSP room.",
-  "zh": "FHSA 额度从开户当年开始累积，此前的年份不计。未用于购房的 FHSA 资金可转入 RRSP，且不占用 RRSP 额度。",
+  "zh": "FHSA 额度从开户当年开始累积，开户前的年份不计。未用于购房的 FHSA 资金可转入 RRSP，且不占用 RRSP 额度。",
   "fr": "Les droits de cotisation au CELIAPP commencent l’année où vous ouvrez le compte. Les années antérieures ne comptent pas. L’argent du CELIAPP que vous n’utilisez pas pour une maison peut être transféré dans un REER sans utiliser de droits de cotisation au REER."
  },
  "gloss.why.registered.wrong5": {
@@ -3531,27 +3531,27 @@
  },
  "gloss.why.withdrawal.p1": {
   "en": "Why not just withdraw the average return? Because the average is not what a retiree lives through. Money taken out during a crash means selling low, and those shares are gone before the recovery comes. So the safe rate is set by the <b>worst years in history to start</b>, not by the average year. In US history, the worst were retirements that began in the late 1960s, just before a decade of high inflation.",
-  "zh": "为什么不直接按平均回报提取？因为退休者实际经历的并不是平均值。在市场大跌时取款意味着低价卖出，这些份额在市场回升之前就已不复存在。因此，安全提取率取决于<b>历史上最糟糕的起始年份</b>，而不是平均年份。在美国历史上，最糟糕的是始于 1960 年代末的退休，随后便是长达十年的高通胀。",
+  "zh": "为什么不直接按平均回报提取？因为退休者实际经历的并不是平均值。在市场大跌时取款意味着低价卖出，卖出的份额在市场回升之前就已不复存在。因此，安全提取率取决于<b>历史上最糟糕的起始年份</b>，而不是平均年份。在美国历史上，最糟糕的是始于 1960 年代末的退休，随后便是长达十年的高通胀。",
   "fr": "Pourquoi ne pas simplement retirer le rendement moyen ? Parce qu’un retraité ne vit pas la moyenne. Retirer de l’argent pendant un krach, c’est vendre à bas prix, et ces parts ont disparu avant que la reprise arrive. Le taux sécuritaire est donc fixé par les <b>pires années de l’histoire pour commencer</b>, et non par l’année moyenne. Dans l’histoire américaine, les pires ont été les retraites commencées à la fin des années 1960, juste avant une décennie de forte inflation."
  },
  "gloss.why.withdrawal.p2": {
   "en": "<b>The rule is about the first year.</b> You take 4% of the starting portfolio. After that you take the same dollar amount, raised with inflation, whatever markets do. It is not 4% of each year’s balance.",
-  "zh": "<b>这条法则针对的是第一年。</b>第一年提取起始投资组合的 4%。此后每年提取相同金额，并随通胀上调，不论市场表现如何。它不是每年余额的 4%。",
+  "zh": "<b>4% 法则针对的是第一年。</b>第一年提取起始投资组合的 4%。之后每年提取相同金额，并随通胀上调，不论市场表现如何。提取额不是每年余额的 4%。",
   "fr": "<b>La règle porte sur la première année.</b> Vous retirez 4 % du portefeuille de départ. Ensuite, vous retirez le même montant en dollars, indexé à l’inflation, quoi que fassent les marchés. Ce n’est pas 4 % du solde de chaque année."
  },
  "gloss.why.withdrawal.p3": {
   "en": "<b>Its limits.</b> It was tested on 30-year retirements, on a mix of US stocks and bonds, with no fees, using the history of one of the best-performing markets of the century. A longer retirement needs a lower rate: studies of 40- to 60-year retirements often land around 3–3.5%. ×25 is the same as 4%; ×30 is about 3.3%.",
-  "zh": "<b>局限性。</b>它基于 30 年的退休期测试，使用美国股票和债券的组合，不计费用，并采用上个世纪表现最好的市场之一的历史数据。退休期越长，提取率就要越低：针对 40 至 60 年退休期的研究，结果通常在 3–3.5% 左右。×25 相当于 4%；×30 约为 3.3%。",
+  "zh": "<b>局限性。</b>4% 法则基于 30 年的退休期测试，使用美国股票和债券的组合，不计费用，并采用上个世纪表现最好的市场之一的历史数据。退休期越长，提取率就要越低：针对 40 至 60 年退休期的研究，结果通常在 3–3.5% 左右。×25 相当于 4%；×30 约为 3.3%。",
   "fr": "<b>Ses limites.</b> Elle a été testée sur des retraites de 30 ans, avec un mélange d’actions et d’obligations américaines, sans frais, à partir de l’historique de l’un des marchés les plus performants du siècle. Une retraite plus longue exige un taux plus bas : les études portant sur des retraites de 40 à 60 ans aboutissent souvent à environ 3 à 3,5 %. ×25 équivaut à 4 % ; ×30, à environ 3,3 %."
  },
  "gloss.why.withdrawal.wrong1": {
   "en": "“4% lasts forever.” It was tested on 30 years.",
-  "zh": "“4% 可以永久维持。”它只针对 30 年进行了测试。",
+  "zh": "“4% 可以永久维持。”4% 法则只针对 30 年进行了测试。",
   "fr": "« Les 4 % durent indéfiniment. » La règle a été testée sur 30 ans."
  },
  "gloss.why.withdrawal.wrong2": {
   "en": "“The rule says the money runs out at 30 years.” In many past periods there was more left after 30 years than at the start. 4% is the rate that survived the worst periods.",
-  "zh": "“这条法则说资金在第 30 年会用完。”在过去的许多时期，30 年后剩余的资金比开始时还多。4% 是在最糟糕的时期也能维持下来的提取率。",
+  "zh": "“4% 法则表示资金在第 30 年会用完。”在过去的许多时期，30 年后剩余的资金比开始时还多。4% 是在最糟糕的时期也能维持下来的提取率。",
   "fr": "« La règle dit que l’argent s’épuise après 30 ans. » Dans bien des périodes passées, il restait plus d’argent après 30 ans qu’au départ. 4 % est le taux qui a résisté aux pires périodes."
  },
  "gloss.withdrawal_rate.def": {
@@ -3621,7 +3621,7 @@
  },
  "home.blank": {
   "en": "This folder is not set up yet, so the dashboard has no data.",
-  "zh": "这个文件夹尚未建账，看板上还没有数据。",
+  "zh": "当前文件夹尚未建账，看板暂无数据。",
   "fr": "Ce dossier n’est pas encore configuré ; le tableau de bord n’a donc aucune donnée."
  },
  "home.committed": {
@@ -3741,17 +3741,17 @@
  },
  "home.nw_gap_few": {
   "en": "{months} had no update, so the line is dashed across them.",
-  "zh": "{months}没有导入数据，这几个月以虚线表示。",
+  "zh": "{months}没有导入数据，以虚线表示。",
   "fr": "{months} n’ont eu aucune importation ; la ligne est donc pointillée sur ces mois."
  },
  "home.nw_gap_many": {
   "en": "{n} months had no update; the line is dashed across them.",
-  "zh": "有 {n} 个月没有导入数据，这些月份以虚线表示。",
+  "zh": "有 {n} 个月没有导入数据，以虚线表示。",
   "fr": "{n} mois n’ont eu aucune importation ; la ligne est pointillée sur ces mois."
  },
  "home.nw_gap_one": {
   "en": "{months} had no update, so the line is dashed across it.",
-  "zh": "{months}没有导入数据，该月以虚线表示。",
+  "zh": "{months}没有导入数据，以虚线表示。",
   "fr": "{months} n’a eu aucune importation ; la ligne est donc pointillée sur ce mois."
  },
  "home.nw_hollow": {
@@ -3776,7 +3776,7 @@
  },
  "home.nw_typed": {
   "en": "From the balances you typed. A statement adds spending and income.",
-  "zh": "依据手动填写的余额。导入对账单后显示消费与收入。",
+  "zh": "依据手动录入的余额。导入对账单后显示消费与收入。",
   "fr": "D’après les soldes que vous avez saisis. Un relevé ajoute les dépenses et les revenus."
  },
  "home.nw_up_since": {
@@ -3856,7 +3856,7 @@
  },
  "home.spent_sum_many_partial": {
   "en": "{n} purchases, and not every statement for it is in yet.",
-  "zh": "{n} 笔消费，该月对账单尚未收齐。",
+  "zh": "{n} 笔消费，当月对账单尚未收齐。",
   "fr": "{n} achats, et les relevés du mois ne sont pas encore tous arrivés."
  },
  "home.spent_sum_one": {
@@ -3871,7 +3871,7 @@
  },
  "home.spent_sum_one_partial": {
   "en": "{n} purchase, and not every statement for it is in yet.",
-  "zh": "{n} 笔消费，该月对账单尚未收齐。",
+  "zh": "{n} 笔消费，当月对账单尚未收齐。",
   "fr": "{n} achat, et les relevés du mois ne sont pas encore tous arrivés."
  },
  "home.subs_label": {
@@ -3916,7 +3916,7 @@
  },
  "home.yrs_label": {
   "en": "Years to financial independence",
-  "zh": "离财务自由几年",
+  "zh": "距财务自由的年数",
   "fr": "Années avant l’indépendance financière"
  },
  "home.yrs_link": {
@@ -4051,7 +4051,7 @@
  },
  "income.kept.too_few": {
   "en": "The average starts once there are three whole months.",
-  "zh": "满三个整月后显示平均。",
+  "zh": "满 3 个完整月份后显示平均值。",
   "fr": "La moyenne s’affiche à partir de trois mois complets."
  },
  "income.kept.th_month": {
@@ -4081,12 +4081,12 @@
  },
  "income.kept.avg_row": {
   "en": "Average of {n} whole months",
-  "zh": "平均（{n} 个整月）",
+  "zh": "平均（{n} 个完整月份）",
   "fr": "Moyenne sur {n} mois complets"
  },
  "income.kept.left_out": {
   "en": "Not counted: {months}. Only whole months with both income and spending in are.",
-  "zh": "{months}不算：只算收入和支出都齐全的整月。",
+  "zh": "{months}未计入：仅计入收入和支出均完整的月份。",
   "fr": "Non comptés : {months}. Seuls les mois complets avec revenus et dépenses le sont."
  },
  "income.label": {
@@ -4281,7 +4281,7 @@
  },
  "inv.donut_empty": {
   "en": "Nothing invested yet. Your first broker report fills this.",
-  "zh": "尚无投资。导入首份券商报表后，此处将显示内容。",
+  "zh": "尚无投资。导入首份券商报表后显示持仓分布。",
   "fr": "Aucun placement pour l’instant. Votre premier rapport de courtier remplira ce graphique."
  },
  "inv.grp_cash_broker": {
@@ -4301,7 +4301,7 @@
  },
  "inv.holdings_empty": {
   "en": "No positions yet. Your first broker report fills this table.",
-  "zh": "尚无持仓。导入首份券商报表后，此表将显示内容。",
+  "zh": "尚无持仓。导入首份券商报表后显示持仓明细。",
   "fr": "Aucune position pour l’instant. Votre premier rapport de courtier remplira ce tableau."
  },
  "inv.kind_bonds": {
@@ -4461,12 +4461,12 @@
  },
  "money.pension_note": {
   "en": "From {source}, in today’s dollars. From that age, it pays part of your spending and care, so less is withdrawn from your portfolio.",
-  "zh": "来源：{source}。按当前币值计算。从该年龄起，养老金支付部分支出和护理费用，从投资组合中提取的金额相应减少。",
+  "zh": "来源：{source}。按当前币值计算。从起领年龄起，养老金支付部分支出和护理费用，从投资组合中提取的金额相应减少。",
   "fr": "Selon {source}, en dollars d’aujourd’hui. À partir de cet âge, cette rente paie une partie de vos dépenses et de vos soins ; vous retirez donc moins de votre portefeuille."
  },
  "money.pension_note_dated": {
   "en": "From {source}, {date}, in today’s dollars. From that age, it pays part of your spending and care, so less is withdrawn from your portfolio.",
-  "zh": "来源：{source}（{date}）。按当前币值计算。从该年龄起，养老金支付部分支出和护理费用，从投资组合中提取的金额相应减少。",
+  "zh": "来源：{source}（{date}）。按当前币值计算。从起领年龄起，养老金支付部分支出和护理费用，从投资组合中提取的金额相应减少。",
   "fr": "Selon {source}, {date}, en dollars d’aujourd’hui. À partir de cet âge, cette rente paie une partie de vos dépenses et de vos soins ; vous retirez donc moins de votre portefeuille."
  },
  "money.pension_source_cpp": {
@@ -4496,12 +4496,12 @@
  },
  "money.pensions_not_counted_note": {
   "en": "CPP and OAS are not included in this plan yet. Once you add the age each starts and what it pays a month from then, in Settings, each pays part of your spending from that age.",
-  "zh": "CPP 和 OAS 尚未计入本计划。在「设置」中填上各自几岁开始领、那时每月发多少后，从那岁起支付部分支出。",
+  "zh": "CPP 和 OAS 尚未计入本计划。在「设置」中填写各自的起领年龄和每月金额后，养老金将从起领年龄起支付部分支出。",
   "fr": "Le RPC et la SV ne sont pas encore inclus dans ce plan. Une fois indiqués dans Réglages l’âge où chacun commence et son montant mensuel à partir de là, chacun paie une partie de vos dépenses dès cet âge."
  },
  "money.pensions_to_settings": {
   "en": "Add in Settings",
-  "zh": "去设置填写",
+  "zh": "前往设置填写",
   "fr": "Ajouter dans Réglages"
  },
  "money.pot": {
@@ -4571,7 +4571,7 @@
  },
  "nav.group_after_fire": {
   "en": "After FIRE",
-  "zh": "自由以后",
+  "zh": "财务自由后",
   "fr": "Après FIRE"
  },
  "nav.group_get_started": {
@@ -4586,7 +4586,7 @@
  },
  "nav.group_set_goal": {
   "en": "Set a goal",
-  "zh": "定目标",
+  "zh": "设定目标",
   "fr": "Fixer un objectif"
  },
  "nav.home": {
@@ -4671,7 +4671,7 @@
  },
  "nw.part.for_fire.def": {
   "en": "Money whose job is to grow until you stop working. FIRE progress is measured on this, whatever it holds today: stocks, bonds, or cash waiting to be invested.",
-  "zh": "用于长期增值、直到停止工作的资金。FIRE 进度以此计算，无论其当前持有的是股票、债券，还是待投资的现金。",
+  "zh": "用于长期增值、直到停止工作的资金。FIRE 进度按投资组合计算，无论当前持有的是股票、债券，还是待投资的现金。",
   "fr": "Argent destiné à fructifier jusqu’à ce que vous cessiez de travailler. La progression vers FIRE se mesure sur ce montant, quel que soit son contenu actuel : actions, obligations ou liquidités en attente d’être investies."
  },
  "nw.part.other": {
@@ -4701,7 +4701,7 @@
  },
  "nw.part.set_aside.def": {
   "en": "Money reserved for a goal, such as a first home or a trip. It is not counted in FIRE progress or in Cash to invest.",
-  "zh": "已指定用途的资金，例如首套房或旅行。它不计入 FIRE 进度，也不计入待投现金。",
+  "zh": "已指定用途的资金，例如首套房或旅行。不计入 FIRE 进度，也不计入待投现金。",
   "fr": "Argent réservé à un objectif, comme une première maison ou un voyage. Il n’est compté ni dans la progression vers FIRE ni dans les liquidités à investir."
  },
  "perf.against_benchmark": {
@@ -4806,7 +4806,7 @@
  },
  "perf.moved_in_since": {
   "en": "Moved in since",
-  "zh": "此后转入",
+  "zh": "期间转入",
   "fr": "Versé depuis"
  },
  "perf.moves_sum_many": {
@@ -4836,7 +4836,7 @@
  },
  "perf.same_money_sum": {
   "en": "{fund_name}. {why} Each deposit is counted as invested in this fund on the day it arrived at {broker}.",
-  "zh": "{fund_name}。{why}每笔资金按到达 {broker} 当天买入该基金计算。",
+  "zh": "{fund_name}。{why}每笔资金按到达 {broker} 当天买入基准基金计算。",
   "fr": "{fund_name}. {why} Chaque dépôt est considéré comme investi dans ce fonds le jour de son arrivée chez {broker}."
  },
  "perf.span_months": {
@@ -4881,12 +4881,12 @@
  },
  "port.pick_hint": {
   "en": "Click a slice or its name to list only the holdings in it.",
-  "zh": "点击环形图的某一块或其名称，下表只列出其中的持仓。",
+  "zh": "点击环形图的分块或图例名称，下表仅列出所选部分的持仓。",
   "fr": "Cliquez sur une part ou sur son nom pour n’afficher que les positions qu’elle contient."
  },
  "port.pick_only": {
   "en": "Only {name}",
-  "zh": "只看：{name}",
+  "zh": "仅显示：{name}",
   "fr": "Seulement : {name}"
  },
  "port.pick_clear": {
@@ -4961,12 +4961,12 @@
  },
  "set.about.ask": {
   "en": "You turned off checking for new versions in an earlier version, so Install new versions automatically (in Software Update) and Anonymous usage count are both off. Whether to turn them on is up to you.",
-  "zh": "你在之前的版本中关闭了「检查新版本」，因此「自动安装新版本」（位于「软件更新」）和「匿名使用统计」目前均处于关闭状态。是否打开，由你决定。",
+  "zh": "你在之前的版本中关闭了「检查新版本」，因此「自动安装新版本」（位于「软件更新」）和「匿名使用统计」目前均处于关闭状态。是否开启，由你决定。",
   "fr": "Vous avez désactivé la recherche de nouvelles versions dans une version antérieure ; « Installer automatiquement les nouvelles versions » (dans « Mise à jour du logiciel ») et « Comptage anonyme d’utilisation » sont donc tous deux désactivés. Libre à vous de les activer."
  },
  "set.about.by_hand": {
   "en": "This copy of FIRE Toad was not installed from the disk image, so a new version is downloaded by hand.",
-  "zh": "这一份 FIRE蛙 不是用安装包装的，新版本需要你自己下载。",
+  "zh": "当前的 FIRE蛙 并非通过安装包安装，新版本需手动下载。",
   "fr": "Cette copie de FIRE Toad n’a pas été installée à partir de l’image disque ; les nouvelles versions doivent donc être téléchargées manuellement."
  },
  "set.about.check": {
@@ -4976,7 +4976,7 @@
  },
  "set.about.check_why": {
   "en": "When a new version is out, it is downloaded and installed the next time you open FIRE Toad.",
-  "zh": "有新版本时自动下载，下次打开 FIRE蛙 时换成新版。",
+  "zh": "有新版本时自动下载，下次打开 FIRE蛙 时完成更新。",
   "fr": "Lorsqu’une nouvelle version paraît, elle est téléchargée, puis installée à la prochaine ouverture de FIRE Toad."
  },
  "set.about.count": {
@@ -4986,7 +4986,7 @@
  },
  "set.about.count_why": {
   "en": "Anonymously counts how many people use FIRE Toad, never who.",
-  "zh": "匿名统计有多少人在用 FIRE蛙，不记是谁。",
+  "zh": "匿名统计 FIRE蛙 的使用人数，不记录用户身份。",
   "fr": "Compte de façon anonyme combien de personnes utilisent FIRE Toad, sans jamais savoir qui."
  },
  "set.about.failed": {
@@ -5001,7 +5001,7 @@
  },
  "set.about.needs_app": {
   "en": "This switch works when this page is opened with the FIRE Toad app on your computer.",
-  "zh": "此开关仅在通过本机的 FIRE蛙 应用打开本页时可用。",
+  "zh": "「自动安装新版本」和「匿名使用统计」仅在通过本机的 FIRE蛙 应用打开本页时可用。",
   "fr": "Ce réglage fonctionne seulement si cette page est ouverte avec l’application FIRE Toad sur votre ordinateur."
  },
  "set.about.newer": {
@@ -5021,12 +5021,12 @@
  },
  "set.about.tell_btn": {
   "en": "Write an email",
-  "zh": "写邮件",
+  "zh": "发送邮件",
   "fr": "Écrire un courriel"
  },
  "set.about.tell_why": {
   "en": "A bank FIRE Toad can’t read, a number that doesn’t add up, or an idea. Your email app opens with the version filled in, and you see everything before it is sent.",
-  "zh": "读不了的银行、对不上的数字，或者一个想法。会打开你的邮件 app，版本号已经填好，发送前你能看到全部内容。",
+  "zh": "无法读取的银行文件、核对不一致的数字，或任何建议。将打开你的邮件应用，并已填好版本号；发送前可查看全部内容。",
   "fr": "Une banque que FIRE Toad ne sait pas lire, un chiffre qui ne concorde pas, une idée : votre application de courriel s’ouvre avec le numéro de version déjà inscrit, et vous voyez tout le contenu avant l’envoi."
  },
  "set.about.to_update": {
@@ -5056,7 +5056,7 @@
  },
  "set.about.toast_auto_unreached": {
   "en": "Automatic updates are on. This check did not get an answer; FIRE Toad checks again the next day it is opened.",
-  "zh": "已开启自动安装新版本。本次检查未能完成（无法连接），FIRE蛙 会在下一个打开的日子再次检查。",
+  "zh": "已开启自动安装新版本。本次检查未能完成（无法连接），FIRE蛙 将在下一个使用日再次检查。",
   "fr": "Les mises à jour automatiques sont activées. Cette vérification n’a reçu aucune réponse ; FIRE Toad vérifiera de nouveau le prochain jour où il sera ouvert."
  },
  "set.about.toast_count_off": {
@@ -5121,7 +5121,7 @@
  },
  "set.ai.key_deepseek": {
   "en": "Its servers are in China.",
-  "zh": "其服务器位于中国。",
+  "zh": "DeepSeek 的服务器位于中国。",
   "fr": "Ses serveurs sont situés en Chine."
  },
  "set.ai.key_from": {
@@ -5361,7 +5361,7 @@
  },
  "set.ctl_months": {
   "en": "{input_low} to {input_high} months",
-  "zh": "{input_low} 到 {input_high} 个月",
+  "zh": "{input_low} 至 {input_high} 个月",
   "fr": "{input_low} à {input_high} mois"
  },
  "set.ctl_percent": {
@@ -5381,17 +5381,17 @@
  },
  "set.pay_detail": {
   "en": "Worked out from each pay's breakdown. A new figure here clears the breakdown.",
-  "zh": "由每份工资的明细算出。在这里改，明细会清掉。",
+  "zh": "根据每份工资单的明细计算。直接修改将清除工资单明细。",
   "fr": "Calculé à partir du détail de chaque paie. Un nouveau montant ici efface ce détail."
  },
  "set.pay_confirm": {
   "en": "Change take-home pay a month to {value}? Each pay's breakdown (gross and deductions) will be cleared.",
-  "zh": "把每月税后收入改成 {value}？每份工资的明细（税前和扣款）会清掉。",
+  "zh": "将每月税后收入改为 {value}？每份工资单的明细（税前金额和扣款）将被清除。",
   "fr": "Changer le salaire net par mois à {value} ? Le détail de chaque paie (brut et retenues) sera effacé."
  },
  "set.locked": {
   "en": "Calculated from several lines in Budget. To change it, change those lines.",
-  "zh": "由月度计划中的几项合计得出。如需修改，请修改相应项目。",
+  "zh": "由月度计划中的各项合计得出。如需修改，请修改月度计划中的对应项目。",
   "fr": "Calculé à partir de plusieurs lignes du budget. Pour le modifier, modifiez ces lignes."
  },
  "set.mix_past": {
@@ -5416,7 +5416,7 @@
  },
  "set.privacy.line": {
   "en": "What FIRE Toad keeps on your Mac, the three features that can reach the internet and how to turn each off, and the public market data it fetches are all in {link}.",
-  "zh": "FIRE蛙在你 Mac 上保存什么、有哪三项功能会连接互联网以及如何关闭、会获取哪些公开的市场数据，都写在{link}里。",
+  "zh": "FIRE蛙 在你的 Mac 上保存哪些内容、哪三项功能会连接互联网及如何关闭、会获取哪些公开的市场数据，均详见{link}。",
   "fr": "Ce que FIRE Toad garde sur votre Mac, les trois fonctions qui peuvent accéder à Internet et comment désactiver chacune, et les données de marché publiques qu’il récupère : tout est expliqué dans {link}."
  },
  "set.privacy.name": {
@@ -5441,7 +5441,7 @@
  },
  "set.sec_numbers": {
   "en": "Your numbers",
-  "zh": "你定的数字",
+  "zh": "你设定的数字",
   "fr": "Vos chiffres"
  },
  "set.sec_update": {
@@ -5461,7 +5461,7 @@
  },
  "set.show_months": {
   "en": "{low} to {high} months",
-  "zh": "{low} 到 {high} 个月",
+  "zh": "{low} 至 {high} 个月",
   "fr": "{low} à {high} mois"
  },
  "set.show_percent": {
@@ -5471,17 +5471,17 @@
  },
  "set.bad_empty": {
   "en": "Enter a number. Not saved.",
-  "zh": "请填一个数字。未保存。",
+  "zh": "请输入数字。未保存。",
   "fr": "Saisissez un nombre. Non enregistré."
  },
  "set.bad_range": {
   "en": "Enter a number from {min} to {max}. Not saved.",
-  "zh": "请填 {min} 到 {max} 之间的数。未保存。",
+  "zh": "请输入 {min} 至 {max} 之间的数字。未保存。",
   "fr": "Saisissez un nombre de {min} à {max}. Non enregistré."
  },
  "set.bad_whole": {
   "en": "Enter a whole number from {min} to {max}. Not saved.",
-  "zh": "请填 {min} 到 {max} 之间的整数。未保存。",
+  "zh": "请输入 {min} 至 {max} 之间的整数。未保存。",
   "fr": "Saisissez un nombre entier de {min} à {max}. Non enregistré."
  },
  "set.toast_busy": {
@@ -5551,7 +5551,7 @@
  },
  "set.update.install_why": {
   "en": "FIRE Toad downloads the new version, verifies that it is signed by the same developer and notarized by Apple, then quits and opens again as the new version. If an import or a save is in progress, it waits until that finishes. Your data is kept.",
-  "zh": "FIRE蛙 将下载新版本，核验其开发者签名及 Apple 公证，随后自动关闭并以新版本重新打开。如有导入或保存正在进行，将待其完成后再更新。你的数据将完整保留。",
+  "zh": "FIRE蛙 将下载新版本，核验新版本的开发者签名及 Apple 公证，随后自动关闭并以新版本重新打开。如有导入或保存正在进行，将在完成后再更新。你的数据将完整保留。",
   "fr": "FIRE Toad télécharge la nouvelle version, vérifie qu’elle est signée par le même développeur et notarisée par Apple, puis se ferme et se rouvre dans la nouvelle version. Si une importation ou un enregistrement est en cours, il attend que l’opération se termine. Vos données sont conservées."
  },
  "set.update.installing_btn": {
@@ -5661,7 +5661,7 @@
  },
  "shell.header_typed": {
   "en": "From typed balances · no statement yet",
-  "zh": "手动填写的余额 · 尚无对账单",
+  "zh": "手动录入的余额 · 尚无对账单",
   "fr": "Soldes saisis · aucun relevé pour l’instant"
  },
  "shell.header_updated": {
@@ -5691,22 +5691,22 @@
  },
  "shell.month_missing_list": {
   "en": "Some statements for {month} have not arrived yet: {list}. The month's totals will increase when they arrive.",
-  "zh": "{month}的对账单尚未收齐：{list}。收齐后，该月合计会增加。",
+  "zh": "{month}的对账单尚未收齐：{list}。收齐后，当月合计将增加。",
   "fr": "Certains relevés de {month} ne sont pas encore arrivés : {list}. Les totaux du mois augmenteront à leur arrivée."
  },
  "shell.month_missing_nolist": {
   "en": "Not every statement for {month} is in yet. Its totals will rise.",
-  "zh": "{month}的对账单尚未收齐。收齐后，该月合计会增加。",
+  "zh": "{month}的对账单尚未收齐。收齐后，当月合计将增加。",
   "fr": "Les relevés de {month} ne sont pas tous arrivés. Ses totaux augmenteront."
  },
  "shell.month_still_going": {
   "en": "{month} is still going, so its totals will rise.",
-  "zh": "{month}尚未结束，该月合计还会增加。",
+  "zh": "{month}尚未结束，当月合计还会增加。",
   "fr": "{month} n’est pas terminé : ses totaux augmenteront."
  },
  "shell.nw_abroad_note": {
   "en": "{amount} of it is held abroad, converted at the {date} rate.",
-  "zh": "其中 {amount} 为境外资产，按 {date} 汇率换算。",
+  "zh": "含境外资产 {amount}，按 {date} 汇率换算。",
   "fr": "Dont {amount} détenus à l’étranger, convertis au taux du {date}."
  },
  "shell.nw_label": {
@@ -5836,7 +5836,7 @@
  },
  "spend.ins_subs_biggest": {
   "en": "<b>Subscriptions</b> cost {amount}, {pct}% of spending. The biggest is {brand}, at {brand_amount}.",
-  "zh": "<b>订阅</b>支出 {amount}，占总支出的 {pct}%。其中最高的是 {brand}，为 {brand_amount}。",
+  "zh": "<b>订阅</b>支出 {amount}，占总支出的 {pct}%。金额最高的是 {brand}，为 {brand_amount}。",
   "fr": "Les <b>abonnements</b> ont coûté {amount}, soit {pct} % des dépenses. Le plus élevé est {brand}, à {brand_amount}."
  },
  "spend.ins_top_cat": {
@@ -6176,7 +6176,7 @@
  },
  "upd.rec.j_already": {
   "en": "The {doc} statement to {upto} was already in the books; nothing was written twice.",
-  "zh": "截至 {upto}的 {doc} 对账单此前已入账，未重复录入。",
+  "zh": "截至 {upto}的 {doc} 对账单已入账，未重复录入。",
   "fr": "Le relevé {doc} jusqu’au {upto} était déjà comptabilisé ; rien n’a été inscrit en double."
  },
  "upd.rec.j_bill": {
@@ -6211,22 +6211,22 @@
  },
  "upd.rec.j_first_download": {
   "en": "{acct} had no balance in the books before this download; its rows start at {opening}, worked back from the {said} the app shows.",
-  "zh": "此前账上没有 {acct} 的余额；按银行 app 显示的 {said} 倒推，这批记录从 {opening} 起算。",
+  "zh": "{acct} 原无余额记录；按银行应用显示的 {said} 倒推，本次导入的记录从 {opening} 起算。",
   "fr": "{acct} n’avait aucun solde dans les comptes avant ce téléchargement ; ses lignes partent de {opening}, calculé à rebours à partir des {said} affichés par l’application."
  },
  "upd.rec.j_broker_added": {
   "en": "{acct} ({inst}) was not registered yet: it is added as a long-term investment. You can change what it is for on the Accounts page.",
-  "zh": "{acct}（{inst}）此前未登记，已作为长期投资加入。可在「账户」页更改用途。",
+  "zh": "{acct}（{inst}）原未登记，已作为长期投资加入。可在「账户」页更改用途。",
   "fr": "{acct} ({inst}) n’était pas encore répertorié : il est ajouté comme placement à long terme. Vous pouvez changer son usage dans la page Comptes."
  },
  "upd.rec.j_new_columns": {
   "en": "The activities export has new column(s), {cols}; they are kept, blank in the rows already in the books.",
-  "zh": "交易记录导出新增了列（{cols}），已一并保存；此前已入账的记录在这些列中留空。",
+  "zh": "交易记录导出新增了列（{cols}），已一并保存；原有记录的新增列留空。",
   "fr": "L’export des opérations contient de nouvelles colonnes ({cols}) ; elles sont conservées, vides pour les lignes déjà comptabilisées."
  },
  "upd.rec.j_repeated": {
   "en": "The {acct} rows of the {doc} file repeated {n} already in the books; they were left out.",
-  "zh": "{doc} 文件中 {acct} 的 {n} 笔记录此前已入账，未重复录入。",
+  "zh": "{doc} 文件中 {acct} 的 {n} 笔记录已入账，未重复录入。",
   "fr": "Les lignes {acct} du fichier {doc} reprenaient {n} opérations déjà comptabilisées ; elles ont été écartées."
  },
  "upd.rec.j_reward": {
@@ -6236,7 +6236,7 @@
  },
  "upd.rec.j_rows": {
   "en": "Filed {merchant} as {cat}, as its earlier charges were.",
-  "zh": "{merchant} 已归入{cat}，与其以往消费一致。",
+  "zh": "{merchant} 已归入{cat}，与 {merchant} 以往的消费一致。",
   "fr": "{merchant} a été classé dans {cat}, comme ses achats précédents."
  },
  "upd.rec.purchases": {
@@ -6251,32 +6251,32 @@
  },
  "upd.rec.unregistered_both_many": {
   "en": "Money moved to or from account …{acct} ({n} times, {amt_in} in and {amt_out} out), which is not one of your accounts. If it is yours, add it, so net worth counts it.",
-  "zh": "有资金进出账户 …{acct}（{n} 次，转入 {amt_in}，转出 {amt_out}），该账户不在您的账户中。如属于您，请添加该账户，以便计入净值。",
+  "zh": "账户 …{acct} 有资金进出（{n} 次，转入 {amt_in}，转出 {amt_out}），但尚未登记。如 …{acct} 是你的账户，请添加，以便计入净值。",
   "fr": "De l’argent a circulé vers ou depuis le compte …{acct} ({n} fois, {amt_in} en entrée et {amt_out} en sortie), qui ne fait pas partie de vos comptes. S’il vous appartient, ajoutez-le pour qu’il soit compté dans la valeur nette."
  },
  "upd.rec.unregistered_both_one": {
   "en": "Money moved to or from account …{acct} ({n} time, {amt_in} in and {amt_out} out), which is not one of your accounts. If it is yours, add it, so net worth counts it.",
-  "zh": "有资金进出账户 …{acct}（{n} 次，转入 {amt_in}，转出 {amt_out}），该账户不在您的账户中。如属于您，请添加该账户，以便计入净值。",
+  "zh": "账户 …{acct} 有资金进出（{n} 次，转入 {amt_in}，转出 {amt_out}），但尚未登记。如 …{acct} 是你的账户，请添加，以便计入净值。",
   "fr": "De l’argent a circulé vers ou depuis le compte …{acct} ({n} fois, {amt_in} en entrée et {amt_out} en sortie), qui ne fait pas partie de vos comptes. S’il vous appartient, ajoutez-le pour qu’il soit compté dans la valeur nette."
  },
  "upd.rec.unregistered_in_many": {
   "en": "Money moved to or from account …{acct} ({n} times, {amt_in} in), which is not one of your accounts. If it is yours, add it, so net worth counts it.",
-  "zh": "有资金进出账户 …{acct}（{n} 次，转入 {amt_in}），该账户不在您的账户中。如属于您，请添加该账户，以便计入净值。",
+  "zh": "账户 …{acct} 有资金进出（{n} 次，转入 {amt_in}），但尚未登记。如 …{acct} 是你的账户，请添加，以便计入净值。",
   "fr": "De l’argent a circulé vers ou depuis le compte …{acct} ({n} fois, {amt_in} en entrée), qui ne fait pas partie de vos comptes. S’il vous appartient, ajoutez-le pour qu’il soit compté dans la valeur nette."
  },
  "upd.rec.unregistered_in_one": {
   "en": "Money moved to or from account …{acct} ({n} time, {amt_in} in), which is not one of your accounts. If it is yours, add it, so net worth counts it.",
-  "zh": "有资金进出账户 …{acct}（{n} 次，转入 {amt_in}），该账户不在您的账户中。如属于您，请添加该账户，以便计入净值。",
+  "zh": "账户 …{acct} 有资金进出（{n} 次，转入 {amt_in}），但尚未登记。如 …{acct} 是你的账户，请添加，以便计入净值。",
   "fr": "De l’argent a circulé vers ou depuis le compte …{acct} ({n} fois, {amt_in} en entrée), qui ne fait pas partie de vos comptes. S’il vous appartient, ajoutez-le pour qu’il soit compté dans la valeur nette."
  },
  "upd.rec.unregistered_out_many": {
   "en": "Money moved to or from account …{acct} ({n} times, {amt_out} out), which is not one of your accounts. If it is yours, add it, so net worth counts it.",
-  "zh": "有资金进出账户 …{acct}（{n} 次，转出 {amt_out}），该账户不在您的账户中。如属于您，请添加该账户，以便计入净值。",
+  "zh": "账户 …{acct} 有资金进出（{n} 次，转出 {amt_out}），但尚未登记。如 …{acct} 是你的账户，请添加，以便计入净值。",
   "fr": "De l’argent a circulé vers ou depuis le compte …{acct} ({n} fois, {amt_out} en sortie), qui ne fait pas partie de vos comptes. S’il vous appartient, ajoutez-le pour qu’il soit compté dans la valeur nette."
  },
  "upd.rec.unregistered_out_one": {
   "en": "Money moved to or from account …{acct} ({n} time, {amt_out} out), which is not one of your accounts. If it is yours, add it, so net worth counts it.",
-  "zh": "有资金进出账户 …{acct}（{n} 次，转出 {amt_out}），该账户不在您的账户中。如属于您，请添加该账户，以便计入净值。",
+  "zh": "账户 …{acct} 有资金进出（{n} 次，转出 {amt_out}），但尚未登记。如 …{acct} 是你的账户，请添加，以便计入净值。",
   "fr": "De l’argent a circulé vers ou depuis le compte …{acct} ({n} fois, {amt_out} en sortie), qui ne fait pas partie de vos comptes. S’il vous appartient, ajoutez-le pour qu’il soit compté dans la valeur nette."
  },
  "acct.kind.Chequing": {
@@ -6366,12 +6366,12 @@
  },
  "ref.count_one": {
   "en": "1 purchase in all, {amount}, filed as {cat}",
-  "zh": "共 {n} 笔，{amount}，现在归为{cat}",
+  "zh": "共 {n} 笔，{amount}，当前归为{cat}",
   "fr": "1 achat en tout, {amount}, classé en {cat}"
  },
  "ref.count_many": {
   "en": "{n} purchases in all, {amount}, filed as {cat}",
-  "zh": "共 {n} 笔，{amount}，现在归为{cat}",
+  "zh": "共 {n} 笔，{amount}，当前归为{cat}",
   "fr": "{n} achats en tout, {amount}, classés en {cat}"
  },
  "ref.pick": {
@@ -6386,17 +6386,17 @@
  },
  "ref.do": {
   "en": "Move to {cat}",
-  "zh": "改成{cat}",
+  "zh": "改为{cat}",
   "fr": "Classer dans {cat}"
  },
  "ref.done_one": {
   "en": "Moved: 1 purchase",
-  "zh": "已改：{n} 笔",
+  "zh": "已更改 {n} 笔",
   "fr": "Reclassé : 1 achat"
  },
  "ref.done_many": {
   "en": "Moved: {n} purchases",
-  "zh": "已改：{n} 笔",
+  "zh": "已更改 {n} 笔",
   "fr": "Reclassés : {n} achats"
  },
  "acct.notmine_tied": {
