@@ -615,6 +615,13 @@ class App:
                     self.balance = {}             # said for this import, and written with it
                 return r
             return self.start_job("import", True, run)
+        # A look already running is the one the page follows (2026-12-22, testing main 329ba79):
+        # the page left while it ran (the dashboard, then Monthly import) or loaded again, and its
+        # second look was refused with 409, the page held on "Checking the files…" for good. A
+        # look with a balance said is a new look, and waits as any other run.
+        job = self.job
+        if balance is None and job is not None and not job.done.is_set() and job.verb == "import" and not job.write:
+            return job, None
         fp = self.look_fp()
 
         def look(say):
@@ -1467,7 +1474,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             else:
                 return self._not_found()
             if busy:
-                return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                # `said`: the same, in the app's language, for the page (panel.busy_said)
+                return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy,
+                                               "said": panel.busy_said(app.lang(), busy)}, t0)
             return self._json(202, True, job.public(), t0)
         except NotShown as e:
             return self._json(409, False, {"type": "NotShown", "text": str(e)}, t0)

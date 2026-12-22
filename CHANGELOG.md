@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Leaving step 2 while it checks the files no longer stops it.** Back on step 2 (or after
+  reloading), the page follows the check already running and shows what it found; it used to stay
+  on "Checking the files…" with a line in English. A task still running is named in your language.
+- **Step 2 names a broker's files in your language** ("持仓报告（10月7日）"), not only statements.
+- **A typed balance's date and the next import day are written as dates** ("截至 9月6日",
+  "下次导入日 1月1日"), as the rest of the page writes them.
 - **The monthly import is two steps, and ends where you import.** Step 2 is now "Check and
   import". When the import finishes, the month is said done right there, under the import's
   result, with "Open the dashboard" beside it; there is no "Continue" to a third step.

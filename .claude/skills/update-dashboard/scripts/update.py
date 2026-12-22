@@ -2041,7 +2041,10 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         for s in plan.stopped:
             say(f"  ✗ {s}")
     summary.update(later=plan.later, seen=plan.seen)
-    summary.update(files=plan.files, by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
+    # files_t: each file's key and values by position (strings.json upd.rec.f_*), so the panel
+    # says every kind in the user's language, not only a statement (2026-12-22: 「Holdings report
+    # of Oct 7」 on the Chinese page)
+    summary.update(files=plan.files, files_t=[plan.files_t.get(i) for i in range(len(plan.files))], by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
                    stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,
