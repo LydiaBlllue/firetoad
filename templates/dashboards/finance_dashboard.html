@@ -4602,6 +4602,19 @@ function nextImport(){
   return next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-"+String(next.getDate()).padStart(2,"0");
 }
 
+// Whether the month's import is due, by the app's own rule (panel.import_due): the import day of
+// this month has come (else last month's counts) and no import has run since. The header says
+// so instead of the next import day (2026-12-22, testing 329ba79: on Oct 8 with the import day
+// the 1st and the last import Sep 6, the sidebar's dot said the import was due while the header
+// said the next one was Nov 1).
+function importDue(){
+  const [y, m, d] = TODAY.split("-").map(Number);
+  const day = Math.min(Math.max(IMPORT_DAY || 1, 1), 28);
+  const start = d >= day ? new Date(y, m - 1, day) : new Date(y, m - 2, day);
+  const since = start.getFullYear()+"-"+String(start.getMonth()+1).padStart(2,"0")+"-"+String(start.getDate()).padStart(2,"0");
+  return !(IMPORTS || []).some(r => String(r.date || "").slice(0, 10) >= since);
+}
+
 // Three dates under the net worth, nothing else: the day every account's numbers are complete
 // to (the oldest of the newest statements, optional ones left out), the day of the last update
 // and the next import day (from the Updates page, 2026-12-10). What is missing or waiting is the
@@ -4621,7 +4634,7 @@ function headerLine(){
   return (req.length ? term("complete_to", T("shell.header_complete_to", {date: dLong(req[0])})) : "")
     + (req.length && last ? '<span class="gap"></span>' : "")
     + (last ? T("shell.header_updated", {date: dLong(last)}) : "")
-    + (last && IMPORT_DAY ? '<span class="hdr-next">' + T("shell.header_next", {date: dLong(nextImport())}) + '</span>' : "") + waiting;
+    + (last && IMPORT_DAY ? '<span class="hdr-next">' + (importDue() ? T("shell.import_due") : T("shell.header_next", {date: dLong(nextImport())})) + '</span>' : "") + waiting;
 }
 
 // A sentence an import wrote: by its key and values when the record carries them (records since

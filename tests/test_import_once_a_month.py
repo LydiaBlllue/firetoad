@@ -83,3 +83,35 @@ class Waits(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(__import__("shutil").which("node"), "needs node to run the page's function")
+class ThePageSaysTheSame(unittest.TestCase):
+    """The dashboard's header says the import is due by the app's own rule, so the header and the
+    sidebar's dot never say opposite things (2026-12-22, testing 329ba79: the dot said due, the
+    header "next import Nov 1"). The page's importDue() is run in node over a grid of days and
+    import days and held to panel.import_due."""
+
+    def test_the_page_s_import_due_is_the_app_s(self):
+        import json
+        import re
+        import subprocess
+        page = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"),
+                    encoding="utf-8").read()
+        fn = re.search(r"function importDue\(\)\{.*?\n\}", page, re.S).group(0)
+        self.assertIn("importDue() ? T(\"shell.import_due\")", page)
+        cases = []
+        for days in ([], ["2026-11-21"], ["2026-12-18"], ["2026-12-22"], ["2026-09-06"]):
+            for day in (1, 5, 20, 28, 31):
+                for today in ("2026-12-01", "2026-12-04", "2026-12-19", "2026-12-20", "2026-12-23",
+                              "2027-01-04", "2026-10-08"):
+                    cases.append({"days": days, "day": day, "today": today})
+        js = (fn + "\nlet TODAY, IMPORT_DAY, IMPORTS;\nconst out = " + json.dumps(cases)
+              + ".map(c => { TODAY = c.today; IMPORT_DAY = c.day; IMPORTS = c.days.map(d => ({date: d})); return importDue(); });\n"
+              "console.log(JSON.stringify(out));")
+        got = json.loads(subprocess.run(["node", "-e", js], capture_output=True, encoding="utf-8", check=True).stdout)
+        real = panel.import_days
+        self.addCleanup(setattr, panel, "import_days", real)
+        for c, g in zip(cases, got):
+            panel.import_days = lambda root, d=c["days"]: d
+            self.assertEqual(g, panel.import_due("/nowhere", {"today": c["today"], "importDay": c["day"]}), c)

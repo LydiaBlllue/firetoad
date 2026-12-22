@@ -39,6 +39,13 @@
   short, and naming what it means instead of pointing at it (改为 for 改成, 请输入 for 请填,
   完整月份 for 整月; the account, the month or the rule by name where a line said 该, 此 or 它).
   The few import notes that said 您 now say 你, as every other line does.
+- **Settings and the import's download steps are written Chinese too.** The names and lines
+  under Settings › Your numbers (「CPP：起领年龄」 for 「CPP：几岁开始领」, 「可自由支配、不分类别的每月额度」
+  for 「随便花、不分类别的额度」) and each bank's "how to get it" on the monthly import now read
+  like the rest of the app.
+- **The header no longer gives the next import day while this month's is due.** From the import
+  day until you import, the line under net worth says the month's import is due, as the dot beside
+  "Monthly import" does; it said the next import was a month away.
 
 ## 1.11.4 — 2026-12-18
 

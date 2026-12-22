@@ -49,7 +49,7 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 **推荐**：**OFX**：一次下载包含所有账户。如果你常收 e-Transfer，支票账户改用 PDF 对账单：它写着每笔是谁转的，就不用一笔笔回答。
 
 - ✓ PDF 对账单 · 支票、储蓄、Visa：网银 → Statements，每个账户每月一份 PDF — 按每份对账单印的合计核对。支票账户最好用这个：它写着 e-Transfer 是谁转的。
-- ✓ OFX / QFX 下载 · 支票、储蓄、Visa：Account Services → Download Transactions → Money，选日期范围，所有账户一个文件 — 按银行给的余额自己核对。不写 e-Transfer 是谁转的，所以每笔都要问。
+- ✓ OFX / QFX 下载 · 支票、储蓄、Visa：Account Services → Download Transactions → Money，选择日期范围，所有账户合为一个文件 — 按银行给的余额自己核对。不写 e-Transfer 是谁转的，所以每笔都要问。
 - ✓ CSV 下载 · 支票、储蓄、Visa：Download Transactions → Comma Delimited — 文件里没有余额：每月要报一次 app 上的余额。优先用 OFX。
 
 ### BMO
@@ -57,10 +57,10 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 **推荐**：支票、储蓄、美元账户用 **OFX**，一次下完。Mastercard 要在信用卡自己的页面单独下载：用 **CSV**（要报一次 app 上的余额）或 **PDF 对账单**（什么都不用报）。
 
 - ✓ PDF 对账单 · 支票、储蓄、Mastercard：网银 → Statements — 2026年10月起支票和储蓄合成一份对账单。
-- ✓ OFX / QFX 下载 · 支票、储蓄、美元账户：账户 → Transactions → Download → .ofx 格式，选两个日期之间（最多两个月） — 按银行给的余额自己核对。第一次 setup 会问文件里每个编号对应哪个账户。
-- ○ OFX / QFX 下载 · Mastercard：单独下载：信用卡自己的页面 → Download → .ofx 格式
-- ✓ CSV 下载 · 支票、储蓄、美元账户：账户 → Transactions → Download → .csv 格式，一次只下一个账户 — 文件里每个账户占一段，却没写哪段是哪个账户，所以有几个账户的文件会被拒。文件里也没有余额，要报一次 app 上的余额。优先用 OFX。
-- ✓ CSV 下载 · Mastercard：单独下载：信用卡自己的页面 → Download → .csv 格式 — 文件里没有余额，要报一次 app 上的余额。
+- ✓ OFX / QFX 下载 · 支票、储蓄、美元账户：账户 → Transactions → Download → .ofx 格式，选择起止日期（最长两个月） — 按银行给的余额自己核对。第一次 setup 会问文件里每个编号对应哪个账户。
+- ○ OFX / QFX 下载 · Mastercard：单独下载：信用卡页面 → Download → .ofx 格式
+- ✓ CSV 下载 · 支票、储蓄、美元账户：账户 → Transactions → Download → .csv 格式，每次下载一个账户 — 文件里每个账户占一段，却没写哪段是哪个账户，所以有几个账户的文件会被拒。文件里也没有余额，要报一次 app 上的余额。优先用 OFX。
+- ✓ CSV 下载 · Mastercard：单独下载：信用卡页面 → Download → .csv 格式 — 文件里没有余额，要报一次 app 上的余额。
 
 ### TD
 
@@ -89,7 +89,7 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 
 **推荐**：用网页版下载 **OFX**（app 里没有）；读不了再用 CSV。
 
-- ○ OFX / QFX 下载 · 支票、储蓄、信用卡：网页版（不是 app）→ 账户 → Download → QFX 或 Money
+- ○ OFX / QFX 下载 · 支票、储蓄、信用卡：网页版（非手机应用）→ 账户 → Download → QFX 或 Money
 - ○ CSV 下载 · 支票、储蓄、信用卡：网页版 → 账户 → Download → CSV
 
 ### Simplii
@@ -102,13 +102,13 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 
 **推荐**：**CSV**；第一次 setup 会和你一起认它的列。
 
-- ○ CSV 下载 · 储蓄：账户交易页 → 下载箭头 — 查不到它的列格式：setup 会和你一起看前几行，再起草对应表。
+- ○ CSV 下载 · 储蓄：账户交易页 → 下载图标 — 查不到它的列格式：setup 会和你一起看前几行，再起草对应表。
 
 ### 其他银行
 
 **推荐**：网银里有 Money 或 Quicken 下载，就用 **OFX**。没有的话用 **PDF 对账单**，由 Claude 手读。
 
-- ○ OFX / QFX 下载 · —：网银下载里的 Money 或 Quicken — OFX 是统一标准；对不上自己余额的文件会被拒，不会去猜。
+- ○ OFX / QFX 下载 · —：网银下载中的 Money 或 Quicken 格式 — OFX 是统一标准；对不上自己余额的文件会被拒，不会去猜。
 
 ## 券商：怎么导出
 
@@ -116,16 +116,16 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 
 **推荐**：每月导出 **CSV**：持仓、交易记录；有现金账户的，再导出它自己的交易记录，余额按 App 上显示的填。
 
-- ✓ 持仓导出（CSV） · TFSA、RRSP、FHSA、非注册、加密：在 App 里导出持仓报告（CSV） — 每个账户现在持有什么、按今天的价格值多少。
-- ✓ 交易记录导出（CSV） · TFSA、RRSP、FHSA、非注册、加密：在 App 里导出交易记录（CSV），选日期范围 — 存入、买入、卖出和分红；汇率也从这里取。
-- ✓ CSV 下载 · 支票账户、美元支票账户：在 App 里导出现金账户的交易记录（CSV） — 所有现金账户在同一个文件里；刷卡消费算支出，失败的转账不算。文件里没有余额，会问你 App 上显示的余额。
-- ✗ CSV 下载 · 信用卡：在 App 里导出信用卡交易记录（CSV） — 能认出，但还不读：还没见过有交易的文件。空文件会直接说明里面没有交易。
+- ✓ 持仓导出（CSV） · TFSA、RRSP、FHSA、非注册、加密：在应用中导出持仓报告（CSV） — 每个账户现在持有什么、按今天的价格值多少。
+- ✓ 交易记录导出（CSV） · TFSA、RRSP、FHSA、非注册、加密：在应用中导出交易记录（CSV），选择日期范围 — 存入、买入、卖出和分红；汇率也从这里取。
+- ✓ CSV 下载 · 支票账户、美元支票账户：在应用中导出现金账户的交易记录（CSV） — 所有现金账户在同一个文件里；刷卡消费算支出，失败的转账不算。文件里没有余额，会问你 App 上显示的余额。
+- ✗ CSV 下载 · 信用卡：在应用中导出信用卡交易记录（CSV） — 能认出，但还不读：还没见过有交易的文件。空文件会直接说明里面没有交易。
 
 ### Interactive Brokers
 
 **推荐**：每月下载 **Activity Statement（CSV）**，每个账户一份：持仓和每笔资金变动都在里面，不用先在 IBKR 里做任何设置。
 
-- ○ 活动报表（CSV） · 个人账户、TFSA、RRSP：网页版 → Performance & Reports → Statements → Activity → 选那个月 → CSV → Download — 每个账户一个文件，持仓和每笔资金变动都在里面；会对上它自己印的合计。已用一份只有现金的真实报表读过；持仓、买卖、分红按 IBKR 的说明读，还没见过真实文件。
+- ○ 活动报表（CSV） · 个人账户、TFSA、RRSP：网页版 → Performance & Reports → Statements → Activity → 选择月份 → CSV → Download — 每个账户一个文件，持仓和每笔资金变动都在里面；会对上它自己印的合计。已用一份只有现金的真实报表读过；持仓、买卖、分红按 IBKR 的说明读，还没见过真实文件。
 
 ### Questrade
 
