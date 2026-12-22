@@ -117,8 +117,12 @@ def typed_balance(lang, x, today):
     name = x.get("shown") or x.get("name") or ""
     where = (f'<small class="where">{e(t(lang, "capture_where", where=x["capture"]))}</small>'
              if x.get("capture") else "")
+    a = (x.get("asof") or "")[:10]
+    # the day as the rest of the panel says it, 「9月6日」, with the year when it is not this one's
+    # (2026-12-22, testing main: it read 「截至 2026-09-06」)
+    when = (day(lang, a) if a[:4] == str(today)[:4] else day_s(lang, a)) if re.match(r"\d{4}-\d{2}-\d{2}$", a) else (a or t(lang, "never"))
     return (f'<div class="bal"><b>{e(name)}</b>'
-            f'<small>{e(t(lang, "asof", date=x.get("asof") or t(lang, "never")))}</small>{where}'
+            f'<small>{e(t(lang, "asof", date=when))}</small>{where}'
             + balance_form(lang, x["account"], today) + '</div>')
 
 
@@ -878,6 +882,22 @@ def bars(view, lang="en"):
                    f'class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, STEPS + 1))
 
 
+VERBS = ("import", "answers", "balance", "account", "setup", "suggest", "sync", "rebuild")
+
+
+def verb_word(lang, verb, write=True):
+    """A run named in the page's language (2026-12-22: 「正在进行：import」): the look before an
+    import is "checking the files", a verb this table does not know is "another task"."""
+    if verb == "import" and not write:
+        return t(lang, "verb_look")
+    return t(lang, f"verb_{verb}") if verb in VERBS else t(lang, "verb_other")
+
+
+def busy_said(lang, verb):
+    """What a request refused while another run holds the folder says, in the page's language."""
+    return t(lang, "busy_wait", verb=verb_word(lang, verb))
+
+
 def cycle_start(day, today):
     """The day this month's import fell due: the import day of this month once it has come, else
     last month's. A day the profile does not hold is the 1st (settings.py `importDay`)."""
@@ -889,6 +909,14 @@ def cycle_start(day, today):
         return today.replace(day=day)
     y, m = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
     return datetime.date(y, m, day)
+
+
+def next_import_day(day, today):
+    """The next import day after today: this month's while it is still to come, else next
+    month's. What step 1 says once nothing is left to do."""
+    start = cycle_start(day, today)
+    y, m = (start.year, start.month + 1) if start.month < 12 else (start.year + 1, 1)
+    return datetime.date(y, m, start.day)
 
 
 def import_due(root, st):
@@ -1002,17 +1030,20 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     cur = current_step(st, q)
     view = VIEW_OF[cur]
     busy = tool_notice(lang, tool, root)
-    if job and not job.get("done"):
-        busy += f'<p class="busy">{e(t(lang, "running_busy", verb=job["verb"]))}</p>'
-    elif held:
-        busy += f'<p class="busy">{e(t(lang, "held", verb=held.get("verb"), since=held.get("since")))}</p>'
+    # a look running is the one this page follows (server.do_import): no line, the step says it
+    if job and not job.get("done") and not (job.get("verb") == "import" and not job.get("write")):
+        busy += f'<p class="busy">{e(t(lang, "running_busy", verb=verb_word(lang, job["verb"], job.get("write", True))))}</p>'
+    elif held and not (job and not job.get("done")):
+        busy += f'<p class="busy">{e(t(lang, "held", verb=verb_word(lang, held.get("verb")), since=held.get("since")))}</p>'
     need_html, need, more = need_table(lang, st, base)
     drop_html, in_folder, ready = drop_zone(lang, st, root)
-    day = st.get("importDay")
+    imp_day = st.get("importDay")
     v1_h = t(lang, "v1_h") if need or in_folder else t(lang, "v1_none_h")
     v1_s = t(lang, "v1_s") if need else (t(lang, "v1_none_s") if not in_folder else "")
-    if not need and not in_folder and day:
-        need_html += f'<table class="tbl"><tr><td>{e(t(lang, "v1_day"))}</td><td>{e(str(day))}</td></tr></table>'
+    if not need and not in_folder and imp_day:
+        # the date it next comes, 「1月1日」, not the bare day of the month (2026-12-22: 「下次导入日 1」)
+        nxt = next_import_day(imp_day, datetime.date.fromisoformat(st.get("today") or datetime.date.today().isoformat()))
+        need_html += f'<table class="tbl"><tr><td>{e(t(lang, "v1_day"))}</td><td>{e(day(lang, nxt.isoformat()))}</td></tr></table>'
     what = waiting_words(lang, items)
     v3_h = t(lang, "v3_h_n", what=what) if items else t(lang, "v3_none_h")
     v2_h = t(lang, "v2_h", n=ready) if ready else (v3_h if items else t(lang, "v2_none_h"))
