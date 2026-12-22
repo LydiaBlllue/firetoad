@@ -40,7 +40,8 @@ Every place money sits and every file that arrives is registered in
   on the page ("Income" for the ledger payroll lands in, "Spending", "Cash flow", "Repayments"
   for a counterparty's ledger); `ledger` names its CSV; `label` is what the Investing pages call
   it; `capture`, on an account read off a phone screenshot, says which app and page carries its
-  balance — the monthly import panel shows that line, so the user can take it without asking.
+  balance — the monthly import panel shows that line beside the account's typed balance, so the
+  user knows where to read it.
 - An account is shown by one name everywhere — its `name`, as typed and never translated, and
   the last four digits of its `id` ("Primary Chequing ·4471", `names.py` in the update-dashboard
   scripts). Spending rows, "complete to" and the statement gaps name an account by
@@ -111,15 +112,17 @@ The rules that follow, each with the checker that holds it:
 - **No back-edges.** Derived output is never an input: nothing reads `dashboards/` to learn a
   number. The page is the app's screen, and it may change data — but only by asking the app: one
   request to the script that owns the change (the table under *What the chat can change*), which
-  writes `findata/` and rebuilds. The page never writes a file itself (S15), and opened as a file
-  it only shows. Where the reader is — the open page, the month, a folded sidebar — is kept in
-  the browser, and is no data.
+  writes `findata/` and rebuilds. The page never writes a file itself (S15), and opened from disk
+  it is not drawn (DESIGN.md §4). Where the reader is — the open page, the month, a folded
+  sidebar — is kept in the page's address and, in the app, in `.firetoad/` (DESIGN.md §4); it is
+  no data.
 - **Access is by key, never by position.** `accounts.json` `key` is the join; the statement tag
   at the end of a ledger row points at the archive file; `filings.json` and `archive/` name each
   other (T2). Files may move, keys may not.
 - **The page opens with its data built in.** Constants are baked in at build time, so the file is
-  self-contained — it opens from disk, on the website and in a check with nothing running — and
-  every change to the data is a rebuild. Served by the app, the page takes the same values again
+  self-contained — it draws on the website and in a check with nothing running, and opened from
+  disk it shows only the line to open it in the app (DESIGN.md §4) — and every change to the data
+  is a rebuild. Served by the app, the page takes the same values again
   after a change it made (`GET /api/data`, `rebuild.derive`) and is drawn again where it is.
 - **Time is handled per layer**: facts by statement tag, history by update date, declarations by
   `asof` and the reason next to the value; derived has no time but "now".
@@ -150,8 +153,7 @@ report template are all in that file. **Do not work from memory.**
   for two accounts) or names a document nothing can read (a counterparty's ledger). Every door
   uses it — the import, preflight, the panel, `fetch.py`, the setup's reading — and each answer
   is kept in `.firetoad/identified.json` under the file's hash, so a file is read once and the
-  panel never reads a PDF itself (until 1.5.0 the panel went by the name alone, and listed a
-  user's 68 renamed files as not recognised while the import could name 47 of them). It also
+  panel never reads a PDF itself. It also
   fingerprints `inbox/` **and** `findata/` by content hash, because two different things move
   under a long run: a file *arrives* in inbox, or a file you already *read* changes behind you.
   The second cannot be grepped for — the file is right, the write is right, and the only thing

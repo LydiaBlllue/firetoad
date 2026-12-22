@@ -31,8 +31,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /                   the built dashboard, the static file it is
   GET  /panel              the monthly panel: Bring · Import · Questions · Result (panel.py)
   GET  /open               where the app opens (app.py, at launch and from the Dock): a redirect to the
-                           panel when panel.current_step says something is left to do, to the dashboard
-                           when it says done; a folder not set up goes to /panel, which is the setup
+                           panel when panel.import_waits says the month's import waits for the user, to
+                           the dashboard otherwise; a folder not set up goes to /panel, which is the setup
   GET  /api/status         status.run()                 the panel's rows
   GET  /api/questions      confirm.run()                the open items, numbered as confirm sees them
   POST /api/import         update.run(write=…)          starts the import as a job; lines on /api/events. Without
@@ -65,6 +65,9 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh" | "fr"…}         Settings › Language on the dashboard: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
+  POST /api/view           {"view": "p=set&ym=…"}       where the reader was on the dashboard, kept in
+                                                        .firetoad/settings.json and put into the page the next
+                                                        launch serves (App.with_view)
   POST /api/open-log       —                            shows the app's log in the file manager
   GET  /api/setup          wizard.state()               the setup screens, drafted from inbox/ (demo folders)
   POST /api/setup          wizard.apply(answers, write) the answers file, scaffold, rebuild, first import (a job)
@@ -86,6 +89,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /api/data           rebuild.derive               what the dashboard is built with, but its words: the page
                                                         takes it after a change and draws itself again in place
   GET  /api/events         server-sent events of the running job: line / done
+  GET  /api/done           panel.done_now                the end of the import just run, said on step 2
   GET  /api/job            the running or last job: its lines so far and, when done, its result
   GET  /api/ping           keeps the server alive
 
@@ -310,9 +314,11 @@ class App:
     def opens_on(self, q=None):
         """Where the app opens, as a path under the token (2026-12-04: a user with
         nothing to do was shown the panel's Done view, last month's import, at every launch).
-        The panel when something is left to do, the dashboard when nothing is — and "something
-        to do" is the panel's own judgement, panel.current_step on the same status and questions
-        /panel draws from; nothing here decides it a second time. Two things go to /panel
+        The panel when the month's import waits for the user, the dashboard otherwise — and
+        that is the panel's own judgement (panel.import_waits: files in inbox/ to import, or the
+        import day come with something left to do, current_step on the same status and
+        questions /panel draws from); nothing here decides it a second time. Mid-month the app
+        opens on the dashboard (2026-12-19, the maintainer: the import is once a month). Two things go to /panel
         whatever it says: a folder not set up, where /panel is the setup (or, after Skip, sends
         on to the empty dashboard); and a launch with a line of its own to say — the folder's
         data newer than the app, or its copy of the tool not the app's (panel.tool_notice) —
@@ -324,9 +330,15 @@ class App:
             return "/panel"
         if not self.notice_said and panel.tool_notice("en", self.tool):
             return "/panel"
-        if panel.current_step(self.do_status(), self.do_questions()) != 5:
+        if self.import_waits():
             return "/panel"
         return "/?lang=" + self.lang(q)
+
+    def import_waits(self):
+        """Whether the month's import waits for the user (panel.import_waits): where the app
+        opens, and the mark beside "Monthly import" on the dashboard (with_view)."""
+        st = self.do_status()
+        return panel.import_waits(self.root, st, self.do_questions())
 
     def dressed(self, page, lang):
         """A page as it is sent: the launch's toast (launch_toast) and the bug flag (panel.bug_flag)
@@ -1048,6 +1060,57 @@ class App:
         log.info("setup %s", "skipped" if skip else "asked for again")
         return {"skipped": skip}
 
+    # Where the reader was on the dashboard — the page, the month, the sidebar folded, the ages on
+    # Drawdown (2026-12-18). The page keeps it in its address and in the browser's storage, and a
+    # browser keeps that storage per address: the app takes a free port at every launch, so every
+    # launch was a new address and opened on Home. So the app keeps it, under "view" in
+    # .firetoad/settings.json, as the page wrote it (its own "#…" string, without the #), and puts
+    # it into the dashboard as it is sent (with_view). Not data: findata/ is not touched.
+    VIEW = re.compile(r"[A-Za-z0-9_.~*'()!%=&-]{0,4000}")
+
+    def view(self):
+        try:
+            with open(self._settings_file(), encoding="utf-8") as fh:
+                v = json.load(fh).get("view")
+        except (OSError, ValueError, AttributeError):
+            return ""
+        return v if isinstance(v, str) and self.VIEW.fullmatch(v) else ""
+
+    def do_view(self, view):
+        if not isinstance(view, str) or not self.VIEW.fullmatch(view):
+            raise ValueError("view must be the page's own address state, at most 4000 characters")
+        if view == self.view():
+            return {"view": view}
+        sp = self._settings_file()
+        try:
+            with open(sp, encoding="utf-8") as fh:
+                allset = json.load(fh)
+        except (OSError, ValueError):
+            allset = {}
+        allset["view"] = view
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        tmp = sp + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(allset, fh, indent=2, ensure_ascii=False)
+        layout.replace(tmp, sp)
+        return {"view": view}
+
+    def with_view(self, page):
+        """The dashboard as it is sent, with the view kept last time before its first script, and
+        whether the month's import waits (import_waits), which marks "Monthly import"."""
+        html = page.decode("utf-8") if isinstance(page, bytes) else page
+        at = html.find("<script")
+        v = self.view()
+        try:
+            due = self.import_waits()
+        except Exception:                       # the mark is a hint: a folder it cannot read has none
+            log.exception("import_waits")
+            due = False
+        if at < 0 or not (v or due):
+            return page
+        said = ("window.FIRETOAD_VIEW = " + json.dumps(v) + ";" if v else "") + ("window.FIRETOAD_DUE = true;" if due else "")
+        return html[:at] + "<script>" + said + "</script>\n" + html[at:]
+
     def do_setup(self, answers):
         if not isinstance(answers, dict):
             raise ValueError("answers has to be an object")
@@ -1203,7 +1266,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 # browser. The page never has the choice built in (DESIGN.md §5b″).
                 if not languages.known(q.get("lang", [None])[0]):
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
-                return self._send(200, app.dressed(open(p, "rb").read(), q["lang"][0]))
+                return self._send(200, app.dressed(app.with_view(open(p, "rb").read()), q["lang"][0]))
             if path == "/open":
                 return self._send(302, b"", extra=(("Location", app.base + app.opens_on(q)),))
             if path == "/panel" and app.is_demo():
@@ -1242,6 +1305,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not look:
                     return self._json(409, False, {"type": "NoLook", "text": "the folder changed since the look: look again"}, t0)
                 return self._json(200, True, panel.qdata(look.get("questions"), app.lang(q), panel.doc_names(app.root), app.root), t0)
+            if path == "/api/done":
+                # the end of the import just run, said on its own step (panel.done_now)
+                lang = app.lang(q)
+                return self._json(200, True, {"head": panel.done_now(lang, app.root, app.do_status(), app.last_import(), app.base,
+                                                                      app.job.public() if app.job else None)}, t0)
             if path == "/api/job":
                 return self._json(200, True, app.job.public() if app.job else None, t0)
             if path == "/api/data":
@@ -1360,6 +1428,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
                     return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused")}, t0)
                 return self._json(200, True, verbs.public(res), t0)
+            elif path == "/api/view":
+                return self._json(200, True, app.do_view(body.get("view")), t0)
             elif path == "/api/lang":
                 if not languages.known(body.get("lang")):
                     raise ValueError("lang must be one of " + ", ".join(languages.CODES))

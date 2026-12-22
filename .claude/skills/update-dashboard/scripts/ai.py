@@ -79,6 +79,9 @@ MAX_PER_IMPORT = 50
 # ceiling, not a cost — only what the model writes is billed — so it is generous: an answer cut
 # off at the ceiling is the failure to avoid (it used to yield no suggestion and no word of why).
 ANSWER_TOKENS = 2000
+# The token counts of the last reply (`usage`, numbers only), for ai.jsonl: what a request costs
+# can then be read per import, and every setting above measured against it.
+LAST_USAGE = {}
 
 
 def budget(n=1):
@@ -340,9 +343,13 @@ def openai_body(model, system, user, max_tokens):
 
 
 def _ask(url, headers, body):
-    """_post, with a failure turned into Failed and its reason."""
+    """_post, with a failure turned into Failed and its reason; the reply's token counts kept
+    in LAST_USAGE."""
+    LAST_USAGE.clear()
     try:
-        return _post(url, headers, body)
+        out = _post(url, headers, body)
+        LAST_USAGE.update({k: v for k, v in (out.get("usage") or {}).items() if isinstance(v, int)})
+        return out
     except urllib.error.HTTPError as e:
         try:
             text = e.read().decode("utf-8", "replace")[:2000]
@@ -353,16 +360,22 @@ def _ask(url, headers, body):
         raise Failed("network", type(e).__name__) from None
 
 
-def exchange(root, system, user, max_tokens=ANSWER_TOKENS):
+def exchange(root, system, user, max_tokens=ANSWER_TOKENS, fmt=None):
     """(reply, cut): the model's reply to one exchange, and whether it stopped at the ceiling
-    with more to say. Raises Failed. Only the request's shape differs by service."""
+    with more to say. Raises Failed. Only the request's shape differs by service. `fmt`, a
+    structured-output format, is sent on the Claude route only."""
     p, spec, base, model = _target(root)
     key = key_get(root, p) if spec["key"] else None
     if spec["key"] and not key:
         raise Failed("key", f"no key stored for {p}")
     if spec["kind"] == "anthropic":
         out = _ask(base + "/v1/messages", {"x-api-key": key, "anthropic-version": "2023-06-01"},
-                   {"model": model, "max_tokens": max_tokens, "system": system, "messages": [{"role": "user", "content": user}]})
+                   {"model": model, "max_tokens": max_tokens, "system": system, "messages": [{"role": "user", "content": user}],
+                    **({"output_config": {"format": fmt}} if fmt else {})})
+        if out.get("stop_reason") == "refusal":
+            # the model's safety classifiers declined (HTTP 200, no server-side fallback on this
+            # model): a failure with its category in the log, never an empty answer
+            raise Failed("error", f"refusal {(out.get('stop_details') or {}).get('category') or ''}".strip())
         text = "".join(b.get("text", "") for b in out.get("content", []) if b.get("type") == "text").strip()
         return text, out.get("stop_reason") == "max_tokens"
     headers = {"Authorization": f"Bearer {key}"} if key else {}
@@ -414,6 +427,16 @@ SYSTEM = ("You file a merchant string from a bank statement into exactly one spe
 SYSTEM_MANY = ("You file merchant strings from a bank statement into spending categories. For each numbered "
                "merchant, choose exactly one category from: " + ", ".join(CATEGORIES) + ". "
                'Answer with JSON only, the number to the category: {"1": "Dining", "2": "Grocery"}.')
+
+
+def many_format(n):
+    """The batch answer's shape on the Claude route (structured outputs): each merchant's number to
+    one of the fifteen, every number present, nothing else. Other services keep parse_many's
+    readings of free text."""
+    one = {"type": "string", "enum": list(CATEGORIES)}
+    keys = [str(i) for i in range(1, n + 1)]
+    return {"type": "json_schema", "schema": {"type": "object", "properties": {k: one for k in keys},
+                                              "required": keys, "additionalProperties": False}}
 
 
 def many_prompt(merchants):
@@ -497,7 +520,7 @@ def categorise(root, merchant):
         return None, "error"
     cat = pick_category(reply)
     _log(root, {"fn": "categorise", "service": p, "sent": sent, "got": reply, "found": {merchant: cat} if cat else {},
-                "took": round(time.monotonic() - t0, 2)})
+                "took": round(time.monotonic() - t0, 2), **({"usage": dict(LAST_USAGE)} if LAST_USAGE else {})})
     if cat:
         cache[merchant] = cat
         _cache_save(root, cache)
@@ -540,7 +563,8 @@ def suggest_many(root, merchants):
                 c = pick_category(reply)
                 found = {group[0]: c} if c else {}
             else:
-                reply, cut = exchange(root, SYSTEM_MANY, many_prompt(group), budget(len(group)))
+                reply, cut = exchange(root, SYSTEM_MANY, many_prompt(group), budget(len(group)),
+                                      fmt=many_format(len(group)) if spec["kind"] == "anthropic" else None)
                 found = {group[i - 1]: c for i, c in parse_many(reply, len(group)).items()}
         except ERRORS as e:
             _log(root, {"fn": "suggest", "service": p, "sent": sent, "error": f"{type(e).__name__}: {e}", "why": why_of(e),
@@ -548,7 +572,7 @@ def suggest_many(root, merchants):
             info["error"] = why_of(e)
             break                               # never retried: the rest are asked without a suggestion
         _log(root, {"fn": "suggest", "service": p, "sent": sent, "got": reply, "found": found, "took": round(time.monotonic() - t0, 2),
-                    **({"cut": True} if cut else {})})
+                    **({"cut": True} if cut else {}), **({"usage": dict(LAST_USAGE)} if LAST_USAGE else {})})
         info["cut"] = info["cut"] or cut
         # a reply cut short answered only the merchants it got to: the others can be asked again
         info["answered"] += [m for m in group if not cut or m in found]

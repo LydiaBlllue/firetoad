@@ -1,6 +1,6 @@
 ---
 name: local-app
-description: Open FIRE Toad in the browser without Claude — start the local app (python3 app.py), which serves the built dashboard and the monthly panel (Bring · Import · Questions · Result) on 127.0.0.1 and runs the same scripts the import skills run. Use when the user says "open the app", "start the local app", 打开本地应用, 不用 Claude 打开面板, or asks how someone without a Claude plan runs their workspace.
+description: Open FIRE Toad in the browser without Claude — start the local app (python3 app.py), which serves the built dashboard and the monthly panel (Get the files · Check · Done) on 127.0.0.1 and runs the same scripts the import skills run. Use when the user says "open the app", "start the local app", 打开本地应用, 不用 Claude 打开面板, or asks how someone without a Claude plan runs their workspace.
 ---
 
 # The local app — the second door
@@ -23,20 +23,14 @@ copy of the tool with its own (`app.py` `tool_state`, sync.py's rules): a folder
 is brought up to the app's version by the packaged app itself, silently (it never touches data; run
 as `python3 app.py` it is an *Update* button on the panel), a folder whose data is a newer shape than the
 app builds is shown and **not written to** until the app is updated. Inside the app there is no
-`python3`: the app's own binary runs the core's scripts when the core calls them. It picks a free port on `127.0.0.1`, prints an address with a
+`python3`: the core's scripts run inside the app's own process, never as a second Python. It picks a free port on `127.0.0.1`, prints an address with a
 fresh token in it, opens the panel in the system browser, and exits by itself five minutes after
 the last tab is closed. `--no-browser` prints the address only; `--port N` fixes the port.
 
-**Since 2026-11-12 the panel shows one step at a time, four views** (get the files, import,
-categorize, done — `panel.py`'s docstring and DESIGN.md 6a; the description below is the
-five-step page it replaced, and its states are still the ones `current_step` knows).
-**The panel was five numbered steps in the user's language** (2026-11-07, after the user could
-not tell what the first version wanted): 1 get this month's files (one row per thing, a plain
-state — still missing · in inbox · up to date — and *How do I get it?* folded under each missing
-one: the bank's own download path from `parsers/support.py`, the app page for a screenshot, a
-field for a number) · 2 put them here · 3 import (look first, then import) · 4 answer a few
-questions · 5 done. A strip at the top lights the current step and one line says what to do
-next. Every sentence is in `scripts/strings.py`, one column per language in
+**The panel shows one step at a time under a three-part bar — Get the files · Check · Done**
+(`strings.py` `v_name_*`; its views are in `panel.py`'s docstring and DESIGN.md 6a). Each missing
+thing is a row with *How do I get it?* folded under it, read from `parsers/support.py`; the
+questions an import raises are answered on Check, before it writes. Every sentence is in `scripts/strings.py`, one column per language in
 `update-dashboard/scripts/languages.py`; the page speaks `?lang=` (remembered in
 .firetoad/settings.json), else the system's first full language, else English
 (`languages.choose`). The language is chosen under Settings › Language on the dashboard; the panel
@@ -53,13 +47,14 @@ spending (`POST /api/refile`, a look and then the write); `confirm.py --refile
 What the panel can do today (1b + 1c): show what is left to bring (the rows `status.py`
 draws); take files dropped onto it into `inbox/` under their own names, each named by its contents
 (`identify.py`) in the background — the panel shows *reading…* until it is, and never reads a
-PDF itself; a file nothing names gets a question beside it — which account it is, or not to be
-imported — and the answer is kept by the file's hash (`POST /api/identify`); run the import as a dry run, answer its questions with pills on the same step, and
+PDF itself; a file nothing names gets a question beside it — which account it is — and the answer is kept
+by the file's hash (`POST /api/identify`), or *Remove* takes it to the computer's Trash
+(`trash.py`, `POST /api/trash`); run the import as a dry run, answer its questions with pills on the same step, and
 then run it for real — the files and the answers in one write — with its lines streaming in;
 answer the questions an earlier import left and save them all at once; type a balance no file carries (`balance.py` behind it — banks.json and foreign.json
 rows with no ledger; the register's copy follows — an account kept from a phone app's screen,
 `capture`, is typed the same way: the app reads no screenshot and takes no picture, 2026-12-18);
-open the inbox folder; attach a file nobody can name to an account typed at setup, the user choosing
+attach a file nobody can name to an account typed at setup, the user choosing
 which or a new account (`add_account.py`, 2026-11-29: `GET /api/account` lists the typed
 accounts it could be, `POST /api/account` does what was chosen and imports it, saying the
 statement's balance, the typed one and the difference); and show the last import's result. **A fresh folder gets the
@@ -98,8 +93,9 @@ What it cannot yet: download a statement (the user does that, or this chat does 
   409 and the panel says what is running. A run from this chat while the app imports would race
   it — look for the lock file first.
 - **Loopback only, token in the path, no CORS.** A wrong token is 404.
-- **It never edits the page.** The import rebuilds through `rebuild.py` as it always did; the
-  browser reloads the static file.
+- **It never edits the page.** The import rebuilds through `rebuild.py`; a page the app serves
+  then takes the new values from `GET /api/data` and draws itself again where it is, reloaded
+  only when the app cannot answer.
 - Logs: the app.log file under .firetoad/log/ in the workspace, nothing in the repository (both are gitignored).
 - **The build carries no workspace.** The build script refuses a checkout whose `findata/` is
   not the demo's, and bundles only what `tools/sync.py` copies. Without `--sign`

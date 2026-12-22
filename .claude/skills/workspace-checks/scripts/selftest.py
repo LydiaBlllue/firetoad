@@ -607,6 +607,10 @@ def m_render_account_by_key(r):
 def m_render_side_no_strip(r):
     # the sidebar's toggle is pressed and nothing folds: the column stays 210px and the content as narrow
     edit(r, main_dash(r), lambda s: s.replace("body.side-mini .side{width:64px;", "body.side-mini .side{width:238px;", 1))
+def m_render_file_drawn(r):
+    # the page opened from disk is drawn again, numbers and all, instead of the line to open the app
+    edit(r, main_dash(r), lambda s: s.replace('GATE = !servedByApp && !(PROFILE.demo && location.protocol.startsWith("http"));',
+                                              "GATE = false;", 1))
 def m_render_strip_unnamed(r):
     # folded, the toad shows no words and nothing names it: a screen reader says "button"
     edit(r, main_dash(r), lambda s: s.replace('[[$("brand"), T("nav.home")], [tp,', '[[tp,', 1))
@@ -736,6 +740,7 @@ CASES = [
     ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),
     ("R12", "the sidebar does not fold to a strip",          m_render_side_no_strip, "render"),
     ("R12", "a button in the strip has no name",            m_render_strip_unnamed, "render"),
+    ("R13", "the page drawn when opened from disk",          m_render_file_drawn,    "render"),
     ("L1", "the page capped on body, not on the column",      m_design_body_capped, "dash"),
     ("R2", "the sidebar off the window's edge in full screen", m_render_side_off_edge, "render"),
     ("R2", "the column's scrollbar over the header",          m_render_scrollbar_over_head, "render"),
@@ -3851,18 +3856,9 @@ def panel_stays_check(root, base):
                 pg.locator('.card.view.show [data-go="2"]').click(); pg.wait_for_timeout(600)
                 if shown() != 2 or (waiting() and looks):
                     bad.append("the look before the import started while files were still being read" if looks else f"the button to step 2 led to step {shown()}")
-                # 3. on step 3 while files are read: when the reading ends nothing moves and nothing loads
-                pg.locator('#bars a[data-go="3"]').click(); n3 = loads[0]
-                for _ in range(120):
-                    if not pending():
-                        break
-                    pg.wait_for_timeout(500)
-                pg.wait_for_timeout(3500)                  # two turns of the page's own poll
-                if shown() != 3 or loads[0] != n3:
-                    bad.append(f"the reading ended while the user was on step 3: the page is on step {shown()}"
-                               + (", loaded again" if loads[0] != n3 else ""))
-                # 4. back to step 2 by the bar: the page loads again there, looks, and offers Import
-                pg.locator('#bars a[data-go="2"]').click()
+                # 3. the reading ends while the user is on step 2: the page loads again there, looks,
+                #    and offers Import (Done is no step of the bar since 2026-12-19, so no step is
+                #    left where the reading could end unseen)
                 try:
                     pg.wait_for_selector("#go", state="visible", timeout=180000)
                 except Exception:
@@ -3871,8 +3867,9 @@ def panel_stays_check(root, base):
                 if shown() != 2 or waiting():
                     bad.append(f"after the reading, step 2 by the bar shows step {shown()} with {waiting()} file(s) still marked as being read")
                 # 5. the import: while it runs no press changes the step (Import and the bar pressed in
-                #    one breath, so the run cannot have ended in between); then its result stays,
-                #    with the way on under it, until that is pressed
+                #    one breath, so the run cannot have ended in between); then its result stays on
+                #    step 2, with the month said done above it and the dashboard under it (2026-12-19:
+                #    no Continue to a Done step)
                 # the heading says the stage, and counts the files that are filed (2026-12-07)
                 heading = lambda: pg.evaluate("() => document.getElementById('v2h').textContent")
                 arch = os.path.join(ws, "archive"); filed0 = len(os.listdir(arch)) if os.path.isdir(arch) else 0
@@ -3880,16 +3877,17 @@ def panel_stays_check(root, base):
                 n_in, files_word = (int(m_h.group(1)), m_h.group(2)) if m_h else (0, "files")
                 if not m_h or (n_in == 1) != (files_word == "file"):
                     bad.append(f"before the import the heading of step 2 says {heading()!r}")
-                during, h_run = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"3\"]').click();"
+                during, h_run = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"1\"]').click();"
                                      " return [+document.querySelector('.card.view.show').getAttribute('data-view'), document.getElementById('v2h').textContent]; }")
                 if during != 2:
                     bad.append(f"the bar pressed while the import ran led to step {during}")
                 if h_run != f"Importing {n_in} {files_word}\u2026":
                     bad.append(f"while the import ran the heading of step 2 said {h_run!r}")
                 try:
-                    pg.wait_for_selector("#goon", state="visible", timeout=300000)
+                    pg.wait_for_selector("#todash", state="visible", timeout=300000)
+                    pg.wait_for_selector("#endhd [data-check-done]", timeout=20000)
                 except Exception:
-                    bad.append("the import did not end with its result and a way on under it")
+                    bad.append("the import did not end with its result, the month said done, and the way to the dashboard under it")
             if not bad:
                 filed = len(os.listdir(arch)) - filed0
                 if heading() != f"{n_in} {files_word} imported" or filed != n_in:
@@ -3900,11 +3898,14 @@ def panel_stays_check(root, base):
                     bad.append(f"three seconds after the import the page is on step {shown()}"
                                + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator("[data-check-result] > *").count() else ", the result gone"))
                 left = len(os.listdir(inbox))
-                pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
+                if pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.className).join(',')") != "done,done":
+                    bad.append("after the import the bar does not show both steps done")
+                # 6. the page loaded again, whatever for (Back from the dashboard, a balance saved): Done,
+                #    the end of the import, not step 2 again with nothing to import
                 want = 3          # Done: the questions were answered before the import (2026-12-10)
+                pg.reload(); pg.wait_for_selector(".card.view.show")
                 if shown() != want:
-                    bad.append(f"the way on after the import led to step {shown()}, not {want}")
-                # 6. the page loaded again, whatever for (Back from the dashboard, a balance saved): the same step
+                    bad.append(f"the page loaded again after the import on step {shown()}, not Done")
                 pg.reload(); pg.wait_for_selector(".card.view.show")
                 if shown() != want:
                     bad.append(f"the page loaded again on step {shown()}, not the step it was on ({want})")
@@ -3926,7 +3927,7 @@ def panel_stays_check(root, base):
     if bad:
         return ["  ✗ panel stays put: " + "; ".join(bad)]
     return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
-            "the reading ending moved nothing under a user on step 3; the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
+            "the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed on step 2 with the month said done and the way to the dashboard; "
             "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
 
 
@@ -3994,14 +3995,14 @@ def panel_words_check(root, base):
             text = lambda sel: pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; }", sel)
             pg.goto(url + "/panel?lang=en#v1"); pg.wait_for_selector(".card.view.show")
             # 1. the line over the card names the step; each segment of the bar is named
-            if text("#stepof") != "Step 1 of 3: Get the files":
+            if text("#stepof") != "Step 1 of 2: Get the files":
                 bad.append(f"step 1's line says {text('#stepof')!r}")
             names = pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.getAttribute('aria-label'))")
-            if names != ["Get the files", "Check", "Done"]:
+            if names != ["Get the files", "Check and import"]:
                 bad.append(f"the bar's segments are named {names}")
             # 2. step 1's button names the step it opens, as the bar does (2026-12-15)
             go1 = text('.card.view.show [data-go="2"]') or ""
-            if go1 != "Next: Check \u2192":
+            if go1 != "Next: Check and import \u2192":
                 bad.append(f"step 1's button says {go1!r}")
             pg.locator('.card.view.show [data-go="2"]').click()
             pg.wait_for_selector("#qdeck .cq", timeout=180000)
@@ -4057,9 +4058,14 @@ def panel_words_check(root, base):
                 bad.append(f"{skipped} card(s) skipped, and the note says {keep!r}")
             # 4. the import; then Done and step 1 say the same about what is still missing
             pg.locator("#go").click()
-            pg.wait_for_selector("#goon", state="visible", timeout=300000)
-            pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
-            todo, done, head = need_rows(pg, 1), need_rows(pg, 3), text('[data-check-done]') or ""
+            pg.wait_for_selector("#todash", state="visible", timeout=300000)
+            pg.wait_for_selector("#endhd [data-check-done]", timeout=20000)
+            here = text("#endhd [data-check-done]") or ""
+            # the page loaded again after the import is Done, whose heading step 2 said in place
+            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
+            todo, done, head = need_rows(pg, 1), need_rows(pg, 3), text('#step5 [data-check-done]') or ""
+            if here != head:
+                bad.append(f"step 2 said {here!r} at the end of the import, and Done says {head!r}")
             done_is = pg.evaluate("() => (document.querySelector('[data-check-done]') || {}).dataset?.checkDone || ''")
             if todo is None or (done is None and done_is == "short") or not done_is:
                 bad.append("the check cannot find " + ("step 1's list" if todo is None else "Done's heading" if not done_is else "Done's list")

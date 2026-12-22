@@ -183,7 +183,11 @@ def status(root, today, read=True):
             newest = max(asofs) if asofs else None
             ag = age(newest, today)
             have = [n for n, k in named.items() if k == d["key"]]
-            out["exports"].append({"from": d["ep"], "key": d["key"], "file": d.get("file"),
+            # a download of one account is that account, under its bank: its document's own `ep`
+            # and `key` are the reader's ("OFX", "Primary Chequing 4471 OFX"), 2026-12-19
+            one = accts.get(d["covers"][0]) if len(d.get("covers") or []) == 1 else None
+            out["exports"].append({"from": (one or {}).get("inst") or d["ep"], "key": d["key"], "file": d.get("file"),
+                                   "shown": names.account(one) if one else None,
                                    "translations": d.get("translations"),     # its name in the user's language
                                    # which broker file it is (identify.EXPORTS), for how to get one
                                    "kind": d.get("export") or (d["key"] or "").lower(),

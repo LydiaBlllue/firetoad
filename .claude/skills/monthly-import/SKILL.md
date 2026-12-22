@@ -78,7 +78,8 @@ line at the bottom ("BMO, RBC, Wealthsimple up to date") so the card shows only 
   date, so next month's panel says it.
 - **Questions card**: one row per question the look returned — the question, its `suggest` (or, with none,
   its current default) as the selected pill, and the `choices` as pills to tap (merchants: the categories; money in from no named
-  sender: Pay, Family or gift, Other income, Own money, Paid back; the FIRE goal: Yes, No; other e-Transfers: the ledger types, most used
+  sender: Pay, Family or gift, Other income, Own money, Paid back — shown for the stored Payroll / Gift /
+  Other / Transfer / Repayment, `confirm.py` `INCOMING`; the FIRE goal: Yes, No; other e-Transfers: the ledger types, most used
   first — show the first five and a *More* pill). Tapping only selects, in the widget's own
   state. One button at the bottom, *Save answers*, sends every selection in one prompt, each
   marked with its question's `key`; the answers go to the write as `--set key:<key>=<answer>`. An

@@ -583,8 +583,9 @@ and `settings.py` is the one table of them — each row a key, where the value a
   and hands the value to the local app, which writes it through `setting.py` — the same script a
   chat calls — under the one lock, rebuilds, and runs the money checks. The day goes beside it in
   `plan.json` `changed`. A row with a default can go back to it.
-- **Read-only without the app.** A page opened as a file has nothing to write for it, so it
-  shows the values and says to open it with the app. It never keeps a change it cannot save.
+- **Shown, not kept, in the demo.** The live demo has no app to write for it, so a change is
+  shown and not kept, and the page says so. A page opened from disk is not drawn at all
+  (DESIGN.md §4).
 - **A sum is not one number.** A plan figure made of several flows (two paycheques) is shown and
   not editable as one: which line a new total would change is the user's to say.
 - D31 holds every stored value to the table's range.

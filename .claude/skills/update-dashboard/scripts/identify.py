@@ -661,6 +661,8 @@ def inbox(root, read=True, reg=None):
     paths = files_in(root)
     hashes = {p: sha(p) for _n, p in paths}
     out = [identify(root, p, reg, read=read, name=n, h=hashes[p], draft=draft) for n, p in paths]
+    if not draft:
+        mark_already(root, out, reg)
     here = set(hashes.values())
     st = _load(root)
     if set(st["files"]) - here or set(st["user"]) - here:
@@ -669,6 +671,29 @@ def inbox(root, read=True, reg=None):
             s["user"] = {k: v for k, v in s["user"].items() if k in here}
         _update(root, prune)
     return out
+
+
+def mark_already(root, files, reg):
+    """`already` on a statement whose every account already has it in statements.csv — the same
+    account, closing the same day: imported before, said beside the file in step 1 (2026-12-19,
+    the maintainer chose it from three drawn). For the page only: the import reads it as always,
+    rows matched one by one, so nothing is recorded twice and a row since taken out of a ledger
+    comes back. Worked out each time, never kept: an import changes what is filed. A download
+    has no closing day here and is not marked."""
+    p = layout.path(root, "statements.csv")
+    try:
+        with open(p, encoding="utf-8") as fh:
+            have = {(r.get("account"), r.get("to")) for r in csv.DictReader(fh)}
+    except OSError:
+        return
+    docs = {d.get("key"): d for d in reg.get("documents") or []}
+    for r in files:
+        d = docs.get(r.get("key"))
+        if not d or not r.get("end") or len(d.get("covers") or []) < 1:
+            continue
+        want = {(d["covers"][0], r["end"])} | {(k, e) for k, e in (r.get("also") or {}).items() if e}
+        if want <= have:
+            r["already"] = True
 
 
 _filling = threading.Lock()

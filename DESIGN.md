@@ -68,7 +68,22 @@
 
 ## 4. Page structure
 
-- **One self-contained HTML file**, no external dependencies.
+- **One self-contained HTML file**, no external dependencies. Every number is built into it and it
+  reads nothing at runtime: the live demo on the website has no server behind it, and T1 can prove
+  the page is exactly what the template and `findata/` build.
+- **The app is the one way to look at it** (2026-12-18, the maintainer: a copy opened anywhere else
+  is a worse experience). The page draws in the app (its address carries `/t/<token>/`) and as the
+  live demo (on the web, with the demo's data). Anywhere else — a file opened from disk, a copy
+  synced to another device — it shows the product's name and one line, *Open this page in the FIRE
+  Toad app.*, and nothing else: no sidebar, no number (R13). That is how it looks, not privacy: the
+  numbers are still in the file.
+- **A launch opens where the last one left off** (2026-12-18). The page's state — the page, the
+  month, a shut group, the sidebar folded, the open account, the Drawdown ages — is written to the
+  address (`#p=…&ym=…`) and read from it first, so a reload keeps it. Under it, in the app, what
+  the app kept: the page hands every change to it (`POST api/view`), it keeps it under `view` in
+  `.firetoad/settings.json` and puts it into the dashboard as it sends it. The browser's own
+  storage would not do: it is kept per address, and the app takes a new port at every launch.
+  On the live demo, the browser's storage. Never in `findata/`.
 - **Desktop, down to 800px**: `body` is `min-width:800px` and the whole window at every width — the
   sidebar starts at its left edge and the content column's scrollbar sits at its right one
   (2026-12-12: a capped body was centred in a full-screen window, and the sidebar floated with
@@ -140,7 +155,7 @@
     with the sidebar: an icon for each of 14 pages would be 14 pictures to learn. While it
     opens, what it holds is laid out at its full width and uncovered, never wrapped. The content column takes the width, and the charts
     are drawn again for it once the sidebar has moved (180ms; none under reduced motion).
-    Folded is page state like a shut group (`side=1` in the address and localStorage), so the
+    Folded is page state like a shut group (`side=1` in the page's state, §4), so the
     page loaded again is still folded; nothing folds by itself at any window width. R12 holds
     it at 800 and 1440px wide: a strip no wider than 72px.
   - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
@@ -260,7 +275,7 @@
   the monthly average and one button, *Leave out of the monthly average* or *Count in the monthly
   average again* (`skip_month.py`, `POST /api/month/skip`). A month the tool leaves out by itself
   — a first statement covering part of it, a gap between statements — says why and has no
-  button; nor does a month not over yet. Opened as a file, the box says to open the app.
+  button; nor does a month not over yet. In the demo, the box says to open the app.
 - **A merchant is filed into another category on Monthly spending** (2026-12-16, the maintainer
   chose this over a picker on every row and a by-merchant view): a purchase in the chosen category's
   list opens a card under its row — the merchant, how many purchases and how much it has in all,
@@ -270,8 +285,8 @@
   \<category\>* writes (`confirm.refile`, `POST /api/refile`, a look and then the write, as closing
   an account); the page is then drawn again in place. One purchase alone is never filed apart from
   its merchant (the maintainer, 2026-12-16: by merchant only). Under the side-by-side columns the
-  card sits under its row, not beside the list, which has no room for it. Opened as a file, the rows
-  open nothing and one line under the list says to open the app. This replaced the monthly
+  card sits under its row, not beside the list, which has no room for it. In the demo, the rows open
+  nothing. This replaced the monthly
   import's folded *Change a merchant filed earlier* list, so the change has one place.
 - **Subscriptions** follows no time.
 - No transactions page: a month's purchases are reached through a category on Monthly spending.
@@ -353,7 +368,7 @@
     `plan.flows`, derived at load; Unallocated is what nothing names and stays where the
     paycheque landed.
   - Invest and Everyday can be edited on the page (`.bud-edit[data-pk]`, kept in the
-    URL hash and localStorage, never written back). Parts that add to more than take-home get a
+    page's state, §4, never written back). Parts that add to more than take-home get a
     `noteBox`.
 - **FIRE** answers *when*: **Years to financial independence** first — one range of years, at
   what really reaches the broker; under it what is kept each month, split by its job, with the
@@ -480,7 +495,7 @@
   marked and off; picking one asks the app what moves — the portfolio, the money set aside, FIRE
   progress, each as before → after — and one line that net worth does not, then *Cancel* and
   *Change* (`set_role.py`, FINANCE.md §7). A debt, money lent and a closed account have no such
-  button. **Close {account}** is the other; a page opened as a file says to open it with the app, and
+  button. **Close {account}** is the other; the demo says to open it with the app, and
   money lent has no such button (a loan is settled, not closed). The press turns the card into a
   second screen: the day (today unless changed; between the account's own newest data and
   today), one sentence with the last balance and what net worth does — down by it, up by it for
@@ -520,7 +535,7 @@
   that unknown merchants go to that company by name and that a key is paid for in advance.
   Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
-  opened; opened as a file or as the demo, it says it works with the app.
+  opened; in the demo, it says it works with the app.
 - **Software Update** (2026-12-06, the maintainer),
   between AI assist and About, as an iPhone's Settings › General › Software Update: one card with
   `FIRE Toad 1.4.0`, what the last check found — `FIRE Toad 1.4.0 is up to date.`, `FIRE Toad 1.4.1
@@ -539,7 +554,7 @@
   Software Update. Checking by hand works with the switch off, asks only for the newest version
   and counts nothing (`updates.check_now`). The app menu's *Check for Updates…* (检查更新…), after
   *About FIRE Toad*, opens this section, and the panel's line about a newer version links here
-  (*View update ›*). Opened as a file or as the demo, one line says it works with the app.
+  (*View update ›*). In the demo, one line says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*, with *Software Update ›* under it (and that a newer
   version is out, when one is);
   *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms* line.
@@ -549,7 +564,7 @@
   answers it, and nothing is sent until then (`updates.waiting`). Last, *Contact us*,
   a button that opens the user's own mail app on hello@firetoad.app with the version in the
   subject. The switch's state lives with the app (`.firetoad/`, `updates.py`) like AI assist's;
-  opened as a file or as the demo, the switch is greyed and one line says it works with the app,
+  in the demo, the switch is greyed and one line says it works with the app,
   and *Contact us* still works. **What a switch did is said** (2026-12-01, the maintainer: the app
   acted and the user never saw it): turning one runs the day's check at once, a toast says what came of it
   (`Automatic updates are on. FIRE Toad 1.2.1 is the newest version.`, a version being
@@ -571,9 +586,7 @@
 - **The same control on the number's own page.** The two plan figures are changed on Budget —
   one value, one script, wherever it is typed. Planning spend is changed in Settings only: FIRE
   shows it with what is really spent, and links there.
-- **Opened as a file, the numbers are read, not changed**: the controls are greyed and one line
-  says to open the page with the app. The demo is nobody's data, so there a change is shown and
-  not kept, and the page says so.
+- **In the demo, a change is shown and not kept**: the demo is nobody's data, and the page says so.
 
 ### Glossary
 
@@ -605,7 +618,7 @@
   owns the change (`appPost`), then the page shows what the files now say (`appRefresh`): it takes
   the values `rebuild.py` writes into its file from the app (`GET /api/data`) and is drawn again
   where it is — the page, the month, how far down — never loaded again, which flashed and went
-  back to the top (2026-12-16). The page never writes a file itself (S15). Opened as a file or as the demo on the website, the control is
+  back to the top (2026-12-16). The page never writes a file itself (S15). On the demo on the website the control is
   greyed or hidden and one line says it works with the app, as in Settings.
 
 ## 5a. The top of the page, and the page header
@@ -650,7 +663,7 @@
   as today and cannot be updated to today yet. Your data is not affected. Reload it later.`
   Such a page does not load itself again. The line names the day by what the page takes as
   today, never as *data as of*: that phrase is the header's, for how far the statements reach.
-  The demo, the website and a page opened from disk never do it and never say it. Given up: a
+  The demo, in the app or on the website, never does it and never says it. Given up: a
   reason in the line — a folder newer than the app is explained on the panel only.
 
 ## 5b. How copy is written
@@ -725,7 +738,7 @@ too, and the import writes them to the same rules (update-dashboard, Step 7).
   page with `?lang=` that choice, and sends an address without it
   on with it, so the dashboard, the panel, the setup and the window's title always agree;
   switching POSTs `api/lang` and reloads the page. The menu bar follows the system's language, as
-  every Mac app's does. A page opened as a file, outside the app, applies the same rule itself:
+  every Mac app's does. The live demo, outside the app, applies the same rule itself:
   `?lang=`, else the language that copy last switched to, else the browser's languages, else
   English. The choice is never built into the page: the built page depends on `templates/` and
   `findata/` alone, never on the menu or on the language of the machine that built it, so
@@ -1148,7 +1161,12 @@ to do was shown *Done* and last month's import at every launch). Opened — at l
 Dock, by a second double-click — the app asks the panel's own judgement (`panel.current_step`,
 through `/open`): a file in the folder that can be read, a question waiting, a statement or a
 balance still to get, or a file nobody can name opens the panel on that view; none of them opens
-the dashboard. What is not set up is as before: the setup, and after *Skip* the empty dashboard.
+the dashboard. **Once a month** (2026-12-19, the maintainer: not asked to import each time the
+app is opened mid-month): what is left to do opens the panel only from the import day
+(`profile.json importDay`) until an import has run (`panel.import_waits`); before then the app
+opens on the dashboard, and *Monthly import* in its sidebar carries a dot while the import is due.
+A file in the folder that can be read still opens the panel any day: the user put it there.
+What is not set up is as before: the setup, and after *Skip* the empty dashboard.
 The panel asked for by name — the dashboard's *Monthly import →* — is always the panel, its
 *Done* view included. A launch with a line of its own — the data converted, the folder's copy of
 the tool not the app's — opens on the panel that once, so the line is seen; opened again, it goes
@@ -1174,13 +1192,15 @@ that loads again is on the step it was on, whatever made it load; only the panel
 with no step in its address, lands on the first thing left to do. While files are being read the
 two steps that show them come back named, in place; on the other two nothing happens, and the
 next press loads the page again. The look before an import waits until the files are read, so
-Import is never offered over a page about to load again. An import's result stays until
-*Continue* is pressed, as the sentence after a statement is attached always did. *Finish* moves
-at once: it is a press.
+Import is never offered over a page about to load again. An import's result stays on step 2,
+where it ran: the month said done above it — *Done*'s own heading, or what is still missing — and
+*Open the dashboard* under it (2026-12-19, the maintainer: *Continue*, to a third step, was one
+press too many). The page loaded again after it is *Done*. *Finish* moves at once: it is a press.
 
 **The questions come before the import writes** (2026-12-10, the maintainer: why is anything
-written before it is reviewed?). The panel is three steps — *get the files, check,
-done* — and the second shows what the import will add, then the questions it will leave, one card
+written before it is reviewed?). The panel is two steps — *get the files, check and import*
+(three until 2026-12-19, with *Done* the third; *Done* is now the end of the second) — and the
+second shows what the import will add, then the questions it will leave, one card
 at a time, then one button: *Import* writes the files and the answers together, and a card
 skipped stays as it is filed. The look writes the import into a temporary copy to ask them, so a
 card shows on the look exactly what it would after the write (`update.look_questions`); the app
@@ -1201,8 +1221,8 @@ screen: one card that stood for two e-Transfers counted as "2 answered"; the not
 cards showed with none skipped; step 1's button said *Import 3 files* after step 2 came to look
 first; the setup said "these five screens" after a sixth was added; and Done said the month's
 import was done over three accounts' missing statements (below). So: the line over the card
-names the step — `Step 2 of 3: Check` — and each segment of the bar carries the same
-name for a screen reader; step 1's button, bottom right, names the step it opens, *Next: Check →*,
+names the step — `Step 2 of 2: Check and import` — and each segment of the bar carries the same
+name for a screen reader; step 1's button, bottom right, names the step it opens, *Next: Check and import →*,
 whether step 2 holds files to import or only questions left (2026-12-15: it said *Categorize 1
 transfer* under a bar that said *Check and import*); the count under the cards is of
 cards, as `1 of 3` above them is; the note about skipped cards says how many, and only when one
@@ -1212,8 +1232,7 @@ walk reads these back in a browser.
 it imports): the bar and every button that leads to a step, as the setup's rail is off while it
 builds. The look before an import counts too; it is a few seconds.
 Given up: two presses fewer a month (the page went on from the files to the import, and from the
-import to the questions, by itself); and *Continue* does not say where it leads — what is left
-to categorize is known only once the page has loaded again.
+import to the questions, by itself).
 
 **The packaged Mac app is one window, not tabs** (2026-12-06, `local-app/scripts/appwindow.py`):
 the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language.

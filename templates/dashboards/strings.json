@@ -5414,11 +5414,6 @@
   "zh": "当前为演示版本。修改会显示，但不会保存。",
   "fr": "Ceci est la démo. Les modifications s’affichent, mais ne sont pas enregistrées."
  },
- "set.note_read": {
-  "en": "These numbers can be read here, not changed. Open this page with the FIRE Toad app to change them.",
-  "zh": "本页仅供查看，不可修改。如需修改，请在 FIRE蛙 应用中打开本页。",
-  "fr": "Ces chiffres peuvent être consultés ici, mais pas modifiés. Ouvrez cette page avec l’application FIRE Toad pour les modifier."
- },
  "set.privacy.line": {
   "en": "What FIRE Toad keeps on your Mac, the three features that can reach the internet and how to turn each off, and the public market data it fetches are all in {link}.",
   "zh": "FIRE蛙 在你的 Mac 上保存哪些内容、哪三项功能会连接互联网及如何关闭、会获取哪些公开的市场数据，均详见{link}。",
@@ -5674,15 +5669,15 @@
   "zh": "最近导入 {date}",
   "fr": "Mis à jour le {date}"
  },
- "shell.header_wait_file": {
-  "en": "{n} to categorize — open FIRE Toad",
-  "zh": "{n} 笔待分类，请在 FIRE蛙 中处理",
-  "fr": "{n} à classer — ouvrez FIRE Toad"
- },
  "shell.header_wait_link": {
   "en": "{n} to categorize →",
   "zh": "{n} 笔待分类 →",
   "fr": "{n} à classer →"
+ },
+ "shell.open_in_app": {
+  "en": "Open this page in the FIRE Toad app.",
+  "zh": "请在 FIRE蛙 应用中打开本页。",
+  "fr": "Ouvrez cette page dans l’application FIRE Toad."
  },
  "shell.month_missing_item_none": {
   "en": "{account}: nothing yet",
@@ -5768,6 +5763,11 @@
   "en": "Monthly import →",
   "zh": "月度导入 →",
   "fr": "Importation mensuelle →"
+ },
+ "shell.import_due": {
+  "en": "This month's import is due",
+  "zh": "本月导入已到期",
+  "fr": "L'importation du mois est à faire"
  },
  "shell.to_setup": {
   "en": "Set up →",
@@ -6398,11 +6398,6 @@
   "en": "Moved: {n} purchases",
   "zh": "已更改 {n} 笔",
   "fr": "Reclassés : {n} achats"
- },
- "ref.need_app": {
-  "en": "Open this page with the FIRE Toad app to change a category",
-  "zh": "如需修改分类，请在 FIRE蛙 应用中打开本页",
-  "fr": "Ouvrez cette page avec l’application FIRE Toad pour changer une catégorie"
  },
  "acct.notmine_tied": {
   "en": "Before {account} is marked as not yours, move {what} to another account.",

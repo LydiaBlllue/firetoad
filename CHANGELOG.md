@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+- **The monthly import is two steps, and ends where you import.** Step 2 is now "Check and
+  import". When the import finishes, the month is said done right there, under the import's
+  result, with "Open the dashboard" beside it; there is no "Continue" to a third step.
+- **FIRE Toad asks for the import once a month.** It opens on the monthly import from your
+  import day until you have imported, and on the dashboard the rest of the month, where a dot
+  beside "Monthly import" says the import is due. Files you put in the inbox folder still open
+  the import any day.
+- **The dashboard opens in the app.** Opened any other way — double-clicked from the folder, or
+  from a copy synced to another device — it now shows only a line asking you to open it in FIRE
+  Toad, instead of a read-only page with its controls greyed out. The live demo on the website
+  is unchanged.
+- **FIRE Toad opens where you left it.** Quit on Settings with the sidebar folded, and the next
+  launch opens on Settings with the sidebar folded; it used to open on Home every time.
+- **A statement is asked for three days after its closing day, not on the day itself.** A card
+  that closes on the 19th was listed as missing that month's statement on the 19th, before the
+  bank had issued it. Banks post the PDF a day or three after the period ends.
+- **A statement imported before says so.** Dropped in again, step 1 says beside the file that it
+  was imported before, with the day it runs to, and that nothing is recorded twice; step 2
+  counts it apart ("1 statement imported before") instead of among the statements to add, and
+  says the file line in your language, where it said "(again)" in English. The import reads it
+  as always: a row since taken out of a ledger comes back, nothing else is added.
+- **After switching an account to OFX downloads, step 1 names it as before.** It is listed by
+  its own name under its bank ("Primary Chequing ·4471" under BMO), not under "OFX" by an
+  internal name. The same holds for any bank download of one account.
+- **A typed balance for an account kept from a phone app shows its date and where to read it.**
+  Under *Balances you type by hand*, the account now says when its balance was last given and
+  which app and page show it.
+- **The demo's history starts in January too.** Emma Roy's broker reports and exports are now
+  filed for every month from January. Before, they started in June, while her broker activity
+  started in January, so the TFSA card showed no statements for January to May. Her portfolio
+  and net worth are now recorded every month instead of three times. Every statement she filed
+  is now in the repository's `archive/`, so a fresh clone matches the filings.
 - **The dashboard's Chinese is written Chinese throughout.** Every Chinese line of the dashboard
   reads the way the import panel's has since 1.11.4: the register of a bank's or a tax app's,
   short, and naming what it means instead of pointing at it (改为 for 改成, 请输入 for 请填,
