@@ -3056,7 +3056,7 @@
  },
  "gloss.portfolio.here": {
   "en": "The accounts you hold to grow. Money set aside for a goal is not in it.",
-  "zh": "用于长期增值的账户。为特定目标专门留出的资金不计入在内。",
+  "zh": "用于长期增值的账户。为特定目标专门留出的资金不计入。",
   "fr": "Les comptes que vous détenez pour faire fructifier votre argent. L’argent mis de côté pour un objectif n’en fait pas partie."
  },
  "gloss.portfolio.pos": {
@@ -5816,7 +5816,7 @@
  },
  "spend.ins_dining_merchant": {
   "en": "<b>{merchant}</b> is {pct}% of {category}: {amount} of {total}.",
-  "zh": "<b>{merchant}</b>占{category}支出的 {pct}%（{total} 中的 {amount}）。",
+  "zh": "<b>{merchant}</b> 占{category}支出的 {pct}%（{total} 中的 {amount}）。",
   "fr": "<b>{merchant}</b> représente {pct} % de la catégorie {category} : {amount} sur {total}."
  },
  "spend.ins_empty": {

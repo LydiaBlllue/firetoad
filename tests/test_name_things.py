@@ -62,7 +62,7 @@ class FormalChinese(unittest.TestCase):
     # the whole zh table: written Chinese, the register of a bank's or a tax app's, and no pointer
     # word (2026-12-18, the maintainer: 「一起改成正式说法」, then 「甲：先改再发」). The panel's table
     # is held the same way in test_named_not_pointed.
-    SPOKEN = re.compile("放进|放到|认出|手填|手动填写|看不出|没写|进了|(?<!识)别的|自己的|没认|读不了|只收|不认得"
+    SPOKEN = re.compile("放进|放到|认出|手填|手动填写|看不出|没写|进了|(?<![识类])别的|自己的|没认|读不了|只收|不认得"
                         "|还付了|还有|吧|去检查|去设置|得人来|东西|没能|好了|先不用|不用了|过完|拿(?!大)|啥|咋"
                         "|清掉|改成|算出|请填|(?<!完)整月|只看|几岁|那时|写在")
     POINTER = re.compile("这|那|该|(?<!因)此|它|其(?!他|余)")
@@ -73,6 +73,16 @@ class FormalChinese(unittest.TestCase):
             z = v["zh"].replace("土耳其", "")      # a country's name, not a pointer
             if self.SPOKEN.search(z) or self.POINTER.search(z):
                 bad.append(f"{k}: {v['zh']}")
+        self.assertEqual(bad, [])
+
+    def test_the_settings_table_is_formal_too(self):
+        # Settings › Your numbers takes its names and lines from settings.py, not strings.json
+        # (2026-12-22, testing 329ba79: 「随便花、不分类别的额度。」 was still there)
+        import _paths as P  # noqa: F401  puts the update-dashboard scripts on sys.path
+        import settings
+        bad = [f"{r['key']}.{part}: {r[part]['zh']}" for r in settings.TABLE for part in ("name", "why")
+               if self.SPOKEN.search(r[part]["zh"]) or self.POINTER.search(r[part]["zh"])
+               or re.search("几岁|那时|发多少|随便|扣完|转去|长多少|不用付", r[part]["zh"])]
         self.assertEqual(bad, [])
 
     def test_the_reader_is_ni_not_nin(self):
