@@ -1,57 +1,52 @@
 # Changelog
 
-## Unreleased
+## 1.11.5 — 2026-12-23
 
-- **Leaving step 2 while it checks the files no longer stops it.** Back on step 2 (or after
-  reloading), the page follows the check already running and shows what it found; it used to stay
-  on "Checking the files…" with a line in English. A task still running is named in your language.
-- **Step 2 names a broker's files in your language** ("持仓报告（10月7日）"), not only statements.
-- **A typed balance's date and the next import day are written as dates** ("截至 9月6日",
-  "下次导入日 1月1日"), as the rest of the page writes them.
 - **The monthly import is two steps, and ends where you import.** Step 2 is now "Check and
   import". When the import finishes, the month is said done right there, under the import's
   result, with "Open the dashboard" beside it; there is no "Continue" to a third step.
+- **Leaving step 2 while it checks the files no longer leaves it stuck.** Back on step 2 (or after
+  reloading), the page follows the check already running and shows what it found; it used to stay
+  on "Checking the files…" with a line in English until you reloaded it again. A task still running
+  is named in your language.
 - **FIRE Toad asks for the import once a month.** It opens on the monthly import from your
-  import day until you have imported, and on the dashboard the rest of the month, where a dot
-  beside "Monthly import" says the import is due. Files you put in the inbox folder still open
-  the import any day.
+  import day until you have imported, and on the dashboard the rest of the month. While the import
+  is due, a dot beside "Monthly import" and the line under net worth say so; the line gives the
+  next import day once you have imported. Files you put in the inbox folder still open the import
+  any day.
+- **FIRE Toad opens where you left it.** Quit on Settings with the sidebar folded, and the next
+  launch opens on Settings with the sidebar folded; it used to open on Home every time.
 - **The dashboard opens in the app.** Opened any other way — double-clicked from the folder, or
   from a copy synced to another device — it now shows only a line asking you to open it in FIRE
   Toad, instead of a read-only page with its controls greyed out. The live demo on the website
   is unchanged.
-- **FIRE Toad opens where you left it.** Quit on Settings with the sidebar folded, and the next
-  launch opens on Settings with the sidebar folded; it used to open on Home every time.
 - **A statement is asked for three days after its closing day, not on the day itself.** A card
   that closes on the 19th was listed as missing that month's statement on the 19th, before the
   bank had issued it. Banks post the PDF a day or three after the period ends.
 - **A statement imported before says so.** Dropped in again, step 1 says beside the file that it
   was imported before, with the day it runs to, and that nothing is recorded twice; step 2
-  counts it apart ("1 statement imported before") instead of among the statements to add, and
-  says the file line in your language, where it said "(again)" in English. The import reads it
-  as always: a row since taken out of a ledger comes back, nothing else is added.
+  counts it apart ("1 statement imported before") instead of among the statements to add. The
+  import reads it as always: a row since taken out of a ledger comes back, nothing else is added.
 - **After switching an account to OFX downloads, step 1 names it as before.** It is listed by
   its own name under its bank ("Primary Chequing ·4471" under BMO), not under "OFX" by an
   internal name. The same holds for any bank download of one account.
 - **A typed balance for an account kept from a phone app shows its date and where to read it.**
   Under *Balances you type by hand*, the account now says when its balance was last given and
   which app and page show it.
+- **The import's files and dates are in your language.** Step 2 names a broker's files
+  ("持仓报告（10月7日）") as it does statements, and a typed balance's date and the next import day
+  are written as dates ("截至 9月6日", "下次导入日 1月1日"), as the rest of the page writes them.
+- **The dashboard's Chinese is written Chinese throughout, Settings included.** Every Chinese line
+  of the dashboard, of Settings › Your numbers and of each bank's "how to get it" reads the way the
+  import panel's has since 1.11.4: the register of a bank's or a tax app's, short, and naming what
+  it means instead of pointing at it (改为 for 改成, 请输入 for 请填, 「CPP：起领年龄」 for
+  「CPP：几岁开始领」; the account, the month or the rule by name where a line said 该, 此 or 它).
+  The few import notes that said 您 now say 你, as every other line does.
 - **The demo's history starts in January too.** Emma Roy's broker reports and exports are now
   filed for every month from January. Before, they started in June, while her broker activity
   started in January, so the TFSA card showed no statements for January to May. Her portfolio
   and net worth are now recorded every month instead of three times. Every statement she filed
   is now in the repository's `archive/`, so a fresh clone matches the filings.
-- **The dashboard's Chinese is written Chinese throughout.** Every Chinese line of the dashboard
-  reads the way the import panel's has since 1.11.4: the register of a bank's or a tax app's,
-  short, and naming what it means instead of pointing at it (改为 for 改成, 请输入 for 请填,
-  完整月份 for 整月; the account, the month or the rule by name where a line said 该, 此 or 它).
-  The few import notes that said 您 now say 你, as every other line does.
-- **Settings and the import's download steps are written Chinese too.** The names and lines
-  under Settings › Your numbers (「CPP：起领年龄」 for 「CPP：几岁开始领」, 「可自由支配、不分类别的每月额度」
-  for 「随便花、不分类别的额度」) and each bank's "how to get it" on the monthly import now read
-  like the rest of the app.
-- **The header no longer gives the next import day while this month's is due.** From the import
-  day until you import, the line under net worth says the month's import is due, as the dot beside
-  "Monthly import" does; it said the next import was a month away.
 
 ## 1.11.4 — 2026-12-18
 

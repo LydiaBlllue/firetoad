@@ -1,4 +1,4 @@
 {
-  "fingerprint": "ae8e0471433e96c1856054505858cd2ba765c0127c2691ad2702689c543c4c9b",
+  "fingerprint": "5a9e79bee5fe4cd32d5c06e66d00cac4ed77b2a28e61dcd3b73e4f74d7034500",
   "note": "Written by tools/demo.py when it has retaken every picture in docs/screens/; check_design S14 fails a release when the page has changed since."
 }
