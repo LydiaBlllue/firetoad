@@ -432,6 +432,13 @@ and needs no special case.
   as an investment (2026-12-14), and *Not my account* on the account's card moves it into
   `notOwned` (`not_mine.py`, 2026-12-16): the row and its place in the documents go, the export's
   rows stay where they are, counted nowhere.
+- **An account typed by hand** (`value: "stated"`) is the same row whether the setup or the Accounts
+  page wrote it (`typed_account.py`, 2026-12-26; `scaffold.typed_row` makes both), and counts from the
+  day it is typed; a balance left blank is unknown, never 0. Two accounts at one bank may not share
+  a name, and two whose balances sit in `banks.json` may not at any bank, since that file is joined
+  by the name alone. One typed by mistake is removed, row and balance, as if never typed; only
+  while no file has read it, no fund, plan line or debt points at it, and it is not money lent.
+  Any other account is closed, so that its history stays.
 - **An account the user has closed** carries `closed`, the day it stopped (written by
   `close_account.py`, and taken away again by its `--reopen`). The row is never deleted, and that
   is the difference from `notOwned`: the money was the user's, so the ledger, the filed

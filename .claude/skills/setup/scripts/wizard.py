@@ -52,8 +52,6 @@ IGNORE = {"README.txt", ".gitkeep", ".DS_Store"}
 
 
 NOT_MINE = "not-mine"
-# what an account added by hand can be: the kinds a file reads, and a home (2026-11-29)
-ADD_KINDS = scaffold.CASH_KINDS | scaffold.DEBT_KINDS | scaffold.INVEST_KINDS | {"Property"}
 
 # What only the chat asks (2026-12-14), carried into the answers file as given, in the shape
 # scaffold.py reads (the setup skill's "What only the chat sets"): whole sections, and the fields an
@@ -173,7 +171,7 @@ def screens(draft, today):
         "born": {"ask": (q.get("born") or {}).get("q")},
         "accounts": {"rows": accounts, "roles": [{"key": k, "label": l, "why": w} for k, l, w in ROLES],
                      "ask": (q.get("accounts") or {}).get("q"), "missing": (q.get("missing") or {}).get("q"),
-                     "cash": (q.get("cash") or {}).get("q"), "kinds": sorted(ADD_KINDS)},
+                     "cash": (q.get("cash") or {}).get("q"), "kinds": sorted(scaffold.ADD_KINDS)},
         "money": {"takeHome": {"suggest": plan.get("takeHome"), "ask": (q.get("pay") or {}).get("q"),
                                # each payer the files show, its deposit and how often it pays,
                                # and the deposits set aside, dated (pay.py): the screen draws a
@@ -290,27 +288,18 @@ def merge(draft, answers, today):
         acc = a["accounts"][i]
         a.setdefault("notOwned", []).append({"id": acc["id"], "name": acc.get("name"), "inst": acc.get("inst"),
                                              "why": f"{today} setup: not the user's money", "asof": today})
-    # accounts the files do not show: the user's word, with the balance they read off the app.
-    # No `src` here: the scaffold decides it from what covers the row (a bank account no file
-    # covers is a typed banks.json row, a TFSA a typed register row, a home `src` none). A blank
-    # balance stays unknown (2026-11-29): the monthly panel asks for it.
+    # accounts the files do not show: the user's word, with the balance they read off the app
+    # (scaffold.typed_row, the same row typed_account.py adds after the setup)
     for row in answers.get("added") or []:
         if not (row.get("inst") or "").strip() or not (row.get("name") or "").strip():
             continue
-        kind = row.get("kind") if row.get("kind") in ADD_KINDS else "Savings"
-        bal = _num(row.get("balance"))
-        acc = {"inst": row["inst"].strip(), "name": row["name"].strip(), "kind": kind, "id": "—", "cur": "CAD",
-               "balance": (-abs(bal) if kind in scaffold.DEBT_KINDS and bal is not None else bal), "feeds": ""}
-        if bal is not None:
-            acc["asof"] = today
+        kind = row.get("kind") if row.get("kind") in scaffold.ADD_KINDS else "Savings"
+        acc = scaffold.typed_row({"inst": row["inst"].strip(), "name": row["name"].strip(), "kind": kind,
+                                  "balance": _num(row.get("balance"))}, today)
         # the chat's: an account abroad, one with its own statement or bank-download map, a debt
         # on an asset -- the fields a screen never sends, as given
         acc.update({k: row[k] for k in CHAT_ONLY_ACCOUNT if row.get(k) not in (None, "")})
-        if kind not in scaffold.DEBT_KINDS:
-            acc.update({k: v for k, v in scaffold.default_axes(acc).items() if k in ("role", "reach")})
-            if row.get("role") in scaffold.CHOSEN_ROLES:
-                acc["role"] = row["role"]; acc["reach"] = scaffold.reach_for(acc, row["role"])
-        a.setdefault("accounts", []).append(acc)
+        a.setdefault("accounts", []).append(scaffold.with_purpose(acc, row.get("role")))
     # the plan: flows
     plan = a.setdefault("plan", {})
     m = answers.get("money") or {}

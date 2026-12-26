@@ -22,6 +22,8 @@ NAMED = {
     "acct.close_tied": {"account"}, "acct.close_zero": {"account"}, "acct.role_pick": {"account"},
     "acct.notmine_has": {"account"}, "acct.notmine_none": {"account"}, "acct.notmine_tied": {"account"},
     "acct.notmine_after": {"account"}, "acct.src_none": {"account"},
+    "acct.remove_btn": {"account"}, "acct.remove_owes": {"account", "amount", "change"}, "acct.remove_after": {"account"},
+    "acct.remove_tied": {"account", "what"}, "acct.add_same_name": {"name"},
     "acct.stmt_gap_fix": {"account", "months"}, "acct.stmt_gap_gone": {"account", "months"},
     "shell.pill_empty_title": {"month"}, "shell.pill_partial_title": {"month"},
     "cat.detail_usual_note": {"cat"}, "cat.detail_its_median": {"cat"}, "cat.detail_vs_usual": {"cat"},

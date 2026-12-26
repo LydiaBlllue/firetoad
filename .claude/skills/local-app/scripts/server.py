@@ -61,6 +61,12 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                            closed or opened again, from the dashboard's Accounts page; without "write" a look only
   POST /api/account/notmine not_mine.run(key, write) {"key", "write"?}: an account a broker's file lists said to be
                            somebody else's money, from the Accounts page; without "write" a look only
+  GET  /api/account/kinds  typed_account.choices()      the kinds of account the Accounts page can add by hand, each with
+                                                        what its money is for, and the purposes
+  POST /api/account/add    typed_account.add(…, write)  {"inst", "name", "kind", "role"?, "balance"?}: an account no file
+                                                        shows; answers when it is written
+  POST /api/account/remove typed_account.remove(key, write) {"key", "write"?}: an account typed by mistake, taken out;
+                                                        without "write" a look only
   POST /api/setting        setting.run(key, value, reset, write) one of the user's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh" | "fr"…}         Settings › Language on the dashboard: written where the panel
@@ -123,6 +129,7 @@ import ai  # noqa: E402  a model, by choice
 import balance  # noqa: E402
 import close_account  # noqa: E402  an account closed, or opened again
 import not_mine  # noqa: E402  an account a broker's file lists that is not the user's money
+import typed_account  # noqa: E402  an account typed by hand, added or taken out
 import confirm  # noqa: E402
 import fetch  # noqa: E402  find_root
 import jlock  # noqa: E402  one writer at a time, both doors
@@ -700,113 +707,75 @@ class App:
                               lambda say: verbs.public(add_account.run(self.root, file=os.path.basename(str(file)), choice=choice,
                                                                        write=True, say=say)))
 
+    def _write_now(self, verb, what, run):
+        """One small write the dashboard waits for: `run()` under the lock, answered when it is
+        written and the page rebuilt — a second or two — because the page that asked has to know
+        whether to keep what it shows. Returns (result, busy): busy names what holds the lock."""
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire(verb)
+        if held:
+            return None, held
+        try:
+            res = run()
+        finally:
+            self.lock.release()
+        log.info("%s: %s", what, "written" if res.get("written") else "refused")
+        return res, None
+
     def do_skip(self, month, undo=False):
         """Leave a month out of a usual month, or count it again, from the Year page's chart
-        (skip_month.py). Answers when it is written and the page rebuilt, like a setting.
-        Returns (result, busy): busy names what holds the lock."""
+        (skip_month.py)."""
         if not month:
             raise ValueError("a month is needed")
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("skip")
-        if held:
-            return None, held
-        try:
-            res = skip_month.run(self.root, str(month), undo=bool(undo), write=True)
-        finally:
-            self.lock.release()
-        log.info("skip month %s: %s", month, "written" if res.get("written") else "refused")
-        return res, None
+        return self._write_now("skip", f"skip month {month}",
+                               lambda: skip_month.run(self.root, str(month), undo=bool(undo), write=True))
 
     def do_setting(self, key, value, reset=False):
-        """One of the user's numbers, changed from the dashboard (FINANCE.md §8e). Unlike the
-        other writes it answers only when the value is written and the page rebuilt — a second or
-        two — because the page that asked has already shown the new number and needs to know
-        whether to keep it. Returns (result, busy): busy names what holds the lock."""
+        """One of the user's numbers, changed from the dashboard (FINANCE.md §8e)."""
         if not key:
             raise ValueError("a setting's key is needed")
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("setting")
-        if held:
-            return None, held
-        try:
-            res = setting.run(self.root, str(key), value, reset=bool(reset), write=True)
-        finally:
-            self.lock.release()
-        log.info("setting %s: %s", key, "written" if res.get("written") else "refused")
-        return res, None
+        return self._write_now("setting", f"setting {key}",
+                               lambda: setting.run(self.root, str(key), value, reset=bool(reset), write=True))
 
+    # An account changed from the dashboard's Accounts page. Without `write` each is a look only —
+    # what net worth or the portfolio would do, or the code of why it is refused — and takes no lock.
     def do_close(self, key, date=None, reopen=False, write=False):
-        """An account closed or opened again, from the dashboard's Accounts page (FINANCE.md §8a).
-        Without `write` it is a look only: the last balance, the net worth before and after, or
-        the code of why it is refused, and no lock is taken. With it, shaped like do_setting:
-        answered when the day is written and the page rebuilt. Returns (result, busy)."""
+        """An account closed or opened again (close_account.py, FINANCE.md §8a)."""
         if not key:
             raise ValueError("an account's key is needed")
-        if not write:
-            return close_account.run(self.root, str(key), date=date or None, reopen=bool(reopen)), None
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("close")
-        if held:
-            return None, held
-        try:
-            res = close_account.run(self.root, str(key), date=date or None, reopen=bool(reopen), write=True)
-        finally:
-            self.lock.release()
-        log.info("account %s %s: %s", key, "reopened" if reopen else "closed", "written" if res.get("written") else "refused")
-        return res, None
+        run = lambda: close_account.run(self.root, str(key), date=date or None, reopen=bool(reopen), write=bool(write))
+        return self._write_now("close", f"account {key} {'reopened' if reopen else 'closed'}", run) if write else (run(), None)
 
     def do_not_mine(self, key, write=False):
-        """An account a broker's file lists, said to be somebody else's money (not_mine.py), from the
-        dashboard's Accounts page. Shaped like do_close: without `write` a look only."""
+        """An account a broker's file lists, said to be somebody else's money (not_mine.py)."""
         if not key:
             raise ValueError("an account's key is needed")
-        if not write:
-            return not_mine.run(self.root, str(key)), None
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("not mine")
-        if held:
-            return None, held
-        try:
-            res = not_mine.run(self.root, str(key), write=True)
-        finally:
-            self.lock.release()
-        log.info("account %s not mine: %s", key, "written" if res.get("written") else "refused")
-        return res, None
+        run = lambda: not_mine.run(self.root, str(key), write=bool(write))
+        return self._write_now("not mine", f"account {key} not mine", run) if write else (run(), None)
 
     def do_role(self, key, role, write=False):
-        """What an account's money is for, changed from the dashboard's Accounts page
-        (set_role.py). Shaped like do_close: without `write` a look only — the portfolio, the
-        money set aside and the FIRE progress before and after — and no lock taken; with it,
-        answered when the purpose is written and the page rebuilt. Returns (result, busy)."""
+        """What an account's money is for (set_role.py): the look is the portfolio, the money set
+        aside and the FIRE progress before and after."""
         if not key or not role:
             raise ValueError("an account's key and a purpose are needed")
-        if not write:
-            return set_role.run(self.root, str(key), str(role)), None
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("role")
-        if held:
-            return None, held
-        try:
-            res = set_role.run(self.root, str(key), str(role), write=True)
-        finally:
-            self.lock.release()
-        log.info("account %s purpose %s: %s", key, role, "written" if res.get("written") else "refused")
-        return res, None
+        run = lambda: set_role.run(self.root, str(key), str(role), write=bool(write))
+        return self._write_now("role", f"account {key} purpose {role}", run) if write else (run(), None)
+
+    def do_add_typed(self, body):
+        """An account no file shows, typed by the user (typed_account.py)."""
+        return self._write_now("add an account", "account typed",
+                               lambda: typed_account.add(self.root, body.get("inst"), body.get("name"), body.get("kind"),
+                                                         role=body.get("role"), balance=body.get("balance"), write=True))
+
+    def do_remove_typed(self, key, write=False):
+        """An account typed by mistake, taken out (typed_account.py)."""
+        if not key:
+            raise ValueError("an account's key is needed")
+        run = lambda: typed_account.remove(self.root, str(key), write=bool(write))
+        return self._write_now("remove an account", f"account {key} removed", run) if write else (run(), None)
 
     def save_inbox(self, parts):
         """Files dropped on the panel: into inbox/ under their own (base)names. A file already
@@ -1333,6 +1302,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_setup_state(), t0)
             if path == "/api/account":
                 return self._json(200, True, app.do_account_state(), t0)
+            if path == "/api/account/kinds":
+                return self._json(200, True, typed_account.choices(), t0)
             if path == "/api/identified":
                 return self._json(200, True, app.identified(), t0)
             if path == "/api/events":
@@ -1367,6 +1338,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
 
     # -- POST
+    def _wrote(self, answer, write, t0):
+        """The answer to one of App's small writes (_write_now), or to the look before it: busy is
+        a 409, a write refused is a 400 with its reason and code, anything else is the result."""
+        res, busy = answer
+        if busy:
+            return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+        if write and not res.get("written"):
+            why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+            return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
+                                           "tied": res.get("tied")}, t0)
+        return self._json(200, True, verbs.public(res), t0)
+
     def do_POST(self):
         app = self.app
         path, q = self._route()
@@ -1395,47 +1378,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif path == "/api/account":
                 job, busy = app.do_account(body.get("file"), body.get("choice"))
             elif path == "/api/setting":
-                res, busy = app.do_setting(body.get("key"), body.get("value"), body.get("reset", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_setting(body.get("key"), body.get("value"), body.get("reset", False)), True, t0)
             elif path == "/api/month/skip":
-                res, busy = app.do_skip(body.get("month"), body.get("undo", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_skip(body.get("month"), body.get("undo", False)), True, t0)
             elif path == "/api/account/close":
-                res, busy = app.do_close(body.get("key"), body.get("date"), body.get("reopen", False), body.get("write", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if body.get("write") and not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
-                                                   "tied": res.get("tied")}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_close(body.get("key"), body.get("date"), body.get("reopen", False),
+                                                body.get("write", False)), body.get("write"), t0)
             elif path == "/api/account/notmine":
-                res, busy = app.do_not_mine(body.get("key"), body.get("write", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if body.get("write") and not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
-                                                   "tied": res.get("tied")}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_not_mine(body.get("key"), body.get("write", False)), body.get("write"), t0)
             elif path == "/api/account/role":
-                res, busy = app.do_role(body.get("key"), body.get("role"), body.get("write", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if body.get("write") and not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused")}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_role(body.get("key"), body.get("role"), body.get("write", False)), body.get("write"), t0)
+            elif path == "/api/account/add":
+                return self._wrote(app.do_add_typed(body), True, t0)
+            elif path == "/api/account/remove":
+                return self._wrote(app.do_remove_typed(body.get("key"), body.get("write", False)), body.get("write"), t0)
             elif path == "/api/view":
                 return self._json(200, True, app.do_view(body.get("view")), t0)
             elif path == "/api/lang":
