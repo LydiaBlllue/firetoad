@@ -189,6 +189,7 @@ setup as screens (`setup/scripts/wizard.py`), the same answers the `setup` skill
 
 | the user wants to | the script | what it will not do |
 |---|---|---|
+| add an account no file shows, or take out one typed by mistake | `typed_account.py` (setup scripts) — a look first, then `--write` | add a home or a car, or remove an account a file has read (close it instead) |
 | set a balance no file carries | `balance.py` (update-dashboard scripts), by register key | an account with a ledger (D7) or a loan (D23) |
 | read a balance off a phone screenshot | read by eye, guided by the account's `capture` line, then `balance.py` as above (the app takes a typed balance) | write a number the user has not seen |
 | attach the first statement of an account typed at setup | `add_account.py` (setup scripts) `--attach KEY --write` or `--new --write` (an account a broker's file lists is not asked about: the import adds it as a long-term investment and says so) | choose for the user |

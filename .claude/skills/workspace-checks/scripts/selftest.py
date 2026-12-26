@@ -4427,6 +4427,101 @@ def file_refused_check(root, base):
             "opened; a file let go on the dashboard does nothing"]
 
 
+def typed_account_check(root, base):
+    """An account typed by hand on the Accounts page, and taken out again (2026-12-26). In a real
+    browser on a staged copy: the form stops on what is missing and on an amount that is none, and
+    says why; the account it adds opens beside the list and is in net worth; a name already used
+    is refused with its words; Remove says what net worth does and puts it back where it was; and
+    an account a file reads has no Remove."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · typed account — not run: playwright is not installed"]
+    ws = os.path.join(base, "typed_account"); os.makedirs(ws); stage(root, ws)
+    os.remove(os.path.join(ws, "inbox", typed_cash(ws)))      # a folder set up, not the demo
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
+                   cwd=ws, capture_output=True, env=env)
+    proc = subprocess.Popen([sys.executable, os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py"), ".", "--port", "0"],
+                            cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", env=env)
+    bad = []
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ typed account: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1200, "height": 900})
+            errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            net = lambda: re.sub(r"[^0-9.-]", "", pg.inner_text("#hdrMeta .v").replace("\u2212", "-"))
+            side = lambda: pg.inner_text("#acctSide")
+            fill = lambda k, v: pg.fill(f'#acctSide [data-add="{k}"]', v)
+            pg.goto(url + "/?lang=en#p=acct"); pg.wait_for_selector("#acctTable tr.pick", timeout=30000)
+            was, rows = net(), pg.locator("#acctTable tr.pick").count()
+            pg.locator("#acctTable tr.pick").first.click()
+            if pg.locator("#acctSide [data-remove]").count():
+                bad.append("an account a file reads can be removed")
+            pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
+            pg.click("#acctSide [data-ado]")
+            if not pg.locator('#acctSide .set-in.bad[data-add="inst"]').count() or "bank and name" not in side():
+                bad.append("an empty form does not say what is missing")
+            pg.select_option('#acctSide [data-add="kind"]', "Credit card")
+            if pg.locator('#acctSide [data-add="role"]').count():
+                bad.append("a debt is asked what its money is for")
+            pg.select_option('#acctSide [data-add="kind"]', "TFSA")
+            if pg.input_value('#acctSide [data-add="role"]') != "grow":
+                bad.append("a TFSA does not start as a long-term investment")
+            pg.select_option('#acctSide [data-add="kind"]', "Savings")
+            fill("inst", "Tangerine"); fill("name", "Rainy day <1>"); fill("balance", "lots")
+            pg.click("#acctSide [data-ado]"); pg.wait_for_selector('#acctSide .set-in.bad[data-add="balance"]', timeout=20000)
+            if pg.input_value('#acctSide [data-add="name"]') != "Rainy day <1>":
+                bad.append("what was typed is gone after a refusal")
+            fill("balance", "1,500"); pg.press('#acctSide [data-add="balance"]', "Enter")
+            pg.wait_for_selector("#acctSide [data-remove]", timeout=30000)
+            if "Rainy day <1>" not in side() or pg.locator("#acctTable tr.pick").count() != rows + 1 or float(net()) != float(was) + 1500:
+                bad.append(f"the account added is not open beside the list, on it and in net worth ({was} then {net()})")
+            pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
+            fill("inst", "Tangerine"); fill("name", "rainy day <1>"); pg.click("#acctSide [data-ado]")
+            pg.wait_for_selector('#acctSide .set-in.bad[data-add="name"]', timeout=20000)
+            if "already an account named rainy day <1>" not in side():
+                bad.append("a name already used is not said")
+            pg.click("#acctSide [data-acancel]")
+            pg.locator("#acctTable tr.pick", has_text="Rainy day").click(); pg.click("#acctSide [data-remove]")
+            pg.wait_for_selector("#acctSide [data-ndo]:not([disabled])", timeout=20000)
+            if "$1,500" not in side():
+                bad.append("Remove does not say what net worth does")
+            pg.click("#acctSide [data-ndo]")
+            pg.wait_for_function("n => document.querySelectorAll('#acctTable tr.pick').length === n", arg=rows, timeout=30000)
+            if net() != was:
+                bad.append(f"net worth is {net()} once it is removed, {was} before it was added")
+            pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]"); pg.click("#acctSide .fine a")
+            pg.wait_for_url("**/panel**", timeout=20000); pg.wait_for_selector('.card.view.show[data-view="1"]', timeout=20000)
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ typed account: " + "; ".join(bad)]
+    return ["  ✓ typed account: the form says what is missing and keeps what was typed, the account added opens beside the list and is in net worth, "
+            "a name already used is refused, Remove puts net worth back, and the link opens the monthly import on step 1"]
+
+
 def ai_sidecar_check(root, base):
     """AI assist (ai.py; 1.1.0). On a fresh workspace built from two card statements (every
     merchant new), a mock OpenAI-shaped server on loopback answers every merchant "Travel" — and,
@@ -4666,7 +4761,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, file_taken_check, file_refused_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, file_taken_check, file_refused_check, typed_account_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above

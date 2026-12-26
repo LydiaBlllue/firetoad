@@ -244,6 +244,96 @@
   "zh": "确认不是我的",
   "fr": "Ce n’est pas le mien"
  },
+ "acct.add": {
+  "en": "Add an account",
+  "zh": "添加账户",
+  "fr": "Ajouter un compte"
+ },
+ "acct.add_file": {
+  "en": "If you have a statement or an export file, add it in the {import}.",
+  "zh": "如有对账单或导出文件，请前往{import}添加。",
+  "fr": "Si vous avez un relevé ou un fichier d’exportation, ajoutez-le dans l’{import}."
+ },
+ "acct.add_import": {
+  "en": "monthly import",
+  "zh": "月度导入",
+  "fr": "importation mensuelle"
+ },
+ "acct.add_inst": {
+  "en": "Institution",
+  "zh": "机构",
+  "fr": "Institution"
+ },
+ "acct.add_inst_ph": {
+  "en": "bank or broker",
+  "zh": "银行或券商",
+  "fr": "banque ou courtier"
+ },
+ "acct.add_name": {
+  "en": "Account name",
+  "zh": "账户名称",
+  "fr": "Nom du compte"
+ },
+ "acct.add_balance": {
+  "en": "Balance today",
+  "zh": "当前余额",
+  "fr": "Solde actuel"
+ },
+ "acct.add_balance_ph": {
+  "en": "the balance the app shows",
+  "zh": "App 中显示的余额",
+  "fr": "le solde affiché dans l’application"
+ },
+ "acct.add_note": {
+  "en": "A balance typed here is asked for again each month in the monthly import, until a statement for the account arrives. The statement's balance then replaces it.",
+  "zh": "手动录入的余额将在每月导入时再次询问，直至收到对应账户的对账单；届时以对账单余额为准。",
+  "fr": "Un solde saisi ici est redemandé chaque mois lors de l’importation mensuelle, jusqu’à l’arrivée d’un relevé pour ce compte. Le solde du relevé le remplace alors."
+ },
+ "acct.add_do": {
+  "en": "Add",
+  "zh": "添加",
+  "fr": "Ajouter"
+ },
+ "acct.add_missing": {
+  "en": "Enter this account's bank and name first",
+  "zh": "请先填写账户的机构和名称",
+  "fr": "Entrez d’abord la banque et le nom de ce compte"
+ },
+ "acct.add_amount": {
+  "en": "Enter an amount, like 1234.56",
+  "zh": "请输入金额，例如 1234.56",
+  "fr": "Entrez un montant, par exemple 1234.56"
+ },
+ "acct.add_same_name": {
+  "en": "There is already an account named {name}. Use another name.",
+  "zh": "已有名为 {name} 的账户。请使用其他名称。",
+  "fr": "Il existe déjà un compte nommé {name}. Utilisez un autre nom."
+ },
+ "acct.remove_btn": {
+  "en": "Remove {account}",
+  "zh": "移除 {account}",
+  "fr": "Retirer {account}"
+ },
+ "acct.remove_owes": {
+  "en": "The {amount} owed on {account} leaves every total, and net worth goes up by {change}.",
+  "zh": "{account} 的欠款 {amount} 将不计入任何合计，净值增加 {change}。",
+  "fr": "Les {amount} dus sur {account} sortent de tous les totaux, et la valeur nette augmente de {change}."
+ },
+ "acct.remove_after": {
+  "en": "{account} leaves the list of accounts and no record is kept. If {account} was really used, close {account} instead.",
+  "zh": "{account} 将从账户列表中移除，不保留记录。如曾使用 {account}，请改为停用。",
+  "fr": "{account} sort de la liste des comptes, sans qu’aucune trace en soit gardée. Si {account} a vraiment servi, fermez-le plutôt."
+ },
+ "acct.remove_tied": {
+  "en": "Before {account} can be removed, move {what} to another account.",
+  "zh": "移除 {account} 前，请先将{what}改为关联其他账户。",
+  "fr": "Avant de retirer {account}, rattachez {what} à un autre compte."
+ },
+ "acct.remove_do": {
+  "en": "Remove",
+  "zh": "移除",
+  "fr": "Retirer"
+ },
  "acct.no_date": {
   "en": "—",
   "zh": "—",

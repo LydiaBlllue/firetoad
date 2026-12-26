@@ -490,12 +490,13 @@
   balance's date, its newest statement, what it is for, and **this year's statements**, twelve
   months of marks with their key (§5c) — and the table stays. Under 1120px there
   is no room beside it, so the account takes the table's place, with *All accounts* above it as
-  the way back. Two things can be changed there, both shown only when the app serves the page.
+  the way back. A mark at the end of the row says it opens (2026-12-26). What can be changed there
+  is shown only when the app serves the page.
   **Change what {account} is for** (2026-12-11) turns the card into the four purposes, the current one
   marked and off; picking one asks the app what moves — the portfolio, the money set aside, FIRE
   progress, each as before → after — and one line that net worth does not, then *Cancel* and
   *Change* (`set_role.py`, FINANCE.md §7). A debt, money lent and a closed account have no such
-  button. **Close {account}** is the other; the demo says to open it with the app, and
+  button. **Close {account}** is next to it; the demo says to open it with the app, and
   money lent has no such button (a loan is settled, not closed). The press turns the card into a
   second screen: the day (today unless changed; between the account's own newest data and
   today), one sentence with the last balance and what net worth does — down by it, up by it for
@@ -509,8 +510,20 @@
   newest statement, and **Reopen {account}**, which writes at once. Every button and sentence on
   the card says the account by its name, never "this account" or "it" (2026-12-18). Given up: on a wide
   window the card stays open until another row is chosen; an account's name, what it is for and
-  its number cannot be changed here yet; adding an account is still the setup's and the monthly
-  import's.
+  its number cannot be changed here yet.
+- **Add an account** (2026-12-26, the maintainer's choice of three drawn: beside the list, a row in
+  the list, or a window over it) is a button at the head of the list, there when the app serves a
+  folder that is set up. The form opens where an account opens: the bank, the name, the type, what
+  the money is for (set by the type, as the setup sets it, and free to change; a debt is not
+  asked), today's balance, which may be left blank, and the setup's own line on what happens to a
+  typed balance. Its first line sends a user who has a file to the monthly import, which reads the
+  name and the balance off it: this form is for an account no file shows, and there is no second
+  place to drop files. What is missing is marked on its field with the reason under *Add*, and
+  nothing typed is lost to a refusal. The account added opens beside the list. An account typed by
+  hand that no file has read yet also has **Remove {account}**, on the screen *Not my account* uses:
+  what net worth does, that no record is kept, and to close it instead if it was really used.
+  Given up: a home or a car cannot be added here, since the page lists none (they are on Home),
+  and a typed balance is in the home currency.
 - **No Statements page** (taken off 2026-12-11). What arrived each month is the account's: a month
   still missing on its row, this year's twelve in the card it opens (§5c). An old link, and the
   header's dates, open Accounts.

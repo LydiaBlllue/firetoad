@@ -127,6 +127,35 @@ def reach_for(acc, role):
     return "today"
 
 
+# What an account typed by hand can be: the kinds a file reads, and a home (2026-11-29).
+ADD_KINDS = CASH_KINDS | DEBT_KINDS | INVEST_KINDS | {"Property"}
+
+
+def typed_row(row, today, cur="CAD"):
+    """An account the user types — `inst`, `name`, `kind`, `balance` (a number, or None when left
+    blank) and `role` when they chose one — as an answers-file account build() takes. One rule for
+    the setup and for an account added later (typed_account.py). No `src` here: build() decides it
+    from what covers the row (a bank account no file covers is a typed banks.json row, a TFSA a
+    typed register row, a home `src` none). A blank balance stays unknown and undated: the monthly
+    panel asks for it."""
+    kind, bal = row["kind"], row.get("balance")
+    acc = {"inst": row["inst"], "name": row["name"], "kind": kind, "id": "—", "cur": cur,
+           "balance": ((-abs(bal) or 0.0) if kind in DEBT_KINDS and bal is not None else bal), "feeds": ""}
+    if bal is not None:
+        acc["asof"] = today
+    return acc
+
+
+def with_purpose(acc, role=None):
+    """`acc` with what its money is for: `role` when the user chose one, else its kind's own. A
+    debt has none."""
+    if acc["kind"] not in DEBT_KINDS:
+        acc.update({k: v for k, v in default_axes(acc).items() if k in ("role", "reach")})
+        if role in CHOSEN_ROLES:
+            acc["role"] = role; acc["reach"] = reach_for(acc, role)
+    return acc
+
+
 class Refused(SystemExit):
     """die()'s refusal: still SystemExit with exit code 1, as the setup skill relies on, but
     carrying its sentence as `why`, so a caller that catches it (the wizard) can say what

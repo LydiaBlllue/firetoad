@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Add an account by hand.** Accounts has an "Add an account" button for an account you have no
+  statement or export file for: enter its bank, name, type and balance, and it counts in net worth
+  at once. An account you typed by mistake can be removed, until a file for it has been imported.
+- **Accounts shows that a row opens.** Each account has a mark at the end of its row; open it to close
+  the account or change what it is for.
 - **A file that was not added says why until you have seen it.** When you added several files at once
   and one was refused, its reason disappeared as soon as the others were listed. Two of the
   reasons were in English in every language.
