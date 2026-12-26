@@ -406,7 +406,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // step (2026-12-06: no going on while it imports): the page would be drawn
   // from what the run is still changing. setBusy turns the bar and the step buttons off.
   var stale = false;
-  function press(v){ if (running) return; if (stale) goTo('v' + v); else show(v); }
+  function press(v){ if (running) return; forgetRefused(); if (stale) goTo('v' + v); else show(v); }
   document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(parseInt(a.getAttribute('data-go'), 10)); }; });
 
   // what a refused request says: nothing when it carries a report, since the flag says it then
@@ -1139,27 +1139,34 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     });
   };
   var drop = $('drop'), dropped = $('dropped'), pick = $('pick');
+  // Files not taken, with the reason: said here, and still there when the page loads again — to
+  // list the files that were taken, then once they are read — until the user goes to another step
+  // or adds files again. Settings › Accounts on the dashboard leaves them the same way before it
+  // opens this page (2026-12-26: they were gone 1.6 s after the drop when another file was taken).
+  var REFUSED = 'firetoad-refused';
+  function forgetRefused(){ try { sessionStorage.removeItem(REFUSED); } catch (e) {} }
+  function uploadLine(f){
+    var d = document.createElement('div');
+    d.className = f.state === 'refused' ? 'no' : '';
+    d.textContent = f.name + '\n' + f.said;
+    d.style.whiteSpace = 'pre-line';
+    dropped.appendChild(d);
+  }
+  if (dropped) try { (JSON.parse(sessionStorage.getItem(REFUSED) || '[]') || []).forEach(uploadLine); } catch (e) {}
   function upload(files){
     if (!files || !files.length) return;
     var fd = new FormData();
     for (var i = 0; i < files.length; i++) fd.append('file', files[i], files[i].name);
-    dropped.textContent = '…';
-    api('POST', '/api/inbox', fd).then(function(r){
+    forgetRefused(); dropped.textContent = '…';
+    api('POST', '/api/inbox?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || ''), fd).then(function(r){
       dropped.textContent = '';
-      if (!r.ok) { dropped.innerHTML = '<div class="no">' + (errSaid(r, 'failed')) + '</div>'; return; }
-      r.data.forEach(function(f){
-        var d = document.createElement('div');
-        d.className = f.state === 'refused' ? 'no' : '';
-        var word = f.state === 'saved' ? T.saved : (f.state === 'already there' ? T.already : T.refused);
-        var ext = (/\.([^.\/\\]+)$/.exec(f.name || '') || [])[1];
-        var why = f.code === 'format' ? (ext ? fmtS(T.refused_format, {type: ext.toUpperCase()}) : fmtS(T.refused_format_na, {file: f.name}))
-          : (f.why || f.note);
-        d.textContent = f.name + '\n' + word + (f.label ? ': ' + f.label : (why ? ': ' + why : ''));
-        d.style.whiteSpace = 'pre-line';
-        dropped.appendChild(d);
-      });
-      if (r.data.some(function(f){ return f.state === 'saved'; })) setTimeout(function(){ location.reload(); }, 1600);
-    }).catch(function(e){ dropped.innerHTML = '<div class="no">' + e + '</div>'; });
+      if (!r.ok) { dropped.appendChild(el('div', 'no', esc(errSaid(r, 'failed')))); return; }
+      r.data.forEach(uploadLine);
+      var no = r.data.filter(function(f){ return f.state === 'refused'; });
+      if (!r.data.some(function(f){ return f.state === 'saved'; })) return;
+      if (no.length) try { sessionStorage.setItem(REFUSED, JSON.stringify(no)); } catch (e) {}
+      setTimeout(function(){ location.reload(); }, 1600);
+    }).catch(function(e){ dropped.innerHTML = ''; dropped.appendChild(el('div', 'no', esc(String(e)))); });
   }
   if (drop) {
     ['dragenter', 'dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
@@ -1333,12 +1340,14 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     api('GET', '/api/ping').then(function(){ missed = 0; }).catch(function(){ if (++missed >= 2 && !inWindow) tabNote(T.tab_closed); });
   }, 30000);
   // Where the page lands: the step its address names, else the first thing left to do. show()
-  // then writes the step into the address, so 'finish' is read once.
+  // then writes the step into the address, so 'finish' is read once; so is 'files', step 1 at its
+  // files, below what is still to fetch: a file added in the dashboard's Settings waits there.
   var asked = location.hash.replace('#', '');
-  var landed = asked === 'finish' ? 3 : (/^v[1-3]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
+  var landed = asked === 'finish' ? 3 : asked === 'files' ? 1 : (/^v[1-3]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
   show(landed);
   // The answers have just been saved and this is Done, or an import has just ended on step 2
   // (ended()): the toad hops once. Only then — not each time the page loads on Done.
+  if (asked === 'files' && landed === view) $('step2').scrollIntoView({block: 'start'});
   if (asked === 'finish') hop(document.querySelector('#step5 .donehd .toad'));
   function hop(toad){
     if (!toad || !toad.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;

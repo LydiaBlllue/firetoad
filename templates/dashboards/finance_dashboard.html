@@ -265,6 +265,16 @@ body.gated > :not(#gate){display:none !important}
 .set-pane .upd-notes li{margin:0 0 4px}
 .set-pane .upd-act{margin-top:12px}
 .set-ctl .row2{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.set-drop{border:1.5px dashed var(--grid);border-radius:12px;padding:26px 14px;margin-top:12px;text-align:center;font-size:13px;color:var(--ink-2)}
+.set-drop.over{border-color:var(--ink);background:var(--pill)}
+.set-drop.off{opacity:.45}
+.set-drop b{display:block;font-size:14.5px;color:var(--ink);margin-bottom:4px}
+.set-drop button{font:inherit;color:var(--ink);background:none;border:0;padding:2px 4px;text-decoration:underline;cursor:pointer}
+.set-drop button:disabled{cursor:default}
+.set-up{font-size:12.5px;margin-top:10px;line-height:1.55}
+.set-up div{white-space:pre-line}
+.set-up div + div{margin-top:6px}
+.set-up .no{color:#d03b3b}
 .set-pane .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
 .tg{display:inline-block;width:38px;height:22px;border-radius:11px;background:#d9d7d0;position:relative;vertical-align:middle;cursor:pointer;border:0;padding:0}
 .tg i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .12s ease-out}
@@ -796,7 +806,7 @@ tr.ref-row td{padding:0 0 8px}
   <div id="setNote"></div>
   <div class="set-wrap">
     <nav class="set-nav" id="setNav"></nav>
-    <div class="set-pane"><div id="setList"></div><div id="aiPane" hidden></div><div id="updPane" hidden></div><div id="langPane" hidden></div><div id="aboutPane" hidden></div></div>
+    <div class="set-pane"><div id="setList"></div><div id="acctPane" hidden></div><div id="aiPane" hidden></div><div id="updPane" hidden></div><div id="langPane" hidden></div><div id="aboutPane" hidden></div></div>
   </div>
 </section>
 
@@ -973,7 +983,9 @@ const servedByApp = location.protocol.startsWith("http") && /\/t\/[^/]+\//.test(
 // The page is the app's screen (2026-12-16, CLAUDE.md "What the chat can change"): every change it
 // makes is one POST to the app, which runs the script and rebuilds; the page never writes a file.
 // appPost sends it and reads the answer one way; appRefresh then shows what the files now say.
-const appPost = (path, body) => fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})})
+// `body` is an object, or the files of an upload (FormData), which carries its own type.
+const appPost = (path, body) => fetch(path, {method: "POST", ...(body instanceof FormData ? {body}
+    : {headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})})})
   .then(res => res.json().then(j => { if(!res.ok || !j.ok) throw j.error || {}; return j.data; }));
 // After a change the page takes what the files now say from the app (GET /api/data: what
 // rebuild.py writes into the file, but the words) and draws itself again where it is — the page
@@ -3125,14 +3137,17 @@ function openSetting(key){
 }
 // Settings in sections (1.1.0): Your numbers — the rows above, under the four stage names — and
 // AI assist. The section shown is kept with the page's state (ss), so the panel can link to AI assist.
-let setSec = ["ai", "update", "lang", "about"].includes(ST.ss) ? ST.ss : "num";
-const SET_SECS = [["num", T("set.sec_numbers")], ["ai", T("set.sec_ai")], ["update", T("set.sec_update")], ["lang", T("set.sec_lang")], ["about", T("set.sec_about")]];
+const SET_SECS = [["num", T("set.sec_numbers")], ["accounts", T("set.sec_accounts")], ["ai", T("set.sec_ai")], ["update", T("set.sec_update")], ["lang", T("set.sec_lang")], ["about", T("set.sec_about")]];
+// the section an address may name (#p=set&ss=…): the first is where Settings opens without one
+const isSec = k => SET_SECS.some(([s], i) => i && s === k);
+let setSec = isSec(ST.ss) ? ST.ss : "num";
 function renderSettings(){
   $("setNote").innerHTML = SET_MODE === "demo" ? noteBox(T("set.note_demo")) : "";
   $("setNote").style.marginBottom = SET_MODE === "save" ? "0" : "10px";
   $("setNav").innerHTML = SET_SECS.map(([k, n]) => '<button data-ss="'+k+'" class="'+(k === setSec ? "on" : "")+'">'+n+'</button>').join("");
   $("setNav").querySelectorAll("[data-ss]").forEach(b => b.onclick = () => { setSec = b.dataset.ss; saveState(); renderSettings(); });
   $("setList").hidden = setSec !== "num";
+  $("acctPane").hidden = setSec !== "accounts";
   $("aiPane").hidden = setSec !== "ai";
   $("updPane").hidden = setSec !== "update";
   $("langPane").hidden = setSec !== "lang";
@@ -3148,11 +3163,65 @@ function renderSettings(){
     }).join("") + '</div>' : "";
   }).join("");
   wireSettings($("setList"));
+  if(setSec === "accounts") renderAddAccount();
   if(setSec === "ai") renderAI();
   if(setSec === "update") renderUpdate();
   if(setSec === "lang") renderLang();
   if(setSec === "about") renderAbout();
 }
+// Settings › Accounts (2026-12-26, the maintainer's choice of three drawn): a file dropped here is
+// an account's way in from Settings. It goes where a file dropped on the monthly import goes
+// (POST api/inbox) and the import's step 1 opens, which asks whose it is; nothing is decided here.
+// What became of each file is said in the app's words (f.said, panel.upload_said). A file not
+// taken is said here when none was taken, else on step 1, which this page leaves it for.
+const UP_REFUSED = "firetoad-refused", UP_ACCEPT = ".pdf,.csv,.ofx,.qfx";
+let upBusy = false;
+function renderAddAccount(){
+  const el = $("acctPane"), app = SET_MODE === "save";
+  const h = '<h2>' + T("set.sec_accounts") + '</h2><div class="set-grp"><h3>' + T("set.accounts.add") + '</h3>';
+  // not set up yet: accounts are the setup's to add, as everywhere else on this page
+  if(app && (PROFILE.blank || PROFILE.demo)){
+    el.innerHTML = h + '<p class="fine"><a href="panel?setup=1">' + T("shell.to_setup") + '</a></p></div>';
+    return;
+  }
+  el.innerHTML = h + '<p class="fine">' + T("set.accounts.add_why") + '</p>'
+    + '<div class="set-drop' + (app ? "" : " off") + '" id="setDrop"><b>' + T("set.accounts.drop") + '</b>'
+    + '<button type="button" id="setPick"' + (app ? "" : " disabled") + '>' + T("set.accounts.choose") + '</button>'
+    + (app ? '<input type="file" id="setFile" multiple hidden accept="' + UP_ACCEPT + '">' : "") + '</div>'
+    + '<div class="set-up" id="setUp" role="status"></div>' + (app ? "" : '<p class="fine">' + T("set.need_app") + '</p>') + '</div>';
+  if(!app) return;
+  const drop = $("setDrop"), pick = $("setFile");
+  $("setPick").onclick = () => pick.click();
+  pick.onchange = () => { addFiles(pick.files); pick.value = ""; };
+  drop.addEventListener("dragover", () => drop.classList.add("over"));
+  drop.addEventListener("dragleave", e => { if(!drop.contains(e.relatedTarget)) drop.classList.remove("over"); });
+  drop.addEventListener("drop", e => { drop.classList.remove("over"); addFiles(e.dataTransfer.files); });
+}
+function addFiles(files){
+  if(upBusy || !files || !files.length) return;
+  const fd = new FormData(), up = $("setUp");
+  [...files].forEach(f => fd.append("file", f, f.name));
+  upBusy = true; $("setPick").disabled = true; up.textContent = "…";
+  appPost("api/inbox?lang=" + LANG, fd).then(data => {
+    const no = data.filter(f => f.state === "refused");
+    if(no.length < data.length){
+      try{ no.length ? sessionStorage.setItem(UP_REFUSED, JSON.stringify(no)) : sessionStorage.removeItem(UP_REFUSED); }catch(e){}
+      // the files on step 1, by name: without it the import opens on the step it has work on, the check
+      location.href = "panel?lang=" + LANG + "#files";
+      return;
+    }
+    up.innerHTML = no.map(f => '<div class="no">' + esc(f.name + "\n" + f.said) + '</div>').join("");
+  }).catch(e => { up.textContent = "";
+    toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer")); })
+    .then(() => { upBusy = false; $("setPick").disabled = false; });
+}
+// A file let go anywhere on the page but the zone above does nothing: the window would leave the
+// app and open the file. Text dragged into a field is not a file and is left alone.
+["dragover", "drop"].forEach(ev => document.addEventListener(ev, e => {
+  if(!e.dataTransfer || ![...e.dataTransfer.types].includes("Files")) return;
+  e.preventDefault();
+  if(ev === "dragover") e.dataTransfer.dropEffect = e.target.closest && e.target.closest(".set-drop:not(.off)") ? "copy" : "none";
+}));
 // Settings › Language: the one place the language is chosen (DESIGN.md §5b″). The full languages,
 // each in its own name, this page's ticked; a draft shows only while it is the page's own (?lang=).
 // Choosing one tells the app (setLang: POST api/lang) and reloads, still on this section.
@@ -3236,7 +3305,7 @@ function updWire(el, autoOn, countOn){
 window.addEventListener("hashchange", () => {
   const h = {};
   location.hash.slice(1).split("&").forEach(kv => { const i = kv.indexOf("="); if(i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
-  if(h.p === "set" && ["ai", "update", "about"].includes(h.ss) && (curPage !== "set" || setSec !== h.ss)){
+  if(h.p === "set" && isSec(h.ss) && (curPage !== "set" || setSec !== h.ss)){
     setSec = h.ss; setPage("set"); renderSettings();
   }
 });

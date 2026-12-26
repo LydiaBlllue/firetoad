@@ -5084,6 +5084,26 @@
   "zh": "版本",
   "fr": "Version"
  },
+ "set.accounts.add": {
+  "en": "Add an account",
+  "zh": "添加账户",
+  "fr": "Ajouter un compte"
+ },
+ "set.accounts.add_why": {
+  "en": "After you add a file, the monthly import opens for you to confirm which account the file belongs to.",
+  "zh": "放入文件后，将打开月度导入，确认文件所属账户。",
+  "fr": "Après l’ajout d’un fichier, l’importation mensuelle s’ouvre pour confirmer à quel compte appartient le fichier."
+ },
+ "set.accounts.choose": {
+  "en": "or choose files",
+  "zh": "或选择文件",
+  "fr": "ou choisissez des fichiers"
+ },
+ "set.accounts.drop": {
+  "en": "Drop the files here",
+  "zh": "拖入文件",
+  "fr": "Déposez les fichiers ici"
+ },
  "set.ai.api_key": {
   "en": "API key",
   "zh": "API 密钥",
@@ -5428,6 +5448,11 @@
   "en": "About FIRE Toad",
   "zh": "关于 FIRE蛙",
   "fr": "À propos de FIRE Toad"
+ },
+ "set.sec_accounts": {
+  "en": "Accounts",
+  "zh": "账户",
+  "fr": "Comptes"
  },
  "set.sec_ai": {
   "en": "AI assist",

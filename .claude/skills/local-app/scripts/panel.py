@@ -403,6 +403,20 @@ def remove_btn(lang, name):
     return f'<button type="button" aria-label="{e(word)} {e(name)}" class="lnk rm-file" data-file="{e(name)}">{e(word)}</button>'
 
 
+def upload_said(lang, f):
+    """What became of one uploaded file (server.save_inbox), in the page's language: the same words
+    on step 1 and in the dashboard's Settings › Accounts, which both show what POST /api/inbox
+    says and keep no wording of their own (2026-12-26)."""
+    word = t(lang, {"saved": "saved", "already there": "already"}.get(f.get("state"), "refused"))
+    more, name = f.get("label") or "", f.get("name") or ""
+    if f.get("code") == "format":
+        ext = os.path.splitext(name)[1].lstrip(".")
+        more = t(lang, "refused_format", type=ext.upper()) if ext else t(lang, "refused_format_na", file=name)
+    elif f.get("code") in ("same_name", "name"):
+        more = t(lang, "refused_" + f["code"], file=name)
+    return word + (t(lang, "label_colon") + more if more else "")
+
+
 def drop_zone(lang, st, root):
     """Where the files go, and the files added so far as a table: the file left, what it was read
     as beside it, Remove right. The user adds files to the app and takes them out of it; that

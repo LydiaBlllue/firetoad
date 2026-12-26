@@ -213,7 +213,7 @@ class ThePage(unittest.TestCase):
     def test_each_line_is_given_its_names(self):
         for said in ("fmtS(T.held_reopen, {acct:", "fmtS(T.bal_go, {amount:", "fmtS(T.ai_ask1, {merchant:",
                      "fmtS(T.q_same_day1, {date:", "fmtS(T.q_same_days, {dates:", "T.q_same_day_acct : T.q_same_day_acct_na, {acct:",
-                     "TN('q_do_money'", "fmtS(T.refused_format, {type: ext.toUpperCase()}", "fmtS(T.file_not_removed, {file:",
+                     "TN('q_do_money'", "fmtS(T.file_not_removed, {file:",
                      "var names = {acct: box.getAttribute('data-acct')", "fmtS(T.fmt_running, names)", "fmtS(T.attach_running, {file: file, acct:", "fmtS(T.attach_new_running, {file:",
                      "fmtS(T.attach_added, {acct:", "fmtS(T.refresh_running, {folder:"):
             self.assertIn(said, self.page)
@@ -223,7 +223,7 @@ class ThePage(unittest.TestCase):
 
     def test_new_names_reach_the_page(self):
         js = strings.js_strings("zh")
-        for k in ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "refused_format_na", "q_do_money_one"):
+        for k in ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "q_do_money_one"):
             self.assertIn(k, js, k)
 
 

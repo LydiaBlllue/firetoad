@@ -4354,6 +4354,113 @@ def file_taken_check(root, base):
             "with another file still asking, the button stayed on step 1"]
 
 
+def settings_upload_check(root, base):
+    """Settings › Accounts (2026-12-26): a file added there is on the monthly import's step 1, which
+    asks whose it is, whatever step the import has work on. In a real browser on a staged copy with
+    a statement already waiting (so the import by itself opens on step 2): a picture alone stays in
+    Settings with its reason; a picture with a download opens step 1 with the download asked about
+    and the picture's reason still there once the page has loaded again for the files read; the
+    same download again opens step 1; the button opens the picker from the keyboard; and a file let
+    go outside the zone does not take the window away from the app."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · settings upload — not run: playwright is not installed"]
+    ws = os.path.join(base, "settings_upload"); os.makedirs(ws); stage(root, ws)
+    cash = typed_cash(ws)
+    os.remove(os.path.join(ws, "inbox", cash))
+    man = fixtures_for(ws)
+    if not man:
+        return []
+    shutil.copy(man[0]["file"], os.path.join(ws, "inbox"))
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
+                   cwd=ws, capture_output=True, env=env)
+    proc = subprocess.Popen([sys.executable, os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py"), ".", "--port", "0"],
+                            cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", env=env)
+    bad = []
+    picture = {"name": "photo.png", "mimeType": "image/png", "buffer": b"x"}
+    download = {"name": cash, "mimeType": "text/csv", "buffer": WS_CASH.encode("utf-8")}
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ settings upload: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1200, "height": 900})
+            errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            step = lambda: pg.evaluate("() => +(document.querySelector('.card.view.show') || {dataset: {}}).dataset.view")
+            def settings():
+                pg.goto("about:blank"); pg.goto(url + "/?lang=en#p=set&ss=accounts"); pg.wait_for_selector("#setPick", timeout=30000)
+            def on_step_1(what):
+                pg.wait_for_url("**/panel**", timeout=20000); pg.wait_for_selector(".card.view.show")
+                if step() != 1:
+                    bad.append(f"{what} opened the import on step {step()}, not step 1")
+            pg.goto(url + "/panel?lang=en"); pg.wait_for_selector(".card.view.show")
+            if step() != 2:
+                bad.append(f"the import with a statement waiting opens on step {step()}, so step 1 by its name was not tried")
+            settings()
+            pg.set_input_files("#setFile", [picture]); pg.wait_for_selector("#setUp .no", timeout=20000)
+            if "/panel" in pg.url or "photo.png" not in pg.inner_text("#setUp") or "PNG" not in pg.inner_text("#setUp"):
+                bad.append("a picture alone did not stay in Settings with its reason")
+            pg.focus("#setPick")
+            with pg.expect_file_chooser(timeout=5000):
+                pg.keyboard.press("Enter")
+            # a file let go on the page: beside the zone nothing, on it the upload
+            let_go = """(sel) => { const dt = new DataTransfer(); dt.items.add(new File(['x'], 'other.png'));
+                const f = t => !document.querySelector(sel).dispatchEvent(new DragEvent(t, {bubbles: true, cancelable: true, dataTransfer: dt}));
+                document.getElementById('setUp').textContent = ''; return [f('dragover'), f('drop')]; }"""
+            if pg.evaluate(let_go, "#setNav") != [True, True] or pg.inner_text("#setUp").strip():
+                bad.append("a file let go outside the zone is not stopped, or was uploaded")
+            if pg.evaluate(let_go, "#setDrop") != [True, True]:
+                bad.append("a file let go on the zone is not taken by the page")
+            pg.wait_for_selector("#setUp .no", timeout=20000)
+            settings()
+            pg.set_input_files("#setFile", [picture, download])
+            on_step_1("a download with a picture")
+            pg.wait_for_selector(f'.ask[data-file="{cash}"]', timeout=60000)       # read, and the page loaded again for it
+            pg.wait_for_timeout(300)
+            top = pg.evaluate("() => document.querySelector('.ask[data-file]').getBoundingClientRect().top")
+            if not 0 <= top < 900:
+                bad.append(f"the download asked about is off the screen, at {top:.0f} px")
+            if "photo.png" not in pg.inner_text("#dropped"):
+                bad.append("the picture not taken is not said on step 1")
+            pg.locator('#bars a[data-go="2"]').click(); pg.locator('#bars a[data-go="1"]').click(); pg.reload(); pg.wait_for_selector(".card.view.show")
+            if pg.inner_text("#dropped").strip():
+                bad.append("the picture not taken is still said after another step was opened")
+            settings()
+            pg.set_input_files("#setFile", [download])
+            on_step_1("a download already added")
+            settings(); pg.set_viewport_size({"width": 820, "height": 800})      # the page is never narrower than 800
+            if pg.evaluate("() => document.documentElement.scrollWidth > innerWidth"):
+                bad.append("at 820 px the page scrolls sideways")
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ settings upload: " + "; ".join(bad)]
+    return ["  ✓ settings upload: a picture alone stayed in Settings with its reason; with a download, step 1 opened, asked whose the download "
+            "is and still said the picture's reason; the same download again opened step 1; the picker opens from the keyboard, and a file "
+            "let go outside the zone does nothing"]
+
+
 def ai_sidecar_check(root, base):
     """AI assist (ai.py; 1.1.0). On a fresh workspace built from two card statements (every
     merchant new), a mock OpenAI-shaped server on loopback answers every merchant "Travel" — and,
@@ -4593,7 +4700,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, file_taken_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, file_taken_check, settings_upload_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above

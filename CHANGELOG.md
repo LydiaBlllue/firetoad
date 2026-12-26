@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Add an account from Settings.** Settings has a new section, Accounts. Drop a file there, or
+  choose one, and the monthly import opens on step 1, where you confirm which account it belongs to.
+- **A file that was not added says why until you have seen it.** When you added several files at once
+  and one was refused, its reason disappeared as soon as the others were listed. Two of the
+  reasons were in English in every language.
 - **A file given its account on step 1 is checked on step 2, however you get there.** After you
   attached a statement to an account, added it as a new one, or switched an account to another
   kind of file, "Next: Check and import" and the bar at the top opened step 2 as it was before: an
