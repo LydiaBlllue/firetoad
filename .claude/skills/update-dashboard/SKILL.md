@@ -284,7 +284,7 @@ DESIGN.md §4 forbids. That invariant is asserted inside the script.
 | each ledger's `type` / `label` columns | the classification of every row (Payroll / Transfer / Repayment / Bill / Government / Cash / Fee …) and a readable label when the bank's description is not one |
 | `filings.json` | the month each archived document covers, keyed by `documents[].key` — written in Step 6, checked against `archive/` by lint **T2** |
 | `networth_history.json` | one point when the holdings export reaches a new month |
-| `investment_history.json` | one snapshot per import |
+| `investment_history.json` | one snapshot per import: the whole portfolio, and the accounts a holdings file measured (`tracked.py`) |
 | `imports.json` | this update's record: the files, what changed, what was noticed, what was decided without asking, what the user was asked — the report in Step 7 is this record |
 | `decisions.json` | every item the user still has to confirm (a new merchant, a defaulted e-Transfer, an unnamed file) with the default applied meanwhile, and the answers to earlier ones |
 | `plan.json` `skipMonths` · `tasks.json` · `accounts.json` `gaps` / `missing` | reasons and decisions the user gives out loud |

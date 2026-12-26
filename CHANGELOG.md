@@ -5,6 +5,15 @@
 - **Add an account by hand.** Accounts has an "Add an account" button for an account you have no
   statement or export file for: enter its bank, name, type and balance, and it counts in net worth
   at once. An account you typed by mistake can be removed, until a file for it has been imported.
+- **Returns measures gains only on accounts whose cost is on file.** A portfolio account with a
+  typed balance, entered at setup or added by hand, was counted as money the market had added:
+  $25,000 typed read as $25,000 earned, on Returns and against the benchmark. Such an account
+  still counts in the portfolio, in net worth and in FIRE progress; Returns leaves it out and names
+  it. When its first file is imported, or an account is closed or changes purpose, the comparison
+  treats its balance as money moved in or out. If you already had such an account, the comparison
+  starts again from your last import; nothing is deleted (findata schema 29, converted on
+  opening).
+- **Changing what an account is for no longer fails the full data check** until the next import.
 - **Accounts shows that a row opens.** Each account has a mark at the end of its row; open it to close
   the account or change what it is for.
 - **A file that was not added says why until you have seen it.** When you added several files at once

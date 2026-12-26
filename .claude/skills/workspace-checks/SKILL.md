@@ -145,7 +145,7 @@ which matters more — a merchant filed wrong moved the FIRE target by $33,000.
 | D8 | foreign.json total is the sum of its accounts, and each has an institution |
 | D9 | every currency held other than the home one has a rate in rates.json (none is an error: it counts as nothing), and the newest is under 45 days old; the demo's age is counted from its own newest data, not today |
 | D10 | an e-Transfer matching the counterparty's ledger (the register document that carries `counterparty`) is typed Repayment, never income |
-| D11 | the dashboard's baked-in INVEST / NW_HISTORY match findata |
+| D11 | the dashboard's baked-in INVEST / NW_HISTORY match findata; the last snapshot is compared while it measured the same accounts |
 
 The table shows the first rules; `check_data.py . -v` lists every rule and what passed. Adding a
 rule means editing the relevant script. Keep it to rules that are

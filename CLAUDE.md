@@ -85,7 +85,7 @@ The rest of `findata/`, and what each carries:
 | `returns.json` | a year a row since 1928: US stocks, T-bills, 10-year Treasuries and gold (Damodaran, NYU Stern) and US inflation (BLS CPI-U), fetched by the same `prices.py`; the Drawdown page replays the plan through it |
 | `foreign.json` | foreign-currency accounts; an empty list is the supported way to say there are none |
 | `imports.json`, `decisions.json` | one record per update — the files, what changed, what was noticed, what was decided without asking, what the user was asked; and the queue of items still waiting for the user to confirm, each with the default applied meanwhile |
-| `investment_history.json`, `networth_history.json` | one snapshot per import / one net-worth point per month |
+| `investment_history.json`, `networth_history.json` | one snapshot per import, with the accounts it measured and each one's value (`tracked.py`, FINANCE.md §7a) / one net-worth point per month |
 | `tasks.json`, `filings.json` | open tasks; which month each document was filed (checked against `archive/` by T2) |
 
 ⚠ `findata/` must not be renamed `data`: iCloud for Windows excludes any folder called `data`

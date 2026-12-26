@@ -1748,7 +1748,7 @@ function render(){
 // per-position P&L table is exactly the thing that tempts you to sell winners. This is a
 // backward-looking fact about the whole pot, not a signal about any holding.
 function renderBook(){
-  const {mv, bv, incomeYtd} = BOOKV;
+  const {mv, bv, incomeYtd, without} = BOOKV;
   const gain = mv - bv;
   const rows = [
     {k:term("book_value", T("perf.book_put_in")), v:bv, c:"#9ec5f4"},
@@ -1762,16 +1762,18 @@ function renderBook(){
     + '<span class="p num">'+pctTxt(Math.round(pc(r.v, mv)), 0)+'</span></div>').join("")
     + '<div class="nw-row"><span class="nm">'+T("perf.book_today")+'</span><span class="d"></span>'
     + '<span class="v num"><b>'+numx(fmt(mv), [], T("perf.book_income_note", {amount: fmt(incomeYtd), year: TODAY.slice(0,4)}))+'</b></span><span class="p"></span></div>';
-  $("bookNote").innerHTML = "";
+  // a portfolio account with a typed balance has no cost on file (tracked.py): named, not counted
+  $("bookNote").innerHTML = without.length ? '<div class="cap">' + T("perf.book_without", {accounts: listAnd(without.map(esc))}) + "</div>" : "";
 }
 // Performance: the same money in one fund, bought on the days it actually went in. The line is
 // what that would have been worth each day; the dots are what the growth accounts were worth on
 // the days a snapshot was taken. Ten weeks says almost nothing, and the page says so.
 function renderPerf(){
-  if(!PERF.symbol){
-    $("perfStats").innerHTML = "";
-    $("perfChart").innerHTML = '<text x="470" y="130" text-anchor="middle" font-size="13" fill="var(--muted)">'+T("perf.no_benchmark")+'</text>';
-    $("perfLegend").innerHTML = $("perfRows").innerHTML = $("perfNote").innerHTML = "";
+  // no benchmark, or one with fewer than two updates to compare: a sentence in place of the chart
+  $("perfChart").style.display = PERF.path ? "" : "none";
+  if(!PERF.path){
+    $("perfStats").innerHTML = $("perfLegend").innerHTML = $("perfRows").innerHTML = "";
+    $("perfNote").innerHTML = '<div class="empty">' + (PERF.symbol ? T("perf.too_few", {symbol: PERF.symbol, n: PERF.have}) : T("perf.no_benchmark")) + "</div>";
     return;
   }
   const pct1 = n => pctTxt(n, 1);
@@ -4845,11 +4847,9 @@ function makeIV(){
                       .filter(x => x.v > 0 || !x.r);   // a currency with no rate counts as 0 but is still held: the card says so
 
   // ----- the four stat cards, with the change since the previous import
-  // An account's purpose changed on or after the previous update's day (set_role.py): that record
-  // counted it the old way, so a change since then would be the change of purpose, not the
-  // market's — no comparison until an update made after it (2026-12-11).
-  const prev = HIST.length>1 && !(ACCT.accounts || []).some(a => a.roleChanged && a.roleChanged >= HIST[HIST.length-2].date)
-    ? HIST[HIST.length-2] : null;
+  // Only with an update that measured the same accounts (`same`, tracked.py): after an account
+  // joined, left or changed purpose, the change since would be the account's, not the market's.
+  const last = HIST[HIST.length-2], prev = last && last.same ? last : null;
   const deltaLine = (now, was, unit) => {
     if(was==null) return "";
     const d = now-was, cls = Math.abs(d)<0.05 ? "flat" : (d>0?"up":"down"), arr = Math.abs(d)<0.05 ? "\u2192" : (d>0?"\u25b2":"\u25bc");
@@ -4866,7 +4866,7 @@ function makeIV(){
            // PORTFOLIO, rounded once at build time, is the figure Home shows: summing unrounded
            // positions here showed a dollar more (2026-11-05).
            numx(fmt(PORTFOLIO), FGN.rows.length ? [[T("inv.port_row_at_broker", {broker: DATA.broker}), fmt(cadInv)], [T("inv.port_row_abroad"), fmt(fgn)]] : [], T("inv.port_note"), true),
-           prev ? deltaLine(cadInv, prev.cadInv) : "")
+           prev ? deltaLine(cadInv, prev.measured) : "")
     // no account at the broker is set aside: no card, rather than one that always says $0 (2026-12-11)
     + (!EARMARK.length ? "" : stat(term("set_aside", T("inv.stat_set_aside")), numx(fmt(earm), EARMARK.map(a => [a, fmt(accVal(a))]), "", true)))
     + (!hasBand() ? "" : stat(bandLab(),

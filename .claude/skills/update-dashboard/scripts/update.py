@@ -1748,6 +1748,8 @@ def write_history(ws, out):
                    if r.get("Symbol") and r.get("Security Type") != "CURRENCY"
                    and r.get("Account Number") in {a["id"] for a in ws.accounts if a.get("role") == "grow"}})
     snap = {"date": inv.get("asof") or ws.today.isoformat(), "cadInv": round(inv["investable"], 2),
+            # what a gain is measured on, and which accounts that is (tracked.py)
+            "measured": round(sum(inv["tracked"].values()), 2), "accounts": inv["tracked"],
             "dry": round(inv["dryCad"], 2), "dryPct": inv["dryPct"], "tickers": tickers,
             "foreign": inv.get("foreignFunds") or None,
             # the day of the rates these figures were valued at: D11 compares the page with this

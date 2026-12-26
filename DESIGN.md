@@ -320,11 +320,11 @@
 ### Investing
 
 - **The headline number is Portfolio**, money that is actually invested: the `grow` accounts. It
-  is the group's only denominator; dry powder is measured on its home-currency part, and holdings
-  in other currencies are listed separately.
+  is the group's only denominator; dry powder is measured on the accounts at home with a holdings
+  file (FINANCE.md §7a), and holdings in other currencies are listed separately.
 - **Portfolio**: the stat cards (Set aside only when an account at the broker is set aside — never
-  a card that can only say $0, 2026-12-11; the change since the previous update only when no
-  account's purpose changed on or after that update's day, FINANCE.md §7), the three ways the portfolio splits — by currency, by kind of
+  a card that can only say $0, 2026-12-11; the change since the previous update only when it
+  measured the same accounts, FINANCE.md §7a), the three ways the portfolio splits — by currency, by kind of
   asset, by account (each as the broker names it, a fund abroad by its institution; 1.0.9, in place
   of the buckets) — the holdings table under them, and the exchange-rate card that goes with the
   by-currency split. The dry-powder card is there only when a holding group has a target band.
@@ -337,9 +337,11 @@
   opens Portfolio.
 - **Performance**: *Against \<benchmark\>* — the same money bought into the fund `rules.json`
   `benchmark` names, on the days it actually went in, drawn as that fund's daily line against the
-  growth accounts' snapshots, dashed marks where money moved; three stat cards (your growth
+  snapshots of the accounts with a holdings file (FINANCE.md §7a), dashed marks where money moved; three stat cards (your growth
   accounts, the same money in the fund, the difference); under a year of history, a note that it
-  is too short to judge. Then *What you put in, and what the market added*.
+  is too short to judge. With a benchmark named and fewer than two snapshots to compare, the
+  chart says how many there are. Then *What you put in, and what the market added*, on the same
+  accounts, with a line under it naming the portfolio accounts that have no cost on file.
 - **No Rules page, and no rule judged anywhere** (taken off 2026-10-28, until the basics are
   finished). `rules.json` still carries the buckets, the band and the principles; the page shows
   the dry-powder share as a number, with no band, mark or dot, and the old link to Rules opens
