@@ -166,9 +166,8 @@ class TheCheckReadsIt(FromNowOn):
 
     def test_the_panel_goes_on_to_the_check(self):
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        block = page[page.index("document.querySelectorAll('.fmt[data-file]')"):]
-        block = block[:block.index("function wireAsk")] if "function wireAsk" in block else block[:2500]
-        self.assertIn("goTo('v2')", block)
+        block = page[page.index("document.querySelectorAll('.fmt[data-file]')"):page.index("function wireAsk")]
+        self.assertIn("accountRun(box, 'switch'", block)           # its end is the attach's (test_link_then_check)
         self.assertNotIn("location.reload", block)
 
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **A file given its account on step 1 is checked on step 2, however you get there.** After you
+  attached a statement to an account, added it as a new one, or switched an account to another
+  kind of file, "Next: Check and import" and the bar at the top opened step 2 as it was before: an
+  old card, lines in English, and no balance to type and no Import until you reloaded the page. All
+  of them now start the check. "Continue" beside the file goes on to the check too, and stays on
+  step 1 while another file there still asks which account it belongs to.
+
 ## 1.11.5 — 2026-12-23
 
 - **The monthly import is two steps, and ends where you import.** Step 2 is now "Check and

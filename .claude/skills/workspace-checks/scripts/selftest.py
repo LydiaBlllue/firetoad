@@ -4113,20 +4113,9 @@ WS_CASH = """transaction_date,transaction_time,account_number,account_name,accou
 """
 
 
-def balance_cards_check(root, base):
-    """After the balance a look stops for is typed, the page holds every question the look run
-    again asks (2026-12-15, testing 1.11.1: the look with the balance found a merchant to ask
-    about, the page drew no card for it, and Import confirmed it with its default, for good).
-    Walked in a real browser: a cash download for two accounts typed at setup, the look stops for
-    both balances, both are typed and pressed; once the page has settled, the number of questions
-    it holds (what Import sends as `shown`) is the number the look asks."""
-    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
-        return []
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        return ["  · balance then cards — not run: playwright is not installed"]
-    ws = os.path.join(base, "balance_cards"); os.makedirs(ws); stage(root, ws)
+def typed_cash(ws):
+    """Make a staged copy a user's own (not the demo), with two Wealthsimple cash accounts typed at
+    setup and the download of both (WS_CASH) waiting in inbox/. Returns the download's name."""
     pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["demo"] = False
     json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     row = lambda key, name, cur, id_: {"key": key, "inst": "Wealthsimple", "name": name, "kind": "Chequing", "id": id_, "cur": cur,
@@ -4144,6 +4133,24 @@ def balance_cards_check(root, base):
     os.makedirs(os.path.join(ws, "inbox"), exist_ok=True)
     with open(os.path.join(ws, "inbox", name), "w", encoding="utf-8") as fh:
         fh.write(WS_CASH)
+    return name
+
+
+def balance_cards_check(root, base):
+    """After the balance a look stops for is typed, the page holds every question the look run
+    again asks (2026-12-15, testing 1.11.1: the look with the balance found a merchant to ask
+    about, the page drew no card for it, and Import confirmed it with its default, for good).
+    Walked in a real browser: a cash download for two accounts typed at setup, the look stops for
+    both balances, both are typed and pressed; once the page has settled, the number of questions
+    it holds (what Import sends as `shown`) is the number the look asks."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · balance then cards — not run: playwright is not installed"]
+    ws = os.path.join(base, "balance_cards"); os.makedirs(ws); stage(root, ws)
+    name = typed_cash(ws)
     env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
     add = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "add_account.py"))
     # attached; the import that follows stops for the balances (exit 1), which is the point
@@ -4219,6 +4226,132 @@ def balance_cards_check(root, base):
     if bad:
         return ["  ✗ balance then cards: " + "; ".join(bad)]
     return ["  ✓ balance then cards: " + said]
+
+
+# An OFX download of one account (made-up numbers): `acct` its number, `left` the balance after it.
+OFX_ONE = ("OFXHEADER:100\nDATA:OFXSGML\n\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>CAD<BANKACCTFROM><BANKID>001"
+           "<ACCTID>{acct}<ACCTTYPE>CHECKING</BANKACCTFROM><BANKTRANLIST><DTSTART>20260906<DTEND>20261005"
+           "<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260910<TRNAMT>-50.00<FITID>A1<NAME>CORNER BAKERY</STMTTRN></BANKTRANLIST>"
+           "<LEDGERBAL><BALAMT>{left}<DTASOF>20261005</LEDGERBAL></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>\n")
+
+
+def file_taken_check(root, base):
+    """After step 1 is told whose a file is — attached to an account typed at setup, added as a
+    new account, or its account switched to this kind of file — step 2 checks the files however it
+    is reached: by the file's own button, by "Next: Check and import", by the bar (2026-12-26,
+    testing 1.11.5: by the last two it showed the page as it was before, an old card, the attach's
+    own lines in English, and no balance to type and no Import until it was loaded again). Nine
+    walks in a real browser, each on its own copy: the check starts once, and ends with the two
+    balances to type (the attached download carries none) or with Import. With another file still
+    asking whose it is, the file's button stays on step 1, where that question is."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · file taken, then checked — not run: playwright is not installed"]
+    master = os.path.join(base, "file_taken"); os.makedirs(master); stage(root, master)
+    cash = typed_cash(master)
+    with open(layout.path(master, "chequing.csv"), encoding="utf-8") as fh:
+        last = float(list(csv.reader(fh))[-1][3])
+    texts = {cash: WS_CASH, "other-bank.ofx": OFX_ONE.format(acct="000555556666", left="1200.00"),
+             "download.ofx": OFX_ONE.format(acct="000123454471", left=f"{last - 50:.2f}")}
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    subprocess.run([sys.executable, os.path.join(master, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
+                   cwd=master, capture_output=True, env=env)
+    ways = {"its own button": "[data-file] .note ~ button", "Next": '.card.view[data-view="1"] .act [data-go="2"]', "the bar": '#bars a[data-go="2"]'}
+    walks = [(op, [f], way) for op, f in (("attach", cash), ("new", "other-bank.ofx"), ("switch", "download.ofx")) for way in ways]
+    walks += [("attach", [cash, "other-bank.ofx"], way) for way in ("its own button", "Next")]
+    bad, n_ok = [], 0
+    with sync_playwright() as pw:
+        br = pw.chromium.launch()
+        for i, (op, names, way) in enumerate(walks):
+            said = f"{op}, then {way}" + (", another file still asking" if len(names) > 1 else "")
+            ws = os.path.join(base, f"file_taken_{i}"); shutil.copytree(master, ws)
+            for f in os.listdir(os.path.join(ws, "inbox")):
+                if not f.startswith("."):
+                    os.remove(os.path.join(ws, "inbox", f))
+            for f in names:
+                with open(os.path.join(ws, "inbox", f), "w", encoding="utf-8") as fh:
+                    fh.write(texts[f])
+            proc = subprocess.Popen([sys.executable, os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py"), ".", "--port", "0"],
+                                    cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", env=env)
+            pg = None
+            try:
+                line = ""
+                for _ in range(200):
+                    line = proc.stdout.readline()
+                    if "http://127.0.0.1:" in line or not line:
+                        break
+                m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+                if not m:
+                    return ["  ✗ file taken, then checked: the server did not say where it is (" + line.strip()[:120] + ")"]
+                import threading
+                threading.Thread(target=proc.stdout.read, daemon=True).start()
+                pg = br.new_page(viewport={"width": 900, "height": 1000})
+                errs, looks = [], []
+                pg.on("pageerror", lambda e_: errs.append(str(e_)))
+                pg.on("request", lambda r: looks.append(r.url) if r.method == "POST" and r.url.endswith("/api/import") else None)
+                pg.goto(m.group(1) + "/panel?lang=en#v1")
+                row = f'[data-file="{names[0]}"]'
+                pg.wait_for_selector(".ask" + row + ", .fmt" + row, timeout=60000)      # read in the background, then asked
+                if op == "switch":
+                    pg.locator(".fmt" + row + " [data-switch]").click()
+                else:
+                    pg.select_option(".ask" + row + " select", "attach:chq" if op == "attach" else "new")
+                    pg.locator(".ask" + row + " button").click()
+                pg.wait_for_selector("[data-file] .note ~ button", timeout=180000)      # taken: the way on is after its line
+                pg.locator(ways[way]).click()
+                if len(names) > 1 and way == "its own button":
+                    pg.wait_for_function("() => !document.querySelector('[data-file] .note ~ button')", timeout=30000)
+                    pg.wait_for_selector(".card.view.show")
+                    at = pg.evaluate("() => +document.querySelector('.card.view.show').dataset.view")
+                    if at != 1 or not pg.locator(f'.ask[data-file="{names[1]}"]').count() or pg.locator(".ask" + row).count():
+                        bad.append(f"{said}: the page is on step {at}, not on step 1 with only the other file asking")
+                    else:
+                        n_ok += 1
+                    continue
+                want = ".bal-ask input[data-key]" if op == "attach" else "#go"
+                try:
+                    pg.wait_for_selector(want, state="visible", timeout=30000)
+                except Exception:
+                    bad.append(f"{said}: step 2 never came to " + ("the balances to type" if op == "attach" else "Import")
+                               + f" ({len(looks)} check(s) started)")
+                    continue
+                pg.wait_for_timeout(500)
+                if op == "attach":
+                    # the balances typed, the check runs again and Import is offered
+                    n_look = len(looks)
+                    for k, v in (("usd", "501.25"), ("chq", "1000.00")):
+                        pg.fill(f'.bal-ask input[data-key="{k}"]', v)
+                    pg.locator(".bal-ask button").last.click()
+                    pg.wait_for_selector("#go", state="visible", timeout=60000)
+                    looks = looks[:n_look]
+                if len(looks) != 1:
+                    bad.append(f"{said}: the check started {len(looks)} times")
+                elif "attached: chq" in pg.evaluate("() => document.getElementById('step3').textContent"):
+                    bad.append(f"{said}: the attach's own lines are on step 2")
+                elif errs:
+                    bad.append(f"{said}: the page raised " + errs[0][:120])
+                else:
+                    n_ok += 1
+            except Exception as e_:
+                bad.append(f"{said}: the walk stopped at " + " ".join(str(e_).split())[:200])
+            finally:
+                if pg:
+                    pg.close()
+                proc.terminate()
+                try:
+                    proc.wait(timeout=10)
+                except Exception:
+                    proc.kill()
+                shutil.rmtree(ws, ignore_errors=True)
+        br.close()
+    if bad:
+        return ["  ✗ file taken, then checked: " + x for x in bad]
+    return [f"  ✓ file taken, then checked: {n_ok} walks — a file attached, added as a new account or its account switched to its kind, then "
+            "step 2 by the file's button, by Next, by the bar: the check started once and came to the balances or to Import; "
+            "with another file still asking, the button stayed on step 1"]
 
 
 def ai_sidecar_check(root, base):
@@ -4460,7 +4593,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, file_taken_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above

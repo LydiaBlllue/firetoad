@@ -160,6 +160,7 @@ details.more[open] summary::before{content:"\2212 "}
    named, in red; only a failure keeps the red (2026-12-15: "attached" was said in red, as an error) */
 .ask .note{color:var(--ink-2);font-weight:400}.ask .note.bad{color:var(--bad);font-weight:600}
 .ask select{max-width:100%}
+.ask details,.fmt details{flex-basis:100%}
 ul.files{list-style:none;font-size:12.5px;margin-top:4px}
 ul.files li{padding:4px 0;border-top:1px solid var(--border)}
 ul.files li:first-child{border-top:0}
@@ -595,12 +596,20 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     document.addEventListener('keydown', onKey);
     (retry ? act.firstChild : c).focus();
   }
-  function follow(onDone){
+  // `out`: where the run's lines go. Step 2's own, unless the run is not step 2's (accountRun).
+  function follow(onDone, out){
+    var log = out || $('log');
     log.textContent = ''; log.classList.add('on');
     var es = new EventSource(base + '/api/events');
     es.addEventListener('line', function(ev){ log.textContent += JSON.parse(ev.data) + '\n'; log.scrollTop = log.scrollHeight; });
     es.addEventListener('done', function(ev){ es.close(); var j = {}; try { j = JSON.parse(ev.data); } catch (e) {} onDone(j); });
     es.onerror = function(){ es.close(); api('GET', '/api/job').then(function(r){ if (r.ok && r.data && r.data.done) { log.textContent = r.data.lines.join('\n') + '\n'; onDone(r.data); } }); };
+  }
+  // stopped on purpose: what to do, in a dialog; broke, or the money not adding up after: the flag
+  function runSaid(job){
+    if (job.report && job.report.kind === 'stopped') errDialog(job.report, {h: T.err_stopped_h, stopped_h: T.err_stopped_h, safe: T.err_safe, try_: T.err_try, copy: T.err_copy, copied: T.err_copied, close: T.err_close, code: T.err_code, run: T.err_run, log: T.err_log, show: T.err_show, details: T.err_details}, job.lines, null);
+    else if (job.report && window.FTBug) FTBug.add(job.report);
+    if (job.bug && window.FTBug) FTBug.add(job.bug);
   }
   function start(path, body, hint, onDone){
     if (running) return;
@@ -611,10 +620,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       if (!r.ok) { setBusy(false); ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
       follow(function(job){
         setBusy(false);
-        // stopped on purpose: what to do, in a dialog; broke, or the money not adding up after: the flag
-        if (job.report && job.report.kind === 'stopped') errDialog(job.report, {h: T.err_stopped_h, stopped_h: T.err_stopped_h, safe: T.err_safe, try_: T.err_try, copy: T.err_copy, copied: T.err_copied, close: T.err_close, code: T.err_code, run: T.err_run, log: T.err_log, show: T.err_show, details: T.err_details}, job.lines, null);
-        else if (job.report && window.FTBug) FTBug.add(job.report);
-        if (job.bug && window.FTBug) FTBug.add(job.bug);
+        runSaid(job);
         onDone(job);
       });
     }).catch(function(e){ setBusy(false); ierr.textContent = String(e); });
@@ -1185,29 +1191,53 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   function money2(v){ var n = Number(v); return (n < 0 ? '−' : '') + cash(n, 2); }
   // .ask[data-file]: a question card says its own question in a div.ask too ("What did you buy here?")
   document.querySelectorAll('.ask[data-file]').forEach(function(box){ wireAsk(box); });
+  // Whose a file is, written (POST /api/account): attached, added as a new account, or its account
+  // switched to this kind of file. One run and one end for the three (2026-12-26, testing 1.11.5:
+  // the page did not know it was older than the data, and step 2, reached by Next or the bar,
+  // showed what it held before — an old card, this run's lines, and no check). Its lines are not
+  // step 2's: they are shown beside the file, and only when it failed.
+  function accountRun(box, choice, msg, label, again, done){
+    var lines = el('pre', 'log');
+    setBusy(true);
+    api('POST', '/api/account', {file: box.getAttribute('data-file'), choice: choice}).then(function(p){
+      if (!p.ok) { setBusy(false); again(errSaid(p, 'HTTP ' + p.status)); return; }
+      follow(function(job){
+        setBusy(false);
+        // the register may be written even when what came after it failed
+        stale = true;
+        var res = job.result || {};
+        if (job.error || !res.written) {
+          runSaid(job);
+          again(T.failed_lines);
+          var old = box.querySelector('details'); if (old) old.remove();
+          var d = el('details', 'more'); d.appendChild(el('summary', null, esc(T.r_raw))); d.appendChild(lines); box.insertBefore(d, msg);
+          return;
+        }
+        msg.textContent = done(res);
+        // the sentence stays until the user has read it; the button then goes on to the check, or,
+        // while another file here asks whose it is, to that question
+        box.querySelectorAll('select, button, details').forEach(function(x){ x.remove(); });
+        box.setAttribute('data-taken', '');
+        var on = el('button', 'btn sm primary', esc(label)); on.type = 'button';
+        on.onclick = function(){
+          var asks = [].some.call(document.querySelectorAll('#infolder tr.asks'), function(tr){ return !tr.querySelector('[data-taken]'); });
+          goTo(asks ? 'v1' : 'v2');
+        };
+        box.appendChild(on);
+      }, lines);
+    }).catch(function(e){ setBusy(false); again(String(e)); });
+  }
   // A known account's file of a new kind (identify new_format, 2026-12-16): the button adds a
   // document for it and ends the other kind (add_account.switch_format); the check then reads the
-  // file with the rest. Remove is beside it.
+  // file with the rest, its questions on their cards, and Import writes. Remove is beside it.
   document.querySelectorAll('.fmt[data-file]').forEach(function(box){
-    var file = box.getAttribute('data-file'), msg = box.querySelector('.note'), yes = box.querySelector('[data-switch]');
-    var again = function(text){ yes.disabled = false; msg.className = 'note bad'; msg.textContent = text; };
+    var msg = box.querySelector('.note'), yes = box.querySelector('[data-switch]');
+    var names = {acct: box.getAttribute('data-acct'), new: box.getAttribute('data-new'), file: box.getAttribute('data-file')};
     yes.onclick = function(){
       if (running) return;
-      yes.disabled = true; msg.className = 'note'; setBusy(true);
-      msg.textContent = fmtS(T.fmt_running, {acct: box.getAttribute('data-acct'), new: box.getAttribute('data-new')});
-      api('POST', '/api/account', {file: file, choice: 'switch'}).then(function(p){
-        if (!p.ok) { setBusy(false); again(errSaid(p, 'HTTP ' + p.status)); return; }
-        follow(function(job){
-          setBusy(false);
-          var res = job.result || {};
-          if (job.error || !res.written) { again(T.failed_lines); return; }
-          // the file is the account's now: the check reads it, its questions on their cards, and
-          // Import writes (2026-12-16: the switch imported at once, past every card)
-          msg.textContent = fmtS(T.fmt_done, {acct: box.getAttribute('data-acct'), new: box.getAttribute('data-new'), file: file});
-          var on = el('button', 'btn sm primary', esc(T.fmt_go)); on.type = 'button'; on.onclick = function(){ goTo('v2'); };
-          yes.remove(); box.appendChild(on);
-        });
-      }).catch(function(e){ setBusy(false); again(String(e)); });
+      yes.disabled = true; msg.className = 'note'; msg.textContent = fmtS(T.fmt_running, names);
+      accountRun(box, 'switch', msg, T.fmt_go, function(text){ yes.disabled = false; msg.className = 'note bad'; msg.textContent = text; },
+                 function(){ return fmtS(T.fmt_done, names); });
     };
   });
   function wireAsk(box){
@@ -1227,32 +1257,20 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         return;
       }
       // the file and the account named (2026-12-18, the maintainer: never "the statement", "its")
-      var picked = sel.options[sel.selectedIndex].text;
-      msg.textContent = choice === 'new' ? fmtS(T.attach_new_running, {file: file}) : fmtS(T.attach_running, {file: file, acct: picked});
-      setBusy(true);
-      api('POST', '/api/account', {file: file, choice: choice}).then(function(p){
-        if (!p.ok) { setBusy(false); again(errSaid(p, 'HTTP ' + p.status)); return; }
-        follow(function(job){
-          setBusy(false);
-          var res = job.result || {};
-          if (job.error || !res.written) { again(T.failed_lines); return; }
-          if (res.done === 'added') msg.textContent = fmtS(T.attach_added, {acct: res.name || res.key});
-          else {
-            var name = sel.options[sel.selectedIndex].text, af = res.after || {}, bf = res.before || {};
-            // The import that follows the attach can stop for what the file does not say (a
-            // Wealthsimple cash download's balance, asked in step 2): the account is attached and
-            // nothing is imported yet, so no balance is said (2026-12-15: it said "the statement
-            // says  on ", blank, and "replaces the balance you typed" when none was typed).
-            msg.textContent = !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later, {name: name})
-              : bf.balance != null
-              ? fmtS(T.attach_done, {name: name, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
-              : fmtS(T.attach_done_none, {name: name, after: money2(af.balance), date: af.asof || ''});
-          }
-          // the sentence stays until the user has read it; the page then moves on
-          var on = el('button', 'btn sm', esc(T.attach_next)); on.type = 'button'; on.onclick = function(){ location.reload(); };
-          sel.remove(); go.remove(); box.appendChild(on);
-        });
-      }).catch(function(e){ setBusy(false); again(String(e)); });
+      var name = sel.options[sel.selectedIndex].text;
+      msg.textContent = choice === 'new' ? fmtS(T.attach_new_running, {file: file}) : fmtS(T.attach_running, {file: file, acct: name});
+      accountRun(box, choice, msg, T.attach_next, again, function(res){
+        if (res.done === 'added') return fmtS(T.attach_added, {acct: res.name || res.key});
+        var af = res.after || {}, bf = res.before || {};
+        // The import that follows the attach can stop for what the file does not say (a
+        // Wealthsimple cash download's balance, asked in step 2): the account is attached and
+        // nothing is imported yet, so no balance is said (2026-12-15: it said "the statement
+        // says  on ", blank, and "replaces the balance you typed" when none was typed).
+        return !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later, {name: name})
+          : bf.balance != null
+          ? fmtS(T.attach_done, {name: name, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
+          : fmtS(T.attach_done_none, {name: name, after: money2(af.balance), date: af.asof || ''});
+      });
     };
   }
   // Files not read yet say "Reading…": the server reads them in the background, and the page
