@@ -820,7 +820,7 @@ class App:
         for name, data in parts:
             name = safe_name(name)
             if not name:
-                out.append({"name": name, "state": "refused", "why": "no usable filename"}); continue
+                out.append({"name": name, "state": "refused", "code": "name", "why": "no usable filename"}); continue
             if not identify.accepted(name):
                 # a kind nothing here reads never reaches inbox/ (identify.ACCEPTS); `code` is for
                 # the page to say it in the user's language
@@ -830,7 +830,8 @@ class App:
             if os.path.exists(dest):
                 if open(dest, "rb").read() == data:
                     out.append({"name": name, "state": "already there", "label": identify.identify(self.root, dest, read=False)["label"]}); continue
-                out.append({"name": name, "state": "refused", "why": "a different file of that name is already in inbox"}); continue
+                out.append({"name": name, "state": "refused", "code": "same_name",
+                            "why": "a different file of that name is already in inbox"}); continue
             with open(dest, "wb") as fh:
                 fh.write(data)
             r = identify.identify(self.root, dest, read=False)
@@ -1368,7 +1369,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     # -- POST
     def do_POST(self):
         app = self.app
-        path, _ = self._route()
+        path, q = self._route()
         if path is None:
             return self._not_found()
         t0 = time.monotonic()
@@ -1442,7 +1443,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     raise ValueError("lang must be one of " + ", ".join(languages.CODES))
                 return self._json(200, True, {"lang": app.lang({"lang": [body["lang"]]})}, t0)
             elif path == "/api/inbox":
-                return self._json(200, True, app.save_inbox(body.get("files") or []), t0)
+                # each file with what became of it in the page's words (panel.upload_said)
+                lang = app.lang(q)
+                return self._json(200, True, [dict(f, said=panel.upload_said(lang, f)) for f in app.save_inbox(body.get("files") or [])], t0)
             elif path == "/api/identify":
                 return self._json(200, True, app.do_identify(body.get("file"), body.get("choice")), t0)
             elif path == "/api/trash":

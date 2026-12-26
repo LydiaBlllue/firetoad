@@ -96,6 +96,9 @@ S = {
     "refused": {"en": "refused", "zh": "未添加", "fr": "refusé"},
     # a file of a kind nothing reads, refused at the upload (identify.ACCEPTS, 2026-12-10)
     "refused_format": {"en": "FIRE Toad cannot read {type} files. FIRE Toad reads PDF, CSV and OFX files.", "zh": "无法读取 {type} 文件。仅支持 PDF、CSV 和 OFX 文件。", "fr": "FIRE Toad ne lit pas les fichiers {type}. FIRE Toad lit les fichiers PDF, CSV et OFX."},
+    # (2026-12-26: these two were said in English on every page)
+    "refused_same_name": {"en": "a different file named {file} is already added. Rename the new file and add it again.", "zh": "已有同名但内容不同的文件 {file}。请将新文件改名后重新添加。", "fr": "un autre fichier nommé {file} est déjà ajouté. Renommez le nouveau fichier, puis ajoutez-le de nouveau."},
+    "refused_name": {"en": "the file name cannot be used. Rename the file and add it again.", "zh": "文件名无法使用。请将文件改名后重新添加。", "fr": "le nom du fichier ne peut pas être utilisé. Renommez le fichier, puis ajoutez-le de nouveau."},
     "refused_format_na": {"en": "FIRE Toad cannot read {file}. FIRE Toad reads PDF, CSV and OFX files.", "zh": "无法读取 {file}。仅支持 PDF、CSV 和 OFX 文件。", "fr": "FIRE Toad ne lit pas {file}. FIRE Toad lit les fichiers PDF, CSV et OFX."},
     # — step 3
     "dry": {"en": "See what would happen", "zh": "预览导入结果", "fr": "Aperçu de l’importation"},
@@ -607,7 +610,7 @@ JS_KEYS = ("open_dash", "r_dry_h", "r_done_h", "r_files", "r_none_read", "r_coun
         "q_left_small", "q_left_unsure", "q_left_money", "q_do_money", "q_do_small", "q_finish",
         "tab_newer", "tab_closed", "q_paid1", "q_paid1_na", "q_paidn", "q_paidn_na", "q_into", "q_out_of", "q_for_now", "q_ask_buy", "q_ask_for", "q_same_day1", "in_ledger",
         "dry_stop", "dry_plan", "v2_h", "v2_none_h", "v2_run", "v2_done", "go_running", "go_busy", "go_done", "go_failed",
-        "failed_lines", "saving", "not_saved", "saved", "already", "refused", "refused_format",
+        "failed_lines", "saving", "not_saved",
         "refresh_running", "refresh_done", "refresh_failed",
         "ai_ask", "ai_ask1", "ai_turn_on", "ai_not_now", "ai_nothing_sent", "ai_asking", "ai_sug",
         "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
@@ -616,7 +619,7 @@ JS_KEYS = ("open_dash", "r_dry_h", "r_done_h", "r_files", "r_none_read", "r_coun
         "attach_q", "attach_new", "attach_go", "ask_saving",
         "attach_running", "attach_done", "attach_done_none", "attach_later", "attach_added", "attach_next",
         "q_pay_stub_next", "save")
-JS_KEYS += ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "refused_format_na")
+JS_KEYS += ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na")
 JS_KEYS += ("src_again", "src_to_again", "c_statements_again")
 JS_KEYS += ("list_sep", "comma", "sentence_gap", "label_colon", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
          *(f"month_{i}" for i in range(1, 13)))

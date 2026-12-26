@@ -3153,6 +3153,13 @@ function renderSettings(){
   if(setSec === "lang") renderLang();
   if(setSec === "about") renderAbout();
 }
+// A file let go on this page does nothing (2026-12-26): the window would leave the app and open the
+// file. Files are added on the monthly import. Text dragged into a field is not a file and is left alone.
+["dragover", "drop"].forEach(ev => document.addEventListener(ev, e => {
+  if(!e.dataTransfer || ![...e.dataTransfer.types].includes("Files")) return;
+  e.preventDefault();
+  if(ev === "dragover") e.dataTransfer.dropEffect = "none";
+}));
 // Settings › Language: the one place the language is chosen (DESIGN.md §5b″). The full languages,
 // each in its own name, this page's ticked; a draft shows only while it is the page's own (?lang=).
 // Choosing one tells the app (setLang: POST api/lang) and reloads, still on this section.

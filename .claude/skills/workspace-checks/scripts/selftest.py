@@ -4354,6 +4354,79 @@ def file_taken_check(root, base):
             "with another file still asking, the button stayed on step 1"]
 
 
+def file_refused_check(root, base):
+    """A file not taken on the monthly import's step 1 (2026-12-26). In a real browser on a staged
+    copy: a picture added with a download is still said, with its reason, once the page has loaded
+    again for the download read, and until another step is opened; and a file let go on the
+    dashboard does not take the window away from the app."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · file refused — not run: playwright is not installed"]
+    ws = os.path.join(base, "file_refused"); os.makedirs(ws); stage(root, ws)
+    cash = typed_cash(ws)
+    os.remove(os.path.join(ws, "inbox", cash))
+    man = fixtures_for(ws)
+    if not man:
+        return []
+    shutil.copy(man[0]["file"], os.path.join(ws, "inbox"))
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
+                   cwd=ws, capture_output=True, env=env)
+    proc = subprocess.Popen([sys.executable, os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py"), ".", "--port", "0"],
+                            cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", env=env)
+    bad = []
+    picture = {"name": "photo.png", "mimeType": "image/png", "buffer": b"x"}
+    download = {"name": cash, "mimeType": "text/csv", "buffer": WS_CASH.encode("utf-8")}
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ file refused: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1200, "height": 900})
+            errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            pg.goto(url + "/panel?lang=en#v1"); pg.wait_for_selector(".card.view.show")
+            pg.set_input_files("#pick", [picture, download])
+            pg.wait_for_selector(f'.ask[data-file="{cash}"]', timeout=60000)       # read, and the page loaded again for it
+            pg.wait_for_timeout(300)
+            said = pg.inner_text("#dropped")
+            if "photo.png" not in said or "PNG" not in said:
+                bad.append("the picture not taken is not said, with its reason, once the page has loaded again")
+            pg.locator('#bars a[data-go="2"]').click(); pg.locator('#bars a[data-go="1"]').click(); pg.reload(); pg.wait_for_selector(".card.view.show")
+            if pg.inner_text("#dropped").strip():
+                bad.append("the picture not taken is still said after another step was opened")
+            pg.goto(url + "/?lang=en"); pg.wait_for_selector("#setNav", state="attached", timeout=30000)
+            stopped = pg.evaluate("""() => { const dt = new DataTransfer(); dt.items.add(new File(['x'], 'other.png'));
+                return ['dragover', 'drop'].map(t => !document.body.dispatchEvent(new DragEvent(t, {bubbles: true, cancelable: true, dataTransfer: dt}))); }""")
+            if stopped != [True, True]:
+                bad.append("a file let go on the dashboard is not stopped")
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ file refused: " + "; ".join(bad)]
+    return ["  ✓ file refused: a picture added with a download kept its reason on step 1 while the page loaded again, until another step was "
+            "opened; a file let go on the dashboard does nothing"]
+
+
 def ai_sidecar_check(root, base):
     """AI assist (ai.py; 1.1.0). On a fresh workspace built from two card statements (every
     merchant new), a mock OpenAI-shaped server on loopback answers every merchant "Travel" — and,
@@ -4593,7 +4666,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, file_taken_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, file_taken_check, file_refused_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above
