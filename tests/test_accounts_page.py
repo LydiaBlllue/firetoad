@@ -352,7 +352,8 @@ class TheRoleScreen(unittest.TestCase):
 
     def test_no_comparison_with_an_update_made_before_a_change_of_purpose(self):
         # that update counted the account the old way: the change would be the purpose's, not the market's
-        self.assertIn("a.roleChanged >= HIST[HIST.length-2].date", PAGE)
+        # (rebuild.py says which updates measured the same accounts: tests/test_tracked.py)
+        self.assertIn("prev = last && last.same ? last : null", PAGE)
 
     def test_the_set_aside_card_is_not_shown_with_nothing_set_aside(self):
         self.assertIn('!EARMARK.length ? "" : stat(term("set_aside"', PAGE)

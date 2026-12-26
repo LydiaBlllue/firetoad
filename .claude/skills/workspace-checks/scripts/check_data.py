@@ -20,6 +20,7 @@ import debts                                                    # when a debt ha
 import statements as stmts                                      # one row per statement, and the gaps between them
 import live                                                     # whether an account is still in use, one place
 import pay                                                      # how often pay comes and what a pay stub says (D34)
+import tracked                                                  # the accounts a gain can be told for
 import money                                                    # the home currency and the table of exchange rates
 
 from categories import CATEGORIES as _CATS, bank_charge                      # the categories, defined once
@@ -614,9 +615,18 @@ def check(root):
             note("D11", f"the page is valued at the rates of {inv.get('ratesAsof')}, the last update at "
                         f"{snap.get('ratesAsof') or 'older ones'}: its figures are compared at the next update")
             snap = None
-        if snap and abs(inv["investable"] - snap["cadInv"]) > 1:
-            err("D11", f"dashboard INVEST.investable {inv['investable']:,} != "
-                       f"investment_history latest cadInv {snap['cadInv']:,}")
+        # What a holdings file values moves only with an import, so the page and the snapshot agree
+        # on it, account by account. A typed balance moves whenever it is typed and is not
+        # compared. An account that joined, left or changed purpose since the update makes the two
+        # speak of different accounts: said, not an error, and settled by the next update.
+        page11 = inv.get("tracked") or {}
+        if snap and not tracked.comparable(snap, page11):
+            note("D11", f"the accounts in the portfolio are not those of the last update ({snap['date']}): "
+                        "its figures are compared at the next update")
+            snap = None
+        if snap and abs(sum(page11.values()) - snap["measured"]) > 1:
+            err("D11", f"dashboard INVEST.tracked sums to {sum(page11.values()):,.2f} != "
+                       f"investment_history latest measured {snap['measured']:,}")
         if snap and abs(inv["dryPct"] - snap["dryPct"]) > 0.05:
             err("D11", f"dashboard dryPct {inv['dryPct']} != history {snap['dryPct']}")
         nw = re.findall(r'\{ym:"(\d{4}-\d{2})",\s*v:(\d+)\}', src)

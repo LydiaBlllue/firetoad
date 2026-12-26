@@ -376,14 +376,38 @@ page opens an account and offers the four purposes a user owns money for — cas
 portfolio, set aside, non-financial — and `set_role.py` writes the choice (2026-12-11). It
 writes `role` and the `reach` that follows from it (`scaffold.reach_for`, the interview's own
 rule: set aside is spoken for, non-financial is locked, an RRSP in the portfolio costs, money
-abroad stays abroad), and `roleChanged`, the day, and nothing else. Net worth does not move; the
+abroad stays abroad), and nothing else. Net worth does not move; the
 portfolio, the money set aside and FIRE progress do, and the screen says by how much before
-anything is written. The snapshots earlier updates recorded are history and keep the portfolio
-they had, so Portfolio does not compare today's figures with an update made on or before
-`roleChanged` — the difference would be the change of purpose, not the market's — until an
-update made after it. A debt has no
+anything is written. The snapshots earlier updates recorded are history and keep the accounts
+they had, so Portfolio does not compare today's figures with an update that measured other
+accounts — the difference would be the change of purpose, not the market's — until an update
+made after it (§7a). A debt has no
 purpose of its own, money lent stays a loan, and a closed account is in no total — all three are
 refused.
+
+## 7a. What a gain is measured on
+
+A gain is what an account is worth less what was put into it. A holdings file gives both, the
+value and the book value, and the activities export the deposits. A portfolio account with a
+typed balance, or a savings account at a bank, gives the value alone: what was put in and what
+was earned cannot be told apart. So (2026-12-26, `tracked.py`):
+
+- **Counted in full**: the portfolio, net worth, FIRE progress. Every account, however its
+  balance is known.
+- **The accounts with a holdings file only, on both sides of the sum**: what the market added,
+  the comparison with the benchmark, the change since the previous update, and the dry-powder
+  share. Returns names the accounts it leaves out. The funds abroad carry their own gain and
+  count in the first of the four.
+
+A snapshot of `investment_history.json` says which accounts it measured (`accounts`, each one's
+value, and `measured`, their sum), beside the whole portfolio (`cadInv`, the FIRE line's). An
+account that joins between two updates is money in, and one that leaves is money out, at its
+value: a typed account whose first file arrives, one that is closed, one whose purpose changed.
+None of them is a gain or a loss. An account opened at the broker between two updates joins the
+same way, so what it earned before its first update is not compared.
+
+A snapshot from before schema 29 kept only the total. Where a typed account may have been in it,
+`measured` is null and the comparison starts after it.
 
 ## 8. The model: balance items and flows
 

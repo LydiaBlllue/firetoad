@@ -4844,6 +4844,11 @@
   "zh": "当前投资组合",
   "fr": "Portefeuille aujourd’hui"
  },
+ "perf.book_without": {
+  "en": "{accounts} not included: there is no record of the money put into {accounts}, so a gain cannot be calculated.",
+  "zh": "不含 {accounts}：没有 {accounts} 的投入记录，无法计算增值。",
+  "fr": "Sans {accounts} : aucune trace des sommes versées dans {accounts}, le gain ne peut donc pas être calculé."
+ },
  "perf.chart_label": {
   "en": "Against {symbol}, {month_from} to {month_to}",
   "zh": "与 {symbol} 对比，{month_from} 至 {month_to}",
@@ -4948,6 +4953,11 @@
   "en": "{Span} is too short to judge one fund against a portfolio.",
   "zh": "{Span}太短，不足以判断单只基金与投资组合的优劣。",
   "fr": "{Span} : période trop courte pour comparer un seul fonds à un portefeuille."
+ },
+ "perf.too_few": {
+  "en": "A comparison with {symbol} needs the holdings from at least two imports. Imports so far: {n}.",
+  "zh": "与 {symbol} 的对比至少需要两次导入的持仓市值，目前有 {n} 次。",
+  "fr": "La comparaison avec {symbol} exige les placements d’au moins deux importations. Importations à ce jour : {n}."
  },
  "perf.worth_on": {
   "en": "Worth on {date}",

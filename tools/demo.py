@@ -503,9 +503,9 @@ def build(out):
         dry_then, after = dry_then / (1 + BOND_DRIFT), day
         owed = [mc_tot[t] for t in sorted(mc_tot) if t <= day.replace("-", "")]
         nw = round(port) + round(r2(last_on(bmo, day) + last_on(sav, day))) - round(r2(owed[-1]) if owed else 0)
-        hist.insert(0, dict(date=day, cadInv=r2(port), dry=r2(dry_then), dryPct=round(dry_then / port * 1000) / 10, tickers=3, foreign=None))
+        hist.insert(0, dict(date=day, cadInv=r2(port), measured=r2(port), accounts={"ws-" + k.lower(): None for k in sorted(PORT_ACCTS)}, dry=r2(dry_then), dryPct=round(dry_then / port * 1000) / 10, tickers=3, foreign=None))
         nw_pts.insert(0, dict(ym=day[:7], v=nw))
-    hist.append(dict(date="2026-09-06", cadInv=r2(invested), dry=r2(dry), dryPct=dry_pct, tickers=len(tickers), foreign=None))
+    hist.append(dict(date="2026-09-06", cadInv=r2(invested), measured=r2(invested), accounts={"ws-" + k.lower(): r2(by_acct[k]) for k in sorted(PORT_ACCTS)}, dry=r2(dry), dryPct=dry_pct, tickers=len(tickers), foreign=None))
     J("investment_history.json", OrderedDict([("note", "One snapshot per 'update dashboards'. Portfolio = the accounts marked Portfolio in accounts.json; dry / dryPct is the share of the bucket with a target band."), ("snapshots", hist)]))
     J("networth_history.json", OrderedDict([("note", "One net-worth point per month, appended on every 'update dashboards' when the holdings export reaches a new month."),
                                             ("snapshots", nw_pts + [dict(ym="2026-09", v=net_worth)])]))
