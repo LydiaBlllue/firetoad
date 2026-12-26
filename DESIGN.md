@@ -517,7 +517,7 @@
 
 ### Settings
 
-- The last row of the sidebar, with a gear (1.1.0). **Sections, listed on the left the way
+- The last row of the sidebar, with a gear (1.1.0). **Three sections, listed on the left the way
   the Claude app lists its settings** — below 1120px, a row of tabs on top —
   each a title and rows: a name, one line of what it is, the control on the right.
 - **Your numbers** (1.0.5, FINANCE.md §8e): the numbers that are the user's to choose, one row
@@ -526,14 +526,6 @@
   and a red line under the box says the range from that row of the table and that nothing was
   saved; typing in the box again takes both away (2026-12-11: the box used to go back to the
   old value without a word, and the user could not tell why).
-- **Accounts** (2026-12-26, the maintainer's choice of three drawn), second: *Add an account*, one
-  line, and the monthly import's own zone for files. A file taken opens the import's step 1 at its
-  files, which asks whose it is; Settings decides nothing about it. What became of each file is
-  worded in one place, `panel.upload_said`, and shown on both screens. None taken, the reasons are
-  shown under the zone; some taken, the ones that were not are said on step 1, and stay until the
-  user goes to another step or adds files again. In the demo the zone is grey and one line says to
-  open the app; a folder not set up has *Set up* in its place. A file let go anywhere else on the
-  dashboard does nothing, so the window never leaves the app for it.
 - **AI assist** (1.1.0): a switch, and — on — a *Service* menu (Claude (Anthropic), ChatGPT (OpenAI), DeepSeek, and
   *Ollama on this computer* only when it is running here, without its cloud models), the *API
   key* (pasted, then shown as *Saved* with *Replace*; for Ollama a *Model* menu instead),

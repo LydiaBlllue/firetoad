@@ -404,9 +404,8 @@ def remove_btn(lang, name):
 
 
 def upload_said(lang, f):
-    """What became of one uploaded file (server.save_inbox), in the page's language: the same words
-    on step 1 and in the dashboard's Settings › Accounts, which both show what POST /api/inbox
-    says and keep no wording of their own (2026-12-26)."""
+    """What became of one uploaded file (server.save_inbox), in the page's language: step 1
+    shows what POST /api/inbox says and keeps no wording of its own (2026-12-26)."""
     word = t(lang, {"saved": "saved", "already there": "already"}.get(f.get("state"), "refused"))
     more, name = f.get("label") or "", f.get("name") or ""
     if f.get("code") == "format":

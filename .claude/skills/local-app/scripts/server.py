@@ -43,7 +43,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         earlier import left, answered with nothing to import; rebuilds
   POST /api/refile         confirm.refile(note, cat)    a purchase's merchant into another category: a look, or with
                                                         write, merchants.json and every row of it; rebuilds
-  POST /api/inbox          (multipart)                  files dropped on the panel or in Settings, saved to inbox/ under
+  POST /api/inbox          (multipart)                  files dropped on the panel, saved to inbox/ under
                                                         their own names; each named by what it says
                                                         (identify.py), in the background when not yet read
   GET  /api/identified     identify.inbox(read=False)   how many files in inbox/ are still being read
@@ -1443,8 +1443,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     raise ValueError("lang must be one of " + ", ".join(languages.CODES))
                 return self._json(200, True, {"lang": app.lang({"lang": [body["lang"]]})}, t0)
             elif path == "/api/inbox":
-                # each file with what became of it in the page's words (panel.upload_said): step 1 and
-                # the dashboard's Settings › Accounts show the same line
+                # each file with what became of it in the page's words (panel.upload_said)
                 lang = app.lang(q)
                 return self._json(200, True, [dict(f, said=panel.upload_said(lang, f)) for f in app.save_inbox(body.get("files") or [])], t0)
             elif path == "/api/identify":

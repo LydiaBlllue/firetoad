@@ -1141,8 +1141,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   var drop = $('drop'), dropped = $('dropped'), pick = $('pick');
   // Files not taken, with the reason: said here, and still there when the page loads again — to
   // list the files that were taken, then once they are read — until the user goes to another step
-  // or adds files again. Settings › Accounts on the dashboard leaves them the same way before it
-  // opens this page (2026-12-26: they were gone 1.6 s after the drop when another file was taken).
+  // or adds files again (2026-12-26: they were gone 1.6 s after the drop when another file was taken).
   var REFUSED = 'firetoad-refused';
   function forgetRefused(){ try { sessionStorage.removeItem(REFUSED); } catch (e) {} }
   function uploadLine(f){
@@ -1340,14 +1339,12 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     api('GET', '/api/ping').then(function(){ missed = 0; }).catch(function(){ if (++missed >= 2 && !inWindow) tabNote(T.tab_closed); });
   }, 30000);
   // Where the page lands: the step its address names, else the first thing left to do. show()
-  // then writes the step into the address, so 'finish' is read once; so is 'files', step 1 at its
-  // files, below what is still to fetch: a file added in the dashboard's Settings waits there.
+  // then writes the step into the address, so 'finish' is read once.
   var asked = location.hash.replace('#', '');
-  var landed = asked === 'finish' ? 3 : asked === 'files' ? 1 : (/^v[1-3]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
+  var landed = asked === 'finish' ? 3 : (/^v[1-3]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
   show(landed);
   // The answers have just been saved and this is Done, or an import has just ended on step 2
   // (ended()): the toad hops once. Only then — not each time the page loads on Done.
-  if (asked === 'files' && landed === view) $('step2').scrollIntoView({block: 'start'});
   if (asked === 'finish') hop(document.querySelector('#step5 .donehd .toad'));
   function hop(toad){
     if (!toad || !toad.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
