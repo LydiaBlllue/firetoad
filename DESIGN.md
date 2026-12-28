@@ -971,6 +971,14 @@ word at the end of every row, an ×, a chip — chose the word; then: delete the
 only that. The dropdown asks one thing now, which account. Its *Confirm* stays, since one of
 its answers adds an account and imports, which a selection alone should not start.
 
+**A broker's account that may be one typed by hand is asked about beside its file** (2026-12-27,
+the maintainer, from three drawn: in step 1, before the import; not in step 2, and never
+matched without asking). The row says *Confirm the account* in amber, then both accounts by name,
+each with its balance, and one button for each answer: *Yes, update My FHSA*, *No, add a new
+account*. An account in two files is asked about beside the one that values it. The file is not
+imported until every such account in it is answered. An answer is said on the row with *Change*
+beside it, for nothing is written before the import. No typed account it could be, no question.
+
 **A known account's file of another kind is confirmed with one press** (2026-12-16, the
 maintainer, from three drawn: ask once; then: confirm, no second question). An OFX download for an
 account whose statements came as PDFs — the account known by its number — says so on its row:

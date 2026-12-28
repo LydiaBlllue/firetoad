@@ -28,10 +28,17 @@ broker account, covered by that broker's documents — the first one of its kind
 register has none) and says so; what the money is for is changed afterwards like any account's
 (set_role.py, the Accounts page). Until 2026-12-14 the import stopped and the panel asked, and
 the user did not want to be asked (the maintainer: a broker account is nearly always invested).
+One thing is asked (2026-12-27): whether it is an investment account the user typed by hand
+(`export_candidates`). Typed at 25,000 and then listed at 26,000, it stood in the register twice
+and counted twice. Until the user says, the files that list it wait in inbox/; the answer is kept
+with the files (identify.py) and the import writes it: the typed row takes the broker's number and
+is valued by the broker's files (`take_over`), or a new account is added (`broker_new`).
 
     python3 .claude/skills/setup/scripts/add_account.py .                    # the draft and the choices
     python3 .claude/skills/setup/scripts/add_account.py . --attach KEY --write
     python3 .claude/skills/setup/scripts/add_account.py . --new --write      # add it to the register
+    python3 .claude/skills/setup/scripts/add_account.py . --same ID=KEY      # a broker's account ID is the typed KEY
+    python3 .claude/skills/setup/scripts/add_account.py . --same ID=new      # it is none of the typed ones
 
 run(root, file=None, choice=None, write=False) is the same for the local app (/api/account) and
 the chat. With --new and no import after it, the same statements are the account's first import.
@@ -47,6 +54,8 @@ import scaffold as S  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "update-dashboard", "scripts"))
 import layout  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
+import live  # noqa: E402  a closed account
+import money  # noqa: E402  the exchange rates, for what a broker's file says an account is worth
 import verbs  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "update-dashboard"))
 from parsers import csv_bank, ParseError  # noqa: E402
@@ -133,9 +142,35 @@ def candidates(x, reg):
         if rd and xd and not xd.endswith(rd[-4:]):
             continue
         out.append(r)
+    return bank_first(out, x)
+
+
+def bank_first(rows, x):
+    """The rows at the bank or broker `x` names before the others, each group in its own order."""
     same = lambda r: x.get("inst") not in (None, "OFX") and norm(r.get("inst")) and norm(x.get("inst")) \
         and (norm(r.get("inst")) in norm(x.get("inst")) or norm(x.get("inst")) in norm(r.get("inst")))
-    return sorted(out, key=lambda r: 0 if same(r) else 1)
+    return sorted(rows, key=lambda r: 0 if same(r) else 1)
+
+
+# A registered plan is one kind and no other; "Investment" and "Brokerage" say no kind at all.
+REGISTERED = ("TFSA", "RRSP", "FHSA")
+ANY_INVEST = ("Investment", "Brokerage")
+
+
+def export_candidates(x, reg):
+    """The investment accounts typed by hand that an account a broker's file lists could be (an
+    `export_listed` entry), the same broker first. The kinds must not contradict each other: a
+    TFSA is never an FHSA, and a kind that says nothing fits any. The currency is not compared:
+    an IBKR statement is in the account's own, a typed balance in the home one. An account the
+    broker calls cash is none of them, nor is one already matched to a broker's number."""
+    if x.get("cash"):
+        return []
+    matched = {k for d in _export_docs(reg) for k in d.get("covers") or []}
+    k = x.get("kind")
+    fits = lambda r: r["kind"] == k or r["kind"] in ANY_INVEST or k in ANY_INVEST \
+        or not (r["kind"] in REGISTERED or k in REGISTERED)
+    return bank_first([r for r in typed_rows(reg) if r.get("kind") in S.INVEST_KINDS and r.get("src") in ("none", None)
+                       and r.get("key") not in matched and not live.is_closed(r) and fits(r)], x)
 
 
 def also_in_file(root, reg, doc):
@@ -190,13 +225,24 @@ def _family(kind):
 
 def export_unknown(root, reg, path=None):
     """The accounts a broker's file in inbox/ lists that the register does not have and that
-    nobody has said are not the user's: [{id, name, nick, kind, cur, balance, asof, inst, files,
-    exports}], the balance the holdings' market value (in the account's own currency: an IBKR
-    statement's net asset value, in its base currency). One file when `path` is given, else every
-    broker's file in inbox/. `exports` are the kinds of file it was seen in (identify.EXPORTS)."""
+    nobody has said are not the user's (`export_listed`)."""
+    known_ids = {a.get("id") for a in reg.get("accounts", [])} | {x.get("id") for x in reg.get("notOwned") or []}
+    return [x for x in export_listed(root, reg, path) if x["id"] not in known_ids]
+
+
+def export_listed(root, reg, path=None):
+    """Every account a broker's file in inbox/ lists: [{id, name, nick, kind, cash, cur, balance,
+    worth, asof, inst, files, exports, seen}], the balance the holdings' market value (in the
+    account's own currency: an IBKR statement's net asset value, in its base currency), `worth`
+    the newest file's in the home currency (None when no file values it, or no rate is known).
+    One file when `path` is given, else every broker's file in inbox/. `exports` are the kinds of
+    file it was seen in (identify.EXPORTS), `seen` {file: kind}; `cash`, the broker calls it a
+    cash account."""
     import identify  # noqa: E402  update-dashboard/scripts
     import broker  # noqa: E402
-    known_ids = {a.get("id") for a in reg.get("accounts", [])} | {x.get("id") for x in reg.get("notOwned") or []}
+    home = _home(root)
+    rt = money.load(root, {"home": home}) if os.path.exists(layout.path(root, "rates.json")) else None
+    to_home = lambda v, cur: v if (cur or home) == home else rt.to_home(v, cur) if rt else None
     inbox = os.path.join(root, "inbox")
     paths = [path] if path else [os.path.join(inbox, f) for f in sorted(os.listdir(inbox))
                                  if f.lower().endswith(".csv")] if os.path.isdir(inbox) else []
@@ -214,15 +260,20 @@ def export_unknown(root, reg, path=None):
         st = got.get("statement")
         rows = (got["holdings"] or []) + (got["activities"] or [])
         for n in got["accounts"]:
-            if n in known_ids:
-                continue
             x = out.setdefault(n, {"id": n, "nick": "", "kind": "", "balance": None, "inst": inst, "files": [], "exports": [],
+                                   "seen": {}, "worth": None, "_day": "",
                                    "cur": st["base"] if st else (n[-3:] if n[-3:].isalpha() else "CAD"),
                                    "asof": st["asof"] if st else P.date_in_name(os.path.basename(p))})
             if kind not in x["exports"]:
                 x["exports"].append(kind)
             if os.path.basename(p) not in x["files"]:
                 x["files"].append(os.path.basename(p))
+            x["seen"][os.path.basename(p)] = kind
+            day = (st["asof"] if st else P.date_in_name(os.path.basename(p))) or ""
+            if kind != "activities" and day >= x["_day"]:
+                parts = [to_home(st["nav"], st["base"])] if st else \
+                    [to_home(_amount(r.get("Market Value")), r.get("Market Value Currency")) for r in rows if r.get("Account Number") == n]
+                x["_day"], x["worth"] = day, None if None in parts else round(sum(parts), 2)
             if st:
                 x["nick"] = x["nick"] or st["alias"]
                 x["kind"] = x["kind"] or st["kind"]
@@ -240,6 +291,8 @@ def export_unknown(root, reg, path=None):
                         mv = 0.0
                     x["balance"] = round((x["balance"] or 0.0) + mv, 2)
     for x in out.values():
+        del x["_day"]
+        x["cash"] = bool(re.search(r"chequ|cash|saving", x["kind"], re.I))
         if x["kind"] not in S.INVEST_KINDS:
             x["kind"] = "Investment"
         # the user's own name for it, without the emoji a broker's app lets one put in front
@@ -248,6 +301,59 @@ def export_unknown(root, reg, path=None):
         # never after its kind, which is the tool's word and is translated
         x["name"] = plain or ("IBKR" if "ibkr" in x["exports"] else x["kind"])
     return list(out.values())
+
+
+def _home(root):
+    return (jload(layout.path(root, "profile.json"), None) or {}).get("home") or "CAD"
+
+
+def _amount(v):
+    try:
+        return float(v or 0)
+    except ValueError:
+        return 0.0
+
+
+def broker_new(root, reg):
+    """What becomes of every account a broker's file in inbox/ lists that the register does not
+    have (`export_unknown`), by the user's answers (identify.account_answers): each entry with
+    `as_`, the typed row it is; else `ask`, the typed rows it could be, still to be said; else
+    neither, and the import adds it as a new account. A typed row is one account's: once it is
+    taken it is offered for no other. `held` are its files that wait, because an account in them
+    is still to be said, and `now` the kinds of its files that do not."""
+    import identify  # noqa: E402  update-dashboard/scripts
+    fresh = export_unknown(root, reg)
+    said = identify.account_answers(root) if fresh else {}
+    taken = {}
+    for x in fresh:
+        hit = next((r for r in export_candidates(x, reg) if r["key"] == said.get(x["id"])), None)
+        if hit and hit["key"] not in taken:
+            taken[hit["key"]] = x["id"]
+            x["as_"] = hit
+    for x in fresh:
+        x.setdefault("as_", None)
+        x["said"] = bool(x["as_"]) or said.get(x["id"]) == "new"
+        x["ask"] = [] if x["said"] else [r for r in export_candidates(x, reg) if r["key"] not in taken]
+    wait = {f for x in fresh if x["ask"] for f in x["files"]}
+    for x in fresh:
+        x["held"] = [f for f in x["files"] if f in wait]
+        x["now"] = list(dict.fromkeys(k for f, k in x["seen"].items() if f not in wait))
+    return fresh
+
+
+def same_choice(root, acct, choice):
+    """The user's answer for one account a broker's file lists: the key of the account typed by
+    hand that it is, "new", or "ask" (take the answer back). Kept with the files that list it
+    until they leave inbox/ (identify.py); the import writes it. ValueError when it cannot be."""
+    import identify  # noqa: E402  update-dashboard/scripts
+    reg = jload(layout.path(root, "accounts.json"), None) or {}
+    x = next((x for x in broker_new(root, reg) if x["id"] == acct), None)
+    if x is None:
+        raise ValueError(f"no file in inbox/ lists an account {acct!r} the register does not have")
+    if choice not in ("new", "ask") and choice not in [r["key"] for r in export_candidates(x, reg)]:
+        raise ValueError(f"{choice!r} is not an account typed by hand that {x['name']} could be")
+    identify.answer_account(root, x["files"], acct, None if choice == "ask" else choice)
+    return x
 
 
 def _doc_for(reg, kind, inst, asof):
@@ -286,19 +392,45 @@ def export_row(root, reg, x, role="grow"):
     # position at its own currency's rate (money.holdings_balances): so is the row. The
     # account's own currency (an IBKR base currency, a Wealthsimple USD account) is its
     # positions' to say.
-    home = (jload(layout.path(root, "profile.json"), None) or {}).get("home") or "CAD"
-    row = {"inst": x["inst"], "id": x["id"], "name": name, "kind": x["kind"], "cur": home,
+    row = {"inst": x["inst"], "id": x["id"], "name": name, "kind": x["kind"], "cur": _home(root),
            "balance": None, "asof": None, "src": "holdings_latest.csv", "ledger": None, "feeds": ""}
     row["key"] = S.acc_key(row, {a["key"] for a in reg["accounts"]})
     row.update(S.default_axes(row))
     row["role"], row["reach"] = role, S.reach_for(row, role)
     reg["accounts"].append(row)
+    _cover(reg, x, row)
+    return row
+
+
+def take_over(root, reg, x, row):
+    """The account typed by hand `row` is the one a broker's file lists (`x`): it takes the
+    broker's number and is covered by that broker's documents, and keeps its key, its name and
+    what it is for. Its balance comes from the broker's files as soon as one gives it (`valued`):
+    an activities export alone names the account and says no value, and the typed one stays."""
+    row["id"], row["inst"] = x["id"], x["inst"]
+    _cover(reg, x, row)
+    return valued(root, x, row)
+
+
+def valued(root, x, row):
+    """`row` read from its broker's holdings from now on, when a file being imported values it."""
+    if not {"holdings", "ibkr"} & set(x["exports"]):
+        return False
+    # the balance is the import's to write, from the holdings (update.refresh_holdings_copies)
+    row.update(src="holdings_latest.csv", value="export", cur=_home(root), balance=None, asof=None)
+    if x["kind"] not in ANY_INVEST:
+        row["kind"] = x["kind"]
+    row["reach"] = S.reach_for(row, row.get("role"))
+    return True
+
+
+def _cover(reg, x, row):
+    """`row` covered by its broker's documents, the first of a kind written when there is none."""
     docs = [d for k in x["exports"] for d in _doc_for(reg, k, x["inst"], x["asof"])]
     docs += [d for d in _export_docs(reg, _family(x["exports"][0])) if d not in docs]
     for d in docs:
         if d.get("ep") in (None, x["inst"]) and row["key"] not in d.setdefault("covers", []):
             d["covers"].append(row["key"])
-    return row
 
 
 def file_of(draft, x):
@@ -663,9 +795,18 @@ def main(argv):
     g.add_argument("--attach", metavar="KEY", help="the typed account this statement is (accounts.json key)")
     g.add_argument("--new", action="store_true", help="a new account")
     g.add_argument("--switch", action="store_true", help="this kind of file is the account's from now on (identify new_format)")
+    g.add_argument("--same", metavar="ID=KEY", help="the broker's account ID is the typed account KEY, or ID=new for none of them")
     ap.add_argument("--name"); ap.add_argument("--kind"); ap.add_argument("--feeds")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.same:
+        acct, _, choice = a.same.partition("=")
+        try:
+            x = same_choice(os.path.abspath(a.root), acct.strip(), choice.strip())
+        except ValueError as e:
+            print(f"  ✗ {e}"); return 1
+        print(f"  → {x['name']} ({x['inst']}): {choice.strip()}. The import writes it: update.py . , then --write.")
+        return 0
     if a.switch:
         r = switch_format(a.root, a.file, write=a.write, say=None if a.json else print)
         if a.json:

@@ -6319,6 +6319,16 @@
   "zh": "{acct}（{inst}）原未登记，已作为长期投资加入。可在「账户」页更改用途。",
   "fr": "{acct} ({inst}) n’était pas encore répertorié : il est ajouté comme placement à long terme. Vous pouvez changer son usage dans la page Comptes."
  },
+ "upd.rec.j_broker_same": {
+  "en": "{acct} is updated from {inst} files from now on; the balance typed by hand is replaced.",
+  "zh": "{acct} 今后由 {inst} 文件更新，手动录入的余额已由文件取代。",
+  "fr": "{acct} est désormais mis à jour à partir des fichiers {inst} ; le solde saisi à la main est remplacé."
+ },
+ "upd.rec.j_broker_same_na": {
+  "en": "{acct} is matched to {inst} files. No {inst} file gives the value of {acct} yet, so the balance typed by hand stays.",
+  "zh": "{acct} 已与 {inst} 文件对应。{inst} 文件尚未提供 {acct} 的市值，暂时保留手动录入的余额。",
+  "fr": "{acct} est associé aux fichiers {inst}. Aucun fichier {inst} ne donne encore la valeur de {acct} ; le solde saisi à la main est conservé."
+ },
  "upd.rec.j_new_columns": {
   "en": "The activities export has new column(s), {cols}; they are kept, blank in the rows already in the books.",
   "zh": "交易记录导出新增了列（{cols}），已一并保存；原有记录的新增列留空。",

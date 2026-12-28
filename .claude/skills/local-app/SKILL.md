@@ -57,7 +57,9 @@ rows with no ledger; the register's copy follows — an account kept from a phon
 attach a file nobody can name to an account typed at setup, the user choosing
 which or a new account (`add_account.py`, 2026-11-29: `GET /api/account` lists the typed
 accounts it could be, `POST /api/account` does what was chosen and imports it, saying the
-statement's balance, the typed one and the difference); and show the last import's result. **A fresh folder gets the
+statement's balance, the typed one and the difference); say whether an account a broker's file
+lists is one typed by hand (`POST /api/identify` with `account`, 2026-12-27; the import writes
+it); and show the last import's result. **A fresh folder gets the
 setup as screens** (2026-11-06): while `findata/` is not set up (the demo's in a clone, or the blank one *Create my folder* writes:
 no data, profile.json marked `blank`), `/panel` draws the
 wizard instead — Your details · Files and accounts · Monthly income · Monthly spending · Goal · Build — from

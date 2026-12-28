@@ -462,7 +462,12 @@ and needs no special case.
   a name, and two whose balances sit in `banks.json` may not at any bank, since that file is joined
   by the name alone. One typed by mistake is removed, row and balance, as if never typed; only
   while no file has read it, no fund, plan line or debt points at it, and it is not money lent.
-  Any other account is closed, so that its history stays.
+  Any other account is closed, so that its history stays. When a broker's file lists an account
+  that may be a typed one — both investments, the kinds not contradicting each other — the user
+  says whether it is (`add_account.broker_new`, 2026-12-27): the typed row then takes the
+  broker's number and is valued by the broker's holdings, keeping its name and purpose, or a new
+  account is added. Until they say, every file that lists it waits, for the two would count the
+  same money twice.
 - **An account the user has closed** carries `closed`, the day it stopped (written by
   `close_account.py`, and taken away again by its `--reopen`). The row is never deleted, and that
   is the difference from `notOwned`: the money was the user's, so the ledger, the filed

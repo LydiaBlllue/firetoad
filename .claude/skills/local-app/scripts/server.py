@@ -48,7 +48,9 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         (identify.py), in the background when not yet read
   GET  /api/identified     identify.inbox(read=False)   how many files in inbox/ are still being read
   POST /api/identify       identify.choose(file, choice) {"file", "choice": "doc:<key>" | "ask"}: the
-                                                        user's answer for a file nothing names
+                                                        user's answer for a file nothing names; or
+                                                        {"account", "choice": <key> | "new" | "ask"}: whether an
+                                                        account a broker's file lists is one typed by hand
   POST /api/trash          trash.run(file)              {"file"}: one file out of inbox/, into the computer's
                                                         Trash (Remove, beside every file the panel and
                                                         the setup list); 409 while something is running
@@ -516,7 +518,18 @@ class App:
             raise ValueError("file and a choice (doc:<key> or ask) are needed")
         r = identify.choose(self.root, str(file), choice)
         log.info("identify %s: %s", r["name"], choice)
+        self.look = None                        # a look before the answer no longer holds
         return {k: r[k] for k in ("name", "key", "label", "by")}
+
+    def do_same_account(self, account, choice):
+        """Whether an account a broker's file lists is one typed by hand: its key, new, or ask
+        (take the answer back). Kept with the file; the import writes it (add_account.py)."""
+        if not isinstance(account, str) or not account or not isinstance(choice, str):
+            raise ValueError("account and a choice (a typed account's key, new or ask) are needed")
+        x = add_account.same_choice(self.root, account, choice)
+        self.look = None
+        log.info("an account a broker's file lists: %s", choice if choice in ("new", "ask") else "one typed by hand")
+        return {"account": x["id"], "choice": choice}
 
     def do_trash(self, file):
         """Remove, beside a file: it leaves inbox/ for the computer's Trash (trash.py). Not while
@@ -1403,6 +1416,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 lang = app.lang(q)
                 return self._json(200, True, [dict(f, said=panel.upload_said(lang, f)) for f in app.save_inbox(body.get("files") or [])], t0)
             elif path == "/api/identify":
+                if "account" in body:
+                    return self._json(200, True, app.do_same_account(body["account"], body.get("choice")), t0)
                 return self._json(200, True, app.do_identify(body.get("file"), body.get("choice")), t0)
             elif path == "/api/trash":
                 res, busy = app.do_trash(body.get("file"))
