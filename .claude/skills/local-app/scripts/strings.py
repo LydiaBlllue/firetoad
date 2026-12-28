@@ -89,6 +89,19 @@ S = {
     "export_new": {"en": "New account {name}: imported as a long-term investment. You can change what it is for on the Accounts page.",
                    "zh": "新账户 {name}：导入时计为长期投资，之后可在「账户」页更改用途。",
                    "fr": "Nouveau compte {name} : importé comme placement à long terme. Vous pouvez changer son usage dans la page Comptes."},
+    # an account a broker's file lists that may be one typed by hand (panel.same_ask, 2026-12-27)
+    "same_h": {"en": "Confirm the account", "zh": "请确认账户", "fr": "Confirmez le compte"},
+    "same_q": {"en": "{doc} lists {name}. Is {name} the same account as {typed}, typed by hand?", "zh": "{doc}列有 {name}。是否为手动录入的 {typed}？", "fr": "{doc} contient {name}. {name} et {typed}, saisi à la main, sont-ils le même compte ?"},
+    "same_q_of": {"en": "{doc} lists {name}. Is {name} one of the accounts typed by hand: {typed}?", "zh": "{doc}列有 {name}。是否为手动录入的 {typed} 中的一个？", "fr": "{doc} contient {name}. {name} est-il l’un des comptes saisis à la main : {typed} ?"},
+    "same_q_worth": {"en": "{doc} lists {name}, worth {worth}. Is {name} the same account as {typed}, typed by hand?", "zh": "{doc}列有 {name}，市值 {worth}。是否为手动录入的 {typed}？", "fr": "{doc} contient {name}, d’une valeur de {worth}. {name} et {typed}, saisi à la main, sont-ils le même compte ?"},
+    "same_q_of_worth": {"en": "{doc} lists {name}, worth {worth}. Is {name} one of the accounts typed by hand: {typed}?", "zh": "{doc}列有 {name}，市值 {worth}。是否为手动录入的 {typed} 中的一个？", "fr": "{doc} contient {name}, d’une valeur de {worth}. {name} est-il l’un des comptes saisis à la main : {typed} ?"},
+    "same_acct": {"en": "{acct} ({amount})", "zh": "{acct}（{amount}）", "fr": "{acct} ({amount})"},
+    "same_yes": {"en": "Yes, update {acct}", "zh": "是，更新 {acct}", "fr": "Oui, mettre à jour {acct}"},
+    "same_no": {"en": "No, add a new account", "zh": "不是，添加新账户", "fr": "Non, ajouter un nouveau compte"},
+    "same_set": {"en": "{name} will update {acct}, typed by hand: {before} → {after}.", "zh": "{name} 将更新手动录入的 {acct}：{before} → {after}。", "fr": "{name} mettra à jour {acct}, saisi à la main : {before} → {after}."},
+    "same_set_na": {"en": "{name} will update {acct}, typed by hand.", "zh": "{name} 将更新手动录入的 {acct}。", "fr": "{name} mettra à jour {acct}, saisi à la main."},
+    "same_change": {"en": "Change", "zh": "更改", "fr": "Modifier"},
+    "same_wait": {"en": "Waiting for the account {name} to be confirmed.", "zh": "确认 {name} 的账户后导入。", "fr": "En attente de la confirmation du compte {name}."},
     "attach_added": {"en": "Added {acct} as a new account. {acct} statements import as usual from now on.", "zh": "已添加新账户 {acct}，今后 {acct} 的对账单将照常导入。", "fr": "{acct} ajouté comme nouveau compte. Les relevés de {acct} s’importeront normalement dorénavant."},
     "attach_next": {"en": "Continue", "zh": "继续", "fr": "Continuer"},
     "saved": {"en": "saved", "zh": "已保存", "fr": "enregistré"},
@@ -473,6 +486,8 @@ HOLD = {
     # a statement that runs past the day its account was closed (live.py): the panel puts the two
     # ways on beside it, held_reopen and file_remove
     "h_closed": {"en": "{acct} is closed, but a statement for {acct} was dropped in.", "zh": "{acct} 已停用，但收到了 {acct} 的对账单。", "fr": "{acct} est fermé, mais un relevé de {acct} a été déposé."},
+    # a broker's file that lists an account that may be one typed by hand: said in step 1, beside it
+    "h_same_account": {"en": "{file} lists {acct}. Confirm in step 1 whether {acct} is an account typed by hand.", "zh": "{file} 列有 {acct}，请在第 1 步确认 {acct} 是否为手动录入的账户。", "fr": "{file} contient {acct}. Confirmez à l’étape 1 si {acct} est un compte saisi à la main."},
     "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
                         "zh": "{doc}下载文件没有{acct}的余额。请填写网上银行显示的当前余额。", "fr": "Le téléchargement {doc} ne contient pas de solde progressif pour {acct}. Entrez le solde qu’affiche votre application bancaire."},
     "s_export_accounts_one": {"en": "{file} contains {n} account the import could not add ({ids}).",

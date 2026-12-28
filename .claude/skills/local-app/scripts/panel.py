@@ -284,19 +284,61 @@ def ask(lang, r, reg, root):
             f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
 
 
-def export_new(lang, r, reg, fresh, shown):
-    """A broker's account the register does not have, said beside the file that lists it: the
-    import adds it as a long-term investment (update.broker_accounts) and asks nothing
-    (2026-12-14, the maintainer). An account both exports list is said once."""
-    out = []
+def export_new(lang, r, reg, fresh):
+    """What becomes of each broker's account the register does not have, said beside one file that
+    lists it — the one that values it, when there is one: added as a long-term investment, and
+    nothing asked (update.broker_accounts; 2026-12-14, the maintainer), or, when an account typed
+    by hand could be it, the question whether it is (2026-12-27, the maintainer chose it from three
+    drawn: beside the file, before the import, and the file waits). Said, the answer stands there
+    with a way to change it: nothing is written before the import. Returns (html, whether the
+    file waits for an answer)."""
+    out, asks = [], False
     for x in fresh:
-        if x["id"] in shown or r["name"] not in x["files"]:
+        if r["name"] not in x["files"]:
             continue
-        shown.add(x["id"])
         # called the way every screen will call it (names.py), as the import's sentence does
         name = naming.account({"name": add_account.export_name(reg, x), "id": x["id"]})
-        out.append(f'<small>{e(t(lang, "export_new", name=name))}</small>')
-    return "".join(out)
+        asks = asks or bool(x["ask"])
+        if r["name"] != next((f for f in x["files"] if x["seen"][f] != "activities"), x["files"][0]):
+            if x["ask"]:
+                out.append(f'<small>{e(t(lang, "same_wait", name=name))}</small>')
+        elif x["ask"]:
+            out.append(same_ask(lang, x, name, export_label(lang, r["path"])))
+        else:
+            if x["as_"]:
+                acct, was = naming.account(x["as_"]), x["as_"].get("balance")
+                said = t(lang, "same_set", name=name, acct=acct, before=whole(lang, was), after=whole(lang, x["worth"])) \
+                    if None not in (was, x["worth"]) else t(lang, "same_set_na", name=name, acct=acct)
+            else:
+                said = t(lang, "export_new", name=name)
+            change = same_box(x, [("ask", t(lang, "same_change"), "lnk", f'{t(lang, "same_change")} {name}')]) if x["said"] else ""
+            out.append(f'<small>{e(said)}</small>{change}')
+    return "".join(out), asks
+
+
+def same_ask(lang, x, name, doc):
+    """Whether an account a broker's file lists is one typed by hand: both by name, each with what
+    it is worth where that is known, and one button for each account it could be."""
+    who = lambda a: naming.account(a) if a.get("balance") is None else \
+        t(lang, "same_acct", acct=naming.account(a), amount=whole(lang, a["balance"]))
+    typed = t(lang, "list_sep").join(who(a) for a in x["ask"])
+    key = ("same_q" if len(x["ask"]) == 1 else "same_q_of") + ("" if x["worth"] is None else "_worth")
+    q = t(lang, key, doc=doc, name=name, typed=typed, **({} if x["worth"] is None else {"worth": whole(lang, x["worth"])}))
+    btns = [(a["key"], t(lang, "same_yes", acct=naming.account(a)), "btn sm", None) for a in x["ask"]]
+    return (f'<small>{e(q)}</small>'
+            + same_box(x, btns + [("new", t(lang, "same_no"), "btn sm", None)]))
+
+
+def whole(lang, v):
+    """A balance in whole dollars: enough to tell two accounts apart."""
+    return languages.cash(lang, v, 0)
+
+
+def same_box(x, btns):
+    return (f'<div class="same" data-account="{e(x["id"])}">'
+            + "".join(f'<button type="button" class="{c}" data-choice="{e(k)}"' + (f' aria-label="{e(aria)}"' if aria else "")
+                      + f'>{e(word)}</button>' for k, word, c, aria in btns)
+            + '<span class="note"></span></div>')
 
 
 def doc_word(lang, doc, kind=None):
@@ -425,15 +467,18 @@ def drop_zone(lang, st, root):
     it. A file nothing names asks which account it is."""
     files = identify.inbox(root, read=False)
     reg = identify.load_register(root)
-    items, ready, shown = [], 0, set()
-    fresh = add_account.export_unknown(root, reg) if any(r["code"] == "new_export" or r["label"] and
+    items, ready = [], 0
+    fresh = add_account.broker_new(root, reg) if any(r["code"] == "new_export" or r["label"] and
                                                          identify.export_of(r["doc"] or {}) for r in files) else []
     for r in files:
         n = r["name"]
         rm = f'<td class="rm">{remove_btn(lang, n)}</td>'
-        if r["label"]:
+        listed, waits = export_new(lang, r, reg, fresh)
+        if waits:                       # an account in it may be one typed by hand: the import holds it
+            items.append(f'<tr class="asks" data-check-file="asks"><td>{e(n)}</td><td class="is">{e(t(lang, "same_h"))}{listed}</td>{rm}</tr>')
+        elif r["label"]:
             ready += 1
-            more = export_new(lang, r, reg, fresh, shown) if identify.export_of(r["doc"] or {}) else ""
+            more = listed
             if r.get("already"):
                 # imported before: said beside the file, that nothing is recorded twice (2026-12-19,
                 # the maintainer chose it from three drawn); the import reads it as always
@@ -443,7 +488,7 @@ def drop_zone(lang, st, root):
         elif r["code"] == "new_export" and export_label(lang, r["path"]):
             ready += 1                  # its first file: the import adds the account and the document
             items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(export_label(lang, r["path"]))}'
-                         f'{export_new(lang, r, reg, fresh, shown)}</td>{rm}</tr>')
+                         f'{listed}</td>{rm}</tr>')
         elif r["pending"]:
             ready += 1                  # the import reads it, whatever the page has seen yet
             items.append(f'<tr class="wait" data-check-file="wait"><td>{e(n)}</td><td class="is">{e(t(lang, "reading"))}</td>{rm}</tr>')

@@ -5,6 +5,12 @@
 - **Add an account by hand.** Accounts has an "Add an account" button for an account you have no
   statement or export file for: enter its bank, name, type and balance, and it counts in net worth
   at once. An account you typed by mistake can be removed, until a file for it has been imported.
+- **An investment account typed by hand is no longer counted twice once its broker's file is
+  imported.** The import added the account in the file beside the one you typed: $25,000 typed and
+  $26,000 in the file read as $51,000. The monthly import now asks, beside the file, whether the
+  two are the same account. If they are, the account you typed keeps its name and purpose and is
+  updated from the file. If you already have an account twice, remove or close the one you typed on
+  Accounts.
 - **Returns measures gains only on accounts whose cost is on file.** A portfolio account with a
   typed balance, entered at setup or added by hand, was counted as money the market had added:
   $25,000 typed read as $25,000 earned, on Returns and against the benchmark. Such an account

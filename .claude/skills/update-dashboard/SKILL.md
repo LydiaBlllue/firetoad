@@ -146,6 +146,9 @@ statement of an account the user typed at setup (2026-11-29): `add_account.py .`
 accounts it could be, the user says which — or that it is a new account — and
 `add_account.py . --attach KEY --write` (or `--new --write`) does it; never choose for them. An
 attached statement's balance replaces the typed one, older or not, and the difference is said.
+A broker's file may list an investment account the user typed by hand (2026-12-27): the run holds
+every file that lists it and names the typed accounts it could be. Ask the user, then
+`add_account.py . --same ID=KEY`, or `--same ID=new`, and run again.
 Never infer an account from a filename: `identify.py` names a file by what it says.
 
 It fingerprints **both `inbox/` and `findata/`** by content hash. Two different things move

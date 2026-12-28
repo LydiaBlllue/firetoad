@@ -160,6 +160,10 @@ details.more[open] summary::before{content:"\2212 "}
    named, in red; only a failure keeps the red (2026-12-15: "attached" was said in red, as an error) */
 .ask .note{color:var(--ink-2);font-weight:400}.ask .note.bad{color:var(--bad);font-weight:600}
 .ask select{max-width:100%}
+.same{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+.same .note{color:var(--ink-2);font-weight:400}.same .note.bad{color:var(--bad);font-weight:600}
+.same .lnk{font-size:12.5px;font-weight:400;color:var(--ink-2)}
+small + .same:has(.lnk){margin-top:0}
 .ask details,.fmt details{flex-basis:100%}
 ul.files{list-style:none;font-size:12.5px;margin-top:4px}
 ul.files li{padding:4px 0;border-top:1px solid var(--border)}
@@ -487,11 +491,14 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         + res.held.map(function(h, i){
             var o = (res.held_t || [])[i] || {};
             // a statement for an account that was closed (2026-12-06): the account opened again is the other way on
-            var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(fmtS(T.held_reopen, {acct: o.acct || o.key})) + '</button> ' : '';
+            var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(fmtS(T.held_reopen, {acct: o.acct || o.key})) + '</button> '
+              // whether an account in it is one typed by hand is said in step 1
+              : o.t === 'h_same_account' ? '<button type="button" class="btn sm" data-go="1">' + esc(T.r_unknown_ask) + '</button> ' : '';
             return '<span class="heldf" data-held><b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small><br><span data-two>' + reopen
               + '<button type="button" class="btn sm" aria-label="' + esc(T.file_remove + ' ' + h[0]) + '" data-rm="' + esc(h[0]) + '">' + esc(T.file_remove) + '</button><small data-msg></small></span></span>';
           }).join('') + '</span>');
       rbox.appendChild(hb);
+      hb.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(){ goTo('v1'); }; });
       // reopened, the file is read by the next import; removed, it is gone from this list and the
       // page is older than the files (the next press loads it again; nothing moves by itself)
       var again = function(b, text){ b.disabled = false; var m = b.parentNode.querySelector('[data-msg]'); if (m) m.textContent = text; };
@@ -1279,6 +1286,21 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       });
     };
   }
+  // An account a broker's file lists that may be one typed by hand (panel.same_ask): the answer is
+  // kept with the file and the page drawn again with it; the import writes it
+  document.querySelectorAll('.same[data-account]').forEach(function(box){
+    var msg = box.querySelector('.note'), btns = box.querySelectorAll('[data-choice]');
+    btns.forEach(function(b){ b.onclick = function(){
+      if (running) return;
+      var off = function(v){ btns.forEach(function(x){ x.disabled = v; }); };
+      var again = function(text){ off(false); msg.className = 'note bad'; msg.textContent = text; };
+      off(true); msg.className = 'note'; msg.textContent = T.ask_saving;
+      api('POST', '/api/identify', {account: box.getAttribute('data-account'), choice: b.getAttribute('data-choice')}).then(function(r){
+        if (!r.ok) { again(errSaid(r, 'HTTP ' + r.status)); return; }
+        goTo('v1');
+      }).catch(function(e){ again(String(e)); });
+    }; });
+  });
   // Files not read yet say "Reading…": the server reads them in the background, and the page
   // comes back named once nothing is left to read — on the step it is on, and only on the two
   // steps that show the files. On the other two nothing happens (the user is answering, or

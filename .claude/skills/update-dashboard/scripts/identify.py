@@ -565,6 +565,8 @@ def _load(root):
     st.setdefault("files", {})
     # the user's answer is a document; a "skip" kept by an earlier version is not one any more
     st["user"] = {h: a for h, a in (st.get("user") or {}).items() if isinstance(a, dict) and a.get("doc")}
+    # {file hash: {a broker's account number: the typed account's key, or "new"}} (answer_account)
+    st.setdefault("accounts", {})
     return st
 
 
@@ -665,8 +667,9 @@ def inbox(root, read=True, reg=None):
         mark_already(root, out, reg)
     here = set(hashes.values())
     st = _load(root)
-    if set(st["files"]) - here or set(st["user"]) - here:
+    if (set(st["files"]) | set(st["user"]) | set(st["accounts"])) - here:
         def prune(s):
+            s["accounts"] = {k: v for k, v in s["accounts"].items() if k in here}
             s["files"] = {k: v for k, v in s["files"].items() if k in here}
             s["user"] = {k: v for k, v in s["user"].items() if k in here}
         _update(root, prune)
@@ -738,6 +741,31 @@ def choose(root, name, choice):
             s["user"][h] = ans
     _update(root, put)
     return identify(root, path, reg, read=False, name=name, h=h)
+
+
+def account_answers(root):
+    """{a broker's account number: the key of the typed account it is, or "new"}: what the user
+    said about the accounts the files in inbox/ list (add_account.broker_new)."""
+    kept = _load(root)["accounts"]
+    out = {}
+    for _n, p in files_in(root) if kept else ():
+        out.update(kept.get(sha(p)) or {})
+    return out
+
+
+def answer_account(root, names, acct, answer):
+    """Keep one such answer with every file in inbox/ that lists the account, or take it back
+    (None). It goes with the files; the import writes it into the register."""
+    hashes = [sha(p) for n, p in files_in(root) if n in names]
+    def put(s):
+        for h in hashes:
+            mine = s["accounts"].setdefault(h, {})
+            mine.pop(acct, None)
+            if answer:
+                mine[acct] = answer
+            if not mine:
+                del s["accounts"][h]
+    _update(root, put)
 
 
 def main(argv):

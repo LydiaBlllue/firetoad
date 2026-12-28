@@ -135,7 +135,11 @@ with it; nothing in the tool reads a picture (2026-12-18, the maintainer).
 at setup to that account, on the user's word, or adds it as a new one (`GET`/`POST /api/account`);
 the panel asks it beside the file, in the same question it asks of any file nothing names —
 which registered account it is (`POST /api/identify`, 1.5.0); which document a file is stays the
-file's to say first.
+file's to say first. An account a broker's file lists that may be one typed by hand is asked
+about beside the file too (`broker_new`, `same_choice`; `POST /api/identify` with `account`,
+2026-12-27): the answer is kept with the files that list it (identify.py), so it goes when they
+go, and the import alone writes it (`take_over`). A file that lists such an account is held whole:
+a holdings report read without one of its accounts would leave a total wrong.
 **`trash.py`** (update-dashboard scripts, 2026-12-08) takes one file out of `inbox/`, into the
 computer's Trash — never deleted for good, and nothing in `findata/` or `archive/` is its to
 move. It is *Remove* beside every file the panel and the setup list (`POST /api/trash`): a file
