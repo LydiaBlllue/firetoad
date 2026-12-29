@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.12.0 — 2026-12-28
 
 - **Add an account by hand.** Accounts has an "Add an account" button for an account you have no
   statement or export file for: enter its bank, name, type and balance, and it counts in net worth
@@ -11,10 +11,10 @@
   two are the same account. If they are, the account you typed keeps its name and purpose and is
   updated from the file. If you already have an account twice, remove or close the one you typed on
   Accounts.
-- **Returns measures gains only on accounts whose cost is on file.** A portfolio account with a
+- **Performance measures gains only on accounts whose cost is on file.** A portfolio account with a
   typed balance, entered at setup or added by hand, was counted as money the market had added:
-  $25,000 typed read as $25,000 earned, on Returns and against the benchmark. Such an account
-  still counts in the portfolio, in net worth and in FIRE progress; Returns leaves it out and names
+  $25,000 typed read as $25,000 earned, on Performance and against the benchmark. Such an account
+  still counts in the portfolio, in net worth and in FIRE progress; Performance leaves it out and names
   it. When its first file is imported, or an account is closed or changes purpose, the comparison
   treats its balance as money moved in or out. If you already had such an account, the comparison
   starts again from your last import; nothing is deleted (findata schema 29, converted on
