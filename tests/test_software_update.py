@@ -156,6 +156,86 @@ class UpdateNow(Base):
             self.app.do_updates({"install": True})
 
 
+class LeftOpen(Base):
+    """An app left open looks again on a later day, when its window is come back to (2026-12-30:
+    1.11.4, open since Dec 22, never heard of 1.11.5)."""
+
+    def setUp(self):
+        super().setUp()
+        self.day = "2026-12-22"
+        real = updates._today
+        updates._today = lambda: self.day
+        self.addCleanup(lambda: setattr(updates, "_today", real))
+        self.net.latest = "v1.4.0"
+        self.app.start_check()                      # the launch
+        self.assertTrue(wait_for(lambda: not self.app._checking))
+        self.asked = len(self.net.calls)
+
+    def settle(self):
+        """What the page does: ask until the check and the download are over."""
+        out = []
+        self.assertTrue(wait_for(lambda: not out.append(self.app.came_back("en")) and not out[-1]["wait"]))
+        return out[-1]["toast"]
+
+    def test_the_same_day_asks_nothing_more(self):
+        self.net.latest = "v1.4.1"
+        self.assertIsNone(self.settle())
+        self.assertEqual(len(self.net.calls), self.asked)
+
+    def test_a_later_day_checks_downloads_and_says_so_once_with_its_link(self):
+        self.day, self.net.latest = "2026-12-26", "v1.4.1"
+        self.assertTrue(self.app.came_back("en")["wait"])
+        said = self.settle()
+        self.assertEqual(self.staged, ["1.4.1"])
+        self.assertIn("FIRE Toad 1.4.1 is downloaded.", said)
+        self.assertIn("#p=set&amp;ss=update", said)
+        self.assertEqual(len(self.net.calls), self.asked + 1)
+        self.assertIsNone(self.settle(), "said once a launch")
+        self.assertEqual(len(self.net.calls), self.asked + 1, "asked once a day")
+
+    def test_offline_the_page_stops_asking(self):
+        # under FIRETOAD_OFFLINE the day's check leaves no mark, so it stays due
+        self.day = "2026-12-26"
+        os.environ["FIRETOAD_OFFLINE"] = "1"
+        self.addCleanup(lambda: os.environ.pop("FIRETOAD_OFFLINE", None))
+        self.assertIsNone(self.settle())
+        self.assertFalse(self.app.came_back("en")["wait"])
+
+    def test_automatic_updates_off_asks_nothing(self):
+        updates.set_auto(self.d, False)
+        self.day, self.net.latest = "2026-12-26", "v1.4.1"
+        self.assertIsNone(self.settle())
+        self.assertEqual(len(self.net.calls), self.asked)
+
+    def test_a_download_that_failed_waits_for_the_next_day(self):
+        def bad(version):
+            self.staged.append(version)
+            updates.staged_result(self.d, version, False, "no network")
+            return False
+        self.app.tool_hooks["stage"] = bad
+        self.day, self.net.latest = "2026-12-26", "v1.4.1"
+        self.assertIn("could not be downloaded", self.settle())
+        self.settle()
+        self.assertEqual(self.staged, ["1.4.1"])
+
+    def test_a_check_by_hand_is_not_said_again(self):
+        self.net.latest = "v1.4.1"
+        self.app.do_updates({"check": True})
+        self.assertTrue(wait_for(lambda: self.staged == ["1.4.1"]))
+        self.assertIsNone(self.settle())
+
+
+class CameBack(unittest.TestCase):
+    def test_the_app_brought_to_the_front_tells_its_page(self):
+        ran = []
+        shell = appwindow.Shell("en", lambda: None)
+        shell.came_back()                           # before the window is made: nothing to tell
+        shell.view = type("View", (), {"evaluateJavaScript_completionHandler_": lambda self, js, done: ran.append(js)})()
+        shell.came_back()
+        self.assertEqual(ran, ["window.dispatchEvent(new Event('focus'));"])
+        self.assertIn('window.addEventListener("focus",back)', server.panel.update_watch("en", "/t/x"))
+
+
 class NotThePackagedApp(Base):
     hooks = False
 

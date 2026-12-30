@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **FIRE Toad looks for a new version while it stays open.** It asked GitHub only when it was
+  opened, so an app left open for days never heard of a new version, with "Install new versions
+  automatically" on. It now asks once a day, when you first open the app or come back to its window.
+- **A downloaded version says so on the page you are on**, with "View update ›" to Software Update,
+  where Update Now installs it. It was said only on a page opened after the download, and is
+  installed the next time FIRE Toad is opened, as before.
+
 ## 1.12.1 — 2026-12-30
 
 1.12.0 was prepared but not published: what it held is here, as it now works.
