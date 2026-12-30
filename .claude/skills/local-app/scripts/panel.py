@@ -788,6 +788,30 @@ def toast(lang, text, link=None):
             + '})();</script>')
 
 
+def update_watch(lang, base):
+    """Asks the app about a newer version when the page opens and each time the window is come back
+    to (server.App.came_back), and shows what it answers on the page as it is: a page left open
+    is not sent again, so the toast put into a page being sent (server.launch_toast) never reached
+    it (2026-12-30). While a check or a download runs, asked again every three seconds. The
+    dashboard hears `firetoad-update` and reads the state again (Settings › Software Update).
+    A range's fragment, not innerHTML, so the toast's own script runs."""
+    return ("<script>(function(){var on=false,url=" + json.dumps(f"{base}/api/updates?lang={lang}").replace("</", "<\\/") + """;
+function ask(waited){
+  fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"back":true}'}).then(function(r){return r.json();}).then(function(j){
+    var d=j.data||{};
+    if(d.wait){setTimeout(function(){ask(true);},3000);return;}
+    on=false;
+    if(waited||d.toast)window.dispatchEvent(new Event("firetoad-update"));
+    if(!d.toast)return;
+    document.querySelectorAll(".toast").forEach(function(o){o.remove();});
+    document.body.appendChild(document.createRange().createContextualFragment(d.toast));
+  }).catch(function(){on=false;});
+}
+function back(){if(on||document.hidden)return;on=true;ask(false);}
+document.addEventListener("visibilitychange",back);window.addEventListener("focus",back);back();
+})();</script>""")
+
+
 def page_version():
     """The version the pages print (templates/dashboards `const VERSION`), for a tool state that
     does not carry one."""
@@ -1019,19 +1043,20 @@ def waiting_words(lang, items):
 def update_toast(lang, upd, base=None):
     """What a newer version has to say on a page being sent, as (which, sentence, link), or None:
     downloaded, being downloaded, out and not downloaded, or only out. `which` names the state
-    and the version, so each is said once a launch (server.launch_toast). The two a user has
-    something to do about carry "View update ›", Settings › Software Update on the dashboard
-    (its notes and Update Now, 2026-12-06); with no dashboard address, "Download ↗", the website.
+    and the version, so each is said once a launch (server.launch_toast, server.came_back). All
+    but a download still running, which leaves nothing to do yet, carry "View update ›": Settings ›
+    Software Update on the dashboard (its notes and Update Now, 2026-12-06); with no dashboard
+    address, "Download ↗", the website. A downloaded version carries it since 2026-12-30: an app
+    that is never quit has no next launch to install it.
 
     These were lines above the panel's steps until 2026-12-08, where they read as something
     about the import (the maintainer's decision, for the "was updated" line and then for these)."""
     if not upd or not upd.get("newer"):
         return None
     latest = upd.get("latest")
-    for state in ("staged", "downloading"):
-        if upd.get(state):
-            return (f"{state}:{latest}", t(lang, "upd_" + state, latest=latest), None)
-    state = "failed" if upd.get("stageFailed") else "new"
+    if upd.get("downloading") and not upd.get("staged"):
+        return (f"downloading:{latest}", t(lang, "upd_downloading", latest=latest), None)
+    state = "staged" if upd.get("staged") else "failed" if upd.get("stageFailed") else "new"
     if base is not None:
         link = (t(lang, "upd_view"), f"{base}/?lang={lang}#p=set&ss=update", False)
     else:

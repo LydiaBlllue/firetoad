@@ -3237,6 +3237,9 @@ function updLoad(then){
   fetch("api/updates").then(res => res.json()).then(j => { UPD_ST = j.data || {}; then(); })
     .catch(() => { UPD_ST = {}; then(); });
 }
+// The app looked for a newer version while this page was open (panel.update_watch, 2026-12-30):
+// what was read before is behind, and is read again.
+addEventListener("firetoad-update", () => { if(!updBusy){ UPD_ST = null; updRender(); } });
 const updSwitch = (k, on, label, app) => '<button class="tg' + (on ? " on" : "") + '" role="switch" aria-checked="' + !!on + '" aria-label="' + label + '" data-upd="' + k + '"' + (!app || updBusy ? " disabled" : "") + '><i></i></button>';
 function updWire(el, autoOn, countOn){
   el.querySelectorAll("[data-upd]").forEach(b => b.onclick = () => {

@@ -39,11 +39,11 @@ FIRE Toad**.
 
 ### Automatic updates: on unless you turn it off
 
-Once a day, when the app opens, it asks GitHub, where FIRE Toad is published, whether there is a
-newer version. If there is, the app downloads it from GitHub and installs it the next time you
-open FIRE Toad. It installs a new version only after checking that we signed it and Apple
-notarised it. If the new version stores data in a new format, the app first backs up your data,
-then converts it on your Mac.
+Once a day, when you first open the app or come back to its window, it asks GitHub, where FIRE
+Toad is published, whether there is a newer version. If there is, the app downloads it from GitHub
+and installs it the next time you open FIRE Toad. It installs a new version only after checking
+that we signed it and Apple notarised it. If the new version stores data in a new format, the app
+first backs up your data, then converts it on your Mac.
 
 What GitHub receives is the request and the app's version number. Like every request on the
 internet, it also carries your computer's internet address.
@@ -61,8 +61,8 @@ opens FIRE Toad again as the new version.
 
 To know how many people use FIRE Toad, the app sends an anonymous count to GoatCounter, the
 privacy-friendly counter our website also uses. It sends one count a day, plus one more the first
-time the app is opened in a week, in a month and ever. That way we can tell daily, weekly and
-monthly use apart.
+time you open the app or come back to its window in a week and in a month, and one the first time
+ever. That way we can tell daily, weekly and monthly use apart.
 
 When something goes wrong and FIRE Toad shows its red flag, it sends one more count: the error's
 code and the version, such as `FT-IMPORT-KeyError` and 1.9.0, once per error each time the app is
