@@ -41,6 +41,7 @@ import strings
 
 ZOOMS = (0.5, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
 MARK = "window.FIRETOAD_WINDOW = true;"   # read by the panel and the dashboard
+BACK = "window.dispatchEvent(new Event('focus'));"   # the app come back to (Shell.came_back)
 FRAME_NAME = "FIRE Toad"                  # the window's saved frame, in the app's preferences
 ZOOM_KEY = "FIRETOADPageZoom"
 SIZE, MIN_SIZE = (1280, 880), (820, 560)
@@ -147,6 +148,9 @@ def _delegate_class():
         def applicationShouldHandleReopen_hasVisibleWindows_(self, app, visible):
             self.shell.front(again=True)
             return False
+
+        def applicationDidBecomeActive_(self, note):
+            self.shell.came_back()
 
         def applicationShouldTerminate_(self, app):
             return NSTerminateNow if self.shell.may_quit() else NSTerminateCancel
@@ -352,6 +356,13 @@ class Shell:
             self.window.deminiaturize_(None)
         self.window.makeKeyAndOrderFront_(None)
         NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
+
+    def came_back(self):
+        """The app come back to: the page is told as a browser tells it, by a focus event, on which
+        it looks for a newer version and for a new day (panel.update_watch, the dashboard's
+        dayBehind). WebKit's own depends on where the keyboard focus is; twice is the same as once."""
+        if self.view:
+            self.view.evaluateJavaScript_completionHandler_(BACK, None)
 
     def retitle(self):
         def got(value, error):

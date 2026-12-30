@@ -287,18 +287,29 @@ class SetUp(Asks, unittest.TestCase):
         self.a.toast_said = {"downloading:1.0.2"}
         said = strings.t("en", "upd_staged", latest="1.0.2")
         panel_page = self.get("/panel")[2]
-        self.assertIn('<div class="toast" role="status"><span>' + said + '</span><button', panel_page)
+        self.assertIn('<div class="toast" role="status"><span>' + said + '</span><a', panel_page)
         self.assertNotIn('class="newv"', panel_page)
         self.assertNotIn(said, self.get("/?lang=en")[2])
 
     def test_a_version_to_do_something_about_is_a_toast_with_its_link_and_it_stays(self):
-        for state, key in (({"stageFailed": True}, "upd_failed"), ({}, "upd_new")):
+        for state, key in (({"staged": True}, "upd_staged"), ({"stageFailed": True}, "upd_failed"), ({}, "upd_new")):
             self.found(**state)
             page = self.get("/?lang=en")[2]
             link = f'<a href="{self.a.base}/?lang=en#p=set&amp;ss=update">' + strings.t("en", "upd_view") + "</a>"
             self.assertIn('<span>' + strings.t("en", key, latest="1.0.2") + '</span>' + link + '<button', page)
             self.assertNotIn("setTimeout(off,6000)", page[page.rindex('class="toast"'):], "something to do: it stays until closed")
             self.assertNotIn(strings.t("en", key, latest="1.0.2"), self.get("/panel")[2], "once a launch")
+
+    def test_a_page_left_open_is_told_through_the_app(self):
+        # every page asks when it is come back to; the answer carries the toast, once a launch
+        for path in ("/?lang=en", "/panel"):
+            self.assertIn("/api/updates?lang=en", self.get(path)[2])
+        self.found(staged=True)
+        said = strings.t("en", "upd_staged", latest="1.0.2")
+        first, second = self.a.came_back("en"), self.a.came_back("en")
+        self.assertIn(said, first["toast"])
+        self.assertIsNone(second["toast"])
+        self.assertNotIn(said, self.get("/?lang=en")[2])
 
     def test_one_toast_a_page_the_update_just_installed_first(self):
         self.found(staged=True)
