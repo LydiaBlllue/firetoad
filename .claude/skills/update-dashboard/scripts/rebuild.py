@@ -989,6 +989,8 @@ def derive(d):
     pay = next((a for a in live.open_accounts(accs) if "Income" in (a.get("feeds") or "")), None)
     out["INVEST"] = {
         "netWorth": net_worth,
+        # both sides, to the cent: what one account more or less changes is said from it
+        "netExact": round(exact, 2),
         "assets": R_inv + R_earm + R_cash,
         "debts": R_debt,
         # Nothing invested yet is 0%, not a crash.

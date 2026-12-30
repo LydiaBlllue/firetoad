@@ -309,6 +309,9 @@ def export_new(lang, r, reg, fresh):
                 acct, was = naming.account(x["as_"]), x["as_"].get("balance")
                 said = t(lang, "same_set", name=name, acct=acct, before=whole(lang, was), after=whole(lang, x["worth"])) \
                     if None not in (was, x["worth"]) else t(lang, "same_set_na", name=name, acct=acct)
+                # the row takes the file's bank or broker too (add_account.take_over)
+                if add_account.other_inst(x["as_"], x):
+                    said += t(lang, "sentence_gap") + t(lang, "same_inst", before=x["as_"]["inst"], after=x["inst"])
             else:
                 said = t(lang, "export_new", name=name)
             change = same_box(x, [("ask", t(lang, "same_change"), "lnk", f'{t(lang, "same_change")} {name}')]) if x["said"] else ""
@@ -462,12 +465,13 @@ def drop_zone(lang, st, root):
     """Where the files go, and the files added so far as a table: the file left, what it was read
     as beside it, Remove right. The user adds files to the app and takes them out of it; that
     they wait in a folder is not said (2026-12-08, the maintainer: other apps do not make one
-    think of a folder). Each file is named by what it says (identify.py, 1.5.0), from what is
+    think of a folder). Returns (html, the files in the folder, how many the import can read, how
+    many wait for the user to confirm an account in them); step 2 has something to say of both. Each file is named by what it says (identify.py, 1.5.0), from what is
     kept: the page never reads a PDF, and a file not read yet says so until the server has read
     it. A file nothing names asks which account it is."""
     files = identify.inbox(root, read=False)
     reg = identify.load_register(root)
-    items, ready = [], 0
+    items, ready, waiting = [], 0, 0
     fresh = add_account.broker_new(root, reg) if any(r["code"] == "new_export" or r["label"] and
                                                          identify.export_of(r["doc"] or {}) for r in files) else []
     for r in files:
@@ -475,6 +479,7 @@ def drop_zone(lang, st, root):
         rm = f'<td class="rm">{remove_btn(lang, n)}</td>'
         listed, waits = export_new(lang, r, reg, fresh)
         if waits:                       # an account in it may be one typed by hand: the import holds it
+            waiting += 1
             items.append(f'<tr class="asks" data-check-file="asks"><td>{e(n)}</td><td class="is">{e(t(lang, "same_h"))}{listed}</td>{rm}</tr>')
         elif r["label"]:
             ready += 1
@@ -516,7 +521,7 @@ def drop_zone(lang, st, root):
     if items:
         out += (f'<table class="tbl" id="infolder" data-check-list="files"><tr><th>{e(t(lang, "col_file"))}</th><th>{e(t(lang, "col_is"))}</th><th></th></tr>'
                 + "".join(items) + '</table><p class="note" id="rmnote"></p>')
-    return out, len(files), ready
+    return out, len(files), ready, waiting
 
 
 # ---------------------------------------------------------------- step 4
@@ -1094,7 +1099,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     elif held and not (job and not job.get("done")):
         busy += f'<p class="busy">{e(t(lang, "held", verb=verb_word(lang, held.get("verb")), since=held.get("since")))}</p>'
     need_html, need, more = need_table(lang, st, base)
-    drop_html, in_folder, ready = drop_zone(lang, st, root)
+    drop_html, in_folder, ready, waiting = drop_zone(lang, st, root)
     imp_day = st.get("importDay")
     v1_h = t(lang, "v1_h") if need or in_folder else t(lang, "v1_none_h")
     v1_s = t(lang, "v1_s") if need else (t(lang, "v1_none_s") if not in_folder else "")
@@ -1130,7 +1135,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             # last step, when there is no dashboard yet to reach it from, does the panel carry the menu
             "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?first=1&amp;") if first else "",
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
-            "{{BARS}}": bars(view, lang), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
+            "{{BARS}}": bars(view, lang), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready), "{{WAITING}}": str(waiting),
             "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=STEPS, name="{name}")),
             "{{STEP_NAMES}}": e(json.dumps([t(lang, f"v_name_{i}") for i in range(1, STEPS + 1)], ensure_ascii=False)),
             "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
@@ -1142,7 +1147,7 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{STEP5}}": binned(lang, job) + step5(lang, rec, base),
             # what the look found, for the rows on step 2; its questions are QDATA's
             "{{LOOK}}": json.dumps({k: v for k, v in look.items() if k != "questions"}, ensure_ascii=False).replace("</", "<\\/") if look else "null",
-            "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint")) if ready else "",
+            "{{GO}}": e(t(lang, "go")), "{{DRY_HINT}}": e(t(lang, "dry_hint")) if ready or waiting else "",
             "{{BUSY}}": busy,
             "{{SETTINGS}}": e(t(lang, "settings")), "{{MORE}}": e(t(lang, "more_h")),
             "{{JS}}": json.dumps(js_strings(lang), ensure_ascii=False).replace("</", "<\\/"),

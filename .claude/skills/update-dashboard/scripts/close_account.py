@@ -60,7 +60,7 @@ def newest_data(root, acc):
 
 
 def net_worth(d, key=None, closed=None):
-    """Net worth as the page computes it, the money abroad included; with `key`, as it would be
+    """Net worth as the page computes it, to the cent, the money abroad included; with `key`, as it would be
     with that account closed (`closed`, the day) or in use again (no day). `d` is the files as
     rebuild.load read them: what a closed account held is taken out by derive, not on reading, so
     the same files answer both."""
@@ -72,9 +72,9 @@ def net_worth(d, key=None, closed=None):
                     a["closed"] = closed
                 else:
                     a.pop("closed", None)      # a reopen: as it would be in use again
-    out = rebuild.derive(d)
-    # the home side and the money abroad, each rounded once, as the page's header adds them
-    return out["INVEST"]["netWorth"] + (out["FOREIGN"].get("inHome") or 0)
+    # to the cent: the difference of two totals each rounded to the dollar is a dollar off as
+    # often as not, and the page says it beside the account's own balance (2026-12-30)
+    return rebuild.derive(d)["INVEST"]["netExact"]
 
 
 def run(root, key, date=None, reopen=False, write=False, say=None):
