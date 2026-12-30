@@ -1305,23 +1305,27 @@ card its answer is a suggestion: its button comes first, edged in the purple the
 a suggestion, and one line under the buttons says `AI assist's suggestion: Grocery`. It is never
 chosen for the user, and there is no *Accept all*.
 
-**Automatic updates** (2026-11-28; as a toast since 2026-12-08). Automatic updates and counting this copy are
-both on by default and are announced nowhere: they are shown, and turned off, only in Settings
-(Software Update and About FIRE Toad; the maintainer's decision). When a newer
-version is out, the packaged app downloads and checks it (`selfupdate.py`) and a toast (*One
-toast*, above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE
-Toad.`; the next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` the same way.
-While the download runs the toast says `FIRE Toad 1.3.0 is being downloaded…`. Two have
-something to do and carry *View update ›*, Settings → Software Update (its notes, *Update Now*,
-the website): `FIRE Toad 1.3.0 is available.`, on a copy that does not download by itself (run
+**Automatic updates** (2026-11-28; as a toast since 2026-12-08). Automatic updates and counting
+this copy are both on by default and are announced nowhere: they are shown, and turned off, only
+in Settings (Software Update and About FIRE Toad; the maintainer's decision). When a newer version
+is out, the packaged app downloads and checks it (`selfupdate.py`) and a toast (*One toast*,
+above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`;
+the next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` the same way. While the
+download runs the toast says `FIRE Toad 1.3.0 is being downloaded…`. The day's check runs at
+launch and, on a later day, when the window is come back to (`server.came_back`, 2026-12-30: an
+app left open for a week had never looked again); never on a timer, since the anonymous count goes
+with it and says the app was used that day. The page on screen says what came of it
+(`panel.update_watch`), without being loaded again. All but the download running carry *View
+update ›*, Settings → Software Update (its notes, *Update Now*, the website): the one downloaded,
+and two more: `FIRE Toad 1.3.0 is available.`, on a copy that does not download by itself (run
 from Python, or automatic updates off and a check made by hand), and `FIRE Toad 1.3.0 is out, and
 it could not be downloaded automatically.`, when a download did not go through or failed its
-checks. Each is said once a launch, on whichever page is being opened — the dashboard, the panel
-or the setup — and one a page (`server.launch_toast`, `panel.update_toast`); Software Update's
-card keeps the state for the whole launch. They were lines above the panel's steps, shown as
-long as the state lasted, and only there. A folder whose data is an older shape than the app's is
-converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
-everything put back if a step fails), and the panel says which of the two happened.
+checks. Each is said once a launch, on whichever page is open — the dashboard, the panel or the
+setup — and one a page (`server.launch_toast`, `panel.update_toast`); Software Update's card keeps
+the state for the whole launch. They were lines above the panel's steps, shown as long as the
+state lasted, and only there. A folder whose data is an older shape than the app's is converted by
+the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked, everything put
+back if a step fails), and the panel says which of the two happened.
 
 **Done rewards the doing, never the numbers** (2026-12-02, the maintainer's choice from three drawn
 candidates). After an import the Done view's heading says which month's import is done —
