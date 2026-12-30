@@ -534,7 +534,8 @@
 
 - The last row of the sidebar, with a gear (1.1.0). **Three sections, listed on the left the way
   the Claude app lists its settings** — below 1120px, a row of tabs on top —
-  each a title and rows: a name, one line of what it is, the control on the right.
+  each its rows under the tab that names it, with no title saying the name again (2026-12-30):
+  a name, one line of what it is where it needs one, the control on the right.
 - **Your numbers** (1.0.5, FINANCE.md §8e): the numbers that are the user's to choose, one row
   each, under the four stage names as small headings. The rows are `settings.py`'s table; the
   page lists nothing itself. **A value outside a row's range is kept in its box**, ringed red,
@@ -551,28 +552,30 @@
   Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; in the demo, it says it works with the app.
-- **Software Update** (2026-12-06, the maintainer),
-  between AI assist and About, as an iPhone's Settings › General › Software Update: one card with
-  `FIRE Toad 1.4.0`, what the last check found — `FIRE Toad 1.4.0 is up to date.`, `FIRE Toad 1.4.1
-  is available.`, `Unable to check for updates: the update server could not be reached. Check your
-  internet connection and try again.`, or `Not checked yet.` — and `Last checked: today at 14:32`,
-  with *Check for Updates* on the right (`Checking for update…` while it runs). A newer version opens
-  a second part of the card: its name, the day it was released, its notes as the release gives
-  them (the changes only, without the install lines; the Chinese page shows a release's Chinese
-  notes when it carries them, else the English with `更新说明暂仅提供英文。`), *Full release notes
-  ↗*, and **Update Now**: asked once in a dialog, it downloads and checks the new version, then the
-  app quits and opens again as it (after an import or a save that is writing has finished; `FIRE
-  Toad 1.4.1 is downloaded and verified. FIRE Toad will quit and open again…`). A copy that cannot
-  update itself (run from Python, or not in Applications) shows *Download from the website ↗*
-  instead. Below the card, *Install new versions automatically*, the switch, on unless the user
-  turns it off — moved here from About the same day, as Automatic Updates sits in an iPhone's
-  Software Update. Checking by hand works with the switch off, asks only for the newest version
-  and counts nothing (`updates.check_now`). The app menu's *Check for Updates…* (检查更新…), after
-  *About FIRE Toad*, opens this section, and the panel's line about a newer version links here
-  (*View update ›*). In the demo, one line says it works with the app.
+- **Software Update** (2026-12-06, the maintainer; rows since 2026-12-30, the maintainer's pick of
+  three drawn candidates, after a Mac's System Settings › General › Software Update: 学习 apple
+  精简信息), between AI assist and About, one row a thing. **Installed** — `FIRE Toad 1.4.0` on the
+  right. Below it, what the last check found — `Up to date`, `Unable to check for updates: the update
+  server could not be reached. Check your internet connection and try again.`, or `Not checked yet.`
+  — with `Last checked: today at 14:32` under it and *Check for Updates* on the right (`Checking for
+  update…` while it runs). A newer version takes that row's place, above Installed: its name, the
+  day it was released (or that it is being downloaded, or downloaded and about to open), *What's
+  new ›*, which opens its notes in place as the release gives them (the changes only, without the
+  install lines; the Chinese page shows a release's Chinese notes when it carries them, else the
+  English with `更新说明暂仅提供英文。`) and *Full release notes ↗*, and **Update Now** on the right:
+  asked once in a dialog, it downloads and checks the new version, then the app quits and opens
+  again as it (after an import or a save that is writing has finished; `FIRE Toad 1.4.1 is
+  downloaded and verified. FIRE Toad will quit and open again…`). A copy that cannot update itself
+  (run from Python, or not in Applications) shows *Download from the website ↗* instead, and one
+  line saying why. Then *Install new versions automatically*, the switch, on unless the user turns
+  it off — moved here from About on 2026-12-06, as Automatic Updates sits in a Mac's Software
+  Update. Checking by hand works with the switch off, asks only for the newest version and counts
+  nothing (`updates.check_now`). Last, the *Privacy & Terms ↗* link. The app menu's *Check for
+  Updates…* (检查更新…), after *About FIRE Toad*, opens this section, and the panel's line about a
+  newer version links here (*View update ›*). In the demo, one line says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*, with *Software Update ›* under it (and that a newer
   version is out, when one is);
-  *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms* line.
+  *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms ↗* link.
   A user who said no to 1.2.1's *Check for new versions* finds both switches
   off and one shaded line above them saying so (in About and in Software Update, beside the switch each keeps), with *Keep both off* (2026-12-02, the maintainer:
   ask once more, here only, never a card on the panel); turning either switch on, or *Keep both off*,
@@ -589,7 +592,8 @@
 - **Nothing technical, and every agreement in one place** (2026-11-29, the maintainer). A switch says what it does in
   one plain sentence. What is sent, to whom, how often and on what terms is written only in
   `PRIVACY.md` / `PRIVACY.zh.md` (隐私与条款 / Privacy & Terms, on the site at /privacy/), and
-  About FIRE Toad, Software Update and AI assist each end with one line linking there. No service that receives
+  About FIRE Toad, Software Update and AI assist each end with the *Privacy & Terms ↗* link, nothing
+  around it (2026-12-30). No service that receives
   the request (GitHub, GoatCounter), no internet address and no counting schedule appears in a
   Settings string; S12 in check_design fails one that does. AI assist names the companies, because
   choosing one is the setting.

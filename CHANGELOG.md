@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Settings › Software Update is shorter.** One row says the version installed, one what the last
+  check found, with Check for Updates beside it; a new version is one row with Update Now, its notes
+  folded under "What's new". The sentences repeated elsewhere are gone: the version said twice, what
+  a check sends (in Privacy & Terms), and what Update Now does (the dialog says it). Settings'
+  sections no longer repeat their tab's name as a title, and end with the Privacy & Terms link alone.
+
 ## 1.12.1 — 2026-12-30
 
 1.12.0 was prepared but not published: what it held is here, as it now works.
