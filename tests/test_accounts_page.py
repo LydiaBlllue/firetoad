@@ -55,7 +55,7 @@ class ThePage(unittest.TestCase):
 
     def test_every_reader_of_what_is_owed_passes_an_ended_document(self):
         # month by month for what is missing; whether it reports anything further for the header
-        self.assertIn("!docOwes(r, ym)", fn("docMonth"))
+        self.assertIn("docOwes(r, ym)", fn("docMonth"))
         self.assertIn("!docDone(r)", fn("headerLine"))
 
     def test_the_page_does_not_decide_which_documents_ended(self):
@@ -148,7 +148,7 @@ class NothingToSay(unittest.TestCase):
         """A month the document has no statement for (before its first, after its last, its accounts
         closed) is no mark at all: the key gives the grey dot one meaning."""
         dm = fn("docMonth")
-        self.assertLess(dm.index("!docOwes(r, ym)) return \"\";"), dm.index('return "na";'))   # asked first
+        self.assertIn('return ym > o.through && docOwes(r, ym) ? "na" : "";', dm)
         self.assertEqual(WORDS["src.key_na"]["en"], "Not due yet")
 
     def test_the_page_no_longer_asks_for_the_sentences_taken_out(self):

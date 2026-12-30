@@ -804,10 +804,15 @@ these jobs is deleted, not shortened.
 Statements had a page of its own, one row per file and twelve months across, until 2026-12-11; a
 file is the tool's unit, an account is the user's, and one broker export carries several accounts.
 So it is read per account now, by one rule (`docMonth`) over the files that carry it (`docsOf`).
+Which months are due and which never arrived is `owed.py`'s answer (`STMT_OWED`), the one the
+monthly import's first step gives; the page works out neither (2026-12-30: it went by the
+calendar, so a savings account was *missing June* for good, though July's statement opened on
+May's closing balance and covered June).
 
 - **A month is one of four things for a file**: filed; due and never arrived; not due yet (that
   month's statement has not closed); or nothing — a month it has no statement for at all, before
-  its first (`from`), after its last (`until`), its accounts closed (`docOwes`). **A mark has one
+  its first (`from`), after its last (`until`), its accounts closed (`docOwes`), or one its bank
+  sent none for: the statements either side meet, or the user said it cannot be had. **A mark has one
   meaning** (2026-12-06, the maintainer). For an account, a month is missing when any file that
   carries it is; a file asked for on demand is never owed.
 - **Only a monthly statement is owed a month at a time** (`live.monthly`: a PDF with a closing
@@ -817,9 +822,8 @@ So it is read per account now, by one rule (`docMonth`) over the files that carr
   days, as the monthly panel asks for a fresher file by the same age (2026-12-16: an activities
   export of 14 December, every day of November in it, left November missing on every account).
 - **"Due" is judged by each statement's own closing day** (`documents[]` in the register), not by
-  the calendar month. The current month is missing only once its closing day has passed.
-- **The account's row says only what is missing** (§4, Accounts), from the first month any of its
-  files is owed or was filed. **No sentence lists what is still to bring** (2026-12-10): the row
+  the calendar month, and from three days after it (`owed.GRACE_DAYS`).
+- **The account's row says only what is missing** (§4, Accounts). **No sentence lists what is still to bring** (2026-12-10): the row
   says it once.
 - **The account's card draws this year**: twelve months across, three marks — **filled black dot**
   = filed, **hollow amber ring** = due and never arrived, **small grey dot** = not due yet — and

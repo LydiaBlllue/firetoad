@@ -412,7 +412,7 @@ def states(src):
         s = put(s, "INVEST", dict(get(s, "INVEST"), holdings=0))
         # no document owed and none filed: the Statements page and the header have nothing to count
         s = put(put(s, "ACCT", dict(get(s, "ACCT"), documents=[])), "SUBMITTED", {})
-        s = put(s, "DOC_LATEST", {})
+        s = put(put(s, "DOC_LATEST", {}), "STMT_OWED", {})
         return put(put(put(s, "SPENDING", []), "SAVINGS", {}), "FIRE_GOAL", None)
     out.append(("balances only", balances_only(src), {"port", "perf", "fire", "coast", "income", "safe",
                                                       "cat", "trends", "subs", "base", "budget"}))
