@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 import _paths  # noqa: F401
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
@@ -196,10 +197,9 @@ class LeftOpen(Base):
     def test_offline_the_page_stops_asking(self):
         # under FIRETOAD_OFFLINE the day's check leaves no mark, so it stays due
         self.day = "2026-12-26"
-        os.environ["FIRETOAD_OFFLINE"] = "1"
-        self.addCleanup(lambda: os.environ.pop("FIRETOAD_OFFLINE", None))
-        self.assertIsNone(self.settle())
-        self.assertFalse(self.app.came_back("en")["wait"])
+        with mock.patch.dict(os.environ, {"FIRETOAD_OFFLINE": "1"}):    # put back before tearDown puts its own
+            self.assertIsNone(self.settle())
+            self.assertFalse(self.app.came_back("en")["wait"])
 
     def test_automatic_updates_off_asks_nothing(self):
         updates.set_auto(self.d, False)
