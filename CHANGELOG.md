@@ -1,29 +1,20 @@
 # Changelog
 
-## Unreleased
+## 1.12.1 — 2026-12-30
 
-- **A file that waits for you to confirm an account says so on step 2, even alone.** When a
-  broker's file listing an account you typed by hand was the only file added, step 2 of the monthly
-  import did not mention it. It now says why the file is not imported, with the way back to step 1;
-  questions an earlier import left stay beside it.
-- **Closing or removing an account gives one figure for one amount.** A balance of $1,200.50 could
-  read as $1,201 with net worth going down by $1,200.
-- **When an account you typed takes the institution of its broker's file, step 1 says so**: "The
-  institution changes from Questrade to Wealthsimple."
-- **A name already used is given as the account has it**, not as you typed it: "There is already an
-  account named Old TFSA."
-
-## 1.12.0 — 2026-12-28
+1.12.0 was prepared but not published: what it held is here, as it now works.
 
 - **Add an account by hand.** Accounts has an "Add an account" button for an account you have no
   statement or export file for: enter its bank, name, type and balance, and it counts in net worth
-  at once. An account you typed by mistake can be removed, until a file for it has been imported.
+  at once. A name already used is refused, with the name of the account that has it. An account you
+  typed by mistake can be removed, until a file for it has been imported.
 - **An investment account typed by hand is no longer counted twice once its broker's file is
   imported.** The import added the account in the file beside the one you typed: $25,000 typed and
   $26,000 in the file read as $51,000. The monthly import now asks, beside the file, whether the
   two are the same account. If they are, the account you typed keeps its name and purpose and is
-  updated from the file. If you already have an account twice, remove or close the one you typed on
-  Accounts.
+  updated from the file; when its institution changes with it, step 1 says so. Until you answer, the
+  file is not imported, and step 2 says why, with the way back to step 1. If you already have an
+  account twice, remove or close the one you typed on Accounts.
 - **Performance measures gains only on accounts whose cost is on file.** A portfolio account with a
   typed balance, entered at setup or added by hand, was counted as money the market had added:
   $25,000 typed read as $25,000 earned, on Performance and against the benchmark. Such an account
@@ -32,6 +23,8 @@
   treats its balance as money moved in or out. If you already had such an account, the comparison
   starts again from your last import; nothing is deleted (findata schema 29, converted on
   opening).
+- **Closing an account gives one figure for one amount.** A balance of $1,200.50 could read as $1,201
+  with net worth going down by $1,200.
 - **Changing what an account is for no longer fails the full data check** until the next import.
 - **Accounts shows that a row opens.** Each account has a mark at the end of its row; open it to close
   the account or change what it is for.
