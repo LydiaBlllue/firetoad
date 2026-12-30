@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **A month your bank sent no statement for is no longer "missing".** Some banks send none for a
+  month with no activity, and the next statement covers both. Accounts listed that month as missing
+  for good, while the monthly import did not. The two now give one answer: a month is missing when
+  the balances either side of it do not meet, or when a new statement is three days past its
+  closing day. A statement you said you can't get is no longer listed on Accounts either.
+- **Savings accounts are compared too.** The app now keeps the period and the two balances of every
+  statement of an account that keeps only its balance, so a statement you forgot in the middle is
+  noticed (findata schema 30, converted on first start from the statements already in your folder).
 - **FIRE Toad looks for a new version while it stays open.** It asked GitHub only when it was
   opened, so an app left open for days never heard of a new version, with "Install new versions
   automatically" on. It now asks once a day, when you first open the app or come back to its window.

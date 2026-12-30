@@ -230,7 +230,10 @@ def check(root):
     for (a, s), n in seen.items():
         if n > 1:
             err("D32", f"statements.csv carries {s} of {a} {n} times")
-    for a, b in stmts.mismatches(STMTS):
+    # an account that keeps only its balance has no rows to count twice: its statements are filed
+    # whether or not they meet (statements.balance_only)
+    KEEP_ROWS = [r for r in STMTS if not stmts.balance_only(by_key.get(r["account"]))]
+    for a, b in stmts.mismatches(KEEP_ROWS):
         if stmts.overlaps(a, b):
             err("D32", f"statements.csv: {a['statement']} ({a['from']}..{a['to']}) and {b['statement']} "
                        f"({b['from']}..{b['to']}) cover the same days")
@@ -934,10 +937,9 @@ def check(root):
             if page_acct is None:
                 err("D14", "accounts.json exists but the dashboard has no ACCT constant", "build")
             # the page's copy carries each name as shown (`shown`, names.py), whether a document
-            # is a broker's export (`brokerFile`, identify.py) and whether it is owed each month
-            # (`monthly`, live.py), which the register never stores: everything else is the
-            # register's, as is
-            elif (lambda pa: dict(pa, **{k: [{f: v for f, v in r.items() if f not in ("shown", "brokerFile", "monthly")} for r in pa.get(k) or []]
+            # is a broker's export (`brokerFile`, identify.py), which the register never stores:
+            # everything else is the register's, as is
+            elif (lambda pa: dict(pa, **{k: [{f: v for f, v in r.items() if f not in ("shown", "brokerFile")} for r in pa.get(k) or []]
                                          for k in ("accounts", "documents") if k in pa}))(page_acct) != aj:
                 err("D14", "dashboard ACCT differs from findata/accounts.json -- rebuild the page", "build")
         # A Chinese proper noun inside an English sentence is fine and already appears elsewhere

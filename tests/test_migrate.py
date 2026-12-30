@@ -309,6 +309,57 @@ class Step26to27(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertNotIn("translations", read_json(ap)["accounts"][0])
 
+
+class Step29to30(unittest.TestCase):
+    """Schema 30 (2026-12-30): an account that keeps only its balance has a row in statements.csv
+    for each statement. Reading them again from archive/ is walked in the selftest, which has
+    statements to read; here, what stands in for a copy that is gone."""
+    STEP = os.path.join(ROOT, "tools", "migrate_29to30.py")
+
+    def folder(self):
+        ws = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, ws, True)
+        for d in ("register", "ledgers", "history"):
+            os.makedirs(os.path.join(ws, "findata", d))
+        write_json(layout.path(ws, "profile.json"), {"schema": 29})
+        doc = lambda key, acc, **k: dict({"key": key, "ep": "Bank", "file": "<date>.pdf", "closes": "31st", "covers": [acc],
+                                          "parser": "bmo_banking", "tags": [acc.upper()]}, **k)
+        write_json(layout.path(ws, "accounts.json"), {
+            "accounts": [{"key": "sav", "name": "Savings"}, {"key": "chq", "name": "Chequing", "ledger": "chq.csv", "stmtTag": "CHQ"}],
+            "documents": [doc("Savings", "sav"), doc("Chequing", "chq"),
+                          doc("Savings OFX", "sav", file="x.ofx", closes="any time", parser="ofx", tags=["SAV_OFX"])]})
+        write_json(layout.path(ws, "filings.json"), {"filed": {"Savings": ["2026-02", "2026-01", "2026-04"], "Chequing": ["2026-01"],
+                                                               "Savings OFX": ["2026-03"]}})
+        with open(layout.path(ws, "statements.csv"), "w", encoding="utf-8") as f:
+            f.write("account,statement,from,to,opening,closing\nchq,CHQ/20260131,2026-01-01,2026-01-31,1.00,2.00\n")
+        return ws
+
+    def test_a_month_filed_with_no_copy_left_has_its_period_and_is_never_a_gap(self):
+        import statements
+        ws = self.folder()
+        rc, out = run(self.STEP, ws)
+        self.assertEqual(rc, 0, out)
+        recs = statements.load(ws)
+        self.assertEqual([(r["statement"], r["from"], r["to"], r["opening"]) for r in recs if r["account"] == "sav"],
+                         [("SAV/20260131", "2026-01-01", "2026-01-31", None), ("SAV/20260228", "2026-02-01", "2026-02-28", None),
+                          ("SAV/20260430", "2026-03-31", "2026-04-30", None)])
+        self.assertEqual([r["closing"] for r in recs if r["account"] == "chq"], [2.0])         # kept as it was
+        self.assertEqual(statements.gaps(recs), [])
+        self.assertEqual(schema_of(ws), 30)
+        before = digest(os.path.join(ws, "findata"))
+        rc, out = run(self.STEP, ws)
+        self.assertEqual(rc, 0); self.assertIn("nothing to do", out)
+        self.assertEqual(digest(os.path.join(ws, "findata")), before)
+
+    def test_a_file_belongs_to_the_longest_tag_that_fits(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import migrate_29to30 as step
+        docs = [{"key": "a", "tags": ["SAV"]}, {"key": "b", "tags": ["SAV_OFX"]}]
+        self.assertEqual(step.doc_of("20260131_SAV_OFX_x.ofx", docs)["key"], "b")
+        self.assertEqual(step.doc_of("20260131_SAV_January.pdf", docs)["key"], "a")
+        self.assertIsNone(step.doc_of("20260131_CHQ_January.pdf", docs))
+
+
 STEP = os.path.join(ROOT, "tools", "migrate_23to24.py")
 STUB = os.path.join(ROOT, ".claude", "skills", "setup", "data", "user_stub.md")
 

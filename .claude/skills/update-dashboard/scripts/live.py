@@ -106,8 +106,8 @@ def monthly(doc):
     balance it carries has grown old (status.py, one cycle), never month by month. A person's
     ledger is asked for by a question, never owed.
 
-    One answer for the panel's list (status.py), the list of statements to fetch (fetch.py) and
-    the page's months (rebuild.py `monthly`, docMonth). Until 2026-12-16 the page counted an
+    One answer for the panel's list (status.py) and for what is owed each month (owed.py: the
+    statements to fetch, and the page's months). Until 2026-12-16 the page counted an
     export by the month it was filed in, the panel by how old its balance was, and an activities
     export downloaded on 14 December, holding every day of November, left November "missing"."""
     d = doc or {}

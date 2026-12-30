@@ -9,7 +9,7 @@
 for every monthly document with a closing day, it says the last month filed and every month
 since that should have closed by today — and, since 1.4.0, every gap between two statements
 already filed (statements.py), unless the user said that statement cannot be had. Nothing is listed by hand — a new document in the register
-shows up here the day it is registered.
+shows up here the day it is registered. The answer itself is owed.py's, and the Accounts page's.
 
 `collect` moves files out of a downloads folder into inbox/, but only those modified in the last
 N minutes AND named by their contents (identify.py, the way every door names a file), so a
@@ -19,11 +19,9 @@ compares without moving by default; --write moves (never over an existing file).
 It never logs in and never touches findata/; it reads a statement only to name it.
 """
 import argparse
-import calendar
 import datetime as dt
 import json
 import os
-import re
 import shutil
 import sys
 import time
@@ -34,7 +32,7 @@ sys.path.insert(0, SCRIPTS)
 import layout  # noqa: E402
 import identify  # noqa: E402  which document a file is, by what it says
 import statements  # noqa: E402  the gaps between statements already filed
-import live  # noqa: E402  whether an account is still in use
+import owed  # noqa: E402  which statements are due, and which never arrived
 
 
 def find_root(start):
@@ -56,18 +54,6 @@ def jload(root, name, default):
         return default
 
 
-def months_after(ym, through):
-    y, m = map(int, ym.split("-"))
-    out = []
-    while True:
-        m += 1
-        if m > 12:
-            y, m = y + 1, 1
-        if (y, m) > through:
-            return out
-        out.append(f"{y:04d}-{m:02d}")
-
-
 def waiting(root, read=True):
     """documents[].key -> files already in inbox/ that are it (named by identify.py, as the import
     names them). read=False: only what is already known — the panel never waits on a PDF."""
@@ -78,76 +64,29 @@ def waiting(root, read=True):
     return out
 
 
-def gaps_by_doc(root, reg):
-    """documents[].key -> the gaps of the accounts it covers still worth fetching: every gap
-    statements.py finds, less the ones answered "cannot be had" in decisions.json."""
-    gone = {(d.get("gap") or {}).get("id") for d in jload(root, "decisions.json", {}).get("decisions", [])
-            if d.get("kind") == "statement" and d.get("answer") == "Unavailable"}
-    out = {}
-    for g in statements.gaps(statements.load(root)):
-        if g["id"] in gone:
-            continue
-        doc = next((d for d in reg.get("documents", []) if g["account"] in (d.get("covers") or []) and d.get("parser")), None)
-        if doc:
-            out.setdefault(doc["key"], []).append(g)
-    return out
-
-
-# Days after a statement's closing day before it is owed: the bank issues the PDF a day or three
-# after the period ends, and moves the closing day by a couple of days around weekends
-# (2026-12-19, the maintainer chose 3: a card closing on the 19th was "missing December" on
-# December 19, #245).
-GRACE_DAYS = 3
-
-
-def owed_through(day, today):
-    """(year, month) of the newest statement owed today, for a document closing on `day`: a
-    month's statement is owed from GRACE_DAYS after its closing day, the day taken as that
-    month's last when the month is shorter (a 31st in February)."""
-    y, m = today.year, today.month
-    for _ in range(3):
-        last = calendar.monthrange(y, m)[1]
-        if today >= dt.date(y, m, min(day, last)) + dt.timedelta(days=GRACE_DAYS):
-            return (y, m)
-        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
-    return (y, m)
-
-
 def missing(root, bank, today):
-    """[(document, last month filed, months to fetch after it, gaps in the middle)]."""
+    """[(document, last month filed, months to fetch after it, gaps in the middle)], for every
+    document owed a statement each month (owed.py, the answer the Accounts page draws too)."""
     reg = jload(root, "accounts.json", {})
     filed = jload(root, "filings.json", {}).get("filed", {})
-    holes = gaps_by_doc(root, reg)
-    rows = []
+    docs = reg.get("documents", [])
+    holes = owed.gaps_by_doc(docs, statements.load(root), jload(root, "decisions.json", {}).get("decisions", []))
     by_key = {a.get("key"): a for a in reg.get("accounts", [])}
-    for d in reg.get("documents", []):
+    rows = []
+    for d in docs:
         if bank and (d.get("ep") or "").lower() != bank.lower():
             continue
-        # where it stops being expected (live.py): nothing at all once every account it covers is
-        # closed — it was listed as missing every month, for good — or nothing after `until`, the
-        # last month it printed a statement (2026-12-06, a Visa replaced by another card from
-        # September), and once nothing up to that month is missing it is not listed at all
-        end = live.doc_end(d, by_key)
-        if end == "":
+        got = owed.of_document(d, by_key, filed.get(d["key"]), holes.get(d["key"]), today)
+        if not got:
             continue
-        if not live.monthly(d):
-            continue                          # exports "any time", screenshots, a person's ledger
-        day = int(re.search(r"\d+", d.get("closes") or "").group(0))
-        through = owed_through(day, today)
-        last = tuple(map(int, end.split("-"))) if end else None
-        if last:
-            through = min(through, last)
-        have = sorted(filed.get(d["key"], []))
-        start = have[-1] if have else (d.get("from") or None)
-        if not start:
-            if not last:
-                rows.append((d, None, ["(nothing filed yet — ask how far back to go)"], []))
+        # one with a last month (`until`: a Visa replaced by another card from September,
+        # 2026-12-06) is not listed at all once nothing up to that month is missing
+        if got["end"] and not got["after"] and not got["gaps"]:
             continue
-        gap = months_after(start, through) if have else [m for m in [start] + months_after(start, through)
-                                                         if tuple(map(int, m.split("-"))) <= through]
-        if last and not gap and not holes.get(d["key"]):
+        if got["after"] is None:
+            rows.append((d, None, ["(nothing filed yet — ask how far back to go)"], []))
             continue
-        rows.append((d, have[-1] if have else None, gap, holes.get(d["key"], [])))
+        rows.append((d, got["last"], got["after"], got["gaps"]))
     return rows
 
 

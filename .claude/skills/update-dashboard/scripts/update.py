@@ -707,10 +707,11 @@ def typed_waiting(ws):
 
 
 def statement_record(ws, acc, doc, part):
-    """The statements.csv row a parsed statement makes, or None for what keeps none: a
-    balance-only account, a statement with no period. A ledger's balances are the ones it prints,
-    else its first row's balance before its amount and its last row's balance; a card's are its
-    previous and new balance, owed positive, as printed.
+    """The statements.csv row a parsed statement makes, or None for a statement with no period.
+    A ledger's balances are the ones it prints, else its first row's balance before its amount
+    and its last row's balance; a card's are its previous and new balance, owed positive, as
+    printed. An account that keeps no rows (statements.balance_only) has one too, under the tag
+    its file is archived by (schema 30).
 
     A bank's download into a ledger is recorded too, for the rows it adds (csv_fit has dropped
     the ones already in the books): from its first new row to its last, the balance before the
@@ -719,7 +720,7 @@ def statement_record(ws, acc, doc, part):
     compared (review of #57: left out, the stretch it covered read as a gap, and every download
     warned under D32). A card's download is not: it prints no balance that belongs to a day."""
     if doc.get("parser") in ("csv", "ofx"):
-        return download_record(acc, part)
+        return download_record(acc, doc, part)
     try:
         frm, to = part["period"]["from"], part["period"]["to"]
         iso_to_date(frm); p_end = iso_to_date(to)
@@ -727,23 +728,30 @@ def statement_record(ws, acc, doc, part):
         return None
     pdoc = ws.doc_for_account(acc["key"]) or doc
     rows = part.get("rows") or []
-    if pdoc.get("into") == "spending.csv" or acc.get("side") == "liability":
+    if statements.balance_only(acc):
+        tag = (doc.get("tags") or [None])[0]
+        if not tag:
+            return None
+    elif pdoc.get("into") == "spending.csv" or acc.get("side") == "liability":
         if not acc.get("spendTag"):
             return None
         return statements.record(acc["key"], f"{acc['spendTag']}/{stamp(p_end)}", frm, to, part.get("opening"), part.get("closing"))
-    if not (acc.get("ledger") and acc.get("stmtTag")):
+    elif acc.get("ledger") and acc.get("stmtTag"):
+        tag = acc["stmtTag"]
+    else:
         return None
     opening, closing = part.get("opening"), part.get("closing")
     if opening is None and rows and rows[0].get("balance") is not None:
         opening = round(float(rows[0]["balance"]) - float(rows[0]["amount"]), 2)
     if closing is None and rows and rows[-1].get("balance") is not None:
         closing = rows[-1]["balance"]
-    return statements.record(acc["key"], f"{acc['stmtTag']}/{stamp(p_end)}", frm, to, opening, closing)
+    return statements.record(acc["key"], f"{tag}/{stamp(p_end)}", frm, to, opening, closing)
 
 
-def download_record(acc, part):
+def download_record(acc, doc, part):
     rows = part.get("rows") or []
-    if not rows or acc.get("side") == "liability" or not (acc.get("ledger") and acc.get("stmtTag")):
+    tag = (doc.get("tags") or [None])[0] if statements.balance_only(acc) else acc.get("ledger") and acc.get("stmtTag")
+    if not rows or acc.get("side") == "liability" or not tag:
         return None
     try:
         to = part["period"]["to"]
@@ -760,7 +768,7 @@ def download_record(acc, part):
         opening = round(float(closing) - sum(float(r["amount"]) for r in rows), 2)
     else:
         opening = None
-    return statements.record(acc["key"], f"{acc['stmtTag']}/{stamp(p_end)}", frm, to, opening, closing)
+    return statements.record(acc["key"], f"{tag}/{stamp(p_end)}", frm, to, opening, closing)
 
 
 def unrecorded(ws, plan, acc):
@@ -899,7 +907,8 @@ def plan_statement(ws, plan, path, doc):
         if any(r["account"] == rec["account"] and r["statement"] == rec["statement"] for r in books):
             before.add(id(part))
             continue                               # the same statement again: filed as "already", its row kept
-        bad = statements.fits(books, rec) or ledger_overlap(ws, plan, acc, rec)
+        # an account that keeps no rows holds nothing back: nothing could be counted twice
+        bad = None if statements.balance_only(acc) else statements.fits(books, rec) or ledger_overlap(ws, plan, acc, rec)
         if bad:
             why, other = bad
             p_end = iso_to_date(rec["to"])
@@ -2058,9 +2067,11 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         say(f"  ? {d['what']} (filed as {d['default']} meanwhile)")
     for src, d, desc, amt in plan.credits:
         say(f"  · credit not filed: {src} {d} {desc[:40]!r} {amt:,.2f}")
+    # the gaps that leave months out: one of an account that keeps no rows leaves out none
+    skipping = [g for g in plan.gaps if not statements.balance_only(ws.by_key.get(g["account"]))]
     for g in plan.gaps:
         say(f"  · gap: {g['account']} {g['from']}..{g['to']} — {g['before']:,.2f} then {g['after']:,.2f} "
-            f"({g['diff']:+,.2f} with no rows); {', '.join(statements.months(g))} left out of comparisons")
+            f"({g['diff']:+,.2f} with no rows)" + (f"; {', '.join(statements.months(g))} left out of comparisons" if g in skipping else ""))
     if plan.later:
         say("\n  --- left for the next look: added after it ---")
         for name in plan.later:
@@ -2089,7 +2100,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
     # of Oct 7」 on the Chinese page)
     summary.update(files=plan.files, files_t=[plan.files_t.get(i) for i in range(len(plan.files))], by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
                    stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
-                   held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
+                   held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=skipping,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,
                    credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed),
                    filed=len(plan.archive))        # filed: the files that go to archive/

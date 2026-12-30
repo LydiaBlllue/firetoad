@@ -90,15 +90,13 @@ class Monthly(unittest.TestCase):
             self.assertFalse(live.monthly(d), d)
 
     def test_every_reader_asks_live(self):
-        # the panel's list, the statements to fetch and the page's months, one answer
+        # the panel's list and the one answer to what is owed each month (owed.py), which the
+        # statements to fetch and the page's months both read (test_owed.py)
         import os
         root = os.path.join(_paths.SKILLS)
         read = lambda *p: open(os.path.join(root, *p), encoding="utf-8").read()
         self.assertIn("if not live.monthly(d):", read("monthly-import", "scripts", "status.py"))
-        self.assertIn("if not live.monthly(d):", read("fetch-statements", "scripts", "fetch.py"))
-        self.assertIn("monthly=live.monthly(x)", read("update-dashboard", "scripts", "rebuild.py"))
-        page = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
-        self.assertIn('if(!r.monthly) return "";', page)
+        self.assertIn("not live.monthly(doc)", read("update-dashboard", "scripts", "owed.py"))
 
 
 class Asked(unittest.TestCase):

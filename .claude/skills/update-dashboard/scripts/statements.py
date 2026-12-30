@@ -15,6 +15,14 @@ prints; never typed. A card's balances are as the statement prints them, owed po
 download into a ledger has a row too, for the rows it adds (update.download_record), so a
 statement → download → statement run is compared across the download like any other.
 
+EVERY ACCOUNT A STATEMENT FEEDS HAS ITS ROWS (schema 30, 2026-12-30). An account that keeps no
+rows of its own — a savings account, whose statement gives a balance and nothing else — was left
+out until then, so nothing could say whether a month without a statement was one the user forgot
+or one the bank sent nothing for. For such an account (balance_only) the row says that and no
+more: its statements are never held for not meeting or for overlapping, since no row could be in
+the books twice, and its gap leaves no month out of comparisons, since its money in and out was
+never in them.
+
 A GAP IS NOT STORED. It is what two neighbouring rows of one account say (FINANCE.md §4a):
 
     closing == next opening              continuous, whatever the dates (a bank that sends no
@@ -34,8 +42,8 @@ statement was held beside its neighbour (a user's two RBC statements, kept in in
 launch), and so was a bank's download whose first new row fell on the books' last day.
 
 A pair with a balance missing on either side is not compared. Everything that needs the gaps —
-the import's questions, rebuild's MONTH_SKIP and the Accounts page, `fetch.py missing`, D1 and
-D32 — calls gaps() here, so a statement uploaded late closes, shrinks or splits a gap everywhere
+the import's questions, rebuild's MONTH_SKIP, what is still to fetch (owed.py: step 1 and the
+Accounts page), D1 and D32 — calls gaps() here, so a statement uploaded late closes, shrinks or splits a gap everywhere
 at once.
 """
 import calendar
@@ -96,6 +104,11 @@ def upsert(recs, new):
     """recs with `new` in place of any row of the same account and statement."""
     out = [r for r in recs if (r["account"], r["statement"]) != (new["account"], new["statement"])]
     return out + [new]
+
+
+def balance_only(acc):
+    """An account whose statement gives its balance and no rows: no ledger, and not a card."""
+    return not (acc or {}).get("ledger") and not (acc or {}).get("spendTag")
 
 
 def hole(prev, nxt):
@@ -172,11 +185,20 @@ def gaps(recs):
     """Every gap, oldest first within each account: {account, from, to, before, after, diff, prev,
     next, id}. `from`/`to` are the first and last day missing; `before` is what the earlier
     statement closed at, `after` what the later one opened at, `diff` the net movement nobody has
-    the rows for."""
+    the rows for.
+
+    Each is compared with the one before it that reaches furthest. A balance-only account may have
+    a download over months its statements also cover (nothing is held for that), and the days the
+    download covers are not missing."""
     out = []
     for acc in sorted({r["account"] for r in recs}):
-        mine = of_account(recs, acc)
-        for a, b in zip(mine, mine[1:]):
+        mine = sorted(of_account(recs, acc), key=lambda r: (r["from"], r["to"]))
+        reach = mine[0]
+        for b in mine[1:]:
+            a = reach
+            if b["to"] <= a["to"]:
+                continue                                # inside what is already covered
+            reach = b
             if judge(a, b) != "gap":
                 continue
             g = {"account": acc,
@@ -207,6 +229,18 @@ def months(g):
         out.append(d.strftime("%Y-%m"))
         d = (d + datetime.timedelta(days=32)).replace(day=1)
     return out
+
+
+def closings(g):
+    """The months (YYYY-MM) whose statement would have closed inside a gap: its last day, and the
+    same day of each month before, while still inside. A gap from May 6 to June 5 is June's
+    statement, though it touches May."""
+    end, first, out = _date(g["to"]), _date(g["from"]), []
+    d = end
+    while d >= first:
+        out.append(d.strftime("%Y-%m"))
+        d = month_before(d)
+    return out[::-1]
 
 
 def breaks(recs):

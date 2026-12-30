@@ -1053,6 +1053,7 @@ let STMT_END = {"bmo-chq-4471": "2026-09-05", "bmo-mc-5518": "2026-08-20"};
 let LEDGER_THRU = {"bmo-chq-4471": "2026-09-05", "bmo-sav-9032": "2026-09-05"};
 let DOC_LATEST = {"Chequing 4471": "2026-09-05", "Savings 9032": "2026-09-05", "MasterCard 5518": "2026-08-20", "Holdings": "2026-09-06", "Activities": "2026-09-02", "Pay stub": null};
 let DOC_ENDED = {};
+let STMT_OWED = {"Chequing 4471": {"missing": [], "through": "2026-08"}, "Savings 9032": {"missing": [], "through": "2026-08"}, "MasterCard 5518": {"missing": [], "through": "2026-08"}};
 
 // The categories (categories.py): key, name, group and colour. A colour follows the category and
 // is never reassigned by rank; the categories past the seven validated slots share the rest band.
@@ -1238,7 +1239,7 @@ function setYear(y){
   render();
 }
 // page tabs — pills apply to Overview & Transactions; year view & investments are month-independent
-let PROFILE = {"schema": 29, "demo": true, "user": "Emma Roy", "born": 1994, "importDay": 1, "home": "CAD"};
+let PROFILE = {"schema": 30, "demo": true, "user": "Emma Roy", "born": 1994, "importDay": 1, "home": "CAD"};
 // Not the app and not the live demo: the one line, and nothing drawn behind it (the end of the script).
 let GATE; fromData(() => { GATE = !servedByApp && !(PROFILE.demo && location.protocol.startsWith("http")); });
 if(GATE){
@@ -4192,7 +4193,7 @@ function renderSubStats(){
 // from four data files every time it was asked for, which is exactly how an account goes missing.
 // findata/accounts.json is the registry; balances there are copies and check_data D14 re-derives
 // them from banks.json / holdings_latest.csv / foreign.json and errors when they drift.
-let ACCT = {"asof_note": "The register of every place money sits (`accounts`) and every file dropped each month (`documents`). Balances here are COPIES of banks.json / holdings_latest.csv; check_data D14 re-derives them. Change the source file, not this one.", "accounts": [{"inst": "BMO", "id": "…4471", "name": "Primary Chequing", "kind": "Chequing", "cur": "CAD", "balance": 8112.99, "asof": "2026-09-05", "src": "banks.json", "side": "asset", "value": "statement", "role": "buffer", "reach": "today", "ledger": "chequing.csv", "feeds": "Income, Cash flow, Spending", "key": "bmo-chq-4471", "spendTag": "BMO4471", "stmtTag": "BMOCHQ4471", "shown": "Primary Chequing ·4471"}, {"inst": "BMO", "id": "…9032", "name": "Savings Amplifier", "kind": "Savings", "cur": "CAD", "balance": 6911.16, "asof": "2026-09-05", "src": "banks.json", "side": "asset", "value": "statement", "role": "buffer", "reach": "today", "ledger": "bmo_savings.csv", "feeds": "Cash flow", "key": "bmo-sav-9032", "stmtTag": "BMOSAV9032", "shown": "Savings Amplifier ·9032"}, {"inst": "BMO", "id": "…5518", "name": "MasterCard", "kind": "Credit card", "cur": "CAD", "balance": -1101.51, "asof": "2026-08-20", "src": "banks.json", "side": "liability", "value": "statement", "ledger": null, "feeds": "Spending", "key": "bmo-mc-5518", "spendTag": "BMO5518", "shown": "MasterCard ·5518"}, {"inst": "Wealthsimple", "id": "HQ7TF4A21CAD", "name": "TFSA", "kind": "TFSA", "cur": "CAD", "balance": 68670.0, "asof": "2026-09-06", "src": "holdings_latest.csv", "side": "asset", "value": "export", "role": "grow", "reach": "today", "ledger": null, "feeds": "", "key": "ws-tfsa", "shown": "TFSA"}, {"inst": "Wealthsimple", "id": "HQ7RR9B33CAD", "name": "RRSP", "kind": "RRSP", "cur": "CAD", "balance": 21330.0, "asof": "2026-09-06", "src": "holdings_latest.csv", "side": "asset", "value": "export", "role": "grow", "reach": "costs", "ledger": null, "feeds": "", "key": "ws-rrsp", "shown": "RRSP"}], "gaps": [], "missing": [], "documents": [{"key": "Chequing 4471", "ep": "BMO", "file": "<Month D, YYYY>.pdf", "closes": "5th", "feeds": "Pay, transfers, cash flow", "covers": ["bmo-chq-4471"], "tags": ["BMO_CHQ4471"], "into": "chequing.csv", "reconcile": "opening + in - out = closing", "parser": "bmo_banking", "translations": {"zh": {"key": "支票账户 4471"}, "fr": {"key": "Chèques 4471"}}, "brokerFile": false, "monthly": true, "shown": "Primary Chequing ·4471"}, {"key": "Savings 9032", "ep": "BMO", "file": "<Month D, YYYY>-2.pdf", "closes": "5th", "feeds": "Balance and savings ledger", "covers": ["bmo-sav-9032"], "tags": ["BMO_SAV9032"], "into": "bmo_savings.csv", "reconcile": "balance chain closes", "parser": "bmo_banking", "from": "2026-01", "translations": {"zh": {"key": "储蓄账户 9032"}, "fr": {"key": "Épargne 9032"}}, "brokerFile": false, "monthly": true, "shown": "Savings Amplifier ·9032"}, {"key": "MasterCard 5518", "ep": "BMO", "file": "<Month D, YYYY>.pdf", "closes": "20th", "feeds": "Spending, plan, baseline", "covers": ["bmo-mc-5518"], "tags": ["BMO_MC5518"], "into": "spending.csv", "reconcile": "parsed total = Purchases and other charges + interest + Fees", "parser": "bmo_mastercard", "brokerFile": false, "monthly": true, "shown": "MasterCard ·5518"}, {"key": "Holdings", "ep": "Wealthsimple", "file": "holdings-report-<date>.csv", "closes": "any time", "feeds": "Portfolio, net worth", "covers": ["ws-tfsa", "ws-rrsp"], "tags": ["WS_HOLDINGS"], "into": "holdings_latest.csv", "reconcile": "positions replace the account's previous snapshot", "from": "2026-01", "translations": {"zh": {"key": "持仓报告"}, "fr": {"key": "Rapport des placements"}}, "brokerFile": true, "monthly": false}, {"key": "Activities", "ep": "Wealthsimple", "file": "activities-export-<date>.csv", "closes": "any time", "feeds": "Dividends, trades, deposits", "covers": ["ws-tfsa", "ws-rrsp"], "tags": ["WS"], "into": "broker_activities.csv", "reconcile": "deposits, distributions and trades", "from": "2026-01", "translations": {"zh": {"key": "交易记录导出"}, "fr": {"key": "Historique des opérations"}}, "brokerFile": true, "monthly": false}, {"key": "Pay stub", "ep": "Pay stub", "file": "<pay stub PDF>", "closes": "when it changes", "optional": true, "feeds": "Income: gross pay and the deductions", "covers": [], "tags": ["PAYSTUB"], "parser": "paystub", "into": "funds.json", "reconcile": "gross less the deductions is net", "translations": {"zh": {"key": "工资单"}, "fr": {"key": "Bulletin de paie"}}, "brokerFile": false, "monthly": false}], "archive_note": "Processed files are moved to archive/ as YYYYMMDD_<tag>_<original name>; the tag is documents[].tags."};
+let ACCT = {"asof_note": "The register of every place money sits (`accounts`) and every file dropped each month (`documents`). Balances here are COPIES of banks.json / holdings_latest.csv; check_data D14 re-derives them. Change the source file, not this one.", "accounts": [{"inst": "BMO", "id": "…4471", "name": "Primary Chequing", "kind": "Chequing", "cur": "CAD", "balance": 8112.99, "asof": "2026-09-05", "src": "banks.json", "side": "asset", "value": "statement", "role": "buffer", "reach": "today", "ledger": "chequing.csv", "feeds": "Income, Cash flow, Spending", "key": "bmo-chq-4471", "spendTag": "BMO4471", "stmtTag": "BMOCHQ4471", "shown": "Primary Chequing ·4471"}, {"inst": "BMO", "id": "…9032", "name": "Savings Amplifier", "kind": "Savings", "cur": "CAD", "balance": 6911.16, "asof": "2026-09-05", "src": "banks.json", "side": "asset", "value": "statement", "role": "buffer", "reach": "today", "ledger": "bmo_savings.csv", "feeds": "Cash flow", "key": "bmo-sav-9032", "stmtTag": "BMOSAV9032", "shown": "Savings Amplifier ·9032"}, {"inst": "BMO", "id": "…5518", "name": "MasterCard", "kind": "Credit card", "cur": "CAD", "balance": -1101.51, "asof": "2026-08-20", "src": "banks.json", "side": "liability", "value": "statement", "ledger": null, "feeds": "Spending", "key": "bmo-mc-5518", "spendTag": "BMO5518", "shown": "MasterCard ·5518"}, {"inst": "Wealthsimple", "id": "HQ7TF4A21CAD", "name": "TFSA", "kind": "TFSA", "cur": "CAD", "balance": 68670.0, "asof": "2026-09-06", "src": "holdings_latest.csv", "side": "asset", "value": "export", "role": "grow", "reach": "today", "ledger": null, "feeds": "", "key": "ws-tfsa", "shown": "TFSA"}, {"inst": "Wealthsimple", "id": "HQ7RR9B33CAD", "name": "RRSP", "kind": "RRSP", "cur": "CAD", "balance": 21330.0, "asof": "2026-09-06", "src": "holdings_latest.csv", "side": "asset", "value": "export", "role": "grow", "reach": "costs", "ledger": null, "feeds": "", "key": "ws-rrsp", "shown": "RRSP"}], "gaps": [], "missing": [], "documents": [{"key": "Chequing 4471", "ep": "BMO", "file": "<Month D, YYYY>.pdf", "closes": "5th", "feeds": "Pay, transfers, cash flow", "covers": ["bmo-chq-4471"], "tags": ["BMO_CHQ4471"], "into": "chequing.csv", "reconcile": "opening + in - out = closing", "parser": "bmo_banking", "translations": {"zh": {"key": "支票账户 4471"}, "fr": {"key": "Chèques 4471"}}, "brokerFile": false, "shown": "Primary Chequing ·4471"}, {"key": "Savings 9032", "ep": "BMO", "file": "<Month D, YYYY>-2.pdf", "closes": "5th", "feeds": "Balance and savings ledger", "covers": ["bmo-sav-9032"], "tags": ["BMO_SAV9032"], "into": "bmo_savings.csv", "reconcile": "balance chain closes", "parser": "bmo_banking", "from": "2026-01", "translations": {"zh": {"key": "储蓄账户 9032"}, "fr": {"key": "Épargne 9032"}}, "brokerFile": false, "shown": "Savings Amplifier ·9032"}, {"key": "MasterCard 5518", "ep": "BMO", "file": "<Month D, YYYY>.pdf", "closes": "20th", "feeds": "Spending, plan, baseline", "covers": ["bmo-mc-5518"], "tags": ["BMO_MC5518"], "into": "spending.csv", "reconcile": "parsed total = Purchases and other charges + interest + Fees", "parser": "bmo_mastercard", "brokerFile": false, "shown": "MasterCard ·5518"}, {"key": "Holdings", "ep": "Wealthsimple", "file": "holdings-report-<date>.csv", "closes": "any time", "feeds": "Portfolio, net worth", "covers": ["ws-tfsa", "ws-rrsp"], "tags": ["WS_HOLDINGS"], "into": "holdings_latest.csv", "reconcile": "positions replace the account's previous snapshot", "from": "2026-01", "translations": {"zh": {"key": "持仓报告"}, "fr": {"key": "Rapport des placements"}}, "brokerFile": true}, {"key": "Activities", "ep": "Wealthsimple", "file": "activities-export-<date>.csv", "closes": "any time", "feeds": "Dividends, trades, deposits", "covers": ["ws-tfsa", "ws-rrsp"], "tags": ["WS"], "into": "broker_activities.csv", "reconcile": "deposits, distributions and trades", "from": "2026-01", "translations": {"zh": {"key": "交易记录导出"}, "fr": {"key": "Historique des opérations"}}, "brokerFile": true}, {"key": "Pay stub", "ep": "Pay stub", "file": "<pay stub PDF>", "closes": "when it changes", "optional": true, "feeds": "Income: gross pay and the deductions", "covers": [], "tags": ["PAYSTUB"], "parser": "paystub", "into": "funds.json", "reconcile": "gross less the deductions is net", "translations": {"zh": {"key": "工资单"}, "fr": {"key": "Bulletin de paie"}}, "brokerFile": false}], "archive_note": "Processed files are moved to archive/ as YYYYMMDD_<tag>_<original name>; the tag is documents[].tags."};
 // The ledger payroll lands in -- where pay-yourself-first is judged. Read off feeds, not named here.
 let PAY_LEDGER; fromData(() => { PAY_LEDGER = ((ACCT.accounts||[]).find(a => !a.closed && /Income/.test(a.feeds||"")) || {}).key; });
 const acctAge = a => a.asof ? Math.round((new Date(TODAY) - new Date(a.asof))/864e5) : null;
@@ -4616,20 +4617,18 @@ let GAPS = [];
 // Footnotes under the cash-flow table, from cashflow.json `notes`: a label, the text, and an
 // optional tip behind a ? mark. They used to be typed here with the formatting calls inline.
 // ===== Statements, read per account (a page of their own until 2026-12-11) =====
-// One rule says what a month is for a document: filed; due and never arrived; not due yet (its
-// statement has not closed on its closing day); or nothing, a month it has no statement for at
-// all (before its first, after its last, its accounts closed — docOwes — or an export or a
-// download, which is never owed a month at a time). A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
+// What a month is for a document: filed; due and never arrived; not due yet; or nothing, a month it
+// has no statement for at all (before its first, after its last, its accounts closed — docOwes —
+// one its bank sent none for, or an export or a download, which is never owed a month at a time).
+// What is due and what never arrived is owed.py's answer, the one the monthly import's first step
+// gives (STMT_OWED): the page works out neither. A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
 // is missing; the account opened beside the list draws this year's twelve.
 function docMonth(r, ym){
   if((SUBMITTED[r.src] || []).includes(ym)) return "done";
-  // an export or a download is never owed a month at a time: one taken later covers what an
-  // earlier one would have, and an old balance is said by its date (live.monthly, 2026-12-16)
-  if(!r.monthly) return "";
-  if((r.from && ym < r.from) || !docOwes(r, ym)) return "";
-  const nowYM = TODAY.slice(0,7), closeDay = parseInt(r.closes) || IMPORT_DAY;
-  if(ym > nowYM || (ym === nowYM && Number(TODAY.slice(8)) < closeDay)) return "na";
-  return "miss";
+  const o = STMT_OWED[r.src];
+  if(!o) return "";
+  if(o.missing.includes(ym)) return "miss";
+  return ym > o.through && docOwes(r, ym) ? "na" : "";
 }
 // The documents that carry an account (one broker export may carry several accounts). An account's
 // month is missing when any of them is; on demand documents are never owed.
@@ -4643,14 +4642,8 @@ function acctMonth(a, ym){
   return k.includes("miss") ? "miss" : k.includes("done") ? "done" : k.includes("na") ? "na" : "";
 }
 const nextYM = ym => { const y = +ym.slice(0,4), m = +ym.slice(5,7); return m === 12 ? (y+1)+"-01" : y+"-"+String(m+1).padStart(2,"0"); };
-// every month still missing, from the first month any of its documents is owed or was filed
-function acctMissing(a){
-  const docs = docsOf(a), nowYM = TODAY.slice(0,7);
-  const first = docs.map(r => r.from).concat(docs.flatMap(r => SUBMITTED[r.src] || [])).filter(Boolean).sort()[0];
-  const out = [];
-  for(let ym = first; ym && ym <= nowYM; ym = nextYM(ym)) if(acctMonth(a, ym) === "miss") out.push(ym);
-  return out;
-}
+// every month still missing
+const acctMissing = a => [...new Set(docsOf(a).flatMap(r => (STMT_OWED[r.src] || {missing: []}).missing))].sort();
 const cell = (ym,cls,nowYM) => '<td class="'+(ym===nowYM?"now":"")+'"><span class="mk '+cls+'" title="'+ym+'"></span></td>';
 // this year's twelve months for one account, the marks' meanings under them
 function acctYear(a){
@@ -5094,6 +5087,7 @@ function refreshData(d){
   SETTINGS = d.SETTINGS;
   SPENDING = d.SPENDING;
   STMT_END = d.STMT_END;
+  STMT_OWED = d.STMT_OWED;
   SUBMITTED = d.SUBMITTED;
   SUB_KEYS = d.SUB_KEYS;
   TASKS = d.TASKS;

@@ -69,7 +69,7 @@ The rest of `findata/`, and what each carries:
 |---|---|
 | `spending.csv` | every purchase, tagged with the statement it came from |
 | `rewards.csv` | a card's cash back, tagged the same way — income, never pay, never spending |
-| `statements.csv` | one row per statement filed — account, statement tag, the period it prints, its opening and closing balance (a card's as printed, owed positive) — and per bank download into a ledger, for the rows it adds. The gaps between statements are worked out from it (`statements.py` in the update-dashboard scripts, FINANCE.md §4a), never stored |
+| `statements.csv` | one row per statement filed — account, statement tag, the period it prints, its opening and closing balance (a card's as printed, owed positive) — an account that keeps only its balance included — and per bank download, for the rows it adds. The gaps between statements are worked out from it (`statements.py` in the update-dashboard scripts, FINANCE.md §4a), never stored |
 | `card_interest.csv` | what each card statement charged in interest, from the total it prints — one row per statement, 0.00 included |
 | each account's ledger CSV | date, description, amount, balance, statement, **`type`**, `label` — the balance chain must close (D1), and `type` is the classification the page shows |
 | `holdings_latest.csv`, `broker_activities.csv` | the brokers' positions and activity, one shape for every broker (`broker.py` in the update-dashboard scripts): Wealthsimple's two exports as they come, Interactive Brokers' activity statement read into the same columns (`parsers/ibkr.py`). Which broker a row is from is the register's to say, by its account |
