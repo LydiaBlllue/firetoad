@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.0 — 2026-12-30
 
 - **A month your bank sent no statement for is no longer "missing".** Some banks send none for a
   month with no activity, and the next statement covers both. Accounts listed that month as missing
