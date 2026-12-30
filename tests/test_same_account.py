@@ -125,7 +125,8 @@ class BeforeTheUserSays(unittest.TestCase):
         self.assertEqual(([n for n, _ in r["held"]], r["unknown"]), ([ONE], []))
 
     def test_the_page_asks_once_with_both_names_and_both_amounts(self):
-        html, _n, ready = page(self.root)
+        html, _n, ready, waiting = page(self.root)
+        self.assertEqual(waiting, 2)                         # counted apart: step 2 says why they wait
         self.assertIn("Wealthsimple 持仓报告列有 FHSA，市值 $26,000。是否为手动录入的 My fhsa（$25,000）？", html)
         self.assertEqual((html.count("是，更新 My fhsa"), html.count("不是，添加新账户")), (1, 1))
         self.assertEqual((html.count("请确认账户"), ready), (2, 0))
@@ -140,9 +141,9 @@ class BeforeTheUserSays(unittest.TestCase):
     def test_no_typed_account_it_could_be_and_nothing_is_asked(self):
         root = folder([typed("rrsp", "RRSP")], {ONE: HOLD + held("HQ2FHSACAD", "FHSA", 26000)})
         self.assertEqual(run(root)[1].held, [])
-        html, _n, ready = page(root)
+        html, _n, ready, waiting = page(root)
         self.assertNotIn("data-account", html)
-        self.assertEqual(ready, 1)
+        self.assertEqual((ready, waiting), (1, 0))
 
 
 class ItIsTheTypedOne(unittest.TestCase):
@@ -163,11 +164,23 @@ class ItIsTheTypedOne(unittest.TestCase):
         self.assertEqual(plan.judged_t[0]["t"], "upd.rec.j_broker_same")
 
     def test_the_page_says_it_and_the_answer_can_be_taken_back(self):
-        html, _n, ready = page(self.root)
+        html, _n, ready, waiting = page(self.root)
         self.assertIn("FHSA 将更新手动录入的 My fhsa：$25,000 → $26,000。", html)
-        self.assertEqual(ready, 1)
+        self.assertEqual((ready, waiting), (1, 0))
         add_account.same_choice(self.root, "HQ2FHSACAD", "ask")
         self.assertIn("请确认账户", page(self.root)[0])
+
+    def test_a_broker_that_is_not_the_one_typed_is_said(self):
+        # the typed row takes the file's broker (take_over): said before it happens
+        for typed_inst, balance, says in (("Questrade", 25000.0, True), ("盈透证券", 25000.0, True), ("Questrade", None, True),
+                                          ("wealth Simple", 25000.0, False), ("", 25000.0, False)):
+            root = folder([typed("fhsa", "FHSA", balance=balance, inst=typed_inst)], {ONE: HOLD + held("HQ2FHSACAD", "FHSA", 26000)})
+            self.assertNotIn("机构由", page(root)[0])                       # nothing is said to change before the answer
+            add_account.same_choice(root, "HQ2FHSACAD", "fhsa")
+            self.assertEqual(f"。机构由 {typed_inst} 改为 Wealthsimple。" in page(root)[0], says, (typed_inst, balance))
+        root = folder([typed("fhsa", "FHSA", inst="Questrade")], {ONE: HOLD + held("HQ2FHSACAD", "FHSA", 26000)})
+        add_account.same_choice(root, "HQ2FHSACAD", "new")
+        self.assertNotIn("机构由", page(root)[0])
 
     def test_a_typed_account_is_offered_for_one_account_only(self):
         root = folder([typed("fhsa", "FHSA")], {ONE: HOLD + held("HQ2FHSACAD", "FHSA", 26000) + held("HQ4FHSACAD", "FHSA", 10, name="Second")})

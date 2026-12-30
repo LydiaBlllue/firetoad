@@ -4454,7 +4454,7 @@ function addWrite(){
   appPost("api/account/add", ask.v)
     .then(res => { if(addAsk === ask) addAsk = null; acctOpen = res.key; saveState(); appRefresh(); })
     .catch(e => e.refused === "amount" ? stop(["balance"], T("acct.add_amount"))
-              : e.refused === "name" ? stop(["name"], T("acct.add_same_name", {name: esc(ask.v.name.trim())}))
+              : e.refused === "name" ? stop(["name"], T("acct.add_same_name", {name: esc(e.taken)}))
               : (stop([], ""), acctToast(e)));
 }
 const acctCall = body => appPost("api/account/close", body);

@@ -100,6 +100,7 @@ S = {
     "same_no": {"en": "No, add a new account", "zh": "不是，添加新账户", "fr": "Non, ajouter un nouveau compte"},
     "same_set": {"en": "{name} will update {acct}, typed by hand: {before} → {after}.", "zh": "{name} 将更新手动录入的 {acct}：{before} → {after}。", "fr": "{name} mettra à jour {acct}, saisi à la main : {before} → {after}."},
     "same_set_na": {"en": "{name} will update {acct}, typed by hand.", "zh": "{name} 将更新手动录入的 {acct}。", "fr": "{name} mettra à jour {acct}, saisi à la main."},
+    "same_inst": {"en": "The institution changes from {before} to {after}.", "zh": "机构由 {before} 改为 {after}。", "fr": "L’établissement passe de {before} à {after}."},
     "same_change": {"en": "Change", "zh": "更改", "fr": "Modifier"},
     "same_wait": {"en": "Waiting for the account {name} to be confirmed.", "zh": "确认 {name} 的账户后导入。", "fr": "En attente de la confirmation du compte {name}."},
     "attach_added": {"en": "Added {acct} as a new account. {acct} statements import as usual from now on.", "zh": "已添加新账户 {acct}，今后 {acct} 的对账单将照常导入。", "fr": "{acct} ajouté comme nouveau compte. Les relevés de {acct} s’importeront normalement dorénavant."},

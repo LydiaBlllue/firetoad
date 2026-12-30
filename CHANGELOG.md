@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **A file that waits for you to confirm an account says so on step 2, even alone.** When a
+  broker's file listing an account you typed by hand was the only file added, step 2 of the monthly
+  import did not mention it. It now says why the file is not imported, with the way back to step 1;
+  questions an earlier import left stay beside it.
+- **Closing or removing an account gives one figure for one amount.** A balance of $1,200.50 could
+  read as $1,201 with net worth going down by $1,200.
+- **When an account you typed takes the institution of its broker's file, step 1 says so**: "The
+  institution changes from Questrade to Wealthsimple."
+- **A name already used is given as the account has it**, not as you typed it: "There is already an
+  account named Old TFSA."
+
 ## 1.12.0 — 2026-12-28
 
 - **Add an account by hand.** Accounts has an "Add an account" button for an account you have no

@@ -1360,7 +1360,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if write and not res.get("written"):
             why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
             return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
-                                           "tied": res.get("tied")}, t0)
+                                           "tied": res.get("tied"), "taken": res.get("taken")}, t0)
         return self._json(200, True, verbs.public(res), t0)
 
     def do_POST(self):

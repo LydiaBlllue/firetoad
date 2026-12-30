@@ -37,7 +37,7 @@ class Demo(unittest.TestCase):
         bal = next(a for a in self.reg()["accounts"] if a["key"] == "ws-rrsp")["balance"]
         r = N.run(self.tmp, "ws-rrsp")
         self.assertEqual((r["rc"], r["written"]), (0, False))
-        self.assertAlmostEqual(r["delta"], -bal, delta=1)
+        self.assertAlmostEqual(r["delta"], -bal, places=2)
         self.assertIn("ws-rrsp", [a["key"] for a in self.reg()["accounts"]])
 
     def test_written_the_account_is_named_in_not_owned_and_nowhere_else(self):

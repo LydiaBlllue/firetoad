@@ -48,7 +48,7 @@ class FromNowOn(unittest.TestCase):
 
     def test_the_panel_asks_beside_the_file(self):
         identify.inbox(self.tmp, read=True)              # read in the background, as the server does
-        html, _, _ = panel.drop_zone("zh", {}, self.tmp)
+        html, *_ = panel.drop_zone("zh", {}, self.tmp)
         self.assertIn('data-check-file="asks"', html)
         self.assertIn("data-switch", html)
         self.assertIn(">改用 OFX 下载<", html)             # the button names the kind after
