@@ -8,6 +8,11 @@
 - **A downloaded version says so on the page you are on**, with "View update ›" to Software Update,
   where Update Now installs it. It was said only on a page opened after the download, and is
   installed the next time FIRE Toad is opened, as before.
+- **Settings › Software Update is shorter.** One row says the version installed, one what the last
+  check found, with Check for Updates beside it; a new version is one row with Update Now, its notes
+  folded under "What's new". The sentences repeated elsewhere are gone: the version said twice, what
+  a check sends (in Privacy & Terms), and what Update Now does (the dialog says it). Settings'
+  sections no longer repeat their tab's name as a title, and end with the Privacy & Terms link alone.
 
 ## 1.12.1 — 2026-12-30
 
