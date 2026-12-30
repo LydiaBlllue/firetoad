@@ -147,8 +147,8 @@ class TheWayOn(unittest.TestCase):
     """A step's way on is bottom right and says it goes on (2026-12-15)."""
 
     def test_it_says_next_and_what(self):
-        self.assertEqual(strings.t("zh", "next_to", what=strings.t("zh", "v_name_2")), "下一步：检查 \u2192")
-        self.assertIn(">下一步：检查 \u2192<", panel.way_on("zh", [{}], "归类 1 笔转账", ""))   # the step's name, not its heading
+        self.assertEqual(strings.t("zh", "next_to", what=strings.t("zh", "v_name_2")), "下一步：检查并导入 \u2192")
+        self.assertIn(">下一步：检查并导入 \u2192<", panel.way_on("zh", [{}], "归类 1 笔转账", ""))   # the step's name, not its heading
         self.assertNotIn("下一步", panel.way_on("zh", [], "", ""))       # the dashboard is not a step
 
     def test_it_is_on_the_right(self):
@@ -161,12 +161,21 @@ class TheWayOn(unittest.TestCase):
 class Steps(unittest.TestCase):
 
     def test_the_step_line_names_the_step_and_the_bar_names_each_segment(self):
-        self.assertEqual(strings.t("zh", "v_step", i=2, n=3, name=strings.t("zh", "v_name_2")), "第 2 步，共 3 步：检查")
+        self.assertEqual(strings.t("zh", "v_step", i=2, n=panel.STEPS, name=strings.t("zh", "v_name_2")), "第 2 步，共 2 步：检查并导入")
         bars = panel.bars(2, "zh")
-        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["获取文件", "检查", "完成"])
+        self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["获取文件", "检查并导入"])
+
+    def test_done_is_the_end_of_step_2_not_a_third_step(self):
+        # 2026-12-19, the maintainer: Continue after Import, to a Done step, was one press too many
+        self.assertEqual(re.findall(r'class="([^"]*)"', panel.bars(3, "zh")), ["done", "done"])
+        self.assertNotIn("v_name_3", strings.S)
+        page = read("panel.html")
+        self.assertNotIn("goTo('after')", page)
+        self.assertIn("function ended(){", page)
+        self.assertIn("'/api/done?lang='", page)
 
     def test_step_1s_button_names_the_step_it_opens(self):
-        self.assertEqual(strings.t("en", "next_to", what=strings.t("en", "v_name_2")), "Next: Check \u2192")
+        self.assertEqual(strings.t("en", "next_to", what=strings.t("en", "v_name_2")), "Next: Check and import \u2192")
         self.assertNotIn("v1_go_one", strings.S)
 
 

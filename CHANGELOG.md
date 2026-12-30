@@ -1,7 +1,80 @@
 # Changelog
 
-## Unreleased
+## 1.12.0 — 2026-12-28
 
+- **Add an account by hand.** Accounts has an "Add an account" button for an account you have no
+  statement or export file for: enter its bank, name, type and balance, and it counts in net worth
+  at once. An account you typed by mistake can be removed, until a file for it has been imported.
+- **An investment account typed by hand is no longer counted twice once its broker's file is
+  imported.** The import added the account in the file beside the one you typed: $25,000 typed and
+  $26,000 in the file read as $51,000. The monthly import now asks, beside the file, whether the
+  two are the same account. If they are, the account you typed keeps its name and purpose and is
+  updated from the file. If you already have an account twice, remove or close the one you typed on
+  Accounts.
+- **Performance measures gains only on accounts whose cost is on file.** A portfolio account with a
+  typed balance, entered at setup or added by hand, was counted as money the market had added:
+  $25,000 typed read as $25,000 earned, on Performance and against the benchmark. Such an account
+  still counts in the portfolio, in net worth and in FIRE progress; Performance leaves it out and names
+  it. When its first file is imported, or an account is closed or changes purpose, the comparison
+  treats its balance as money moved in or out. If you already had such an account, the comparison
+  starts again from your last import; nothing is deleted (findata schema 29, converted on
+  opening).
+- **Changing what an account is for no longer fails the full data check** until the next import.
+- **Accounts shows that a row opens.** Each account has a mark at the end of its row; open it to close
+  the account or change what it is for.
+- **A file that was not added says why until you have seen it.** When you added several files at once
+  and one was refused, its reason disappeared as soon as the others were listed. Two of the
+  reasons were in English in every language.
+- **A file dropped on the dashboard no longer opens in place of the app.** Add files on the monthly import.
+- **A file given its account on step 1 is checked on step 2, however you get there.** After you
+  attached a statement to an account, added it as a new one, or switched an account to another
+  kind of file, "Next: Check and import" and the bar at the top opened step 2 as it was before: an
+  old card, lines in English, and no balance to type and no Import until you reloaded the page. All
+  of them now start the check. "Continue" beside the file goes on to the check too, and stays on
+  step 1 while another file there still asks which account it belongs to.
+
+## 1.11.5 — 2026-12-23
+
+- **The monthly import is two steps, and ends where you import.** Step 2 is now "Check and
+  import". When the import finishes, the month is said done right there, under the import's
+  result, with "Open the dashboard" beside it; there is no "Continue" to a third step.
+- **Leaving step 2 while it checks the files no longer leaves it stuck.** Back on step 2 (or after
+  reloading), the page follows the check already running and shows what it found; it used to stay
+  on "Checking the files…" with a line in English until you reloaded it again. A task still running
+  is named in your language.
+- **FIRE Toad asks for the import once a month.** It opens on the monthly import from your
+  import day until you have imported, and on the dashboard the rest of the month. While the import
+  is due, a dot beside "Monthly import" and the line under net worth say so; the line gives the
+  next import day once you have imported. Files you put in the inbox folder still open the import
+  any day.
+- **FIRE Toad opens where you left it.** Quit on Settings with the sidebar folded, and the next
+  launch opens on Settings with the sidebar folded; it used to open on Home every time.
+- **The dashboard opens in the app.** Opened any other way — double-clicked from the folder, or
+  from a copy synced to another device — it now shows only a line asking you to open it in FIRE
+  Toad, instead of a read-only page with its controls greyed out. The live demo on the website
+  is unchanged.
+- **A statement is asked for three days after its closing day, not on the day itself.** A card
+  that closes on the 19th was listed as missing that month's statement on the 19th, before the
+  bank had issued it. Banks post the PDF a day or three after the period ends.
+- **A statement imported before says so.** Dropped in again, step 1 says beside the file that it
+  was imported before, with the day it runs to, and that nothing is recorded twice; step 2
+  counts it apart ("1 statement imported before") instead of among the statements to add. The
+  import reads it as always: a row since taken out of a ledger comes back, nothing else is added.
+- **After switching an account to OFX downloads, step 1 names it as before.** It is listed by
+  its own name under its bank ("Primary Chequing ·4471" under BMO), not under "OFX" by an
+  internal name. The same holds for any bank download of one account.
+- **A typed balance for an account kept from a phone app shows its date and where to read it.**
+  Under *Balances you type by hand*, the account now says when its balance was last given and
+  which app and page show it.
+- **The import's files and dates are in your language.** Step 2 names a broker's files
+  ("持仓报告（10月7日）") as it does statements, and a typed balance's date and the next import day
+  are written as dates ("截至 9月6日", "下次导入日 1月1日"), as the rest of the page writes them.
+- **The dashboard's Chinese is written Chinese throughout, Settings included.** Every Chinese line
+  of the dashboard, of Settings › Your numbers and of each bank's "how to get it" reads the way the
+  import panel's has since 1.11.4: the register of a bank's or a tax app's, short, and naming what
+  it means instead of pointing at it (改为 for 改成, 请输入 for 请填, 「CPP：起领年龄」 for
+  「CPP：几岁开始领」; the account, the month or the rule by name where a line said 该, 此 or 它).
+  The few import notes that said 您 now say 你, as every other line does.
 - **The demo's history starts in January too.** Emma Roy's broker reports and exports are now
   filed for every month from January. Before, they started in June, while her broker activity
   started in January, so the TFSA card showed no statements for January to May. Her portfolio

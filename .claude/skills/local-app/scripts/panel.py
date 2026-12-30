@@ -30,6 +30,7 @@ it says anything but done, on the dashboard when it says done. The ways to the d
 plain links in this tab — the dashboard's own way back is too — so going back and forth leaves
 one tab; only a link that leaves the app (the download, a merchant looked up) opens another.
 """
+import datetime
 import html
 import json
 import re
@@ -108,6 +109,23 @@ def export_how(lang, inst, kind):
     return e(t(lang, "how_bank_generic", bank=inst))
 
 
+def typed_balance(lang, x, today):
+    """One balance typed by hand (status.py `stated`): the account, the day its balance was last
+    given, where to read it when the register keeps that (`capture`, which app and page — the
+    account's own words, never a default), and the form (2026-12-19, testing 1.11.4: an account
+    kept from a phone app had no date, and the page no longer said where to look)."""
+    name = x.get("shown") or x.get("name") or ""
+    where = (f'<small class="where">{e(t(lang, "capture_where", where=x["capture"]))}</small>'
+             if x.get("capture") else "")
+    a = (x.get("asof") or "")[:10]
+    # the day as the rest of the panel says it, 「9月6日」, with the year when it is not this one's
+    # (2026-12-22, testing main: it read 「截至 2026-09-06」)
+    when = (day(lang, a) if a[:4] == str(today)[:4] else day_s(lang, a)) if re.match(r"\d{4}-\d{2}-\d{2}$", a) else (a or t(lang, "never"))
+    return (f'<div class="bal"><b>{e(name)}</b>'
+            f'<small>{e(t(lang, "asof", date=when))}</small>{where}'
+            + balance_form(lang, x["account"], today) + '</div>')
+
+
 def balance_form(lang, key, today):
     """The typed-balance form (balance.py behind it). An account kept from a phone app's screen
     (`capture`) is typed the same way: the app reads no screenshot (2026-12-18, the maintainer:
@@ -152,7 +170,10 @@ def need_table(lang, st, base=""):
             else:
                 line(b["bank"], name, done_said(lang), "done")
     for x in st.get("exports") or []:
-        name = doc_word(lang, x, x.get("kind"))
+        # a bank's download of one account is that account, as on every screen (status.py
+        # `shown`); a broker's file keeps its own word (2026-12-19, testing 1.11.4: after a switch
+        # to OFX the account was "Primary Chequing 4471 OFX" under a heading "OFX")
+        name = x.get("shown") or doc_word(lang, x, x.get("kind"))
         if x["state"] == "ok":
             line(x["from"], name, done_said(lang), "done"); continue
         if x["state"] == "inbox":
@@ -168,14 +189,10 @@ def need_table(lang, st, base=""):
             shown.add(s.get("account"))
             line(inst, name, e(t(lang, "need_balance")), "todo", s.get("account"))
             if s.get("account") in stated:
-                forms.append(f'<div class="bal"><b>{e(name)}</b>'
-                             + balance_form(lang, s.get("account"), today) + '</div>')
+                forms.append(typed_balance(lang, stated[s["account"]], today))
     for x in stated.values():
         if x["account"] not in shown:
-            name = x.get("shown") or x.get("name") or ""
-            forms.append(f'<div class="bal"><b>{e(name)}</b>'
-                         f'<small>{e(t(lang, "asof", date=x.get("asof") or t(lang, "never")))}</small>'
-                         + balance_form(lang, x["account"], today) + '</div>')
+            forms.append(typed_balance(lang, x, today))
     out = by_bank(lang, groups)
     # An account no longer used shows up as a row that asks for something every month: the way to
     # close it, on the dashboard's Accounts page, is said once (2026-12-15; it was a line under
@@ -267,19 +284,61 @@ def ask(lang, r, reg, root):
             f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
 
 
-def export_new(lang, r, reg, fresh, shown):
-    """A broker's account the register does not have, said beside the file that lists it: the
-    import adds it as a long-term investment (update.broker_accounts) and asks nothing
-    (2026-12-14, the maintainer). An account both exports list is said once."""
-    out = []
+def export_new(lang, r, reg, fresh):
+    """What becomes of each broker's account the register does not have, said beside one file that
+    lists it — the one that values it, when there is one: added as a long-term investment, and
+    nothing asked (update.broker_accounts; 2026-12-14, the maintainer), or, when an account typed
+    by hand could be it, the question whether it is (2026-12-27, the maintainer chose it from three
+    drawn: beside the file, before the import, and the file waits). Said, the answer stands there
+    with a way to change it: nothing is written before the import. Returns (html, whether the
+    file waits for an answer)."""
+    out, asks = [], False
     for x in fresh:
-        if x["id"] in shown or r["name"] not in x["files"]:
+        if r["name"] not in x["files"]:
             continue
-        shown.add(x["id"])
         # called the way every screen will call it (names.py), as the import's sentence does
         name = naming.account({"name": add_account.export_name(reg, x), "id": x["id"]})
-        out.append(f'<small>{e(t(lang, "export_new", name=name))}</small>')
-    return "".join(out)
+        asks = asks or bool(x["ask"])
+        if r["name"] != next((f for f in x["files"] if x["seen"][f] != "activities"), x["files"][0]):
+            if x["ask"]:
+                out.append(f'<small>{e(t(lang, "same_wait", name=name))}</small>')
+        elif x["ask"]:
+            out.append(same_ask(lang, x, name, export_label(lang, r["path"])))
+        else:
+            if x["as_"]:
+                acct, was = naming.account(x["as_"]), x["as_"].get("balance")
+                said = t(lang, "same_set", name=name, acct=acct, before=whole(lang, was), after=whole(lang, x["worth"])) \
+                    if None not in (was, x["worth"]) else t(lang, "same_set_na", name=name, acct=acct)
+            else:
+                said = t(lang, "export_new", name=name)
+            change = same_box(x, [("ask", t(lang, "same_change"), "lnk", f'{t(lang, "same_change")} {name}')]) if x["said"] else ""
+            out.append(f'<small>{e(said)}</small>{change}')
+    return "".join(out), asks
+
+
+def same_ask(lang, x, name, doc):
+    """Whether an account a broker's file lists is one typed by hand: both by name, each with what
+    it is worth where that is known, and one button for each account it could be."""
+    who = lambda a: naming.account(a) if a.get("balance") is None else \
+        t(lang, "same_acct", acct=naming.account(a), amount=whole(lang, a["balance"]))
+    typed = t(lang, "list_sep").join(who(a) for a in x["ask"])
+    key = ("same_q" if len(x["ask"]) == 1 else "same_q_of") + ("" if x["worth"] is None else "_worth")
+    q = t(lang, key, doc=doc, name=name, typed=typed, **({} if x["worth"] is None else {"worth": whole(lang, x["worth"])}))
+    btns = [(a["key"], t(lang, "same_yes", acct=naming.account(a)), "btn sm", None) for a in x["ask"]]
+    return (f'<small>{e(q)}</small>'
+            + same_box(x, btns + [("new", t(lang, "same_no"), "btn sm", None)]))
+
+
+def whole(lang, v):
+    """A balance in whole dollars: enough to tell two accounts apart."""
+    return languages.cash(lang, v, 0)
+
+
+def same_box(x, btns):
+    return (f'<div class="same" data-account="{e(x["id"])}">'
+            + "".join(f'<button type="button" class="{c}" data-choice="{e(k)}"' + (f' aria-label="{e(aria)}"' if aria else "")
+                      + f'>{e(word)}</button>' for k, word, c, aria in btns)
+            + '<span class="note"></span></div>')
 
 
 def doc_word(lang, doc, kind=None):
@@ -386,6 +445,19 @@ def remove_btn(lang, name):
     return f'<button type="button" aria-label="{e(word)} {e(name)}" class="lnk rm-file" data-file="{e(name)}">{e(word)}</button>'
 
 
+def upload_said(lang, f):
+    """What became of one uploaded file (server.save_inbox), in the page's language: step 1
+    shows what POST /api/inbox says and keeps no wording of its own (2026-12-26)."""
+    word = t(lang, {"saved": "saved", "already there": "already"}.get(f.get("state"), "refused"))
+    more, name = f.get("label") or "", f.get("name") or ""
+    if f.get("code") == "format":
+        ext = os.path.splitext(name)[1].lstrip(".")
+        more = t(lang, "refused_format", type=ext.upper()) if ext else t(lang, "refused_format_na", file=name)
+    elif f.get("code") in ("same_name", "name"):
+        more = t(lang, "refused_" + f["code"], file=name)
+    return word + (t(lang, "label_colon") + more if more else "")
+
+
 def drop_zone(lang, st, root):
     """Where the files go, and the files added so far as a table: the file left, what it was read
     as beside it, Remove right. The user adds files to the app and takes them out of it; that
@@ -395,21 +467,28 @@ def drop_zone(lang, st, root):
     it. A file nothing names asks which account it is."""
     files = identify.inbox(root, read=False)
     reg = identify.load_register(root)
-    items, ready, shown = [], 0, set()
-    fresh = add_account.export_unknown(root, reg) if any(r["code"] == "new_export" or r["label"] and
+    items, ready = [], 0
+    fresh = add_account.broker_new(root, reg) if any(r["code"] == "new_export" or r["label"] and
                                                          identify.export_of(r["doc"] or {}) for r in files) else []
     for r in files:
         n = r["name"]
         rm = f'<td class="rm">{remove_btn(lang, n)}</td>'
-        if r["label"]:
+        listed, waits = export_new(lang, r, reg, fresh)
+        if waits:                       # an account in it may be one typed by hand: the import holds it
+            items.append(f'<tr class="asks" data-check-file="asks"><td>{e(n)}</td><td class="is">{e(t(lang, "same_h"))}{listed}</td>{rm}</tr>')
+        elif r["label"]:
             ready += 1
-            more = export_new(lang, r, reg, fresh, shown) if identify.export_of(r["doc"] or {}) else ""
+            more = listed
+            if r.get("already"):
+                # imported before: said beside the file, that nothing is recorded twice (2026-12-19,
+                # the maintainer chose it from three drawn); the import reads it as always
+                more += f'<small>{e(t(lang, "file_already", date=strings.day(lang, r["end"])))}</small>'
             said = doc_label(lang, r["doc"], reg.get("accounts") or []) if r["doc"] else r["label"]
             items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(said)}{more}</td>{rm}</tr>')
         elif r["code"] == "new_export" and export_label(lang, r["path"]):
             ready += 1                  # its first file: the import adds the account and the document
             items.append(f'<tr class="ok" data-check-file="ok"><td>{e(n)}</td><td class="is">{e(export_label(lang, r["path"]))}'
-                         f'{export_new(lang, r, reg, fresh, shown)}</td>{rm}</tr>')
+                         f'{listed}</td>{rm}</tr>')
         elif r["pending"]:
             ready += 1                  # the import reads it, whatever the page has seen yet
             items.append(f'<tr class="wait" data-check-file="wait"><td>{e(n)}</td><td class="is">{e(t(lang, "reading"))}</td>{rm}</tr>')
@@ -656,6 +735,13 @@ def step5(lang, rec, base):
     return "".join(out)
 
 
+def done_now(lang, root, st, rec, base, job=None):
+    """The end of an import, said on step 2 where the import ran (GET /api/done, 2026-12-19): the
+    Done view's own heading — the month done and the run of months, or what is still missing,
+    the same rows as step 1 — and the files moved to the Trash. One judgement for both places."""
+    return done_head(lang, rec, import_days(root), need_table(lang, st, base)[1]) + binned(lang, job)
+
+
 def rec_strings(lang, root):
     """What the panel needs to say an import's changed and noticed lines in the user's language
     the way the dashboard does: the record carries each line's key (`t`) and values (update.py
@@ -839,13 +925,74 @@ def current_step(st, q):
 
 
 VIEW_OF = {1: 1, 2: 1, 3: 2, 4: 2, 5: 3}     # the five states the user can be in → the three views
+STEPS = 2       # the steps the bar shows: get the files, check and import (2026-12-19)
 
 
 def bars(view, lang="en"):
-    """The panel's progress bar: three segments, done, here, to come. Each is a link to its view,
-    named for a screen reader; the line under it says the step's name (`v_step`)."""
+    """The panel's progress bar: two segments, done, here, to come. Each is a link to its view,
+    named for a screen reader; the line under it says the step's name (`v_step`).
+
+    Two steps since 2026-12-19, the maintainer's: Done was a third step that the import's result
+    reached only by Continue, one more press after Import. The import now ends on its own step,
+    with the month said done there and the way to the dashboard; view 3, Done, is that same end,
+    reached by opening the panel with nothing left to do, and the bar shows both steps done."""
     return "".join(f'<a href="#v{i}" data-go="{i}" aria-label="{e(t(lang, f"v_name_{i}"))}" '
-                   f'class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, 4))
+                   f'class="{"done" if i < view else ("on" if i == view else "")}"></a>' for i in range(1, STEPS + 1))
+
+
+VERBS = ("import", "answers", "balance", "account", "setup", "suggest", "sync", "rebuild")
+
+
+def verb_word(lang, verb, write=True):
+    """A run named in the page's language (2026-12-22: 「正在进行：import」): the look before an
+    import is "checking the files", a verb this table does not know is "another task"."""
+    if verb == "import" and not write:
+        return t(lang, "verb_look")
+    return t(lang, f"verb_{verb}") if verb in VERBS else t(lang, "verb_other")
+
+
+def busy_said(lang, verb):
+    """What a request refused while another run holds the folder says, in the page's language."""
+    return t(lang, "busy_wait", verb=verb_word(lang, verb))
+
+
+def cycle_start(day, today):
+    """The day this month's import fell due: the import day of this month once it has come, else
+    last month's. A day the profile does not hold is the 1st (settings.py `importDay`)."""
+    try:
+        day = min(max(int(day or 1), 1), 28)
+    except (TypeError, ValueError):
+        day = 1
+    if today.day >= day:
+        return today.replace(day=day)
+    y, m = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
+    return datetime.date(y, m, day)
+
+
+def next_import_day(day, today):
+    """The next import day after today: this month's while it is still to come, else next
+    month's. What step 1 says once nothing is left to do."""
+    start = cycle_start(day, today)
+    y, m = (start.year, start.month + 1) if start.month < 12 else (start.year + 1, 1)
+    return datetime.date(y, m, start.day)
+
+
+def import_due(root, st):
+    """Whether the month's import is due: its day has come (profile.json `importDay`) and no
+    import has run since. Until 2026-12-19 the app opened on the panel whenever a statement was
+    owed, and so on most days of the month; the maintainer wants it once a month."""
+    today = datetime.date.fromisoformat(st.get("today") or datetime.date.today().isoformat())
+    since = cycle_start(st.get("importDay"), today).isoformat()
+    return not any((d or "")[:10] >= since for d in import_days(root))
+
+
+def import_waits(root, st, q):
+    """Whether the app opens on the panel and the dashboard marks "Monthly import": the files
+    the user put in inbox/ wait to be imported, whatever the day; or the import is due and the
+    panel has something to do (current_step). Mid-month, a statement owed or a question open
+    waits for the import day."""
+    cur = current_step(st, q)
+    return cur == 3 or (cur != 5 and import_due(root, st))
 
 
 def template(name="panel.html"):
@@ -941,17 +1088,20 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     cur = current_step(st, q)
     view = VIEW_OF[cur]
     busy = tool_notice(lang, tool, root)
-    if job and not job.get("done"):
-        busy += f'<p class="busy">{e(t(lang, "running_busy", verb=job["verb"]))}</p>'
-    elif held:
-        busy += f'<p class="busy">{e(t(lang, "held", verb=held.get("verb"), since=held.get("since")))}</p>'
+    # a look running is the one this page follows (server.do_import): no line, the step says it
+    if job and not job.get("done") and not (job.get("verb") == "import" and not job.get("write")):
+        busy += f'<p class="busy">{e(t(lang, "running_busy", verb=verb_word(lang, job["verb"], job.get("write", True))))}</p>'
+    elif held and not (job and not job.get("done")):
+        busy += f'<p class="busy">{e(t(lang, "held", verb=verb_word(lang, held.get("verb")), since=held.get("since")))}</p>'
     need_html, need, more = need_table(lang, st, base)
     drop_html, in_folder, ready = drop_zone(lang, st, root)
-    day = st.get("importDay")
+    imp_day = st.get("importDay")
     v1_h = t(lang, "v1_h") if need or in_folder else t(lang, "v1_none_h")
     v1_s = t(lang, "v1_s") if need else (t(lang, "v1_none_s") if not in_folder else "")
-    if not need and not in_folder and day:
-        need_html += f'<table class="tbl"><tr><td>{e(t(lang, "v1_day"))}</td><td>{e(str(day))}</td></tr></table>'
+    if not need and not in_folder and imp_day:
+        # the date it next comes, 「1月1日」, not the bare day of the month (2026-12-22: 「下次导入日 1」)
+        nxt = next_import_day(imp_day, datetime.date.fromisoformat(st.get("today") or datetime.date.today().isoformat()))
+        need_html += f'<table class="tbl"><tr><td>{e(t(lang, "v1_day"))}</td><td>{e(day(lang, nxt.isoformat()))}</td></tr></table>'
     what = waiting_words(lang, items)
     v3_h = t(lang, "v3_h_n", what=what) if items else t(lang, "v3_none_h")
     v2_h = t(lang, "v2_h", n=ready) if ready else (v3_h if items else t(lang, "v2_none_h"))
@@ -981,8 +1131,8 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?first=1&amp;") if first else "",
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
             "{{BARS}}": bars(view, lang), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready),
-            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=3, name="{name}")),
-            "{{STEP_NAMES}}": e(json.dumps([t(lang, f"v_name_{i}") for i in range(1, 4)], ensure_ascii=False)),
+            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=STEPS, name="{name}")),
+            "{{STEP_NAMES}}": e(json.dumps([t(lang, f"v_name_{i}") for i in range(1, STEPS + 1)], ensure_ascii=False)),
             "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
             "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_HEAD}}": done_head(lang, rec, import_days(root), need),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,

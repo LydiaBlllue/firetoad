@@ -376,14 +376,38 @@ page opens an account and offers the four purposes a user owns money for — cas
 portfolio, set aside, non-financial — and `set_role.py` writes the choice (2026-12-11). It
 writes `role` and the `reach` that follows from it (`scaffold.reach_for`, the interview's own
 rule: set aside is spoken for, non-financial is locked, an RRSP in the portfolio costs, money
-abroad stays abroad), and `roleChanged`, the day, and nothing else. Net worth does not move; the
+abroad stays abroad), and nothing else. Net worth does not move; the
 portfolio, the money set aside and FIRE progress do, and the screen says by how much before
-anything is written. The snapshots earlier updates recorded are history and keep the portfolio
-they had, so Portfolio does not compare today's figures with an update made on or before
-`roleChanged` — the difference would be the change of purpose, not the market's — until an
-update made after it. A debt has no
+anything is written. The snapshots earlier updates recorded are history and keep the accounts
+they had, so Portfolio does not compare today's figures with an update that measured other
+accounts — the difference would be the change of purpose, not the market's — until an update
+made after it (§7a). A debt has no
 purpose of its own, money lent stays a loan, and a closed account is in no total — all three are
 refused.
+
+## 7a. What a gain is measured on
+
+A gain is what an account is worth less what was put into it. A holdings file gives both, the
+value and the book value, and the activities export the deposits. A portfolio account with a
+typed balance, or a savings account at a bank, gives the value alone: what was put in and what
+was earned cannot be told apart. So (2026-12-26, `tracked.py`):
+
+- **Counted in full**: the portfolio, net worth, FIRE progress. Every account, however its
+  balance is known.
+- **The accounts with a holdings file only, on both sides of the sum**: what the market added,
+  the comparison with the benchmark, the change since the previous update, and the dry-powder
+  share. Returns names the accounts it leaves out. The funds abroad carry their own gain and
+  count in the first of the four.
+
+A snapshot of `investment_history.json` says which accounts it measured (`accounts`, each one's
+value, and `measured`, their sum), beside the whole portfolio (`cadInv`, the FIRE line's). An
+account that joins between two updates is money in, and one that leaves is money out, at its
+value: a typed account whose first file arrives, one that is closed, one whose purpose changed.
+None of them is a gain or a loss. An account opened at the broker between two updates joins the
+same way, so what it earned before its first update is not compared.
+
+A snapshot from before schema 29 kept only the total. Where a typed account may have been in it,
+`measured` is null and the comparison starts after it.
 
 ## 8. The model: balance items and flows
 
@@ -432,6 +456,18 @@ and needs no special case.
   as an investment (2026-12-14), and *Not my account* on the account's card moves it into
   `notOwned` (`not_mine.py`, 2026-12-16): the row and its place in the documents go, the export's
   rows stay where they are, counted nowhere.
+- **An account typed by hand** (`value: "stated"`) is the same row whether the setup or the Accounts
+  page wrote it (`typed_account.py`, 2026-12-26; `scaffold.typed_row` makes both), and counts from the
+  day it is typed; a balance left blank is unknown, never 0. Two accounts at one bank may not share
+  a name, and two whose balances sit in `banks.json` may not at any bank, since that file is joined
+  by the name alone. One typed by mistake is removed, row and balance, as if never typed; only
+  while no file has read it, no fund, plan line or debt points at it, and it is not money lent.
+  Any other account is closed, so that its history stays. When a broker's file lists an account
+  that may be a typed one — both investments, the kinds not contradicting each other — the user
+  says whether it is (`add_account.broker_new`, 2026-12-27): the typed row then takes the
+  broker's number and is valued by the broker's holdings, keeping its name and purpose, or a new
+  account is added. Until they say, every file that lists it waits, for the two would count the
+  same money twice.
 - **An account the user has closed** carries `closed`, the day it stopped (written by
   `close_account.py`, and taken away again by its `--reopen`). The row is never deleted, and that
   is the difference from `notOwned`: the money was the user's, so the ledger, the filed
@@ -583,8 +619,9 @@ and `settings.py` is the one table of them — each row a key, where the value a
   and hands the value to the local app, which writes it through `setting.py` — the same script a
   chat calls — under the one lock, rebuilds, and runs the money checks. The day goes beside it in
   `plan.json` `changed`. A row with a default can go back to it.
-- **Read-only without the app.** A page opened as a file has nothing to write for it, so it
-  shows the values and says to open it with the app. It never keeps a change it cannot save.
+- **Shown, not kept, in the demo.** The live demo has no app to write for it, so a change is
+  shown and not kept, and the page says so. A page opened from disk is not drawn at all
+  (DESIGN.md §4).
 - **A sum is not one number.** A plan figure made of several flows (two paycheques) is shown and
   not editable as one: which line a new total would change is the user's to say.
 - D31 holds every stored value to the table's range.

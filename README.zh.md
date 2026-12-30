@@ -41,8 +41,8 @@ app 的文件夹，见[用 Claude 打开你的 FIRE蛙](docs/zh/with-claude.md)�
 ## 更多
 
 - **[工作原理](docs/zh/how-it-works.md)**：每一页、每月流程、文件夹结构，以及保证数字可信的检查器。
-<!-- LINT:FAULTS n=90 -->
-  selftest 埋下 90 个问题，证明检查器仍能发现它们。
+<!-- LINT:FAULTS n=91 -->
+  selftest 埋下 91 个问题，证明检查器仍能发现它们。
 - **[发布路线图](RELEASE-ROADMAP.md)** 和 **[更新记录](CHANGELOG.md)**。
 
 <!-- LINT:NAV main=13/4 minwidth=800 -->

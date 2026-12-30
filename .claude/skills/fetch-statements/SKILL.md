@@ -92,10 +92,10 @@ Each note is what the site actually did, not what it looks like it should do.
 - Statements live **per account**: Accounts → the account → the **Statements** tab, a list of
   dated "PDF file" links for the year. Unlike RBC, a click by element reference downloads.
 - Files land as `<Month D, YYYY>.pdf`. Bank accounts that close the same day download under the
-  **same name**, and the register tells them apart only by the `-2` the second one carries — so
-  fetch one account at a time, `collect` it into inbox/ before the next, and **read each file
-  with `parse.py` before naming it**: the account the statement itself names decides which file
-  gets the `-2`, never the page it was downloaded from.
+  **same name**, and `collect` skips a name already in inbox/ — so fetch one account at a time,
+  `collect` it before the next, and add `-2` to the second file's name before collecting it.
+  Which account each file is comes from the account its statement prints (`identify.py`), never
+  from the name or the page it was downloaded from.
 - ⚠ **Consolidated statements.** When the Statements tab says *Statement type: Consolidated*,
   one PDF carries the main account and its member accounts, and every member's page offers a
   copy of that same statement. The copies differ by a few bytes, so preflight's byte-identical

@@ -96,7 +96,7 @@ class Refile(unittest.TestCase):
 class ThePage(unittest.TestCase):
     def test_a_purchase_opens_only_where_the_app_serves_the_page(self):
         self.assertIn('''attr: (e, i) => SET_MODE === "save" ? ' class="pickable''', PAGE)
-        self.assertIn('T("ref.need_app")', PAGE)
+        self.assertNotIn('SET_MODE === "read"', PAGE)                    # a page opened from disk is not drawn (GATE)
 
     def test_it_looks_first_and_writes_through_the_app(self):
         self.assertIn('const refCall = body => appPost("api/refile", body);', PAGE)

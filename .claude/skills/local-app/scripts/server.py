@@ -31,8 +31,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /                   the built dashboard, the static file it is
   GET  /panel              the monthly panel: Bring · Import · Questions · Result (panel.py)
   GET  /open               where the app opens (app.py, at launch and from the Dock): a redirect to the
-                           panel when panel.current_step says something is left to do, to the dashboard
-                           when it says done; a folder not set up goes to /panel, which is the setup
+                           panel when panel.import_waits says the month's import waits for the user, to
+                           the dashboard otherwise; a folder not set up goes to /panel, which is the setup
   GET  /api/status         status.run()                 the panel's rows
   GET  /api/questions      confirm.run()                the open items, numbered as confirm sees them
   POST /api/import         update.run(write=…)          starts the import as a job; lines on /api/events. Without
@@ -48,7 +48,9 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         (identify.py), in the background when not yet read
   GET  /api/identified     identify.inbox(read=False)   how many files in inbox/ are still being read
   POST /api/identify       identify.choose(file, choice) {"file", "choice": "doc:<key>" | "ask"}: the
-                                                        user's answer for a file nothing names
+                                                        user's answer for a file nothing names; or
+                                                        {"account", "choice": <key> | "new" | "ask"}: whether an
+                                                        account a broker's file lists is one typed by hand
   POST /api/trash          trash.run(file)              {"file"}: one file out of inbox/, into the computer's
                                                         Trash (Remove, beside every file the panel and
                                                         the setup list); 409 while something is running
@@ -61,10 +63,19 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                            closed or opened again, from the dashboard's Accounts page; without "write" a look only
   POST /api/account/notmine not_mine.run(key, write) {"key", "write"?}: an account a broker's file lists said to be
                            somebody else's money, from the Accounts page; without "write" a look only
+  GET  /api/account/kinds  typed_account.choices()      the kinds of account the Accounts page can add by hand, each with
+                                                        what its money is for, and the purposes
+  POST /api/account/add    typed_account.add(…, write)  {"inst", "name", "kind", "role"?, "balance"?}: an account no file
+                                                        shows; answers when it is written
+  POST /api/account/remove typed_account.remove(key, write) {"key", "write"?}: an account typed by mistake, taken out;
+                                                        without "write" a look only
   POST /api/setting        setting.run(key, value, reset, write) one of the user's numbers (settings.py), from the
                                                         dashboard's Settings page; answers when it is written
   POST /api/lang           {"lang": "en" | "zh" | "fr"…}         Settings › Language on the dashboard: written where the panel
                                                         keeps its own (.firetoad/settings.json), so both follow
+  POST /api/view           {"view": "p=set&ym=…"}       where the reader was on the dashboard, kept in
+                                                        .firetoad/settings.json and put into the page the next
+                                                        launch serves (App.with_view)
   POST /api/open-log       —                            shows the app's log in the file manager
   GET  /api/setup          wizard.state()               the setup screens, drafted from inbox/ (demo folders)
   POST /api/setup          wizard.apply(answers, write) the answers file, scaffold, rebuild, first import (a job)
@@ -86,6 +97,7 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /api/data           rebuild.derive               what the dashboard is built with, but its words: the page
                                                         takes it after a change and draws itself again in place
   GET  /api/events         server-sent events of the running job: line / done
+  GET  /api/done           panel.done_now                the end of the import just run, said on step 2
   GET  /api/job            the running or last job: its lines so far and, when done, its result
   GET  /api/ping           keeps the server alive
 
@@ -119,6 +131,7 @@ import ai  # noqa: E402  a model, by choice
 import balance  # noqa: E402
 import close_account  # noqa: E402  an account closed, or opened again
 import not_mine  # noqa: E402  an account a broker's file lists that is not the user's money
+import typed_account  # noqa: E402  an account typed by hand, added or taken out
 import confirm  # noqa: E402
 import fetch  # noqa: E402  find_root
 import jlock  # noqa: E402  one writer at a time, both doors
@@ -310,9 +323,11 @@ class App:
     def opens_on(self, q=None):
         """Where the app opens, as a path under the token (2026-12-04: a user with
         nothing to do was shown the panel's Done view, last month's import, at every launch).
-        The panel when something is left to do, the dashboard when nothing is — and "something
-        to do" is the panel's own judgement, panel.current_step on the same status and questions
-        /panel draws from; nothing here decides it a second time. Two things go to /panel
+        The panel when the month's import waits for the user, the dashboard otherwise — and
+        that is the panel's own judgement (panel.import_waits: files in inbox/ to import, or the
+        import day come with something left to do, current_step on the same status and
+        questions /panel draws from); nothing here decides it a second time. Mid-month the app
+        opens on the dashboard (2026-12-19, the maintainer: the import is once a month). Two things go to /panel
         whatever it says: a folder not set up, where /panel is the setup (or, after Skip, sends
         on to the empty dashboard); and a launch with a line of its own to say — the folder's
         data newer than the app, or its copy of the tool not the app's (panel.tool_notice) —
@@ -324,9 +339,15 @@ class App:
             return "/panel"
         if not self.notice_said and panel.tool_notice("en", self.tool):
             return "/panel"
-        if panel.current_step(self.do_status(), self.do_questions()) != 5:
+        if self.import_waits():
             return "/panel"
         return "/?lang=" + self.lang(q)
+
+    def import_waits(self):
+        """Whether the month's import waits for the user (panel.import_waits): where the app
+        opens, and the mark beside "Monthly import" on the dashboard (with_view)."""
+        st = self.do_status()
+        return panel.import_waits(self.root, st, self.do_questions())
 
     def dressed(self, page, lang):
         """A page as it is sent: the launch's toast (launch_toast) and the bug flag (panel.bug_flag)
@@ -497,7 +518,18 @@ class App:
             raise ValueError("file and a choice (doc:<key> or ask) are needed")
         r = identify.choose(self.root, str(file), choice)
         log.info("identify %s: %s", r["name"], choice)
+        self.look = None                        # a look before the answer no longer holds
         return {k: r[k] for k in ("name", "key", "label", "by")}
+
+    def do_same_account(self, account, choice):
+        """Whether an account a broker's file lists is one typed by hand: its key, new, or ask
+        (take the answer back). Kept with the file; the import writes it (add_account.py)."""
+        if not isinstance(account, str) or not account or not isinstance(choice, str):
+            raise ValueError("account and a choice (a typed account's key, new or ask) are needed")
+        x = add_account.same_choice(self.root, account, choice)
+        self.look = None
+        log.info("an account a broker's file lists: %s", choice if choice in ("new", "ask") else "one typed by hand")
+        return {"account": x["id"], "choice": choice}
 
     def do_trash(self, file):
         """Remove, beside a file: it leaves inbox/ for the computer's Trash (trash.py). Not while
@@ -603,6 +635,13 @@ class App:
                     self.balance = {}             # said for this import, and written with it
                 return r
             return self.start_job("import", True, run)
+        # A look already running is the one the page follows (2026-12-22, testing main 329ba79):
+        # the page left while it ran (the dashboard, then Monthly import) or loaded again, and its
+        # second look was refused with 409, the page held on "Checking the files…" for good. A
+        # look with a balance said is a new look, and waits as any other run.
+        job = self.job
+        if balance is None and job is not None and not job.done.is_set() and job.verb == "import" and not job.write:
+            return job, None
         fp = self.look_fp()
 
         def look(say):
@@ -681,113 +720,75 @@ class App:
                               lambda say: verbs.public(add_account.run(self.root, file=os.path.basename(str(file)), choice=choice,
                                                                        write=True, say=say)))
 
+    def _write_now(self, verb, what, run):
+        """One small write the dashboard waits for: `run()` under the lock, answered when it is
+        written and the page rebuilt — a second or two — because the page that asked has to know
+        whether to keep what it shows. Returns (result, busy): busy names what holds the lock."""
+        if self.job is not None and not self.job.done.is_set():
+            return None, self.job.verb
+        if self.tool and self.tool.get("state") == "newer":
+            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        held = self.lock.acquire(verb)
+        if held:
+            return None, held
+        try:
+            res = run()
+        finally:
+            self.lock.release()
+        log.info("%s: %s", what, "written" if res.get("written") else "refused")
+        return res, None
+
     def do_skip(self, month, undo=False):
         """Leave a month out of a usual month, or count it again, from the Year page's chart
-        (skip_month.py). Answers when it is written and the page rebuilt, like a setting.
-        Returns (result, busy): busy names what holds the lock."""
+        (skip_month.py)."""
         if not month:
             raise ValueError("a month is needed")
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("skip")
-        if held:
-            return None, held
-        try:
-            res = skip_month.run(self.root, str(month), undo=bool(undo), write=True)
-        finally:
-            self.lock.release()
-        log.info("skip month %s: %s", month, "written" if res.get("written") else "refused")
-        return res, None
+        return self._write_now("skip", f"skip month {month}",
+                               lambda: skip_month.run(self.root, str(month), undo=bool(undo), write=True))
 
     def do_setting(self, key, value, reset=False):
-        """One of the user's numbers, changed from the dashboard (FINANCE.md §8e). Unlike the
-        other writes it answers only when the value is written and the page rebuilt — a second or
-        two — because the page that asked has already shown the new number and needs to know
-        whether to keep it. Returns (result, busy): busy names what holds the lock."""
+        """One of the user's numbers, changed from the dashboard (FINANCE.md §8e)."""
         if not key:
             raise ValueError("a setting's key is needed")
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("setting")
-        if held:
-            return None, held
-        try:
-            res = setting.run(self.root, str(key), value, reset=bool(reset), write=True)
-        finally:
-            self.lock.release()
-        log.info("setting %s: %s", key, "written" if res.get("written") else "refused")
-        return res, None
+        return self._write_now("setting", f"setting {key}",
+                               lambda: setting.run(self.root, str(key), value, reset=bool(reset), write=True))
 
+    # An account changed from the dashboard's Accounts page. Without `write` each is a look only —
+    # what net worth or the portfolio would do, or the code of why it is refused — and takes no lock.
     def do_close(self, key, date=None, reopen=False, write=False):
-        """An account closed or opened again, from the dashboard's Accounts page (FINANCE.md §8a).
-        Without `write` it is a look only: the last balance, the net worth before and after, or
-        the code of why it is refused, and no lock is taken. With it, shaped like do_setting:
-        answered when the day is written and the page rebuilt. Returns (result, busy)."""
+        """An account closed or opened again (close_account.py, FINANCE.md §8a)."""
         if not key:
             raise ValueError("an account's key is needed")
-        if not write:
-            return close_account.run(self.root, str(key), date=date or None, reopen=bool(reopen)), None
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("close")
-        if held:
-            return None, held
-        try:
-            res = close_account.run(self.root, str(key), date=date or None, reopen=bool(reopen), write=True)
-        finally:
-            self.lock.release()
-        log.info("account %s %s: %s", key, "reopened" if reopen else "closed", "written" if res.get("written") else "refused")
-        return res, None
+        run = lambda: close_account.run(self.root, str(key), date=date or None, reopen=bool(reopen), write=bool(write))
+        return self._write_now("close", f"account {key} {'reopened' if reopen else 'closed'}", run) if write else (run(), None)
 
     def do_not_mine(self, key, write=False):
-        """An account a broker's file lists, said to be somebody else's money (not_mine.py), from the
-        dashboard's Accounts page. Shaped like do_close: without `write` a look only."""
+        """An account a broker's file lists, said to be somebody else's money (not_mine.py)."""
         if not key:
             raise ValueError("an account's key is needed")
-        if not write:
-            return not_mine.run(self.root, str(key)), None
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("not mine")
-        if held:
-            return None, held
-        try:
-            res = not_mine.run(self.root, str(key), write=True)
-        finally:
-            self.lock.release()
-        log.info("account %s not mine: %s", key, "written" if res.get("written") else "refused")
-        return res, None
+        run = lambda: not_mine.run(self.root, str(key), write=bool(write))
+        return self._write_now("not mine", f"account {key} not mine", run) if write else (run(), None)
 
     def do_role(self, key, role, write=False):
-        """What an account's money is for, changed from the dashboard's Accounts page
-        (set_role.py). Shaped like do_close: without `write` a look only — the portfolio, the
-        money set aside and the FIRE progress before and after — and no lock taken; with it,
-        answered when the purpose is written and the page rebuilt. Returns (result, busy)."""
+        """What an account's money is for (set_role.py): the look is the portfolio, the money set
+        aside and the FIRE progress before and after."""
         if not key or not role:
             raise ValueError("an account's key and a purpose are needed")
-        if not write:
-            return set_role.run(self.root, str(key), str(role)), None
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
-        held = self.lock.acquire("role")
-        if held:
-            return None, held
-        try:
-            res = set_role.run(self.root, str(key), str(role), write=True)
-        finally:
-            self.lock.release()
-        log.info("account %s purpose %s: %s", key, role, "written" if res.get("written") else "refused")
-        return res, None
+        run = lambda: set_role.run(self.root, str(key), str(role), write=bool(write))
+        return self._write_now("role", f"account {key} purpose {role}", run) if write else (run(), None)
+
+    def do_add_typed(self, body):
+        """An account no file shows, typed by the user (typed_account.py)."""
+        return self._write_now("add an account", "account typed",
+                               lambda: typed_account.add(self.root, body.get("inst"), body.get("name"), body.get("kind"),
+                                                         role=body.get("role"), balance=body.get("balance"), write=True))
+
+    def do_remove_typed(self, key, write=False):
+        """An account typed by mistake, taken out (typed_account.py)."""
+        if not key:
+            raise ValueError("an account's key is needed")
+        run = lambda: typed_account.remove(self.root, str(key), write=bool(write))
+        return self._write_now("remove an account", f"account {key} removed", run) if write else (run(), None)
 
     def save_inbox(self, parts):
         """Files dropped on the panel: into inbox/ under their own (base)names. A file already
@@ -801,7 +802,7 @@ class App:
         for name, data in parts:
             name = safe_name(name)
             if not name:
-                out.append({"name": name, "state": "refused", "why": "no usable filename"}); continue
+                out.append({"name": name, "state": "refused", "code": "name", "why": "no usable filename"}); continue
             if not identify.accepted(name):
                 # a kind nothing here reads never reaches inbox/ (identify.ACCEPTS); `code` is for
                 # the page to say it in the user's language
@@ -811,7 +812,8 @@ class App:
             if os.path.exists(dest):
                 if open(dest, "rb").read() == data:
                     out.append({"name": name, "state": "already there", "label": identify.identify(self.root, dest, read=False)["label"]}); continue
-                out.append({"name": name, "state": "refused", "why": "a different file of that name is already in inbox"}); continue
+                out.append({"name": name, "state": "refused", "code": "same_name",
+                            "why": "a different file of that name is already in inbox"}); continue
             with open(dest, "wb") as fh:
                 fh.write(data)
             r = identify.identify(self.root, dest, read=False)
@@ -1048,6 +1050,57 @@ class App:
         log.info("setup %s", "skipped" if skip else "asked for again")
         return {"skipped": skip}
 
+    # Where the reader was on the dashboard — the page, the month, the sidebar folded, the ages on
+    # Drawdown (2026-12-18). The page keeps it in its address and in the browser's storage, and a
+    # browser keeps that storage per address: the app takes a free port at every launch, so every
+    # launch was a new address and opened on Home. So the app keeps it, under "view" in
+    # .firetoad/settings.json, as the page wrote it (its own "#…" string, without the #), and puts
+    # it into the dashboard as it is sent (with_view). Not data: findata/ is not touched.
+    VIEW = re.compile(r"[A-Za-z0-9_.~*'()!%=&-]{0,4000}")
+
+    def view(self):
+        try:
+            with open(self._settings_file(), encoding="utf-8") as fh:
+                v = json.load(fh).get("view")
+        except (OSError, ValueError, AttributeError):
+            return ""
+        return v if isinstance(v, str) and self.VIEW.fullmatch(v) else ""
+
+    def do_view(self, view):
+        if not isinstance(view, str) or not self.VIEW.fullmatch(view):
+            raise ValueError("view must be the page's own address state, at most 4000 characters")
+        if view == self.view():
+            return {"view": view}
+        sp = self._settings_file()
+        try:
+            with open(sp, encoding="utf-8") as fh:
+                allset = json.load(fh)
+        except (OSError, ValueError):
+            allset = {}
+        allset["view"] = view
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        tmp = sp + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(allset, fh, indent=2, ensure_ascii=False)
+        layout.replace(tmp, sp)
+        return {"view": view}
+
+    def with_view(self, page):
+        """The dashboard as it is sent, with the view kept last time before its first script, and
+        whether the month's import waits (import_waits), which marks "Monthly import"."""
+        html = page.decode("utf-8") if isinstance(page, bytes) else page
+        at = html.find("<script")
+        v = self.view()
+        try:
+            due = self.import_waits()
+        except Exception:                       # the mark is a hint: a folder it cannot read has none
+            log.exception("import_waits")
+            due = False
+        if at < 0 or not (v or due):
+            return page
+        said = ("window.FIRETOAD_VIEW = " + json.dumps(v) + ";" if v else "") + ("window.FIRETOAD_DUE = true;" if due else "")
+        return html[:at] + "<script>" + said + "</script>\n" + html[at:]
+
     def do_setup(self, answers):
         if not isinstance(answers, dict):
             raise ValueError("answers has to be an object")
@@ -1203,7 +1256,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 # browser. The page never has the choice built in (DESIGN.md §5b″).
                 if not languages.known(q.get("lang", [None])[0]):
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
-                return self._send(200, app.dressed(open(p, "rb").read(), q["lang"][0]))
+                return self._send(200, app.dressed(app.with_view(open(p, "rb").read()), q["lang"][0]))
             if path == "/open":
                 return self._send(302, b"", extra=(("Location", app.base + app.opens_on(q)),))
             if path == "/panel" and app.is_demo():
@@ -1242,6 +1295,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not look:
                     return self._json(409, False, {"type": "NoLook", "text": "the folder changed since the look: look again"}, t0)
                 return self._json(200, True, panel.qdata(look.get("questions"), app.lang(q), panel.doc_names(app.root), app.root), t0)
+            if path == "/api/done":
+                # the end of the import just run, said on its own step (panel.done_now)
+                lang = app.lang(q)
+                return self._json(200, True, {"head": panel.done_now(lang, app.root, app.do_status(), app.last_import(), app.base,
+                                                                      app.job.public() if app.job else None)}, t0)
             if path == "/api/job":
                 return self._json(200, True, app.job.public() if app.job else None, t0)
             if path == "/api/data":
@@ -1257,6 +1315,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_setup_state(), t0)
             if path == "/api/account":
                 return self._json(200, True, app.do_account_state(), t0)
+            if path == "/api/account/kinds":
+                return self._json(200, True, typed_account.choices(), t0)
             if path == "/api/identified":
                 return self._json(200, True, app.identified(), t0)
             if path == "/api/events":
@@ -1291,9 +1351,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
 
     # -- POST
+    def _wrote(self, answer, write, t0):
+        """The answer to one of App's small writes (_write_now), or to the look before it: busy is
+        a 409, a write refused is a 400 with its reason and code, anything else is the result."""
+        res, busy = answer
+        if busy:
+            return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+        if write and not res.get("written"):
+            why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
+            return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
+                                           "tied": res.get("tied")}, t0)
+        return self._json(200, True, verbs.public(res), t0)
+
     def do_POST(self):
         app = self.app
-        path, _ = self._route()
+        path, q = self._route()
         if path is None:
             return self._not_found()
         t0 = time.monotonic()
@@ -1319,54 +1391,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif path == "/api/account":
                 job, busy = app.do_account(body.get("file"), body.get("choice"))
             elif path == "/api/setting":
-                res, busy = app.do_setting(body.get("key"), body.get("value"), body.get("reset", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_setting(body.get("key"), body.get("value"), body.get("reset", False)), True, t0)
             elif path == "/api/month/skip":
-                res, busy = app.do_skip(body.get("month"), body.get("undo", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_skip(body.get("month"), body.get("undo", False)), True, t0)
             elif path == "/api/account/close":
-                res, busy = app.do_close(body.get("key"), body.get("date"), body.get("reopen", False), body.get("write", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if body.get("write") and not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
-                                                   "tied": res.get("tied")}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_close(body.get("key"), body.get("date"), body.get("reopen", False),
+                                                body.get("write", False)), body.get("write"), t0)
             elif path == "/api/account/notmine":
-                res, busy = app.do_not_mine(body.get("key"), body.get("write", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if body.get("write") and not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused"),
-                                                   "tied": res.get("tied")}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_not_mine(body.get("key"), body.get("write", False)), body.get("write"), t0)
             elif path == "/api/account/role":
-                res, busy = app.do_role(body.get("key"), body.get("role"), body.get("write", False))
-                if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
-                if body.get("write") and not res.get("written"):
-                    why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not written")
-                    return self._json(400, False, {"type": "BadRequest", "text": why, "refused": res.get("refused")}, t0)
-                return self._json(200, True, verbs.public(res), t0)
+                return self._wrote(app.do_role(body.get("key"), body.get("role"), body.get("write", False)), body.get("write"), t0)
+            elif path == "/api/account/add":
+                return self._wrote(app.do_add_typed(body), True, t0)
+            elif path == "/api/account/remove":
+                return self._wrote(app.do_remove_typed(body.get("key"), body.get("write", False)), body.get("write"), t0)
+            elif path == "/api/view":
+                return self._json(200, True, app.do_view(body.get("view")), t0)
             elif path == "/api/lang":
                 if not languages.known(body.get("lang")):
                     raise ValueError("lang must be one of " + ", ".join(languages.CODES))
                 return self._json(200, True, {"lang": app.lang({"lang": [body["lang"]]})}, t0)
             elif path == "/api/inbox":
-                return self._json(200, True, app.save_inbox(body.get("files") or []), t0)
+                # each file with what became of it in the page's words (panel.upload_said)
+                lang = app.lang(q)
+                return self._json(200, True, [dict(f, said=panel.upload_said(lang, f)) for f in app.save_inbox(body.get("files") or [])], t0)
             elif path == "/api/identify":
+                if "account" in body:
+                    return self._json(200, True, app.do_same_account(body["account"], body.get("choice")), t0)
                 return self._json(200, True, app.do_identify(body.get("file"), body.get("choice")), t0)
             elif path == "/api/trash":
                 res, busy = app.do_trash(body.get("file"))
@@ -1397,7 +1448,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             else:
                 return self._not_found()
             if busy:
-                return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                # `said`: the same, in the app's language, for the page (panel.busy_said)
+                return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy,
+                                               "said": panel.busy_said(app.lang(), busy)}, t0)
             return self._json(202, True, job.public(), t0)
         except NotShown as e:
             return self._json(409, False, {"type": "NotShown", "text": str(e)}, t0)

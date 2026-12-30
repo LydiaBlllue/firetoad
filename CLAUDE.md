@@ -40,7 +40,8 @@ Every place money sits and every file that arrives is registered in
   on the page ("Income" for the ledger payroll lands in, "Spending", "Cash flow", "Repayments"
   for a counterparty's ledger); `ledger` names its CSV; `label` is what the Investing pages call
   it; `capture`, on an account read off a phone screenshot, says which app and page carries its
-  balance — the monthly import panel shows that line, so the user can take it without asking.
+  balance — the monthly import panel shows that line beside the account's typed balance, so the
+  user knows where to read it.
 - An account is shown by one name everywhere — its `name`, as typed and never translated, and
   the last four digits of its `id` ("Primary Chequing ·4471", `names.py` in the update-dashboard
   scripts). Spending rows, "complete to" and the statement gaps name an account by
@@ -84,7 +85,7 @@ The rest of `findata/`, and what each carries:
 | `returns.json` | a year a row since 1928: US stocks, T-bills, 10-year Treasuries and gold (Damodaran, NYU Stern) and US inflation (BLS CPI-U), fetched by the same `prices.py`; the Drawdown page replays the plan through it |
 | `foreign.json` | foreign-currency accounts; an empty list is the supported way to say there are none |
 | `imports.json`, `decisions.json` | one record per update — the files, what changed, what was noticed, what was decided without asking, what the user was asked; and the queue of items still waiting for the user to confirm, each with the default applied meanwhile |
-| `investment_history.json`, `networth_history.json` | one snapshot per import / one net-worth point per month |
+| `investment_history.json`, `networth_history.json` | one snapshot per import, with the accounts it measured and each one's value (`tracked.py`, FINANCE.md §7a) / one net-worth point per month |
 | `tasks.json`, `filings.json` | open tasks; which month each document was filed (checked against `archive/` by T2) |
 
 ⚠ `findata/` must not be renamed `data`: iCloud for Windows excludes any folder called `data`
@@ -111,15 +112,17 @@ The rules that follow, each with the checker that holds it:
 - **No back-edges.** Derived output is never an input: nothing reads `dashboards/` to learn a
   number. The page is the app's screen, and it may change data — but only by asking the app: one
   request to the script that owns the change (the table under *What the chat can change*), which
-  writes `findata/` and rebuilds. The page never writes a file itself (S15), and opened as a file
-  it only shows. Where the reader is — the open page, the month, a folded sidebar — is kept in
-  the browser, and is no data.
+  writes `findata/` and rebuilds. The page never writes a file itself (S15), and opened from disk
+  it is not drawn (DESIGN.md §4). Where the reader is — the open page, the month, a folded
+  sidebar — is kept in the page's address and, in the app, in `.firetoad/` (DESIGN.md §4); it is
+  no data.
 - **Access is by key, never by position.** `accounts.json` `key` is the join; the statement tag
   at the end of a ledger row points at the archive file; `filings.json` and `archive/` name each
   other (T2). Files may move, keys may not.
 - **The page opens with its data built in.** Constants are baked in at build time, so the file is
-  self-contained — it opens from disk, on the website and in a check with nothing running — and
-  every change to the data is a rebuild. Served by the app, the page takes the same values again
+  self-contained — it draws on the website and in a check with nothing running, and opened from
+  disk it shows only the line to open it in the app (DESIGN.md §4) — and every change to the data
+  is a rebuild. Served by the app, the page takes the same values again
   after a change it made (`GET /api/data`, `rebuild.derive`) and is drawn again where it is.
 - **Time is handled per layer**: facts by statement tag, history by update date, declarations by
   `asof` and the reason next to the value; derived has no time but "now".
@@ -150,8 +153,7 @@ report template are all in that file. **Do not work from memory.**
   for two accounts) or names a document nothing can read (a counterparty's ledger). Every door
   uses it — the import, preflight, the panel, `fetch.py`, the setup's reading — and each answer
   is kept in `.firetoad/identified.json` under the file's hash, so a file is read once and the
-  panel never reads a PDF itself (until 1.5.0 the panel went by the name alone, and listed a
-  user's 68 renamed files as not recognised while the import could name 47 of them). It also
+  panel never reads a PDF itself. It also
   fingerprints `inbox/` **and** `findata/` by content hash, because two different things move
   under a long run: a file *arrives* in inbox, or a file you already *read* changes behind you.
   The second cannot be grepped for — the file is right, the write is right, and the only thing
@@ -187,9 +189,10 @@ setup as screens (`setup/scripts/wizard.py`), the same answers the `setup` skill
 
 | the user wants to | the script | what it will not do |
 |---|---|---|
+| add an account no file shows, or take out one typed by mistake | `typed_account.py` (setup scripts) — a look first, then `--write` | add a home or a car, or remove an account a file has read (close it instead) |
 | set a balance no file carries | `balance.py` (update-dashboard scripts), by register key | an account with a ledger (D7) or a loan (D23) |
 | read a balance off a phone screenshot | read by eye, guided by the account's `capture` line, then `balance.py` as above (the app takes a typed balance) | write a number the user has not seen |
-| attach the first statement of an account typed at setup | `add_account.py` (setup scripts) `--attach KEY --write` or `--new --write` (an account a broker's file lists is not asked about: the import adds it as a long-term investment and says so) | choose for the user |
+| attach the first statement of an account typed at setup | `add_account.py` (setup scripts) `--attach KEY --write` or `--new --write` (an account a broker's file lists is not asked about: the import adds it as a long-term investment and says so — unless it may be one typed by hand: its files wait until the user says, `--same ID=KEY` or `--same ID=new`) | choose for the user |
 | take a known account's file of another kind (an OFX download for an account whose statements were PDFs) | `add_account.py --switch --file NAME --write`: that kind from now on; the import reads the file next, as any other | choose for the user |
 | take a file out of `inbox/` | `trash.py . "<file>"` — to the computer's Trash | delete for good, or touch `findata/` or `archive/` |
 | change the import day, planning spend, take-home, the broker amount or the everyday amount | `setting.py` (the table is `settings.py`, FINANCE.md §8e) | a value outside its row's range (D31) |

@@ -26,7 +26,7 @@ KEYS = ("fmt_ask", "fmt_ask_new", "fmt_yes", "fmt_done", "fmt_running", "why_new
         "attach_q", "file_not_removed", "attach_running", "attach_new_running", "attach_added", "bal_go", "bal_go0",
         "q_same_day1", "q_same_days", "q_same_day_acct", "q_same_day_acct_na", "q_do_money", "q_do_money_one",
         "ai_ask", "ai_ask1", "held_reopen", "h_closed", "tool_newer", "tool_migrate", "tool_differs",
-        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q", "none_waiting")
+        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q", "none_waiting", "capture_where")
 # spoken Chinese the app does not write (2026-12-18, the maintainer: 「一起改成正式说法」)
 SPOKEN = re.compile("读不了|只收|不认得|还付了|还有|吧|去检查|手填|拿不到")
 POINTERS = {"zh": re.compile("这个|那个|这种|那种|这些|那些|这几|那几|那天|该|(?<!因)此|其(?!他)|它"),
@@ -187,10 +187,14 @@ class NoScreenshotReading(unittest.TestCase):
     def test_nothing_reads_a_picture(self):
         # Claude reads a screenshot by eye: no reader in the tool, the chat's included, and none
         # bundled (2026-12-18, the maintainer: 「显然Claude 不需要。 claude 更智能」)
-        words = re.compile("ocr" + "mac|ocr" + r"\.py|text_" + "boxes|import " + r"ocr|Vision")
+        words = re.compile("ocr" + "mac|ocr" + r"\.py|text_" + "boxes|import " + r"ocr\b|Vision\b")
         found = []
+        # .claude/worktrees holds other sessions' checkouts of other branches (git ignores it):
+        # not this tool's code, and one made before 2026-12-18 still has the reader
+        other = os.path.join(_paths.ROOT, ".claude", "worktrees")
         for top in (".claude", "build", "tests", "tools", "templates/panel"):
-            for dp, _, fs in os.walk(os.path.join(_paths.ROOT, top)):
+            for dp, ds, fs in os.walk(os.path.join(_paths.ROOT, top)):
+                ds[:] = [d for d in ds if os.path.join(dp, d) != other]
                 for f in fs:
                     p = os.path.join(dp, f)
                     if f.endswith((".py", ".md", ".html")) and os.path.abspath(p) != os.path.abspath(__file__):
@@ -209,8 +213,8 @@ class ThePage(unittest.TestCase):
     def test_each_line_is_given_its_names(self):
         for said in ("fmtS(T.held_reopen, {acct:", "fmtS(T.bal_go, {amount:", "fmtS(T.ai_ask1, {merchant:",
                      "fmtS(T.q_same_day1, {date:", "fmtS(T.q_same_days, {dates:", "T.q_same_day_acct : T.q_same_day_acct_na, {acct:",
-                     "TN('q_do_money'", "fmtS(T.refused_format, {type: ext.toUpperCase()}", "fmtS(T.file_not_removed, {file:",
-                     "fmtS(T.fmt_running, {acct:", "fmtS(T.attach_running, {file: file, acct:", "fmtS(T.attach_new_running, {file:",
+                     "TN('q_do_money'", "fmtS(T.file_not_removed, {file:",
+                     "var names = {acct: box.getAttribute('data-acct')", "fmtS(T.fmt_running, names)", "fmtS(T.attach_running, {file: file, acct:", "fmtS(T.attach_new_running, {file:",
                      "fmtS(T.attach_added, {acct:", "fmtS(T.refresh_running, {folder:"):
             self.assertIn(said, self.page)
         for bare in ("esc(T.held_reopen)", "esc(T.bal_go)", "T.ai_ask1 :", "esc(T.q_same_day_acct)",
@@ -219,7 +223,7 @@ class ThePage(unittest.TestCase):
 
     def test_new_names_reach_the_page(self):
         js = strings.js_strings("zh")
-        for k in ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "refused_format_na", "q_do_money_one"):
+        for k in ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "q_do_money_one"):
             self.assertIn(k, js, k)
 
 

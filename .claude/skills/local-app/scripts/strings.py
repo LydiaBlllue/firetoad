@@ -42,6 +42,7 @@ S = {
                          "zh": "登录 {bank} 网上银行 → 对账单（Statements）→ 下载上月的 PDF，然后拖到下方。文件名不限。", "fr": "Connectez-vous aux services bancaires en ligne de {bank} → Statements → téléchargez le PDF du mois dernier, puis déposez-le ci-dessous. Le nom du fichier n’a pas d’importance."},
     "how_tail": {"en": "Then drop it below. Any file name will do.", "zh": "然后拖到下方。文件名不限。", "fr": "Puis déposez-le ci-dessous. Le nom du fichier n’a pas d’importance."},
     "other_balances": {"en": "Balances you type by hand ({n})", "zh": "手动填写的余额（{n} 个）", "fr": "Soldes saisis à la main ({n})"},
+    "capture_where": {"en": "The balance is shown in: {where}", "zh": "余额查看位置：{where}", "fr": "Solde affiché dans : {where}"},
     "asof": {"en": "as of {date}", "zh": "截至 {date}", "fr": "au {date}"},
     "never": {"en": "never", "zh": "从未", "fr": "jamais"},
     "amount_ph": {"en": "the amount the app shows", "zh": "App 中显示的金额", "fr": "le montant affiché dans l’application"},
@@ -88,6 +89,19 @@ S = {
     "export_new": {"en": "New account {name}: imported as a long-term investment. You can change what it is for on the Accounts page.",
                    "zh": "新账户 {name}：导入时计为长期投资，之后可在「账户」页更改用途。",
                    "fr": "Nouveau compte {name} : importé comme placement à long terme. Vous pouvez changer son usage dans la page Comptes."},
+    # an account a broker's file lists that may be one typed by hand (panel.same_ask, 2026-12-27)
+    "same_h": {"en": "Confirm the account", "zh": "请确认账户", "fr": "Confirmez le compte"},
+    "same_q": {"en": "{doc} lists {name}. Is {name} the same account as {typed}, typed by hand?", "zh": "{doc}列有 {name}。是否为手动录入的 {typed}？", "fr": "{doc} contient {name}. {name} et {typed}, saisi à la main, sont-ils le même compte ?"},
+    "same_q_of": {"en": "{doc} lists {name}. Is {name} one of the accounts typed by hand: {typed}?", "zh": "{doc}列有 {name}。是否为手动录入的 {typed} 中的一个？", "fr": "{doc} contient {name}. {name} est-il l’un des comptes saisis à la main : {typed} ?"},
+    "same_q_worth": {"en": "{doc} lists {name}, worth {worth}. Is {name} the same account as {typed}, typed by hand?", "zh": "{doc}列有 {name}，市值 {worth}。是否为手动录入的 {typed}？", "fr": "{doc} contient {name}, d’une valeur de {worth}. {name} et {typed}, saisi à la main, sont-ils le même compte ?"},
+    "same_q_of_worth": {"en": "{doc} lists {name}, worth {worth}. Is {name} one of the accounts typed by hand: {typed}?", "zh": "{doc}列有 {name}，市值 {worth}。是否为手动录入的 {typed} 中的一个？", "fr": "{doc} contient {name}, d’une valeur de {worth}. {name} est-il l’un des comptes saisis à la main : {typed} ?"},
+    "same_acct": {"en": "{acct} ({amount})", "zh": "{acct}（{amount}）", "fr": "{acct} ({amount})"},
+    "same_yes": {"en": "Yes, update {acct}", "zh": "是，更新 {acct}", "fr": "Oui, mettre à jour {acct}"},
+    "same_no": {"en": "No, add a new account", "zh": "不是，添加新账户", "fr": "Non, ajouter un nouveau compte"},
+    "same_set": {"en": "{name} will update {acct}, typed by hand: {before} → {after}.", "zh": "{name} 将更新手动录入的 {acct}：{before} → {after}。", "fr": "{name} mettra à jour {acct}, saisi à la main : {before} → {after}."},
+    "same_set_na": {"en": "{name} will update {acct}, typed by hand.", "zh": "{name} 将更新手动录入的 {acct}。", "fr": "{name} mettra à jour {acct}, saisi à la main."},
+    "same_change": {"en": "Change", "zh": "更改", "fr": "Modifier"},
+    "same_wait": {"en": "Waiting for the account {name} to be confirmed.", "zh": "确认 {name} 的账户后导入。", "fr": "En attente de la confirmation du compte {name}."},
     "attach_added": {"en": "Added {acct} as a new account. {acct} statements import as usual from now on.", "zh": "已添加新账户 {acct}，今后 {acct} 的对账单将照常导入。", "fr": "{acct} ajouté comme nouveau compte. Les relevés de {acct} s’importeront normalement dorénavant."},
     "attach_next": {"en": "Continue", "zh": "继续", "fr": "Continuer"},
     "saved": {"en": "saved", "zh": "已保存", "fr": "enregistré"},
@@ -95,6 +109,9 @@ S = {
     "refused": {"en": "refused", "zh": "未添加", "fr": "refusé"},
     # a file of a kind nothing reads, refused at the upload (identify.ACCEPTS, 2026-12-10)
     "refused_format": {"en": "FIRE Toad cannot read {type} files. FIRE Toad reads PDF, CSV and OFX files.", "zh": "无法读取 {type} 文件。仅支持 PDF、CSV 和 OFX 文件。", "fr": "FIRE Toad ne lit pas les fichiers {type}. FIRE Toad lit les fichiers PDF, CSV et OFX."},
+    # (2026-12-26: these two were said in English on every page)
+    "refused_same_name": {"en": "a different file named {file} is already added. Rename the new file and add it again.", "zh": "已有同名但内容不同的文件 {file}。请将新文件改名后重新添加。", "fr": "un autre fichier nommé {file} est déjà ajouté. Renommez le nouveau fichier, puis ajoutez-le de nouveau."},
+    "refused_name": {"en": "the file name cannot be used. Rename the file and add it again.", "zh": "文件名无法使用。请将文件改名后重新添加。", "fr": "le nom du fichier ne peut pas être utilisé. Renommez le fichier, puis ajoutez-le de nouveau."},
     "refused_format_na": {"en": "FIRE Toad cannot read {file}. FIRE Toad reads PDF, CSV and OFX files.", "zh": "无法读取 {file}。仅支持 PDF、CSV 和 OFX 文件。", "fr": "FIRE Toad ne lit pas {file}. FIRE Toad lit les fichiers PDF, CSV et OFX."},
     # — step 3
     "dry": {"en": "See what would happen", "zh": "预览导入结果", "fr": "Aperçu de l’importation"},
@@ -107,8 +124,19 @@ S = {
     "go_done": {"en": "The page is rebuilt.", "zh": "页面已重建。", "fr": "La page a été régénérée."},
     "go_failed": {"en": "the import failed and nothing was written; the lines say why", "zh": "导入失败，未写入任何内容；原因见上方", "fr": "l’importation a échoué et rien n’a été enregistré ; les lignes en indiquent la raison"},
     "failed_lines": {"en": "that failed; the lines say where", "zh": "操作失败；详情见上方", "fr": "échec ; les lignes indiquent où"},
-    "running_busy": {"en": "{verb} is running — the lines below follow it.", "zh": "正在进行：{verb}，进度见下方。", "fr": "{verb} : en cours — les lignes ci-dessous suivent sa progression."},
-    "held": {"en": "{verb} is running elsewhere (since {since}); wait for it.", "zh": "另一处正在进行：{verb}（自 {since} 起），请等待完成。", "fr": "{verb} : en cours ailleurs (depuis {since}) ; attendez la fin."},
+    "running_busy": {"en": "Running: {verb}. The lines below follow it.", "zh": "正在进行：{verb}，进度见下方。", "fr": "En cours : {verb}. Les lignes ci-dessous suivent sa progression."},
+    "busy_wait": {"en": "Still running: {verb}. Try again when it has finished.", "zh": "{verb}尚未完成，请在完成后重试。", "fr": "Toujours en cours : {verb}. Réessayez une fois terminé."},
+    "verb_look": {"en": "checking the files", "zh": "文件检查", "fr": "vérification des fichiers"},
+    "verb_import": {"en": "the import", "zh": "导入", "fr": "importation"},
+    "verb_answers": {"en": "saving the answers", "zh": "回答保存", "fr": "enregistrement des réponses"},
+    "verb_balance": {"en": "saving the balance", "zh": "余额保存", "fr": "enregistrement du solde"},
+    "verb_account": {"en": "adding the account", "zh": "账户添加", "fr": "ajout du compte"},
+    "verb_setup": {"en": "the setup", "zh": "建账", "fr": "configuration"},
+    "verb_suggest": {"en": "AI suggestions", "zh": "AI 建议", "fr": "suggestions de l’IA"},
+    "verb_sync": {"en": "updating the program", "zh": "程序更新", "fr": "mise à jour du programme"},
+    "verb_rebuild": {"en": "rebuilding the dashboard", "zh": "看板重建", "fr": "reconstruction du tableau de bord"},
+    "verb_other": {"en": "another task", "zh": "另一项操作", "fr": "une autre opération"},
+    "held": {"en": "Running elsewhere: {verb} (since {since}). Wait for it to finish.", "zh": "另一处正在进行：{verb}（自 {since} 起），请等待完成。", "fr": "En cours ailleurs : {verb} (depuis {since}). Attendez la fin."},
     # — step 3's result card (drawn from the import's summary, never from its lines)
     "r_dry_h": {"en": "This will be added", "zh": "将要添加的内容", "fr": "Ce qui sera ajouté"},
     "r_done_h": {"en": "Done", "zh": "已完成", "fr": "Terminé"},
@@ -117,6 +145,8 @@ S = {
     "r_counts": {"en": "In them", "zh": "包含", "fr": "Contenu"},
     "c_statements_one": {"en": "{n} statement", "zh": "{n} 份对账单", "fr": "{n} relevé"},
     "c_statements_many": {"en": "{n} statements", "zh": "{n} 份对账单", "fr": "{n} relevés"},
+    "c_statements_again_one": {"en": "{n} statement imported before, nothing recorded twice", "zh": "{n} 份已导入过的对账单，不会重复记账", "fr": "{n} relevé déjà importé, rien d’inscrit deux fois"},
+    "c_statements_again_many": {"en": "{n} statements imported before, nothing recorded twice", "zh": "{n} 份已导入过的对账单，不会重复记账", "fr": "{n} relevés déjà importés, rien d’inscrit deux fois"},
     "c_ledger rows": {"en": "{n} account rows", "zh": "{n} 行账户流水", "fr": "{n} lignes de compte"},
     "c_purchases": {"en": "{n} purchases", "zh": "{n} 笔消费", "fr": "{n} achats"},
     "c_refunds_one": {"en": "{n} refund", "zh": "{n} 笔退款", "fr": "{n} remboursement"},
@@ -287,8 +317,7 @@ S = {
     "v_step": {"en": "Step {i} of {n}: {name}", "zh": "第 {i} 步，共 {n} 步：{name}", "fr": "Étape {i} sur {n} : {name}"},
     # the three steps by name: the line above the card says which one this is (the bar has no words)
     "v_name_1": {"en": "Get the files", "zh": "获取文件", "fr": "Obtenir les fichiers"},
-    "v_name_2": {"en": "Check", "zh": "检查", "fr": "Vérifier"},
-    "v_name_3": {"en": "Done", "zh": "完成", "fr": "Terminé"},
+    "v_name_2": {"en": "Check and import", "zh": "检查并导入", "fr": "Vérifier et importer"},
     # step 1's button: it opens step 2, which looks at the files before anything is written
     "v1_h": {"en": "Get this month's files", "zh": "获取本月文件", "fr": "Obtenir les fichiers du mois"},
     "v1_s": {"en": "Download these from your bank, then drop them below.", "zh": "从银行下载以下文件，然后拖到下方。", "fr": "Téléchargez-les auprès de votre banque, puis déposez-les ci-dessous."},
@@ -333,6 +362,7 @@ S = {
     "need_missing": {"en": "Missing {what}", "zh": "缺少 {what}", "fr": "Manquant\u202f: {what}"},
     "file_asks": {"en": "Which account?", "zh": "请选择账户", "fr": "Quel compte\u202f?"},
     "file_never": {"en": "Will not be imported", "zh": "不会导入", "fr": "Ne sera pas importé"},
+    "file_already": {"en": "Imported before (statement to {date}); nothing is recorded twice.", "zh": "已导入过（截至 {date}的对账单），不会重复记账。", "fr": "Déjà importé (relevé jusqu’au {date}) ; rien n’est inscrit deux fois."},
     "file_never_bin": {"en": "It goes to the Trash after the import.", "zh": "导入后将移到废纸篓。", "fr": "Il ira à la corbeille après l’import."},
     "file_later": {"en": "Cannot be read yet", "zh": "暂时无法读取", "fr": "Illisible pour l’instant"},
     "done_binned": {"en": "Moved to the Trash, as they cannot be imported: {files}.",
@@ -456,6 +486,8 @@ HOLD = {
     # a statement that runs past the day its account was closed (live.py): the panel puts the two
     # ways on beside it, held_reopen and file_remove
     "h_closed": {"en": "{acct} is closed, but a statement for {acct} was dropped in.", "zh": "{acct} 已停用，但收到了 {acct} 的对账单。", "fr": "{acct} est fermé, mais un relevé de {acct} a été déposé."},
+    # a broker's file that lists an account that may be one typed by hand: said in step 1, beside it
+    "h_same_account": {"en": "{file} lists {acct}. Confirm in step 1 whether {acct} is an account typed by hand.", "zh": "{file} 列有 {acct}，请在第 1 步确认 {acct} 是否为手动录入的账户。", "fr": "{file} contient {acct}. Confirmez à l’étape 1 si {acct} est un compte saisi à la main."},
     "s_needs_balance": {"en": "The {doc} download has no running balance for {acct}. Enter the balance your banking app shows.",
                         "zh": "{doc}下载文件没有{acct}的余额。请填写网上银行显示的当前余额。", "fr": "Le téléchargement {doc} ne contient pas de solde progressif pour {acct}. Entrez le solde qu’affiche votre application bancaire."},
     "s_export_accounts_one": {"en": "{file} contains {n} account the import could not add ({ids}).",
@@ -482,6 +514,8 @@ S.update({
     "src_to": {"en": "{acct} statement to {date}", "zh": "{acct} 对账单（截至 {date}）", "fr": "Relevé {acct} jusqu’au {date}"},
     "src_to2": {"en": "{acct} statement to {date}, {date2}", "zh": "{acct} 对账单（截至 {date}），{date2}",
                 "fr": "Relevé {acct} jusqu’au {date}, {date2}"},
+    "src_again": {"en": " (filed before)", "zh": "（曾提交过）", "fr": " (déjà déposé)"},
+    "src_to_again": {"en": "{acct} statement to {date} (filed before)", "zh": "{acct} 对账单（截至 {date}，曾提交过）", "fr": "Relevé {acct} jusqu’au {date} (déjà déposé)"},
     # Finder's names for the home folders, as a notification says where the folder was made
     "finder_Documents": {"en": "Documents", "zh": "文稿", "fr": "Documents"},
     "finder_Desktop": {"en": "Desktop", "zh": "桌面", "fr": "Bureau"},
@@ -579,7 +613,7 @@ def full_stop(lang):
 
 # The strings the page needs after load (progress hints, prompts): each key once
 # (tests/test_panel_words.py).
-JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
+JS_KEYS = ("open_dash", "r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_statements", "c_ledger rows", "c_purchases", "c_refunds",
         "r_by_hand", "r_later", "fmt_done", "fmt_go", "r_untyped", "r_unknown", "r_unknown_ask", "r_stopped", "r_nothing_written", "bal_ask", "bal_go", "bal_bad",
         "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
         "r_raw",
@@ -591,7 +625,7 @@ JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_state
         "q_left_small", "q_left_unsure", "q_left_money", "q_do_money", "q_do_small", "q_finish",
         "tab_newer", "tab_closed", "q_paid1", "q_paid1_na", "q_paidn", "q_paidn_na", "q_into", "q_out_of", "q_for_now", "q_ask_buy", "q_ask_for", "q_same_day1", "in_ledger",
         "dry_stop", "dry_plan", "v2_h", "v2_none_h", "v2_run", "v2_done", "go_running", "go_busy", "go_done", "go_failed",
-        "failed_lines", "saving", "not_saved", "saved", "already", "refused", "refused_format",
+        "failed_lines", "saving", "not_saved",
         "refresh_running", "refresh_done", "refresh_failed",
         "ai_ask", "ai_ask1", "ai_turn_on", "ai_not_now", "ai_nothing_sent", "ai_asking", "ai_sug",
         "ai_fail_key", "ai_fail_credit", "ai_fail_busy", "ai_fail_network", "ai_fail_closed", "ai_fail_error", "ai_fail_cut", "ai_fail_go_on", "ai_fail_go_on_cut", "ai_again",
@@ -600,7 +634,8 @@ JS_KEYS = ("r_dry_h", "r_done_h", "r_files", "r_none_read", "r_counts", "c_state
         "attach_q", "attach_new", "attach_go", "ask_saving",
         "attach_running", "attach_done", "attach_done_none", "attach_later", "attach_added", "attach_next",
         "q_pay_stub_next", "save")
-JS_KEYS += ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "refused_format_na")
+JS_KEYS += ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na")
+JS_KEYS += ("src_again", "src_to_again", "c_statements_again")
 JS_KEYS += ("list_sep", "comma", "sentence_gap", "label_colon", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
          *(f"month_{i}" for i in range(1, 13)))
 

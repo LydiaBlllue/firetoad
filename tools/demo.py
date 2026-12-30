@@ -503,9 +503,9 @@ def build(out):
         dry_then, after = dry_then / (1 + BOND_DRIFT), day
         owed = [mc_tot[t] for t in sorted(mc_tot) if t <= day.replace("-", "")]
         nw = round(port) + round(r2(last_on(bmo, day) + last_on(sav, day))) - round(r2(owed[-1]) if owed else 0)
-        hist.insert(0, dict(date=day, cadInv=r2(port), dry=r2(dry_then), dryPct=round(dry_then / port * 1000) / 10, tickers=3, foreign=None))
+        hist.insert(0, dict(date=day, cadInv=r2(port), measured=r2(port), accounts={"ws-" + k.lower(): None for k in sorted(PORT_ACCTS)}, dry=r2(dry_then), dryPct=round(dry_then / port * 1000) / 10, tickers=3, foreign=None))
         nw_pts.insert(0, dict(ym=day[:7], v=nw))
-    hist.append(dict(date="2026-09-06", cadInv=r2(invested), dry=r2(dry), dryPct=dry_pct, tickers=len(tickers), foreign=None))
+    hist.append(dict(date="2026-09-06", cadInv=r2(invested), measured=r2(invested), accounts={"ws-" + k.lower(): r2(by_acct[k]) for k in sorted(PORT_ACCTS)}, dry=r2(dry), dryPct=dry_pct, tickers=len(tickers), foreign=None))
     J("investment_history.json", OrderedDict([("note", "One snapshot per 'update dashboards'. Portfolio = the accounts marked Portfolio in accounts.json; dry / dryPct is the share of the bucket with a target band."), ("snapshots", hist)]))
     J("networth_history.json", OrderedDict([("note", "One net-worth point per month, appended on every 'update dashboards' when the holdings export reaches a new month."),
                                             ("snapshots", nw_pts + [dict(ym="2026-09", v=net_worth)])]))
@@ -826,6 +826,16 @@ def panel_shots(out, dst, browser):
             newest[m["doc"]] = max(newest.get(m["doc"], m), m, key=lambda x: os.path.basename(x["file"]))
         for m in newest.values():
             st.strip_statement(ws, m)
+        # and their lines in statements.csv, or step 1 and 2 say each was imported before
+        # (identify.mark_already, update.py; the 1.11.5 pictures did, beside 35 new purchases)
+        docs = {d["key"]: d for d in json.load(open(os.path.join(ws, "findata", "register", "accounts.json"), encoding="utf-8"))["documents"]}
+        gone = {(docs[k]["covers"][0], re.search(r"(\d{8})\.pdf$", m["file"]).group(1)) for k, m in newest.items()}
+        sp = os.path.join(ws, "findata", "ledgers", "statements.csv")
+        with open(sp, encoding="utf-8", newline="") as fh:
+            rd = csv.DictReader(fh); cols = rd.fieldnames; rows = list(rd)
+        with open(sp, "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=cols); w.writeheader()
+            w.writerows(r for r in rows if (r["account"], r["to"].replace("-", "")) not in gone)
         subprocess.run([_sys.executable, os.path.join(sk, "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
                        cwd=ws, capture_output=True)
         here = os.path.dirname(srv)
@@ -863,9 +873,8 @@ def panel_shots(out, dst, browser):
                 view(pg, 1); shot(pg, f"{stem}-1.png")
                 pages[lang] = pg
             pg = pages["en"]; view(pg, 2); pg.wait_for_timeout(500)
-            # the result stays until Continue is pressed (#81, 2026-12-07); before it, the page moved on by itself
-            pg.click("#go"); pg.wait_for_selector("#goon", state="visible", timeout=300000)
-            pg.click("#goon"); pg.wait_for_selector('.card.view.show[data-view="3"]', timeout=60000)
+            # the import ends on step 2, with the way to the dashboard under its result (#248, 2026-12-19)
+            pg.click("#go"); pg.wait_for_selector("#todash", state="visible", timeout=120000)
             # The import dated its record with the real today; the Done view names that month
             # ("December's import is done" beside data to September). The demo's day is pinned.
             ij = json.load(open(fd("imports.json"), encoding="utf-8"))

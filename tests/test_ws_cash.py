@@ -252,7 +252,7 @@ class AttachedToTheBrokersAccount(unittest.TestCase):
         self.assertIsNone(r["after"]["balance"])
         page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "panel", "panel.html"),
                     encoding="utf-8").read()
-        self.assertIn("msg.textContent = !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later", page)
+        self.assertIn("return !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later", page)
         import strings
         for lang in ("en", "zh", "fr"):
             self.assertIn("{name}", strings.S["attach_later"][lang])

@@ -189,7 +189,8 @@ fix before handing it over.
    runs on the balances they typed; each month the import asks for them again, and an account's
    first statement is attached to the typed account on their word, never added beside it. Name
    anything still *Not set*, and that saying the number sets it.
-2. **Open the dashboard.** `dashboards/finance_dashboard.html`, in a browser, at least 800px wide.
+2. **Open the dashboard in the app** (`python3 app.py`, or the FIRE Toad app), at least 800px
+   wide: opened from disk, the page shows only the line to open it there.
    Say what their last full month looks like, in the one sentence
    `python3 .claude/skills/setup/scripts/month_sentence.py .` prints, and teach no definition.
 3. **Fill in `USER.md`.** The scaffold left an empty one. Everything that is theirs — which bank

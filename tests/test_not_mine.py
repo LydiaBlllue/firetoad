@@ -60,7 +60,8 @@ class Demo(unittest.TestCase):
     def test_the_card_offers_it_only_where_a_brokers_export_carries_the_balance(self):
         page = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashboard.html"), encoding="utf-8").read()
         self.assertIn('const canNotMine = canWrite && a.value === "export" && !isLoan && !a.closed;', page)
-        self.assertIn('appPost("api/account/notmine", body)', page)
+        self.assertIn('appPost("api/account/" + nmAsk.what, body)', page)
+        self.assertIn('what: "notmine"', page)
         words = json.load(open(os.path.join(_paths.ROOT, "templates", "dashboards", "strings.json"), encoding="utf-8"))
         for k in ("acct.notmine_btn", "acct.notmine_title", "acct.notmine_has", "acct.notmine_none", "acct.notmine_after", "acct.notmine_do"):
             self.assertEqual(set(words[k]), {"en", "zh", "fr"}, k)

@@ -605,6 +605,10 @@ def m_render_account_by_key(r):
 def m_render_side_no_strip(r):
     # the sidebar's toggle is pressed and nothing folds: the column stays 210px and the content as narrow
     edit(r, main_dash(r), lambda s: s.replace("body.side-mini .side{width:64px;", "body.side-mini .side{width:238px;", 1))
+def m_render_file_drawn(r):
+    # the page opened from disk is drawn again, numbers and all, instead of the line to open the app
+    edit(r, main_dash(r), lambda s: s.replace('GATE = !servedByApp && !(PROFILE.demo && location.protocol.startsWith("http"));',
+                                              "GATE = false;", 1))
 def m_render_strip_unnamed(r):
     # folded, the toad shows no words and nothing names it: a screen reader says "button"
     edit(r, main_dash(r), lambda s: s.replace('[[$("brand"), T("nav.home")], [tp,', '[[tp,', 1))
@@ -734,6 +738,7 @@ CASES = [
     ("R11", "an account shown by its key, not its name",    m_render_account_by_key,"render"),
     ("R12", "the sidebar does not fold to a strip",          m_render_side_no_strip, "render"),
     ("R12", "a button in the strip has no name",            m_render_strip_unnamed, "render"),
+    ("R13", "the page drawn when opened from disk",          m_render_file_drawn,    "render"),
     ("L1", "the page capped on body, not on the column",      m_design_body_capped, "dash"),
     ("R2", "the sidebar off the window's edge in full screen", m_render_side_off_edge, "render"),
     ("R2", "the column's scrollbar over the header",          m_render_scrollbar_over_head, "render"),
@@ -3849,18 +3854,9 @@ def panel_stays_check(root, base):
                 pg.locator('.card.view.show [data-go="2"]').click(); pg.wait_for_timeout(600)
                 if shown() != 2 or (waiting() and looks):
                     bad.append("the look before the import started while files were still being read" if looks else f"the button to step 2 led to step {shown()}")
-                # 3. on step 3 while files are read: when the reading ends nothing moves and nothing loads
-                pg.locator('#bars a[data-go="3"]').click(); n3 = loads[0]
-                for _ in range(120):
-                    if not pending():
-                        break
-                    pg.wait_for_timeout(500)
-                pg.wait_for_timeout(3500)                  # two turns of the page's own poll
-                if shown() != 3 or loads[0] != n3:
-                    bad.append(f"the reading ended while the user was on step 3: the page is on step {shown()}"
-                               + (", loaded again" if loads[0] != n3 else ""))
-                # 4. back to step 2 by the bar: the page loads again there, looks, and offers Import
-                pg.locator('#bars a[data-go="2"]').click()
+                # 3. the reading ends while the user is on step 2: the page loads again there, looks,
+                #    and offers Import (Done is no step of the bar since 2026-12-19, so no step is
+                #    left where the reading could end unseen)
                 try:
                     pg.wait_for_selector("#go", state="visible", timeout=180000)
                 except Exception:
@@ -3869,8 +3865,9 @@ def panel_stays_check(root, base):
                 if shown() != 2 or waiting():
                     bad.append(f"after the reading, step 2 by the bar shows step {shown()} with {waiting()} file(s) still marked as being read")
                 # 5. the import: while it runs no press changes the step (Import and the bar pressed in
-                #    one breath, so the run cannot have ended in between); then its result stays,
-                #    with the way on under it, until that is pressed
+                #    one breath, so the run cannot have ended in between); then its result stays on
+                #    step 2, with the month said done above it and the dashboard under it (2026-12-19:
+                #    no Continue to a Done step)
                 # the heading says the stage, and counts the files that are filed (2026-12-07)
                 heading = lambda: pg.evaluate("() => document.getElementById('v2h').textContent")
                 arch = os.path.join(ws, "archive"); filed0 = len(os.listdir(arch)) if os.path.isdir(arch) else 0
@@ -3878,16 +3875,17 @@ def panel_stays_check(root, base):
                 n_in, files_word = (int(m_h.group(1)), m_h.group(2)) if m_h else (0, "files")
                 if not m_h or (n_in == 1) != (files_word == "file"):
                     bad.append(f"before the import the heading of step 2 says {heading()!r}")
-                during, h_run = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"3\"]').click();"
+                during, h_run = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"1\"]').click();"
                                      " return [+document.querySelector('.card.view.show').getAttribute('data-view'), document.getElementById('v2h').textContent]; }")
                 if during != 2:
                     bad.append(f"the bar pressed while the import ran led to step {during}")
                 if h_run != f"Importing {n_in} {files_word}\u2026":
                     bad.append(f"while the import ran the heading of step 2 said {h_run!r}")
                 try:
-                    pg.wait_for_selector("#goon", state="visible", timeout=300000)
+                    pg.wait_for_selector("#todash", state="visible", timeout=300000)
+                    pg.wait_for_selector("#endhd [data-check-done]", timeout=20000)
                 except Exception:
-                    bad.append("the import did not end with its result and a way on under it")
+                    bad.append("the import did not end with its result, the month said done, and the way to the dashboard under it")
             if not bad:
                 filed = len(os.listdir(arch)) - filed0
                 if heading() != f"{n_in} {files_word} imported" or filed != n_in:
@@ -3898,11 +3896,14 @@ def panel_stays_check(root, base):
                     bad.append(f"three seconds after the import the page is on step {shown()}"
                                + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator("[data-check-result] > *").count() else ", the result gone"))
                 left = len(os.listdir(inbox))
-                pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
+                if pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.className).join(',')") != "done,done":
+                    bad.append("after the import the bar does not show both steps done")
+                # 6. the page loaded again, whatever for (Back from the dashboard, a balance saved): Done,
+                #    the end of the import, not step 2 again with nothing to import
                 want = 3          # Done: the questions were answered before the import (2026-12-10)
+                pg.reload(); pg.wait_for_selector(".card.view.show")
                 if shown() != want:
-                    bad.append(f"the way on after the import led to step {shown()}, not {want}")
-                # 6. the page loaded again, whatever for (Back from the dashboard, a balance saved): the same step
+                    bad.append(f"the page loaded again after the import on step {shown()}, not Done")
                 pg.reload(); pg.wait_for_selector(".card.view.show")
                 if shown() != want:
                     bad.append(f"the page loaded again on step {shown()}, not the step it was on ({want})")
@@ -3924,7 +3925,7 @@ def panel_stays_check(root, base):
     if bad:
         return ["  ✗ panel stays put: " + "; ".join(bad)]
     return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
-            "the reading ending moved nothing under a user on step 3; the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed until Continue; "
+            "the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed on step 2 with the month said done and the way to the dashboard; "
             "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
 
 
@@ -3992,14 +3993,14 @@ def panel_words_check(root, base):
             text = lambda sel: pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; }", sel)
             pg.goto(url + "/panel?lang=en#v1"); pg.wait_for_selector(".card.view.show")
             # 1. the line over the card names the step; each segment of the bar is named
-            if text("#stepof") != "Step 1 of 3: Get the files":
+            if text("#stepof") != "Step 1 of 2: Get the files":
                 bad.append(f"step 1's line says {text('#stepof')!r}")
             names = pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.getAttribute('aria-label'))")
-            if names != ["Get the files", "Check", "Done"]:
+            if names != ["Get the files", "Check and import"]:
                 bad.append(f"the bar's segments are named {names}")
             # 2. step 1's button names the step it opens, as the bar does (2026-12-15)
             go1 = text('.card.view.show [data-go="2"]') or ""
-            if go1 != "Next: Check \u2192":
+            if go1 != "Next: Check and import \u2192":
                 bad.append(f"step 1's button says {go1!r}")
             pg.locator('.card.view.show [data-go="2"]').click()
             pg.wait_for_selector("#qdeck .cq", timeout=180000)
@@ -4055,9 +4056,14 @@ def panel_words_check(root, base):
                 bad.append(f"{skipped} card(s) skipped, and the note says {keep!r}")
             # 4. the import; then Done and step 1 say the same about what is still missing
             pg.locator("#go").click()
-            pg.wait_for_selector("#goon", state="visible", timeout=300000)
-            pg.click("#goon"); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
-            todo, done, head = need_rows(pg, 1), need_rows(pg, 3), text('[data-check-done]') or ""
+            pg.wait_for_selector("#todash", state="visible", timeout=300000)
+            pg.wait_for_selector("#endhd [data-check-done]", timeout=20000)
+            here = text("#endhd [data-check-done]") or ""
+            # the page loaded again after the import is Done, whose heading step 2 said in place
+            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
+            todo, done, head = need_rows(pg, 1), need_rows(pg, 3), text('#step5 [data-check-done]') or ""
+            if here != head:
+                bad.append(f"step 2 said {here!r} at the end of the import, and Done says {head!r}")
             done_is = pg.evaluate("() => (document.querySelector('[data-check-done]') || {}).dataset?.checkDone || ''")
             if todo is None or (done is None and done_is == "short") or not done_is:
                 bad.append("the check cannot find " + ("step 1's list" if todo is None else "Done's heading" if not done_is else "Done's list")
@@ -4105,20 +4111,9 @@ WS_CASH = """transaction_date,transaction_time,account_number,account_name,accou
 """
 
 
-def balance_cards_check(root, base):
-    """After the balance a look stops for is typed, the page holds every question the look run
-    again asks (2026-12-15, testing 1.11.1: the look with the balance found a merchant to ask
-    about, the page drew no card for it, and Import confirmed it with its default, for good).
-    Walked in a real browser: a cash download for two accounts typed at setup, the look stops for
-    both balances, both are typed and pressed; once the page has settled, the number of questions
-    it holds (what Import sends as `shown`) is the number the look asks."""
-    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
-        return []
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        return ["  · balance then cards — not run: playwright is not installed"]
-    ws = os.path.join(base, "balance_cards"); os.makedirs(ws); stage(root, ws)
+def typed_cash(ws):
+    """Make a staged copy a user's own (not the demo), with two Wealthsimple cash accounts typed at
+    setup and the download of both (WS_CASH) waiting in inbox/. Returns the download's name."""
     pp = layout.path(ws, "profile.json"); prof = json.load(open(pp, encoding="utf-8")); prof["demo"] = False
     json.dump(prof, open(pp, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     row = lambda key, name, cur, id_: {"key": key, "inst": "Wealthsimple", "name": name, "kind": "Chequing", "id": id_, "cur": cur,
@@ -4136,6 +4131,24 @@ def balance_cards_check(root, base):
     os.makedirs(os.path.join(ws, "inbox"), exist_ok=True)
     with open(os.path.join(ws, "inbox", name), "w", encoding="utf-8") as fh:
         fh.write(WS_CASH)
+    return name
+
+
+def balance_cards_check(root, base):
+    """After the balance a look stops for is typed, the page holds every question the look run
+    again asks (2026-12-15, testing 1.11.1: the look with the balance found a merchant to ask
+    about, the page drew no card for it, and Import confirmed it with its default, for good).
+    Walked in a real browser: a cash download for two accounts typed at setup, the look stops for
+    both balances, both are typed and pressed; once the page has settled, the number of questions
+    it holds (what Import sends as `shown`) is the number the look asks."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · balance then cards — not run: playwright is not installed"]
+    ws = os.path.join(base, "balance_cards"); os.makedirs(ws); stage(root, ws)
+    name = typed_cash(ws)
     env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
     add = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "add_account.py"))
     # attached; the import that follows stops for the balances (exit 1), which is the point
@@ -4211,6 +4224,300 @@ def balance_cards_check(root, base):
     if bad:
         return ["  ✗ balance then cards: " + "; ".join(bad)]
     return ["  ✓ balance then cards: " + said]
+
+
+# An OFX download of one account (made-up numbers): `acct` its number, `left` the balance after it.
+OFX_ONE = ("OFXHEADER:100\nDATA:OFXSGML\n\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>CAD<BANKACCTFROM><BANKID>001"
+           "<ACCTID>{acct}<ACCTTYPE>CHECKING</BANKACCTFROM><BANKTRANLIST><DTSTART>20260906<DTEND>20261005"
+           "<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260910<TRNAMT>-50.00<FITID>A1<NAME>CORNER BAKERY</STMTTRN></BANKTRANLIST>"
+           "<LEDGERBAL><BALAMT>{left}<DTASOF>20261005</LEDGERBAL></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>\n")
+
+
+def file_taken_check(root, base):
+    """After step 1 is told whose a file is — attached to an account typed at setup, added as a
+    new account, or its account switched to this kind of file — step 2 checks the files however it
+    is reached: by the file's own button, by "Next: Check and import", by the bar (2026-12-26,
+    testing 1.11.5: by the last two it showed the page as it was before, an old card, the attach's
+    own lines in English, and no balance to type and no Import until it was loaded again). Nine
+    walks in a real browser, each on its own copy: the check starts once, and ends with the two
+    balances to type (the attached download carries none) or with Import. With another file still
+    asking whose it is, the file's button stays on step 1, where that question is."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · file taken, then checked — not run: playwright is not installed"]
+    master = os.path.join(base, "file_taken"); os.makedirs(master); stage(root, master)
+    cash = typed_cash(master)
+    with open(layout.path(master, "chequing.csv"), encoding="utf-8") as fh:
+        last = float(list(csv.reader(fh))[-1][3])
+    texts = {cash: WS_CASH, "other-bank.ofx": OFX_ONE.format(acct="000555556666", left="1200.00"),
+             "download.ofx": OFX_ONE.format(acct="000123454471", left=f"{last - 50:.2f}")}
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    subprocess.run([sys.executable, os.path.join(master, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
+                   cwd=master, capture_output=True, env=env)
+    ways = {"its own button": "[data-file] .note ~ button", "Next": '.card.view[data-view="1"] .act [data-go="2"]', "the bar": '#bars a[data-go="2"]'}
+    walks = [(op, [f], way) for op, f in (("attach", cash), ("new", "other-bank.ofx"), ("switch", "download.ofx")) for way in ways]
+    walks += [("attach", [cash, "other-bank.ofx"], way) for way in ("its own button", "Next")]
+    bad, n_ok = [], 0
+    with sync_playwright() as pw:
+        br = pw.chromium.launch()
+        for i, (op, names, way) in enumerate(walks):
+            said = f"{op}, then {way}" + (", another file still asking" if len(names) > 1 else "")
+            ws = os.path.join(base, f"file_taken_{i}"); shutil.copytree(master, ws)
+            for f in os.listdir(os.path.join(ws, "inbox")):
+                if not f.startswith("."):
+                    os.remove(os.path.join(ws, "inbox", f))
+            for f in names:
+                with open(os.path.join(ws, "inbox", f), "w", encoding="utf-8") as fh:
+                    fh.write(texts[f])
+            proc = subprocess.Popen([sys.executable, os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py"), ".", "--port", "0"],
+                                    cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", env=env)
+            pg = None
+            try:
+                line = ""
+                for _ in range(200):
+                    line = proc.stdout.readline()
+                    if "http://127.0.0.1:" in line or not line:
+                        break
+                m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+                if not m:
+                    return ["  ✗ file taken, then checked: the server did not say where it is (" + line.strip()[:120] + ")"]
+                import threading
+                threading.Thread(target=proc.stdout.read, daemon=True).start()
+                pg = br.new_page(viewport={"width": 900, "height": 1000})
+                errs, looks = [], []
+                pg.on("pageerror", lambda e_: errs.append(str(e_)))
+                pg.on("request", lambda r: looks.append(r.url) if r.method == "POST" and r.url.endswith("/api/import") else None)
+                pg.goto(m.group(1) + "/panel?lang=en#v1")
+                row = f'[data-file="{names[0]}"]'
+                pg.wait_for_selector(".ask" + row + ", .fmt" + row, timeout=60000)      # read in the background, then asked
+                if op == "switch":
+                    pg.locator(".fmt" + row + " [data-switch]").click()
+                else:
+                    pg.select_option(".ask" + row + " select", "attach:chq" if op == "attach" else "new")
+                    pg.locator(".ask" + row + " button").click()
+                pg.wait_for_selector("[data-file] .note ~ button", timeout=180000)      # taken: the way on is after its line
+                pg.locator(ways[way]).click()
+                if len(names) > 1 and way == "its own button":
+                    pg.wait_for_function("() => !document.querySelector('[data-file] .note ~ button')", timeout=30000)
+                    pg.wait_for_selector(".card.view.show")
+                    at = pg.evaluate("() => +document.querySelector('.card.view.show').dataset.view")
+                    if at != 1 or not pg.locator(f'.ask[data-file="{names[1]}"]').count() or pg.locator(".ask" + row).count():
+                        bad.append(f"{said}: the page is on step {at}, not on step 1 with only the other file asking")
+                    else:
+                        n_ok += 1
+                    continue
+                want = ".bal-ask input[data-key]" if op == "attach" else "#go"
+                try:
+                    pg.wait_for_selector(want, state="visible", timeout=30000)
+                except Exception:
+                    bad.append(f"{said}: step 2 never came to " + ("the balances to type" if op == "attach" else "Import")
+                               + f" ({len(looks)} check(s) started)")
+                    continue
+                pg.wait_for_timeout(500)
+                if op == "attach":
+                    # the balances typed, the check runs again and Import is offered
+                    n_look = len(looks)
+                    for k, v in (("usd", "501.25"), ("chq", "1000.00")):
+                        pg.fill(f'.bal-ask input[data-key="{k}"]', v)
+                    pg.locator(".bal-ask button").last.click()
+                    pg.wait_for_selector("#go", state="visible", timeout=60000)
+                    looks = looks[:n_look]
+                if len(looks) != 1:
+                    bad.append(f"{said}: the check started {len(looks)} times")
+                elif "attached: chq" in pg.evaluate("() => document.getElementById('step3').textContent"):
+                    bad.append(f"{said}: the attach's own lines are on step 2")
+                elif errs:
+                    bad.append(f"{said}: the page raised " + errs[0][:120])
+                else:
+                    n_ok += 1
+            except Exception as e_:
+                bad.append(f"{said}: the walk stopped at " + " ".join(str(e_).split())[:200])
+            finally:
+                if pg:
+                    pg.close()
+                proc.terminate()
+                try:
+                    proc.wait(timeout=10)
+                except Exception:
+                    proc.kill()
+                shutil.rmtree(ws, ignore_errors=True)
+        br.close()
+    if bad:
+        return ["  ✗ file taken, then checked: " + x for x in bad]
+    return [f"  ✓ file taken, then checked: {n_ok} walks — a file attached, added as a new account or its account switched to its kind, then "
+            "step 2 by the file's button, by Next, by the bar: the check started once and came to the balances or to Import; "
+            "with another file still asking, the button stayed on step 1"]
+
+
+def file_refused_check(root, base):
+    """A file not taken on the monthly import's step 1 (2026-12-26). In a real browser on a staged
+    copy: a picture added with a download is still said, with its reason, once the page has loaded
+    again for the download read, and until another step is opened; and a file let go on the
+    dashboard does not take the window away from the app."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · file refused — not run: playwright is not installed"]
+    ws = os.path.join(base, "file_refused"); os.makedirs(ws); stage(root, ws)
+    cash = typed_cash(ws)
+    os.remove(os.path.join(ws, "inbox", cash))
+    man = fixtures_for(ws)
+    if not man:
+        return []
+    shutil.copy(man[0]["file"], os.path.join(ws, "inbox"))
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
+                   cwd=ws, capture_output=True, env=env)
+    proc = subprocess.Popen([sys.executable, os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py"), ".", "--port", "0"],
+                            cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", env=env)
+    bad = []
+    picture = {"name": "photo.png", "mimeType": "image/png", "buffer": b"x"}
+    download = {"name": cash, "mimeType": "text/csv", "buffer": WS_CASH.encode("utf-8")}
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ file refused: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1200, "height": 900})
+            errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            pg.goto(url + "/panel?lang=en#v1"); pg.wait_for_selector(".card.view.show")
+            pg.set_input_files("#pick", [picture, download])
+            pg.wait_for_selector(f'.ask[data-file="{cash}"]', timeout=60000)       # read, and the page loaded again for it
+            pg.wait_for_timeout(300)
+            said = pg.inner_text("#dropped")
+            if "photo.png" not in said or "PNG" not in said:
+                bad.append("the picture not taken is not said, with its reason, once the page has loaded again")
+            pg.locator('#bars a[data-go="2"]').click(); pg.locator('#bars a[data-go="1"]').click(); pg.reload(); pg.wait_for_selector(".card.view.show")
+            if pg.inner_text("#dropped").strip():
+                bad.append("the picture not taken is still said after another step was opened")
+            pg.goto(url + "/?lang=en"); pg.wait_for_selector("#setNav", state="attached", timeout=30000)
+            stopped = pg.evaluate("""() => { const dt = new DataTransfer(); dt.items.add(new File(['x'], 'other.png'));
+                return ['dragover', 'drop'].map(t => !document.body.dispatchEvent(new DragEvent(t, {bubbles: true, cancelable: true, dataTransfer: dt}))); }""")
+            if stopped != [True, True]:
+                bad.append("a file let go on the dashboard is not stopped")
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ file refused: " + "; ".join(bad)]
+    return ["  ✓ file refused: a picture added with a download kept its reason on step 1 while the page loaded again, until another step was "
+            "opened; a file let go on the dashboard does nothing"]
+
+
+def typed_account_check(root, base):
+    """An account typed by hand on the Accounts page, and taken out again (2026-12-26). In a real
+    browser on a staged copy: the form stops on what is missing and on an amount that is none, and
+    says why; the account it adds opens beside the list and is in net worth; a name already used
+    is refused with its words; Remove says what net worth does and puts it back where it was; and
+    an account a file reads has no Remove."""
+    if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
+        return []
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["  · typed account — not run: playwright is not installed"]
+    ws = os.path.join(base, "typed_account"); os.makedirs(ws); stage(root, ws)
+    os.remove(os.path.join(ws, "inbox", typed_cash(ws)))      # a folder set up, not the demo
+    env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
+    subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
+                   cwd=ws, capture_output=True, env=env)
+    proc = subprocess.Popen([sys.executable, os.path.join(ws, ".claude", "skills", "local-app", "scripts", "server.py"), ".", "--port", "0"],
+                            cwd=ws, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace", env=env)
+    bad = []
+    try:
+        line = ""
+        for _ in range(200):
+            line = proc.stdout.readline()
+            if "http://127.0.0.1:" in line or not line:
+                break
+        m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
+        if not m:
+            return ["  ✗ typed account: the server did not say where it is (" + line.strip()[:120] + ")"]
+        url = m.group(1)
+        import threading
+        threading.Thread(target=proc.stdout.read, daemon=True).start()
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1200, "height": 900})
+            errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
+            net = lambda: re.sub(r"[^0-9.-]", "", pg.inner_text("#hdrMeta .v").replace("\u2212", "-"))
+            side = lambda: pg.inner_text("#acctSide")
+            fill = lambda k, v: pg.fill(f'#acctSide [data-add="{k}"]', v)
+            pg.goto(url + "/?lang=en#p=acct"); pg.wait_for_selector("#acctTable tr.pick", timeout=30000)
+            was, rows = net(), pg.locator("#acctTable tr.pick").count()
+            pg.locator("#acctTable tr.pick").first.click()
+            if pg.locator("#acctSide [data-remove]").count():
+                bad.append("an account a file reads can be removed")
+            pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
+            pg.click("#acctSide [data-ado]")
+            if not pg.locator('#acctSide .set-in.bad[data-add="inst"]').count() or "bank and name" not in side():
+                bad.append("an empty form does not say what is missing")
+            pg.select_option('#acctSide [data-add="kind"]', "Credit card")
+            if pg.locator('#acctSide [data-add="role"]').count():
+                bad.append("a debt is asked what its money is for")
+            pg.select_option('#acctSide [data-add="kind"]', "TFSA")
+            if pg.input_value('#acctSide [data-add="role"]') != "grow":
+                bad.append("a TFSA does not start as a long-term investment")
+            pg.select_option('#acctSide [data-add="kind"]', "Savings")
+            fill("inst", "Tangerine"); fill("name", "Rainy day <1>"); fill("balance", "lots")
+            pg.click("#acctSide [data-ado]"); pg.wait_for_selector('#acctSide .set-in.bad[data-add="balance"]', timeout=20000)
+            if pg.input_value('#acctSide [data-add="name"]') != "Rainy day <1>":
+                bad.append("what was typed is gone after a refusal")
+            fill("balance", "1,500"); pg.press('#acctSide [data-add="balance"]', "Enter")
+            pg.wait_for_selector("#acctSide [data-remove]", timeout=30000)
+            if "Rainy day <1>" not in side() or pg.locator("#acctTable tr.pick").count() != rows + 1 or float(net()) != float(was) + 1500:
+                bad.append(f"the account added is not open beside the list, on it and in net worth ({was} then {net()})")
+            pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
+            fill("inst", "Tangerine"); fill("name", "rainy day <1>"); pg.click("#acctSide [data-ado]")
+            pg.wait_for_selector('#acctSide .set-in.bad[data-add="name"]', timeout=20000)
+            if "already an account named rainy day <1>" not in side():
+                bad.append("a name already used is not said")
+            pg.click("#acctSide [data-acancel]")
+            pg.locator("#acctTable tr.pick", has_text="Rainy day").click(); pg.click("#acctSide [data-remove]")
+            pg.wait_for_selector("#acctSide [data-ndo]:not([disabled])", timeout=20000)
+            if "$1,500" not in side():
+                bad.append("Remove does not say what net worth does")
+            pg.click("#acctSide [data-ndo]")
+            pg.wait_for_function("n => document.querySelectorAll('#acctTable tr.pick').length === n", arg=rows, timeout=30000)
+            if net() != was:
+                bad.append(f"net worth is {net()} once it is removed, {was} before it was added")
+            pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]"); pg.click("#acctSide .fine a")
+            pg.wait_for_url("**/panel**", timeout=20000); pg.wait_for_selector('.card.view.show[data-view="1"]', timeout=20000)
+            if errs:
+                bad.append("the page raised " + errs[0][:120])
+            br.close()
+    except Exception as e_:
+        bad.append("the walk stopped at " + " ".join(str(e_).split())[:300])
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
+    if bad:
+        return ["  ✗ typed account: " + "; ".join(bad)]
+    return ["  ✓ typed account: the form says what is missing and keeps what was typed, the account added opens beside the list and is in net worth, "
+            "a name already used is refused, Remove puts net worth back, and the link opens the monthly import on step 1"]
 
 
 def ai_sidecar_check(root, base):
@@ -4452,7 +4759,7 @@ def main(argv):
         runs = []
         for chk in (parser_checks, update_check, update_batch_check, missing_statements_check, statement_review_check, write_check, drift_check,
                     own_name_check, loan_import_check, pay_etransfer_check, seen_account_check, yearly_check, reward_check, broker_gift_check, first_import_quiet_check, unset_check, ready_check, types_check, spending_check, confirm_check, refile_check, card_only_setup_check, chequing_setup_check, no_pay_check, named_by_contents_check, csv_download_check, csv_layouts_check, ofx_download_check, month_parts_check, starter_check,
-                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, ai_sidecar_check):
+                    demo_clear_check, two_doors_check, local_app_check, local_app_setup_check, local_app_nofiles_check, panel_stays_check, panel_words_check, page_redraw_check, balance_cards_check, file_taken_check, file_refused_check, typed_account_check, ai_sidecar_check):
             try:
                 runs += chk(root, base)
             except Exception as e:                 # a check with nothing to run on, as above

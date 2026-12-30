@@ -19,6 +19,7 @@ compares without moving by default; --write moves (never over an existing file).
 It never logs in and never touches findata/; it reads a statement only to name it.
 """
 import argparse
+import calendar
 import datetime as dt
 import json
 import os
@@ -92,6 +93,26 @@ def gaps_by_doc(root, reg):
     return out
 
 
+# Days after a statement's closing day before it is owed: the bank issues the PDF a day or three
+# after the period ends, and moves the closing day by a couple of days around weekends
+# (2026-12-19, the maintainer chose 3: a card closing on the 19th was "missing December" on
+# December 19, #245).
+GRACE_DAYS = 3
+
+
+def owed_through(day, today):
+    """(year, month) of the newest statement owed today, for a document closing on `day`: a
+    month's statement is owed from GRACE_DAYS after its closing day, the day taken as that
+    month's last when the month is shorter (a 31st in February)."""
+    y, m = today.year, today.month
+    for _ in range(3):
+        last = calendar.monthrange(y, m)[1]
+        if today >= dt.date(y, m, min(day, last)) + dt.timedelta(days=GRACE_DAYS):
+            return (y, m)
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    return (y, m)
+
+
 def missing(root, bank, today):
     """[(document, last month filed, months to fetch after it, gaps in the middle)]."""
     reg = jload(root, "accounts.json", {})
@@ -112,10 +133,7 @@ def missing(root, bank, today):
         if not live.monthly(d):
             continue                          # exports "any time", screenshots, a person's ledger
         day = int(re.search(r"\d+", d.get("closes") or "").group(0))
-        # a bank moves its closing day by a couple of days around weekends; until today is past
-        # the day this month's statement may simply not be out yet
-        through = (today.year, today.month) if today.day >= day else \
-            ((today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12))
+        through = owed_through(day, today)
         last = tuple(map(int, end.split("-"))) if end else None
         if last:
             through = min(through, last)

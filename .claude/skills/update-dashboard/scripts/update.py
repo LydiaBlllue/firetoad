@@ -601,15 +601,54 @@ def broker_accounts(root, reg, plan):
     account is nearly always invested, and set_role.py, the Accounts page's *Change what it is
     for*, changes it afterwards). The first IBKR statement brings its document with it. In
     memory: the register is written with the rest of the import, so a look writes nothing.
-    Until then the import stopped on such an account and the panel asked what the money was for."""
-    added = []
-    for x in add_account.export_unknown(root, reg):
+    Until then the import stopped on such an account and the panel asked what the money was for.
+
+    One that may be an account typed by hand is asked about (2026-12-27: it was added beside the
+    typed one, and the money counted twice). Its files are held until the user says; then the
+    typed row is the broker's from here on, or a new one is added (add_account.broker_new)."""
+    added, new = [], add_account.broker_new(root, reg)
+    for x in new:
+        for f in x["held"] if x["ask"] else ():
+            typed = " or ".join(f"{naming.account(r)} (key {r['key']})" for r in x["ask"])
+            plan.hold(f, f"{f} lists {x['name']} (number {x['id']}), which may be an account typed by hand: {typed}. "
+                         f"Ask the user, then add_account.py --same {x['id']}=KEY, or --same {x['id']}=new.",
+                      "h_same_account", acct=x["name"])
+    for x in new:
+        if x["ask"] or not x["now"]:
+            continue                          # waits with its files
+        x["exports"] = x["now"]
+        if x["as_"]:
+            row = x["as_"]
+            typed_row_read(plan, row, x, add_account.take_over(root, reg, x, row))
+            added.append(row["key"])
+            continue
         row = add_account.export_row(root, reg, x)
         name = naming.account(row)
         plan.judge(f"{name} ({x['inst']}) is not in the register yet: added as a long-term investment. "
                    f"What it is for can be changed on the Accounts page.", "upd.rec.j_broker_added", acct=name, inst=x["inst"])
         added.append(row["key"])
+    # an account matched when only an activities export named it: its first holdings value it
+    held = {n for n, _ in plan.held}
+    typed = {a["id"]: a for a in reg["accounts"] if a.get("src") == "none" and a.get("kind") in add_account.S.INVEST_KINDS
+             and a.get("id") not in (None, "", "—") and not live.is_closed(a)}
+    for x in add_account.export_listed(root, reg) if typed else ():
+        x["exports"] = [k for f, k in x["seen"].items() if f not in held]
+        row = typed.get(x["id"])
+        if row and row["key"] not in added and add_account.valued(root, x, row):
+            typed_row_read(plan, row, x, True)
+            added.append(row["key"])
     return added
+
+
+def typed_row_read(plan, row, x, valued):
+    """What the import says of an account typed by hand that a broker's file turned out to be."""
+    name = naming.account(row)
+    if valued:
+        plan.judge(f"{name} is read from {x['inst']} files from now on; the balance typed by hand is replaced.",
+                   "upd.rec.j_broker_same", acct=name, inst=x["inst"])
+    else:
+        plan.judge(f"{name} is matched to its {x['inst']} files; none of them gives its value yet, so the balance "
+                   f"typed by hand stays.", "upd.rec.j_broker_same_na", acct=name, inst=x["inst"])
 
 
 def classify_inbox(ws, plan):
@@ -631,6 +670,8 @@ def classify_inbox(ws, plan):
             plan.delete.append(r["path"])
             continue
         seen.add(r["sha"])
+        if any(n == name for n, _ in plan.held):
+            continue                          # an account in it is still to be said (broker_accounts)
         doc = r["doc"]
         if doc is None and base in plan.hand:
             key = plan.hand[base].get("doc")
@@ -841,7 +882,7 @@ def plan_statement(ws, plan, path, doc):
     # does not is held with its reason, alone: its account's other statements, every other
     # account and every other file go on (1.4.0, R2 and R5). Decided before any row of it is
     # planned, so a held file leaves nothing behind.
-    recs = {}
+    recs, before = {}, set()                       # before: the parts statements.csv already has
     for part in parts:
         acc = ws.account_for(doc, part.get("account"))
         # A statement that runs past the day its account was closed is held (held_closed). One
@@ -856,6 +897,7 @@ def plan_statement(ws, plan, path, doc):
         plan.statements.extend(unrecorded(ws, plan, acc))
         books = statements_now(ws, plan)
         if any(r["account"] == rec["account"] and r["statement"] == rec["statement"] for r in books):
+            before.add(id(part))
             continue                               # the same statement again: filed as "already", its row kept
         bad = statements.fits(books, rec) or ledger_overlap(ws, plan, acc, rec)
         if bad:
@@ -915,9 +957,13 @@ def plan_statement(ws, plan, path, doc):
             plan.bank[acc["name"]] = (round(float(closing), 2), p_end.isoformat(), acc.get("side") == "liability")
         plan.filed[pdoc["key"]].add(month)
         filed_any = True
-        plan.counts["statements"] += 1
-        plan.file(f"{ws.doc_name(pdoc)} statement to {short(p_end)}" + (" (again)" if redrop else ""),
-                  "upd.rec.f_statement_again" if redrop else "upd.rec.f_statement", doc=ws.doc_name(pdoc), upto=p_end.isoformat())
+        # a statement imported before is counted apart, so the look does not say it adds one
+        # (2026-12-19: two dropped again were "2 statements" to add); its rows are still matched
+        # one by one, and any a ledger lost since comes back
+        again = redrop or id(part) in before
+        plan.counts["statements_again" if again else "statements"] += 1
+        plan.file(f"{ws.doc_name(pdoc)} statement to {short(p_end)}" + (" (again)" if again else ""),
+                  "upd.rec.f_statement_again" if again else "upd.rec.f_statement", doc=ws.doc_name(pdoc), upto=p_end.isoformat())
         plan.reach = max(plan.reach, p_end.isoformat())
     if not filed_any:
         plan.archive.pop()
@@ -1743,6 +1789,8 @@ def write_history(ws, out):
                    if r.get("Symbol") and r.get("Security Type") != "CURRENCY"
                    and r.get("Account Number") in {a["id"] for a in ws.accounts if a.get("role") == "grow"}})
     snap = {"date": inv.get("asof") or ws.today.isoformat(), "cadInv": round(inv["investable"], 2),
+            # what a gain is measured on, and which accounts that is (tracked.py)
+            "measured": round(sum(inv["tracked"].values()), 2), "accounts": inv["tracked"],
             "dry": round(inv["dryCad"], 2), "dryPct": inv["dryPct"], "tickers": tickers,
             "foreign": inv.get("foreignFunds") or None,
             # the day of the rates these figures were valued at: D11 compares the page with this
@@ -2036,7 +2084,10 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         for s in plan.stopped:
             say(f"  ✗ {s}")
     summary.update(later=plan.later, seen=plan.seen)
-    summary.update(files=plan.files, by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
+    # files_t: each file's key and values by position (strings.json upd.rec.f_*), so the panel
+    # says every kind in the user's language, not only a statement (2026-12-22: 「Holdings report
+    # of Oct 7」 on the Chinese page)
+    summary.update(files=plan.files, files_t=[plan.files_t.get(i) for i in range(len(plan.files))], by_hand=plan.by_hand, unknown=plan.unknown, stopped=plan.stopped,
                    stopped_t=[plan.stopped_t.get(i) for i in range(len(plan.stopped))],
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=plan.gaps,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,

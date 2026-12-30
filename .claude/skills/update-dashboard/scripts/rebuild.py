@@ -30,6 +30,7 @@ import deposits                            # what went into the broker each mont
 import categories                          # the spending categories and their groups -- one place
 import languages                           # the languages the page speaks -- one table
 import verbs                               # the shape run() returns, shared by every script a month goes through
+import tracked  # noqa: E402  the accounts a gain can be told for
 import usual                               # a usual month -- computed once, here
 import settings                            # the numbers that are the user's to choose -- one table
 import fixed                               # which spending rows are a declared committed payment
@@ -131,7 +132,11 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # 27 = an account is named one way on every screen (names.py): `stmtLabel`, its second name, is
 # gone, and so are an account's translated name and kind; spending rows, "complete to" and the
 # statement gaps name an account by its key (2026-12-11).
-SCHEMA = 28
+# 28 = the broker ledgers belong to every broker (broker.py): ws_activities.csv is
+# broker_activities.csv (2026-12-14).
+# 29 = a snapshot says which accounts it measured (tracked.py): `measured`, and `accounts` with
+# each one's value, so an account with a typed balance is never read as a gain (2026-12-26).
+SCHEMA = 29
 
 
 def same(a, b):
@@ -337,23 +342,22 @@ def return_history(d, positions, fgn_funds, by_id):
 
 def benchmark_run(d):
     """The Performance page's one comparison: the same money, put into the benchmark on the days
-    it actually went in. It starts from the first portfolio snapshot — the furthest back the
-    portfolio's value is known — buys the benchmark with that value, then with every amount that
-    moved into or out of a `grow` account afterwards (the broker's MoneyMovement rows, both
+    it actually went in. It starts from the first snapshot that measured an account — the furthest
+    back the value is known — buys the benchmark with that value, then with every amount that
+    moved into or out of the accounts afterwards (the broker's MoneyMovement rows, both
     directions, US dollars at the Bank of Canada rate of the day), and values the units on the
-    newest snapshot's date. Both sides are the broker's growth accounts only: the snapshots'
-    cadInv, which leaves the foreign funds out, because their deposits are not in any export.
-    {} when no benchmark is named or its prices have not been fetched."""
+    newest snapshot's date. Both sides are the accounts with a holdings file (tracked.py): a typed
+    balance has no deposits on file, and the foreign funds' deposits are not in any export.
+    {} when no benchmark is named or its prices have not been fetched; {"symbol", "have"} alone
+    when one is named and fewer than two snapshots can be compared."""
     bench, pr = d["rules"].get("benchmark") or {}, d.get("prices") or {}
     sym = bench.get("symbol")
-    if not sym or (pr.get("benchmark") or {}).get("symbol") != sym:
+    if not sym:
         return {}
-    snaps, last = [], None
-    for h in sorted(d["hist"]["snapshots"], key=lambda h: h["date"]):
-        if h["cadInv"] != last:            # a snapshot carried from the one before measured nothing new
-            snaps.append(h)
-        last = h["cadInv"]
+    snaps = tracked.usable(d["hist"]["snapshots"])
     if len(snaps) < 2:
+        return {"symbol": sym, "have": len(snaps)}
+    if (pr.get("benchmark") or {}).get("symbol") != sym:
         return {}
     px = pr["benchmark"]["series"]
     bcur = pr["benchmark"].get("currency", "USD")
@@ -371,17 +375,13 @@ def benchmark_run(d):
     t0, t1 = snaps[0]["date"], snaps[-1]["date"]
     if at(px, t0) is None or not rate(bcur, t0):   # no price, or no rate for its currency yet (D9)
         return {}
-    grow = {a["id"] for a in d["accounts"]["accounts"] if a.get("role") == "grow" and a.get("id")}
-    flows = []
-    for r in d["acts"]:
-        if r.get("account_id") in grow and r.get("activity_type") == "MoneyMovement" and t0 < r["effective_date"] <= t1:
-            amt = float(r.get("net_cash_amount") or 0)
-            amt *= rate(r.get("currency") or d["rates"].home, r["effective_date"])
-            if amt:
-                flows.append([r["effective_date"], round(amt, 2)])
-    flows.sort()
-    units, path, fi = snaps[0]["cadInv"] / cad(t0), [], 0
-    for day, _ in px:
+    moves = [(r["effective_date"], r.get("account_id"),
+              float(r.get("net_cash_amount") or 0) * rate(r.get("currency") or d["rates"].home, r["effective_date"]))
+             for r in d["acts"] if r.get("activity_type") == "MoneyMovement"]
+    flows = tracked.flows(snaps, moves, d["accounts"]["accounts"])
+    units, path, fi = snaps[0]["measured"] / cad(t0), [], 0
+    # every day with a price, and every day money moved: a weekend has no price of its own
+    for day in sorted({dd for dd, _ in px} | {f[0] for f in flows}):
         if day < t0 or day > t1:
             continue
         while fi < len(flows) and flows[fi][0] <= day:
@@ -396,10 +396,10 @@ def benchmark_run(d):
         source["rates"] = "; ".join(money.SOURCES.get(x, x) for x in used)
     return {"symbol": sym, "name": bench.get("name", sym), "why": bench.get("why", ""),
             **tr_as(bench, {"name": "name", "why": "why"}),   # DESIGN.md §5b″
-            "from": t0, "to": t1, "start": round(snaps[0]["cadInv"]), "end": round(snaps[-1]["cadInv"]),
+            "from": t0, "to": t1, "start": round(snaps[0]["measured"]), "end": round(snaps[-1]["measured"]),
             "put": round(sum(f[1] for f in flows)), "flows": flows, "shadow": shadow,
             "benchRet": round(cad(t1) / cad(t0) - 1, 4), "path": path,
-            "actual": [[h["date"], round(h["cadInv"])] for h in snaps],
+            "actual": [[h["date"], round(h["measured"])] for h in snaps],
             "pricesAsof": pr.get("asof"), "source": source}
 
 
@@ -820,7 +820,6 @@ def derive(d):
         by_reach[r_] -= v                          # equity, not gross, on the reach table
 
     R_inv, R_earm, R_cash, R_other = role_ca["grow"], by_role["set-aside"], role_ca["buffer"], role_ca["none"]
-    invested = sum(v for a, v in ca if a.get("role") == "grow")
     # Net worth is the exact sum rounded once (1.0.7: Accounts and net worth differed by a dollar,
     # each side rounding its own parts). The Canadian side is what is left of it after the
     # foreign figure; the dollar the rounded rows disagree by goes on the largest role and the
@@ -835,6 +834,12 @@ def derive(d):
         bigr = max((r for r in by_reach if r != "abroad"), key=lambda k: by_reach[k])
         by_reach[bigr] += off
         R_inv, R_earm, R_cash, R_other = role_ca["grow"], by_role["set-aside"], role_ca["buffer"], role_ca["none"]
+    # The accounts a gain can be told for, and the rest of the portfolio at home: a typed balance,
+    # a savings account (tracked.py). The dry-powder share is measured on the first alone, as the
+    # Portfolio page measures it from the positions.
+    measured = tracked.values(accs, mv)
+    untracked = [(a, v) for a, v in ca if a.get("role") == "grow" and not tracked.is_tracked(a) and v]
+    held_here = sum(measured.values())
     dry_syms = set()
     for b in d["rules"].get("buckets", []):
         if b.get("target"):
@@ -970,7 +975,9 @@ def derive(d):
                          f"but net worth is {net_worth + fgn_cad:,} — the two cuts must agree (DESIGN.md §4)")
     # incomeYtd was a hand-typed number the old "patch the numbers" mode never touched: the net
     # investment income of the current year, which WSINC already holds month by month.
-    out["BOOKV"] = {"mv": R_inv + fgn_funds,
+    out["BOOKV"] = {"mv": R_inv - round(sum(v for _, v in untracked)) + fgn_funds,
+                    # the portfolio accounts with no cost on file: the page names them
+                    "without": [naming.account(a) for a, _ in untracked],
                     "bv": round(sum(bv[k] for k in port)
                                 + sum((a["value"] - a.get("gain", 0)) for a in fgn_fund_rows) * rate_f),
                     "incomeYtd": round(sum(r["div"] + r["int"] + r["lend"] + r["tax"]
@@ -985,8 +992,9 @@ def derive(d):
         "assets": R_inv + R_earm + R_cash,
         "debts": R_debt,
         # Nothing invested yet is 0%, not a crash.
-        "dryPct": round(dry_cad / invested * 1000) / 10 if invested else 0,
+        "dryPct": round(dry_cad / held_here * 1000) / 10 if held_here else 0,
         "dryCad": dry_cad,
+        "tracked": measured,
         "investable": R_inv, "earmarked": R_earm, "other": R_other,
         # Liabilities that sit on an asset are netted on the reach table, not listed under it.
         "debtsSecured": secured,
@@ -1078,7 +1086,7 @@ def derive(d):
     out["HOME"] = d["rates"].home
     out["RATES"] = {c: [[p[1], p[0], p[2]]] for c in sorted(set(d["held"]) | ({fgn_cur} if fgn_cur else set()))
                     if c != d["rates"].home and (p := d["rates"].at(c, d["clock"]))}
-    out["HIST"] = [{"date": h["date"], "cadInv": h["cadInv"], "dry": h["dry"], "dryPct": h["dryPct"],
+    out["HIST"] = [{"date": h["date"], "measured": h.get("measured"), "same": tracked.comparable(h, measured), "dry": h["dry"], "dryPct": h["dryPct"],
                     "tickers": h["tickers"], "fgn": h.get("foreign")} for h in d["hist"]["snapshots"]]
     out["FGN"] = {"asof": max((a.get("asof") or "" for a in fgn_fund_rows), default=fj["asof"]) or fj["asof"],
                   "currency": fgn_cur, "label": fgn_label,

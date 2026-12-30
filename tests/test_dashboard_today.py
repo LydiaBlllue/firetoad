@@ -37,7 +37,7 @@ class Today(unittest.TestCase):
         self.assertIn('TODAY < new Date().toLocaleDateString("en-CA")', self.behind)
 
     def test_only_a_page_the_app_serves(self):
-        # a page opened from disk or on the website has nothing to reload from
+        # the live demo on the website has nothing to reload from (and a page opened from disk is not drawn)
         self.assertRegex(self.page, r'const servedByApp = location\.protocol\.startsWith\("http"\) && /\\/t\\/\[\^/\]\+\\//\.test\(location\.pathname\);')
         self.assertTrue(self.behind.startswith("servedByApp &&"))
 

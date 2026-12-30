@@ -246,7 +246,7 @@ class Unfinished(unittest.TestCase):
             seen.append(force)
             os.makedirs(os.path.join(root_, "findata", "register"), exist_ok=True)
             with open(wizard.layout.path(root_, "profile.json"), "w", encoding="utf-8") as fh:
-                json.dump({"user": "Test User", "schema": 28}, fh)            # what the scaffold writes: no demo
+                json.dump({"user": "Test User", "schema": 29}, fh)            # what the scaffold writes: no demo
             return {"rc": 0, "lines": []}
         fake = mock.Mock(); fake.run.return_value = {"rc": rebuild_rc, "lines": []}
         with mock.patch.object(wizard.scaffold, "is_demo", return_value=demo), \
