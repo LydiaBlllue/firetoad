@@ -4432,7 +4432,9 @@ def typed_account_check(root, base):
     browser on a staged copy: the form stops on what is missing and on an amount that is none, and
     says why; the account it adds opens beside the list and is in net worth; a name already used
     is refused with its words; Remove says what net worth does and puts it back where it was; and
-    an account a file reads has no Remove."""
+    an account a file reads has no Remove. Then a broker's file that lists an account typed by hand,
+    alone in the folder (2026-12-30): step 2 says why it waits and leads to step 1, keeps the
+    questions an earlier import left with their Save, and offers no Import until it is answered."""
     if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
         return []
     try:
@@ -4492,8 +4494,8 @@ def typed_account_check(root, base):
             pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
             fill("inst", "Tangerine"); fill("name", "rainy day <1>"); pg.click("#acctSide [data-ado]")
             pg.wait_for_selector('#acctSide .set-in.bad[data-add="name"]', timeout=20000)
-            if "already an account named rainy day <1>" not in side():
-                bad.append("a name already used is not said")
+            if "already an account named Rainy day <1>" not in side():
+                bad.append("a name already used is not said as the account has it")
             pg.click("#acctSide [data-acancel]")
             pg.locator("#acctTable tr.pick", has_text="Rainy day").click(); pg.click("#acctSide [data-remove]")
             pg.wait_for_selector("#acctSide [data-ndo]:not([disabled])", timeout=20000)
@@ -4505,6 +4507,36 @@ def typed_account_check(root, base):
                 bad.append(f"net worth is {net()} once it is removed, {was} before it was added")
             pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]"); pg.click("#acctSide .fine a")
             pg.wait_for_url("**/panel**", timeout=20000); pg.wait_for_selector('.card.view.show[data-view="1"]', timeout=20000)
+            for n in os.listdir(os.path.join(ws, "inbox")):
+                os.remove(os.path.join(ws, "inbox", n))
+            subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "setup", "scripts", "typed_account.py"), ".", "--inst", "Questrade",
+                            "--name", "My FHSA", "--kind", "FHSA", "--balance", "25000", "--write"], cwd=ws, capture_output=True, env=env)
+            rows_ = list(csv.DictReader(open(layout.path(ws, "holdings_latest.csv"), encoding="utf-8")))
+            rows_.append(dict(rows_[0], **{"Account Name": "FHSA", "Account Type": "FHSA", "Account Number": "HQ7WAITCAD", "Market Value": "26000"}))
+            with open(os.path.join(ws, "inbox", "holdings-report-2026-10-06.csv"), "w", encoding="utf-8", newline="") as fh:
+                w_ = csv.DictWriter(fh, fieldnames=list(rows_[0])); w_.writeheader(); w_.writerows(rows_)
+                fh.write('\n"As of 2026-10-06 16:00 GMT-04:00"\n')
+            step2 = '.card.view.show[data-view="2"] '
+            for asks in (True, False):
+                if not asks:                     # nothing left to categorize either
+                    qp = layout.path(ws, "decisions.json")
+                    dec_ = json.load(open(qp, encoding="utf-8"))
+                    dec_["decisions"] = [d for d in dec_["decisions"] if d.get("status") != "open"]
+                    json.dump(dec_, open(qp, "w", encoding="utf-8"))
+                pg.goto(url + "/panel?lang=en#v2"); pg.reload()
+                pg.wait_for_selector(step2 + '[data-held] [data-go="1"]', timeout=30000)
+                if "lists FHSA. Confirm in step 1" not in pg.inner_text(step2 + "[data-held]"):
+                    bad.append("a file that waits, alone in the folder, does not say why on step 2")
+                if pg.is_visible("#go"):
+                    bad.append("Import is offered with nothing it can import")
+                left = int(pg.get_attribute("body", "data-check-asks") or 0)
+                if asks != bool(left) or asks != bool(pg.locator("#save").count()) or asks == ("Nothing to import" in pg.inner_text("#v2h")):
+                    bad.append(f"beside a file that waits, {left} questions are asked under {pg.inner_text('#v2h')!r}")
+            pg.click(step2 + '[data-held] [data-go="1"]'); pg.wait_for_selector(".same [data-choice]:visible", timeout=20000)
+            pg.locator(".same [data-choice]").first.click(); pg.wait_for_selector(".same .lnk", timeout=20000)
+            if "The institution changes from Questrade to Wealthsimple." not in pg.inner_text("#infolder"):
+                bad.append("the typed account's broker changes and the page does not say it")
+            pg.click('button[data-go="2"]:visible'); pg.wait_for_selector("#go:visible", timeout=30000)
             if errs:
                 bad.append("the page raised " + errs[0][:120])
             br.close()
@@ -4519,7 +4551,8 @@ def typed_account_check(root, base):
     if bad:
         return ["  ✗ typed account: " + "; ".join(bad)]
     return ["  ✓ typed account: the form says what is missing and keeps what was typed, the account added opens beside the list and is in net worth, "
-            "a name already used is refused, Remove puts net worth back, and the link opens the monthly import on step 1"]
+            "a name already used is refused, Remove puts net worth back, the link opens the monthly import on step 1, and a broker's file that waits "
+            "for an account to be confirmed says so on step 2, the questions left still there, until it is answered"]
 
 
 def ai_sidecar_check(root, base):

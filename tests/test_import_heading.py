@@ -66,7 +66,7 @@ class TheHeading(unittest.TestCase):
         self.assertIn("if (!nothing) rbox.appendChild(el('div', 'qh'", page, "'This will be added' is drawn over nothing again")
         self.assertIn("if (!nothing) rbox.appendChild(el('div', 'kv', '<span class=\"k\">' + esc(T.r_files)", page,
                       "the Files row says 'nothing to import' under the heading that says it")
-        self.assertIn("{ ihint.textContent = ''; head('none', 0);", page, "the line under the heading is written again")
+        self.assertIn("ihint.textContent = ''; if (!(Q.items || []).length) head('none', 0);", page, "the line under the heading is written again")
 
     def test_with_nothing_to_import_the_way_on_is_a_button(self):
         # the step had only the bar at the top to leave by (2026-12-07); step 1's rule, one function

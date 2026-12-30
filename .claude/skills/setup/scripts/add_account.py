@@ -145,6 +145,13 @@ def candidates(x, reg):
     return bank_first(out, x)
 
 
+def other_inst(row, x):
+    """Whether the bank or broker typed for `row` is not the one `x` names, capitals and spaces
+    aside. Not `norm`, which keeps no letter of a name typed in Chinese."""
+    word = lambda s: "".join((s or "").split()).casefold()
+    return bool(word(row.get("inst"))) and word(row["inst"]) != word(x.get("inst"))
+
+
 def bank_first(rows, x):
     """The rows at the bank or broker `x` names before the others, each group in its own order."""
     same = lambda r: x.get("inst") not in (None, "OFX") and norm(r.get("inst")) and norm(x.get("inst")) \

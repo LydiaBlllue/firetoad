@@ -54,7 +54,7 @@ class Says(Demo):
         self.assertEqual(r["balance"], self.row("bmo-mc-5518")["balance"])
         self.assertLess(r["balance"], 0)
         self.assertEqual(r["delta"], round(r["netAfter"] - r["netBefore"], 2))
-        self.assertAlmostEqual(r["delta"], -r["balance"], delta=1)      # the page rounds net worth to the dollar
+        self.assertAlmostEqual(r["delta"], -r["balance"], places=2)     # the two are said in one sentence
         self.assertIsNone(self.row("bmo-mc-5518").get("closed"))         # said, not written
 
     def test_the_day_defaults_to_today_as_the_workspace_tells_it(self):
@@ -105,7 +105,7 @@ class Writes(Demo):
         out0 = rebuild.derive(rebuild.load(self.tmp))
         r = self.write("bmo-mc-5518")
         out1 = rebuild.derive(rebuild.load(self.tmp))
-        self.assertEqual(out1["INVEST"]["netWorth"], r["netAfter"])
+        self.assertEqual(out1["INVEST"]["netWorth"], round(r["netAfter"]))
         self.assertIn("bmo-mc-5518", out0["STMT_END"])
         self.assertNotIn("bmo-mc-5518", out1["STMT_END"])
         self.assertGreater(usual.cov_end(out1["STMT_END"]), usual.cov_end(out0["STMT_END"]))
@@ -174,8 +174,8 @@ class Abroad(Demo):
         self.assertEqual(out0["FOREIGN"]["inHome"], round(1000 * rate))
         look = C.run(self.tmp, "usd-a")
         self.assertEqual((look["rc"], look["cur"]), (0, "USD"))
-        self.assertEqual(look["netBefore"], before)
-        self.assertEqual(look["delta"], -round(1000 * rate))             # said before anything is written
+        self.assertEqual(round(look["netBefore"]), before)
+        self.assertAlmostEqual(look["delta"], -1000 * rate, places=2)    # said before anything is written
         self.assertTrue(self.write("usd-a")["written"])
         after, out1 = self.page_net_worth()                               # the rebuild this used to refuse
         self.assertEqual(after, before - round(1000 * rate))
@@ -190,10 +190,10 @@ class Abroad(Demo):
                            ("usd-b", "Bank B", [("Fund B", "equity_fund", 2000.0), ("Cash B", "cash", 500.0)]))
         before, _ = self.page_net_worth()
         look = C.run(self.tmp, "usd-a")
-        self.assertAlmostEqual(look["delta"], -1000 * rate, delta=1)      # each figure is rounded to the dollar once
+        self.assertAlmostEqual(look["delta"], -1000 * rate, places=2)
         self.write("usd-a")
         after, out = self.page_net_worth()
-        self.assertEqual(after, look["netAfter"])
+        self.assertEqual(after, round(look["netAfter"]))
         self.assertEqual(out["FOREIGN"]["total"], 2500.0)
         self.assertEqual(out["FOREIGN"]["inHome"], round(2500 * rate))
         self.assertEqual({r["inst"] for r in out["FOREIGN"]["rows"]}, {"Bank B"})
@@ -201,7 +201,7 @@ class Abroad(Demo):
         self.assertEqual(out["FGN"]["cash"], 500.0)
         self.assertEqual(check_data.foreign_in_home(self.tmp), out["FOREIGN"]["inHome"])
         back = C.run(self.tmp, "usd-a", reopen=True)                      # and opening it again brings it back
-        self.assertEqual(back["netAfter"], before)
+        self.assertEqual(round(back["netAfter"]), before)
 
     def test_an_account_that_names_no_currency_is_in_the_home_currency(self):
         reg = self.reg()
@@ -225,7 +225,7 @@ class Broker(Demo):
         r = C.run(self.tmp, "ws-tfsa")
         self.assertEqual((r["rc"], r["refused"]), (0, None))
         self.assertEqual((r["closed"], r["earliest"], r["today"]), (asof, asof, asof))
-        self.assertAlmostEqual(r["delta"], -self.row("ws-tfsa")["balance"], delta=1)
+        self.assertAlmostEqual(r["delta"], -self.row("ws-tfsa")["balance"], places=2)
         self.assertEqual(C.run(self.tmp, "ws-tfsa", date="2099-01-01")["refused"], "future")
 
     def test_reopening_a_broker_account_says_what_it_brings_back(self):
@@ -236,7 +236,7 @@ class Broker(Demo):
         r = C.run(self.tmp, "ws-tfsa", reopen=True)
         self.assertEqual(r["rc"], 0)
         self.assertEqual(r["netAfter"], open_nw)
-        self.assertAlmostEqual(r["delta"], self.row("ws-tfsa")["balance"], delta=1)
+        self.assertAlmostEqual(r["delta"], self.row("ws-tfsa")["balance"], places=2)
         self.assertGreater(r["delta"], 0)
 
     def test_a_closed_account_is_not_the_one_pay_lands_in(self):

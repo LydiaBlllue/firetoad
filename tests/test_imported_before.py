@@ -44,7 +44,7 @@ class ImportedBefore(unittest.TestCase):
 
     def test_step_1_says_it_beside_the_file(self):
         identify.inbox(self.root, read=True)
-        html, n, ready = panel.drop_zone("zh", {}, self.root)
+        html, n, ready, _ = panel.drop_zone("zh", {}, self.root)
         self.assertIn("Primary Chequing \u00b74471<small>已导入过（截至 9月5日的对账单），不会重复记账。</small>", html)
         self.assertEqual((n, ready), (1, 1))
 

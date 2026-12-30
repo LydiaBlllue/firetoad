@@ -104,6 +104,17 @@ class Adds(Demo):
             self.assertEqual(self.add(**args)["refused"], code, args)
         self.assertEqual(self.files(), was)
 
+    def test_a_name_already_used_is_said_as_the_account_has_it(self):
+        self.add(inst="Questrade", name="Old TFSA", kind="TFSA", balance="10")
+        self.assertEqual(self.add(inst="questrade", name="old  tfsa", kind="TFSA")["taken"], "Old TFSA")
+        self.assertIsNone(self.add(balance="twelve")["taken"])
+        app = server.App(self.tmp)
+        said = []
+        handler = mock.Mock(_json=lambda code, ok, body, t0: said.append((code, body)))
+        server.Handler._wrote(handler, app.do_add_typed({"inst": "Questrade", "name": "old tfsa", "kind": "TFSA"}), True, 0)
+        self.assertEqual((said[0][0], said[0][1]["refused"], said[0][1]["taken"]), (400, "name", "Old TFSA"))
+        self.assertIn('T("acct.add_same_name", {name: esc(e.taken)})', PAGE)
+
     def test_the_same_name_at_another_broker_is_another_account(self):
         there = next(a for a in self.read("accounts.json")["accounts"] if a["kind"] == "TFSA")
         self.assertTrue(self.add(name=there["name"], kind="TFSA", balance="5")["written"])
@@ -121,10 +132,19 @@ class Removes(Demo):
             key = self.add(kind=kind, balance="75")["key"]
             look = T.remove(self.tmp, key)
             self.assertFalse(look["written"])
-            self.assertAlmostEqual(look["delta"], 75 if kind == "Credit card" else -75, delta=1)
+            self.assertEqual(look["delta"], 75 if kind == "Credit card" else -75)
             self.assertIsNotNone(self.row(key))
             self.assertTrue(self.do(T.remove, key)["written"])
             self.assertEqual(self.files(), was, kind)
+
+    def test_what_net_worth_loses_is_the_balance_to_the_cent(self):
+        # the two stand in one sentence and are rounded by one rule there: $1,200.50 was said
+        # as a balance of $1,201 and a net worth $1,200 lower
+        for cents in ("1200.49", "1200.50", "1200.51", "0.40", "1.50"):
+            for kind, sign in (("Savings", -1), ("Credit card", 1)):
+                key = self.add(kind=kind, balance=cents)["key"]
+                self.assertEqual(T.remove(self.tmp, key)["delta"], sign * float(cents), (kind, cents))
+                self.do(T.remove, key)
 
     def test_an_account_a_file_reads_is_not_removed(self):
         was = self.files()

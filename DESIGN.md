@@ -977,7 +977,10 @@ matched without asking). The row says *Confirm the account* in amber, then both 
 each with its balance, and one button for each answer: *Yes, update My FHSA*, *No, add a new
 account*. An account in two files is asked about beside the one that values it. The file is not
 imported until every such account in it is answered. An answer is said on the row with *Change*
-beside it, for nothing is written before the import. No typed account it could be, no question.
+beside it, for nothing is written before the import; when the broker is not the one typed, it says
+that the institution changes too (2026-12-30). No typed account it could be, no question. Step 2
+says why each waiting file is not imported and leads back to step 1, whether or not another file can
+be imported: the files to import and the files that wait are two counts (`panel.drop_zone`).
 
 **A known account's file of another kind is confirmed with one press** (2026-12-16, the
 maintainer, from three drawn: ask once; then: confirm, no second question). An OFX download for an

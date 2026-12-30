@@ -85,9 +85,9 @@ def _taken(reg, inst, name, banked):
 
 def add(root, inst, name, kind, role=None, balance=None, write=False, say=None):
     """Add one typed account (verbs.py). Returns rc, lines, and `key`, `name` (as every screen
-    names it), `inst`, `balance`, `refused` (missing, kind, role, amount, name, setup, busy) and
-    `why`, `written`, `rebuilt` and `findings`."""
-    root, emit, lines, res, no = _start(root, say, balance=None)
+    names it), `inst`, `balance`, `refused` (missing, kind, role, amount, name, setup, busy),
+    `taken` (the name of the account that has it already, when refused for that) and `why`, `written`, `rebuilt` and `findings`."""
+    root, emit, lines, res, no = _start(root, say, balance=None, taken=None)
     fd = lambda n: layout.path(root, n)
     inst, name = " ".join(str(inst or "").split()), " ".join(str(name or "").split())
     reg, profile = jload(fd("accounts.json"), None), jload(fd("profile.json"), {})
@@ -115,6 +115,7 @@ def add(root, inst, name, kind, role=None, balance=None, write=False, say=None):
     row = json.loads(built[layout.rel("accounts.json")])["accounts"][0]
     hit = _taken(reg, inst, name, row["src"] == "banks.json")
     if hit:
+        res["taken"] = hit["name"]
         return no("name", f"there is already an account named {hit['name']} ({hit['inst']})")
     row["key"] = scaffold.acc_key(row, {a.get("key") for a in reg["accounts"]})
     res.update(key=row["key"], name=names.account(row), inst=inst, balance=row["balance"])

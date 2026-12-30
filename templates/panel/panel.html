@@ -320,7 +320,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
 .langs-list a[aria-checked="true"]::after{content:" \2713"}
 </style>
 </head>
-<body data-base="{{BASE}}" data-cur="{{CUR}}" data-view="{{VIEW}}" data-infolder="{{INFOLDER}}" data-stepof="{{STEP_OF}}" data-stepnames="{{STEP_NAMES}}" data-first="{{FIRST}}">
+<body data-base="{{BASE}}" data-cur="{{CUR}}" data-view="{{VIEW}}" data-infolder="{{INFOLDER}}" data-waiting="{{WAITING}}" data-stepof="{{STEP_OF}}" data-stepnames="{{STEP_NAMES}}" data-first="{{FIRST}}">
 <div class="wrap">
   {{RAIL}}
   <div class="brand"><h1>{{TITLE}}</h1><small>{{SUBTITLE}}</small>
@@ -658,7 +658,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     resultCard(res, false, err);
     if (err) { ihint.textContent = T.failed_lines; return; }
     if ((res.stopped || []).length) { ihint.textContent = T.dry_stop; return; }
-    if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) { ihint.textContent = ''; head('none', 0); if (v2next) v2next.hidden = false; return; }
+    if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) {
+      // the questions an earlier import left are still the step's to ask: its heading says them
+      ihint.textContent = ''; if (!(Q.items || []).length) head('none', 0); if (v2next) v2next.hidden = false; return; }
     lookN = res.filed || 0; head('idle', lookN);
     // the questions are the page's (Q, drawn by the server from the look), under the rows
     ihint.textContent = (Q.items || []).length ? T.dry_plan : '';
@@ -680,8 +682,11 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if (!job.error && ((res.questions || {}).items || []).length) lookCards(function(){ looked(res, null); });
     else looked(res, job.error);
   }
+  // The files in the folder the look has something to say of: those to import, and those that wait
+  // for an account in them to be confirmed — why each of these is not imported, even alone.
+  function toLook(){ return ['data-infolder', 'data-waiting'].some(function(k){ return parseInt(document.body.getAttribute(k), 10) > 0; }); }
   function autoDry(){
-    if (FIRST || dried || running || stale || reading() || !(parseInt(document.body.getAttribute('data-infolder'), 10) > 0)) return;
+    if (FIRST || dried || running || stale || reading() || !toLook()) return;
     dried = true;
     if (LOOK) { looked(LOOK, null); return; }
     start('/api/import', {write: false}, T.dry_hint, lookDone);
