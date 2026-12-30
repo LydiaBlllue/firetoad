@@ -37,6 +37,7 @@ import fixed                               # which spending rows are a declared 
 import fire                                # the FIRE target, progress and months to go -- computed once, here
 import savings                             # the savings rate and the years it takes -- computed once, here
 import drawdown                            # living on the portfolio and late-life care, at the plan's own ages
+import owed                                # which statements are due, and which never arrived
 import statements                          # one row per statement, and the gaps between them -- worked out there
 import live                                # whether an account is still in use -- one place
 import names as naming                     # what an account and a document are called on every screen -- one place
@@ -136,7 +137,9 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # broker_activities.csv (2026-12-14).
 # 29 = a snapshot says which accounts it measured (tracked.py): `measured`, and `accounts` with
 # each one's value, so an account with a typed balance is never read as a gain (2026-12-26).
-SCHEMA = 29
+# 30 = statements.csv has a row for every statement, an account that keeps only its balance
+# included, so a month its bank sent none for is told from one that is missing (2026-12-30).
+SCHEMA = 30
 
 
 def same(a, b):
@@ -522,9 +525,7 @@ def derive(d):
     # (2026-12-15: a cash account was dated by the activities export, which never carries it).
     out["ACCT"] = dict(d["accounts"],
                        accounts=[dict(a, shown=naming.account(a)) for a in accs],
-                       # `monthly`: a statement owed each month; an export or a download is owed
-                       # only when its balance is old, never a month at a time (live.monthly)
-                       documents=[dict(x, brokerFile=bool(identify.export_of(x)), monthly=live.monthly(x),
+                       documents=[dict(x, brokerFile=bool(identify.export_of(x)),
                                        **({"shown": naming.document(x, accs)} if len(x.get("covers") or []) == 1 else {}))
                                   for x in d["accounts"].get("documents", [])])
     out["FUNDS"] = d["funds"]
@@ -667,11 +668,13 @@ def derive(d):
     # comparison and average, and says which account. A user's own reason for a month stands.
     # The gap is listed on the Accounts page with the balances on each side; one the user said
     # cannot be had is marked so, and its months stay out all the same.
-    gone = {(x.get("gap") or {}).get("id") for x in d["decisions"]["decisions"]
-            if x.get("kind") == "statement" and x.get("answer") == "Unavailable"}
+    # An account that keeps only its balance leaves no month out: its money in and out was never in
+    # them. What its gap says, a month whose statement is missing, is on its own row (STMT_OWED).
+    gone = owed.unavailable(d["decisions"]["decisions"])
     stmt_gaps = []
     for g in statements.gaps(d["statements"]):
-        a = next((x for x in accs if x["key"] == g["account"]), {})
+        if statements.balance_only(next((x for x in accs if x["key"] == g["account"]), None)):
+            continue
         name = g["account"]          # the account's key: the page names it (names.py)
         for m in statements.months(g):
             had = out["MONTH_SKIP"].get(m)
@@ -717,6 +720,11 @@ def derive(d):
         if end is not None:
             ended[doc["key"]] = end
     out["DOC_ENDED"] = ended
+    # Which months' statements never arrived, and how far one is due, for each document owed one
+    # a month (owed.py): the answer the monthly import's first step gives, so the two cannot
+    # differ (until 2026-12-30 the page went by the calendar alone).
+    out["STMT_OWED"] = owed.for_page(d["accounts"].get("documents", []), accs, d["filings"].get("filed") or {},
+                                     d["statements"], d["decisions"]["decisions"], datetime.date.fromisoformat(today))
 
     # --- the net-worth family, read off the register's axes (schema 4, FINANCE.md §8a).
     # Every total reads exactly one axis: net worth reads `side`, the by-purpose card reads

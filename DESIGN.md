@@ -534,7 +534,8 @@
 
 - The last row of the sidebar, with a gear (1.1.0). **Three sections, listed on the left the way
   the Claude app lists its settings** — below 1120px, a row of tabs on top —
-  each a title and rows: a name, one line of what it is, the control on the right.
+  each its rows under the tab that names it, with no title saying the name again (2026-12-30):
+  a name, one line of what it is where it needs one, the control on the right.
 - **Your numbers** (1.0.5, FINANCE.md §8e): the numbers that are the user's to choose, one row
   each, under the four stage names as small headings. The rows are `settings.py`'s table; the
   page lists nothing itself. **A value outside a row's range is kept in its box**, ringed red,
@@ -551,28 +552,30 @@
   Turning it off deletes the key. What it is set to lives with the app
   (`.firetoad/`), never in the page or in `findata/`, so the section asks the app when it is
   opened; in the demo, it says it works with the app.
-- **Software Update** (2026-12-06, the maintainer),
-  between AI assist and About, as an iPhone's Settings › General › Software Update: one card with
-  `FIRE Toad 1.4.0`, what the last check found — `FIRE Toad 1.4.0 is up to date.`, `FIRE Toad 1.4.1
-  is available.`, `Unable to check for updates: the update server could not be reached. Check your
-  internet connection and try again.`, or `Not checked yet.` — and `Last checked: today at 14:32`,
-  with *Check for Updates* on the right (`Checking for update…` while it runs). A newer version opens
-  a second part of the card: its name, the day it was released, its notes as the release gives
-  them (the changes only, without the install lines; the Chinese page shows a release's Chinese
-  notes when it carries them, else the English with `更新说明暂仅提供英文。`), *Full release notes
-  ↗*, and **Update Now**: asked once in a dialog, it downloads and checks the new version, then the
-  app quits and opens again as it (after an import or a save that is writing has finished; `FIRE
-  Toad 1.4.1 is downloaded and verified. FIRE Toad will quit and open again…`). A copy that cannot
-  update itself (run from Python, or not in Applications) shows *Download from the website ↗*
-  instead. Below the card, *Install new versions automatically*, the switch, on unless the user
-  turns it off — moved here from About the same day, as Automatic Updates sits in an iPhone's
-  Software Update. Checking by hand works with the switch off, asks only for the newest version
-  and counts nothing (`updates.check_now`). The app menu's *Check for Updates…* (检查更新…), after
-  *About FIRE Toad*, opens this section, and the panel's line about a newer version links here
-  (*View update ›*). In the demo, one line says it works with the app.
+- **Software Update** (2026-12-06, the maintainer; rows since 2026-12-30, the maintainer's pick of
+  three drawn candidates, after a Mac's System Settings › General › Software Update: 学习 apple
+  精简信息), between AI assist and About, one row a thing. **Installed** — `FIRE Toad 1.4.0` on the
+  right. Below it, what the last check found — `Up to date`, `Unable to check for updates: the update
+  server could not be reached. Check your internet connection and try again.`, or `Not checked yet.`
+  — with `Last checked: today at 14:32` under it and *Check for Updates* on the right (`Checking for
+  update…` while it runs). A newer version takes that row's place, above Installed: its name, the
+  day it was released (or that it is being downloaded, or downloaded and about to open), *What's
+  new ›*, which opens its notes in place as the release gives them (the changes only, without the
+  install lines; the Chinese page shows a release's Chinese notes when it carries them, else the
+  English with `更新说明暂仅提供英文。`) and *Full release notes ↗*, and **Update Now** on the right:
+  asked once in a dialog, it downloads and checks the new version, then the app quits and opens
+  again as it (after an import or a save that is writing has finished; `FIRE Toad 1.4.1 is
+  downloaded and verified. FIRE Toad will quit and open again…`). A copy that cannot update itself
+  (run from Python, or not in Applications) shows *Download from the website ↗* instead, and one
+  line saying why. Then *Install new versions automatically*, the switch, on unless the user turns
+  it off — moved here from About on 2026-12-06, as Automatic Updates sits in a Mac's Software
+  Update. Checking by hand works with the switch off, asks only for the newest version and counts
+  nothing (`updates.check_now`). Last, the *Privacy & Terms ↗* link. The app menu's *Check for
+  Updates…* (检查更新…), after *About FIRE Toad*, opens this section, and the panel's line about a
+  newer version links here (*View update ›*). In the demo, one line says it works with the app.
 - **About FIRE Toad** (2026-11-28): *Version*, with *Software Update ›* under it (and that a newer
   version is out, when one is);
-  *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms* line.
+  *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms ↗* link.
   A user who said no to 1.2.1's *Check for new versions* finds both switches
   off and one shaded line above them saying so (in About and in Software Update, beside the switch each keeps), with *Keep both off* (2026-12-02, the maintainer:
   ask once more, here only, never a card on the panel); turning either switch on, or *Keep both off*,
@@ -589,7 +592,8 @@
 - **Nothing technical, and every agreement in one place** (2026-11-29, the maintainer). A switch says what it does in
   one plain sentence. What is sent, to whom, how often and on what terms is written only in
   `PRIVACY.md` / `PRIVACY.zh.md` (隐私与条款 / Privacy & Terms, on the site at /privacy/), and
-  About FIRE Toad, Software Update and AI assist each end with one line linking there. No service that receives
+  About FIRE Toad, Software Update and AI assist each end with the *Privacy & Terms ↗* link, nothing
+  around it (2026-12-30). No service that receives
   the request (GitHub, GoatCounter), no internet address and no counting schedule appears in a
   Settings string; S12 in check_design fails one that does. AI assist names the companies, because
   choosing one is the setting.
@@ -804,10 +808,15 @@ these jobs is deleted, not shortened.
 Statements had a page of its own, one row per file and twelve months across, until 2026-12-11; a
 file is the tool's unit, an account is the user's, and one broker export carries several accounts.
 So it is read per account now, by one rule (`docMonth`) over the files that carry it (`docsOf`).
+Which months are due and which never arrived is `owed.py`'s answer (`STMT_OWED`), the one the
+monthly import's first step gives; the page works out neither (2026-12-30: it went by the
+calendar, so a savings account was *missing June* for good, though July's statement opened on
+May's closing balance and covered June).
 
 - **A month is one of four things for a file**: filed; due and never arrived; not due yet (that
   month's statement has not closed); or nothing — a month it has no statement for at all, before
-  its first (`from`), after its last (`until`), its accounts closed (`docOwes`). **A mark has one
+  its first (`from`), after its last (`until`), its accounts closed (`docOwes`), or one its bank
+  sent none for: the statements either side meet, or the user said it cannot be had. **A mark has one
   meaning** (2026-12-06, the maintainer). For an account, a month is missing when any file that
   carries it is; a file asked for on demand is never owed.
 - **Only a monthly statement is owed a month at a time** (`live.monthly`: a PDF with a closing
@@ -817,9 +826,8 @@ So it is read per account now, by one rule (`docMonth`) over the files that carr
   days, as the monthly panel asks for a fresher file by the same age (2026-12-16: an activities
   export of 14 December, every day of November in it, left November missing on every account).
 - **"Due" is judged by each statement's own closing day** (`documents[]` in the register), not by
-  the calendar month. The current month is missing only once its closing day has passed.
-- **The account's row says only what is missing** (§4, Accounts), from the first month any of its
-  files is owed or was filed. **No sentence lists what is still to bring** (2026-12-10): the row
+  the calendar month, and from three days after it (`owed.GRACE_DAYS`).
+- **The account's row says only what is missing** (§4, Accounts). **No sentence lists what is still to bring** (2026-12-10): the row
   says it once.
 - **The account's card draws this year**: twelve months across, three marks — **filled black dot**
   = filed, **hollow amber ring** = due and never arrived, **small grey dot** = not due yet — and
@@ -1305,23 +1313,27 @@ card its answer is a suggestion: its button comes first, edged in the purple the
 a suggestion, and one line under the buttons says `AI assist's suggestion: Grocery`. It is never
 chosen for the user, and there is no *Accept all*.
 
-**Automatic updates** (2026-11-28; as a toast since 2026-12-08). Automatic updates and counting this copy are
-both on by default and are announced nowhere: they are shown, and turned off, only in Settings
-(Software Update and About FIRE Toad; the maintainer's decision). When a newer
-version is out, the packaged app downloads and checks it (`selfupdate.py`) and a toast (*One
-toast*, above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE
-Toad.`; the next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` the same way.
-While the download runs the toast says `FIRE Toad 1.3.0 is being downloaded…`. Two have
-something to do and carry *View update ›*, Settings → Software Update (its notes, *Update Now*,
-the website): `FIRE Toad 1.3.0 is available.`, on a copy that does not download by itself (run
+**Automatic updates** (2026-11-28; as a toast since 2026-12-08). Automatic updates and counting
+this copy are both on by default and are announced nowhere: they are shown, and turned off, only
+in Settings (Software Update and About FIRE Toad; the maintainer's decision). When a newer version
+is out, the packaged app downloads and checks it (`selfupdate.py`) and a toast (*One toast*,
+above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`;
+the next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` the same way. While the
+download runs the toast says `FIRE Toad 1.3.0 is being downloaded…`. The day's check runs at
+launch and, on a later day, when the window is come back to (`server.came_back`, 2026-12-30: an
+app left open for a week had never looked again); never on a timer, since the anonymous count goes
+with it and says the app was used that day. The page on screen says what came of it
+(`panel.update_watch`), without being loaded again. All but the download running carry *View
+update ›*, Settings → Software Update (its notes, *Update Now*, the website): the one downloaded,
+and two more: `FIRE Toad 1.3.0 is available.`, on a copy that does not download by itself (run
 from Python, or automatic updates off and a check made by hand), and `FIRE Toad 1.3.0 is out, and
 it could not be downloaded automatically.`, when a download did not go through or failed its
-checks. Each is said once a launch, on whichever page is being opened — the dashboard, the panel
-or the setup — and one a page (`server.launch_toast`, `panel.update_toast`); Software Update's
-card keeps the state for the whole launch. They were lines above the panel's steps, shown as
-long as the state lasted, and only there. A folder whose data is an older shape than the app's is
-converted by the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked,
-everything put back if a step fails), and the panel says which of the two happened.
+checks. Each is said once a launch, on whichever page is open — the dashboard, the panel or the
+setup — and one a page (`server.launch_toast`, `panel.update_toast`); Software Update keeps the
+state for the whole launch. They were lines above the panel's steps, shown as long as the
+state lasted, and only there. A folder whose data is an older shape than the app's is converted by
+the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked, everything put
+back if a step fails), and the panel says which of the two happened.
 
 **Done rewards the doing, never the numbers** (2026-12-02, the maintainer's choice from three drawn
 candidates). After an import the Done view's heading says which month's import is done —

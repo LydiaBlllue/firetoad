@@ -291,6 +291,12 @@ card's previous and new balance, owed positive, as printed. The opening is the o
 prints, else its first row's balance before that row's amount. A batch is put in order by the
 period each statement prints, never by its filename.
 
+**An account that keeps only its balance** — a savings account, whose statement feeds no ledger —
+leaves its row too (schema 30, 2026-12-30), so a month its bank sent no statement for is told from
+one that is missing. The row says that and no more: such a statement is never held for a mismatch
+or an overlap, since no row of it could be counted twice, and its gap leaves no month out of
+comparisons, since its money in and out was never in them.
+
 A bank's download into a ledger (CSV or OFX) leaves a row too, for the rows it adds: from its
 first new row to its last, the balance before the first and after the last. It is compared like
 a statement, so a statement, then a download, then a statement is continuous when the balances
@@ -323,15 +329,22 @@ opens. It carries the balance on each side and their difference — the net of e
 moved in it, with no rows. It is never stored: it is worked out from `statements.csv` each time
 (`statements.py`), so a statement that arrives late changes it everywhere at once.
 
-- **Months.** Every calendar month a gap touches is incomplete: it is left out of every
+- **Months.** Every calendar month a gap touches is incomplete, unless the account keeps only its
+  balance: it is left out of every
   comparison and average, the way a user's own skipped month is (`MONTH_SKIP`), and says which
   account is missing. A month's own total stays as it is.
 - **Net worth** is not affected: a balance is always the newest statement's.
-- **The Accounts page** lists each gap with its account, its days and the balances either side.
-- **Statements to fetch** (`fetch.py missing`, the panel's first step) list every gap, not only
-  the months after the last statement.
+- **The Accounts page** lists each gap that leaves months out, with its account, its days and the
+  balances either side.
+- **What is missing has one answer** (`owed.py`, 2026-12-30), read by the statements to fetch
+  (`fetch.py missing`, the monthly import's first step) and by the Accounts page: the months after
+  the last statement, each from three days past its closing day, and the months whose statement
+  would have closed inside a gap. A month between two statements that meet is not missing. What is
+  due after the last statement cannot be told from a month the bank sent nothing for until the
+  next one arrives.
 - **A question.** Each gap asks once (`decisions.json`): download it, or it cannot be had.
-  *Cannot be had* takes it off the statements to fetch; its months stay out of comparisons.
+  *Cannot be had* takes it off the statements to fetch and off the Accounts page; its months stay
+  out of comparisons.
 - **A ledger's balance chain** may jump across a gap, and only there (D1).
 
 **A statement uploaded late** — inside a gap, or before the first one — goes where its period

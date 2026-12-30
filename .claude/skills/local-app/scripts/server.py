@@ -90,6 +90,9 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         version, what the last check found, the download
   POST /api/updates        updates.set_auto / set_count {"auto": bool} | {"count": bool} | {"keepOff": true};
                                                         turning one on runs the day's check now;
+                           App.came_back                {"back": true}: a page opened, or the window come back
+                                                        to: the day's check if it has not run, and what a
+                                                        newer version has to say (panel.update_watch);
                            updates.check_now            {"check": true}: Check for Updates, by hand (GitHub only);
                            selfupdate (app.py hooks)    {"install": true}: Update Now — download and check the
                                                         newest version, then quit and open it (packaged app)
@@ -260,6 +263,9 @@ class App:
         self.balance = {}             # {account key: amount} a banking app shows, said for the next import
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
         self.toast_said = set()       # what the app has said about its version in a toast (launch_toast)
+        self.looked = None            # the day the check was last started (start_check)
+        self._checking = False        # that check is running
+        self._check_lock = threading.Lock()   # one check at a time: the launch's, a page's, by hand
         self.bugs = []                # every bug this launch, newest first: the flag on each page (bug)
         self.bugs_counted = set()     # the codes counted this launch (updates.count_bug), once each
         conv = (tool or {}).get("converted")
@@ -350,15 +356,15 @@ class App:
         return panel.import_waits(self.root, st, self.do_questions())
 
     def dressed(self, page, lang):
-        """A page as it is sent: the launch's toast (launch_toast) and the bug flag (panel.bug_flag)
-        put into the copy, never into the file. The flag is on every page the app serves, so a
-        bug found on one is there on the next."""
+        """A page as it is sent: the launch's toast (launch_toast), the bug flag (panel.bug_flag)
+        and the watch for a newer version (panel.update_watch) put into the copy, never into the
+        file. The flag is on every page the app serves, so a bug found on one is there on the next."""
         page = self.launch_toast(page, lang)
         html = page.decode("utf-8") if isinstance(page, bytes) else page
         at = html.rfind("</body>")
         if at < 0:
             return page
-        return html[:at] + panel.bug_flag(lang, self.bugs) + html[at:]
+        return html[:at] + panel.bug_flag(lang, self.bugs) + panel.update_watch(lang, self.base) + html[at:]
 
     def launch_toast(self, page, lang):
         """`page` with what the app has to say about its own version in it, as a toast, each
@@ -878,9 +884,10 @@ class App:
     def check_updates(self):
         """The day's check when it is on and has not run today; a failure is logged, never raised."""
         try:
-            if updates.due(self.root):
-                updates.check(self.root, self.version())
-                log.info("updates: checked (newest %s)", updates.settings(self.root).get("latest"))
+            with self._check_lock:
+                if updates.due(self.root):
+                    updates.check(self.root, self.version())
+                    log.info("updates: checked (newest %s)", updates.settings(self.root).get("latest"))
             st = updates.status(self.root, self.version())
             # the packaged app downloads a newer version for the next launch (selfupdate.py),
             # in its own thread: a 26 MB download never holds a request
@@ -899,6 +906,35 @@ class App:
         except Exception:  # noqa: BLE001  the app works the same without it
             log.exception("updates: check failed")
 
+    def start_check(self):
+        """check_updates in the background, so a slow network never holds a page: at launch
+        (serve), and on a later day when the window is come back to (came_back)."""
+        self.looked, self._checking = updates._today(), True
+
+        def go():
+            try:
+                self.check_updates()
+            finally:
+                self._checking = False
+        threading.Thread(target=go, name="firetoad-updates", daemon=True).start()
+
+    def came_back(self, lang):
+        """A page opened, or the window come back to (panel.update_watch): the day's check when it
+        has not run today. It ran at launch only, so an app left open for a week never heard of
+        a new version (2026-12-30). Never on a timer: the day's count says the app was used that
+        day. `wait` says the check or the download is still running, and the page asks again.
+        `toast` is then what a newer version has to say, as panel.toast draws it, each thing once
+        a launch (launch_toast)."""
+        if self.looked != updates._today() and updates.due(self.root):
+            self.start_check()
+        if self._checking or getattr(self, "_staging", False):
+            return {"wait": True, "toast": None}
+        say = panel.update_toast(lang, self.updates_status(), self.base)
+        if not say or say[0] in self.toast_said:
+            return {"wait": False, "toast": None}
+        self.toast_said.add(say[0])
+        return {"wait": False, "toast": panel.toast(lang, say[1], say[2])}
+
     def do_updates(self, body):
         if "auto" in body:
             updates.set_auto(self.root, bool(body["auto"]))
@@ -914,6 +950,8 @@ class App:
             # updates on, a newer version found this way starts downloading as the day's would
             st = updates.check_now(self.root, self.version())
             log.info("updates: checked by hand (%s)", f"newest {st.get('latest')}" if st.get("reached") else "GitHub not reached")
+            if st.get("newer"):    # Software Update says what comes of it: not said again by came_back
+                self.toast_said |= {f"{k}:{st['latest']}" for k in ("staged", "failed", "new")}
             if st.get("auto"):
                 self.check_updates()
             return self.updates_status()
@@ -1444,7 +1482,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif path == "/api/ai/suggest":
                 job, busy = app.do_ai_suggest()
             elif path == "/api/updates":
-                return self._json(200, True, app.do_updates(body), t0)
+                return self._json(200, True, app.came_back(app.lang(q)) if body.get("back") else app.do_updates(body), t0)
             else:
                 return self._not_found()
             if busy:
@@ -1485,9 +1523,7 @@ def serve(root, port=0, token=None, ready=None, tool=None, tool_hooks=None, idle
     log.info("serving %s on %s", app.root, url)
     if idle_exit:
         threading.Thread(target=app.idle_watch, args=(idle_exit,), name="firetoad-idle", daemon=True).start()
-    # the day's update check, when the user turned it on: in the background, so a slow network
-    # never holds the panel (updates.py)
-    threading.Thread(target=app.check_updates, name="firetoad-updates", daemon=True).start()
+    app.start_check()    # the day's update check, when it is on (updates.py)
     # the files already in inbox/ are read now, in the background, so the panel finds them named
     app.fill_inbox()
     if ready:

@@ -2206,7 +2206,11 @@ def missing_statements_check(root, base):
       7  a card with a month missing                              a gap; the months skipped
       8  case 2's gap answered "can't get it"                     not listed to fetch; months still skipped
       9  one statement dropped twice                              written once
-      10 case 5 in Chinese                                        the reason in Chinese"""
+      10 case 5 in Chinese                                        the reason in Chinese
+      11 savings that keep only a balance, a quiet month          its period kept; nothing missing
+      12 the same with balances that do not meet                  filed; the month missing on the page and in
+                                                                  step 1; no month left out of comparisons
+      13 case 12's rows gone, as schema 29 left them              read again from archive/ by the migration"""
     upd = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "update.py"))
     scripts = os.path.dirname(upd)
     if not os.path.exists(os.path.join(scripts, "statements.py")):
@@ -2418,6 +2422,46 @@ def missing_statements_check(root, base):
         bad.append(f"case 10: the reason in Chinese: {zh or ht!r}")
     else:
         did.append("10 the reason said in Chinese")
+
+    # 11, 12, 13. The savings account as most are set up: its statement gives a balance and no rows
+    # are kept (schema 30). Jul, then a Sep with no Aug: opening on Jul's closing, the bank sent
+    # none for Aug; opening on another figure, Aug never arrived.
+    aug = _tag_date(ts[7]).strftime("%Y-%m")
+    sep_pdf = lambda ws, opening: _bmo_pdf(ws, os.path.join(ws, "_sep.pdf"), sav, _tag_date(ts[7]) + datetime.timedelta(days=1), _tag_date(ts[8]),
+                                           opening, [dict(r, balance=round(r["balance"] + opening - float(jul[-1]["balance"]), 2)) for r in srows])
+    step1 = lambda ws: subprocess.run([sys.executable, fetch, "missing"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace").stdout
+    for n, off in ((11, 0.0), (12, 40.0)):
+        ws, _ = staged(f"ms_balance_only_{n}")
+        _pull(ws, sav["key"], ts[6:9])
+        p = layout.path(ws, "accounts.json")
+        j = json.load(open(p, encoding="utf-8"))
+        a = next(a for a in j["accounts"] if a["key"] == sav["key"])
+        a.pop("ledger", None); a.pop("stmtTag", None)
+        next(d for d in j["documents"] if d["key"] == sav_doc)["into"] = "banks.json"
+        json.dump(j, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+        _drop(ws, by_doc[sav_doc][6]["file"], _tag_date(ts[6]))
+        _drop(ws, sep_pdf(ws, round(float(jul[-1]["balance"]) + off, 2)), _tag_date(ts[8]))
+        rebuild(ws)
+        rc, out = go(ws)
+        mine = lambda: [r for r in st_mod.of_account(st_mod.load(ws), sav["key"]) if r["to"] >= _tag_date(ts[6]).isoformat()]
+        rows, owes = mine(), page(ws, "STMT_OWED").get(sav_doc) or {}
+        left_out = [mo for mo, v in page(ws, "MONTH_SKIP").items() if (v or {}).get("t") == "usual.skip_gap"]
+        want = [aug] if off else []
+        if rc not in (0, 2) or out.get("held") or len(rows) != 2 or rows[1]["opening"] != round(float(jul[-1]["balance"]) + off, 2) \
+                or owes.get("missing") != want or ("missing in between" in step1(ws)) != bool(off) or left_out or out.get("gaps"):
+            bad.append(f"case {n}: savings that keep only a balance: exit {rc}, held {out.get('held')}, rows {rows}, page {owes}, "
+                       f"want {want}, left out {left_out}, said {out.get('gaps')} — {out.get('raw', '')}")
+        else:
+            did.append(f"{n} balance only, " + (f"{aug} missing on the page and in step 1, no month left out" if off else "a quiet month: nothing missing"))
+    st_mod.save(ws, [r for r in st_mod.load(ws) if r not in rows])
+    p = layout.path(ws, "profile.json")
+    j = json.load(open(p, encoding="utf-8")); j["schema"] = 29
+    json.dump(j, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    r = subprocess.run([sys.executable, os.path.join(ws, "tools", "migrate_29to30.py"), ws], cwd=ws, capture_output=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0 or mine() != rows:
+        bad.append(f"case 13: read again from archive/: exit {r.returncode}, {mine()} — {(r.stdout + r.stderr)[-300:]}")
+    else:
+        did.append("13 the same rows read again from archive/ by the migration")
     if bad:
         return ["  ✗ missing statements: " + b for b in bad]
     return ["  ✓ missing statements: " + "; ".join(did)]

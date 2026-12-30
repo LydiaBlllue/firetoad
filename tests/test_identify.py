@@ -431,7 +431,7 @@ class Until(Base):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w", encoding="utf-8") as fh:
             json.dump({"filed": {"Card 5678": list(filed)}}, fh)
-        # December 9: past the card's closing day (the 5th) and the grace after it (fetch.GRACE_DAYS)
+        # December 9: past the card's closing day (the 5th) and the grace after it (owed.GRACE_DAYS)
         rows = {d["key"]: gap for d, last, gap, holes in fetch.missing(self.root, None, datetime.date(2026, 12, 9))}
         return rows.get("Card 5678")
 

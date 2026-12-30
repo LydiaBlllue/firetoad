@@ -67,6 +67,14 @@ class Gaps(unittest.TestCase):
         self.assertEqual([(g["from"], g["to"]) for g in st.gaps([JAN, FEB, APR, mid])],
                          [("2026-02-06", "2026-02-14"), ("2026-02-26", "2026-03-05")])
 
+    def test_the_days_a_download_covers_are_not_missing(self):
+        # an account that keeps only its balance: a download over months its statements cover too
+        dl = rec("C_OFX/20260420", "2026-01-20", "2026-04-20", 210, 640)
+        self.assertEqual([(g["from"], g["to"]) for g in st.gaps([JAN, FEB, APR])], [("2026-02-06", "2026-03-05")])
+        self.assertEqual(st.gaps([JAN, FEB, APR, dl]), [])
+        late = rec("C_OFX/20260420", "2026-02-20", "2026-04-20", 350, 640)               # from February 20 only
+        self.assertEqual([(g["from"], g["to"]) for g in st.gaps([JAN, FEB, APR, late])], [("2026-02-06", "2026-02-19")])
+
     def test_accounts_are_never_compared_with_each_other(self):
         self.assertEqual(st.gaps([JAN, rec("S/20260405", "2026-03-06", "2026-04-05", 9, 9, account="sav")]), [])
 

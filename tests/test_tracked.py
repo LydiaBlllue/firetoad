@@ -283,6 +283,8 @@ class TheMigration(Demo):
     def run_it(self):
         with mock.patch.object(migrate, "print", create=True):
             self.assertEqual(migrate.main(["", self.tmp]), 0)
+        # the later steps change nothing here: the demo's folder is read as the tool builds it now
+        self.write("profile.json", {**self.read("profile.json"), "schema": rebuild.SCHEMA})
         return self.read("investment_history.json")["snapshots"]
 
     def test_every_account_was_in_a_file(self):

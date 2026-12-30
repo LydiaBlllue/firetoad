@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- **A month your bank sent no statement for is no longer "missing".** Some banks send none for a
+  month with no activity, and the next statement covers both. Accounts listed that month as missing
+  for good, while the monthly import did not. The two now give one answer: a month is missing when
+  the balances either side of it do not meet, or when a new statement is three days past its
+  closing day. A statement you said you can't get is no longer listed on Accounts either.
+- **Savings accounts are compared too.** The app now keeps the period and the two balances of every
+  statement of an account that keeps only its balance, so a statement you forgot in the middle is
+  noticed (findata schema 30, converted on first start from the statements already in your folder).
+- **FIRE Toad looks for a new version while it stays open.** It asked GitHub only when it was
+  opened, so an app left open for days never heard of a new version, with "Install new versions
+  automatically" on. It now asks once a day, when you first open the app or come back to its window.
+- **A downloaded version says so on the page you are on**, with "View update ›" to Software Update,
+  where Update Now installs it. It was said only on a page opened after the download, and is
+  installed the next time FIRE Toad is opened, as before.
+- **Settings › Software Update is shorter.** One row says the version installed, one what the last
+  check found, with Check for Updates beside it; a new version is one row with Update Now, its notes
+  folded under "What's new". The sentences repeated elsewhere are gone: the version said twice, what
+  a check sends (in Privacy & Terms), and what Update Now does (the dialog says it). Settings'
+  sections no longer repeat their tab's name as a title, and end with the Privacy & Terms link alone.
+
 ## 1.12.1 — 2026-12-30
 
 1.12.0 was prepared but not published: what it held is here, as it now works.
