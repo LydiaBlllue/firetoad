@@ -919,7 +919,9 @@ def in_books(ws, plan, acc, doc, part, rec, end):
 
 def hold_conflicts(ws, plan, named):
     """Two files in one import that are the same statement and do not say the same: neither is
-    recorded until the user takes one out. Two that do say the same are one statement."""
+    recorded until the user takes one out. Two that do say the same are one statement. The
+    reason says where they differ, by what the bank's website shows too (2026-12-30: "their
+    entries differ" left the user to open both files and compare)."""
     said = collections.defaultdict(lambda: collections.defaultdict(list))
     for path, doc in named:
         if doc.get("parser") in (None, "csv", "ofx", "paystub"):
@@ -932,15 +934,40 @@ def hold_conflicts(ws, plan, named):
             acc = ws.account_for(doc, part.get("account"))
             rec = statement_record(ws, acc, doc, part) if acc else None
             if rec:
-                what = (rec["from"], rec["opening"], rec["closing"], tuple((r["date"], cents(r["amount"]), r["description"]) for r in part["rows"]))
+                what = (rec["closing"], tuple(sorted((r["date"], r["description"], cents(r["amount"])) for r in part["rows"])))
                 said[rec["account"], rec["statement"]][what].append((os.path.basename(path), doc, rec["to"]))
-    for versions in said.values():
-        files = [f for v in versions.values() for f in v] if len(versions) > 1 else []
-        for name, doc, upto in files:
-            others = ", ".join(n for n, _, _ in files if n != name)
-            plan.hold(name, f"{name} and {others} are both the {ws.doc_name(doc)} statement to {short(iso_to_date(upto))}, "
-                            f"and their entries differ. Remove the wrong one, then import again.",
-                      "h_conflict", doc=ws.doc_name(doc), upto=upto, others=others)
+    for (key, _), versions in said.items():
+        if len(versions) < 2:
+            continue
+        told = version_lines(ws.by_key[key], versions)
+        lines = "; ".join(f"{v['file']} has {v['n']} entries and closes at {v['closing']}" if v["t"] == "h_version"
+                          else f"{v['file']} has {v['what']} {v['amount']} on {v['on']}" for v in told)
+        for name, doc, upto in [f for v in versions.values() for f in v]:
+            plan.hold(name, f"the {ws.doc_name(doc)} statement to {short(iso_to_date(upto))} came in {len(told)} versions: {lines}. "
+                            f"Check them against the bank's website, remove the wrong file, then import again",
+                      "h_conflict", doc=ws.doc_name(doc), upto=upto, k=len(told), versions=told)
+
+
+def version_lines(acc, versions):
+    """What tells the versions of one statement apart, one line each (local-app strings.py
+    h_version*): how many entries it has and the balance it closes at; or, where those are the
+    same, the first entry of it another version does not have. Amounts as the statement prints
+    them: what a card charged is positive."""
+    show = lambda c: "—" if c is None else f"{'−' if c < 0 else ''}${abs(c) / 100:,.2f}"
+    printed = -1 if acc.get("side") == "liability" else 1
+    alike = len({(closing, len(rows)) for closing, rows in versions}) == 1
+    out = []
+    for (closing, rows), files in versions.items():
+        names = [n for n, _, _ in files]
+        line = {"file": ", ".join(names), "files": names}
+        if alike:
+            on, what, amount = next(r for _, other in versions if other != rows
+                                    for r in sorted((collections.Counter(rows) - collections.Counter(other)).elements()))
+            line.update(t="h_version_row", on=on, what=what, amount=show(printed * amount))
+        else:
+            line.update(t="h_version", n=len(rows), closing=show(None if closing is None else cents(closing)))
+        out.append(line)
+    return out
 
 
 def plan_checked(ws, plan, path, doc):

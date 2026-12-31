@@ -29,6 +29,8 @@ sys.path.insert(0, HERE)
 import layout  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "workspace-checks", "scripts"))
 from check_data import merchant_key  # noqa: E402  the one definition
+import asks  # noqa: E402  what each question is about, and what it can be answered with
+from asks import INCOMING, STATEMENT, UNSURE, key_of, keys_of, merchant_of  # noqa: E402,F401
 import categories  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import recall  # noqa: E402  what helps a person remember a charge
@@ -37,14 +39,6 @@ import afterwrite  # noqa: E402  what follows every write
 from update import jload, jsave, csv_rows, sender_of, income_flow  # noqa: E402
 import pay  # noqa: E402  the plan's pay, after a question about it (pay.py)
 import loans  # noqa: E402  money lent, and what is still owed on it
-
-SEEN = re.compile(r"^(.*?), seen for the first time\.")
-# what money coming in from no named sender can be: the ledger type, and how it is said
-# what a missing statement can be answered with (1.4.0, R6): it will be downloaded — the gap
-# stays listed among the statements to fetch until it arrives, and the next import asks again
-# (update.plan_gaps) — or it cannot be had, and both stop. Either way its months stay out of comparisons until the statement is filed.
-STATEMENT = {"Download": "download", "Unavailable": "unavailable"}
-INCOMING = {"Payroll": "Pay", "Gift": "Family or gift", "Other": "Other income", "Transfer": "Own money", "Repayment": "Paid back"}
 
 
 def lend(root, row, who):
@@ -86,46 +80,6 @@ def lend(root, row, who):
     return hit
 
 
-def merchant_of(item):
-    if item.get("match"):
-        return item["match"]
-    m = SEEN.match(item.get("what") or "")
-    return m.group(1) if m else None
-
-
-def key_of(d):
-    """What a question is about, as a handle that stays the same between the look before an
-    import and the import itself (2026-12-10: the questions are answered before anything is
-    written, so the answers are carried to the write by this, not by a row's place in the file).
-    A merchant by its name, money moved by its row, a missing statement by its gap, the FIRE goal
-    by itself."""
-    kind = d.get("kind")
-    if kind == "merchant":
-        return "m:" + (merchant_of(d) or "")
-    row = d.get("row") or d.get("credit")
-    if row:
-        return "t:" + "|".join(str(row.get(k) or "") for k in ("ledger", "date", "amount", "statement", "note"))
-    if d.get("gap"):
-        g = d["gap"]
-        return "g:" + str(g.get("id") or "|".join(str(g.get(k) or "") for k in ("account", "from", "to")))
-    if kind == "pay":
-        return "p:" + str((d.get("facts") or {}).get("key") or "")
-    if kind == "fire":
-        return "fire"
-    return f"{kind}:{d.get('what') or ''}"
-
-
-def keys_of(items):
-    """key_of for each open item, in order; the same thing asked twice (two e-Transfers of one
-    amount on one day in one statement) is told apart by its turn: the second is "…#2"."""
-    seen, out = {}, []
-    for d in items:
-        k = key_of(d)
-        seen[k] = seen.get(k, 0) + 1
-        out.append(k if seen[k] == 1 else f"{k}#{seen[k]}")
-    return out
-
-
 def _file_merchant(k, ans, table, merchants, spend):
     """One merchant into one category: its merchants.json entry and every spending row of it
     (a refund follows what it refunds — "ANNUAL FEE REBATE" is the annual fee's). Returns how
@@ -155,7 +109,6 @@ OWN = "Transfer"     # the answer "my own money, moved" to a transfer out: it st
 # counted, month after month, and that matters more than every small merchant together
 # (2026-11-15). Small and seen once, it waits with the small merchants.
 ASK_FIRST = 500
-UNSURE = "Not sure"
 # the answer "I lent it" to a transfer out (2026-12-10: $25,000 lent to someone had no answer:
 # own account, spent or not sure all left net worth short). "Lent|<who>": the ledger row is typed
 # Lent and the borrower's loan is the register's row for them, made the first time (loans.py)
@@ -182,16 +135,6 @@ def _recall(d, k, spend, ledgers):
                 "match": recall.counterpart(ledgers, row["date"], -abs(amt) if out else abs(amt), row["ledger"]),
                 "ledger": row["ledger"]}
     return None
-
-
-def _same_question(d):
-    """Money moved with no name on it, the same amount through the same account, is one
-    question however many times it happened."""
-    row = d.get("row") or d.get("credit")
-    f = d.get("facts") or {}
-    if d.get("kind") != "transfer" or not row or not row.get("ledger") or f.get("other") or f.get("to") or f.get("sender") or d.get("sender"):
-        return None
-    return ("out" if d.get("row") else "in", row["ledger"], round(abs(float(row["amount"])), 2))
 
 
 def remember_own_account(root, other, today):
@@ -277,6 +220,13 @@ def refile(root, match, category, write=False, say=None, note=None):
         emit("  nothing written. Run with --write to apply.")
         return verbs.result(res, 0, lines)
     jsave(fd("merchants.json"), merchants_)
+    # filing the merchant answers the question still open about it, if there is one
+    dec = jload(fd("decisions.json"), {"decisions": []})
+    asked = [d for d in dec.get("decisions", []) if d.get("status") == "open" and d.get("kind") == "merchant" and merchant_of(d) == match]
+    for d in asked:
+        d["answer"], d["resolved"], d["status"] = cat, datetime.date.today().isoformat(), "confirmed"
+    if asked:
+        jsave(fd("decisions.json"), dec)
     with open(fd("spending.csv"), "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["date", "amount", "currency", "category", "note"])
         w.writeheader(); w.writerows(spend)
@@ -293,7 +243,7 @@ def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
     fd = lambda n: layout.path(root, n)
-    res = {"items": [], "bad": [], "closed": 0, "changed": 0}
+    res = {"items": [], "bad": [], "closed": 0, "changed": 0, "written": False}
 
     dec = jload(fd("decisions.json"), {"decisions": []})
     items = [d for d in dec.get("decisions", []) if d.get("status") == "open"]
@@ -325,12 +275,9 @@ def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
                openOther=round(sum(total.get(merchant_of(d), 0) for d in items if d.get("kind") == "merchant"), 2))
     reg = jload(fd("accounts.json"), {"accounts": []})
     ledgers = {a["ledger"]: csv_rows(fd(a["ledger"])) for a in reg.get("accounts", []) if a.get("ledger")}
-    # merchants paid from a bank account rather than a card: a bank often prints only "BILL PMT"
-    bank_tags = {a.get("spendTag") for a in reg.get("accounts", []) if a.get("ledger") and a.get("spendTag")}
-    from_bank = {merchant_key(r["note"]) for r in spend
-                 if (m := re.search(r"\[([A-Za-z]+\d+)/\d{8}\]", r["note"])) and m.group(1) in bank_tags}
+    from_bank = asks.paid_from_bank(spend, reg.get("accounts", []))
     ledger_name = {a["ledger"]: (a.get("label") or f"{a.get('inst', '')} {a.get('name', '')}".strip()) for a in reg.get("accounts", []) if a.get("ledger")}
-    same = recall.groups(items, _same_question)
+    same = recall.groups(items, asks.same_question)
     group_of = {id(d): "g%d" % n for n, members in enumerate(same.values()) for d in members}
 
     # Questions about money first, then merchants by how often they appear: the first rows settle the most.
@@ -558,7 +505,7 @@ def run(root, write=False, ok=False, sets=(), say=None, rebuild=True):
         w.writeheader()
         w.writerows(spend)
     emit(f"\n  {closed} confirmed, {changed} purchase(s) moved to the category given.")
-    res.update(closed=closed, changed=changed)
+    res.update(closed=closed, changed=changed, written=True)
     # inside the import the import rebuilds and checks once, after everything it wrote
     return verbs.result(res, afterwrite.run(root, res, emit) if rebuild else 0, lines)
 

@@ -278,6 +278,21 @@
   average again* (`skip_month.py`, `POST /api/month/skip`). A month the tool leaves out by itself
   — a first statement covering part of it, a gap between statements — says why and has no
   button; nor does a month not over yet. In the demo, the box says to open the app.
+- **What still waits for an answer is answered beside what it is about** (2026-12-30, the
+  maintainer: a question about a category is not a condition of the import). Each open question is
+  one row on the page it belongs to, in the page's first card under its total: a purchase from a
+  merchant seen for the first time and money sent to someone not named on Monthly spending, in the
+  month it happened; money received from someone not named, and pay that changed, on Income; the
+  FIRE goal on FIRE. A row says what it is, its day (or how many), *to confirm* in amber, its
+  answers in a list set to how it is counted now, *Confirm*, and the amount; the card's corner says
+  how many there are. A transfer sent starts at *Choose* and says it is not counted as spending yet.
+  Until it is confirmed a purchase counts in the category it is filed in, and the category's list
+  marks it *to confirm* too. The same amount moved several times is one row. A suggestion, the
+  tool's or AI assist's, is said on the row and never chosen (§6a). There is no Skip and no *confirm
+  all*: what is not confirmed stays, and nothing waits for it. The header's count (§6a) opens the
+  first one: the month on the page when it has one, else the newest. A missing statement is not here:
+  it is answered where statements are added. `asks.py` says where each belongs; `POST /api/confirm`
+  writes one answer and the page is drawn again in place. In the demo, none are shown.
 - **A merchant is filed into another category on Monthly spending** (2026-12-16, the maintainer
   chose this over a picker on every row and a by-merchant view): a purchase in the chosen category's
   list opens a card under its row — the merchant, how many purchases and how much it has in all,
@@ -968,7 +983,7 @@ under them *Details*, folded: the error code, the run and the log as rows (`FT-S
 buttons, and *Run* is the tool's word). One fact a line; nothing joined with a dot, here or on any
 other screen. A count says what it counts or what is to be done with it: `3 merchants and 2 transfers to
 categorize` where there is room (the setup's last screen), `5 to categorize` in the dashboard's
-header, which keeps its one short line — never `5 to confirm` — and says nothing on the web, where
+header, which keeps its one short line and opens the first of them (§4, Spending) — never `5 to confirm` — and says nothing on the web, where
 no app serves the page and nobody can answer (the live demo). **These screens never change the
 dashboard's layout**: the error box, the lists and the tables above are the panel's and the setup's.
 

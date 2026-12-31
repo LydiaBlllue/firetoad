@@ -166,8 +166,21 @@ class Once(unittest.TestCase):
         self.changed(ws, m, "b.pdf")
         r = self.go(ws)
         self.assertEqual(self.held(r), {"a.pdf": "h_conflict", "b.pdf": "h_conflict"})
+        a, b = r["held_t"][0]["versions"]
+        self.assertEqual((a["t"], a["file"], b["file"], a["n"]), ("h_version", "a.pdf", "b.pdf", b["n"]))
+        value = lambda v: float(v["closing"].replace("$", "").replace(",", ""))
+        self.assertAlmostEqual(value(b) - value(a), 5.0)
         self.assertEqual(self.spent(ws, m), [])
         self.assertEqual(sorted(os.listdir(os.path.join(ws, "inbox"))), ["a.pdf", "b.pdf"])
+
+    def test_versions_with_the_same_totals_are_told_apart_by_an_entry(self):
+        rows = lambda *last: (("2026-06-01", "CAFE", -450),) + last
+        f = lambda n: [(n, {}, "2026-06-20")]
+        said = update.version_lines({"side": "liability"}, {
+            (860.32, rows(("2026-06-02", "BOOKS", -900), ("2026-06-03", "REFUND", 100))): f("a.pdf") + f("c.pdf"),
+            (860.32, rows(("2026-06-02", "BOOKS", -700), ("2026-06-03", "REFUND", -100))): f("b.pdf")})
+        self.assertEqual([(v["t"], v["file"], v["on"], v["what"], v["amount"]) for v in said],
+                         [("h_version_row", "a.pdf, c.pdf", "2026-06-02", "BOOKS", "$9.00"), ("h_version_row", "b.pdf", "2026-06-02", "BOOKS", "$7.00")])
 
     # ---------------------------------------------------------------- against the books
     def test_one_imported_before_is_left_as_it_is(self):

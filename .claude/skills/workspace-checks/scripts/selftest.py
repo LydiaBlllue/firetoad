@@ -3788,6 +3788,20 @@ def page_redraw_check(root, base):
                 d = differs(drawn, pg.evaluate(READ))
                 if d:
                     bad.append("after a merchant was filed again, drawn again is not loaded again — " + d)
+            # a question answered beside what it is about (asks.py): gone from the page, and from the header
+            ask = pg.evaluate("() => { const q = ['cat', 'income', 'fire'].flatMap(asksOf)[0]; return q ? {keys: q.k, answer: q.choices[0], n: DECISIONS.length} : null; }")
+            if not ask:
+                bad.append("the copy has no question to answer on the dashboard")
+            else:
+                if change("api/confirm", {"keys": ask["keys"], "answer": ask["answer"]}):
+                    bad.append("the page was loaded again after a question was answered")
+                if pg.evaluate("() => DECISIONS.length") != ask["n"] - 1:
+                    bad.append("the question answered on the dashboard is still on the page")
+                drawn = pg.evaluate(READ)
+                pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+                d = differs(drawn, pg.evaluate(READ))
+                if d:
+                    bad.append("after a question was answered, drawn again is not loaded again — " + d)
             # a card closed and opened again on Accounts: which months are complete moves with it
             # (covEnd, from STMT_END — the value 1.11.3 left out of fromData, found by hand)
             card = pg.evaluate("() => ((ACCT.accounts || []).find(a => !a.closed && a.side === 'liability' && /card/i.test(a.kind || '')) || {}).key")

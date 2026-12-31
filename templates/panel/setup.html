@@ -294,6 +294,18 @@ table.cm input{width:100%}
   // an amount as the language writes it: "$1,234.56", 「1 234,56 $」
   function cash(v, dp){ return (Number(v) < 0 ? '\u2212' : '') + (LROW.money || '{sym}{n}').replace('{sym}', '$')
     .replace('{n}', Math.abs(Number(v)).toLocaleString(LROW.locale || 'en-CA', {minimumFractionDigits: dp, maximumFractionDigits: dp})); }
+  // Why a file was kept back (update.py plan.hold): days and amounts in this language, and the
+  // versions of one statement each said by its own key, as the panel's recSay says them.
+  function heldSay(o){
+    var v = {};
+    Object.keys(o).forEach(function(k){
+      var x = o[k], d = /^\d{4}-(\d{2})-(\d{2})$/.exec(x), m = /^(\u2212?)\$([\d,]+\.\d{2})$/.exec(x);
+      v[k] = Array.isArray(x) ? x.map(function(y){ return y && y.t ? heldSay(y) : y; }).join(W.h_version_sep)
+        : d ? fmt(W.w_date_md, {mon: W['w_month_' + (+d[1])], d: +d[2] === 1 ? fmt(W.w_date_day_1, {n: 1}) : +d[2]})
+        : m ? m[1] + cash(m[2].replace(/,/g, ''), 2) : x;
+    });
+    return W[o.t] ? fmt(W[o.t], v) : fmtN(o.t, o.n, v);
+  }
   function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
   // The setup is the longest thing the user does here, and its end is what is remembered of it
   // (2026-12-02: a reward when it is done). The toad of the logo hops once and paper
@@ -1056,12 +1068,35 @@ table.cm input{width:100%}
             // listed here with the reason, and is added again from the monthly import once fixed.
             var imp = res['import'] || {}, held = imp.held || [];
             if (held.length) {
-              var hl = el('div', 'later', '<b>' + esc(fmt(W.w_held, {n: held.length})) + '</b>');
+              var gone = [], hl = el('div', 'later', '<b>' + esc(fmt(W.w_held, {n: held.length})) + '</b>');
+              var says = [];
               held.forEach(function(h, i){
-                var o = (imp.held_t || [])[i];
-                hl.appendChild(el('div', null, '\u2022 ' + esc(o && W[o.t] ? fmt(W.w_held_item, {file: h[0], why: fmt(W[o.t], o)}) : h[0])));
+                var o = (imp.held_t || [])[i], row = el('div', null, '\u2022 '), why = el('span', null, esc(o && W[o.t] ? fmt(W.w_held_item, {file: h[0], why: heldSay(o)}) : h[0]));
+                // Remove, as beside the file in the monthly import (2026-12-30: the reason said to
+                // remove one, and nothing here could)
+                var rm = el('button', 'lnk', esc(W.w_file_remove)), msg = el('small'); rm.type = 'button';
+                rm.setAttribute('aria-label', W.w_file_remove + ' ' + h[0]);
+                rm.onclick = function(){
+                  rm.disabled = true; msg.textContent = W.w_file_removing;
+                  var not = function(text){ rm.disabled = false; msg.textContent = text; };
+                  api('POST', '/api/trash', {file: h[0]}).then(function(r){
+                    if (!r.ok) { not(r.status === 409 ? W.w_file_busy : fmt(W.w_file_not_removed, {file: h[0]})); return; }
+                    row.remove(); gone.push(h[0]);
+                    says.forEach(function(f){ f(); });
+                    if (!hl.querySelector('[data-held] button')) next.remove();      // nothing left to fix
+                    var left = hl.querySelectorAll('[data-held]').length;
+                    if (left) hl.querySelector('b').textContent = fmt(W.w_held, {n: left}); else hl.remove();
+                  }).catch(function(){ not(fmt(W.w_file_not_removed, {file: h[0]})); });
+                };
+                // once one version of a statement is left, its file has nothing wrong with it
+                if (o && o.t === 'h_conflict') says.push(function(){
+                  var left = o.versions.filter(function(v){ return v.files.some(function(f){ return gone.indexOf(f) < 0; }); });
+                  if (left.length === 1) { why.textContent = fmt(W.h_kept, {file: h[0]}); rm.remove(); }
+                });
+                row.setAttribute('data-held', ''); row.appendChild(why); row.appendChild(document.createTextNode(' ')); row.appendChild(rm); row.appendChild(msg);
+                hl.appendChild(row);
               });
-              hl.appendChild(el('div', 'hint', esc(W.w_held_next)));
+              var next = el('div', 'hint', esc(W.w_held_next)); hl.appendChild(next);
               card.insertBefore(hl, a);
             }
             api('GET', '/api/questions').then(function(q){
