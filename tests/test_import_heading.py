@@ -95,7 +95,8 @@ class TheHeading(unittest.TestCase):
         self.assertNotIn('id="save"', importing)
         left = panel.questions("zh", q, False)
         self.assertIn('id="save"', left)
-        self.assertIn(">" + strings.S["save_answers"]["zh"] + "</button>", left)
+        # the questions an earlier import left end on Finish, as the setup's last step does
+        self.assertIn(">" + strings.S["finish"]["zh"] + "</button>", left)
         # with files to import the frame is there before any question is: the look's are drawn in
         # it where the page is when the look ends (2026-12-16); with none and nothing left, nothing
         self.assertIn('id="qdeck"', panel.questions("zh", {"items": []}, True))
