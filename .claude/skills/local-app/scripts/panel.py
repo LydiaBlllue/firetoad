@@ -889,12 +889,30 @@ def tool_notice(lang, tool, root=None):
             f'<button type="button" class="btn sm" id="syncbtn" data-folder="{e(folder)}">{e(t(lang, "refresh_copy"))}</button></p>')
 
 
-def bug_flag(lang, bugs):
+def refused_said(lang, state, root, tool):
+    """Why nothing may be written into the folder (server.Refused), and what to do about it."""
+    return t(lang, "tool_newer" if state == "newer" else "tool_unconverted",
+             folder=os.path.basename(os.path.normpath(root)), version=(tool or {}).get("version") or page_version())
+
+
+def broke_page(lang, base, name):
+    """What is sent when building a page raised: a page that says which one, never the API's JSON
+    (issues 127, 291). What went wrong is the flag's, on it as on every page (server.dressed)."""
+    link = "" if name == "page_dash" else f'<p><a href="{e(base)}/?lang={lang}">{e(t(lang, "open_dash"))}</a></p>'
+    return (f'<!doctype html><html lang="{languages.LANGS[lang]["tag"]}"><head><meta charset="utf-8"><title>{e(t(lang, "brand"))}</title><style>'
+            'body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;'
+            'background:#fcfcfb;color:#1c1b1a;font:15px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}'
+            'p{margin:0}a{color:inherit}</style></head><body>'
+            f'<p>{e(t(lang, "page_broke", page=t(lang, name)))}</p>{link}</body></html>')
+
+
+def bug_flag(lang, bugs, base=""):
     """Every bug the app shows, in one place and one look (2026-12-10, the maintainer): a small red
     flag at the top right of the window, on the dashboard, the panel and the setup alike, put
     into the page as it is sent (server.dressed). The page keeps working. The flag opens a box:
     each bug newest first, one sentence, *Send to us* (the user's own mail app with the report
-    written in: applog.mailto) and *Copy report*. The first time a bug is shown the box opens by
+    written in: applog.mailto) and *Copy report*; a conversion that failed also has *Try again*
+    (server.do_convert), after which the page is loaded again. The first time a bug is shown the box opens by
     itself; after that only the flag stays, for the launch.
 
     `bugs` are the reports the server kept (App.bug). A page learns of a new one from the reply
@@ -903,9 +921,10 @@ def bug_flag(lang, bugs):
     page gets, so no page has to pass them on. window.FTBug.add(report) is the same, by hand."""
     say = {"convert": t(lang, "bug_convert"), "check": t(lang, "bug_check"), "": t(lang, "bug_other")}
     words = {"flag": t(lang, "bug_flag"), "send": t(lang, "bug_send"), "copy": t(lang, "err_copy"),
-             "copied": t(lang, "err_copied"), "close": t(lang, "dismiss"), "say": say}
+             "copied": t(lang, "err_copied"), "close": t(lang, "dismiss"), "say": say,
+             "again": t(lang, "bug_again"), "converting": t(lang, "bug_converting")}
     data = json.dumps({"bugs": [{k: b.get(k) for k in ("code", "id", "verb", "mail", "text", "kind")} for b in bugs or []],
-                       "w": words}, ensure_ascii=False).replace("</", "<\\/")
+                       "w": words, "convert": base + "/api/convert"}, ensure_ascii=False).replace("</", "<\\/")
     return ("""<style>
 .ftbug{position:fixed;top:12px;right:14px;z-index:60;font:13px/1.45 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 .ftbug[hidden]{display:none}
@@ -949,7 +968,14 @@ function draw(){
     k.onclick=function(){function ok(){k.textContent=W.copied;}
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b.text||"").then(ok,function(){});
       else{var t=document.createElement("textarea");t.value=b.text||"";i.appendChild(t);t.select();try{document.execCommand("copy");ok();}catch(e){}i.removeChild(t);}};
-    a.appendChild(k);i.appendChild(a);list.appendChild(i);
+    a.appendChild(k);
+    if(b.verb==="convert"){
+      var r=document.createElement("button");r.type="button";r.className="ftb-r";r.textContent=W.again;
+      r.onclick=function(){r.disabled=true;r.textContent=W.converting;
+        fetch(D.convert,{method:"POST"}).then(function(){location.reload();},function(){r.disabled=false;r.textContent=W.again;});};
+      a.insertBefore(r,m);
+    }
+    i.appendChild(a);list.appendChild(i);
   });
   root.hidden=!bugs.length;num.hidden=bugs.length<2;num.textContent=bugs.length;
 }

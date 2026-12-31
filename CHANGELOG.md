@@ -19,6 +19,26 @@
   longer answers that for you: the row stays until the statement is added or marked.
 - **Answers given at the end of the setup stay marked as answered** when the page loads again, as on the
   way back from Settings. They were saved, but the page showed them unanswered and called them skipped.
+- **A folder whose data could not be converted to a new version can be converted without a new
+  version.** The flag at the top right has Try again. Until it is converted nothing can be changed in
+  it, and what is refused says why: an import, an answer or a setting could be written into data of the
+  older shape (issues 284, 295). The dashboard stays open to read.
+- **A conversion that cannot be finished never leaves half of it behind.** Without room for a backup
+  nothing is touched; and where putting the backup back was itself interrupted, the next launch
+  finishes it (issues 290, 296).
+- **A page that cannot be opened says which one, and links to the dashboard**, instead of showing the
+  app's internal reply (issues 127, 291).
+- **Two launches at the same moment no longer write the app's settings over each other** (issue 126).
+- **"Have not arrived yet" says what is missing**: "MasterCard after Sep 20", not "MasterCard to
+  Sep 20", which read as the statement that is already there (issue 285).
+- **"Since the last update" on Home is about the last import of the day**, not the first (issue 286).
+- **A user with no broker, or nothing invested, is not told about either.** "your broker" stood in
+  English on Chinese and French pages, and FIRE spoke of what was invested, and of its asset
+  allocation, with nothing there (issues 288, 289).
+- **Two versions of one statement are compared once**, under the first file, not in full under each
+  (issue 293).
+- **A space after the account's name where a statement is missing**, in Chinese (issue 294).
+- **With the internet turned off for a test, no price is fetched** (issue 168).
 
 ## 1.14.0 — 2026-12-31
 

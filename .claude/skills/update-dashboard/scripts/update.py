@@ -949,7 +949,12 @@ def hold_conflicts(ws, plan, named):
         told = version_lines(ws.by_key[key], versions)
         lines = "; ".join(f"{v['file']} has {v['n']} entries and closes at {v['closing']}" if v["t"] == "h_version"
                           else f"{v['file']} has {v['what']} {v['amount']} on {v['on']}" for v in told)
+        first = None
         for name, doc, upto in [f for v in versions.values() for f in v]:
+            if first:                 # said once, under the first of them (issue 293)
+                plan.hold(name, f"another version of {first}", "h_conflict_more", first=first, versions=told)
+                continue
+            first = name
             plan.hold(name, f"the {ws.doc_name(doc)} statement to {short(iso_to_date(upto))} came in {len(told)} versions: {lines}. "
                             f"Check them against the bank's website, remove the wrong file, then import again",
                       "h_conflict", doc=ws.doc_name(doc), upto=upto, k=len(told), versions=told)

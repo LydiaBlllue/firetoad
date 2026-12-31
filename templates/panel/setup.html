@@ -1089,7 +1089,7 @@ table.cm input{width:100%}
                   }).catch(function(){ not(fmt(W.w_file_not_removed, {file: h[0]})); });
                 };
                 // once one version of a statement is left, its file has nothing wrong with it
-                if (o && o.t === 'h_conflict') says.push(function(){
+                if (o && (o.t === 'h_conflict' || o.t === 'h_conflict_more')) says.push(function(){
                   var left = o.versions.filter(function(v){ return v.files.some(function(f){ return gone.indexOf(f) < 0; }); });
                   if (left.length === 1) { why.textContent = fmt(W.h_kept, {file: h[0]}); rm.remove(); }
                 });

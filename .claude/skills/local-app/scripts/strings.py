@@ -127,7 +127,7 @@ S = {
     "qs_account_from": {"en": "{amount} came from an account you haven't added, on {date} ({desc}).", "zh": "{date}有 {amount} 从尚未添加的账户（{desc}）转入。", "fr": "{amount} est arrivé le {date} d’un compte que vous n’avez pas ajouté ({desc})."},
     "qs_merchant": {"en": "{merchant} — the first time it appears. Which category?", "zh": "{merchant}：首次出现，属于哪一类？", "fr": "{merchant} — première apparition. Quelle catégorie ?"},
     "qs_merchant_starter": {"en": "{merchant} — the first time it appears; a known chain, filed as {cat}.", "zh": "{merchant}：首次出现；为常见连锁商户，暂归为 {cat}。", "fr": "{merchant} — première apparition ; chaîne connue, classée dans {cat}."},
-    "qs_statement": {"en": "{doc}: no statement from {from} to {to} ({diff} moved with no detail). Download it, or say it cannot be had.", "zh": "{doc}缺少 {from} 至 {to} 的对账单（期间净变动 {diff}，无交易明细）。请下载补齐，或确认无法取得。", "fr": "{doc} : aucun relevé entre {from} et {to} (variation de {diff} sans détail). Téléchargez-le, ou indiquez qu’il est impossible à obtenir."},
+    "qs_statement": {"en": "{doc}: no statement from {from} to {to} ({diff} moved with no detail). Download it, or say it cannot be had.", "zh": "{doc} 缺少 {from} 至 {to} 的对账单（期间净变动 {diff}，无交易明细）。请下载补齐，或确认无法取得。", "fr": "{doc} : aucun relevé entre {from} et {to} (variation de {diff} sans détail). Téléchargez-le, ou indiquez qu’il est impossible à obtenir."},
     "opt_Download": {"en": "I'll download it", "zh": "稍后下载", "fr": "Je vais le télécharger"}, "opt_Unavailable": {"en": "Can't get it", "zh": "无法获取", "fr": "Impossible de l’obtenir"},
     # pay held to the plan after the setup (pay.drift, 2026-12-10): asked only when it changed
     "qs_pay_changed": {"en": "Pay from {payer} went from {old} to {new}. Has it changed?",
@@ -212,6 +212,15 @@ S = {
     "bug_convert": {"en": "Your data could not be brought up to this version. Nothing was changed: it is as it was.",
                     "zh": "数据未能升级到当前版本。未做任何更改，数据保持原样。",
                     "fr": "Vos données n’ont pas pu être mises à niveau pour cette version. Rien n’a été modifié : elles sont intactes."},
+    "bug_again": {"en": "Try again", "zh": "重试转换", "fr": "Réessayer"},
+    "bug_converting": {"en": "Converting…", "zh": "正在转换…", "fr": "Conversion…"},
+    # — a write refused while the folder waits for its conversion (panel.refused_said), and a page that broke (panel.broke_page)
+    "tool_unconverted": {"en": "The data in “{folder}” is not converted for FIRE Toad {version} yet, so it can’t be changed. Choose Try again under the red flag at the top right.",
+                         "zh": "文件夹「{folder}」的数据尚未转换为 FIRE蛙 {version} 的格式，暂时无法更改。请点击右上角的红旗，再点击「重试转换」。",
+                         "fr": "Les données de « {folder} » ne sont pas encore converties pour FIRE Toad {version} et ne peuvent pas être modifiées. Choisissez Réessayer sous le drapeau rouge, en haut à droite."},
+    "page_broke": {"en": "“{page}” could not be opened.", "zh": "「{page}」无法打开。", "fr": "« {page} » n’a pas pu s’ouvrir."},
+    "page_dash": {"en": "Dashboard", "zh": "看板", "fr": "Tableau de bord"},
+    "page_panel": {"en": "Monthly import", "zh": "月度导入", "fr": "Importation mensuelle"},
     "bug_check": {"en": "The import finished, but the numbers do not add up.", "zh": "导入已完成，但账目未能核对一致。",
                   "fr": "L’importation est terminée, mais les montants ne concordent pas."},
     "bug_send": {"en": "Send to us", "zh": "发送报告", "fr": "Nous l’envoyer"},      # the toast's x, read aloud
@@ -414,6 +423,7 @@ HOLD = {
     "h_conflict": {"en": "The {doc} statement to {upto} came in {k} versions: {versions}. Check them against your bank’s website, remove the wrong file, then import again.",
                    "zh": "{doc} 截至{upto}的对账单有 {k} 个版本：{versions}。请与银行网站核对，移除有误的文件后重新导入。",
                    "fr": "Le relevé {doc} au {upto} existe en {k} versions : {versions}. Vérifiez sur le site de votre banque, retirez le mauvais fichier, puis relancez l’importation."},
+    "h_conflict_more": {"en": "Another version of {first}.", "zh": "与 {first} 是同一份对账单的不同版本。", "fr": "Autre version de {first}."},
     "h_version_one": {"en": "{file} has {n} entry and closes at {closing}", "zh": "{file} 共 {n} 笔，期末余额 {closing}", "fr": "{file} compte {n} opération, solde final {closing}"},
     "h_version_many": {"en": "{file} has {n} entries and closes at {closing}", "zh": "{file} 共 {n} 笔，期末余额 {closing}", "fr": "{file} compte {n} opérations, solde final {closing}"},
     "h_version_row": {"en": "{file} has {what} {amount} on {on}", "zh": "{file} 列有 {on}的 {what} {amount}", "fr": "{file} contient {what} {amount} le {on}"},
@@ -760,7 +770,7 @@ W = {
     "w_invest_typed": {"en": "What you move to your broker a month, if any", "zh": "每月转入券商的金额（如有）", "fr": "Ce que vous versez à votre courtier chaque mois, s’il y a lieu"},
     "w_not_finished": {"en": "That did not finish.", "zh": "未完成。", "fr": "Le traitement n’a pas abouti."},
     "w_built": {"en": "Your page is ready.", "zh": "页面已生成。", "fr": "Votre page est prête."},
-    "w_open_dash": {"en": "Open the dashboard", "zh": "打开看板", "fr": "Ouvrir le tableau de bord"}, "w_panel": {"en": "Monthly import", "zh": "月度导入", "fr": "Importation mensuelle"},
+    "w_open_dash": {"en": "Open the dashboard", "zh": "打开看板", "fr": "Ouvrir le tableau de bord"}, "w_panel": S["page_panel"],
     "w_details": {"en": "Details", "zh": "详情", "fr": "Détails"},
     # the money screen: three amounts filled in, and what is left worked out (2026-11-12)
     # Pay as the files show it, one line a payer; {every} is where the page puts the choice of
