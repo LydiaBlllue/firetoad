@@ -993,7 +993,10 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         var dd = dayS(r0.d, r0.w);
         meta = fmtS(acct ? T.q_paid1 : T.q_paid1_na, {amount: money2(r0.a), day: dd, acct: acct});
       } else if (it.kind === 'merchant' && it.amount != null) meta = TN(acct ? 'q_paidn' : 'q_paidn_na', {amount: money(it.amount), n: it.seen || 0, acct: acct});
-      else if (acct) meta = fmtS(it.credit ? T.q_into : T.q_out_of, {acct: acct});
+      // only money that moved has a direction. A missing statement's question names its account,
+      // period and change itself: it used to read "Out of your …" under money that came in, with
+      // the period again as 2026-06-06 (2026-12-30, testing 1.13.0)
+      else if (acct && (it.kind === 'merchant' || it.kind === 'transfer')) meta = fmtS(it.credit ? T.q_into : T.q_out_of, {acct: acct});
       if (meta) c.appendChild(el('div', 'meta', esc(meta)));
       var rb = recallBox(it, acct); if (rb) c.appendChild(rb);
       if (it.brand) c.appendChild(el('div', 'brand', esc(fmtS(T.q_brand, {brand: it.what.split(' ')[0], cat: L(it.brand)}))));

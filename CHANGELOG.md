@@ -12,6 +12,9 @@
   says refunds once. Settings rows whose name says it all have no line under them, and About shows
   "Software Update ›" only when there is a new version. In-page links end in › and links that
   leave the app in ↗. DESIGN.md §5b gains the rule: one thing is said once.
+- **The question about a missing statement no longer says the money went out.** Under it stood "Out
+  of your" and the account, also when the money had come in, with the dates written 2026-06-06. The
+  question itself already names the account, the period and the change, so that line is gone.
 
 ## 1.13.0 — 2026-12-30
 
