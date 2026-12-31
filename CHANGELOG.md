@@ -26,7 +26,7 @@
   older shape (issues 284, 295). The dashboard stays open to read.
 - **A conversion that cannot be finished never leaves half of it behind.** Without room for a backup
   nothing is touched; and where putting the backup back was itself interrupted, the next launch
-  finishes it (issues 290, 296).
+  finishes it (issues 290, 296). Each attempt keeps a backup of its own, two in one second included.
 - **A page that cannot be opened says which one, and links to the dashboard**, instead of showing the
   app's internal reply (issues 127, 291).
 - **Two launches at the same moment no longer write the app's settings over each other** (issue 126).

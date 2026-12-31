@@ -140,6 +140,17 @@ def _backup(ws, bdir):
             shutil.copy2(os.path.join(ws, f), os.path.join(bdir, "files", f))
 
 
+def _backup_dir(ws, have, now):
+    """The name of a folder of this conversion's own. It says when to the second, and *Try
+    again* can follow a failure within one: the second attempt then failed on the folder already
+    there, and took the first one's backup away with it (2026-12-31)."""
+    base = os.path.join(layout.state_dir(ws), "backup", f"schema{have}-{now:%Y%m%d-%H%M%S}")
+    bdir, n = base, 2
+    while os.path.exists(bdir):
+        bdir, n = f"{base}-{n}", n + 1
+    return bdir
+
+
 def _discard(d):
     """Take a folder away, a read-only one in it included. What will not go is left where it is:
     it is never the data in use, and it must not stop what is being put back."""
@@ -241,9 +252,9 @@ def run(ws, version=None, refresh=None, now=None, say=print):
         return res
     lines = res["lines"]
     try:
-        bdir = os.path.join(layout.state_dir(ws), "backup", f"schema{have}-{now:%Y%m%d-%H%M%S}")
+        bdir = _backup_dir(ws, have, now)
         try:
-            os.makedirs(bdir, exist_ok=True)
+            os.makedirs(bdir)
             _backup(ws, bdir)
         except OSError as e:          # a full disk: nothing in the folder was touched yet
             _discard(bdir)
