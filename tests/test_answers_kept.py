@@ -32,6 +32,12 @@ class AnAnswer(unittest.TestCase):
         self.assertIn("{set: given(), ok: true}", PAGE)
         self.assertIsNone(re.search(r"(?:answers|set): pending\b", PAGE))
 
+    def test_is_drawn_as_answered_when_the_page_loads_again(self):
+        # the cards began again at the first, none answered, and the end called them skipped (issue 287)
+        self.assertIn("if (answers[i.n] && !i.auto) mark(i, answers[i.n]);", PAGE)
+        self.assertIn("while (idx < deckItems.length && deckItems[idx].done) idx++;", PAGE)
+        self.assertEqual(PAGE.count("answered++"), 2)      # in mark() alone: the card, and those it answers
+
 
 if __name__ == "__main__":
     unittest.main()

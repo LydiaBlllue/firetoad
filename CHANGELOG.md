@@ -17,6 +17,8 @@
   could filter only chequing accounts are gone.
 - **A statement you can't get is marked on its own row**, with Cannot be obtained. An import no
   longer answers that for you: the row stays until the statement is added or marked.
+- **Answers given at the end of the setup stay marked as answered** when the page loads again, as on the
+  way back from Settings. They were saved, but the page showed them unanswered and called them skipped.
 
 ## 1.14.0 — 2026-12-31
 

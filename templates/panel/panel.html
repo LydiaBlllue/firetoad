@@ -427,6 +427,11 @@ body.running #month .lnk,body.running #month .btn:not(#go){pointer-events:none;o
     var useLine = merch.length && (smallM.length + moneyRest.length) && Q.items.length > 6;
     var deckItems = useLine ? firsts.concat(bigM, moneyFirst, [ENOUGH]) : firsts.concat(merch, moneyQ);
     var idx = 0, answered = 0, leaving = false;
+    // Answers given before the page loaded again (back from Settings, or from the dashboard): their
+    // cards are answered, not skipped, and the first one without an answer is shown (issue 287).
+    firsts.concat(merch, moneyQ).forEach(function(i){ if (answers[i.n] && !i.auto) mark(i, answers[i.n]); });
+    moneyRest = moneyRest.filter(function(i){ return !i.done; });
+    while (idx < deckItems.length && deckItems[idx].done) idx++;
     // AI assist (DESIGN.md 6a): the merchants nobody knows and nobody has asked AI assist about.
     // Off and never declined: one question above the cards, whose button opens AI assist in
     // Settings. On (turned on since the import ran): the service is asked once, for all of them.
@@ -575,22 +580,23 @@ body.running #month .lnk,body.running #month .btn:not(#go){pointer-events:none;o
       var rb = recallBox(it, acct); if (rb) c.appendChild(rb);
       if (it.brand) c.appendChild(el('div', 'brand', esc(fmtS(T.q_brand, {brand: it.what.split(' ')[0], cat: L(it.brand)}))));
       if (it.kind === 'merchant' && it.choices.length) c.appendChild(el('div', 'ask', esc(it.bank ? T.q_ask_for : T.q_ask_buy)));
-      var notSure = function(){ var u = el('button', 'pl big unsure', esc(T.q_unsure)); u.type = 'button'; u.onclick = function(){ answer(it, 'Not sure'); }; return u; };
+      var said = String(answers[it.n] || '').split('|')[0];   // the answer kept, less who it was paid to or lent to
+      var notSure = function(){ var u = el('button', 'pl big unsure' + (said === 'Not sure' ? ' sel' : ''), esc(T.q_unsure)); u.type = 'button'; u.onclick = function(){ answer(it, 'Not sure'); }; return u; };
       var f = el('div', 'foot2');
       if (it.kind === 'transfer' && it.spent && !it.credit) {
         // money out to an account not listed: first whose it is — "My own account" keeps it a
         // transfer and answers every transfer with that account — and a category only if it
         // was spent (2026-11-12: it used to open on Groceries, Dining, Housing)
         var two = el('div', 'pills');
-        var own = el('button', 'pl big', esc(T.own_account)); own.type = 'button'; own.onclick = function(){ answer(it, 'Transfer'); };
-        var sp = el('button', 'pl big', esc(T.spent_it)); sp.type = 'button';
+        var own = el('button', 'pl big' + (said === 'Transfer' ? ' sel' : ''), esc(T.own_account)); own.type = 'button'; own.onclick = function(){ answer(it, 'Transfer'); };
+        var sp = el('button', 'pl big' + (said && ['Transfer', 'Lent', 'Not sure'].indexOf(said) < 0 ? ' sel' : ''), esc(T.spent_it)); sp.type = 'button';
         sp.onclick = function(){
           two.remove();
           c.insertBefore(el('div', 'for', esc(T.spent_on)), f);
-          c.insertBefore(pills(it, null, true, function(ch){ answer(it, ch); }), f);
+          c.insertBefore(pills(it, said || null, true, function(ch){ answer(it, ch); }), f);
         };
         // lent to someone (2026-12-10): who, then the answer "Lent|<who>" — the loan is theirs
-        var ln = el('button', 'pl big', esc(T.lent_it)); ln.type = 'button';
+        var ln = el('button', 'pl big' + (said === 'Lent' ? ' sel' : ''), esc(T.lent_it)); ln.type = 'button';
         ln.onclick = function(){
           two.remove();
           c.insertBefore(el('div', 'for', esc(T.lent_to)), f);
@@ -618,7 +624,7 @@ body.running #month .lnk,body.running #month .btn:not(#go){pointer-events:none;o
           pt.value = it.paidTo || ''; pt.oninput = function(){ it.paidTo = pt.value.trim(); };
           c.appendChild(pt);
         }
-        var ps = pills(it, answers[it.n] || null, true, function(ch){
+        var ps = pills(it, said || null, true, function(ch){
           // pay (pay.drift): "Type it" opens the stub's parts, answered when they are saved
           if (it.kind === 'pay' && ch === 'Typed') { payGrid(it, c, f); return; }
           answer(it, ch);
@@ -672,6 +678,21 @@ body.running #month .lnk,body.running #month .btn:not(#go){pointer-events:none;o
       c.insertBefore(g, f); c.insertBefore(warn, f); c.insertBefore(sv, f);
       ins.gross.focus();
     }
+    // a card answered, now or before the page loaded again: counted once, and what follows from it
+    function mark(it, ch){
+      if (!it.done) { it.done = true; answered++; }
+      if (it.kind === 'merchant' && !it.counted) {
+        openOther -= (it.amount || 0);
+        if (ch === 'Not sure') { unsure.n++; unsure.total += (it.amount || 0); }
+      }
+      it.counted = true;
+      // "my own account" answers every transfer with that account (confirm.py does the same in
+      // the data): their cards are not shown again
+      var other = it.facts && it.facts.other;
+      if (ch === 'Transfer' && it.kind === 'transfer' && other) moneyQ.forEach(function(x){
+        if (x !== it && x.kind === 'transfer' && x.facts && x.facts.other === other && !answers[x.n]) { answers[x.n] = 'Transfer'; x.auto = true; if (!x.done) { x.done = true; answered++; } }
+      });
+    }
     function answer(it, ch){
       // a second press on a card already leaving (a double click) is not a second answer: it
       // moved on twice and the card after it went unseen (2026-12-15, the selftest)
@@ -680,19 +701,9 @@ body.running #month .lnk,body.running #month .btn:not(#go){pointer-events:none;o
         // one answer for the same amount moved several times: every one of them is written, and
         // it is one card answered — the count is of cards, as "1 of 1" above it (2026-12-11:
         // one card for two e-Transfers said "2 answered")
-        if (!it.done) { it.done = true; answered++; }
         (it.members || [it]).forEach(function(m){ keep(m, ch !== 'Not sure' && it.paidTo ? ch + '|' + it.paidTo.replace(/\|/g, ' ') : ch); });
-        if (it.kind === 'merchant' && !it.counted) {
-          it.counted = true; openOther -= (it.amount || 0);
-          if (ch === 'Not sure') { unsure.n++; unsure.total += (it.amount || 0); }
-        } else it.counted = true;
+        mark(it, ch);
       }
-      // "my own account" answers every transfer with that account (confirm.py does the same in
-      // the data): their cards are not shown again
-      var other = it.facts && it.facts.other;
-      if (ch === 'Transfer' && it.kind === 'transfer' && other) deckItems.concat(moneyQ).forEach(function(x){
-        if (x !== it && x.kind === 'transfer' && x.facts && x.facts.other === other && !answers[x.n]) { answers[x.n] = 'Transfer'; x.auto = true; if (!x.done) { x.done = true; answered++; } }
-      });
       idx++; while (idx < deckItems.length && deckItems[idx].auto) idx++;
       next();
     }
