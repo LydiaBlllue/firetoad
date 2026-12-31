@@ -568,8 +568,9 @@ def propose(root, inbox):
                               f"account or a credit card (drafted as {a['kind']}), in Canadian or US dollars (the file does not say; drafted as "
                               f"{a['cur']}), and what balance does your banking app show for it today?"})
     if unknown or by_hand:
+        # `files`: the names, for the setup's last screen to say in the user's language (wizard `later`)
         questions.append({"id": "files", "q": "These files were not recognised: " + ", ".join(unknown + by_hand) +
-                                              ". What are they?"})
+                                              ". What are they?", "files": unknown + by_hand})
 
     answers = {"user": None, "born": None, "currency": "CAD", "importDay": 1,
                "accounts": accounts, "plan": plan, "rules": rules,
