@@ -210,7 +210,8 @@ class Restores(unittest.TestCase):
         self.assertFalse(res["ok"])
         self.assertEqual(digest(os.path.join(self.ws, "findata")), before)
         self.assertEqual([n for n in os.listdir(self.ws) if n.startswith(".findata")], [])
-        shutil.rmtree(res["backup"], onerror=lambda f, p, _: (os.chmod(os.path.dirname(p), 0o755), f(p)))
+        convert._discard(res["backup"])                 # a read-only folder in it would stop the test's own cleaning up
+        self.assertFalse(os.path.exists(res["backup"]))
 
     def test_no_room_and_stopped_after_the_first_folder(self):
         """findata/ took the backup's own copy, then dashboards/ could not be put back: the next
