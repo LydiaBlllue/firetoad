@@ -53,6 +53,9 @@
   exists and now points to Setting up on the website; the Chinese FAQ named a "FIRE tracking"
   switch the app does not have; the Chinese CPP summary read as "each night"; and the privacy
   summary left historical returns out of the market data FIRE Toad fetches.
+- **The questions an earlier import left end on Finish**, as the setup's last step does; they
+  ended on Save. **A download with no balance says what to do again**: "Enter the balance your
+  banking app shows for Primary Chequing ·4471", in the same words as the box beside it.
 
 ## 1.13.0 — 2026-12-30
 
