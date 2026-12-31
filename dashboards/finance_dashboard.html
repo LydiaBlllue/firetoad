@@ -3739,7 +3739,8 @@ function renderFi(){
     .replace(/planned spending|规划支出/, w => term("planning_figure", w));
   $("fiWhy").hidden = !fiWhyOpen;
   $("fiWhy").innerHTML = fiWhyOpen ? fiWhyHtml(S) : "";
-  $("fiWhyT").onclick = () => { fiWhyOpen = !fiWhyOpen; renderFi(); };
+  const whyT = $("fiWhyT");       // the target's amount, which fire.say_no_pace does not name (issue 278)
+  if(whyT) whyT.onclick = () => { fiWhyOpen = !fiWhyOpen; renderFi(); };
   const set = $("fiWhy").querySelector(".fi-set");
   if(set) set.onclick = ev => { ev.preventDefault(); openSetting("planBase"); };
   if(S.rate !== undefined){
