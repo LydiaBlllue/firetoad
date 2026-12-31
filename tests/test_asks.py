@@ -144,7 +144,9 @@ class ThePage(unittest.TestCase):
 
     def test_the_sidebar_dots_each_page_one_waits_on(self):
         flags = re.search(r"^function pageFlags\(\)\{.*?^\}", PAGE, re.M | re.S).group(0)
-        self.assertIn("Object.keys(ASK_BOX).forEach(p => { if(asksOf(p).length && !f[p])", flags)
+        self.assertIn("Object.keys(ASK_BOX).forEach(p => { if(asksOf(p).length)", flags)
+        # only what the user can put out: a question, and a plan over the income
+        self.assertEqual(set(re.findall(r"\bf\.(\w+) = ", flags)), {"budget"})
         nav = re.search(r"^function drawNav\(\)\{.*?^\}", PAGE, re.M | re.S).group(0)
         self.assertIn("shut ? navDot(f, items)", nav)            # folded away, the stage carries it
         self.assertIn("waitOpen ? \"\" : navDot(f, waiting)", nav)

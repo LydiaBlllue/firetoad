@@ -1368,21 +1368,15 @@ const PILL_PAGES = ["cat","budget"];                          // driven by the m
 const YEAR_PAGES = ["cat","income","trends","budget"];                 // driven by the year container
 let curPage = "home";   // real starting page is chosen at boot from ST.p
 
-// A dot next to a page name means that page has something you should look at.
+// A dot next to a page name means something there waits for the user, and goes once it is done
+// (2026-12-30, the maintainer). What is only worth a look — a card's interest, spending away from the
+// planning figure — is said on its page: a dot nobody can put out stops being read.
 function pageFlags(){
   const f = {};
-  // Accounts: red when a gap actually removes money from net worth, amber for the rest.
-  if(ACCT.gaps.some(g => g.sev === "bad")) f.acct = "#d03b3b";
-  else if(ACCT.gaps.length) f.acct = "#c98500";
-  // Year: amber while the newest statement of any card charged interest; paying it off clears it.
-  if(cardInterest().charging) f.trends = "#c98500";
-  const bd = baseDrift();
-  if(bd !== null && Math.abs(bd) > DRIFT_FLAG) f.fire = "#c98500";
-  // The investing pages: the band and the cap from rules.json, never a literal 40/45/10.
-  // The plan page: red when the split asks for more than the paycheque.
+  // A question waits there for an answer (asks.py).
+  Object.keys(ASK_BOX).forEach(p => { if(asksOf(p).length) f[p] = "#c98500"; });
+  // The plan page: red when the split asks for more than the paycheque; a lower plan clears it.
   if(PLAN.takeHome > 0 && COMMITTED_NOW + INVM + OTHER_SAVING.reduce((s, f) => s + (f.amount || 0), 0) + EVERYDAY > PLAN.takeHome && !unset("takeHome")) f.budget = "#d03b3b";
-  // A question waits there for an answer (asks.py); one already dotted keeps its colour.
-  Object.keys(ASK_BOX).forEach(p => { if(asksOf(p).length && !f[p]) f[p] = "#c98500"; });
   return f;
 }
 // The dot of one page, or of several folded away: the worst colour among them. Hovered, or read
@@ -3130,8 +3124,7 @@ function cardInterest(){
   const newest = {};
   CARD_INTEREST.forEach(r => { if(!newest[r.k] || r.d >= newest[r.k].d) newest[r.k] = r; });
   const latest = Object.values(newest).sort((a,b) => a.d < b.d ? 1 : -1)[0] || null;
-  return {total: last12.reduce((s,r) => s + r.v, 0), by, latest,
-          charging: Object.values(newest).some(r => r.v > 0)};
+  return {total: last12.reduce((s,r) => s + r.v, 0), by, latest};
 }
 
 // The numbers that are the user's to choose, each with its value now (settings.py, FINANCE.md §8e).

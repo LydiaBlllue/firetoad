@@ -10,6 +10,9 @@
   categorize" at the top of the page now opens the first of them, not the monthly import. The
   monthly import still asks too. A dot in the sidebar marks each page where something waits, and
   on the page, the month it is in.
+- **A dot in the sidebar now always means something waits for you, and goes once it is done.** Yearly
+  spending no longer has one for a card's interest, nor FIRE for spending away from your planned
+  figure, nor Accounts for a gap in an account: each page still says so.
 - **Moving a merchant to another category answers the question still open about it.**
 - **The dashboard says each thing once.** Where a page repeated what the header, a card beside it
   or a button already said, the second one is gone. Home's net-worth card no longer repeats the
