@@ -4111,7 +4111,19 @@ def panel_words_check(root, base):
                 bad.append(f"{skipped} card(s) skipped, and the note says {keep!r}")
             if not answered:
                 bad.append("no card offered Not sure, so the count of answers was not read")
-            said = (f"{answered} answered and {skipped} skipped were counted as such; "
+            # 4. the page loaded again (back from Settings): what was answered is still answered, and
+            # the first card without an answer is the one shown (issue 287)
+            pg.reload(); pg.wait_for_selector("#qdeck .cq, #qdeck .foot", timeout=20000)
+            for _ in range(200):
+                if pg.locator("#qdeck .foot").count():
+                    break
+                was = pg.locator("#qdeck .cq").first.element_handle()
+                was.query_selector(".skip, .pl.big.sel").click(timeout=5000)
+                pg.wait_for_function("c => !c.isConnected", arg=was, timeout=5000, polling=50)
+            again = (text("#qdeck .foot"), text("#qkeep") or "")
+            if again != (foot, keep):
+                bad.append(f"the page loaded again says {again}, and said {(foot, keep)} before")
+            said = (f"{answered} answered and {skipped} skipped were counted as such, and again once the page was loaded again; "
                     f"the files' entries came to the end's {sum(adds)}; the end named the {len(todo or [])} thing(s) the list still asks for")
             if errs:
                 bad.append("the page raised " + errs[0][:120])

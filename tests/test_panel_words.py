@@ -115,9 +115,13 @@ class Cards(unittest.TestCase):
         m = re.search(r"function answer\(it, ch\)\{.*?\n    \}", self.page, re.S)
         self.assertIsNotNone(m, "answer(it, ch) is gone")
         body = m.group(0)
-        self.assertIn("if (!it.done) { it.done = true; answered++; }", body)
+        # counted in mark(), once for the card, whether answered now or before the page loaded again
+        mark = re.search(r"function mark\(it, ch\)\{.*?\n    \}", self.page, re.S).group(0)
+        self.assertIn("if (!it.done) { it.done = true; answered++; }", mark)
+        self.assertEqual(body.count("mark(it, ch);"), 1)
         self.assertNotRegex(body, r"members \|\| \[it\]\)\.forEach\(function\(m\)\{[^}]*answered\+\+",
                             "the count is of rows again: one card for two e-Transfers says 2 answered")
+        self.assertNotRegex(body, r"forEach\([^;]*mark\(")
 
     def test_the_skip_note_is_said_only_with_something_skipped(self):
         self.assertIn("skipped ? TN('unanswered_keep', {n: skipped}) : ''", self.page)
