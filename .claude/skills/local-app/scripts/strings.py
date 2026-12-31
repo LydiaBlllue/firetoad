@@ -218,7 +218,7 @@ S = {
     "opt_Paid back": {"en": "Paid back", "zh": "还款", "fr": "Remboursement"}, "opt_Transfer": {"en": "Transfer", "zh": "转账", "fr": "Virement"}, "opt_Yes": {"en": "Yes", "zh": "是", "fr": "Oui"}, "opt_No": {"en": "No", "zh": "否", "fr": "Non"},
     # — step 4
     "tab_newer": {"en": "FIRE Toad was opened again in another tab. This one can be closed.", "zh": "FIRE蛙 已在另一个标签页中重新打开，可关闭当前标签页。", "fr": "FIRE Toad a été rouvert dans un autre onglet. Vous pouvez fermer celui-ci."},
-    "tab_closed": {"en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on; this tab can be closed.", "zh": "FIRE蛙 已关闭，当前标签页不再更新。如需继续，请重新打开 FIRE蛙；当前标签页可以关闭。", "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer ; vous pouvez fermer cet onglet."},
+    "tab_closed": {"en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on.", "zh": "FIRE蛙 已关闭，当前标签页不再更新。重新打开 FIRE蛙 即可继续。", "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer."},
     "q_for_now": {"en": "Until you answer, it counts as {cat}.", "zh": "回答前暂记为「{cat}」。", "fr": "Tant que vous n’avez pas répondu, ce montant est compté dans « {cat} »."},
     "q_paid1": {"en": "{amount} paid on {day} with your {acct}.", "zh": "{day}通过 {acct} 支付 {amount}。", "fr": "{amount} payé le {day} avec votre {acct}."},
     "q_paid1_na": {"en": "{amount} paid on {day}.", "zh": "{day}支付 {amount}。", "fr": "{amount} payé le {day}."},

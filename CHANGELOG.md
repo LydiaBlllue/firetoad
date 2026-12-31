@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **The dashboard says each thing once.** Where a page repeated what the header, a card beside it
+  or a button already said, the second one is gone. Home's net-worth card no longer repeats the
+  header's figure, and "Since the last update" no longer repeats its date. FIRE's first sentence
+  is now the pace and the target ("At $2,300 a month into your broker, for a target of $885,000");
+  how the pace is taken is in its sum. The Target card is gone, and "If you stopped adding today"
+  gives the year and the age in one sentence. Accounts says nothing beside its total when it equals
+  net worth, only a difference. Portfolio's rings have nothing in their centres. Monthly spending
+  says refunds once. Settings rows whose name says it all have no line under them, and About shows
+  "Software Update ›" only when there is a new version. In-page links end in › and links that
+  leave the app in ↗. DESIGN.md §5b gains the rule: one thing is said once.
+
 ## 1.13.0 — 2026-12-30
 
 - **A month your bank sent no statement for is no longer "missing".** Some banks send none for a

@@ -79,11 +79,6 @@
   "zh": "当前",
   "fr": "actuel"
  },
- "acct.role_pick": {
-  "en": "Choose what the money in {account} is for. Net worth does not change; only which totals count {account} changes.",
-  "zh": "请选择 {account} 资金的用途。净值不变，仅改变 {account} 计入的合计项目。",
-  "fr": "Choisissez l’usage de l’argent du compte {account}. La valeur nette ne change pas ; seuls changent les totaux qui comptent le compte {account}."
- },
  "acct.role_after": {
   "en": "Net worth does not change. The portfolio figures recorded at earlier updates stay as they were.",
   "zh": "净值不变。更改前各次导入记录的投资组合金额保持不变。",
@@ -134,11 +129,6 @@
   "zh": "内容",
   "fr": "Description"
  },
- "acct.every_account": {
-  "en": "Every account, by what it is for",
-  "zh": "全部账户（按用途）",
-  "fr": "Tous les comptes, par usage"
- },
  "acct.every_row": {
   "en": "All bank account transactions",
   "zh": "银行账户的所有交易",
@@ -153,11 +143,6 @@
   "en": "—",
   "zh": "—",
   "fr": "—"
- },
- "acct.for_owed": {
-  "en": "Owed",
-  "zh": "负债",
-  "fr": "Dette"
  },
  "acct.for_owed_on": {
   "en": "Owed on {name}",
@@ -504,11 +489,6 @@
   "zh": "⚠ 与净值相差 {amount}",
   "fr": "⚠ Écart de {amount} avec la valeur nette"
  },
- "acct.tot_equal": {
-  "en": "= net worth ✓",
-  "zh": "= 净值 ✓",
-  "fr": "= valeur nette ✓"
- },
  "acct.tot_missing_many": {
   "en": "{n} accounts have no balance and are not included.",
   "zh": "有 {n} 个账户没有余额，未计入。",
@@ -525,9 +505,9 @@
   "fr": "+ {amount} en actifs non financiers ⚠ Écart de {diff} avec la valeur nette"
  },
  "acct.tot_plus_own_equal": {
-  "en": "+ {amount} in non-financial assets = net worth ✓",
-  "zh": "+ 非金融资产 {amount} = 净值 ✓",
-  "fr": "+ {amount} en actifs non financiers = valeur nette ✓"
+  "en": "+ {amount} in non-financial assets = net worth",
+  "zh": "+ 非金融资产 {amount} = 净值",
+  "fr": "+ {amount} en actifs non financiers = valeur nette"
  },
  "usual.line": {
   "en": "monthly average {amount}",
@@ -568,11 +548,6 @@
   "en": "Monthly average today",
   "zh": "当前月均支出",
   "fr": "Moyenne mensuelle actuelle"
- },
- "usual.status_left_out": {
-  "en": "{months} left out",
-  "zh": "{months}未计入",
-  "fr": "sans {months}"
  },
  "usual.skip_user": {
   "en": "you left it out",
@@ -670,9 +645,9 @@
   "fr": "actions"
  },
  "bt.caveat": {
-  "en": "This backtest uses US market history, the best-performing stock market of the past century, and the periods tested overlap. The actual success rate is likely lower.",
-  "zh": "回测使用美国市场的历史数据。美国股市是过去一个世纪表现最好的股市，且各测试期相互重叠，因此实际成功率可能更低。",
-  "fr": "Cette simulation historique s’appuie sur les données du marché américain, le marché boursier le plus performant du dernier siècle, et les périodes testées se chevauchent. Le taux de réussite réel est probablement plus faible."
+  "en": "The test uses US market history, the best of the last century, and its periods overlap, so real success rates may be lower.",
+  "zh": "回测使用美国市场的历史数据，而美国股市是过去一个世纪表现最好的股市，且各测试期相互重叠，实际成功率可能更低。",
+  "fr": "Le test utilise l’historique du marché américain, le meilleur du siècle dernier, et ses périodes se chevauchent : les taux de réussite réels peuvent être plus bas."
  },
  "bt.closest_call": {
   "en": "Closest call",
@@ -915,9 +890,9 @@
   "fr": "{name}<br>{amount} par mois"
  },
  "budget.flow.tip.category": {
-  "en": "{category}<br>{amount} in {month}<br>Click to see each purchase",
-  "zh": "{category}<br>{month}支出 {amount}<br>点击查看每笔明细",
-  "fr": "{category}<br>{amount} en {month}<br>Cliquez pour voir chaque achat"
+  "en": "{category}<br>{amount} in {month}",
+  "zh": "{category}<br>{month}支出 {amount}",
+  "fr": "{category}<br>{amount} en {month}"
  },
  "budget.flow.tip.over": {
   "en": "{amount} over Everyday in {month}",
@@ -1180,9 +1155,9 @@
   "fr": "Coût total des soins, de {age} à {end} ans"
  },
  "cat.allow.label": {
-  "en": "Everyday allowance {everyday} (monthly plan)",
-  "zh": "日常支出额度 {everyday}（月度计划）",
-  "fr": "Enveloppe courante {everyday} (plan mensuel)"
+  "en": "Everyday allowance {everyday}",
+  "zh": "日常支出额度 {everyday}",
+  "fr": "Enveloppe courante {everyday}"
  },
  "cat.allow.left": {
   "en": "{amount} left",
@@ -1223,11 +1198,6 @@
   "en": "Detail",
   "zh": "明细",
   "fr": "Détail"
- },
- "cat.detail_purchases": {
-  "en": "Purchases",
-  "zh": "消费笔数",
-  "fr": "Achats"
  },
  "cat.detail_share": {
   "en": "Share of the month",
@@ -1409,11 +1379,6 @@
   "zh": "假设实际回报率",
   "fr": "Rendement réel présumé"
  },
- "coast.meta_year": {
-  "en": "Year the target is reached",
-  "zh": "达到目标的年份",
-  "fr": "Année d’atteinte de la cible"
- },
  "coast.say_never_reaches": {
   "en": "Left alone at {pct} a year, today’s {amount} does not reach the {target} target within your lifetime.",
   "zh": "若不再追加投入，按每年 {pct} 增长，现有的 {amount} 在有生之年无法达到 {target} 的目标。",
@@ -1425,9 +1390,9 @@
   "fr": "Rien n’est encore investi ; aucun montant ne croît donc de lui-même vers la cible."
  },
  "coast.say_reaches": {
-  "en": "If you never added another dollar, today’s {amount} would grow into the {target} target on its own by about age {age}.",
-  "zh": "即使不再追加投入，现有的 {amount} 也将自行增长，约在 {age} 岁达到 {target} 的目标。",
-  "fr": "Même sans ajouter un dollar de plus, les {amount} d’aujourd’hui atteindraient d’eux-mêmes la cible de {target} vers {age} ans."
+  "en": "Even if you invest nothing more, the {amount} you have will grow on its own to your {target} target in about {year}, at age {age}.",
+  "zh": "即使不再追加投入，现有的 {amount} 也将自行增长，约在 {year}（{age} 岁）达到 {target} 的目标。",
+  "fr": "Même sans rien investir de plus, vos {amount} croîtront d’eux-mêmes jusqu’à votre cible de {target} vers {year}, à {age} ans."
  },
  "coast.sec_care": {
   "en": "Care",
@@ -1849,20 +1814,10 @@
   "zh": "1 {cur} = {rate} {home}",
   "fr": "1 {cur} = {rate} {home}"
  },
- "donut.empty_center": {
-  "en": "—",
-  "zh": "—",
-  "fr": "—"
- },
  "donut.slice_tip": {
   "en": "{name}<br>{amount} — {pct}%",
   "zh": "{name}<br>{amount}，占 {pct}%",
   "fr": "{name}<br>{amount} — {pct} %"
- },
- "draw.ans_hist_cap": {
-  "en": "Each starting year on record is replayed with your current asset allocation.",
-  "zh": "以当前资产配置，回放有记录的每个起始年份。",
-  "fr": "Chaque année de départ disponible est rejouée avec votre répartition actuelle de l’actif."
  },
  "draw.ans_hist_label": {
   "en": "In real history, since {year}",
@@ -1939,11 +1894,6 @@
   "zh": "{age} 岁耗尽",
   "fr": "Épuisé à {age} ans"
  },
- "draw.say": {
-  "en": "The ages below determine how long the money lasts and what care costs.",
-  "zh": "以下年龄设置决定资金可维持的时间及护理费用。",
-  "fr": "Les âges ci-dessous déterminent la durée du capital et le coût des soins."
- },
  "draw.stop_now": {
   "en": "now, {age}",
   "zh": "当前（{age} 岁）",
@@ -1953,11 +1903,6 @@
   "en": "{amount} a month",
   "zh": "每月 {amount}",
   "fr": "{amount} par mois"
- },
- "fire.a_year_of_it": {
-  "en": "A year of it",
-  "zh": "一年合计",
-  "fr": "Sur un an"
  },
  "fire.against_plan": {
   "en": "Against the planning figure",
@@ -2000,9 +1945,9 @@
   "fr": "Vos placements et leur progression vers la cible"
  },
  "fire.chart_cap": {
-  "en": "The dashed line is the FIRE target. Each line shows your portfolio at a real return of {g}% a year ({setting}). The shaded band covers real returns from {lo}% to {hi}% a year. The years are estimates, not exact dates.",
-  "zh": "虚线是 FIRE 目标。每条线表示投资组合按每年 {g}% 的实际回报率增长（见{setting}）。阴影区域为每年 {lo}% 至 {hi}% 的实际回报率范围。年数为估算，并非确切日期。",
-  "fr": "La ligne pointillée représente la cible FIRE. Chaque courbe montre votre portefeuille avec un rendement réel de {g} % par an ({setting}). La zone ombrée couvre des rendements réels de {lo} % à {hi} % par an. Les années sont des estimations, pas des dates exactes."
+  "en": "Worked out at a real return of {g}% a year ({setting}); the shaded band is {lo}% to {hi}% a year.",
+  "zh": "按每年 {g}% 的实际回报率（见{setting}）计算，阴影为每年 {lo}% 至 {hi}%。",
+  "fr": "Calculé avec un rendement réel de {g} % par an ({setting}) ; la zone ombrée va de {lo} % à {hi} % par an."
  },
  "fire.chart_cap_setting": {
   "en": "your setting",
@@ -2065,9 +2010,9 @@
   "fr": "Investi"
  },
  "fire.kept_line": {
-  "en": "Your surplus is {keep} a month, {pct}% of your earnings. This is your savings rate. It is divided as follows:",
-  "zh": "每月结余 {keep}，占收入的 {pct}%，即储蓄率。分配如下：",
-  "fr": "Votre surplus est de {keep} par mois, soit {pct} % de vos revenus. C’est votre taux d’épargne. Il est réparti ainsi :"
+  "en": "Your surplus is {keep} a month, a savings rate of {pct}%.",
+  "zh": "每月结余 {keep}，储蓄率 {pct}%。",
+  "fr": "Votre surplus est de {keep} par mois, soit un taux d’épargne de {pct} %."
  },
  "fire.less_ends_before": {
   "en": "Less what ends before FIRE ({categories})",
@@ -2095,34 +2040,34 @@
   "fr": "Investir davantage chaque mois"
  },
  "fire.more_res": {
-  "en": "Investing {amount} more a month: about {years} years.",
-  "zh": "每月追加投资 {amount}：约 {years} 年。",
-  "fr": "En investissant {amount} de plus par mois : environ {years} ans."
+  "en": "About {years} years.",
+  "zh": "约 {years} 年。",
+  "fr": "Environ {years} ans."
  },
  "fire.more_res_free": {
-  "en": "Investing {amount} more a month: about {years} years. That is about what is left over and not invested.",
-  "zh": "每月追加投资 {amount}：约 {years} 年。追加金额与未投资结余大致相当。",
-  "fr": "En investissant {amount} de plus par mois : environ {years} ans. Cela correspond à peu près au surplus non investi."
+  "en": "About {years} years. That is about what is left over and not invested.",
+  "zh": "约 {years} 年。追加金额与未投资结余大致相当。",
+  "fr": "Environ {years} ans. Cela correspond à peu près au surplus non investi."
  },
  "fire.more_res_sooner_many": {
-  "en": "Investing {amount} more a month: about {years} years — about {n} years sooner.",
-  "zh": "每月追加投资 {amount}：约 {years} 年，提前约 {n} 年。",
-  "fr": "En investissant {amount} de plus par mois : environ {years} ans — environ {n} ans plus tôt."
+  "en": "About {years} years, about {n} years sooner.",
+  "zh": "约 {years} 年，提前约 {n} 年。",
+  "fr": "Environ {years} ans, environ {n} ans plus tôt."
  },
  "fire.more_res_sooner_many_free": {
-  "en": "Investing {amount} more a month: about {years} years — about {n} years sooner. That is about what is left over and not invested.",
-  "zh": "每月追加投资 {amount}：约 {years} 年，提前约 {n} 年。追加金额与未投资结余大致相当。",
-  "fr": "En investissant {amount} de plus par mois : environ {years} ans — environ {n} ans plus tôt. Cela correspond à peu près au surplus non investi."
+  "en": "About {years} years, about {n} years sooner. That is about what is left over and not invested.",
+  "zh": "约 {years} 年，提前约 {n} 年。追加金额与未投资结余大致相当。",
+  "fr": "Environ {years} ans, environ {n} ans plus tôt. Cela correspond à peu près au surplus non investi."
  },
  "fire.more_res_sooner_one": {
-  "en": "Investing {amount} more a month: about {years} years — about {n} year sooner.",
-  "zh": "每月追加投资 {amount}：约 {years} 年，提前约 {n} 年。",
-  "fr": "En investissant {amount} de plus par mois : environ {years} ans — environ {n} an plus tôt."
+  "en": "About {years} years, about {n} year sooner.",
+  "zh": "约 {years} 年，提前约 {n} 年。",
+  "fr": "Environ {years} ans, environ {n} an plus tôt."
  },
  "fire.more_res_sooner_one_free": {
-  "en": "Investing {amount} more a month: about {years} years — about {n} year sooner. That is about what is left over and not invested.",
-  "zh": "每月追加投资 {amount}：约 {years} 年，提前约 {n} 年。追加金额与未投资结余大致相当。",
-  "fr": "En investissant {amount} de plus par mois : environ {years} ans — environ {n} an plus tôt. Cela correspond à peu près au surplus non investi."
+  "en": "About {years} years, about {n} year sooner. That is about what is left over and not invested.",
+  "zh": "约 {years} 年，提前约 {n} 年。追加金额与未投资结余大致相当。",
+  "fr": "Environ {years} ans, environ {n} an plus tôt. Cela correspond à peu près au surplus non investi."
  },
  "fire.more_value": {
   "en": "+{amount}",
@@ -2165,9 +2110,9 @@
   "fr": "{amount} par mois × 12 × 25 = {target}"
  },
  "fire.change_in_settings": {
-  "en": "Change the planned spending in Settings →",
-  "zh": "在设置中修改规划支出 →",
-  "fr": "Modifier les dépenses prévues dans les Réglages →"
+  "en": "Change the planned spending in Settings ›",
+  "zh": "在设置中修改规划支出 ›",
+  "fr": "Modifier les dépenses prévues dans les Réglages ›"
  },
  "fire.portfolio": {
   "en": "Portfolio",
@@ -2199,36 +2144,6 @@
   "zh": "目前每月尚无资金转入 {broker}，已投资金额仅依靠自身增长。",
   "fr": "Aucun montant n’est encore versé chaque mois chez {broker} ; vos placements ne croissent donc que d’eux-mêmes."
  },
- "fire.say_pace_planfig_many": {
-  "en": "The estimate uses the {amount} a month transferred to {broker} on average over the last {n} months, and counts the years until your portfolio covers 25 years of planned spending ({target}).",
-  "zh": "按最近 {n} 个月平均每月转入 {broker} 的 {amount}，估算投资组合足以覆盖 25 年规划支出（{target}）所需的年数。",
-  "fr": "L’estimation se fonde sur le montant moyen de {amount} par mois viré chez {broker} au cours des {n} derniers mois et calcule le nombre d’années avant que votre portefeuille couvre 25 ans de dépenses prévues ({target})."
- },
- "fire.say_pace_planfig_one": {
-  "en": "The estimate uses the {amount} transferred to {broker} last month, and counts the years until your portfolio covers 25 years of planned spending ({target}).",
-  "zh": "按上个月转入 {broker} 的 {amount}，估算投资组合足以覆盖 25 年规划支出（{target}）所需的年数。",
-  "fr": "L’estimation se fonde sur le montant de {amount} viré chez {broker} le mois dernier et calcule le nombre d’années avant que votre portefeuille couvre 25 ans de dépenses prévues ({target})."
- },
- "fire.say_pace_planfig_plan": {
-  "en": "The estimate uses the {amount} a month your budget allocates to {broker}, and counts the years until your portfolio covers 25 years of planned spending ({target}).",
-  "zh": "按月度计划每月分配给 {broker} 的 {amount}，估算投资组合足以覆盖 25 年规划支出（{target}）所需的年数。",
-  "fr": "L’estimation se fonde sur le montant de {amount} par mois que votre budget consacre à {broker} et calcule le nombre d’années avant que votre portefeuille couvre 25 ans de dépenses prévues ({target})."
- },
- "fire.say_pace_spend_many": {
-  "en": "The estimate uses the {amount} a month transferred to {broker} on average over the last {n} months, and counts the years until your portfolio covers 25 years of your spending ({target}).",
-  "zh": "按最近 {n} 个月平均每月转入 {broker} 的 {amount}，估算投资组合足以覆盖 25 年支出（{target}）所需的年数。",
-  "fr": "L’estimation se fonde sur le montant moyen de {amount} par mois viré chez {broker} au cours des {n} derniers mois et calcule le nombre d’années avant que votre portefeuille couvre 25 ans de vos dépenses ({target})."
- },
- "fire.say_pace_spend_one": {
-  "en": "The estimate uses the {amount} transferred to {broker} last month, and counts the years until your portfolio covers 25 years of your spending ({target}).",
-  "zh": "按上个月转入 {broker} 的 {amount}，估算投资组合足以覆盖 25 年支出（{target}）所需的年数。",
-  "fr": "L’estimation se fonde sur le montant de {amount} viré chez {broker} le mois dernier et calcule le nombre d’années avant que votre portefeuille couvre 25 ans de vos dépenses ({target})."
- },
- "fire.say_pace_spend_plan": {
-  "en": "The estimate uses the {amount} a month your budget allocates to {broker}, and counts the years until your portfolio covers 25 years of your spending ({target}).",
-  "zh": "按月度计划每月分配给 {broker} 的 {amount}，估算投资组合足以覆盖 25 年支出（{target}）所需的年数。",
-  "fr": "L’estimation se fonde sur le montant de {amount} par mois que votre budget consacre à {broker} et calcule le nombre d’années avant que votre portefeuille couvre 25 ans de vos dépenses ({target})."
- },
  "fire.spend_after_fire": {
   "en": "Spending that goes on after FIRE",
   "zh": "FIRE 后仍会发生的支出",
@@ -2259,20 +2174,10 @@
   "zh": "目标",
   "fr": "Cible"
  },
- "fire.target_sum": {
-  "en": "25 years of spending, from the 4% rule.",
-  "zh": "按 4% 法则，相当于 25 年的支出。",
-  "fr": "25 ans de dépenses, selon la règle des 4 %."
- },
  "fire.the_same": {
   "en": "The same",
   "zh": "相同",
   "fr": "Identique"
- },
- "fire.times_25": {
-  "en": "Times 25",
-  "zh": "乘以 25",
-  "fr": "Multiplié par 25"
  },
  "fire.years_to_fi": {
   "en": "Years to financial independence",
@@ -2400,9 +2305,9 @@
   "fr": "Groupe de placements visé par vos règles d’investissement, comme les liquidités à investir. Les placements qu’aucun groupe ne réclame vont dans le dernier."
  },
  "gloss.bucket.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.bucket.w": {
   "en": "holding group",
@@ -2435,9 +2340,9 @@
   "fr": "Comptes bancaires et liquidités qui servent à vivre et que vous pouvez dépenser dès aujourd’hui."
  },
  "gloss.cash.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.cash.w": {
   "en": "Cash on hand",
@@ -2450,9 +2355,9 @@
   "fr": "Liquidités détenues dans un autre pays, dans sa propre devise. Elles comptent dans la valeur nette ; pour les dépenser ici, il faut les convertir."
  },
  "gloss.cash_abroad.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.cash_abroad.w": {
   "en": "Cash held abroad",
@@ -2480,9 +2385,9 @@
   "fr": "Paiement exigible chaque mois, quelles que soient les autres dépenses, comme un loyer, un prêt hypothécaire ou un autre prêt."
  },
  "gloss.committed.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.committed.w": {
   "en": "Fixed costs",
@@ -2495,9 +2400,9 @@
   "fr": "Date la plus récente pour laquelle les données de tous les comptes sont complètes. Au-delà, certains comptes attendent encore leur prochain relevé."
  },
  "gloss.complete_to.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.complete_to.w": {
   "en": "Data as of",
@@ -2655,9 +2560,9 @@
   "fr": "Montant que vous fixez chaque mois pour les dépenses de tous les jours. À l’intérieur de ce montant, aucun achat n’a à être justifié. Les factures et le logement n’en font pas partie."
  },
  "gloss.everyday.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.everyday.w": {
   "en": "Everyday spending",
@@ -2765,9 +2670,9 @@
   "fr": "Nom que vous donnez à une partie de l’argent d’un de vos comptes, pour un projet en vue duquel vous épargnez. Rien n’est déplacé : l’argent reste où il est, et le plan peut l’augmenter chaque mois."
  },
  "gloss.fund.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.fund.w": {
   "en": "savings goal",
@@ -2795,9 +2700,9 @@
   "fr": "Argent détenu dans un autre pays. Pour le rapatrier, il faut le convertir, respecter des limites de virement et compter un certain délai."
  },
  "gloss.held_abroad.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.held_abroad.w": {
   "en": "Assets abroad",
@@ -2810,9 +2715,9 @@
   "fr": "Valeur d’une propriété moins ce qui reste dû sur celle-ci. Vous n’y avez accès qu’en la vendant ou en empruntant sur sa valeur."
  },
  "gloss.in_property.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.in_property.w": {
   "en": "Home equity",
@@ -2885,9 +2790,9 @@
   "fr": "Revenus moins dépenses sur les mêmes mois. L’argent versé dans l’épargne ou les placements compte comme surplus."
  },
  "gloss.kept.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.kept.w": {
   "en": "Surplus",
@@ -2900,9 +2805,9 @@
   "fr": "Argent que quelqu’un vous doit. Il revient selon le calendrier de cette personne, pas le vôtre."
  },
  "gloss.lent_out.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.lent_out.w": {
   "en": "On loan",
@@ -3065,9 +2970,9 @@
   "fr": "Ce que vous possédez et qui n’est pas de l’argent, comme une maison ou une voiture."
  },
  "gloss.other_assets.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.other_assets.w": {
   "en": "Non-financial assets",
@@ -3080,9 +2985,9 @@
   "fr": "Argent que vous avez prêté et qui ne vous a pas encore été rendu."
  },
  "gloss.owed_to_you.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.owed_to_you.w": {
   "en": "Owed to you",
@@ -3090,9 +2995,9 @@
   "fr": "Sommes à recevoir"
  },
  "gloss.own_words": {
-  "en": "Words this page uses",
-  "zh": "本页用词",
-  "fr": "Termes employés sur cette page"
+  "en": "FIRE Toad’s words",
+  "zh": "FIRE蛙 用词",
+  "fr": "Termes de FIRE Toad"
  },
  "gloss.pay_yourself_first.def": {
   "en": "Moving your saving out on payday, before any spending, so saving does not depend on what is left over.",
@@ -3130,9 +3035,9 @@
   "fr": "Dépenses mensuelles sur lesquelles repose votre cible FIRE. Vous les fixez vous-même ; vos dépenses réelles ne les modifient pas et ne servent qu’à titre de comparaison."
  },
  "gloss.planning_figure.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.planning_figure.w": {
   "en": "Planned spending",
@@ -3165,9 +3070,9 @@
   "fr": "Argent que vous pourriez retirer, mais seulement en renonçant à l’objectif auquel il est destiné."
  },
  "gloss.promised_to_a_goal.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.promised_to_a_goal.w": {
   "en": "Reserved for a goal",
@@ -3220,9 +3125,9 @@
   "fr": "Argent qu’une personne vous rend sur un prêt que vous lui avez consenti. Il réduit ce qu’elle vous doit et n’est jamais un revenu."
  },
  "gloss.repayment.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.repayment.w": {
   "en": "Repaid",
@@ -3275,9 +3180,9 @@
   "fr": "Part des revenus de travail qui reste après les dépenses. Ce taux détermine à la fois la vitesse de croissance de votre portefeuille et le coût de chaque année sans travail ; il influe donc davantage sur le nombre d’années avant FIRE que le niveau de salaire. Les dons reçus, les remboursements et les revenus de placement ne comptent pas comme revenus de travail."
  },
  "gloss.savings_rate.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.savings_rate.w": {
   "en": "Savings rate",
@@ -3325,9 +3230,9 @@
   "fr": "Argent destiné à un objectif, comme une première maison ou un voyage. Il est exclu de la progression vers FIRE et des liquidités à investir."
  },
  "gloss.set_aside.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.set_aside.w": {
   "en": "Set aside",
@@ -3355,9 +3260,9 @@
   "fr": "Argent que vous pourriez dépenser aujourd’hui, sans impôt, sans pénalité et sans attente."
  },
  "gloss.spendable_today.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.spendable_today.w": {
   "en": "Available now",
@@ -3440,9 +3345,9 @@
   "fr": "Un REER."
  },
  "gloss.taxed_to_take_out.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.taxed_to_take_out.w": {
   "en": "Taxable on withdrawal",
@@ -3485,9 +3390,9 @@
   "fr": "Ce qui reste des revenus une fois chaque ligne du plan payée. Cet argent reste dans le compte où les revenus ont été versés."
  },
  "gloss.unallocated.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.unallocated.w": {
   "en": "Unallocated",
@@ -3525,9 +3430,9 @@
   "fr": "Ce qu’un mois vous coûte habituellement : toutes vos dépenses, en moyenne sur vos derniers mois complets, jusqu’à douze, sans les mois marqués comme inhabituels. Une dépense annuelle compte pour un douzième chaque mois."
  },
  "gloss.usual_month.pos": {
-  "en": "on this page",
-  "zh": "本页用词",
-  "fr": "sur cette page"
+  "en": "FIRE Toad’s word",
+  "zh": "FIRE蛙 用词",
+  "fr": "terme de FIRE Toad"
  },
  "gloss.usual_month.w": {
   "en": "Monthly average",
@@ -3900,9 +3805,9 @@
   "fr": "Décidé sans vous consulter : {what}"
  },
  "home.since_label": {
-  "en": "Since the last update ({date})",
-  "zh": "上次导入以来（{date}）",
-  "fr": "Depuis la dernière importation ({date})"
+  "en": "Since the last update",
+  "zh": "上次导入以来",
+  "fr": "Depuis la dernière mise à jour"
  },
  "home.since_more_decided_many": {
   "en": "and {n} more",
@@ -3915,9 +3820,9 @@
   "fr": "et {n} autre"
  },
  "home.spent_label": {
-  "en": "Total spent in {month}",
-  "zh": "{month}总支出",
-  "fr": "Total dépensé en {month}"
+  "en": "Spent in {month}",
+  "zh": "{month}支出",
+  "fr": "Dépenses en {month}"
  },
  "home.spent_status_both": {
   "en": "Fixed costs {committed}, everyday spending {everyday}",
@@ -4010,9 +3915,9 @@
   "fr": "Années avant l’indépendance financière"
  },
  "home.yrs_link": {
-  "en": "FIRE →",
-  "zh": "FIRE →",
-  "fr": "FIRE →"
+  "en": "FIRE ›",
+  "zh": "FIRE ›",
+  "fr": "FIRE ›"
  },
  "home.yrs_status": {
   "en": "Based on investing {amount} a month",
@@ -4050,9 +3955,9 @@
   "fr": "Aucun revenu enregistré en {year}."
  },
  "income.inv.by_holding": {
-  "en": "Investment income in {year}, by holding",
-  "zh": "{year} 年投资收入，按持仓",
-  "fr": "Revenus de placement en {year}, par titre"
+  "en": "Investment income, by holding",
+  "zh": "投资收入，按持仓",
+  "fr": "Revenus de placement, par titre"
  },
  "income.inv.dividends": {
   "en": "Dividends",
@@ -4135,9 +4040,9 @@
   "fr": "Surplus chaque mois"
  },
  "income.kept.avg": {
-  "en": "a month on average · savings rate {pct}",
-  "zh": "平均每月 · 储蓄率 {pct}",
-  "fr": "par mois en moyenne · taux d’épargne {pct}"
+  "en": "a month on average, a savings rate of {pct}",
+  "zh": "平均每月，储蓄率 {pct}",
+  "fr": "par mois en moyenne, taux d’épargne de {pct}"
  },
  "income.kept.too_few": {
   "en": "The average starts once there are three whole months.",
@@ -4364,11 +4269,6 @@
   "zh": "较 {date} {arrow} {n} 个百分点",
   "fr": "{arrow} {n} points de pourcentage depuis le {date}"
  },
- "inv.donut_centre": {
-  "en": "portfolio",
-  "zh": "投资组合",
-  "fr": "portefeuille"
- },
  "inv.donut_empty": {
   "en": "Nothing invested yet. Your first broker report fills this.",
   "zh": "尚无投资。导入首份券商报表后显示持仓分布。",
@@ -4465,14 +4365,14 @@
   "fr": "Mis de côté"
  },
  "inv.unclassed_many": {
-  "en": "{symbols} have no asset class yet, so they are shown under Not classified. Once their asset class is recorded, they move to that class.",
-  "zh": "{symbols} 尚未设定资产类别，因此暂列于“未分类”。记录资产类别后，将归入相应类别。",
-  "fr": "{symbols} n’ont pas encore de catégorie d’actif ; ils figurent donc sous « Non classé ». Une fois leur catégorie d’actif enregistrée, ils passeront dans cette catégorie."
+  "en": "{symbols} have no asset class yet, so they are under Not classified.",
+  "zh": "{symbols} 尚未设定资产类别，暂列于「未分类」。",
+  "fr": "{symbols} n’ont pas encore de catégorie d’actif ; ils figurent sous « Non classé »."
  },
  "inv.unclassed_one": {
-  "en": "{symbols} has no asset class yet, so it is shown under Not classified. Once its asset class is recorded, it moves to that class.",
-  "zh": "{symbols} 尚未设定资产类别，因此暂列于“未分类”。记录资产类别后，将归入相应类别。",
-  "fr": "{symbols} n’a pas encore de catégorie d’actif ; il figure donc sous « Non classé ». Une fois sa catégorie d’actif enregistrée, il passera dans cette catégorie."
+  "en": "{symbols} has no asset class yet, so it is under Not classified.",
+  "zh": "{symbols} 尚未设定资产类别，暂列于「未分类」。",
+  "fr": "{symbols} n’a pas encore de catégorie d’actif ; il figure sous « Non classé »."
  },
  "key.care_home": {
   "en": "In a care home",
@@ -4845,9 +4745,9 @@
   "fr": "Portefeuille aujourd’hui"
  },
  "perf.book_without": {
-  "en": "{accounts} not included: there is no record of the money put into {accounts}, so a gain cannot be calculated.",
-  "zh": "不含 {accounts}：没有 {accounts} 的投入记录，无法计算增值。",
-  "fr": "Sans {accounts} : aucune trace des sommes versées dans {accounts}, le gain ne peut donc pas être calculé."
+  "en": "{accounts} not included: there is no record of the money put in.",
+  "zh": "不含 {accounts}：没有投入记录。",
+  "fr": "Sans {accounts} : aucune trace des sommes versées."
  },
  "perf.chart_label": {
   "en": "Against {symbol}, {month_from} to {month_to}",
@@ -4979,11 +4879,6 @@
   "zh": "投资组合分布",
   "fr": "Répartition du portefeuille"
  },
- "port.pick_hint": {
-  "en": "Click a slice or its name to list only the holdings in it.",
-  "zh": "点击环形图的分块或图例名称，下表仅列出所选部分的持仓。",
-  "fr": "Cliquez sur une part ou sur son nom pour n’afficher que les positions qu’elle contient."
- },
  "port.pick_only": {
   "en": "Only {name}",
   "zh": "仅显示：{name}",
@@ -5080,9 +4975,9 @@
   "fr": "Comptage anonyme d’utilisation"
  },
  "set.about.count_why": {
-  "en": "Anonymously counts how many people use FIRE Toad, never who.",
-  "zh": "匿名统计 FIRE蛙 的使用人数，不记录用户身份。",
-  "fr": "Compte de façon anonyme combien de personnes utilisent FIRE Toad, sans jamais savoir qui."
+  "en": "Counts how many people use FIRE Toad, never who.",
+  "zh": "统计 FIRE蛙 的使用人数，不记录身份。",
+  "fr": "Compte combien de personnes utilisent FIRE Toad, jamais qui."
  },
  "set.about.failed": {
   "en": "Version {latest} is out, and it could not be downloaded automatically.",
@@ -5120,9 +5015,9 @@
   "fr": "Écrire un courriel"
  },
  "set.about.tell_why": {
-  "en": "A bank FIRE Toad can’t read, a number that doesn’t add up, or an idea. Your email app opens with the version filled in, and you see everything before it is sent.",
-  "zh": "无法读取的银行文件、核对不一致的数字，或任何建议。将打开你的邮件应用，并已填好版本号；发送前可查看全部内容。",
-  "fr": "Une banque que FIRE Toad ne sait pas lire, un chiffre qui ne concorde pas, une idée : votre application de courriel s’ouvre avec le numéro de version déjà inscrit, et vous voyez tout le contenu avant l’envoi."
+  "en": "A bank file that cannot be read, a number that does not match, or any idea. Opens your mail app; you see everything before it is sent.",
+  "zh": "无法读取的银行文件、对不上的数字，或任何建议。将打开你的邮件应用，发送前可查看全部内容。",
+  "fr": "Un fichier bancaire illisible, un chiffre qui ne correspond pas, ou toute idée. Ouvre votre messagerie ; vous voyez tout avant l’envoi."
  },
  "set.about.to_update": {
   "en": "Software Update ›",
@@ -5140,9 +5035,9 @@
   "fr": "Les mises à jour automatiques sont activées. La version {latest} est disponible."
  },
  "set.about.toast_auto_off": {
-  "en": "Automatic updates are off. New versions are not checked for or downloaded.",
-  "zh": "已关闭自动安装新版本，不再检查或下载新版本。",
-  "fr": "Les mises à jour automatiques sont désactivées. Les nouvelles versions ne sont ni recherchées ni téléchargées."
+  "en": "Automatic updates are off.",
+  "zh": "已关闭自动安装新版本。",
+  "fr": "Les mises à jour automatiques sont désactivées."
  },
  "set.about.toast_auto_on": {
   "en": "Automatic updates are on. FIRE Toad {version} is the newest version.",
@@ -5219,11 +5114,6 @@
   "zh": "DeepSeek 的服务器位于中国。",
   "fr": "Ses serveurs sont situés en Chine."
  },
- "set.ai.key_from": {
-  "en": "From {company}.",
-  "zh": "由 {company} 提供。",
-  "fr": "Fournie par {company}."
- },
  "set.ai.key_ph": {
   "en": "Paste your {company} API key",
   "zh": "粘贴你的 {company} API 密钥",
@@ -5295,9 +5185,9 @@
   "fr": "Une fois l’option activée, le nom d’un commerçant que l’application ne connaît pas est envoyé à {company} pour savoir quelle catégorie lui convient. Les montants, les dates et les comptes ne sont pas envoyés."
  },
  "set.ai.prepaid": {
-  "en": "A key is paid for in advance: you add credit with {company} first, and each time FIRE Toad asks, a little is taken from it, at {company}'s prices.",
-  "zh": "API 密钥需预先充值：先在 {company} 充值，FIRE蛙 每次查询时，按 {company} 的定价从余额中扣除少量费用。",
-  "fr": "Une clé est prépayée : vous ajoutez d’abord du crédit auprès de {company}, puis chaque demande de FIRE Toad en retire un petit montant, selon les tarifs de {company}."
+  "en": "API keys are prepaid: you top up with {company}, and each question costs a little of that balance at {company}’s prices.",
+  "zh": "API 密钥需先在 {company} 充值，每次查询按 {company} 的定价扣除少量费用。",
+  "fr": "Les clés API sont prépayées : vous rechargez chez {company}, et chaque question coûte un peu de ce solde aux tarifs de {company}."
  },
  "set.ai.replace": {
   "en": "Replace",
@@ -5373,11 +5263,6 @@
   "en": "Not yet",
   "zh": "尚无",
   "fr": "Pas encore"
- },
- "set.ai.toast_no_answer": {
-  "en": "Not saved. The app did not answer.",
-  "zh": "未保存。应用没有响应。",
-  "fr": "Non enregistré. L’application n’a pas répondu."
  },
  "set.ai.usage": {
   "en": "Usage",
@@ -5475,9 +5360,9 @@
   "fr": "Langue du tableau de bord, de l’importation mensuelle et des écrans de configuration : {lang}."
  },
  "set.pay_detail": {
-  "en": "Worked out from each pay's breakdown. A new figure here clears the breakdown.",
-  "zh": "根据每份工资单的明细计算。直接修改将清除工资单明细。",
-  "fr": "Calculé à partir du détail de chaque paie. Un nouveau montant ici efface ce détail."
+  "en": "Worked out from each pay stub’s lines.",
+  "zh": "根据每份工资单的明细计算。",
+  "fr": "Calculé à partir des lignes de chaque bulletin de paie."
  },
  "set.pay_confirm": {
   "en": "Change take-home pay a month to {value}? Each pay's breakdown (gross and deductions) will be cleared.",
@@ -5485,9 +5370,9 @@
   "fr": "Changer le salaire net par mois à {value} ? Le détail de chaque paie (brut et retenues) sera effacé."
  },
  "set.locked": {
-  "en": "Calculated from several lines in Budget. To change it, change those lines.",
-  "zh": "由月度计划中的各项合计得出。如需修改，请修改月度计划中的对应项目。",
-  "fr": "Calculé à partir de plusieurs lignes du budget. Pour le modifier, modifiez ces lignes."
+  "en": "The sum of your monthly plan’s lines; change it there.",
+  "zh": "由月度计划各项合计得出，请在月度计划中修改。",
+  "fr": "La somme des lignes de votre plan mensuel ; modifiez-la là."
  },
  "set.mix_past": {
   "en": "Your current asset allocation had an average real return of about {pct}% a year from {year_from} to {year_to}.",
@@ -5700,9 +5585,9 @@
   "fr": "FIRE Toad {version} est à jour."
  },
  "shell.app_closed": {
-  "en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on; this tab can be closed.",
-  "zh": "FIRE蛙 已关闭，当前标签页不再更新。如需继续，请重新打开 FIRE蛙；当前标签页可以关闭。",
-  "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer ; vous pouvez fermer cet onglet."
+  "en": "FIRE Toad is closed, so this tab no longer updates. Open FIRE Toad again to carry on.",
+  "zh": "FIRE蛙 已关闭，当前标签页不再更新。重新打开 FIRE蛙 即可继续。",
+  "fr": "FIRE Toad est fermé : cet onglet n’est plus mis à jour. Rouvrez FIRE Toad pour continuer."
  },
  "shell.brand": {
   "en": "FIRE Toad",
@@ -5735,14 +5620,14 @@
   "fr": "Prochaine importation le {date}"
  },
  "shell.header_nothing_filed": {
-  "en": "No statements have been imported yet. Import your first statements in the FIRE Toad app.",
-  "zh": "尚未导入对账单。请在 FIRE蛙 应用中导入第一批对账单。",
-  "fr": "Aucun relevé n’a encore été importé. Importez vos premiers relevés dans l’application FIRE Toad."
+  "en": "No statements have been imported yet.",
+  "zh": "尚未导入对账单。",
+  "fr": "Aucun relevé n’a encore été importé."
  },
  "shell.header_typed": {
-  "en": "From typed balances · no statement yet",
-  "zh": "手动录入的余额 · 尚无对账单",
-  "fr": "Soldes saisis · aucun relevé pour l’instant"
+  "en": "The balances are typed in; there is no statement yet.",
+  "zh": "余额为手动录入，尚无对账单。",
+  "fr": "Les soldes sont saisis à la main ; il n’y a pas encore de relevé."
  },
  "shell.header_updated": {
   "en": "Updated {date}",
@@ -5750,9 +5635,9 @@
   "fr": "Mis à jour le {date}"
  },
  "shell.header_wait_link": {
-  "en": "{n} to categorize →",
-  "zh": "{n} 笔待分类 →",
-  "fr": "{n} à classer →"
+  "en": "{n} to categorize ›",
+  "zh": "{n} 笔待分类 ›",
+  "fr": "{n} à classer ›"
  },
  "shell.open_in_app": {
   "en": "Open this page in the FIRE Toad app.",
@@ -5825,9 +5710,9 @@
   "fr": "Sur cette page"
  },
  "shell.term_more": {
-  "en": "In the Glossary →",
-  "zh": "查看名词解释 →",
-  "fr": "Dans le glossaire →"
+  "en": "In the Glossary ›",
+  "zh": "查看名词解释 ›",
+  "fr": "Dans le glossaire ›"
  },
  "shell.term_not": {
   "en": "Not to be confused with",
@@ -5835,14 +5720,14 @@
   "fr": "À ne pas confondre avec"
  },
  "shell.term_own": {
-  "en": "A word on this page",
-  "zh": "本页用词",
-  "fr": "Un terme de cette page"
+  "en": "A FIRE Toad word",
+  "zh": "FIRE蛙 用词",
+  "fr": "Un terme de FIRE Toad"
  },
  "shell.to_panel": {
-  "en": "Monthly import →",
-  "zh": "月度导入 →",
-  "fr": "Importation mensuelle →"
+  "en": "Monthly import ›",
+  "zh": "月度导入 ›",
+  "fr": "Importation mensuelle ›"
  },
  "shell.import_due": {
   "en": "This month's import is due",
@@ -5850,9 +5735,9 @@
   "fr": "L'importation du mois est à faire"
  },
  "shell.to_setup": {
-  "en": "Set up →",
-  "zh": "开始建账 →",
-  "fr": "Configurer →"
+  "en": "Set up ›",
+  "zh": "开始建账 ›",
+  "fr": "Configurer ›"
  },
  "shell.version": {
   "en": "v{version}",
@@ -5918,11 +5803,6 @@
   "en": "<b>Subscriptions</b> cost {amount}, {pct}% of spending. The biggest is {brand}, at {brand_amount}.",
   "zh": "<b>订阅</b>支出 {amount}，占总支出的 {pct}%。金额最高的是 {brand}，为 {brand_amount}。",
   "fr": "Les <b>abonnements</b> ont coûté {amount}, soit {pct} % des dépenses. Le plus élevé est {brand}, à {brand_amount}."
- },
- "spend.ins_top_cat": {
-  "en": "<b>{category}</b> is the biggest category: {amount}, {pct}% of the year’s spending.",
-  "zh": "<b>{category}</b>是支出最多的类别：{amount}，占全年支出的 {pct}%。",
-  "fr": "<b>{category}</b> est la catégorie la plus importante : {amount}, soit {pct} % des dépenses de l’année."
  },
  "src.age_days": {
   "en": "{n}d",
@@ -5990,9 +5870,9 @@
   "fr": "Tous les abonnements"
  },
  "subs.full_year_label": {
-  "en": "A full year",
-  "zh": "全年估算",
-  "fr": "Sur une année complète"
+  "en": "A year of subscriptions",
+  "zh": "全年订阅支出",
+  "fr": "Abonnements sur un an"
  },
  "subs.full_year_note": {
   "en": "The average per month in {year}, multiplied by twelve.",
@@ -6068,11 +5948,6 @@
   "en": "A charge counts as a subscription once it comes back three months running. Your statements cover {n} month so far.",
   "zh": "同一笔扣款连续三个月出现，才计为订阅。目前对账单仅涵盖 {n} 个月。",
   "fr": "Un prélèvement est considéré comme un abonnement lorsqu’il revient trois mois de suite. Vos relevés couvrent {n} mois jusqu’à présent."
- },
- "subs.what_counts": {
-  "en": "Every recurring charge is included, from a phone plan to a streaming service. A one-time purchase is not.",
-  "zh": "所有定期重复的扣费均计入，从手机套餐到视频会员。一次性购买不计入。",
-  "fr": "Tous les prélèvements récurrents sont inclus, du forfait cellulaire au service de diffusion en continu. Un achat ponctuel ne l’est pas."
  },
  "subs.ytd_label": {
   "en": "Subscriptions in {year}",
@@ -6508,5 +6383,25 @@
   "en": "What's new",
   "zh": "更新说明",
   "fr": "Nouveautés"
+ },
+ "fire.say_pace": {
+  "en": "At {amount} a month into {broker}, for a target of {target}.",
+  "zh": "按每月转入 {broker} 的 {amount} 计算，目标 {target}。",
+  "fr": "Avec {amount} par mois versés chez {broker}, pour une cible de {target}."
+ },
+ "fire.pace_sum_many": {
+  "en": "The average of the last {n} months.",
+  "zh": "最近 {n} 个月的平均值。",
+  "fr": "La moyenne des {n} derniers mois."
+ },
+ "fire.pace_sum_one": {
+  "en": "What reached it last month.",
+  "zh": "上个月转入的金额。",
+  "fr": "Le montant versé le mois dernier."
+ },
+ "fire.pace_sum_plan": {
+  "en": "What your monthly plan gives it each month.",
+  "zh": "月度计划每月分配的金额。",
+  "fr": "Ce que votre plan mensuel lui consacre chaque mois."
  }
 }
