@@ -55,7 +55,7 @@ class ImportedBefore(unittest.TestCase):
         self.assertEqual(strings.t("zh", "c_statements_again", n=2), "2 份已导入过的对账单，不会重复记账")
         self.assertIn("c_statements_again_many", strings.js_strings("zh"))
         src = open(os.path.join(_paths.SKILLS, "update-dashboard", "scripts", "update.py"), encoding="utf-8").read()
-        self.assertIn('plan.counts["statements_again" if again else "statements"] += 1', src)
+        self.assertIn('plan.counts["statements_copy" if copied else "statements_again" if again else "statements"] += 1', src)
 
     def test_a_statement_not_yet_filed_is_not_marked(self):
         import csv

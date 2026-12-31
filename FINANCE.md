@@ -315,7 +315,24 @@ Two neighbouring statements of one account are compared, closing against opening
 
 Seven days because a bank moves its closing day a day or two around a weekend. A pair with a
 balance missing on either side is not compared. A statement whose period overlaps one already
-filed is a mismatch too; the same statement dropped twice is written once.
+filed is a mismatch too.
+
+**A statement is in the books once** (schema 31, 2026-12-30). A statement is one account's one
+period, and `update.py in_books` decides, before a row of it is planned, what the books hold of
+it — a ledger and a card alike, on disk and in the same import:
+
+| the books hold | what happens |
+|---|---|
+| none of its rows | recorded; one imported before whose rows are gone is recorded again |
+| exactly its rows | nothing is recorded, whether it came in an earlier import or in this one |
+| something else | the file stays in `inbox/` with its reason, and what is recorded stays as it is |
+
+Two files in one import that are the same statement and do not say the same both stay in `inbox/`
+until the user removes one. Amounts and the closing balance are compared, never names. A purchase
+the bank printed twice is two purchases. Before a statement is saved, the rows the books would
+then hold are held against the statement's own, which add up to the totals it prints; a
+difference keeps that file back and says by how much. A bank's download has no period of its
+own, so it is still compared row by row, with the books and with what the same import adds.
 
 **One day can belong to two statements.** Some banks print the day one statement closes as the
 day the next opens (*From June 25 to July 24*, then *From July 24 to August 25*), and a row of
