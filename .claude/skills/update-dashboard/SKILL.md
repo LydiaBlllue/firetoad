@@ -32,8 +32,9 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   offered to every parser, and the one that reads it and reconciles names it by the account the
   statement itself prints; only a file no parser can place stops the run.)
 - **A file it held** (`held in inbox/`, 1.4.0): a statement that does not meet the one beside it
-  (the balances differ and the dates touch or overlap), a transcription that does not add up, an
-  identical pair named as two documents. Only that file stays in `inbox/`; everything else was
+  (the balances differ and the dates touch or overlap), one that differs from what is recorded
+  for its period or from another file of the same period in the batch, a transcription that does
+  not add up, an identical pair named as two documents. Only that file stays in `inbox/`; everything else was
   written. Say which and why; once it is fixed, drop it again and it goes into its place.
 - **A gap** (`gap:` lines, 1.4.0): two statements of one account whose balances differ with more
   than 7 days between them. Both are filed, the months between are left out of comparisons, and

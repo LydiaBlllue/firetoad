@@ -4719,10 +4719,11 @@ function headerLine(){
 // A sentence an import wrote: by its key and values when the record carries them (records since
 // 2026-11-25), else in the English the record stored. Values come as the import wrote them:
 // an amount as update.py's money() writes it ("$1,150", "\u2212$48.15"), a day or a month as ISO,
-// a category by its key, a count or a percentage as a number — each written here in LANG.
+// a category by its key, a count or a percentage as a number, several things as a list of keyed
+// sentences — each written here in LANG.
 const recMoney = v => { const m = /^([\u2212-]?)\$([\u2212-]?)([\d,]+)(\.\d+)?$/.exec(v);   // "$-48" too
   return m ? (m[1] || m[2] ? "\u2212" : "") + cash(Number(m[3].replace(/,/g, "") + (m[4] || "")), "$", m[4] ? m[4].length - 1 : 0) : null; };
-const recVal = (k, v) => typeof v === "number" ? num(v) : typeof v !== "string" ? v : k === "cat" ? catName(v)
+const recVal = (k, v) => typeof v === "number" ? num(v) : Array.isArray(v) ? listAnd(v.map(x => recT(x, ""))) : typeof v !== "string" ? v : k === "cat" ? catName(v)
   : /^\d{4}-\d{2}-\d{2}$/.test(v) ? dLong(v) : /^\d{4}-\d{2}$/.test(v) ? ymLabel(v) : recMoney(v) || v;
 const recT = (o, en) => o && o.t && STR[o.t]
   ? T(o.t, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, recVal(k, v)]))) : en;
