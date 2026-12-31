@@ -12,7 +12,7 @@ hand, over the app's own HTTP routes (the same the panel posts to):
 
   1. the app makes the folder and says where it is serving
   2. the setup with no file: four accounts typed, as on the wizard's screens
-  3. the chequing account's first statement attached to the typed account, which imports it
+  3. the chequing account's first statement attached to the typed account, then imported
   4. a setting changed (the import day)
   5. a file added by mistake removed (it goes to the Recycle Bin / Trash)
   6. the dashboard served, no bug flagged, nothing logged as an error
@@ -171,10 +171,18 @@ def smoke(cmd, base):
                 if job.get("error") or job.get("report") or (job.get("result") or {}).get("done") != "attached":
                     bad.append("3. attaching the statement stopped: " + last(job))
                 else:
-                    banks = json.load(open(os.path.join(ws, "findata", "ledgers", "banks.json"), encoding="utf-8"))
-                    got = [b.get("balance") for b in banks.get("assets", [])]
-                    done.append(f"3. the chequing statement attached and imported (closing {stmt['closing']:,.2f}; "
-                                f"in banks.json: {stmt['closing'] in got})")
+                    # attaching imports nothing by itself: the month's one Import button does (#282)
+                    job = app.job(app.req("POST", "/api/import", {"write": True})[0])
+                    res = job.get("result") or {}
+                    if job.get("error") or job.get("report") or res.get("rc") not in (None, 0) or not res.get("written"):
+                        bad.append("3. importing the attached statement stopped: " + last(job))
+                    else:
+                        with open(os.path.join(ws, "findata", "ledgers", "banks.json"), encoding="utf-8") as fh:
+                            got = [b.get("balance") for b in json.load(fh).get("assets", [])]
+                        if stmt["closing"] in got:
+                            done.append(f"3. the chequing statement attached and imported (closing {stmt['closing']:,.2f})")
+                        else:
+                            bad.append(f"3. imported, but banks.json has no balance of {stmt['closing']:,.2f}: {got}")
 
         # 4. a setting changed
         st, body = app.req("POST", "/api/setting", {"key": "importDay", "value": 15})

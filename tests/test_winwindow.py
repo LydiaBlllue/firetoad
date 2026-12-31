@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 import _paths
+sys.path.insert(0, _paths.ROOT)   # app.py
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
 sys.path.insert(0, os.path.join(_paths.ROOT, "build"))
 import winwindow  # noqa: E402

@@ -11,9 +11,13 @@ lines is read whole.
 """
 import ast
 import os
+import sys
 import unittest
 
 import _paths
+
+if _paths.ROOT not in sys.path:   # app.py, imported by the tests below, sits at the top
+    sys.path.insert(0, _paths.ROOT)
 
 SKIP = {"work", "dist", "__pycache__", "node_modules"}
 
