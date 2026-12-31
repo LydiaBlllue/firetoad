@@ -13,6 +13,8 @@
 - **A dot in the sidebar now always means something waits for you, and goes once it is done.** Yearly
   spending no longer has one for a card's interest, nor FIRE for spending away from your planned
   figure, nor Accounts for a gap in an account: each page still says so.
+- **FIRE is drawn in full when nothing is invested each month yet**, as in a new folder after its
+  first import. The page stopped after its first sentence (issue 278).
 - **Moving a merchant to another category answers the question still open about it.**
 - **The dashboard says each thing once.** Where a page repeated what the header, a card beside it
   or a button already said, the second one is gone. Home's net-worth card no longer repeats the

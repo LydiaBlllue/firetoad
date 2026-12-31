@@ -1,4 +1,6 @@
 """fire.py — the FIRE figures at the plan's own values (FINANCE.md §1). One test per rule."""
+import json
+import os
 import unittest
 import _paths
 import fire
@@ -55,6 +57,21 @@ class TheConstant(unittest.TestCase):
     def test_no_planning_figure_leaves_the_numbers_empty_not_broken(self):
         f = self.figures(plan_base=None)
         self.assertEqual((f["target"], f["pct"], f["coastAge"]), (0, 0, None))
+
+
+class ThePage(unittest.TestCase):
+
+    def test_a_sentence_with_no_target_in_it_does_not_stop_the_page(self):
+        """The target's amount is a button inside the FIRE page's sentence; with nothing invested
+        each month the sentence names no target, and the page stopped there (issue 278)."""
+        base = os.path.join(_paths.ROOT, "templates", "dashboards")
+        with open(os.path.join(base, "strings.json"), encoding="utf-8") as fh:
+            said = json.load(fh)["fire.say_no_pace"]
+        self.assertFalse([k for k, v in said.items() if "{target}" in v])
+        with open(os.path.join(base, "finance_dashboard.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertNotIn('$("fiWhyT").', page)
+        self.assertIn("if(whyT) whyT.onclick", page)
 
 
 if __name__ == "__main__":
