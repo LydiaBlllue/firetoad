@@ -88,14 +88,20 @@ class Recurring(unittest.TestCase):
                              ("2026-04", 11.99), ("2026-05", 11.99)))
         self.assertIn("SPOTIFY", r)
 
-    @unittest.expectedFailure
     def test_after_a_price_rise_the_amount_shown_is_the_new_price(self):
-        # Known gap (2026-11-06): when the old price alone already repeats three months, the
-        # one-price rule wins and reports it, so the page shows the plan at the price it no
-        # longer costs. The docstring promises "the latest".
         r = C.recurring(rows("SPOTIFY", ("2026-01", 10.99), ("2026-02", 10.99), ("2026-03", 10.99),
                              ("2026-04", 11.99), ("2026-05", 11.99)))
-        self.assertEqual(r["SPOTIFY"]["amount"], 11.99)
+        self.assertEqual((r["SPOTIFY"]["amount"], r["SPOTIFY"]["months"]), (11.99, 5))
+        r = C.recurring(rows("SPOTIFY", ("2026-01", 10.99), ("2026-02", 10.99), ("2026-03", 10.99), ("2026-04", 11.99)))
+        self.assertEqual(r["SPOTIFY"]["amount"], 11.99)                        # one charge a month: a month is enough
+
+    def test_another_purchase_at_the_store_is_not_a_new_price(self):
+        r = C.recurring(rows("APPLE.COM/BILL", ("2026-01", 4.51), ("2026-02", 4.51), ("2026-02", 30.00), ("2026-03", 4.51),
+                             ("2026-04", 5.99)))
+        self.assertEqual([x["amount"] for x in r.values()], [4.51])
+        r = C.recurring(rows("APPLE.COM/BILL", ("2026-01", 4.51), ("2026-02", 4.51), ("2026-03", 4.51), ("2026-04", 5.99),
+                             ("2026-04", 40.00), ("2026-05", 5.99)))
+        self.assertEqual([x["amount"] for x in r.values()], [5.99])            # there in both months since
 
     def test_housing_cash_and_fees_never_recur(self):
         for cat in ("Housing", "Cash", "Fees"):

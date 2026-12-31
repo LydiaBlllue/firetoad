@@ -11,10 +11,11 @@
 - **Importing no longer waits for categories.** Purchases and transfers to categorize are asked on
   the dashboard, beside each of them. Only what stops a file is asked in the import: whose account
   it is, or a balance the file doesn't give. That holds back the one file, not the others.
-- **Accounts lists every account's transactions, not only the bank accounts'.** Pick an account in the
-  list and the table below shows that one: a card's purchases and refunds, a broker's trades,
-  dividends and transfers. Pick it again, or Show all accounts, for all of them. The two buttons that
-  could filter only chequing accounts are gone.
+- **Accounts lists every account's transactions, beside the list of accounts.** They were the bank
+  accounts' only, in a table under the list. Pick an account and its balance and transactions are
+  there on the right: a card's purchases and refunds, a broker's trades, dividends and transfers.
+  Pick it again, or All accounts, for every account's. The panel stays in view while the list
+  scrolls, however many accounts there are.
 - **A statement you can't get is marked on its own row**, with Cannot be obtained. An import no
   longer answers that for you: the row stays until the statement is added or marked.
 - **Answers given at the end of the setup stay marked as answered** when the page loads again, as on the
@@ -25,7 +26,7 @@
   older shape (issues 284, 295). The dashboard stays open to read.
 - **A conversion that cannot be finished never leaves half of it behind.** Without room for a backup
   nothing is touched; and where putting the backup back was itself interrupted, the next launch
-  finishes it (issues 290, 296).
+  finishes it (issues 290, 296). Each attempt keeps a backup of its own, two in one second included.
 - **A page that cannot be opened says which one, and links to the dashboard**, instead of showing the
   app's internal reply (issues 127, 291).
 - **Two launches at the same moment no longer write the app's settings over each other** (issue 126).
@@ -39,6 +40,28 @@
   (issue 293).
 - **A space after the account's name where a statement is missing**, in Chinese (issue 294).
 - **With the internet turned off for a test, no price is fetched** (issue 168).
+- **A file that is damaged is never read as an empty one.** A register that could not be read showed a
+  month with nothing to import, and adding an account could have written over it. What is wrong is
+  said instead (issue 128).
+- **A change that was saved and did not reach the dashboard says so**, under the flag at the top right.
+  Until now only an import did; a setting, an answer or an account said it was done (issues 165, 167).
+  And the same error met again is one line with a count, not one a time (issue 132).
+- **A pay stub that is not used says why.** With take-home pay as one figure, or a net pay that matches
+  no pay in the plan, it was filed as if its parts had been kept (issue 129). A stub added over typed
+  figures replaces them, and the month's pay follows it (issue 130).
+- **A subscription whose price went up is shown at the new price** (issue 185).
+- **A loan paid every week or every two weeks counts as the plan's loan** in This month and Month by
+  month, and the check no longer warns that it was not seen (issue 110).
+- **A short name is not found inside a longer one**: money from Linda is not a repayment from Li (issue
+  186). Loans to two people named in Chinese no longer hang on which was added first (issue 131).
+- **An OFX download is dated by the last day it covers**, not by its last transaction (issue 222).
+- **Setting up by chat and in the app give the same import day** for the same files (issue 232), and a
+  goal left for later no longer gets a planning spend nobody chose (issue 231).
+- **Home says when what was invested can be shown**, instead of a dash, for a broker with no
+  transactions imported yet (issue 230).
+- **A file that can never be imported is said to be so in the setup**, not promised to the monthly
+  import (issue 224). For the chat: a folder not set up yet sends the first files to the setup (issue
+  233), and the check before it counts the seven steps there are (issue 234).
 
 ## 1.14.0 — 2026-12-31
 

@@ -609,7 +609,7 @@ def m_render_sidebar_stuck(r):
 def m_render_account_by_key(r):
     # the Accounts page's transactions name their account by its key again, not by its one name
     # ("bmo-chq-4471" beside "Primary Chequing ·4471": four names for one account, 2026-12-11)
-    edit(r, main_dash(r), lambda s: s.replace('{h:T("acct.col_account"), c: r => esc(acctName(r.acct)),', '{h:T("acct.col_account"), c: r => esc(r.acct),', 1))
+    edit(r, main_dash(r), lambda s: s.replace("'<div class=\"as\">' + esc(acctName(r.acct))", "'<div class=\"as\">' + esc(r.acct)", 1))
 def m_render_side_no_strip(r):
     # the sidebar's toggle is pressed and nothing folds: the column stays 210px and the content as narrow
     edit(r, main_dash(r), lambda s: s.replace("body.side-mini .side{width:64px;", "body.side-mini .side{width:238px;", 1))
@@ -997,7 +997,7 @@ def unset_check(root, base):
 def ready_check(root, base):
     """setup's first step says what is missing before anything is asked (2026-10-28):
     its verdict has to follow whether the PDF reader is really there, and it has to name the
-    five steps."""
+    seven steps."""
     rd = os.path.join(root, ".claude", "skills", "setup", "scripts", "ready.py")
     if not os.path.exists(rd):
         return ["  ✗ setup has no ready.py: nothing checks the tools before the questions"]
@@ -1007,9 +1007,9 @@ def ready_check(root, base):
         has = True
     except ImportError:
         has = False
-    if (r.returncode == 0) != has or "five steps" not in r.stdout:
+    if (r.returncode == 0) != has or "seven steps" not in r.stdout:
         return [f"  ✗ ready.py: exit {r.returncode} with the PDF reader {'installed' if has else 'missing'}"]
-    return [f"  ✓ ready.py: the PDF reader {'found' if has else 'missing and named'}, the five steps said up front"]
+    return [f"  ✓ ready.py: the PDF reader {'found' if has else 'missing and named'}, the seven steps said up front"]
 
 
 def types_check(root, base):
@@ -1462,6 +1462,12 @@ def ofx_download_check(root, base):
         srows = [r for r in srows if not (r["note"].rstrip().endswith(f"/{stamp_}]") and ("(chequing)" in r["note"] or "(debit)" in r["note"]))]
         with open(sp, "w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, fieldnames=scols, lineterminator="\n"); w.writeheader(); w.writerows(srows)
+        # not imported yet, so no statement on record covers the month either
+        tp = layout.path(ws, "statements.csv")
+        trows = list(csv.DictReader(open(tp, encoding="utf-8"))); tcols = list(trows[0].keys())
+        with open(tp, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=tcols, lineterminator="\n"); w.writeheader()
+            w.writerows(t for t in trows if (t["account"], t["statement"]) != (chq["key"], newest))
         return ws, keep, back, card
     upd = lambda ws: subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "update.py"),
                                      ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
@@ -1485,8 +1491,10 @@ def ofx_download_check(root, base):
     del tx2[len(tx2) // 2]                       # one row the bank lists is missing from the file
     write_ofx(os.path.join(ws2, "inbox", "statement.ofx"), [("900000001", "CHECKING", "CAD", back2[-1]["balance"], tx2)])
     r2 = upd(ws2)
-    if r2.returncode == 0 and "Nothing written" not in r2.stdout and "by hand" not in r2.stdout:
-        return ["  ✗ ofx download: a file with a row missing was taken in"]
+    got2 = list(csv.DictReader(open(layout.path(ws2, "chequing.csv"), encoding="utf-8")))
+    if sig(got2) != sig(keep2) or "does not follow the one before it" not in r2.stdout:
+        return [f"  ✗ ofx download: a file with a row missing was taken in ({len(got2)} ledger rows, {len(keep2)} before), or held "
+                "for another reason: " + " | ".join((r2.stdout + r2.stderr).strip().splitlines()[-3:])]
     # RBC's shape: tags indented, & written &amp;, a description in NAME and MEMO, an id that ends
     # in the account number the register already has (so no ofxId is needed).
     sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard"))
@@ -4495,7 +4503,7 @@ def typed_account_check(root, base):
             pg.goto(url + "/?lang=en#p=acct"); pg.wait_for_selector("#acctTable tr.pick", timeout=30000)
             was, rows = net(), pg.locator("#acctTable tr.pick").count()
             pg.locator("#acctTable tr.pick").first.click()
-            if pg.locator("#acctSide [data-remove]").count():
+            if pg.locator("#acctFoot [data-remove]").count():
                 bad.append("an account a file reads can be removed")
             pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
             pg.click("#acctSide [data-ado]")
@@ -4513,7 +4521,7 @@ def typed_account_check(root, base):
             if pg.input_value('#acctSide [data-add="name"]') != "Rainy day <1>":
                 bad.append("what was typed is gone after a refusal")
             fill("balance", "1,500"); pg.press('#acctSide [data-add="balance"]', "Enter")
-            pg.wait_for_selector("#acctSide [data-remove]", timeout=30000)
+            pg.wait_for_selector("#acctFoot [data-remove]", timeout=30000)
             if "Rainy day <1>" not in side() or pg.locator("#acctTable tr.pick").count() != rows + 1 or float(net()) != float(was) + 1500:
                 bad.append(f"the account added is not open beside the list, on it and in net worth ({was} then {net()})")
             pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
@@ -4522,7 +4530,7 @@ def typed_account_check(root, base):
             if "already an account named Rainy day <1>" not in side():
                 bad.append("a name already used is not said as the account has it")
             pg.click("#acctSide [data-acancel]")
-            pg.locator("#acctTable tr.pick", has_text="Rainy day").click(); pg.click("#acctSide [data-remove]")
+            pg.locator("#acctTable tr.pick", has_text="Rainy day").click(); pg.click("#acctFoot [data-remove]")
             pg.wait_for_selector("#acctSide [data-ndo]:not([disabled])", timeout=20000)
             if "$1,500" not in side():
                 bad.append("Remove does not say what net worth does")

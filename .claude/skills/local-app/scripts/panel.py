@@ -917,13 +917,14 @@ def bug_flag(lang, bugs, base=""):
 
     `bugs` are the reports the server kept (App.bug). A page learns of a new one from the reply
     that carries it: a request that raised (`error.report`), a run that broke (`report`, kind
-    broke) or that ended with the money not adding up (`bug`); the flag reads every reply the
+    broke) or a write that landed and could not be shown, or does not add up (`bug`,
+    App.after_write); the flag reads every reply the
     page gets, so no page has to pass them on. window.FTBug.add(report) is the same, by hand."""
-    say = {"convert": t(lang, "bug_convert"), "check": t(lang, "bug_check"), "": t(lang, "bug_other")}
+    say = {"convert": t(lang, "bug_convert"), "check": t(lang, "bug_check"), "rebuild": t(lang, "bug_rebuild"), "": t(lang, "bug_other")}
     words = {"flag": t(lang, "bug_flag"), "send": t(lang, "bug_send"), "copy": t(lang, "err_copy"),
              "copied": t(lang, "err_copied"), "close": t(lang, "dismiss"), "say": say,
              "again": t(lang, "bug_again"), "converting": t(lang, "bug_converting")}
-    data = json.dumps({"bugs": [{k: b.get(k) for k in ("code", "id", "verb", "mail", "text", "kind")} for b in bugs or []],
+    data = json.dumps({"bugs": [{k: b.get(k) for k in ("code", "id", "verb", "mail", "text", "kind", "n")} for b in bugs or []],
                        "w": words, "convert": base + "/api/convert"}, ensure_ascii=False).replace("</", "<\\/")
     return ("""<style>
 .ftbug{position:fixed;top:12px;right:14px;z-index:60;font:13px/1.45 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
@@ -961,7 +962,7 @@ function draw(){
   bugs.forEach(function(b){
     var i=document.createElement("div");i.className="ftb-i";
     var p=document.createElement("div");p.textContent=W.say[b.verb]||W.say[""];i.appendChild(p);
-    var c=document.createElement("div");c.className="ftb-c";c.textContent=b.code||"";i.appendChild(c);
+    var c=document.createElement("div");c.className="ftb-c";c.textContent=(b.code||"")+(b.n>1?" ×"+b.n:"");i.appendChild(c);
     var a=document.createElement("div");a.className="ftb-a";
     var m=document.createElement("a");m.href=b.mail||"";m.textContent=W.send;a.appendChild(m);
     var k=document.createElement("button");k.type="button";k.textContent=W.copy;
@@ -982,6 +983,7 @@ function draw(){
 function add(b){
   if(!b||b.kind==="stopped"||!b.mail)return;
   if(bugs.some(function(o){return key(o)===key(b);}))return;
+  bugs=bugs.filter(function(o){return o.code!==b.code;});      // again: the newest report, its count (App.bug)
   bugs.unshift(b);draw();
   if(seen().indexOf(key(b))<0)open(true);
 }

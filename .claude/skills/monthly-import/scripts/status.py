@@ -44,10 +44,7 @@ YEAR_DAYS = 340
 
 
 def jload(root, name, default):
-    try:
-        return json.load(open(layout.path(root, name), encoding="utf-8"))
-    except (OSError, ValueError):
-        return default
+    return layout.read_json(layout.path(root, name), default)
 
 
 def age(asof, today):

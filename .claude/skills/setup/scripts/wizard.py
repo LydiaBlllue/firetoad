@@ -137,6 +137,13 @@ def draft_of(root):
         return propose.run(root, inbox=empty, say=None).get("draft")
 
 
+def import_day(draft):
+    """The import day, which neither door asks (DESIGN.md §6a): the day after the last statement
+    closes, so every one of the month's is out; the 1st with no statement."""
+    closes = [d for d in ((a.get("doc") or {}).get("closes") for a in draft.get("accounts") or []) if isinstance(d, int)]
+    return (max(closes) % 28) + 1 if closes else 1
+
+
 def screens(draft, today):
     """The screens, from the draft: what each shows and what it asks. Values are the draft's
     suggestions; `ask` is the question propose.py wrote, when it wrote one."""
@@ -161,9 +168,6 @@ def screens(draft, today):
             f = x["id"][4:]
             ids = [i for i, a in enumerate(draft.get("accounts") or []) if a.get("ofxId")]
             ofx.append({"file": f, "accounts": ids, "ask": x.get("q")})
-    closes = [int((a.get("doc") or {}).get("closes")) for a in draft.get("accounts") or []
-              if isinstance((a.get("doc") or {}).get("closes"), int)]
-    day = (max(closes) % 28) + 1 if closes else int(draft.get("importDay") or 1)
     return {
         # the name the statements carry is the user question's `suggest`, not the draft's `user`
         # (which stays None until answered); the first simulation showed an empty name field
@@ -183,7 +187,7 @@ def screens(draft, today):
                   "planBase": {"suggest": plan.get("planBase") or plan.get("everyday"), "ask": (q.get("planBase") or {}).get("q")},
                   "pensions": {"ask": (q.get("pensions") or {}).get("q")}},
         "goal": {"ask": (q.get("fire") or {}).get("q")},
-        "day": {"suggest": day, "closes": closes},
+        "day": {"suggest": import_day(draft)},
         "ofx": ofx,
         "files": draft.get("_told") or [],
         # Only what the app has a place for afterwards: a file nobody could name is given its
@@ -247,9 +251,10 @@ def merge(draft, answers, today):
         a["born"] = int(born)
     else:
         a.pop("born", None)
+    # worked out here for both doors: the app sent it and the chat did not, and the same files gave
+    # the 21st in one and the 1st in the other (issue 232)
     day = _num(answers.get("importDay"))
-    if day and 1 <= day <= 28:
-        a["importDay"] = int(day)
+    a["importDay"] = int(day) if day and 1 <= day <= 28 else import_day(draft)
     # an OFX download's bank, said once per file, lands on every account the file named
     for f, bank in (answers.get("ofx") or {}).items():
         bank = (bank or "").strip()
@@ -382,6 +387,8 @@ def merge(draft, answers, today):
         # out, the page read "never asked" and showed FIRE to anyone with money invested, and the
         # first import asked the same question again (2026-11-12)
         plan["fire"] = {"goal": False, "asked": today, "skipped": True}
+    if goal != "yes":
+        plan.pop("planBase", None)               # asked only after a yes; the draft's is nobody's word
     pens = []
     for p in m.get("pensions") or []:
         mo, fr = _num(p.get("monthly")), _num(p.get("from"))

@@ -8,7 +8,8 @@ not whether it was promised; only the user knows that.
 
 A declared payment is found the way D21 proves it was made: in each month, the row whose amount
 is within a dollar (or one per cent) of the flow's, the closest one; failing that, one payee's
-rows in that month that add up to it (a bill taken in two debits). A flow that is one figure for
+rows in that month that add up to it (a bill taken in two debits), or that are it paid every week
+or every two weeks (in_parts). A flow that is one figure for
 several bills (`estimate: true`) can match no single payment, so in the months it applies to the
 rows of the `bills` group stand for it.
 
@@ -18,6 +19,7 @@ import collections
 import re
 
 import categories
+import pay
 
 
 def payee(note):
@@ -27,6 +29,19 @@ def payee(note):
     n = re.sub(r"\s*\([^)]*\)|\*[A-Z0-9]{5,}|\b\d{3}-\d{3}-\d{4}\b|\*+\d+|#\d+", "", n)
     n = re.sub(r"\s+(ON|QC|BC|AB|MB|NS|NB|CA|NY|WA)\b.*$", "", n.upper())
     return re.sub(r"\s+", " ", n).strip()
+
+
+def in_parts(amounts, amt):
+    """The indices of the payments that are a month of `amt` paid every two weeks or every week: a
+    calendar month holds two or three of the first and four or five of the second, so their sum is
+    not the month's figure, though each is on time (issue 110). `amounts` are one payee's, one month.
+    Twice a month needs no rule of its own: two payments add up to it."""
+    for every, least in (("2weeks", 2), ("week", 4)):
+        one = amt / pay.EVERY[every]
+        hit = [i for i, a in enumerate(amounts) if abs(a - one) <= max(0.5, one * 0.01)]
+        if len(hit) >= least:
+            return hit
+    return []
 
 
 def mark(rows, flows, groups=None):
@@ -63,4 +78,10 @@ def mark(rows, flows, groups=None):
                 if len(ids) > 1 and abs(sum(rows[i]["amount"] for i in ids) - amt) <= tol:
                     out |= set(ids)
                     break
+            else:
+                for ids in by_payee.values():
+                    hit = in_parts([rows[i]["amount"] for i in ids], amt)
+                    if hit:
+                        out |= {ids[k] for k in hit}
+                        break
     return out

@@ -22,6 +22,7 @@ list claims is a ledger: the ledger CSVs are named in accounts.json, not here.
 
 The folder is still called findata/: iCloud for Windows excludes any folder named `data`.
 """
+import json
 import os
 import sys
 import time
@@ -118,6 +119,16 @@ def path(root, name):
         if os.path.exists(flat) and not os.path.isdir(os.path.dirname(p)):
             return flat
     return p
+
+
+def read_json(p, default=None):
+    """What the JSON file at `p` holds, or `default` when there is no such file. A file that is
+    there and cannot be read raises: taken for an empty one, a register that broke showed a month
+    with nothing to import, and the next write would have replaced it (issue 128)."""
+    if not os.path.exists(p):
+        return default
+    with open(p, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def ensure(root):

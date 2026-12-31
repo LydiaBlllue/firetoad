@@ -104,11 +104,6 @@
   "zh": "停用日期",
   "fr": "Fermé le"
  },
- "acct.col_account": {
-  "en": "Account",
-  "zh": "账户",
-  "fr": "Compte"
- },
  "acct.col_amount": {
   "en": "Amount",
   "zh": "金额",
@@ -334,15 +329,10 @@
   "zh": "全部账户的交易",
   "fr": "Opérations de tous les comptes"
  },
- "acct.rows_of": {
-  "en": "Transactions in {account}",
-  "zh": "{account} 的交易",
-  "fr": "Opérations du compte {account}"
- },
- "acct.rows_all": {
-  "en": "Show all accounts",
-  "zh": "显示全部账户",
-  "fr": "Afficher tous les comptes"
+ "acct.rows": {
+  "en": "Transactions",
+  "zh": "交易",
+  "fr": "Opérations"
  },
  "acct.rows_none": {
   "en": "No transactions on file for {account}.",
@@ -3964,6 +3954,16 @@
   "zh": "本月投资额",
   "fr": "Investi ce mois-ci"
  },
+ "home.inv_needs_file": {
+  "en": "Shown once {broker}’s transaction history is imported.",
+  "zh": "导入 {broker} 的交易记录后显示。",
+  "fr": "S’affichera une fois l’historique des opérations de {broker} importé."
+ },
+ "home.inv_needs_file_nobroker": {
+  "en": "Shown once your broker’s transaction history is imported.",
+  "zh": "导入券商的交易记录后显示。",
+  "fr": "S’affichera une fois l’historique des opérations de votre courtier importé."
+ },
  "home.inv_none_arrived": {
   "en": "No transfer has arrived yet",
   "zh": "尚无转账到账",
@@ -3998,6 +3998,11 @@
   "en": "Counted the day the transfer arrives. The plan has no investing amount yet.",
   "zh": "以款项到账日期为准。月度计划中尚未设置每月投资金额。",
   "fr": "Comptabilisé le jour où le virement arrive. Le plan ne prévoit pas encore de montant à investir."
+ },
+ "home.inv_unseen": {
+  "en": "Not known yet",
+  "zh": "暂无记录",
+  "fr": "Pas encore connu"
  },
  "home.inv_value": {
   "en": "{amount} of {planned}",
@@ -6513,6 +6518,16 @@
   "en": "Filed {merchant} as {cat}, like the other {brand} charges.",
   "zh": "{merchant} 已归入{cat}，与其他 {brand} 消费一致。",
   "fr": "{merchant} a été classé dans {cat}, comme les autres achats {brand}."
+ },
+ "upd.rec.j_stub_no_payer": {
+  "en": "The pay stub of {on} is filed. Its gross pay and deductions are not used: its net pay, {net}, is not the deposit of any payer in your plan.",
+  "zh": "{on}的工资单已归档，税前金额和扣款未采用：实发 {net} 与月度计划中任何一笔工资都不相符。",
+  "fr": "Le talon de paie du {on} est classé. Son salaire brut et ses retenues ne sont pas utilisés : son salaire net, {net}, ne correspond au dépôt d’aucun employeur de votre plan."
+ },
+ "upd.rec.j_stub_one_figure": {
+  "en": "The pay stub of {on} is filed. Its gross pay and deductions are not used: your take-home pay is one monthly figure, not each payer’s deposit.",
+  "zh": "{on}的工资单已归档，税前金额和扣款未采用：月度计划中的税后收入为每月总额，未按每笔工资分列。",
+  "fr": "Le talon de paie du {on} est classé. Son salaire brut et ses retenues ne sont pas utilisés : votre salaire net est un seul montant mensuel, et non le dépôt de chaque employeur."
  },
  "upd.rec.j_by_eye": {
   "en": "The {doc} statement to {upto} was read by eye and transcribed; the rows add up to what it prints.",

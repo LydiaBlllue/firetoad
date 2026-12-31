@@ -498,7 +498,7 @@ table.cm input{width:100%}
         if (t && t.accounts.length) t.accounts.forEach(function(a){
           li.appendChild(el('small', null, esc([a.inst, W['kind_' + a.kind] || a.kind, a.account ? '\u2026' + a.account : ''].filter(Boolean).join(' ')) + '<em>' + esc(a.to || '') + '</em>'));
         });
-        else if (t) li.appendChild(el('small', t.what ? null : 'no', esc(t.what === 'broker' ? W.w_told_broker : (t.what === 'shot' ? W.w_told_shot : (t.what === 'stub' ? W.w_told_stub : W.w_told_no)))));
+        else if (t) li.appendChild(el('small', t.what ? null : 'no', esc(t.what === 'broker' ? W.w_told_broker : (t.what === 'shot' ? W.w_told_shot : (t.what === 'stub' ? W.w_told_stub : (t.what === 'never' ? W.w_told_never : W.w_told_no))))));
         // Remove, beside every file (2026-12-08): the file leaves the app (/api/trash; it goes to
         // the computer's Trash) and the accounts are drafted again without it. An account read
         // from a file dropped by mistake could not be taken off this screen before.
@@ -519,7 +519,7 @@ table.cm input{width:100%}
       // A file nothing reads keeps the list open, so it is not missed.
       if (scr && (S.files || []).length) {
         var fl = el('details', 'more files', '<summary class="ok">' + esc(fmtN('w_drafted', scr.accounts.rows.length)) + '</summary>');
-        fl.open = (S.files || []).some(function(f){ var t = told[f]; return !t || (!t.accounts.length && !t.what); });
+        fl.open = (S.files || []).some(function(f){ var t = told[f]; return !t || (!t.accounts.length && (!t.what || t.what === 'never')); });
         fl.appendChild(ul); card.appendChild(fl);
       } else card.appendChild(ul);
       if (!(S.files || []).length) card.appendChild(el('p', 'ok', esc(W.w_files_none_ok)));
@@ -1016,8 +1016,8 @@ table.cm input{width:100%}
         // the planning figure starts from what the cards really spent when the files say, else
         // from the everyday amount as it stands now (it was fixed the first time the money
         // screen was left, and a change made on going back never reached it)
-        A.money.planBase = scr.money.planBase.suggest || A.money.everyday;
-        var answers = {user: A.user, born: A.born, importDay: scr.day.suggest,
+        A.money.planBase = A.goal === 'yes' ? scr.money.planBase.suggest || A.money.everyday : '';
+        var answers = {user: A.user, born: A.born,
                        accounts: scr.accounts.rows.map(function(r){ var a = A.accounts[keyOf(r)]; if (a) a.i = r.i; return a; }).filter(Boolean),
                        added: A.added.filter(function(x){ return x.inst && x.name; }),
                        money: {takeHome: A.money.takeHome, pay: (A.money.pay || []).map(function(a){ return {per: a.per, every: a.every, stub: a.stub || null}; }), invest: A.money.invest, everyday: A.money.everyday, planBase: A.money.planBase,

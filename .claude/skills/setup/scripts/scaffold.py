@@ -534,7 +534,9 @@ def build(a, today):
                 "`skipMonths` are months excluded from every comparison, each with the reason the "
                 "page shows. `retirement` holds the projection scenarios and the late-life care "
                 "model; `descriptions` are your own one-liners under the net-worth parts.",
-        "planBase": int(plan.get("planBase") or plan.get("everyday")) if (plan.get("planBase") or plan.get("everyday")) else None,
+        # a goal the user skipped has no planning spend: a drafted one drew the years to FIRE from a
+        # figure nobody had chosen (issue 231)
+        "planBase": int(base) if (base := plan.get("planBase") or plan.get("everyday")) and (plan.get("fire") or {}).get("goal") is not False else None,
         "skipMonths": {},
         **({"fire": plan["fire"]} if isinstance(plan.get("fire"), dict) else {}),
         "retirement": dict(a.get("retirement") or RETIREMENT_DEFAULTS,

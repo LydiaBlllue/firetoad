@@ -441,8 +441,6 @@ body.gated > :not(#gate){display:none !important}
 .dt th.r,.dt td.r{text-align:right}.dt td.m{color:var(--muted)}.dt td.nw{white-space:nowrap}
 .rows-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
 .rows-ctl input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
-.rows-head .nm{text-transform:none;letter-spacing:0}   /* the user's name for it, as typed */
-.rows-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
 .dt th{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 0;border-bottom:1px solid var(--grid)}
 .dt th:first-child{text-align:left}
 .dt td{padding:5px 0;border-bottom:1px solid var(--grid);text-align:right}
@@ -487,7 +485,12 @@ body.gated > :not(#gate){display:none !important}
 .acct-top .lab{margin-bottom:0}
 .acct-wrap{display:flex;gap:24px;align-items:flex-start}
 .acct-list{flex:1;min-width:0}
-.acct-side{width:320px;flex:none;position:sticky;top:60px;border:1px solid var(--grid);border-radius:12px;padding:14px 16px}
+/* It stays in view while the list scrolls and scrolls as one: the account, then its transactions. */
+.acct-beside{width:clamp(320px,38%,440px);box-sizing:border-box;flex:none;position:sticky;top:60px;max-height:calc(100vh - 76px);overflow-y:auto;border:1px solid var(--grid);border-radius:12px;padding:14px 16px}
+.acct-side:not([hidden]) + #secRows{margin-top:4px;border-top:1px solid var(--grid);padding-top:12px}
+#rowsTable td{vertical-align:top}
+#rowsTable td.l{overflow-wrap:anywhere}
+#rowsTable .as{color:var(--muted);font-size:12px;margin-top:2px}
 .acct-side .an{font-size:15px;font-weight:700;letter-spacing:-.1px}
 .acct-side .as{color:var(--muted);font-size:12px;margin-top:2px}
 .acct-side .meta{margin-top:12px;max-width:none}
@@ -509,7 +512,7 @@ body.gated > :not(#gate){display:none !important}
 .acct-side .fld{display:block;margin-top:11px;font-size:12px;color:var(--ink-2)}
 .acct-side .fld .set-in{display:block;width:100%;box-sizing:border-box;margin:4px 0 0;padding:7px 9px;font-size:13px;text-align:left}
 .acct-side .fine a{color:var(--bar);text-underline-offset:2px}
-.acct-side .back{font:inherit;font-size:12px;color:var(--bar);background:none;border:0;cursor:pointer;padding:0;margin:0 0 10px;display:none}
+.acct-side .back{font:inherit;font-size:12px;color:var(--bar);background:none;border:0;cursor:pointer;padding:0;margin:0 0 10px;display:block}
 .acct-side .pill.go,.ref-card .pill.go{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
 .acct-side .pill:disabled,.ref-card .pill:disabled{opacity:.45;cursor:default}
 tr.pickable{cursor:pointer}tr.pickable:hover td,tr.pickable.open td{background:var(--pill)}
@@ -552,8 +555,8 @@ tr.ref-row td{padding:0 0 8px}
 #acctTable tr.shut td.bal{font-weight:400}
 @media (max-width:1119px){
   .acct-wrap.open .acct-list{display:none}
-  .acct-side{width:auto;flex:1;position:static}
-  .acct-side .back{display:block}
+  .acct-wrap{flex-direction:column;align-items:stretch}
+  .acct-beside{width:auto;position:static;max-height:none}
 }
 #acctTable tr.tot td{padding-top:12px;border-top:2px solid var(--border);font-weight:700}
 #acctTable tr.tot td.sub{font-weight:400;color:var(--muted);font-size:12px}
@@ -843,18 +846,21 @@ tr.ref-row td{padding:0 0 8px}
         <table class="dt" id="acctTable"></table>
         <div class="cap" id="acctCap"></div>
       </div>
-      <aside class="acct-side" id="acctSide" hidden></aside>
+      <div class="acct-beside" id="acctBeside">
+        <aside class="acct-side" id="acctSide" hidden></aside>
+        <div id="secRows">
+          <div class="lab" id="rowsLab"></div>
+          <div class="rows-ctl"><input type="search" id="rowsQ" placeholder="Search by merchant or description" aria-label="Search transactions" data-t-ph="acct.search_ph" data-t-aria="acct.search_aria"></div>
+          <table class="dt" id="rowsTable"></table>
+          <div id="rowsMore"></div>
+        </div>
+        <div class="acct-side" id="acctFoot" hidden></div>
+      </div>
     </div>
   </div>
   <div class="card" id="secGaps" style="margin-bottom:10px">
     <div class="lab" data-t="acct.no_file">What no file shows yet</div>
     <div id="gapList"></div>
-  </div>
-  <div class="card" id="secRows" style="margin-bottom:10px">
-    <div class="rows-head"><div class="lab" id="rowsLab" data-t="acct.rows_label">Transactions in all accounts</div><button class="pill" id="rowsAll" hidden></button></div>
-    <div class="rows-ctl"><input type="search" id="rowsQ" placeholder="Search by merchant or description" aria-label="Search transactions" data-t-ph="acct.search_ph" data-t-aria="acct.search_aria"></div>
-    <table class="dt" id="rowsTable"></table>
-    <div id="rowsMore"></div>
   </div>
 </section>
 
@@ -1063,6 +1069,7 @@ const rateLine = c => { const r = rateOf(c, TODAY); return r ? T("cur.rate_item"
 // net of non-resident withholding tax; and the deposits the broker actually received.
 let WSINC = [];
 let WSDEP = [];
+let ACTS_TO = null;     // the last day the broker's transactions reach; null with none imported
 // Import day: the day of the month the user drops everything into inbox/. Sources that have no
 // statement cycle (the broker exports, a balance abroad typed in) become "owed" on this day.
 // It is a constant because it used to be three separate literals — two magic numbers and one
@@ -1937,8 +1944,10 @@ function renderHome(){
   const invested = INVEST.portfolio;   // every account held to grow, the foreign funds included; 0 until the first holdings export
   // Four questions, one per section: is the money growing, how far along, did this month's rule
   // hold, and what the month cost. Net worth is the header line; "reach" is the table.
-  const dep = (WSDEP||[]).slice(-1)[0] || null;
   const curYM = TODAY.slice(0,7);
+  // With the broker's transactions here and no deposit among them, nothing has arrived, in the
+  // month they reach: that is 0. With none of them here, what arrived is not known (issue 230).
+  const dep = (WSDEP||[]).slice(-1)[0] || (ACTS_TO && !unset("invest") ? {ym: ACTS_TO.slice(0,7), amt: 0} : null);
   const gross = NWPARTS.reduce((a,r) => a + r.v, 0);
   const grow = NWPARTS.find(r => r.role === "grow") || {by: []};
   const partTerm = r => term(r.role === "buffer" && r.k !== "Cash" ? "cash_abroad" : ROLE_TERM[r.role], T(r.t || r.k));
@@ -1964,12 +1973,13 @@ function renderHome(){
         // the second number is the smaller grey one, in either language's order of words
         : dep && dep.amt >= FUNDS.plan.invest - 0.5 ? numx(fmt(dep.amt), [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum"))
         : dep ? numx(T("home.inv_value", {amount: "\u0000", planned: fmt(FUNDS.plan.invest)}).split("\u0000").map((p, i) => i ? ' <span class="cap-v">'+p.trim()+'</span>' : p+fmt(dep.amt)).join(""),
-            [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum")) : "\u2014",
+            [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum")) : T("home.inv_unseen"),
       // judged by what arrived, not by how many transfers were exactly half the plan (1.0.7: more than the
       // plan arrived and the page still said "No transfer arrived yet")
       dep && !unset("invest") ? (dep.amt >= FUNDS.plan.invest - 0.5
           ? (dep.amt > FUNDS.plan.invest + 0.5 ? T("home.inv_all_arrived_more", {amount: fmt(dep.amt - FUNDS.plan.invest)}) : T("home.inv_all_arrived"))
-          : dep.amt > 0.5 ? T("home.inv_still_to_arrive", {amount: fmt(FUNDS.plan.invest - dep.amt)}) : T("home.inv_none_arrived")) : ""),
+          : dep.amt > 0.5 ? T("home.inv_still_to_arrive", {amount: fmt(FUNDS.plan.invest - dep.amt)}) : T("home.inv_none_arrived"))
+        : !dep && !unset("invest") ? TB("home.inv_needs_file") : "", {text: !dep && !unset("invest")}),
     // The month's whole spending, not the everyday amount (2026-11-03, the maintainer): Home says what
     // the month cost, and what is left of Everyday is This month's to say. The month is today's
     // when it has a purchase yet, otherwise the newest one the statements reach.
@@ -2997,38 +3007,40 @@ function renderIncHold(){
 }
 
 // ===== The accounts' transactions (1.0.1; every account since 2026-12-31) =====
-// One row each, as account_rows.py read them. The list above is the filter: the account open there
-// is the one shown here, and with none open all are. Search reads the row and the source's own words.
-let rowsQ = "", rowsN = 8, rowsOf = null;   // a long table starts with its newest rows; Show more brings the rest
+// One row each, as account_rows.py read them, beside the list of accounts: the account open there
+// is the one shown here, under its balance, and with none open all are. Search reads the row and
+// the source's own words.
+// The newest rows; Show more brings the rest. An account's are few enough at first that its
+// statements and what can be changed, under them, are in the same view.
+const rowsFirst = () => acctOpen ? 8 : 20;
+let rowsQ = "", rowsN = 20, rowsOf = null;
 const amt2 = (v, cur) => (v <= -0.005 ? "\u2212" : "") + cash(Math.abs(v), curSign(cur || HOME), 2);
 function renderRows(){
-  // nothing imported yet (balances typed by hand): no search box over an empty table
-  $("secRows").hidden = !ACCT_ROWS.length;
-  // money lent is on the list and has no transactions of its own: the table stays on every account
-  const a = acctOpen && acctOf(acctOpen), one = a && a.role !== "owed" && !a.agreed ? a.key : "";
-  if(rowsOf !== one){ rowsOf = one; rowsN = 8; }
-  const account = one && acctName(one), mine = one ? ACCT_ROWS.filter(r => r.acct === one) : ACCT_ROWS;
-  $("rowsLab").innerHTML = one ? T("acct.rows_of", {account: '<span class="nm">' + esc(account) + '</span>'}) : T("acct.rows_label");
-  $("rowsAll").hidden = !one;
-  $("rowsAll").textContent = T("acct.rows_all");
-  $("rowsAll").onclick = acctLeave;
+  const a = acctOpen && acctOf(acctOpen), one = a ? a.key : "";
+  // Not there: with nothing imported yet (balances typed by hand); beside money lent, which has no
+  // transactions of its own; and while one thing is being asked about the account.
+  const asking = acctAsk || roleAsk || nmAsk || addAsk;
+  $("secRows").hidden = !ACCT_ROWS.length || !!asking || !!(a && (a.role === "owed" || a.agreed));
+  $("acctBeside").hidden = $("secRows").hidden && $("acctSide").hidden;
+  if(rowsOf !== one){ rowsOf = one; rowsN = rowsFirst(); $("acctBeside").scrollTop = 0; }
+  const mine = one ? ACCT_ROWS.filter(r => r.acct === one) : ACCT_ROWS;
+  $("rowsLab").textContent = T(one ? "acct.rows" : "acct.rows_label");
   $("rowsQ").hidden = !mine.length;
   const q = rowsQ.trim().toLowerCase();
   const typeName = r => STR["ledger.type." + r.type] ? T("ledger.type." + r.type) : r.type;
   const rows = mine.filter(r => !q || (r.desc + " " + (r.raw || "") + " " + r.type + " " + typeName(r)).toLowerCase().includes(q)).slice().reverse();
-  $("rowsTable").innerHTML = !mine.length ? '<tr><td class="empty">' + T("acct.rows_none", {account: esc(account)}) + '</td></tr>' : DataTable([
+  $("rowsTable").innerHTML = !mine.length ? '<tr><td class="empty">' + T("acct.rows_none", {account: esc(acctName(one))}) + '</td></tr>' : DataTable([
       {h:T("acct.col_date"), c: r => dShort(r.date), nw:1},
-      {h:T("acct.col_what"), c: r => r.raw ? '<span title="'+esc(r.raw)+'">'+esc(r.desc)+'</span>' : esc(r.desc), a:"l", num:false},
-      {h:T("acct.col_type"), c: r => esc(typeName(r)), a:"l", m:1, num:false}]
-      .concat(one ? [] : [{h:T("acct.col_account"), c: r => esc(acctName(r.acct)), a:"l", m:1, nw:1, num:false}])
-      .concat([{h:T("acct.col_amount"), c: r => amt2(r.amount, r.cur), nw:1}]),
+      {h:T("acct.col_what"), c: r => (r.raw ? '<span title="'+esc(r.raw)+'">'+esc(r.desc)+'</span>' : esc(r.desc))
+          + (one ? "" : '<div class="as">' + esc(acctName(r.acct)) + '</div>'), a:"l", num:false},
+      {h:T("acct.col_amount"), c: r => amt2(r.amount, r.cur), nw:1}],
     rows.slice(0, rowsN), {inner: true, empty: T("acct.no_match")});
   $("rowsMore").innerHTML = rows.length > rowsN
     ? '<button class="pill" id="rowsMoreB" style="margin-top:8px">'+T("acct.show_more", {n: Math.min(60, rows.length - rowsN), m: rows.length - rowsN})+'</button>' : "";
   if($("rowsMoreB")) $("rowsMoreB").onclick = () => { rowsN += 60; renderRows(); };
 }
 addEventListener("DOMContentLoaded", () => {
-  const i = $("rowsQ"); if(i) i.oninput = () => { rowsQ = i.value; rowsN = 60; renderRows(); };
+  const i = $("rowsQ"); if(i) i.oninput = () => { rowsQ = i.value; rowsN = rowsFirst(); renderRows(); };
 });
 
 
@@ -4614,11 +4626,12 @@ function acctWrite(body){
     .catch(e => { if(acctAsk) acctAsk.busy = false; renderAccounts(); acctToast(e); });
 }
 function renderAcctSide(byKey, factsOf){
-  const side = $("acctSide"), a = byKey[acctOpen];
+  const side = $("acctSide"), foot = $("acctFoot"), a = byKey[acctOpen];
   $("acctWrap").classList.toggle("open", !!(a || addAsk));
   side.hidden = !a && !addAsk;
+  foot.hidden = true; foot.innerHTML = "";
   const back = '<button class="back" data-back>\u2190 ' + T("acct.tot_all") + '</button>';
-  const on = (sel, fn) => side.querySelectorAll(sel).forEach(b => b.onclick = fn);
+  const on = (sel, fn) => $("acctBeside").querySelectorAll(sel).forEach(b => b.onclick = fn);
   const goBack = acctLeave;
   if(addAsk){ side.innerHTML = addForm(back); addWire(side); on("[data-back]", goBack); return; }
   if(!a){ side.innerHTML = ""; return; }
@@ -4636,7 +4649,7 @@ function renderAcctSide(byKey, factsOf){
   // typed, and no file has read it (typed_account.removable): one typed by mistake can be taken out
   const canRemove = canWrite && a.value === "stated" && !a.ledger && !isLoan && !SOURCES.some(r => (r.covers || []).includes(a.key));
   const removeBtn = canRemove ? '<button class="pill" data-remove>' + T("acct.remove_btn", {account}) + '</button>' : "";
-  let h;
+  let h, under = "";          // under: below the account's transactions
   if(nask){
     const r = nask.res, tied = r && r.refused === "tied", w = OUT[nask.what];
     const tiedSay = t => T("acct.tied_" + (["fund", "flow", "debt"].includes(t.kind) ? t.kind : "flow"), {name: esc(t.name)});
@@ -4688,8 +4701,8 @@ function renderAcctSide(byKey, factsOf){
     h = head(account) + '<div class="as">' + [a.inst, kindName(a)].filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.closed_on"), dFull(a.closed)],
                   [T("acct.closed_before"), a.balance === null || a.balance === undefined ? T("acct.no_date") : money2(a.balance, a.cur || HOME)],
-                  [T("acct.statements"), last ? dFull(last) : T("src.no_date")]])
-      + (canWrite ? '<div class="act"><button class="pill" data-reopen>' + T("acct.reopen_btn", {account}) + '</button>' + removeBtn + '</div>'
+                  [T("acct.statements"), last ? dFull(last) : T("src.no_date")]]);
+    under = (canWrite ? '<div class="act"><button class="pill" data-reopen>' + T("acct.reopen_btn", {account}) + '</button>' + removeBtn + '</div>'
                   : '<p class="fine">' + T("set.need_app") + '</p>');
   } else {
     // How current the balance is, on its as-of line: the days since it, in amber past 30, for a
@@ -4699,14 +4712,15 @@ function renderAcctSide(byKey, factsOf){
     h = head(account) + '<div class="as">' + [a.inst, kindName(a)].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || HOME)],
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("acct.no_date")],
-                  [T("acct.th_source"), T("acct.src_" + srcOf(a), {account}), "mut"]])
-      + acctYear(a)
+                  [T("acct.th_source"), T("acct.src_" + srcOf(a), {account}), "mut"]]);
+    under = acctYear(a)
       + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn", {account}) + '</button>' : "")
                                     + '<button class="pill" data-close>' + T("acct.close_btn", {account}) + '</button>'
                                     + (canNotMine ? '<button class="pill" data-notmine>' + T("acct.notmine_btn") + '</button>' : "") + removeBtn + '</div>'
                                 : '<p class="fine">' + T("set.need_app") + '</p>');
   }
   side.innerHTML = h;
+  foot.innerHTML = under; foot.hidden = !under;
   on("[data-back]", goBack);
   on("[data-notmine]", () => { nmAsk = {key: a.key, what: "notmine", res: null, busy: false}; renderAccounts(); nmLook(); });
   on("[data-remove]", () => { nmAsk = {key: a.key, what: "remove", res: null, busy: false}; renderAccounts(); nmLook(); });
@@ -5222,6 +5236,7 @@ function refreshData(d){
   TODAY = d.TODAY;
   USUAL = d.USUAL;
   WSDEP = d.WSDEP;
+  ACTS_TO = d.ACTS_TO;
   WSINC = d.WSINC;
   const st = readState(); Object.keys(ST).forEach(k => delete ST[k]); Object.assign(ST, st);
   AGAIN.forEach(fn => fn());

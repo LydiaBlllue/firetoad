@@ -72,11 +72,7 @@ def family(kind):
     return next((i for i, f in enumerate(FAMILIES) if kind in f), kind)
 
 
-def jload(p, default):
-    try:
-        return json.load(open(p, encoding="utf-8"))
-    except (OSError, ValueError):
-        return default
+jload = layout.read_json
 
 
 def jsave(p, obj):

@@ -261,10 +261,7 @@ def _statements(path):
 
 # ---------------------------------------------------------------- the register
 def load_register(root):
-    try:
-        return json.load(open(layout.path(root, "accounts.json"), encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+    return layout.read_json(layout.path(root, "accounts.json"), {})
 
 
 _READERS = []

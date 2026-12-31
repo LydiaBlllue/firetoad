@@ -7,7 +7,7 @@ The real chain is used: the schema-9 fixture (the first public commit) through t
 migrate.py and sync.py, all in this process: a conversion starts no second Python (2026-12-12).
 A failing step is migrate.main replaced by one that breaks the data and exits 1.
 """
-import contextlib, hashlib, io, os, shutil, subprocess, sys, tempfile, unittest
+import contextlib, datetime, hashlib, io, os, shutil, subprocess, sys, tempfile, unittest
 from unittest import mock
 
 import _paths
@@ -109,6 +109,17 @@ class Converts(unittest.TestCase):
         self.assertIn("let TODAY", open(os.path.join(self.ws, "dashboards", "finance_dashboard.html"), encoding="utf-8").read())
         self.assertFalse(convert.needed(self.ws, "x"))
         self.assertIsNone(convert.run(self.ws, version="x"))                         # current: nothing to do
+
+    def test_two_attempts_in_one_second_have_a_backup_each(self):
+        ws, now = self.ws, datetime.datetime(2026, 12, 31, 9, 0, 0)
+        before = digest(os.path.join(ws, "findata"))
+        with mock.patch.object(convert.migrate, "main", breaks_and_fails(lambda w: None)):
+            first = convert.run(ws, now=now, say=lambda *_: None)
+        again = convert.run(ws, now=now, say=lambda *_: None)
+        self.assertEqual((first["ok"], again["ok"]), (False, True), again["lines"])
+        self.assertNotEqual(first["backup"], again["backup"])
+        for r in (first, again):
+            self.assertEqual(digest(os.path.join(r["backup"], "findata")), before)
 
     def test_the_same_result_as_migrate_py(self):
         other = old_workspace()

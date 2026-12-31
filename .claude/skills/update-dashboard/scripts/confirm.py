@@ -63,7 +63,9 @@ def lend(root, row, who):
     same = lambda a: who.casefold() in [str(x).casefold() for x in [a.get("name")] + list(a.get("names") or [])]
     if not any(loans.is_loan(a) and same(a) for a in accts):
         day = (datetime.date.fromisoformat(row["date"]) - datetime.timedelta(days=1)).isoformat()
-        keys, base = {a.get("key") for a in accts}, "loan-" + (re.sub(r"[^a-z0-9]+", "-", who.lower()).strip("-") or "lent")
+        # the borrower's name in its own script: with only a–z kept, every name in Chinese gave
+        # loan-lent, and which loan was which hung on the order they were made (issue 131)
+        keys, base = {a.get("key") for a in accts}, "loan-" + (re.sub(r"[\W_]+", "-", who.lower()).strip("-") or "lent")
         key, n = base, 2
         while key in keys:
             key, n = f"{base}-{n}", n + 1

@@ -221,8 +221,11 @@ S = {
     "page_broke": {"en": "“{page}” could not be opened.", "zh": "「{page}」无法打开。", "fr": "« {page} » n’a pas pu s’ouvrir."},
     "page_dash": {"en": "Dashboard", "zh": "看板", "fr": "Tableau de bord"},
     "page_panel": {"en": "Monthly import", "zh": "月度导入", "fr": "Importation mensuelle"},
-    "bug_check": {"en": "The import finished, but the numbers do not add up.", "zh": "导入已完成，但账目未能核对一致。",
-                  "fr": "L’importation est terminée, mais les montants ne concordent pas."},
+    "bug_check": {"en": "Your data was saved, but the numbers do not add up.", "zh": "数据已保存，但账目未能核对一致。",
+                  "fr": "Vos données ont été enregistrées, mais les montants ne concordent pas."},
+    "bug_rebuild": {"en": "Your data was saved, but the dashboard could not be updated. It may still show the earlier figures.",
+                    "zh": "数据已保存，但看板未能更新，显示的可能仍是更新前的数字。",
+                    "fr": "Vos données ont été enregistrées, mais le tableau de bord n’a pas pu être mis à jour. Il affiche peut-être encore les anciens chiffres."},
     "bug_send": {"en": "Send to us", "zh": "发送报告", "fr": "Nous l’envoyer"},      # the toast's x, read aloud
     # while it downloads, and when the download did not go through (2026-12-01: what the app does is said)
     "upd_downloading": {"en": "FIRE Toad {latest} is being downloaded.",
@@ -827,6 +830,7 @@ W = {
     "w_told_broker": {"en": "Broker export", "zh": "券商导出文件", "fr": "Exportation de courtier"},
     "w_told_shot": {"en": "Phone screenshot", "zh": "手机截图", "fr": "Capture d’écran de téléphone"},
     "w_told_no": {"en": "Not recognised", "zh": "未识别", "fr": "Non reconnu"},
+    "w_told_never": S["file_never"],         # it can never be imported as it is (identify.never)
     # facts on a pay card are joined the way the language joins them, never with a dot (DESIGN.md 6a)
     "w_comma": S["comma"], "w_list_sep": S["list_sep"], "w_colon": S["label_colon"],
     # a day inside the reason a file was kept back, as the panel writes it

@@ -161,6 +161,29 @@ def yearly(rows, brands=None, declared=()):
     return out
 
 
+def _risen(best, xs, same):
+    """A plan's price after it changed (issue 185): `best` is (the months one price came back in, that
+    price), `xs` every charge of the merchant as (date, amount). Where the price stops and another
+    one is there in every month since, the plan costs that now, and those months are its as well.
+    A single month since is enough only for a merchant that charges once a month: at a shop that
+    also sells other things, one new amount is a purchase."""
+    ms, price = best
+    since = collections.defaultdict(list)
+    for d, a in xs:
+        if d[:7] > ms[-1]:
+            since[d[:7]].append(a)
+    if not since:
+        return best
+    each = collections.Counter(d[:7] for d, _ in xs)
+    if len(since) < 2 and max(each.values()) > 1:
+        return best
+    newest = since[max(since)]
+    now = [a for a in newest if all(any(same(x, a) for x in v) for v in since.values()) and price / 2 <= a <= price * 2]
+    if not now:
+        return best
+    return ms + sorted(since), min(now, key=lambda a: abs(a - price))
+
+
 def recurring(rows, brands=None, tolerance=0.03, months=3):
     """The merchants whose charges repeat. A subscription is a charge that repeats -- that is the
     whole definition -- so it is measured, never read off a merchant's name (2026-09-06: a shop
@@ -194,6 +217,8 @@ def recurring(rows, brands=None, tolerance=0.03, months=3):
             # one amount three times by chance; a plan's price is there nearly every month
             if _monthly(ms, months) and len(ms) >= 0.6 * len(active) and (best is None or len(ms) > len(best[0])):
                 best = (ms, [x for d, x in xs if same(x, a)][-1])
+        if best:
+            best = _risen(best, xs, same)
         if best is None:                                # or the amount held month to month
             per = {}
             for d, a in xs:

@@ -200,10 +200,7 @@ def digits(s):
     return re.sub(r"\D", "", s or "")
 
 
-def jload(p, default=None):
-    if os.path.exists(p):
-        return json.load(open(p, encoding="utf-8"))
-    return default
+jload = layout.read_json
 
 
 def jsave(p, obj):
@@ -413,7 +410,7 @@ def type_row(ws, acc, desc, amt, when, holder=None):
         # Someone the user has lent to, under any name the register knows them by: money back
         # is a repayment, money out is more lending — neither is income or spending (loans.py).
         for ln in ws.loans:
-            if any(n in dn for n in loans.names_of(ln)):
+            if loans.named_in(ln, desc):
                 return ("Repayment", f"Repayment from {ln['name']}", None) if received \
                     else ("Lent", f"Lent to {ln['name']}", None)
         if received and ws.cp_rows:
@@ -768,7 +765,9 @@ def download_record(acc, doc, part):
         p_end = iso_to_date(to)
     except (KeyError, TypeError, ValueError):
         return None
-    frm = min(r["date"] for r in rows)
+    # from the first row to the last, not to the last day the download covers: the next statement may
+    # begin before that day, and would be refused as covering the same days with no row in both
+    frm, to = min(r["date"] for r in rows), max(r["date"] for r in rows)
     closing = rows[-1].get("balance")
     if closing is None:
         closing = part.get("closing")
@@ -1280,7 +1279,10 @@ def csv_fit_part(ws, plan, doc, acc, res):
                    f"they were left out.", "upd.rec.j_repeated", acct=acc['name'], doc=ws.doc_name(doc), n=dropped)
     res = dict(res, rows=keep)
     if keep:
-        res["period"] = {"from": keep[0]["date"], "to": keep[-1]["date"]}
+        # an OFX says the days it covers, whether or not something happened on the last of them; an
+        # account closed since then has no day after that
+        end = res["period"]["to"] if res["reconcile"].get("bank_balance") else keep[-1]["date"]
+        res["period"] = {"from": keep[0]["date"], "to": max(keep[-1]["date"], min(end, live.closed_on(acc) or end))}
     since = acc.get("asof") or ""
     moving = [r for r in keep if r["date"] > since]
     if res["reconcile"].get("bank_balance") and not acc.get("ledger"):
@@ -1622,6 +1624,15 @@ def plan_paystub(ws, plan, path, doc):
     plan.filed[doc["key"]].add(paid[:7])
     plan.stubs.append(dict(res["stub"], **{"from": os.path.basename(dst)}))
     plan.file(f"Pay stub of {short(iso_to_date(paid))}", "upd.rec.f_paystub", on=paid)
+    # kept where a payer's pay is; with nowhere to keep them the record says the parts are not
+    # used, instead of filing the stub as if they were (issue 129)
+    flow, net = income_flow(ws.funds), f"${res['stub']['net']:,.2f}"
+    if not flow:
+        plan.judge(f"The pay stub of {short(iso_to_date(paid))} is filed, and its gross pay and deductions are not used: "
+                   f"your take-home pay is one figure a month, not each payer's deposit.", "upd.rec.j_stub_one_figure", on=paid)
+    elif not any(pay.stub_is(e, res["stub"]) for e in flow["pay"]):
+        plan.judge(f"The pay stub of {short(iso_to_date(paid))} is filed, and its gross pay and deductions are not used: "
+                   f"its net pay, {net}, is not the deposit of any payer in your plan.", "upd.rec.j_stub_no_payer", on=paid, net=net)
 
 
 def income_flow(funds):
@@ -2348,9 +2359,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         # run after 1.0.1): only that file is written, then the page is rebuilt.
         only = Plan(); only.interest = plan.interest
         write_plan(ws, only)
-        afterwrite.rebuild(root)
-        afterwrite.reseed(root)
         say(f"  card interest recorded for {len(plan.interest)} statement(s) already filed.")
+        afterwrite.run(root, summary, say)
     if not (plan.archive or plan.delete):
         say("  nothing to import.")
         if write and leave_unnamed:
@@ -2416,7 +2426,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
     ok, found = afterwrite.money(root)
     findings = ([] if rebuilt else [f"✗ the rebuild failed: {out[-1]}"]) \
         + (found if ok else [f"✗ check_data.py did not finish: {found[-1]}"])
-    summary["findings"] = findings
+    summary["rebuilt"], summary["findings"] = rebuilt, findings
     lap("checks")
     summary["seconds"] = secs
     if leave_unnamed:
