@@ -47,28 +47,24 @@ TABLE = [
     # say 7 (2026-11-15)
     {"key": "growth", "kind": "percent", "stage": "goal", "default": 5, "min": 1, "max": 10,
      "name": {"en": "Return after inflation", "zh": "扣除通胀后的年回报率", "fr": "Rendement après inflation"},
-     "why": {"en": "What your investments grow a year after inflation, in the years-to-go figures.",
-             "zh": "用于估算距目标的年数：投资扣除通胀后的年回报率。",
-             "fr": "Croissance annuelle de vos placements après inflation, utilisée pour estimer les années restantes."}},
+     "why": {"en": "Used for the years to go.",
+             "zh": "用于估算距目标的年数。",
+             "fr": "Sert à estimer les années restantes."}},
     # Costs that start once work stops (2026-12-10): asked at setup beside the pensions, with "you
     # can fill it in later", and nothing could. It is the committed flow that starts at FIRE
     # (FINANCE.md §8b); the FIRE page adds it to the measured month beside the planning spend.
     {"key": "laterCosts", "kind": "money", "stage": "goal", "default": None, "min": 0, "max": 1_000_000,
      "name": {"en": "Monthly costs that start once you stop working", "zh": "停止工作后每月新增的支出",
               "fr": "Frais mensuels qui commencent quand vous cessez de travailler"},
-     "why": {"en": "Not paid today: rent, say, or insurance your job pays. Added to the actual spending the FIRE page sets beside the planning spend.",
-             "zh": "目前无需支付的费用，例如房租，或目前由雇主支付的保险。FIRE 页将新增支出计入「实际支出」，与每月规划支出对照。",
-             "fr": "Rien à payer aujourd’hui : un loyer, par exemple, ou une assurance que votre employeur paie. Ajouté aux dépenses réelles que la page FIRE met à côté des dépenses prévues."}},
+     "why": {"en": "Not paid today: rent, say, or insurance your job pays.",
+             "zh": "目前无需支付的费用，例如房租，或目前由雇主支付的保险。",
+             "fr": "Rien à payer aujourd’hui : un loyer, par exemple, ou une assurance que votre employeur paie."}},
     {"key": "takeHome", "kind": "money", "stage": "track", "default": None, "min": 0, "max": 1_000_000,
      "name": {"en": "Take-home pay a month", "zh": "每月税后收入", "fr": "Salaire net par mois"},
-     "why": {"en": "What reaches your account after tax.",
-             "zh": "扣税后实际到账的金额。",
-             "fr": "Ce qui est versé dans votre compte après impôt."}},
+     "why": {"en": "", "zh": "", "fr": ""}},
     {"key": "invest", "kind": "money", "stage": "track", "default": None, "min": 0, "max": 1_000_000,
      "name": {"en": "To the broker a month", "zh": "每月投资", "fr": "Versé au courtier par mois"},
-     "why": {"en": "What you invest every month.",
-             "zh": "每月投资的金额。",
-             "fr": "Ce que vous investissez chaque mois."}},
+     "why": {"en": "", "zh": "", "fr": ""}},
     {"key": "everyday", "kind": "money", "stage": "track", "default": None, "min": 0, "max": 1_000_000,
      "name": {"en": "Everyday a month", "zh": "每月日常支出", "fr": "Dépenses courantes par mois"},
      "why": {"en": "The guilt-free amount, no categories.",
@@ -275,8 +271,9 @@ def rows(files):
     out = []
     for r in TABLE:
         v, s = value(r["key"], files), stored(r["key"], files)
-        tr = {l: {"n": r["name"][l], "why": r["why"][l]} for l in languages.CODES
-              if l != languages.BASE and r["name"].get(l) and r["why"].get(l)}
+        # a row whose name says it all has no line under it, in any language (an empty `why`)
+        tr = {l: {"n": r["name"][l], "why": r["why"].get(l, "")} for l in languages.CODES
+              if l != languages.BASE and r["name"].get(l)}
         out.append({"key": r["key"], "kind": r["kind"], "stage": r["stage"], "n": r["name"]["en"], "why": r["why"]["en"],
                     **({"translations": tr} if tr else {}),
                     "v": v, "def": r["default"], "min": r["min"], "max": r["max"],

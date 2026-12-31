@@ -19,7 +19,7 @@ PAGE = open(os.path.join(_paths.ROOT, "templates", "dashboards", "finance_dashbo
 NAMED = {
     "acct.close_btn": {"account"}, "acct.reopen_btn": {"account"}, "acct.role_btn": {"account"},
     "acct.close_after": {"account", "day"}, "acct.close_has": {"account"}, "acct.close_owes": {"account"},
-    "acct.close_tied": {"account"}, "acct.close_zero": {"account"}, "acct.role_pick": {"account"},
+    "acct.close_tied": {"account"}, "acct.close_zero": {"account"},
     "acct.notmine_has": {"account"}, "acct.notmine_none": {"account"}, "acct.notmine_tied": {"account"},
     "acct.notmine_after": {"account"}, "acct.src_none": {"account"},
     "acct.remove_btn": {"account"}, "acct.remove_owes": {"account", "amount", "change"}, "acct.remove_after": {"account"},

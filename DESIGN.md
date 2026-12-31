@@ -221,7 +221,7 @@
   list. Without a goal the card is not drawn, and Home starts as it did. What it costs: the
   net-worth card moves down, below the first screen on a short window — net worth stays in the
   header of every page.
-- **Then what the newest update changed**: *Since the last update (Sep 6)* — up to three changed
+- **Then what the newest update changed**: *Since the last update* (the header's dates say when; 2026-12-30) — up to three changed
   rows and two noticed lines from the newest record, and the first thing it decided without
   asking (*Decided without asking: …*, with how many more). A change from $0 shows only where it
   got to. Nothing new is worked out: Home shows what the record holds, so the user back from an
@@ -257,7 +257,8 @@
   any purpose"). Nothing is folded away; what is not needed for the page's question is moved or
   removed.
 - **Monthly spending** — *what did this month cost, and where did it go?* The month on the cursor:
-  **Spent in \<month\>** (the headline: everything the month cost, after refunds, with a bar and
+  **Spent in \<month\>** (the headline: everything the month cost, after refunds — how much is in its sum and in the
+  category list's *Refunds* row, said nowhere else — with a bar and
   a key splitting it into fixed costs and everyday spending when it has both; then, only for a
   user who has set an everyday amount, one row — the allowance, what is left of it or how far
   over, a thin track bar with an even-pace marker and, for the current month, what a day can
@@ -267,7 +268,8 @@
   needed a plan first and said again what Budget says (the maintainer chose the row under the
   month's spending over moving the page to Stay on track).
 - **Yearly spending** — *where did this year's money go?* The year pills, the yearly stat cards — the
-  second is the monthly average, today's whatever year is shown, with the months it left out —
+  second is the monthly average, today's whatever year is shown, with how many full months it
+  takes (which months it leaves out, and why, is said once, under the chart) —
   "What stands out" and the year by category side by side, and the monthly stacked chart, with the
   monthly average a red dashed line (over all categories only) and the months it leaves out greyed
   and marked ×, each with its reason under the chart.
@@ -326,14 +328,16 @@
   a card that can only say $0, 2026-12-11; the change since the previous update only when it
   measured the same accounts, FINANCE.md §7a), the three ways the portfolio splits — by currency, by kind of
   asset, by account (each as the broker names it, a fund abroad by its institution; 1.0.9, in place
-  of the buckets) — the holdings table under them, and the exchange-rate card that goes with the
+  of the buckets), each ring with nothing in its centre (the portfolio is the card above, 2026-12-30) —
+  the holdings table under them, and the exchange-rate card that goes with the
   by-currency split. The dry-powder card is there only when a holding group has a target band.
 - **The holdings table** (Portfolio's since 2026-12-11; it was the Holdings page): every
   position, by role or by account, the Accounts column always visible. A fund held in another
   currency shows that amount beside its home-currency value. **A slice of a ring, or its name,
   picks the holdings in it**: the ring dims the rest, the table lists only those (what is set
   aside is in no ring, so in no pick) and says so beside its tabs, with an × to list every one
-  again; a second click on the slice does the same. One pick at a time. An old link to Holdings
+  again; a second click on the slice does the same. One pick at a time. No line says how to pick:
+  the ring answers the pointer (§5b′). An old link to Holdings
   opens Portfolio.
 - **Performance**: *Against \<benchmark\>* — the same money bought into the fund `rules.json`
   `benchmark` names, on the days it actually went in, drawn as that fund's daily line against the
@@ -373,22 +377,24 @@
     page's state, §4, never written back). Parts that add to more than take-home get a
     `noteBox`.
 - **FIRE** answers *when*: **Years to financial independence** first — one range of years, at
-  what really reaches the broker; under it what is kept each month, split by its job, with the
+  what really reaches the broker, and one sentence with that pace and the target — how the pace is
+  taken (the recent months' average, last month, or the plan) is the pace's sum (2026-12-30); under it what is kept each month, split by its job, with the
   savings rate as the reason (FINANCE.md §1a). Then *Invest more each month*, a slider in dollars,
   the years it saves, and a chart of what is invested growing to the target's dashed line, now and
   with the extra, each line named where it arrives and shaded one point of return either side.
   The target in the first sentence opens where it comes from: the planning figure, what a
   month really costs after FIRE, fixed costs when there are any, the gap between the two (amber
   past 10%), the sum × 12 × 25, and a link to change the figure in Settings.
-  Then the stat cards and the progress bar, and *If you stopped adding today* — the age today's
-  money reaches the target alone, with the year and the return assumed.
+  Then two stat cards, the progress bar and what is still to go — no Target card: the target is in
+  the first sentence (2026-12-30) — and *If you stopped adding today*: the year and the age
+  today's money reaches the target alone, in one sentence, and the return assumed.
 - **Drawdown & care** answers *will the money last as long as I do?* First the answer, two
   cards side by side: what a steady return gives (*Lasts to 95* or *Runs out at 88*, at the
   return setting) and how often real history did as well (*Lasted in 11 of 46*, in amber under
   nine in ten) — one without the other is the friendly half (1.0.6, the maintainer). Then the ages
   that move it: stop adding, start taking, light care at home, a care home, which home, and an
   **age** chart to 95 (blue adding, green growing alone, amber taking out, then care). The ages
-  start where the FIRE page ends — adding until the year the money reaches the target, taking
+  start where the FIRE page ends (no sentence introduces them) — adding until the year the money reaches the target, taking
   from the year after — and from 55, 80 and 88 when there is no such year. Then *The money* (the
   pot when taking starts, what is taken a year, the withdrawal rate, a shortfall when there is
   one, pensions) and *Care* (each kind and what it costs a month, the whole bill, what more care
@@ -468,8 +474,9 @@
   account's row**, under the date, in the amber of the ring that marks it: *August statement
   missing*, two months by name, more as a count with every month on hover; with nothing missing,
   nothing (§5c). The **last row is all accounts in the home currency**,
-  and beside it what is owned outside accounts and that the two make the header's net worth (⚠
-  when they do not); its explanation states each rate. Money lent is a row like any other; its
+  and beside it what is owned outside accounts and that the two make the header's net worth;
+  when they agree nothing more is said (a check that passes is not shown, §5a), when they do not a
+  ⚠ with the difference; its explanation states each rate. Money lent is a row like any other; its
   balance opens what was agreed and what has come back. No card for money abroad and none for
   money lent: the table already says both. **What is still unaccounted for sits on its row**
   (2026-11-03, the maintainer): a ⚠ beside the balance of the account a gap belongs to (`gap` in the
@@ -573,8 +580,9 @@
   nothing (`updates.check_now`). Last, the *Privacy & Terms ↗* link. The app menu's *Check for
   Updates…* (检查更新…), after *About FIRE Toad*, opens this section, and the panel's line about a
   newer version links here (*View update ›*). In the demo, one line says it works with the app.
-- **About FIRE Toad** (2026-11-28): *Version*, with *Software Update ›* under it (and that a newer
-  version is out, when one is);
+- **About FIRE Toad** (2026-11-28): *Version*, and under it, only when a newer version is out, that
+  it is and *Software Update ›* (2026-12-30: with nothing new it was a second way to the tab
+  beside it);
   *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms ↗* link.
   A user who said no to 1.2.1's *Check for new versions* finds both switches
   off and one shaded line above them saying so (in About and in Software Update, beside the switch each keeps), with *Keep both off* (2026-12-02, the maintainer:
@@ -715,6 +723,12 @@ the user's own prose in the data:
    `Chequing and savings are older than a month`.
 7. **No lecturing.** No `worth knowing`, no `read this as`, no `that is X, not Y`. Your own
    principle may be shown, in one sentence, marked as yours.
+8. **One thing is said once** (2026-12-30, the maintainer, after Software Update was redrawn as a
+   Mac's). Before a sentence goes on a screen, look at what the screen already says. A number the
+   header carries is not said again in the page; a card's title does not repeat the page's or the
+   tab's; what a button or a confirmation says, the sentence beside it does not; a thing that can
+   be clicked looks like it, with no `Click …` line; a word the Glossary defines is not defined on
+   the page, and how a number is worked out is its sum; a long explanation folds away or is a link.
 
 The prose fields of `imports.json`, `decisions.json`, `plan.json` and `rules.json` reach the page
 too, and the import writes them to the same rules (update-dashboard, Step 7).
@@ -790,7 +804,7 @@ these jobs is deleted, not shortened.
   one sentence, a formula where there is one, an example in round numbers, *see also*. Never the
   user's numbers, never a name in another language. Words the page coined (`Set aside`, `Held
   abroad`) get an entry too, saying what they mean on this page — and it does not look like a
-  dictionary entry: no part of speech, a gold rule down its side, headed *A word on this page*.
+  dictionary entry: no part of speech, a gold rule down its side, headed *A FIRE Toad word*.
 - **A number's explanation is a sum**: the parts as label / value rows, a total line only when
   they add up, then one line of what is in it or left out. It is where the user's own
   descriptions in `plan.json` appear.

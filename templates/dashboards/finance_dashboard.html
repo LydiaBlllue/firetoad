@@ -593,7 +593,6 @@ tr.ref-row td{padding:0 0 8px}
 <div class="grid-stats" id="homeStats"></div>
 <div class="card" style="margin-bottom:10px">
   <div class="lab" id="bothLab" data-t="home.net_worth">Net worth</div>
-  <div class="baseline-hero num" id="bothBig">—</div>
   <div id="bothRows"></div>
   <div id="bothKey"></div>
 </div>
@@ -678,7 +677,6 @@ tr.ref-row td{padding:0 0 8px}
   </div>
 <div class="card subs">
   <div class="lab" id="subsLab" data-t="subs.every">Every subscription</div>
-  <div class="cap" style="margin:-2px 0 8px" data-t="subs.what_counts">Anything charged again and again is here, whatever it buys: a phone plan or a parking app as well as a streaming service. Something bought once never is.</div>
   <div id="subs"></div>
 </div>
 </section>
@@ -815,7 +813,7 @@ tr.ref-row td{padding:0 0 8px}
 
 <section data-pg="acct" hidden>
   <div class="card" id="secAccts" style="margin-bottom:10px">
-    <div class="acct-top"><div class="lab" data-t="acct.every_account">Every account, by institution</div><button class="pill" id="acctAdd" hidden></button></div>
+    <div class="acct-top"><button class="pill" id="acctAdd" hidden></button></div>
     <div class="acct-wrap" id="acctWrap">
       <div class="acct-list">
         <div id="acctLoose"></div>
@@ -1935,6 +1933,7 @@ function renderHome(){
     inv: () => card(dep ? T("home.inv_label_month", {month: ymLabel(dep.ym)}) : T("home.inv_label_now"),
       unset("invest") ? (dep ? numx(fmt(dep.amt), [], T("home.inv_sum_noplan", {broker: BROKER})) : notSet("invest"))
         // the second number is the smaller grey one, in either language's order of words
+        : dep && dep.amt >= FUNDS.plan.invest - 0.5 ? numx(fmt(dep.amt), [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], T("home.inv_sum", {broker: BROKER}))
         : dep ? numx(T("home.inv_value", {amount: "\u0000", planned: fmt(FUNDS.plan.invest)}).split("\u0000").map((p, i) => i ? ' <span class="cap-v">'+p.trim()+'</span>' : p+fmt(dep.amt)).join(""),
             [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], T("home.inv_sum", {broker: BROKER})) : "\u2014",
       // judged by what arrived, not by how many transfers were exactly half the plan (1.0.7: more than the
@@ -1995,7 +1994,7 @@ function renderHome(){
   // the Updates page, which is gone)
   const jdg0 = R0 ? (R0.judged || []) : [];
   const SYM0 = {bad:["\u2717","bad"], warn:["\u26a0","warn"], ok:["\u2713","ok"]};
-  $("homeSince").innerHTML = !(chg0.length || ntc0.length || jdg0.length) ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.since_label", {date: dLong(R0.date)})+'</div>'
+  $("homeSince").innerHTML = !(chg0.length || ntc0.length || jdg0.length) ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.since_label")+'</div>'
     + (chg0.length ? metaList(chg0.map(c => [recT(c, c.label), /^\$0(\.00)?$/.test(c.from) ? recVal("to", c.to) : recVal("from", c.from)+" \u2192 "+recVal("to", c.to)])) : "")
     + ntc0.map(x => { const g = SYM0[x.sev] || SYM0.warn; return '<div class="alert-row"><span class="sym '+g[1]+'">'+g[0]+'</span><span>'+recT(x, x.text)+'</span></div>'; }).join("")
     + (jdg0.length ? '<div class="alert-row"><span class="sym" style="color:var(--muted)">\u25cf</span><span>'+T("home.since_decided", {what: recT((R0.judgedT || [])[0], jdg0[0])})
@@ -2021,7 +2020,6 @@ function renderHome(){
   // owed (the maintainer, 2026-10-26), and the reach totals, each a term and a number.
   const widest = Math.max(1, ...NWPARTS.map(r => r.v));
   $("bothLab").innerHTML = term("net_worth", T("home.net_worth_card"));
-  $("bothBig").innerHTML = numx(fmt(NW_GLOBAL), [[T("home.you_own"), fmt(gross)], [T("home.you_owe"), "\u2212"+fmt(NW_DEBT)]], "", true);
   // A row opens in place to the accounts behind it; "where is my cash" should not need another page.
   const acctList = (rows, total) => '<div class="both-accts" hidden>' + rows.map(a =>
       '<div class="both-acct"><span>'+(a.i ? '<span class="i">'+a.i+'</span>' : "")+a.n
@@ -2624,7 +2622,7 @@ function renderCatPage(){
   // everyday spending when it has both (2026-12-12). Against a usual month is a card once the
   // month has closed (an open month against a whole one says nothing yet).
   $("spentLab").textContent = T("cat.spent.label", {month: ymLabel(viewYM)});
-  $("spentBig").textContent = fmt(total);
+  $("spentBig").innerHTML = refunds < -0.005 ? numx(fmt(total), [], T("cat.spent.refunds", {refunds: fmt(-refunds)})) : fmt(total);
   const share = v => (Math.max(v, 0) / Math.max(parts.bills + parts.everyday, 0.01) * 100).toFixed(1) + "%";
   const cFixed = "var(--muted)", cEveryday = "var(--c-dining)";
   $("spentParts").innerHTML = (partRows.length > 1
@@ -2633,8 +2631,7 @@ function renderCatPage(){
         + '<div class="say spent-legend">'
         + '<span><span class="spent-key" style="background:'+cFixed+';opacity:.55"></span>'+term("committed", T("cat.committed"))+' <b>'+fmt(parts.bills)+'</b></span>'
         + '<span><span class="spent-key" style="background:'+cEveryday+'"></span>'+term("everyday", T("cat.everyday"))+' <b>'+fmt(parts.everyday)+'</b></span></div>'
-      : "")
-    + (refunds < -0.005 ? '<div class="cap" style="margin-top:6px">'+T("cat.spent.refunds", {refunds: fmt(-refunds)})+'</div>' : "");
+      : "");
   $("catStats").innerHTML = viewYM > covEnd ? "" :
     card(T("cat.vs_usual_label"),
         diff === null ? "\u2014" : numx((diff >= 0 ? "+" : "\u2212") + fmt(Math.abs(diff)),
@@ -2665,11 +2662,10 @@ function renderCatPage(){
   const win = {length: (catUsual(viewYM) || {n: 0}).n};
   $("catDetLab").textContent = sel ? catName(sel.k) : T("cat.detail_label_default");
   $("catDetail").innerHTML = !sel
-    ? '<div class="empty">'+T("cat.detail_empty", {month_full: ymFull(viewYM)})+'</div>'
+    ? (rows.length ? '<div class="empty">'+T("cat.detail_empty", {month_full: ymFull(viewYM)})+'</div>' : "")
     : '<div class="big num" style="margin-bottom:8px">'+fmt2(sel.v)+'</div>'
       + metaList([
           [T("cat.detail_share"), pctTxt(pct(sel.v))],
-          [T("cat.detail_purchases"), sel.items.length],
           sel.med === null
             ? [T("cat.detail_vs_usual", {cat: catName(sel.k)}), moreMonths(), "mut"]
             : [T("cat.detail_vs_usual", {cat: catName(sel.k)}),
@@ -2743,9 +2739,8 @@ const usualLeftOut = () => MONTHS.filter(m => m <= covEnd).slice(-12).filter(ski
 function usualCard(){
   const um = usualMonth(), lab = term("usual_month", T(viewYear === TODAY.slice(0, 4) ? "usual.label" : "usual.label_now"));
   if(!um) return StatCard(lab, null, moreMonths());
-  const out = usualLeftOut();
   return StatCard(lab, numx(fmt(um.v), [[T("usual.sum_months"), um.n]], T("usual.note")),
-    T("usual.status", {n: um.n}) + (out.length ? " · " + T("usual.status_left_out", {months: listJoin(out.map(ymLabel))}) : ""));
+    T("usual.status", {n: um.n}));
 }
 function renderYr(){
   const es = SPENDING.filter(e => e.date.startsWith(viewYear) && e.currency === HOME);
@@ -2907,7 +2902,6 @@ function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct,
   // pick: {sel, on} — a slice or its legend row is clicked to pick it (sel, its index, is drawn
   // and the others dimmed); on(i) is called with the index, or null when the picked one is clicked again
   const fT = fmtV || fmt, fV = fmtV || fmt2;
-  $(centerId).textContent = rows.length ? fT(totalVal) : T("donut.empty_center");
   const svg = $(svgId);
   if(!rows.length){ svg.innerHTML=""; $(legendId).innerHTML = '<div class="empty">'+emptyMsg+'</div>'; return; }
   const total = rows.reduce((s,r) => s + r.v, 0);
@@ -3153,7 +3147,7 @@ function renderSettings(){
     const rows = SETTINGS.filter(r => r.stage === st);
     return rows.length ? '<div class="set-grp"><h3>' + SET_STAGE[st] + '</h3>' + rows.map(r => {
       const meta = setMeta(r);
-      return '<div class="set-row" id="set-' + r.key + '"><div><div class="n">' + setName(r) + '</div><div class="why">' + setWhy(r) + (r.key === "growth" ? mixPast() : "") + '</div></div>'
+      return '<div class="set-row" id="set-' + r.key + '"><div><div class="n">' + setName(r) + '</div>' + (setWhy(r) || r.key === "growth" ? '<div class="why">' + setWhy(r) + (r.key === "growth" ? mixPast() : "") + '</div>' : "") + '</div>'
         + '<div class="set-ctl">' + setControl(r)
         + (setBad && setBad.key === r.key ? '<div class="set-bad" id="setbad-' + r.key + '" role="alert">' + setBad.msg + '</div>' : "")
         + (meta ? '<div class="set-meta">' + meta + '</div>' : "") + '</div></div>';
@@ -3228,7 +3222,7 @@ function updRender(){
 function updPost(body){
   updBusy = true; updChecking = !!body.check; updRender();
   return appPost("api/updates", body).then(d => { UPD_ST = d; toast(updSaid(body, d || {})); })
-    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
+    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer")))
     .then(() => { updBusy = false; updChecking = false; updRender(); });
 }
 // asked of the app when a section that shows it is opened
@@ -3357,8 +3351,7 @@ function renderAbout(){
     return;
   }
   // the version, and where updates are now: Software Update says what the last check found
-  const verWhy = (app && st.newer ? T("set.about.newer", {latest: esc(st.latest)}) + " " : "")
-    + '<a href="#" data-ss-go="update">' + T("set.about.to_update") + '</a>';
+  const verWhy = app && st.newer ? T("set.about.newer", {latest: esc(st.latest)}) + " <a href=\"#\" data-ss-go=\"update\">" + T("set.about.to_update") + "</a>" : "";
   // automatic updates and counting are both on unless turned off (2026-11-28)
   const autoOn = app ? st.auto !== false : true, countOn = app ? st.count !== false : true;
   let h = setRowH(T("set.about.version"), verWhy, '<span class="num">' + VERSION + '</span>', "")
@@ -3398,7 +3391,7 @@ const aiSent = x => {
 function aiPost(path, body){
   aiBusy = true;
   return appPost(path, body).then(d => { AI_ST = d; aiDraft = null; })
-    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
+    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer")))
     .then(() => { aiBusy = false; renderAI(); });
 }
 function renderAI(){
@@ -3435,7 +3428,7 @@ function renderAI(){
     } else if(s.key){
       const SEP = T("common.sentence_gap");
       const saved = st.enabled && cur === svc && st.keyStored && !(aiDraft && aiDraft.replace);
-      h += setRowH(T("set.ai.api_key"), T("set.ai.key_from", {company: s.company}) + (svc === "claude" ? SEP + T("set.ai.key_claude_plan") : svc === "chatgpt" ? SEP + T("set.ai.key_chatgpt_plan") : svc === "deepseek" ? SEP + T("set.ai.key_deepseek") : "")
+      h += setRowH(T("set.ai.api_key"), (svc === "claude" ? T("set.ai.key_claude_plan") : svc === "chatgpt" ? T("set.ai.key_chatgpt_plan") : svc === "deepseek" ? T("set.ai.key_deepseek") : "")
           + (saved || !s.keyUrl ? "" : SEP + '<a href="' + s.keyUrl + '" target="_blank" rel="noopener noreferrer">' + T("set.ai.get_key") + '</a>'),
         saved ? '<div class="row2"><span class="num" style="color:var(--muted)">' + T("set.ai.saved") + '</span><button class="pill" data-ai="replace">' + T("set.ai.replace") + '</button></div>'
           : '<div class="row2"><input class="set-in w-k" type="password" autocomplete="off" data-ai="key" placeholder="' + T("set.ai.key_ph", {company: s.company}) + '" aria-label="' + T("set.ai.api_key") + '"><button class="pill go" data-ai="save">' + T("set.ai.save") + '</button></div>');
@@ -3610,11 +3603,12 @@ function renderFi(){
   if(!on) return;
   const txt = yrsTxt(S.years), done = S.years[2] !== null && S.years[2] < 0.5, g = Math.round(S.growth*10)/10;
   $("fiBig").textContent = done ? T("fire.already_there") : txt ? T("home.yrs_value", {years: txt}) : T("fire.not_at_pace");
-  const of = S.fromPlan ? "spend" : "planfig", sayV = {amount: "<b>"+fmt(S.invest)+"</b>", broker: BROKER,
+  const paceSum = S.paceMonths ? TN("fire.pace_sum", S.paceMonths) : T("fire.pace_sum_plan");
+  const sayV = {amount: "<b>"+numx(fmt(S.invest), [], paceSum)+"</b>", broker: BROKER,
     target: '<button class="fi-why-t num" id="fiWhyT" aria-expanded="'+fiWhyOpen+'">'+fmt(S.target)+'</button>'};
   $("fiSay").innerHTML = (done ? T(S.fromPlan ? "fire.say_done_spend" : "fire.say_done_plan", sayV)
     : !txt ? T("fire.say_no_pace", sayV)
-    : S.paceMonths ? TN("fire.say_pace_"+of, S.paceMonths, sayV) : T("fire.say_pace_"+of+"_plan", sayV))
+    : T("fire.say_pace", sayV))
     .replace(/planned spending|规划支出/, w => term("planning_figure", w));
   $("fiWhy").hidden = !fiWhyOpen;
   $("fiWhy").innerHTML = fiWhyOpen ? fiWhyHtml(S) : "";
@@ -3624,7 +3618,7 @@ function renderFi(){
   if(S.rate !== undefined){
     const parts = S.jobs.map((j, i) => [i ? own(FLOWS.find(f => f.kind === "saving" && f.name === j[0]), "name") || j[0] : T("fire.job_invested"), j[1], i ? "#9a9890" : "var(--ink)"]).concat(S.free > 0.5 ? [[T("fire.no_job"), S.free, "#e8c27a"]] : []);
     const tot = Math.max(S.keep, parts.reduce((a,p) => a + p[1], 0)) || 1;
-    $("fiKept").innerHTML = '<div class="sl">'+T("fire.kept_line", {keep: "<b>"+fmt(S.keep)+"</b>", pct: "<b>"+Math.round(S.rate*100)+"</b>"}).replace(/savings rate|储蓄率/, w => term("savings_rate", w))+'</div>'
+    $("fiKept").innerHTML = '<div class="sl">'+T("fire.kept_line", {keep: "<b>"+fmt(S.keep)+"</b>", pct: "<b>"+Math.round(S.rate*100)+"</b>"}).replace(/savings rate|储蓄率|taux d’épargne/, w => term("savings_rate", w))+'</div>'
       + '<div class="kb">'+parts.filter(p => p[1] > 0).map(p => '<span style="width:'+(p[1]/tot*100)+'%;background:'+p[2]+'"></span>').join("")+'</div>'
       + '<div class="kk">'+parts.map(p => '<span><i style="background:'+p[2]+'"></i>'+p[0]+' <b>'+fmt(p[1])+'</b></span>').join("")+'</div>'
       + (S.free < -0.5 ? '<div class="cap">'+T("fire.overcommit", {amount: fmt(-S.free)})+'</div>' : "");
@@ -3687,8 +3681,7 @@ function renderFire(){
   $("fireStats").innerHTML =
       fcard(T("fire.progress").replace("FIRE", term("fire", "FIRE")), numx(pctTxt(pct), [[T("fire.portfolio"), fmt(PORTFOLIO)], [T("fire.target"), fmt(target)]], T("fire.progress_sum")),
             '<div class="fire-track" style="margin-top:8px"><div class="fire-fill" style="width:'+Math.min(pct, 100)+'%"></div></div>', {raw: true})
-    + fcard(T("fire.still_to_go"), numx(fmt(gap), [[T("fire.target"), fmt(target)], [T("fire.portfolio"), "\u2212"+fmt(PORTFOLIO)]], "", true))
-    + fcard(term("fire_target", T("fire.target")), numx(fmt(target), [[term("planning_figure", T("fire.planning_figure")), T("fire.a_month", {amount: fmt(adjBase)})], [T("fire.a_year_of_it"), fmt(adjBase*12)], [T("fire.times_25"), fmt(target)]], T("fire.target_sum")));
+    + fcard(T("fire.still_to_go"), numx(fmt(gap), [[T("fire.target"), fmt(target)], [T("fire.portfolio"), "\u2212"+fmt(PORTFOLIO)]], "", true));
   }
   // The drawdown needs both a target and an age; without one of them its controls and charts
   // have nothing to draw, so only the sentence that says what is missing stays.
@@ -3930,9 +3923,9 @@ function renderCoast(target, annualSpend){
     ? T("coast.say_nothing_invested")
     : reach === null
     ? T("coast.say_never_reaches", {pct: rPct, amount: "<b>"+fmt(PORTFOLIO)+"</b>", target: fmt(target)})
-    : T("coast.say_reaches", {amount: "<b>"+fmt(PORTFOLIO)+"</b>", target: "<b>"+fmt(target)+"</b>", age: "<b>"+Math.ceil(reach)+"</b>"});
+    : T("coast.say_reaches", {amount: "<b>"+fmt(PORTFOLIO)+"</b>", target: "<b>"+fmt(target)+"</b>", age: "<b>"+Math.ceil(reach)+"</b>",
+        year: "<b>"+yrTxt(Number(TODAY.slice(0,4)) + Math.ceil(reach - AGE_NOW))+"</b>"});
   $("coastFire").innerHTML = metaList([
-    reach === null ? null : [T("coast.meta_year"), yrTxt(Number(TODAY.slice(0,4)) + Math.ceil(reach - AGE_NOW))],
     [term("real_return", T("coast.meta_return")), T("common.pct_a_year", {pct: rPct})]
   ]);
 
@@ -3988,8 +3981,8 @@ function renderCoast(target, annualSpend){
   const okShare = bt ? bt.ok / bt.n : null;
   $("drawAns").innerHTML = empty ? StatCard(T("draw.ans_label_empty"), T("draw.nothing_yet"), "", {text: true})
     : StatCard(T("draw.ans_steady_label", {pct: rPct}), steady, T("draw.ans_steady_cap", {amount: fmt(annualSpend/12), age: drawAge}), {text: true})
-      + (bt ? StatCard(T("draw.ans_hist_label", {year: bt.from}), T("draw.ans_hist_value", {ok: bt.ok, n: bt.n}), T("draw.ans_hist_cap"), {text: true, color: okShare < 0.9 ? "#c98500" : null}) : "");
-  $("drawSay").innerHTML = empty ? "" : T("draw.say");
+      + (bt ? StatCard(T("draw.ans_hist_label", {year: bt.from}), T("draw.ans_hist_value", {ok: bt.ok, n: bt.n}), "", {text: true, color: okShare < 0.9 ? "#c98500" : null}) : "");
+  $("drawSay").innerHTML = "";
   renderBacktest(bt, atDraw);
 
   // only show a colour that is actually on the chart
@@ -4232,10 +4225,6 @@ function renderAccounts(){
   // is of its group. Currencies are never added together inside a row (§7).
   const cad = a => a.balance === null ? 0 : toHome(a.balance, a.cur);
   const byKey = {}; ALL.forEach(a => byKey[a.key] = a);
-  // what the money is for, in a word (the card beside the list): a debt is owed, on what it sits on
-  const roleOf = a => a.side === "liability"
-      ? term("liabilities", a.against && byKey[a.against] ? T("acct.for_owed_on", {name: esc(acctName(a.against))}) : T("acct.for_owed"))
-      : ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : T("acct.for_none");
   // what is true of the account itself, said beside its type: how soon its money is reached only
   // where its purpose does not already say it (money set aside is reserved, money lent is on
   // loan) — taxed on withdrawal, or abroad; and a debt, what it sits on
@@ -4326,7 +4315,7 @@ function renderAccounts(){
            (rateNote ? rateNote + T("common.full_stop") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td>'
        + '<td class="sub" colspan="2" style="text-align:left">'
        + (ownCad ? (totEq ? T("acct.tot_plus_own_equal", {amount: fmt(ownCad)}) : T("acct.tot_plus_own_apart", {amount: fmt(ownCad), diff: totDiff})).replace(/non-financial assets|非金融资产/, w => term("other_assets", w))
-                 : totEq ? T("acct.tot_equal") : T("acct.tot_apart", {amount: totDiff}))
+                 : totEq ? "" : T("acct.tot_apart", {amount: totDiff}))
        + '</td></tr>';
   // Closed, below the total it is no part of: the day it was closed where the others carry the
   // day of their balance, and 0 where they carry the balance.
@@ -4349,7 +4338,7 @@ function renderAccounts(){
   $("acctAdd").hidden = SET_MODE !== "save" || !!PROFILE.blank;
   $("acctAdd").textContent = "+ " + T("acct.add");
   $("acctAdd").onclick = addOpen;
-  renderAcctSide(byKey, roleOf, factsOf);
+  renderAcctSide(byKey, factsOf);
 
   const owned = new Set(ACCT.accounts.map(a => a.gap).filter(Boolean));
   const loose = G.filter(g => !owned.has(g.k));
@@ -4483,7 +4472,7 @@ function acctWrite(body){
   acctCall(Object.assign({write: true}, body)).then(() => { acctAsk = null; appRefresh(); })
     .catch(e => { if(acctAsk) acctAsk.busy = false; renderAccounts(); acctToast(e); });
 }
-function renderAcctSide(byKey, roleOf, factsOf){
+function renderAcctSide(byKey, factsOf){
   const side = $("acctSide"), a = byKey[acctOpen];
   $("acctWrap").classList.toggle("open", !!(a || addAsk));
   side.hidden = !a && !addAsk;
@@ -4526,7 +4515,7 @@ function renderAcctSide(byKey, roleOf, factsOf){
     h = head(T("acct.role_title", {account}))
       + '<div class="pill-row role-pick">' + ROLES.map(([k, t]) => '<button class="pill' + (k === (rask.role || a.role) ? ' on' : '') + '" data-role="' + k + '"'
           + (k === a.role || rask.busy ? ' disabled' : '') + '>' + T(t) + (k === a.role ? ' \u00b7 ' + T("acct.role_now") : '') + '</button>').join("") + '</div>'
-      + (!rask.role ? '<p class="fine">' + T("acct.role_pick", {account}) + '</p>'
+      + (!rask.role ? ""
          : !r ? "" : metaList([move(T("nw.part.for_fire"), b.portfolio, f.portfolio, fmt), move(T("nw.part.set_aside"), b.setAside, f.setAside, fmt)]
                 .concat(b.firePct != null && f.firePct != null ? [move(T("fire.progress"), b.firePct, f.firePct, v => pctTxt(v, 1))] : []))
            + '<p class="fine">' + T("acct.role_after") + '</p>')
@@ -4569,8 +4558,7 @@ function renderAcctSide(byKey, roleOf, factsOf){
     h = head(account) + '<div class="as">' + [a.inst, kindName(a)].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || HOME)],
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("acct.no_date")],
-                  [T("acct.th_source"), T("acct.src_" + srcOf(a), {account}), "mut"],
-                  [T("acct.th_for"), roleOf(a), "mut"]])
+                  [T("acct.th_source"), T("acct.src_" + srcOf(a), {account}), "mut"]])
       + acctYear(a)
       + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn", {account}) + '</button>' : "")
                                     + '<button class="pill" data-close>' + T("acct.close_btn", {account}) + '</button>'
@@ -4756,7 +4744,6 @@ function renderYearInsights(){
   const byCat = {};
   yes.forEach(e => byCat[e.category] = (byCat[e.category]||0) + e.amount);
   const top = Object.entries(byCat).sort((a,b) => b[1]-a[1])[0];
-  if(top) ins.push({s:"n", t:T("spend.ins_top_cat", {category: catName(top[0]), amount: fmt(top[1]), pct: Math.round(pc(top[1], ytd))})});
   const ciYr = CARD_INTEREST.filter(r => r.d.startsWith(yr)).reduce((s,r) => s + r.v, 0);
   if(ciYr > 0.005) ins.push({s:"w", t:T("spend.ins_card_interest", {amount: fmt2(ciYr), year: yr}).replace(/Card interest|信用卡利息/, w => term("card_interest", w))});
   // The charges that repeat (`sub`, measured at build time), and the biggest of them.
@@ -4914,19 +4901,18 @@ function makeIV(){
     byAcct = byAcct.map(x => [x[0], x[1], [x[0]]]);
     if(byAcct.length > 6){ const rest = byAcct.slice(5); byAcct = byAcct.slice(0, 5).concat([[T("inv.acct_other", {n: rest.length}), rest.reduce((s,x) => s + x[1], 0), rest.map(x => x[0])]]); }
     byAcct = byAcct.map((x, i) => ({k:x[0], v:x[1], col:ACOL[i % ACOL.length], ids:x[2]}));
-    const block = (id, title, centre) =>
+    const block = (id, title) =>
       `<div><div class="sub">${title}</div><div class="donut-wrap"><div class="donut-box"><svg id="${id}" viewBox="0 0 170 170" width="170" height="170"></svg>`
-      + `<div class="donut-center"><div class="t num" id="${id}T"></div><div class="s">${centre}</div></div></div>`
+      + `</div>`
       + `<div class="legend" id="${id}L"></div></div></div>`;
     const unclassed = [...new Set(port.filter(p => !p.class).map(p => p.sym))];
     $("barbell").innerHTML =
       `<div class="split3">`
-      + block("spCur", T("inv.cut_currency"), T("inv.donut_centre"))
-      + block("spType", T("inv.cut_kind"), T("inv.donut_centre"))
-      + block("bbDonut", T("inv.cut_account"), T("inv.donut_centre"))
+      + block("spCur", T("inv.cut_currency"))
+      + block("spType", T("inv.cut_kind"))
+      + block("bbDonut", T("inv.cut_account"))
       + `</div>`
-      + (unclassed.length ? noteBox(TN("inv.unclassed", unclassed.length, {symbols: listJoin(unclassed)})) : "")
-      + (port.length ? '<div class="cap">'+T("port.pick_hint")+'</div>' : "");
+      + (unclassed.length ? noteBox(TN("inv.unclassed", unclassed.length, {symbols: listJoin(unclassed)})) : "");
     const empty = T("inv.donut_empty");
     // A slice picks the holdings in it, for the table below (2026-12-11, the maintainer: the
     // Holdings page became Portfolio's table, and the rings its filter). One pick at a time.
