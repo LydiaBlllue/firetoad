@@ -455,9 +455,11 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     var S = REC.s || {}, W0 = words || S;
     // a sentence said by its count is kept as k_one / k_many, never as k alone
     if (!o || !o.t || !(W0[o.t] || W0[o.t + '_one'] || W0[o.t + '_many'])) return en;
-    var mon = function(m){ return S['common.month_' + MKEYS[m - 1]] || m; };
+    var mon = function(m){ return S['common.month_' + MKEYS[m - 1]] || T['month_' + m] || m; };
     var val = function(k, v){
       if (typeof v === 'number') return v.toLocaleString(LROW.locale || 'en-CA');
+      // several lines in one sentence, each with its own key: the versions of one statement
+      if (Array.isArray(v)) return v.map(function(x){ return x && x.t ? recSay(x, '', today, W0) : x; }).join(W0.h_version_sep || '; ');
       if (typeof v !== 'string') return v;
       if (k === 'cat') return (REC.cat || {})[v] || v;
       // an amount as update.py's money() writes it ("$1,150", "$-48"), in this language's way
@@ -465,7 +467,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       if (a) return (a[1] || a[2] ? '\u2212' : '') + cash(Number(a[3].replace(/,/g, '') + (a[4] || '')), a[4] ? a[4].length - 1 : 0);
       var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(v);
       if (!m) return v;
-      if (m[3]) return fmtS(S['common.date_md'] || '{mon} {d}', {mon: mon(+m[2]), d: +m[3] === 1 && S['common.date_day_1'] ? fmtS(S['common.date_day_1'], {n: 1}) : +m[3]});
+      if (m[3]) return fmtS(S['common.date_md'] || T.date_md, {mon: mon(+m[2]), d: +m[3] === 1 && S['common.date_day_1'] ? fmtS(S['common.date_day_1'], {n: 1}) : +m[3]});
       return m[1] === String(today || '').slice(0, 4) ? mon(+m[2]) : fmtS(S['common.month_year_short'] || '{yy}/{mon}', {mon: mon(+m[2]), yy: m[1].slice(2)});
     };
     var v = {}; Object.keys(o).forEach(function(k){ v[k] = val(k, o[k]); });
@@ -523,7 +525,11 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       }; });
       hb.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick = function(){
         var row = b.closest('[data-held]');
-        removeFile(b, b.getAttribute('data-rm'), row.querySelector('[data-msg]'), function(){
+        var gone = b.getAttribute('data-rm');
+        removeFile(b, gone, row.querySelector('[data-msg]'), function(){
+          // one of two versions of a statement is gone: the other may be recorded now, so look again
+          var o = (res.held_t || [])[res.held.findIndex(function(h){ return h[0] === gone; })] || {};
+          if (o.t === 'h_conflict' && !written) { goTo('v2'); return; }
           row.remove(); stale = true;
           var left = hb.querySelectorAll('[data-held]').length;
           if (left) hb.querySelector('.k').textContent = fmtS(T.r_held, {n: left}); else hb.remove();
