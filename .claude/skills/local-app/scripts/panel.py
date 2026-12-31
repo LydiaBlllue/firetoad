@@ -46,7 +46,7 @@ sys.path.insert(0, os.path.join(SKILLS, "setup", "scripts"))
 import add_account  # noqa: E402  the accounts typed by hand a first statement can be attached to
 import ai  # noqa: E402  whether AI assist is on, for the first-time question and the cards
 import categories  # noqa: E402
-import confirm  # noqa: E402  INCOMING: what money in from no named sender can be
+import asks  # noqa: E402  what a question can be answered with
 import identify  # noqa: E402  which document each file in inbox/ is, by what it says
 import layout  # noqa: E402  where a register file lives
 import names as naming  # noqa: E402  what an account is called on every screen
@@ -530,18 +530,7 @@ def drop_zone(lang, st, root):
 
 # ---------------------------------------------------------------- step 4
 def choices_for(item):
-    kind = item.get("kind")
-    if kind == "fire":
-        return ["Yes", "No"]
-    if kind == "statement":
-        return list(confirm.STATEMENT)
-    if kind == "pay":
-        return list(confirm.pay.ANSWERS.get((item.get("facts") or {}).get("ask"), ()))
-    if item.get("credit"):
-        return list(confirm.INCOMING.values())
-    if kind == "merchant" or (kind == "transfer" and item.get("spent")):
-        return list(categories.CATEGORIES)
-    return []
+    return asks.choices(item.get("kind"), item.get("credit"), item.get("spent"), (item.get("facts") or {}).get("ask"))
 
 
 def money_s(v, lang=languages.BASE):
@@ -627,7 +616,7 @@ def qdata(q, lang="en", names=None, root=None):
         d = dict(it)
         d["choices"] = choices_for(it)
         if it.get("credit") and d.get("suggest"):
-            d["suggest"] = confirm.INCOMING.get(d["suggest"], d["suggest"])
+            d["suggest"] = asks.INCOMING.get(d["suggest"], d["suggest"])
         d["text"] = say(lang, it)
         # which account, said once: by its key (the import writes it beside each row's question),
         # else by the ledger a credit lands in, else by the statement's words when only one

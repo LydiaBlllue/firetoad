@@ -509,6 +509,276 @@
   "zh": "+ 非金融资产 {amount} = 净值",
   "fr": "+ {amount} en actifs non financiers = valeur nette"
  },
+ "ask.count_cat_one": {
+  "en": "{n} category to confirm",
+  "zh": "{n} 笔待确认分类",
+  "fr": "{n} catégorie à confirmer"
+ },
+ "ask.count_cat_many": {
+  "en": "{n} categories to confirm",
+  "zh": "{n} 笔待确认分类",
+  "fr": "{n} catégories à confirmer"
+ },
+ "ask.count_income_one": {
+  "en": "{n} entry to confirm",
+  "zh": "{n} 笔待确认",
+  "fr": "{n} entrée à confirmer"
+ },
+ "ask.count_income_many": {
+  "en": "{n} entries to confirm",
+  "zh": "{n} 笔待确认",
+  "fr": "{n} entrées à confirmer"
+ },
+ "ask.waiting": {
+  "en": "to confirm",
+  "zh": "待确认",
+  "fr": "à confirmer"
+ },
+ "ask.times": {
+  "en": "{n} purchases",
+  "zh": "{n} 笔",
+  "fr": "{n} achats"
+ },
+ "ask.not_counted": {
+  "en": "not counted as spending yet",
+  "zh": "暂未计入支出",
+  "fr": "pas encore compté dans les dépenses"
+ },
+ "ask.same": {
+  "en": "one answer for all {n} of the same amount",
+  "zh": "相同金额共 {n} 笔，一并确认",
+  "fr": "une réponse pour les {n} du même montant"
+ },
+ "ask.suggest": {
+  "en": "suggestion: {cat}",
+  "zh": "建议：{cat}",
+  "fr": "suggestion : {cat}"
+ },
+ "ask.suggest_ai": {
+  "en": "AI assist's suggestion: {cat}",
+  "zh": "AI 辅助的建议：{cat}",
+  "fr": "suggestion de l’assistance IA : {cat}"
+ },
+ "ask.pick": {
+  "en": "Choose",
+  "zh": "请选择",
+  "fr": "Choisir"
+ },
+ "ask.do": {
+  "en": "Confirm",
+  "zh": "确认",
+  "fr": "Confirmer"
+ },
+ "ask.done": {
+  "en": "{what} confirmed: {as}",
+  "zh": "{what}已确认：{as}",
+  "fr": "{what} : {as}, confirmé"
+ },
+ "ask.done_transfer": {
+  "en": "e-Transfer",
+  "zh": "转账",
+  "fr": "Virement"
+ },
+ "ask.done_pay": {
+  "en": "Pay",
+  "zh": "工资",
+  "fr": "Paie"
+ },
+ "ask.done_fire": {
+  "en": "FIRE goal",
+  "zh": "FIRE 目标",
+  "fr": "Objectif FIRE"
+ },
+ "ask.sent": {
+  "en": "e-Transfer sent",
+  "zh": "e-Transfer 转出",
+  "fr": "Virement Interac envoyé"
+ },
+ "ask.sent_to": {
+  "en": "e-Transfer sent to {who}",
+  "zh": "e-Transfer 转出，收款人 {who}",
+  "fr": "Virement Interac envoyé à {who}"
+ },
+ "ask.received": {
+  "en": "e-Transfer received, no sender named",
+  "zh": "收到 e-Transfer，未注明汇款人",
+  "fr": "Virement Interac reçu, sans nom d’expéditeur"
+ },
+ "ask.received_from": {
+  "en": "e-Transfer received from {who}",
+  "zh": "收到 {who} 的 e-Transfer",
+  "fr": "Virement Interac reçu de {who}"
+ },
+ "ask.account_to": {
+  "en": "To an account you haven't added ({desc})",
+  "zh": "转入尚未添加的账户（{desc}）",
+  "fr": "Vers un compte que vous n’avez pas ajouté ({desc})"
+ },
+ "ask.account_from": {
+  "en": "From an account you haven't added ({desc})",
+  "zh": "从尚未添加的账户转入（{desc}）",
+  "fr": "D’un compte que vous n’avez pas ajouté ({desc})"
+ },
+ "ask.pay_changed": {
+  "en": "Pay from {payer} went from {old} to {new}. Has your pay changed?",
+  "zh": "{payer} 的工资由 {old} 变为 {new}，工资是否已调整？",
+  "fr": "La paie de {payer} est passée de {old} à {new}. Votre paie a-t-elle changé ?"
+ },
+ "ask.pay_new": {
+  "en": "Another pay? {payer} paid {new} more than once.",
+  "zh": "是否新增一份工资？{payer} 有多笔入账，每笔 {new}。",
+  "fr": "Une autre paie ? {payer} a versé {new} plus d’une fois."
+ },
+ "ask.pay_stopped": {
+  "en": "Has pay from {payer} stopped? Nothing has come in since {date}.",
+  "zh": "{payer} 的工资是否已停发？{date}之后没有入账。",
+  "fr": "La paie de {payer} s’est-elle arrêtée ? Rien n’est arrivé depuis le {date}."
+ },
+ "ask.fire": {
+  "en": "Is retiring early (FIRE) something you are working toward?",
+  "zh": "是否以提前退休（FIRE）为目标？",
+  "fr": "Visez-vous une retraite anticipée (FIRE) ?"
+ },
+ "ask.spent_on": {
+  "en": "Spent on",
+  "zh": "消费类别",
+  "fr": "Dépensé en"
+ },
+ "ask.lent_to": {
+  "en": "Who you lent to",
+  "zh": "借款人",
+  "fr": "À qui vous avez prêté"
+ },
+ "ask.paid_to": {
+  "en": "Paid to (optional)",
+  "zh": "收款方（选填）",
+  "fr": "Payé à (facultatif)"
+ },
+ "ask.stub_next": {
+  "en": "Add the pay stub with next month's statements; the import reads both.",
+  "zh": "请将工资单与下月对账单一并添加，导入时会一起读取。",
+  "fr": "Ajoutez le bulletin avec les relevés du mois prochain ; l’importation lira les deux."
+ },
+ "ask.net": {
+  "en": "Net {net}",
+  "zh": "实发 {net}",
+  "fr": "Net {net}"
+ },
+ "ask.net_off": {
+  "en": "Gross less the deductions is {net}, not the {paid} you were paid. Please check.",
+  "zh": "税前减去扣款为 {net}，与入账的 {paid} 不符，请核对。",
+  "fr": "Le brut moins les retenues donne {net}, et non les {paid} reçus. Vérifiez les montants."
+ },
+ "ask.part_gross": {
+  "en": "Gross",
+  "zh": "税前",
+  "fr": "Brut"
+ },
+ "ask.part_tax": {
+  "en": "Income tax",
+  "zh": "所得税",
+  "fr": "Impôt sur le revenu"
+ },
+ "ask.part_cpp": {
+  "en": "CPP",
+  "zh": "CPP",
+  "fr": "RPC"
+ },
+ "ask.part_ei": {
+  "en": "EI",
+  "zh": "EI",
+  "fr": "AE"
+ },
+ "ask.part_pension": {
+  "en": "Pension or RRSP",
+  "zh": "养老金或 RRSP",
+  "fr": "Régime de retraite ou REER"
+ },
+ "ask.part_other": {
+  "en": "Other deductions",
+  "zh": "其他扣款",
+  "fr": "Autres retenues"
+ },
+ "ask.opt_transfer": {
+  "en": "My own account",
+  "zh": "本人账户",
+  "fr": "Mon propre compte"
+ },
+ "ask.opt_lent": {
+  "en": "Lent",
+  "zh": "借出",
+  "fr": "Prêté"
+ },
+ "ask.opt_not_sure": {
+  "en": "Not sure",
+  "zh": "不确定",
+  "fr": "Je ne sais pas"
+ },
+ "ask.opt_pay": {
+  "en": "Pay",
+  "zh": "工资",
+  "fr": "Salaire"
+ },
+ "ask.opt_family_or_gift": {
+  "en": "Family or gift",
+  "zh": "家人或礼物",
+  "fr": "Famille ou cadeau"
+ },
+ "ask.opt_other_income": {
+  "en": "Other income",
+  "zh": "其他收入",
+  "fr": "Autre revenu"
+ },
+ "ask.opt_own_money": {
+  "en": "Own money",
+  "zh": "本人资金",
+  "fr": "Mon propre argent"
+ },
+ "ask.opt_paid_back": {
+  "en": "Paid back",
+  "zh": "还款",
+  "fr": "Remboursement"
+ },
+ "ask.opt_yes": {
+  "en": "Yes",
+  "zh": "是",
+  "fr": "Oui"
+ },
+ "ask.opt_no": {
+  "en": "No",
+  "zh": "否",
+  "fr": "Non"
+ },
+ "ask.opt_stub": {
+  "en": "Add the new pay stub",
+  "zh": "添加新工资单",
+  "fr": "Ajouter le nouveau bulletin"
+ },
+ "ask.opt_typed": {
+  "en": "Type the amounts",
+  "zh": "手动录入",
+  "fr": "Saisir les montants"
+ },
+ "ask.opt_once": {
+  "en": "No, only once",
+  "zh": "否，仅一次",
+  "fr": "Non, une seule fois"
+ },
+ "ask.opt_notpay": {
+  "en": "Not pay",
+  "zh": "不是工资",
+  "fr": "Pas une paie"
+ },
+ "ask.opt_stopped": {
+  "en": "Stopped",
+  "zh": "已停发",
+  "fr": "Arrêtée"
+ },
+ "ask.opt_still": {
+  "en": "Still paid",
+  "zh": "仍在发放",
+  "fr": "Toujours versée"
+ },
  "usual.line": {
   "en": "monthly average {amount}",
   "zh": "月均支出 {amount}",

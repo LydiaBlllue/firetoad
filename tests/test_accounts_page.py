@@ -208,7 +208,7 @@ class TheStatementsMoved(unittest.TestCase):
         self.assertNotIn('data-pg="src"', PAGE)
         self.assertNotIn('{k:"src"', PAGE)
         self.assertIn('src:"acct"', PAGE)                                    # an old link opens Accounts
-        self.assertIn('setPage("acct"); };', PAGE)                            # and so do the header's dates
+        self.assertRegex(PAGE, r'setPage\("acct"\);\s*\};')                   # and so do the header's dates
         self.assertNotIn("nav.src", WORDS)
 
     def test_no_table_folds(self):
