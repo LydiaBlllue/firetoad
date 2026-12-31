@@ -196,7 +196,7 @@ def markers(ws, name):
     2026-12-30 (the tool's README no longer carries them)."""
     import re as _re
     p, src = os.path.join(ws, name), os.path.join(TOOL, "docs", "how-it-works.md")
-    if not os.path.exists(p):
+    if not os.path.exists(p) or not os.path.exists(src):   # numbers in a README never stop a conversion
         return False
     tool = open(src, encoding="utf-8").read()
     t0 = t = open(p, encoding="utf-8").read()

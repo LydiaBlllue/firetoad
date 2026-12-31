@@ -291,6 +291,9 @@ def refresh_tool(ws):
             rc = sync.main(["sync.py", ws])
     except SystemExit as e:
         rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+    except Exception as e:  # noqa: BLE001  the copy is the chat's: failing to update it never stops the app
+        out.write(f"  ✗ {type(e).__name__}: {e}\n")
+        rc = 1
     return rc or 0, out.getvalue()
 
 
@@ -473,7 +476,7 @@ def main(argv):
         rc, out = refresh_tool(root)
         tool = tool_state(root)
         if tool["state"] != "same":
-            slog.error("%s: the folder's copy could not be updated (exit %s)", applog.code("update", "STOPPED"), rc)
+            slog.error("%s: the folder's copy could not be updated (exit %s): %s", applog.code("update", "STOPPED"), rc, " ".join(out.split())[-300:])
     elif tool["state"] != "same":
         slog.info("the folder's copy of the tool: %s", tool["state"])
     s = load_settings()
