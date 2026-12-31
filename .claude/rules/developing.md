@@ -244,7 +244,9 @@ rebuild.py writes from `rates.json`; no page code names a currency as home (S13)
 Contracts that let the prose be reworded or translated without silencing a checker:
 
 - `DESIGN.md`: `<!-- LINT:PAGES pages=N sections=M -->`
-- `README.md` and `README.zh.md` (each checked): `<!-- LINT:NAV main=P/S minwidth=W -->`, the sidebar list read from the `·`
+- `docs/how-it-works.md` and `docs/zh/how-it-works.md` (each checked; until 2026-12-30 the
+  READMEs, and a user's README that still carries them is checked the same, and kept current by
+  `tools/sync.py`): `<!-- LINT:NAV main=P/S minwidth=W -->`, the sidebar list read from the `·`
   lines that follow it; `<!-- LINT:FAULTS n=N -->` for the selftest (S6 reads the real number
   out of `selftest.py`)
 - this file (above): `<!-- LINT:CONSTS n=N -->` (S7 reads the real number and the names out of
@@ -295,7 +297,7 @@ python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
   itself, never from disk. Needs
   `pip3 install --user playwright && python3 -m playwright install chromium`.
 - `selftest.py` — the checker of the checkers. It plants specific faults in a copy of the
-  workspace and asserts the matching rule fires for each; the count is in README's `LINT:FAULTS`.
+  workspace and asserts the matching rule fires for each; the count is in `docs/how-it-works.md`'s `LINT:FAULTS`.
 
 
 ## What has already gone wrong, for the tool

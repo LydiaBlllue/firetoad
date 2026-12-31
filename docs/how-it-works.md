@@ -59,9 +59,10 @@ line, and a fifth checks the checkers:
   against sections, this README against the real pages.
 - **Does it actually draw** — a headless browser opens every page at three widths and looks for
   anything that failed to render.
-- **Are the checkers still checking** — a selftest plants 62 specific faults in a copy of the
+- **Are the checkers still checking** — a selftest plants 91 specific faults in a copy of the
   workspace and asserts each one is caught. It exists because a checker once linted an empty
   folder and reported success.
+  <!-- LINT:FAULTS n=91 -->
 
 A clean run is silent. Anything else is a numbered finding, grouped by what went wrong.
 
@@ -134,7 +135,8 @@ the templates and the governing documents into it and touches nothing that is yo
 tool's data shape moves ahead of your folder, `tools/migrate.py <workspace>` brings the folder
 up one step at a time.
 
-The page is 17 pages in 4 sidebar groups —
-Home · Get started · Set a goal · Stay on track · After FIRE · Glossary
+<!-- LINT:NAV main=13/4 minwidth=800 -->
+The page is 13 pages in 4 sidebar groups —
+Home · Get started · Set a goal · Stay on track · After FIRE · Glossary · Settings
 — desktop only, at least 800px wide.
 </details>

@@ -1,6 +1,6 @@
 # Supported banks and brokers
 
-Which files FIRE Toad reads, institution by institution. Every file has to reconcile before it is let in: a statement to the totals it prints, an OFX download to the bank's own balance, a CSV to its balances or to the balance your app shows.
+The files FIRE Toad reads from each bank and broker. Every file has to reconcile before it is let in.
 
 ## Which to use
 
@@ -30,15 +30,15 @@ Which files FIRE Toad reads, institution by institution. Every file has to recon
 |---|:---:|:---:|:---:|
 | [Wealthsimple](#wealthsimple) | ✓ | ✓ | — |
 | [Interactive Brokers](#interactive-brokers) | — | — | ○ |
-| [Questrade](#questrade) | — | — | — |
-| [RBC Direct Investing](#rbc-direct-investing) | — | — | — |
-| [TD Direct Investing](#td-direct-investing) | — | — | — |
-| [BMO InvestorLine](#bmo-investorline) | — | — | — |
-| [CIBC Investor's Edge](#cibc-investors-edge) | — | — | — |
-| [Scotia iTRADE](#scotia-itrade) | — | — | — |
-| [National Bank Direct Brokerage](#national-bank-direct-brokerage) | — | — | — |
-| [Qtrade](#qtrade) | — | — | — |
-| [Any other broker](#any-other-broker) | — | — | — |
+| [Questrade](#other-brokers) | — | — | — |
+| [RBC Direct Investing](#other-brokers) | — | — | — |
+| [TD Direct Investing](#other-brokers) | — | — | — |
+| [BMO InvestorLine](#other-brokers) | — | — | — |
+| [CIBC Investor's Edge](#other-brokers) | — | — | — |
+| [Scotia iTRADE](#other-brokers) | — | — | — |
+| [National Bank Direct Brokerage](#other-brokers) | — | — | — |
+| [Qtrade](#other-brokers) | — | — | — |
+| [Any other broker](#other-brokers) | — | — | — |
 
 ✓ read here from a real file and reconciled · ○ should work, not yet confirmed on a real file · ✗ not read · — no reader here (a PDF statement can still be read by Claude, by hand)
 
@@ -127,40 +127,8 @@ Which files FIRE Toad reads, institution by institution. Every file has to recon
 
 - ○ Activity statement (CSV) · Individual, TFSA, RRSP: Portal → Performance & Reports → Statements → Activity → the month → CSV → Download — One file per account for holdings and every movement of money; it is checked against the sums it prints. Read on a real statement of an account holding cash; positions, trades and dividends are read from IBKR's guide and not yet seen.
 
-### Questrade
+### Other brokers
 
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
+Questrade, RBC Direct Investing, TD Direct Investing, BMO InvestorLine, CIBC Investor's Edge, Scotia iTRADE, National Bank Direct Brokerage, Qtrade and any other broker.
 
-### RBC Direct Investing
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
-### TD Direct Investing
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
-### BMO InvestorLine
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
-### CIBC Investor's Edge
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
-### Scotia iTRADE
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
-### National Bank Direct Brokerage
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
-### Qtrade
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
-### Any other broker
-
-**Recommended**: No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. It counts in net worth; the Investing pages do not show what it holds.
-
-*This page is written from the tool's own table (`parsers/support.py`); a status changes only when a real file has been read.*
+**Recommended**: No reader yet. **Balance only**: once a month, type in the account's total from the broker's app or website during the monthly import. It counts in net worth; the Investing pages do not show what the account holds.

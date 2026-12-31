@@ -88,33 +88,29 @@ EN = dict(
     name="FIRE Toad",
     nav=[("#setup", "Setting up"), ("#banks", "Banks"), ("path/", "FIRE questions"), ("#faq", "FAQ")],
     h1="How many years until work is optional?",
-    lede=("FIRE Toad is a Mac app. It reads your bank statements and tells you how many years until financial "
-          "independence. No bank login."),
+    lede="FIRE Toad reads your bank statements and works it out on your Mac. Free, with no bank login.",
     demo="Try the live demo", get="Free download for Mac",
     download=("Apple silicon", "macOS 11 or later"), download_intel=("Intel", "macOS 10.15 or later"),
     mine="Your Mac",
     mac=("Which Mac do I have?", "Open the Apple menu, then About This Mac. A line that says Chip means "
          "Apple silicon. A line that says Processor means Intel."),
-    phone=("For now, FIRE Toad is a download for Mac only.", "There is no phone or Windows version. "
-           "The live demo opens in any computer's browser; on a phone it is too narrow and scrolls sideways.",
+    phone=("FIRE Toad is for Mac only.", "Open the live demo on a computer: a phone is too narrow for it.",
            "Send yourself the link", "Link copied", "Open the demo anyway",
            "Paste it into a message or an email to yourself, then open it on your Mac."),
     hero_img="crop-fire.png", hero_full="fire.png", hero_video="hero-fire.mp4", video=("Pause the video", "Play the video"), hero_alt="The FIRE page: how many years to financial independence, and what investing more each month changes",
+    # One point (2026-12-30, the maintainer chose "乙" from the copy review): "No bank login" and "AI
+    # assist" each had a point here and were said again further down the page.
     points=[("Years, not just a budget.", "Worked out from what you really invest, with your TFSA, RRSP, FHSA, "
-             "CPP and OAS counted."),
-            ("No bank login.", "You download your statements and the app reads them on your computer. "
-                               "There's no account to create."),
-            ("AI assist, if you want it.", "It's off until you turn it on. Then only shop names are sent, "
-             "and you still choose the category.")],
+             "CPP and OAS counted.")],
     setup_lab="The first time", setup_h="Set up in 20–30 minutes", setup_img="setup",
-    setup=[("Enter your details", "Start with your name. The year you were born is optional.",
+    # (title, words, picture number, the picture's words): three steps, since dropping the files and
+    # checking what they filled in are one step (2026-12-30); the picture numbers are tools/demo.py's.
+    setup=[("Enter your details", "Start with your name. The year you were born is optional.", 1,
             "In the app: the first screen, with a name and a year of birth typed in"),
            ("Bring 1–3 months", "Download your last one to three months of statements and drop them in. "
-            "The app drafts your accounts from them.",
-            "In the app: the files dropped in, and three accounts drafted from them"),
-           ("Check what it filled in", "The app fills in the rest from your files. Change only what's wrong.",
+            "The app fills in your accounts from them; change only what's wrong.", 3,
             "In the app: each account filled in, with its balance and what it is for"),
-           ("Build your page", "Press Build it, then categorize the shops it couldn't place.",
+           ("Build your page", "Press Build it, then categorize the shops the app couldn't place.", 4,
             "In the app: everything you set, checked once before the page is built")],
     how_lab="A month with the app", how_h="Once a month, three things to do",
     steps=[("Get your files", "Download last month's statements from your bank. The app tells you which are still missing.",
@@ -128,13 +124,13 @@ EN = dict(
     then_alt="In the app: what changed, with the net worth before and after",
     panel="panel",
     ai_lab="AI assist — optional", ai_h="A shop it doesn't know? AI suggests, you choose.",
-    ai=[("Suggests, never decides", "A shop the app has never seen comes with a suggested category, marked as "
-         "AI assist's. You still tap the answer.",
+    ai=[("Every suggestion is marked", "A shop the app has never seen comes with a suggested category, marked as "
+         "AI assist's. AI assist is off until you turn it on.",
          "ai-card.png", "A card in the panel: AI assist's suggestion is the first button"),
         ("Your AI, and you see what it got", "Use Claude, ChatGPT, DeepSeek, or Ollama on your Mac. Only shop names "
          "go out, never an amount, a date or an account. Settings lists every name sent.",
          "ai-settings.png", "Settings, AI assist: the service, the key, how often it was asked, what was sent")],
-    q_lab="What it tells you",
+    q_lab="What it tells you", q_h="Answered from your own statements",
     qs=[("Where do I stand?", "Your net worth across every account and currency.",
          "crop-home.png", "Home: net worth, years to financial independence, this month's investing and spending"),
         ("Where did my money go?", "Your year by category and by month.",
@@ -147,7 +143,7 @@ EN = dict(
     road_more="See all FIRE questions →",
     banks_lab="Banks it reads", banks_h="Straight from your bank's own files",
     banks=[("Read directly", ["RBC · PDF", "BMO · PDF", "Wealthsimple · exports"]),
-           ("Via an OFX or QFX download", ["TD", "Scotiabank", "CIBC", "Tangerine", "most other banks"]),
+           ("Via an OFX or QFX download (the Quicken or Money option)", ["TD", "Scotiabank", "CIBC", "Tangerine", "most other banks"]),
            ("Anything else", "Type in the balance once a month, from your bank's app.")],
     banks_more="See every bank and broker →", banks_doc="docs/banks.md",
     # "Contact us" (2026-11-28, the maintainer; "Tell us" until the same day): an email to hello@firetoad.app, which forwards to her; the
@@ -155,12 +151,13 @@ EN = dict(
     banks_tell=("Your bank isn't listed, or FIRE Toad can't read your file? ", "Contact us", " and say which bank."),
     foot_tell="Contact us: " + TELL,
     install_more="Install guide →", install_doc="docs/install.md",
-    # the words that open the code, where the page says it is open: "anyone can check" is a promise
-    code_links=["open source", "anyone can check"],
+    # the words that open the code, where the page says it is open: "the code is public" is a promise
+    code_links=["open source", "the code is public"],
+    # the words in the FAQ that open Privacy & Terms (2026-12-30: the privacy answer is the promise,
+    # one sentence and this link, as everywhere else)
+    privacy_link="Privacy & Terms",
     faq_lab="Questions", faq_h="Before you try it",
-    faq=[("Is it free?", "Yes — free and open source (MIT), with nothing to subscribe to. There's no "
-          "company server behind it: the app runs on your Mac, so there's no account and nothing of "
-          "yours to sell. The code is public, so anyone can check."),
+    faq=[("Is it free?", "Yes. FIRE Toad is open source (MIT), with nothing to subscribe to, and the code is public."),
          ("I already track my money in a spreadsheet. Why switch?", "Keep it if it works for you. "
           "FIRE Toad does the parts a spreadsheet leaves to you — typing in every row, sorting it into "
           "categories, checking it against the bank — and draws the charts. Everything it keeps is "
@@ -168,28 +165,20 @@ EN = dict(
          ("Does it connect to my bank?", "No. Once a month you sign in to your bank as usual and "
           "download your statements. FIRE Toad never signs in, so it never makes you log in again — "
           "and it never sees your bank password."),
-         ("Do I have to categorize everything myself?", "Mostly, no. Once you've categorized a shop, "
-          "it stays that way. Only a shop it hasn't seen before is asked — one tap, with common "
-          "Canadian chains already filled in for you to confirm. \"Not sure\" is an answer too. Turn on "
-          "AI assist and the rest come with a suggestion as well."),
-         ("Where does my data live?", "In a folder on your Mac: plain CSV and JSON files, plus one web page. "
+         ("Do I have to categorize everything myself?", "Mostly, no: a shop you've categorized once stays "
+          "that way. Only a shop seen for the first time is asked, with one tap, and common Canadian chains "
+          "are already filled in. With AI assist on, the rest come with a suggestion too."),
+         ("Where does my data live?", "In a folder on your Mac, as plain CSV and JSON files you back up yourself. "
           "FIRE Toad never sends your financial data to anyone. The only exception is if you turn on "
           "AI assist and choose an online AI. Then your shop names are sent to it. If the AI runs "
-          "on your own computer, nothing is sent. The app also updates itself and counts, "
-          "anonymously, how many people use it; you can turn both off in Settings. Everything it sends is "
-          "on the Privacy & Terms page, linked at the bottom of this page. Backing up the folder is up to you."),
+          "on your own computer, nothing is sent. Everything else the app sends is in Privacy & Terms."),
          ("I'm not planning to retire early. Is it for me?", "Yes. Without a goal, it's your spending, what "
           "you keep each month, and how long your savings would last without a paycheque. The years to "
           "financial independence are there when you want them."),
-         ("Which computers does it run on?", "A Mac: one download for Apple silicon (macOS 11 or later), "
-          "one for Intel (macOS 10.15 or later). To check which you have: Apple menu → About This Mac, "
-          "the Chip or Processor line. There is no Windows download yet; there it runs from Python "
-          "(python3 app.py)."),
+         ("Which computers does it run on?", "A Mac with Apple silicon (macOS 11 or later) or with Intel "
+          "(macOS 10.15 or later). There is no Windows or phone version yet."),
          ("Is the download safe?", "It is signed and notarised by Apple, which means Apple has checked it "
-          "for known malware. macOS asks only once whether to open it."),
-         ("My bank isn't on the list.", "Download your transactions as OFX or QFX (the Quicken or "
-          "Money option) — most Canadian banks offer it. If yours doesn't, use a CSV, or type in the "
-          "balance once a month.")],
+          "for known malware. macOS asks only once whether to open it.")],
     end_h="Try it on sample data first.",
     foot=[("privacy/", "Privacy & Terms"), (GH, "FIRE Toad on GitHub"), (GH + "/blob/main/docs/install.md", "Install guide")],
 )
@@ -202,88 +191,79 @@ ZH = dict(
     name="FIRE蛙 FIRE Toad",
     nav=[("#setup", "建账"), ("#banks", "支持的银行"), ("path/", "FIRE 问答"), ("#faq", "常见问题")],
     h1="离财务自由，还有几年？",
-    lede="FIRE蛙是一个 Mac app。它读你的银行对账单，算出你离财务自由还有几年。不用连接银行。",
+    lede="FIRE蛙读你的银行对账单，在你的 Mac 上替你算出来。免费，不用连接银行。",
     demo="看在线演示", get="免费下载 Mac 版",
     download=("Apple 芯片", "macOS 11 及以上"), download_intel=("Intel 芯片", "macOS 10.15 及以上"),
     mine="你的 Mac",
     mac=("我的 Mac 是哪种？", "点左上角苹果菜单，再点「关于本机」。有「芯片」那一行的是 Apple 芯片，"
          "有「处理器」那一行的是 Intel。"),
-    phone=("目前只支持 Mac 下载。", "目前没有手机版和 Windows 版。在线演示用任何电脑的浏览器都能看；手机屏幕太窄，要左右滑动。",
+    phone=("FIRE蛙目前只有 Mac 版。", "在线演示请在电脑上打开，手机屏幕太窄。",
            "把链接发给自己", "链接已复制", "仍在手机上看演示",
            "粘贴到微信或邮件里发给自己，再在 Mac 上打开。"),
     hero_img="crop-fire-zh.png", hero_full="fire-zh.png", hero_video="hero-fire-zh.mp4", video=("暂停视频", "播放视频"), hero_alt="FIRE 页：还要几年财务自由，每月多投一点会怎样",
-    points=[("不只记账，还算出你还要工作几年。", "按你每月实际投资的金额计算，TFSA、RRSP、FHSA、CPP 和 OAS 都计入。"),
-            ("不用连接银行。", "你自己下载对账单，FIRE蛙在你的电脑上读取，不用注册账号。"),
-            ("你想用的话，可以开启 AI 辅助。", "AI 辅助默认关闭。开启以后只发商户名字，分类由你决定。")],
+    points=[("不只记账，还算出你还要工作几年。", "按你每月实际投资的金额计算，TFSA、RRSP、FHSA、CPP 和 OAS 都计入。")],
     setup_lab="第一次使用", setup_h="建账需要 20–30 分钟", setup_img="setup-zh",
-    setup=[("填写你的基本信息", "你先填名字。出生年可以不填。",
+    setup=[("填写你的基本信息", "先填名字。出生年可以不填。", 1,
             "app 里：建账的第一屏，填好了名字和出生年"),
-           ("准备最近 1–3 个月的文件", "你从网银下载最近一到三个月的对账单，拖进 app。它根据这些文件为你建好账户。",
-            "app 里：拖进来的文件，和据此起好的三个账户"),
-           ("核对它填好的内容", "它根据你的文件把后面的内容填好，你只需要改不对的地方。",
+           ("准备最近 1–3 个月的文件", "从网银下载最近一到三个月的对账单，拖进 app。app 根据这些文件填好账户，只需改不对的地方。", 3,
             "app 里：每个账户都已填好，带余额和用途"),
-           ("生成你的页面", "你点「开始生成」，再给它认不出的商户归类。",
+           ("生成你的页面", "点「开始生成」，再给 app 认不出的商户归类。", 4,
             "app 里：生成之前，把你定的都核对一遍")],
     how_lab="每月怎么用", how_h="每个月，你只做三件事",
-    steps=[("下载对账单", "你从网银下载上个月的对账单。app 提醒你还缺哪几份。",
+    steps=[("下载对账单", "从网银下载上个月的对账单。app 会提醒还缺哪几份。",
             "app 里：每个账户还差什么，文件夹里已经有哪些文件"),
-           ("导入文件", "你把文件拖进 app，点「导入」。文件在你的 Mac 上读取，不上传。",
+           ("导入文件", "把文件拖进 app，点「导入」。文件在你的 Mac 上读取，不上传。",
             "app 里：写进去之前，先告诉你会加进来什么"),
-           ("给交易归类", "你回答只有你知道的事，比如第一次出现的商户属于哪一类。有的月份它一个问题都不问。",
+           ("给交易归类", "回答只有你知道的事，比如第一次出现的商户属于哪一类。有的月份一个问题都没有。",
             "app 里：一次只问一件事，这里是一笔没写付款人的 e-Transfer")],
-    then_h="然后", then_p="你的总览页多出新的一个月，你能看到这个月花了多少、净值变了多少。",
+    then_h="然后", then_p="总览页多出新的一个月：这个月花了多少，净值变了多少。",
     then_alt="app 里：这次改了什么，净值前后各是多少",
     panel="panel-zh",
     ai_lab="AI 辅助（可选）", ai_h="遇到不认识的商户，AI 给出建议，由你来选。",
-    ai=[("AI 只提建议，不替你决定", "第一次出现的商户会带一个建议的类别，上面标明它来自 AI 辅助。选哪一类仍由你自己点。",
+    ai=[("每个建议都标明来源", "第一次出现的商户会带一个建议的类别，并标明来自 AI 辅助。AI 辅助默认关闭，由你决定是否开启。",
          "ai-card-zh.png", "面板里的一张卡片：AI 辅助的建议是第一个按钮"),
         ("你用自己的 AI，也能看到发出去的每一项", "你可以用 Claude、ChatGPT、DeepSeek，或 Mac 上的 Ollama。"
          "FIRE蛙只发商户名字，从不发金额、日期和账户。设置页列出发过的每一个名字。",
          "ai-settings-zh.png", "设置里的 AI 辅助：服务、密钥、问过几次、发了什么")],
-    q_lab="它能回答这些问题",
-    qs=[("我现在的净值是多少？", "这一页把你所有账户、所有币种的钱合成一个净值。",
+    q_lab="FIRE蛙能回答的问题", q_h="答案都来自你自己的对账单",
+    qs=[("我现在的净值是多少？", "所有账户、所有币种的钱合成一个净值。",
          "crop-home-zh.png", "首页：净值、还要几年财务自由、这个月的投资和支出"),
-        ("我的钱都花到哪里了？", "这一页按分类和月份列出你一整年的支出。",
+        ("我的钱都花到哪里了？", "按分类和月份列出你一整年的支出。",
          "crop-year-zh.png", "这一年：按分类的支出和值得注意的地方"),
-        ("我的投资怎么分布？", "这一页按币种、资产类别和账户列出你的投资。",
+        ("我的投资怎么分布？", "按币种、资产类别和账户列出你的投资。",
          "crop-port-zh.png", "投资组合：按币种、资产类别和账户"),
-        ("我的对账单都齐了吗？", "这一页列出你的每个账户；打开一个，就能看到它哪些月份的对账单还缺。",
+        ("我的对账单都齐了吗？", "列出你的每个账户。打开一个账户，就能看到哪些月份的对账单还缺。",
          "crop-src-zh.png", "账户：每个账户的对账单，每月到了就是一个点")],
-    road_lab="FIRE 问答", road_h="走向财务自由之前，你要先弄懂几个问题",
+    road_lab="FIRE 问答", road_h="走向财务自由的路上要弄懂的问题",
     road_more="查看全部 FIRE 问答 →",
-    banks_lab="支持哪些银行", banks_h="FIRE蛙直接读银行给你的文件",
+    banks_lab="支持哪些银行", banks_h="直接读取银行自己的文件",
     banks=[("直接读取", ["RBC 的 PDF 对账单", "BMO 的 PDF 对账单", "Wealthsimple 的导出文件"]),
-           ("需要先下载成 OFX 或 QFX 格式", ["TD", "Scotiabank", "CIBC", "Tangerine", "其他大多数银行"]),
+           ("下载成 OFX 或 QFX 格式（网银里的 Quicken 或 Money 选项）", ["TD", "Scotiabank", "CIBC", "Tangerine", "其他大多数银行"]),
            ("其他", "你每月在银行 app 里看一次余额，手动填进 FIRE蛙。")],
     banks_more="查看所有银行和券商 →", banks_doc="docs/zh/banks.md",
     banks_tell=("你的银行不在列表里，或者 FIRE蛙读不了你的文件？请", "联系我们", "，并注明是哪家银行。"),
     foot_tell="联系我们：" + TELL,
     install_more="查看安装说明 →", install_doc="docs/zh/install.md",
-    code_links=["开源", "谁都可以检查"],
-    faq_lab="常见问题", faq_h="试用之前，你可能想知道这些",
-    faq=[("FIRE蛙免费吗？", "FIRE蛙免费、开源（MIT 许可），不用订阅。它背后没有公司的服务器：app 在你的 Mac 上运行，"
-          "你不用注册，所以没有人能拿你的数据去卖。代码是公开的，谁都可以检查。"),
+    code_links=["开源", "代码公开"],
+    privacy_link="隐私与条款",
+    faq_lab="常见问题", faq_h="试用之前",
+    faq=[("FIRE蛙免费吗？", "免费。FIRE蛙开源（MIT 许可），不用订阅，代码公开。"),
          ("我已经在用表格记账了，为什么要换？", "表格用得顺手，你就继续用。表格里要你亲手做的事，FIRE蛙替你做："
           "逐行录入、逐笔分类、与银行对账。图表它也替你画好。它把数据存成普通的 CSV 文件，你的表格照样能打开。"),
          ("FIRE蛙需要连接我的银行吗？", "不需要。你每月像平时一样登录网银、下载对账单。FIRE蛙从不登录你的银行，"
           "所以它不会让你反复验证身份，也永远拿不到你的银行密码。"),
-         ("每笔交易都要我自己分类吗？", "基本不用。你给一个商户归过一次类，以后它的交易都自动归到同一类。"
-          "FIRE蛙只在商户第一次出现时问你，你点一下就行。常见的加拿大连锁店已经预先填好，你确认即可。"
-          "你也可以选「不确定」。你开启 AI 辅助的话，其余的商户也会带一个建议。"),
-         ("我的数据存在哪里？", "你的数据存在你 Mac 上的一个文件夹里，是普通的 CSV、JSON 文件和一个网页。FIRE蛙不会把你的财务数据"
+         ("每笔交易都要我自己分类吗？", "基本不用：一个商户归过一次类，以后就自动归到同一类。"
+          "只有第一次出现的商户才会问你，点一下即可，常见的加拿大连锁店已经预先填好。"
+          "开启 AI 辅助后，其余商户也会带一个建议。"),
+         ("我的数据存在哪里？", "存在你 Mac 上的一个文件夹里，是普通的 CSV 和 JSON 文件，需要你自己备份。FIRE蛙不会把你的财务数据"
           "发给任何人。只有一种情况例外：你自己开了 AI 辅助，而且用的是网上的 AI。这时商户名字会发给它。"
-          "如果 AI 装在你自己的电脑上，就什么都不会发出去。app 还会自动安装新版本，并匿名统计有多少人在用，这两项都可以在设置里关闭。"
-          "app 发送的全部内容，写在本页底部的「隐私与条款」里。这个文件夹需要你自己备份。"),
-         ("我没打算提前退休，也能用吗？", "能。你不设目标的时候，FIRE蛙告诉你每月花了多少、存下多少，以及没有工资时存款能用多久。"
-          "你想知道还要工作几年才能财务自由的时候，可以随时开启 FIRE 跟踪。"),
-         ("FIRE蛙能在哪些电脑上用？", "FIRE蛙能在 Mac 上用。Apple 芯片的 Mac 用一个安装包，需要 macOS 11 及以上；"
-          "Intel 芯片的 Mac 用另一个安装包，需要 macOS 10.15 及以上。要查你的 Mac 是哪种，请点左上角的苹果菜单，"
-          "再点「关于本机」，看里面是「芯片」还是「处理器」那一行。Windows 目前没有安装包，"
-          "会用 Python 的人可以用 python3 app.py 运行。"),
+          "如果 AI 装在你自己的电脑上，就什么都不会发出去。app 发送的其他内容，见隐私与条款。"),
+         ("我没打算提前退休，也能用吗？", "能。不设目标，FIRE蛙也会告诉你每月花了多少、存下多少，以及没有工资时存款能用多久。"
+          "离财务自由还有几年，想看的时候随时可以看。"),
+         ("FIRE蛙能在哪些电脑上用？", "Apple 芯片的 Mac 需要 macOS 11 及以上，Intel 芯片的 Mac 需要 macOS 10.15 及以上。"
+          "暂无 Windows 版和手机版。"),
          ("下载的安装包安全吗？", "安装包经过 Apple 签名和公证，也就是 Apple 检查过里面没有已知的恶意软件。"
-          "你第一次打开时，macOS 只会问一次是否打开。"),
-         ("我的银行不在列表里怎么办？", "你可以把交易记录下载成 OFX 或 QFX 格式，在网银里选 Quicken 或 Money 那一项，"
-          "加拿大大多数银行都支持。如果你的银行不支持，你也可以用 CSV 文件，或者每月手动填一次余额。")],
+          "你第一次打开时，macOS 只会问一次是否打开。")],
     end_h="你可以先用示例数据试一试。",
     foot=[("privacy/", "隐私与条款"), (GH, "FIRE蛙的 GitHub"), (GH + "/blob/main/docs/zh/install.md", "安装说明")],
 )
@@ -334,9 +314,6 @@ a { color:inherit; }
 .hero { padding:56px 0 48px; }
 .peek { position:relative; margin-top:40px; }
 .peek .pic { display:block; text-decoration:none; color:inherit; }
-.peek .go { position:absolute; top:27%; right:5%; box-shadow:inset 0 0 0 1px var(--grid), 0 2px 4px rgba(46,44,41,.08), 0 10px 24px -6px rgba(46,44,41,.22); }
-.peek:hover .go { background:var(--pill); }
-@media (max-width:1099px) { .peek .go { top:12%; } }   /* the cropped card: above its bar, where the row is empty */
 .peek picture, .peek img { display:block; width:100%; height:auto; }
 /* The top video (2026-12-04, user 001): the same window, the pointer dragging "Invest more each month"
    and the line moving with it; recorded by tools/demo.py at every release, its first and last frame
@@ -357,7 +334,7 @@ a { color:inherit; }
 }
 h1 { font-size:clamp(32px,3.8vw,50px); line-height:1.08; letter-spacing:-.03em; margin:0 0 20px; text-wrap:balance; }
 :lang(zh) h1, :lang(zh-CN) h1 { letter-spacing:0; line-height:1.25; }
-.lede { color:var(--ink-2); font-size:18px; margin:0 0 26px; max-width:34em; }
+.lede { color:var(--ink-2); font-size:18px; margin:0 0 26px; max-width:34em; text-wrap:pretty; }
 .actions { display:flex; flex-wrap:wrap; gap:10px; }
 .btn { display:inline-block; border-radius:999px; padding:12px 18px; font-size:16px; font-weight:600; text-decoration:none;
        transition:background .15s, box-shadow .15s, transform .1s; }
@@ -408,7 +385,6 @@ details.mac p { margin:8px 0 0; }
   .hero > div:not(.peek) > * { order:3; }
   .hero > div:not(.peek) > h1 { order:1; }
   .hero .peek { order:2; margin:0 0 22px; pointer-events:none; }
-  .peek .go { display:none; }
   .hero .lede { margin:0; }
 }
 .shot { margin:0; background:var(--page); border:1px solid var(--border); border-radius:14px; overflow:hidden;
@@ -424,6 +400,10 @@ details.mac p { margin:8px 0 0; }
 .points li { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
 .points b { display:block; font-size:17px; margin-bottom:6px; }
 .points span { color:var(--ink-2); font-size:15px; }
+/* One point (2026-12-30): one band across the page, its title and its line side by side. */
+.points:has(> li:only-child) { grid-template-columns:1fr; }
+.points li:only-child { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; }
+.points li:only-child b { margin:0; }
 section { padding:72px 0 0; scroll-margin-top:60px; }
 h2 { font-size:clamp(24px,3vw,32px); letter-spacing:-.015em; line-height:1.2; margin:0 0 28px; }
 /* Once a month, three things to do (2026-11-17, user 001): one step a row, then the result, which asks
@@ -537,6 +517,11 @@ def page(t, base):
         """The words that say the code is open link to it, once, where they are said."""
         w = html.escape(t["code_links"][k])
         return text.replace(w, f'<a href="{GH}">{w}</a>', 1)
+
+    def privacy(text):
+        """The words that name Privacy & Terms open it, once."""
+        w = html.escape(t["privacy_link"])
+        return text.replace(w, f'<a href="privacy/">{w}</a>', 1)
     e = html.escape
     up = "../" if t["path"] else ""
     # The demo opens in the page's own language (2026-11-25, the dashboard in two languages).
@@ -628,7 +613,7 @@ def page(t, base):
     <div class="peek"><a class="pic" href="{demo}" data-goatcounter-click="open-demo"><figure class="shot win"><picture>
       <source media="(min-width:1100px)" srcset="{up}screens/{t['hero_full']}">{img(t['hero_img'], t['hero_alt'], lazy=False)}</picture>
       <video muted loop playsinline preload="none" aria-hidden="true" data-src="{up}screens/{t['hero_video']}"></video></figure>
-      <span class="btn line go">{e(t['demo'])}</span></a>
+      </a>
       <button class="vp" type="button" hidden aria-label="{e(t['video'][0])}" data-pause="{e(t['video'][0])}" data-play="{e(t['video'][1])}"></button></div>
   </div>
   <ul class="points">{''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in t['points'])}</ul>
@@ -639,6 +624,7 @@ def page(t, base):
        how much work, their bank, the FIRE questions, the FAQ (2026-11-28, the maintainer). -->
   <section id="tells">
     <p class="lab">{e(t['q_lab'])}</p>
+    <h2>{e(t['q_h'])}</h2>
     <div class="qs">{''.join(f'<div class="q"><div class="qt"><h3>{e(h)}</h3><p>{e(p)}</p></div><figure class="shot">{img(f, alt)}</figure></div>' for h, p, f, alt in t['qs'])}</div>
   </section>
 
@@ -646,8 +632,8 @@ def page(t, base):
     <p class="lab">{e(t['setup_lab'])}</p>
     <h2>{e(t['setup_h'])}</h2>
     <ol class="walk">{''.join(f'<li class="wk"><div class="txt"><h3><i>{i}</i>{e(a)}</h3><p>{e(y)}</p></div>'
-                              f'<figure class="pic">{img(t["setup_img"] + f"-{i}.png", alt)}</figure></li>'
-                              for i, (a, y, alt) in enumerate(t['setup'], 1))}</ol>
+                              f'<figure class="pic">{img(t["setup_img"] + f"-{n}.png", alt)}</figure></li>'
+                              for i, (a, y, n, alt) in enumerate(t['setup'], 1))}</ol>
     <a class="more" href="{GH}/blob/main/{t['install_doc']}">{e(t['install_more'])}</a>
   </section>
 
@@ -684,7 +670,7 @@ def page(t, base):
   <section id="faq">
     <p class="lab">{e(t['faq_lab'])}</p>
     <h2>{e(t['faq_h'])}</h2>
-    <div class="faq">{''.join(f'<details><summary>{e(q)}</summary><p>{code(e(a), 1)}</p></details>' for q, a in t['faq'])}</div>
+    <div class="faq">{''.join(f'<details><summary>{e(q)}</summary><p>{privacy(code(e(a), 1))}</p></details>' for q, a in t['faq'])}</div>
   </section>
 
   <div class="end"><h2>{e(t['end_h'])}</h2><div class="actions">{btns}</div>{onphone}</div>
