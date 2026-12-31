@@ -56,7 +56,7 @@ def css_var(css, name, default=None):
 
 def js_strings(src):
     """String literals that can reach the screen. Skips the giant data constants."""
-    body = re.sub(DECL + r'(SPENDING|CHEQUING|INVEST|DATA|WSINC|WSDEP|SUBMITTED) = .*?;$',
+    body = re.sub(DECL + r'(SPENDING|ACCT_ROWS|INVEST|DATA|WSINC|WSDEP|SUBMITTED) = .*?;$',
                   '', src, flags=re.M | re.S)
     out = []
     for m in re.finditer(r'"((?:[^"\\\n]|\\.){8,})"|\'((?:[^\'\\\n]|\\.){8,})\'|`((?:[^`\\]|\\.){8,}?)`', body):

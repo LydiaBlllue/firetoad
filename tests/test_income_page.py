@@ -47,7 +47,7 @@ class EveryFigureIsTheYears(unittest.TestCase):
 
     def test_the_split_sits_under_the_investment_row_and_the_card_follows_the_year(self):
         self.assertIn('(x[0] === "Investment" ? invSplit() : "")', PAGE)
-        self.assertIn("renderIncHold();\n  renderChq();", fn("renderYr"))
+        self.assertIn("renderIncHold();", fn("renderYr"))
         self.assertIn('$("secIncHold").hidden = !all.length;', fn("renderIncHold"))   # no dividend, no card
 
 

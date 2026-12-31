@@ -76,7 +76,7 @@ class NothingToSay(unittest.TestCase):
     everything in is walked in a browser; here the parts are held in place."""
 
     def test_the_bank_rows_are_there_only_when_there_is_a_row(self):
-        self.assertIn('$("secRows").hidden = !CHEQUING.length', fn("renderChq"))
+        self.assertIn('$("secRows").hidden = !ACCT_ROWS.length', fn("renderRows"))
         self.assertNotIn("acct.no_statement", WORDS)
 
     def test_the_sidebar_lists_pages_never_a_pages_sections(self):
