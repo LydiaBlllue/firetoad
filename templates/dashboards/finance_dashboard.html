@@ -512,6 +512,23 @@ body.gated > :not(#gate){display:none !important}
 .acct-side .pill:disabled,.ref-card .pill:disabled{opacity:.45;cursor:default}
 tr.pickable{cursor:pointer}tr.pickable:hover td,tr.pickable.open td{background:var(--pill)}
 tr.ref-row td{padding:0 0 8px}
+/* a question beside what it is about: what it is, its answers, Confirm, the amount (2026-12-30) */
+.ask-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ask-n{font-size:12px;color:var(--muted);white-space:nowrap}
+.asks{margin-top:10px}.card.asks{margin-top:0}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 0;border-top:1px solid var(--grid);font-size:13px}
+.card.asks .ask:first-child{border-top:0;padding-top:0}.card.asks .ask:last-child{padding-bottom:0}
+.ask .what{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.ask .what small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.ask-w{color:#c98500}
+.ask .set-in{margin:0;font-size:13px;text-align:left;max-width:220px}
+.ask .pill:disabled{opacity:.45;cursor:default}
+.ask .amt{min-width:84px;text-align:right}
+.ask .more{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.ask .more label{font-size:12px;color:var(--ink-2)}.ask .more label .set-in{display:block;width:110px;margin-top:3px}
+.ask .more .fine{font-size:12px;color:var(--muted);flex:1 0 100%;margin:0}
+.ask.hit{background:var(--grid)}
+@media (max-width:899px){.ask .what{flex-basis:calc(100% - 110px)}.ask .set-in,.ask .pill{order:1}.ask .more{order:2}}
 .ref-card{border:1px solid var(--grid);border-radius:12px;padding:12px 14px;margin-top:6px;background:var(--surface)}
 .ref-card .ref-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .ref-card .ref-h b{font-size:14px;word-break:break-word}
@@ -621,9 +638,10 @@ tr.ref-row td{padding:0 0 8px}
 <section data-pg="cat" hidden>
   <div class="free-split">
   <div class="card">
-    <div class="lab" id="spentLab"></div>
+    <div class="ask-head"><div class="lab" id="spentLab"></div><span class="ask-n" id="catAskN"></span></div>
     <div class="big num" id="spentBig"></div>
     <div id="spentParts"></div>
+    <div class="asks" id="catAsk" hidden></div>
     <div id="allowRow" class="allow" hidden>
       <div class="allow-head"><span id="allowLab"></span><span id="allowLeft"></span></div>
       <div class="bud-track"><div class="bud-fill" id="freeFill"></div><div class="bud-tick" id="freeTick"></div></div>
@@ -647,8 +665,9 @@ tr.ref-row td{padding:0 0 8px}
 
 <section data-pg="income" hidden>
   <div class="card" style="margin-bottom:10px">
-    <div class="lab" id="incLab"></div>
+    <div class="ask-head"><div class="lab" id="incLab"></div><span class="ask-n" id="incAskN"></span></div>
     <div class="baseline-hero num" id="incBig"></div>
+    <div class="asks" id="incAsk" hidden></div>
     <div id="yrIncCats" style="margin-top:6px"></div>
   </div>
   <div class="card" id="secKept" style="margin-bottom:10px" hidden>
@@ -749,6 +768,7 @@ tr.ref-row td{padding:0 0 8px}
 
 
 <section data-pg="fire" hidden>
+  <div class="card asks" id="fireAsk" style="margin-bottom:12px" hidden></div>
   <div class="card" style="margin-bottom:12px" id="fiCard">
     <div class="lab" data-t="fire.years_to_fi">Years to financial independence</div>
     <div class="baseline-hero num" id="fiBig"></div>
@@ -2583,7 +2603,7 @@ const usualMonthAt = ym => (USUAL.month || {})[ym] || null;
 const usualMonth = () => usualMonthAt(TODAY.slice(0, 7));
 const TX_COLS = [
   {h:T("cat.tx_col_date"), c: e => dLong(e.date), m:1, nw:1},
-  {h:T("cat.tx_col_description"), c: e => e.note, a:"l", num:false},
+  {h:T("cat.tx_col_description"), c: e => e.note + (e.ask && SET_MODE === "save" ? T("common.comma") + '<span class="ask-w">' + T("ask.waiting") + '</span>' : ""), a:"l", num:false},
   {h:T("cat.tx_col_account"), c: e => e.acct ? esc(acctName(e.acct)) : T("cat.tx_card_fallback"), m:1, nw:1, num:false},
   {h:T("cat.tx_col_amount"), c: e => e.amount < 0 ? '<span class="tx-neg">\u2212'+fmt2(Math.abs(e.amount))+'</span>' : fmt2(e.amount), nw:1}];
 
@@ -2640,6 +2660,7 @@ function renderCatPage(){
         diff === null ? moreMonths() : diff > 0 && drivers.length ? (drivers.length > 1 ? T("cat.vs_usual_status_two", {category: catName(drivers[0].k), category2: catName(drivers[1].k)}) : T("cat.vs_usual_status_one", {category: catName(drivers[0].k)})) : "",
         diff !== null && diff > 0 ? "hi" : "");
 
+  renderAsks("cat");
   const mx = Math.max(...rows.map(r => Math.abs(r.v)), 1);
   // The left list carries only what you scan by: colour, name, size, amount. Share and the
   // comparison live in the detail pane, so the row stays readable in half the page width.
@@ -2677,6 +2698,104 @@ function renderCatPage(){
           attr: (e, i) => SET_MODE === "save" ? ' class="pickable' + (refOpen && refOpen.i === i ? " open" : "") + '" data-ref="' + i + '"' : "",
           under: (e, i) => refOpen && refOpen.i === i ? '<tr class="ref-row"><td colspan="' + TX_COLS.length + '">' + refCard() + '</td></tr>' : ""});
   if(sel) refWire(sel.items);
+}
+
+// ===== What waits for an answer, beside what it is about (2026-12-30; DESIGN.md §4, Spending) =====
+// An import files what it cannot be sure of and asks (asks.py, DECISIONS). Each question is one row
+// on the page it belongs to — a purchase or money sent on Monthly spending, money that came in and
+// pay on Income, the goal on FIRE — with its answers in a list and Confirm. Until then it counts as
+// it is filed. One answer is one POST (api/confirm) and the page is drawn again; what is not
+// answered stays. Only in the app: on the web nobody can answer.
+const ASK_BOX = {cat:"catAsk", income:"incAsk", fire:"fireAsk"};
+const asksOf = pg => SET_MODE === "save" ? (DECISIONS || []).filter(q => q.pg === pg) : [];
+const askSpan = pg => pg === "cat" ? viewYM : viewYear;      // what the page shows: a month, or a year
+const askAt = q => q.at.filter(e => e.d.startsWith(askSpan(q.pg)));
+const asksHere = pg => asksOf(pg).filter(q => !q.at.length || askAt(q).length);
+const askSt = {};                                            // picked or typed, not confirmed yet, by the question's first key
+const askGet = q => askSt[q.k[0]] || (askSt[q.k[0]] = {v: q.choices.includes(q.now) && q.kind !== "pay" && q.kind !== "fire" ? q.now : "", who: "", parts: {}});
+const askOpt = c => STR["ask.opt_" + c.toLowerCase().replace(/\W+/g, "_")] ? T("ask.opt_" + c.toLowerCase().replace(/\W+/g, "_")) : catName(c);
+const ASK_PARTS = ["gross", "tax", "cpp", "ei", "pension", "other"];
+function askTitle(q){
+  if(q.kind === "merchant") return esc(q.who);
+  if(q.kind === "fire") return T("ask.fire");
+  if(q.kind === "pay") return T("ask.pay_" + q.ask, {payer: esc(q.who || ""), old: q.old == null ? "" : fmt2(q.old), new: q.new == null ? "" : fmt2(q.new), date: q.last ? dShort(q.last) : ""});
+  if(q.desc) return T(q.way === "out" ? "ask.account_to" : "ask.account_from", {desc: esc(q.desc)});
+  return q.who ? T(q.way === "out" ? "ask.sent_to" : "ask.received_from", {who: esc(q.who)}) : T(q.way === "out" ? "ask.sent" : "ask.received");
+}
+function askRow(q){
+  const st = askGet(q), at = askAt(q), out = q.way === "out";
+  const opt = c => '<option value="' + esc(c) + '"' + (c === st.v ? " selected" : "") + '>' + askOpt(c) + '</option>';
+  const opts = (st.v && q.choices.includes(q.now) ? "" : '<option value=""' + (st.v ? "" : " selected") + ' disabled>' + T("ask.pick") + '</option>')
+    + (out ? opt("Transfer") + opt("Lent") + opt(q.unsure) + '<optgroup label="' + T("ask.spent_on") + '">' + q.choices.map(opt).join("") + '</optgroup>'
+      : q.choices.map(opt).join("") + (q.unsure ? opt(q.unsure) : ""));
+  const sub = [at.length === 1 ? dLong(at[0].d) : at.length ? T("ask.times", {n: at.length}) : "",
+    '<span class="ask-w">' + T("ask.waiting") + '</span>',
+    out ? T("ask.not_counted") : "",
+    q.k.length > 1 ? T("ask.same", {n: q.k.length}) : "",
+    q.suggest ? T(q.ai ? "ask.suggest_ai" : "ask.suggest", {cat: askOpt(q.suggest)}) : ""].filter(Boolean).join(T("common.comma"));
+  const sum = {}; at.forEach(e => { sum[e.cur] = (sum[e.cur] || 0) + e.a; });
+  const field = (k, ph, v) => '<input class="set-in" data-ask-in="' + k + '" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(v) + '">';
+  const more = st.v === "Lent" ? field("who", T("ask.lent_to"), st.who)
+    : q.bank && st.v !== q.unsure ? field("who", T("ask.paid_to"), st.who)
+    : st.v === "Stub" ? '<p class="fine">' + T("ask.stub_next") + '</p>'
+    : st.v === "Typed" ? ASK_PARTS.map(p => '<label>' + T("ask.part_" + p) + '<input class="set-in" inputmode="decimal" data-ask-in="' + p + '" value="' + esc(st.parts[p] || "") + '"></label>').join("")
+        + '<p class="fine" data-ask-net></p>' : "";
+  return '<div class="ask"><div class="what">' + askTitle(q) + '<small>' + sub + '</small></div>'
+    + '<select class="set-in" aria-label="' + askTitle(q) + '">' + opts + '</select>'
+    + '<button class="pill" data-ask-do>' + T("ask.do") + '</button>'
+    + (at.length ? '<span class="amt num">' + Object.entries(sum).map(([c, v]) => cash(v, c === HOME ? "$" : curSign(c), 2)).join("<br>") + '</span>' : "")
+    + (more ? '<div class="more">' + more + '</div>' : "") + '</div>';
+}
+const askNum = v => { const t = String(v || "").replace(/[,\s$]/g, ""); return t === "" || isNaN(Number(t)) ? null : Number(t); };
+// the answer as confirm.py takes it, or "" while something is still missing
+function askSaid(q){
+  const st = askGet(q);
+  const who = st.who.replace(/[|=]/g, " ").trim();
+  if(st.v === "Lent") return who ? "Lent|" + who : "";
+  if(st.v === "Typed"){
+    const p = ASK_PARTS.filter(k => askNum(st.parts[k]) !== null).map(k => k + ":" + askNum(st.parts[k])).join(";");
+    return askNum(st.parts.gross) === null ? "" : "Typed|" + p;
+  }
+  return st.v && who && st.v !== q.unsure ? st.v + "|" + who : st.v;
+}
+function askWire(row, q, pg){
+  const st = askGet(q), b = row.querySelector("[data-ask-do]"), sel = row.querySelector("select"), net = row.querySelector("[data-ask-net]");
+  const say = () => {
+    b.disabled = !askSaid(q);
+    if(net){
+      const g = askNum(st.parts.gross), n = g === null ? null : g - ASK_PARTS.slice(1).reduce((s, k) => s + (askNum(st.parts[k]) || 0), 0);
+      net.textContent = n === null ? "" : T(q.new && Math.abs(n - q.new) > 0.01 ? "ask.net_off" : "ask.net", {net: fmt2(n), paid: fmt2(q.new || 0)});
+    }
+  };
+  sel.onchange = () => { st.v = sel.value; st.who = ""; renderAsks(pg); };
+  row.querySelectorAll("[data-ask-in]").forEach(i => {
+    i.oninput = () => { if(i.dataset.askIn === "who") st.who = i.value; else st.parts[i.dataset.askIn] = i.value; say(); };
+    i.onkeydown = ev => { if(ev.key === "Enter" && !b.disabled) b.click(); };
+  });
+  b.onclick = () => {
+    row.querySelectorAll("button,select,input").forEach(x => { x.disabled = true; });
+    appPost("api/confirm", {keys: q.k, answer: askSaid(q)})
+      .then(() => { delete askSt[q.k[0]]; toast(T("ask.done", {what: q.kind === "merchant" ? q.who : T("ask.done_" + q.kind), as: askOpt(st.v)})); appRefresh(); })
+      .catch(err => { renderAsks(pg); acctToast(err); });
+  };
+  say();
+}
+function renderAsks(pg){
+  const box = $(ASK_BOX[pg]), here = asksHere(pg);
+  box.hidden = !here.length;
+  box.innerHTML = here.map(askRow).join("");
+  here.forEach((q, i) => askWire(box.children[i], q, pg));
+  if(pg !== "fire") $(ASK_BOX[pg] + "N").textContent = here.length ? TN("ask.count_" + pg, here.length) : "";
+}
+// The header's count opens the first question: this month's page when it has one, else the newest.
+function goAsk(){
+  const pg = ["cat", "income", "fire"].find(p => asksOf(p).length);
+  if(!pg) return;
+  const q = asksHere(pg)[0] || asksOf(pg)[0];
+  if(q.at.length && !askAt(q).length){ viewYear = q.at[0].d.slice(0, 4); if(pg === "cat") viewYM = q.at[0].d.slice(0, 7); render(); }
+  setPage(pg);
+  const el = $(ASK_BOX[pg]).children[asksHere(pg).indexOf(q)];
+  if(el){ el.scrollIntoView({block:"center"}); el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 1400); }
 }
 
 // ===== A merchant filed again, from one of its purchases (2026-12-16; DESIGN.md §4, Spending) =====
@@ -2780,6 +2899,7 @@ function renderYr(){
     + (CP && repaid > 0 ? '<div style="margin-top:8px">'+metaList([[T("income.paid_back_by").split("{name}").map(p => p.trim() ? p.replace(p.trim(), term("repayment", p.trim())) : p).join(CP.name), numx(fmt(repaid), [], CP.tip || "")]])+'</div>' : "");
 
   $("yrCap").textContent = "";
+  renderAsks("income");
   renderKept();
   renderIncHold();
   renderChq();
@@ -3668,6 +3788,7 @@ function renderFi(){
     setting: '<a href="#" onclick="setPage(\'set\');return false">'+T("fire.chart_cap_setting")+'</a>'}) + mixPast();
 }
 function renderFire(){
+  renderAsks("fire");
   renderFi();
   if(unset("planBase")){
     // No planning figure, no target: every number on these pages is a share of it.
@@ -4702,14 +4823,14 @@ function headerLine(){
   const req = SOURCES.filter(r => !r.optional && !docDone(r)).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
   if(!req.length && !last) return PROFILE.blank ? "" : T(SOURCES.length ? "shell.header_nothing_filed" : "shell.header_typed");
-  // what still waits for an answer, linking to the panel, where it is answered ("panel" beside
-  // the page's own address, 2026-11-07); the count says what is to be done with it: "27 to
-  // confirm" left the user asking 27 of what (2026-11-12). On the web (the live demo) there is
-  // no app and nobody to answer them, so the line says nothing (2026-11-16: "open FIRE Toad"
-  // read as a broken promise to a visitor).
-  const open = (DECISIONS || []).filter(d => d.status === "open").length;
-  const waiting = !open || !servedByApp ? ""
-    : '<a class="hdr-wait" href="panel">' + T("shell.header_wait_link", {n: open}) + '</a>';
+  // what still waits for an answer, opening the first of them beside what it is about (goAsk); the
+  // count says what is to be done with it: "27 to confirm" left the user asking 27 of what
+  // (2026-11-12). A question with no place on a page — a missing statement — is answered where
+  // statements are added, so with only those left the line opens the import. On the web (the live
+  // demo) nobody can answer, so the line says nothing (2026-11-16).
+  const here = Object.keys(ASK_BOX).reduce((n, p) => n + asksOf(p).length, 0), other = servedByApp ? (DECISIONS || []).filter(q => !q.pg).length : 0;
+  const waiting = here ? '<a class="hdr-wait" href="#" data-go-ask>' + T("shell.header_wait_link", {n: here}) + '</a>'
+    : other ? '<a class="hdr-wait" href="panel">' + T("shell.header_wait_link", {n: other}) + '</a>' : "";
   return (req.length ? term("complete_to", T("shell.header_complete_to", {date: dLong(req[0])})) : "")
     + (req.length && last ? '<span class="gap"></span>' : "")
     + (last ? T("shell.header_updated", {date: dLong(last)}) : "")
@@ -5093,7 +5214,10 @@ function drawHeaderMeta(box){
   box.querySelector(".v").innerHTML = numx(fmt(NW_GLOBAL), [[T("shell.nw_you_own"), fmt(owned)], [T("shell.nw_you_owe"), "\u2212"+fmt(NW_DEBT)]], 
     FOREIGN_HOME ? T("shell.nw_abroad_note", {amount: fmt(FOREIGN_HOME), date: dLong(FOREIGN.asof || TODAY).replace(" ", "\u00a0")}) : "", true);
   box.querySelector(".s").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
-  box.querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("acct"); };
+  box.querySelector(".hdr-line").onclick = ev => {
+    if(ev.target.closest("[data-go-ask]")){ ev.preventDefault(); goAsk(); }
+    else if(!ev.target.closest(".term, .numx, .hdr-wait")) setPage("acct");
+  };
 }
 // Everything the page draws from the data, in the order it is drawn, ending on page p: when the
 // page opens, and again when it takes new data from the app (appRefresh)

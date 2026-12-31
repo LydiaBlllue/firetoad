@@ -195,7 +195,7 @@ repaid, a loan's principal.
   (`skip_month.py`, D35); a month the tool leaves out by itself (§4a) is not theirs to count.
 - **Money sent to someone nobody named** is a transfer until the user says otherwise, because a
   program cannot tell a parent from the user's own account abroad; answered with a category
-  (`confirm.py --set N=Family`) it becomes spending.
+  (on Monthly spending, or `confirm.py --set N=Family`) it becomes spending.
 
 ### A month adds up
 

@@ -27,6 +27,7 @@ NOT_SET = "Not set"                       # what dashboards/figures.md says for 
 import layout                              # where each findata file lives (schema 6)
 import loans                               # what a borrower still owes, read from the ledgers -- one place
 import deposits                            # what went into the broker each month -- one place
+import asks                                # the questions still open, and where the page shows each
 import categories                          # the spending categories and their groups -- one place
 import languages                           # the languages the page speaks -- one table
 import verbs                               # the shape run() returns, shared by every script a month goes through
@@ -455,6 +456,11 @@ def derive(d):
                       "note": r["note"][:m.start()].strip() if m else r["note"].strip(),
                       "acct": ACCT_OF.get(m.group(1)) if m else None})
     spend_unsorted = list(spend)                 # row for row with d["spending"], for the marks below
+    # a purchase whose merchant still waits for its category (asks.py): counted as filed, and marked
+    open_m = {asks.merchant_of(x) for x in d["decisions"]["decisions"] if x.get("status") == "open" and x.get("kind") == "merchant"}
+    for e, r in zip(spend, d["spending"]):
+        if asks.merchant_key(r["note"]) in open_m:
+            e["ask"] = 1
     spend.sort(key=lambda e: e["date"])          # stable: same-day rows keep ledger order
     # Fixed costs are only what the user declared (fixed.py, 1.0.7): the rows that are a committed
     # flow's payment carry `fx`; everything else spent is everyday, whatever its category.
@@ -1044,8 +1050,8 @@ def derive(d):
                                for a in fj["accounts"]]}
 
     # --- what each update left behind: the record, and the queue of things to confirm.
-    # The page shows these on Data → Updates and counts the open queue in its header line;
-    # the story of an update lives in the record and nowhere else on the page.
+    # Home says what the newest update changed from the record; each open question is drawn beside
+    # what it is about, and the header counts them (asks.py).
     out["IMPORTS"] = sorted(
         [{"date": r["date"], "files": r.get("files", []), "changed": r.get("changed", []),
           "noticed": r.get("noticed", []), "judged": r.get("judged", []), "asked": r.get("asked", []),
@@ -1053,7 +1059,7 @@ def derive(d):
           # says a sentence by its key when it has one, else in the English the record stored
           **{k: r[k] for k in ("judgedT", "filesT") if r.get(k)}}
          for r in d["imports"]["imports"]], key=lambda r: r["date"], reverse=True)
-    out["DECISIONS"] = [{k: v for k, v in x.items()} for x in d["decisions"]["decisions"]]
+    out["DECISIONS"] = asks.placed(d["decisions"]["decisions"], d["spending"], accs)
 
     # --- the investment dashboard's own constants
     positions, tick = [], collections.OrderedDict()

@@ -41,6 +41,9 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
                                                         the look's questions answered, written in the same write
   POST /api/answers        confirm.run(write, ok, sets) {"set": {key: answer}, "ok": bool}: the questions an
                                                         earlier import left, answered with nothing to import; rebuilds
+  POST /api/confirm        confirm.run(write, sets)     {"keys": [key…], "answer"}: one question answered on the
+                                                        dashboard, beside what it is about; every other one
+                                                        stays open; rebuilds
   POST /api/refile         confirm.refile(note, cat)    a purchase's merchant into another category: a look, or with
                                                         write, merchants.json and every row of it; rebuilds
   POST /api/inbox          (multipart)                  files dropped on the panel, saved to inbox/ under
@@ -664,6 +667,16 @@ class App:
             raise ValueError("nothing to save")
         return self.start_job("answers", True,
                               lambda say: verbs.public(confirm.run(self.root, write=True, ok=bool(ok), sets=args, say=say)))
+
+    def do_confirm(self, keys, answer):
+        """One question answered on the dashboard, beside the purchase or the money it is about
+        (asks.placed, 2026-12-30). `keys` are the questions the answer goes to: several when the
+        same amount moved several times. Every other question stays open. Returns (result, busy)."""
+        if not isinstance(keys, list) or not keys or not str(answer or "").strip():
+            raise ValueError("a question and an answer are needed")
+        sets = self._sets({str(k): str(answer) for k in keys})
+        return self._write_now("confirm", f"{len(keys)} question(s) answered",
+                               lambda: confirm.run(self.root, write=True, sets=sets))
 
     def do_refile(self, note, category, write=False):
         """A merchant filed into another category, from a purchase on the dashboard's Spending page
@@ -1416,6 +1429,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 job, busy = app.do_import(body.get("write", False), body.get("answers"), body.get("balance"), body.get("shown"))
             elif path == "/api/answers":
                 job, busy = app.do_answers(body.get("set") or {}, body.get("ok", True))
+            elif path == "/api/confirm":
+                return self._wrote(app.do_confirm(body.get("keys"), body.get("answer")), True, t0)
             elif path == "/api/refile":
                 res, busy = app.do_refile(body.get("note"), body.get("category"), body.get("write", False))
                 if busy:

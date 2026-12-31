@@ -39,7 +39,9 @@ has no menu of its own except as the setup's last step. The setup wizard reads i
 — the wizard says each question in its own words with the draft's figure in it.
 
 Step 4 writes each answer as it is given (`POST /api/answers` with `ok: false`, the item named
-by its `id:` in decisions.json), so a closed tab loses nothing; Save confirms the rest. A
+by its `id:` in decisions.json), so a closed tab loses nothing; Save confirms the rest. The same
+questions are on the dashboard, each beside the purchase or the money it is about (`asks.py`),
+and answered there one at a time (`POST /api/confirm`); the others stay open. A
 merchant filed earlier is filed again from one of its purchases on the dashboard's Monthly
 spending (`POST /api/refile`, a look and then the write); `confirm.py --refile
 "MERCHANT=Category" --write` does the same from this chat.

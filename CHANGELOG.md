@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **What waits for your answer is on the dashboard, beside what it is about.** A purchase from a new
+  merchant, or money sent to someone the statement doesn't name, is on Monthly spending with its
+  category in a list and Confirm; money received, and pay that changed, are on Income; the
+  early-retirement question is on FIRE. Until you confirm, a purchase counts in the category it is
+  filed in and is marked "to confirm"; a transfer you sent is not counted as spending. "5 to
+  categorize" at the top of the page now opens the first of them, not the monthly import. The
+  monthly import still asks too.
+- **Moving a merchant to another category answers the question still open about it.**
 - **The dashboard says each thing once.** Where a page repeated what the header, a card beside it
   or a button already said, the second one is gone. Home's net-worth card no longer repeats the
   header's figure, and "Since the last update" no longer repeats its date. FIRE's first sentence
