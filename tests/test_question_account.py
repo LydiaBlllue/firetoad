@@ -85,6 +85,8 @@ class TheCardsAccount(unittest.TestCase):
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
         self.assertIn("if (it.kind === 'statement' && !FIRST)", page)   # the first import has no step 1
         self.assertIn("b1.onclick = function(){ press(1); };", page)    # goes there; it is not an answer
+        # Skip would say what "I'll download it" says: asked again at the next import
+        self.assertIn("if (it.kind !== 'statement') {\n        var skip = ", page)
 
     def gaps_asked(self, *said):
         """What an import asks of one gap, after the decisions `said` (status, answer) about it."""

@@ -1084,9 +1084,12 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       // what it counts as meanwhile; a missing statement counts as nothing (it read "it counts as I'll download it")
       if (it.default && (it.kind === 'transfer' || it.kind === 'fire')) c.appendChild(el('div', 'for', esc(fmtS(T.q_for_now, {cat: L(it.default)}))));
       if (idx > 0) { var back = el('button', 'nav', '← ' + esc(T.q_undo_card)); back.type = 'button'; back.onclick = function(){ idx = Math.max(0, idx - 1); next(true); }; f.appendChild(back); }
-      var skip = el('button', 'nav skip', esc(it.choices.length ? T.q_skip : T.q_next) + ' →'); skip.type = 'button'; skip.onclick = function(){ answer(it, null); };
-      f.appendChild(skip);
-      c.appendChild(f);
+      // no Skip on a missing statement: "I'll download it" is the same, asked again at the next import
+      if (it.kind !== 'statement') {
+        var skip = el('button', 'nav skip', esc(it.choices.length ? T.q_skip : T.q_next) + ' →'); skip.type = 'button'; skip.onclick = function(){ answer(it, null); };
+        f.appendChild(skip);
+      }
+      if (f.childNodes.length) c.appendChild(f);
       return c;
     }
     // the parts of one pay as on a stub, typed; net worked out as they are, and held to the pay
