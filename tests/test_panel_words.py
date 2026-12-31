@@ -160,8 +160,9 @@ class TheWayOn(unittest.TestCase):
 
 class Steps(unittest.TestCase):
 
-    def test_the_step_line_names_the_step_and_the_bar_names_each_segment(self):
-        self.assertEqual(strings.t("zh", "v_step", i=2, n=panel.STEPS, name=strings.t("zh", "v_name_2")), "第 2 步，共 2 步：检查并导入")
+    def test_the_step_line_counts_the_steps_and_the_bar_names_each_segment(self):
+        # the step's name is the bar's and step 1's button's: the line says only where (2026-12-30)
+        self.assertEqual(strings.t("zh", "v_step", i=2, n=panel.STEPS), "第 2 步，共 2 步")
         bars = panel.bars(2, "zh")
         self.assertEqual(re.findall(r'aria-label="([^"]+)"', bars), ["获取文件", "检查并导入"])
 

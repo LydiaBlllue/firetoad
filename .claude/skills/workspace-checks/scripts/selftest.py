@@ -4046,8 +4046,9 @@ def panel_words_check(root, base):
             errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
             text = lambda sel: pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; }", sel)
             pg.goto(url + "/panel?lang=en#v1"); pg.wait_for_selector(".card.view.show")
-            # 1. the line over the card names the step; each segment of the bar is named
-            if text("#stepof") != "Step 1 of 2: Get the files":
+            # 1. the line over the card says which step of how many; each segment of the bar is
+            # named, and that name is the step's (2026-12-30: the line said it a third time)
+            if text("#stepof") != "Step 1 of 2":
                 bad.append(f"step 1's line says {text('#stepof')!r}")
             names = pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.getAttribute('aria-label'))")
             if names != ["Get the files", "Check and import"]:
@@ -4577,7 +4578,9 @@ def typed_account_check(root, base):
                     json.dump(dec_, open(qp, "w", encoding="utf-8"))
                 pg.goto(url + "/panel?lang=en#v2"); pg.reload()
                 pg.wait_for_selector(step2 + '[data-held] [data-go="1"]', timeout=30000)
-                if "lists FHSA. Confirm in step 1" not in pg.inner_text(step2 + "[data-held]"):
+                # why, and the way back as its button (2026-12-30: the sentence said "step 1" too)
+                said_ = pg.inner_text(step2 + "[data-held]")
+                if "lists FHSA. Whether FHSA is an account typed by hand" not in said_ or "Back to step 1" not in said_:
                     bad.append("a file that waits, alone in the folder, does not say why on step 2")
                 if pg.is_visible("#go"):
                     bad.append("Import is offered with nothing it can import")

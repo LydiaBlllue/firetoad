@@ -190,7 +190,10 @@ def screens(draft, today):
         # account on the monthly import. Anything abroad, someone paying back and the holding
         # groups were listed here too, to everyone, under "You can add these later" — and the
         # app has nowhere to add them (2026-12-08, the maintainer: "can they be set later?").
-        # They stay in `_open` for the chat, which can.
+        # They stay in `_open` for the chat, which can. A bank's CSV download is listed too: it
+        # carries no balance, and the monthly import asks for it (strings.W later_csv). The page
+        # says each in the user's language, by name (2026-12-30: the CSV one was the draft's
+        # English question in every language).
         "later": [x for x in (draft.get("_open") or []) if x["id"] == "files" or x["id"].startswith("csv:")],
         "today": today,
     }

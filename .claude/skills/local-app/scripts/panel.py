@@ -94,18 +94,19 @@ def _support_how(lang, inst, fmt):
 
 def bank_how(lang, bank, parser):
     """The bank's own download path from parsers/support.py, in the user's language; a generic
-    sentence when the table has no row for it."""
+    sentence when the table has no row for it. The path and nothing after it: that the file is
+    dropped below is said once, under the card's heading (2026-12-30)."""
     fmt = "ofx" if parser == "ofx" else ("csv" if parser == "csv" else "pdf")
     h = _support_how(lang, bank, fmt)
     if h:
-        return e(h) + e(full_stop(lang)) + e(t(lang, "how_tail"))      # the bank's name is the heading above
+        return e(h) + e(full_stop(lang).strip())      # the bank's name is the heading above
     return e(t(lang, "how_bank_generic", bank=bank))
 
 
 def export_how(lang, inst, kind):
     h = _support_how(lang, inst, kind)
     if h:
-        return e(h) + e(full_stop(lang)) + e(t(lang, "how_tail"))
+        return e(h) + e(full_stop(lang).strip())
     return e(t(lang, "how_bank_generic", bank=inst))
 
 
@@ -278,9 +279,11 @@ def ask(lang, r, reg, root):
                                     if identify.fits(d, r["path"])])
     if not opts:
         return ""                             # nothing it could be: no question with no right answer, only Remove
+    # the file is named in the row's first cell: the list's first line does not name it again; a
+    # screen reader, which reads the list alone, hears the question with the file in it
     q = t(lang, "attach_q", file=r["name"])
     return (f'<div class="ask" data-file="{e(r["name"])}"><select aria-label="{e(q)}">'
-            f'<option value="" selected disabled>{e(q)}</option>{"".join(opts)}</select>'
+            f'<option value="" selected disabled>{e(t(lang, "attach_pick"))}</option>{"".join(opts)}</select>'
             f'<button type="button" class="btn sm primary">{e(t(lang, "attach_go"))}</button><span class="note"></span></div>')
 
 
@@ -423,9 +426,10 @@ def new_format_row(lang, r, reg, rm):
     acct, now = acct_name(reg, r["acct"]), t(lang, "fmt_" + new)
     old = kinds_of(lang, reg, [r["acct"]], but=new)
     said = t(lang, "fmt_is", acct=acct, fmt=now)
-    ask = t(lang, "fmt_ask", old=old, new=now) if old else t(lang, "fmt_ask_new", new=now)
+    # what it was, when the account's documents say; what it becomes is the button's (2026-12-30)
+    ask = f'<small>{e(t(lang, "fmt_ask", old=old))}</small>' if old else ""
     n = r["name"]
-    return (f'<tr class="asks" data-check-file="asks"><td>{e(n)}</td><td class="is">{e(said)}<small>{e(ask)}</small>'
+    return (f'<tr class="asks" data-check-file="asks"><td>{e(n)}</td><td class="is">{e(said)}{ask}'
             f'<div class="fmt" data-file="{e(n)}" data-acct="{e(acct)}" data-new="{e(now)}">'
             f'<button type="button" class="btn sm primary" data-switch>{e(t(lang, "fmt_yes", new=now))}</button>'
             f'<span class="note"></span></div></td>{rm}</tr>')
@@ -650,13 +654,15 @@ def qdata(q, lang="en", names=None, root=None):
             "ai": {"on": ai.enabled(root) if root else False, "declined": bool(ai.settings(root).get("declined")) if root else False}}
 
 
-def questions(lang, q, importing):
+def questions(lang, q, importing, first=False):
     """Step 2's questions: one item at a time, drawn by the page from {{QDATA}}; this is the frame
     it fills. With files to import, Import (the step's one button) writes the answers with them;
-    with none, the questions an earlier import left end on Save, which saves them."""
+    with none, the questions an earlier import left end on Save, which saves them. As the setup's
+    last step (`first`) the same button is Finish, the end of the setup (DESIGN.md 6a)."""
     if not (q or {}).get("items") and not importing:
         return ""
-    end = "" if importing else f'<button type="button" class="btn primary" id="save">{e(t(lang, "save_answers"))}</button>'
+    word = t(lang, "finish" if first else "save_answers")
+    end = "" if importing else f'<button type="button" class="btn primary" id="save">{e(word)}</button>'
     return (f'<p class="q-of" id="qof"></p><div id="qdeck"></div>'
             f'<div class="act end" id="qend" style="display:none">{end}'
             f'<span class="hint" id="qkeep"></span></div>')
@@ -736,7 +742,7 @@ def step5(lang, rec, base):
     if nw:
         out.append(f'<tr><td>{e(t(lang, "done_nw"))}</td><td>{e(nw.get("from"))} → {e(nw.get("to"))}</td></tr>')
     out.append('</table>')
-    out.append(f'<div class="act end"><a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a></div>')
+    out.append(f'<div class="act end"><a class="btn primary" href="{e(base)}/" data-dash>{e(t(lang, "open_dash"))}</a></div>')
     return "".join(out)
 
 
@@ -959,7 +965,8 @@ STEPS = 2       # the steps the bar shows: get the files, check and import (2026
 
 def bars(view, lang="en"):
     """The panel's progress bar: two segments, done, here, to come. Each is a link to its view,
-    named for a screen reader; the line under it says the step's name (`v_step`).
+    named for a screen reader by the step's name; the line under it says which step of how many
+    (`v_step`), and step 1's button names the step it opens.
 
     Two steps since 2026-12-19, the maintainer's: Done was a third step that the import's result
     reached only by Continue, one more press after Import. The import now ends on its own step,
@@ -1078,12 +1085,14 @@ TOAD = ('<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-lin
 def setup_rail(lang):
     """The setup's seven steps, on the view that is its seventh (2026-12-04: categorizing is
     a step of the setup the user can see). Six ticked, Categorize the one they are on; nothing
-    in it is a link, because the folder is built and there is no going back into the screens."""
+    in it is a link, because the folder is built and there is no going back into the screens.
+    The toad at its foot carries no time (2026-12-30): how long the setup takes is said once, on
+    the files screen."""
     names = [t_w(lang, k) for k in ("w_s1", "w_s2", "w_s_income", "w_s_spend", "w_s5", "w_s7", "w_s8")]
     li = "".join(f'<li class="done"><span><i>\u2713</i>{e(n)}</span></li>' for n in names[:-1])
     li += f'<li class="on" aria-current="step"><span><i></i>{e(names[-1])}</span></li>'
     return (f'<div class="rail"><div class="rbrand"><b>{e(t(lang, "brand"))}</b><small>{e(t_w(lang, "w_title"))}</small></div>'
-            f'<ol class="steps">{li}</ol><div class="mascot">{TOAD}<span>{e(t_w(lang, "w_long_sumv"))}</span></div></div>')
+            f'<ol class="steps">{li}</ol><div class="mascot">{TOAD}</div></div>')
 
 
 def way_on(lang, items, v3_h, base):
@@ -1092,7 +1101,7 @@ def way_on(lang, items, v3_h, base):
     button there, only the bar at the top)."""
     if items:
         return f'<button type="button" class="btn primary" data-go="2">{e(t(lang, "next_to", what=t(lang, "v_name_2")))}</button>'
-    return f'<a class="btn primary" href="{e(base)}/">{e(t(lang, "open_dash"))}</a>'
+    return f'<a class="btn primary" href="{e(base)}/" data-dash>{e(t(lang, "open_dash"))}</a>'
 
 
 def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False, look=None):
@@ -1127,7 +1136,8 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
     drop_html, in_folder, ready, waiting = drop_zone(lang, st, root)
     imp_day = st.get("importDay")
     v1_h = t(lang, "v1_h") if need or in_folder else t(lang, "v1_none_h")
-    v1_s = t(lang, "v1_s") if need else (t(lang, "v1_none_s") if not in_folder else "")
+    # nothing to get: the heading says so, and nothing under it says it again (2026-12-30)
+    v1_s = t(lang, "v1_s") if need else ""
     if not need and not in_folder and imp_day:
         # the date it next comes, 「1月1日」, not the bare day of the month (2026-12-22: 「下次导入日 1」)
         nxt = next_import_day(imp_day, datetime.date.fromisoformat(st.get("today") or datetime.date.today().isoformat()))
@@ -1153,22 +1163,23 @@ def render(base, root, st, q, rec, job, held, tool=None, lang="en", first=False,
             # As the setup's last step the view has one way out, Finish, which goes to the dashboard
             # (2026-12-04): the header's link to the dashboard was a second one beside
             # it. And the other language keeps the user on this step: the link dropped first=1
-            # and showed the monthly panel.
-            "{{DASH_LINK}}": "" if first else f'<a href="{e(base)}/?lang={e(lang)}">{e(t(lang, "open_dash"))}</a>',
+            # and showed the monthly panel. On a view whose one button is Open the dashboard the
+            # page hides it the same way (panel.html, dashLink; 2026-12-30).
+            "{{DASH_LINK}}": "" if first else f'<a id="dashlink" href="{e(base)}/?lang={e(lang)}">{e(t(lang, "open_dash"))}</a>',
             "{{FIRST_Q}}": "first=1&amp;" if first else "",
             # the language is chosen under Settings › Language on the dashboard; only as the setup's
             # last step, when there is no dashboard yet to reach it from, does the panel carry the menu
             "{{LANG_MENU}}": lang_menu(lang, f"{e(base)}/panel?first=1&amp;") if first else "",
             "{{LANG_ROW}}": json.dumps(languages.page_table().get(lang, {}), ensure_ascii=False), "{{CODE}}": e(lang),
             "{{BARS}}": bars(view, lang), "{{VIEW}}": str(view), "{{CUR}}": str(cur), "{{INFOLDER}}": str(ready), "{{WAITING}}": str(waiting),
-            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=STEPS, name="{name}")),
+            "{{STEP_OF}}": e(t(lang, "first_last") if first else t(lang, "v_step", i="{i}", n=STEPS)),
             "{{STEP_NAMES}}": e(json.dumps([t(lang, f"v_name_{i}") for i in range(1, STEPS + 1)], ensure_ascii=False)),
             "{{FIRST}}": "1" if first else "0", "{{RAIL}}": setup_rail(lang) if first else "",
             "{{V1_H}}": e(v1_h), "{{V1_S}}": e(v1_s), "{{V2_H}}": e(v2_h), "{{V3_HEAD}}": done_head(lang, rec, import_days(root), need),
             "{{STEP1}}": need_html, "{{STEP2}}": drop_html, "{{BALANCES}}": more,
             # with files in the folder the way on is one button, whatever else is still to come
             "{{V1_NEXT}}": f'<div class="act end">{v1_next}</div>', "{{V2_NEXT}}": v2_next,
-            "{{QUESTIONS}}": questions(lang, q, bool(ready)),
+            "{{QUESTIONS}}": questions(lang, q, bool(ready), first),
             "{{STEP5}}": binned(lang, job) + step5(lang, rec, base),
             # what the look found, for the rows on step 2; its questions are QDATA's
             "{{LOOK}}": json.dumps({k: v for k, v in look.items() if k != "questions"}, ensure_ascii=False).replace("</", "<\\/") if look else "null",

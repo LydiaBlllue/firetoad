@@ -960,11 +960,12 @@ and an instruction together in two paragraphs, and could not be read; the ninth 
 What a run printed is never the screen: it is folded under *Details* and opened only when the run
 did not finish. **Nothing a screen says may move what is already on it**: a run that
 did not finish is said in a dialog over the page, never in a box pushed into it. The dialog has
-two kinds (`applog.py`): *the program stopped here* (amber), with the program's own sentence for
+two kinds (`applog.py`): *the program stopped* (amber), with the program's own sentence for
 why — something the user can usually put right — and *that did not finish* (red), when it broke.
-Both carry: one line that the files are still there, *Try again*, *Copy report*, *Close*, then
-the error code, the run and the log as rows (`FT-SETUP-KeyError`, `3fa9c1d2`), *Show log*, and
-the run's lines under *Details*. One fact a line; nothing joined with a dot, here or on any
+Both carry: one line that the files are still there, *Try again*, *Copy report*, *Close*, and
+under them *Details*, folded: the error code, the run and the log as rows (`FT-SETUP-KeyError`,
+`3fa9c1d2`), *Show log*, and the run's lines (2026-12-30: the three rows stood open under the
+buttons, and *Run* is the tool's word). One fact a line; nothing joined with a dot, here or on any
 other screen. A count says what it counts or what is to be done with it: `3 merchants and 2 transfers to
 categorize` where there is room (the setup's last screen), `5 to categorize` in the dashboard's
 header, which keeps its one short line — never `5 to confirm` — and says nothing on the web, where
@@ -1007,11 +1008,12 @@ be imported: the files to import and the files that wait are two counts (`panel.
 **A known account's file of another kind is confirmed with one press** (2026-12-16, the
 maintainer, from three drawn: ask once; then: confirm, no second question). An OFX download for an
 account whose statements came as PDFs — the account known by its number — says so on its row:
-*Primary Chequing ·4471: OFX downloads*, beneath it *Has come as PDF statements; from now on as
-OFX downloads, checked with the other files*, and one button, *Switch to OFX downloads*, beside
-*Remove*. Both kinds are read from the data — the one before from the account's own documents,
-the one after from the file — and no sentence says "this kind" (2026-12-18, the maintainer); when
-the one before cannot be read, only the one after is said. The press adds the document and ends the other kind at its last
+*Primary Chequing ·4471: OFX downloads*, beneath it *Has come as PDF statements.*, and one
+button, *Switch to OFX downloads*, beside *Remove*: the kind after is the button's to say, and the
+line under the account does not say it again (2026-12-30). Both kinds are read from the data — the
+one before from the account's own documents, the one after from the file — and no sentence says
+"this kind" (2026-12-18, the maintainer); when the one before cannot be read, only the button is
+there. Once pressed, the row says *Primary Chequing ·4471 comes as OFX downloads from now on.* The press adds the document and ends the other kind at its last
 month filed (`add_account.switch_format`), and the page goes on to the check: the file is read
 there like any other, its questions on their cards, and Import writes it. (The first version
 imported on the press itself, past every card, and a bank download's purchases — named by the
@@ -1036,7 +1038,7 @@ imported* after — 导入 2 个文件, 正在导入 2 个文件…, 已导入 2
 three, and a language with no tense cannot tell them apart. The first is an instruction, like
 every step's heading. The number is the files the import files away, never the files in the
 folder: one kept back is not counted, and with nothing to file the heading says so — once: no line
-under it, no *This will be added*, no Files row repeating it, only a file kept back with its
+under it, no Files row repeating it, only a file kept back with its
 reason and its buttons, and under them the way on as a button, by step 1's rule: what is
 waiting to be categorized, else the page. These buttons are for a screen
 reached anyway, by the bar or a reload: a button that already leads past a step with nothing to do
@@ -1044,7 +1046,10 @@ still does (step 1's, *Continue* after an import), and nothing moves on by itsel
 only at a press (the maintainer, 2026-12-07, asked whether to go on by a button or automatically:
 the button, and Skip stays). A label
 shown both before and after carries no tense: *Not imported (1)*, 未导入的文件（1 个）,
-with each file's reason beneath it and *Remove* beside it.
+with each file's reason beneath it and *Remove* beside it. What the import adds is rows under the
+heading with no heading of their own (*This will be added* and *Done* stood over them until
+2026-12-30), and each says a thing once: the Files row lists every statement, one filed before
+marked so, and the counts under it leave the statements out.
 
 **One toast** (2026-12-08). What the app says about itself, and not about the user's money or
 files, is a toast: a dark strip at the bottom of the page, over it, with an × that closes it. One
@@ -1121,8 +1126,12 @@ until later the same day; see the two entries below marked *second pass*). What 
 - **The Build screen promises nothing the app cannot do** (2026-12-08, the maintainer, on the
   screen: "can these be set later?"). Under the check it listed, to everyone, *You can add these
   later*: anything in another currency, someone paying back, how the holdings are grouped. The
-  app has no place for any of the three; only the chat does. They are not listed. A file nobody
-  could name still is, because the monthly import asks which account it belongs to.
+  app has no place for any of the three; only the chat does. They are not listed. What the
+  monthly import does take up is, under *Handled in the monthly import* (2026-12-30; it read *You
+  can add these later*), each by name: the files nobody could name, since the import asks which
+  account each belongs to, and a bank's CSV download's account, since the download carries no
+  balance and the import asks for it (until then that line was the draft's English question,
+  in every language).
 - **Income and spending are two screens** (2026-12-10, the maintainer: "split the income and
   spending pages"; the income screen is the one she chose of three drawn, one card a pay).
   *Monthly income* has a card for each payer: the bank's description without the word a bank
@@ -1167,7 +1176,8 @@ until later the same day; see the two entries below marked *second pass*). What 
   a link, because the folder is built. The monthly panel is as it was.
   That view has one way out, *Finish*, which goes to the dashboard: the header's *Open the
   dashboard* is not shown there (it was a second exit beside it), and the language link keeps
-  the user on the step.
+  the user on the step. The monthly panel does the same on any view whose one button is *Open
+  the dashboard* — Done, and the end of an import (2026-12-30).
 - **Who this is comes first, as a step of its own** (*second pass*, the maintainer: "the name and the
   like are a step by themselves", and, asked whether after the files or first, chose first).
   The name, which must be given, and the year of birth, which need not. Given up: with no file
@@ -1179,7 +1189,8 @@ until later the same day; see the two entries below marked *second pass*). What 
   between; with no file the accounts are typed there. The files become one line, how many
   accounts came out of them, with each file under it for whoever asks; the line stays open
   when a file is one nothing reads. What the uses mean is folded under its question. How long
-  the setup takes is said until the first file is in. What the user changes on an account is
+  the setup takes is said until the first file is in, in one line (*One bank and a broker:
+  20–30 min*), its three parts folded under it (2026-12-30). What the user changes on an account is
   kept by the account, not by its row: a file dropped after a change draws the rows again, and
   by row the change landed on another account.
 - **Rent is not offered as the example of a later cost** to someone who has just said they pay
@@ -1197,8 +1208,10 @@ candidates: the bar as it was with the step names under it, the rail, and no car
 beside each heading). The six screens were a narrow form on an empty page and the two that ask
 one question looked unfinished. From 860px wide the steps are a list that stays in the window:
 each named, the one you are on marked, one already done ticked and a way back to it (the same as
-pressing Back), and the toad at the foot with the time the whole setup takes. In a narrower
-window they are the strokes and the one line they were, with the toad beside the name.
+pressing Back), and the toad at the foot (it carried the time the whole setup takes until
+2026-12-30; that is said once, on the files screen). The line *Step 2 of 7: Files and accounts*
+is not shown beside the rail, which says it. In a narrower window they are the strokes and that
+one line, with the toad beside the name.
 Nothing in the rail moves. The first screen says beside each file the account it was read as and
 the day its statement ends, or that nothing reads it (the monthly panel always did). Given up:
 the day is not the month the mock-up showed — a statement ending 5 September is mostly August,
@@ -1269,11 +1282,13 @@ screen: one card that stood for two e-Transfers counted as "2 answered"; the not
 cards showed with none skipped; step 1's button said *Import 3 files* after step 2 came to look
 first; the setup said "these five screens" after a sixth was added; and Done said the month's
 import was done over three accounts' missing statements (below). So: the line over the card
-names the step — `Step 2 of 2: Check and import` — and each segment of the bar carries the same
-name for a screen reader; step 1's button, bottom right, names the step it opens, *Next: Check and import →*,
+says where the user is — `Step 2 of 2` (it said the step's name too until 2026-12-30, a third
+time) — and each segment of the bar carries the step's name for a screen reader; step 1's
+button, bottom right, names the step it opens, *Next: Check and import →*,
 whether step 2 holds files to import or only questions left (2026-12-15: it said *Categorize 1
 transfer* under a bar that said *Check and import*); the count under the cards is of
-cards, as `1 of 3` above them is; the note about skipped cards says how many, and only when one
+cards, as `1 of 3` above them is — shown only when there is no line to reach: with one, the bar
+counts the way there and `1 of 12` was a second counter beside it (2026-12-30); the note about skipped cards says how many, and only when one
 was; the setup counts its screens from the list its rail draws. The selftest's *panel words*
 walk reads these back in a browser.
 **While something runs the steps are off** (the same day: no going on while
@@ -1283,7 +1298,8 @@ Given up: two presses fewer a month (the page went on from the files to the impo
 import to the questions, by itself).
 
 **The packaged Mac app is one window, not tabs** (2026-12-06, `local-app/scripts/appwindow.py`):
-the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language.
+the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language;
+the panel and the setup do not say the name again as their own wordmark there (2026-12-30).
 The Dock brings that window forward and never opens a second; closing it quits the app, and while
 an import, the setup or a save is writing it first asks *Quit when it finishes* or *Keep using*.
 A link that leaves the app (the site, GitHub, Privacy & Terms, *Download ↗*) opens in the default
@@ -1331,9 +1347,10 @@ chosen for the user, and there is no *Accept all*.
 this copy are both on by default and are announced nowhere: they are shown, and turned off, only
 in Settings (Software Update and About FIRE Toad; the maintainer's decision). When a newer version
 is out, the packaged app downloads and checks it (`selfupdate.py`) and a toast (*One toast*,
-above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`;
+above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open the app.`;
 the next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` the same way. While the
-download runs the toast says `FIRE Toad 1.3.0 is being downloaded…`. The day's check runs at
+download runs the toast says `FIRE Toad 1.3.0 is being downloaded.` and no more: when it is
+installed is the downloaded line's to say. The day's check runs at
 launch and, on a later day, when the window is come back to (`server.came_back`, 2026-12-30: an
 app left open for a week had never looked again); never on a timer, since the anonymous count goes
 with it and says the app was used that day. The page on screen says what came of it
@@ -1353,9 +1370,10 @@ back if a step fails), and the panel says which of the two happened.
 candidates). After an import the Done view's heading says which month's import is done —
 `December's import is done.` — with the toad of the logo beside it, and the toad hops once
 (620ms) when the import has just ended; opened again later, it stands still. From the second
-calendar month in a row with an import, one line under the heading says the run: `You have kept
-it up to date 3 months in a row.` (`streak.py`: any day of the month counts, so late is not
-lost.) A run of one says nothing, and a broken run is never mentioned. When step 1 still lists
+calendar month in a row with an import, one line under the heading says the run: `You have
+imported 3 months in a row.` (`streak.py`: any day of the month counts, so late is not lost — and
+so the line says the import was done, never that it was on time; it said *kept up to date*,
+「按时更新」, until 2026-12-30.) A run of one says nothing, and a broken run is never mentioned. When step 1 still lists
 something to get — a statement, an export, a balance — the heading says that instead, first:
 `Imported. 3 things are still missing.`, the same rows as step 1 under it and a link back to
 step 1 (`need_table` returns them, `done_head` draws them), with no toad and no run: an import
