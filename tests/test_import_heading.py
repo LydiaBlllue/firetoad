@@ -63,7 +63,9 @@ class TheHeading(unittest.TestCase):
         self.assertNotIn("dry_none", strings.S)
         self.assertNotIn("dry_none", page)
         self.assertIn("var nothing = !written && !files.length && !Object.keys(counts).length;", page)
-        self.assertIn("if (!nothing) rbox.appendChild(el('div', 'qh'", page, "'This will be added' is drawn over nothing again")
+        # and no heading over the card at all: the step's heading says it (2026-12-30)
+        self.assertNotIn("T.r_dry_h", page)
+        self.assertNotIn("r_dry_h", strings.S)
         self.assertIn("if (!nothing) rbox.appendChild(el('div', 'kv', '<span class=\"k\">' + esc(T.r_files)", page,
                       "the Files row says 'nothing to import' under the heading that says it")
         self.assertIn("ihint.textContent = ''; if (!(Q.items || []).length) head('none', 0);", page, "the line under the heading is written again")
@@ -79,7 +81,7 @@ class TheHeading(unittest.TestCase):
         self.assertIn(strings.S["open_dash"]["zh"], none)
         page = open(PANEL, encoding="utf-8").read()
         self.assertIn("{{V2_NEXT}}", page)
-        self.assertIn("head('none', 0); if (v2next) v2next.hidden = false; return; }", page,
+        self.assertIn("head('none', 0); if (v2next) v2next.hidden = false; dashLink(); return; }", page,
                       "the look that finds nothing no longer shows the way on")
 
     def test_the_questions_end_on_import_or_on_finish(self):

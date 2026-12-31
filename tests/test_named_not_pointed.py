@@ -21,7 +21,7 @@ import panel  # noqa: E402
 import strings  # noqa: E402
 
 # the lines the maintainer's rule was asked of, and the ones beside them said the same way
-KEYS = ("fmt_ask", "fmt_ask_new", "fmt_yes", "fmt_done", "fmt_running", "why_new_format", "why_new_format_na",
+KEYS = ("fmt_ask", "fmt_yes", "fmt_done", "fmt_running", "why_new_format", "why_new_format_na",
         "why_not_yet", "why_no_ofx_doc", "why_no_ofx_doc_na", "why_empty", "refused_format", "refused_format_na",
         "attach_q", "file_not_removed", "attach_running", "attach_new_running", "attach_added", "bal_go", "bal_go0",
         "q_same_day1", "q_same_days", "q_same_day_acct", "q_same_day_acct_na", "q_do_money", "q_do_money_one",
@@ -153,10 +153,11 @@ class NoScreenshots(unittest.TestCase):
     (2026-12-18, the maintainer: 「目前还不支持截图。」)."""
 
     def test_the_lists_name_pdf_csv_and_ofx_only(self):
+        # the list is the drop zone's; a refusal names the kind refused and lists nothing (2026-12-30)
         for k in ("none_waiting", "refused_format", "refused_format_na", "w_refused_format", "w_refused_format_na"):
             for lang, shot in (("en", "screenshot"), ("zh", "截图"), ("fr", "capture")):
                 self.assertNotIn(shot, ROWS[k][lang], f"{k} [{lang}]")
-                self.assertIn("OFX", ROWS[k][lang])
+                self.assertEqual("OFX" in ROWS[k][lang], k == "none_waiting", f"{k} [{lang}]")
         self.assertNotIn("none_waiting_files", strings.S)          # one list, said one way
 
     def test_the_server_says_the_same(self):

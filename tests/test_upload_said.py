@@ -36,7 +36,8 @@ class WhatBecameOfAFile(unittest.TestCase):
         self.assertEqual(self.said("one.csv"), ("saved", "已保存"))
         self.assertEqual(self.said("one.csv"), ("already there", "已存在"))
         state, zh = self.said("photo.png")
-        self.assertEqual((state, zh), ("refused", "未添加：无法读取 PNG 文件。仅支持 PDF、CSV 和 OFX 文件。"))
+        # what is read is listed in the drop zone above: the refusal names the kind alone (2026-12-30)
+        self.assertEqual((state, zh), ("refused", "未添加：无法读取 PNG 文件。"))
         for name, data in (("one.csv", b"other"), ("README", b"x"), (".csv", b"x")):
             for lang in ("zh", "fr"):
                 state, text = self.said(name, data, lang)
