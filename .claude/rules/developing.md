@@ -86,17 +86,17 @@ plants a committed flow the ledger never shows.
 **`python3 app.py` is FIRE Toad without Claude** (2026-11-06). It
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
 the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
-the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
-step at a time under a three-part bar, *get the files, check, done* — the questions an
-import raises are answered on the second, before it writes (2026-12-10) — each a heading
-that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
+the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — the
+month's import on one page (2026-12-30, DESIGN.md 6a): each bank with its accounts and files, what
+the check found beside each file, one Import button, then what was imported; the questions an
+import raises are the dashboard's, and the setup's last step's; every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
 and each missing file's *how do I get it* read from `parsers/support.py` (2026-11-07, after the
 first version's four internal names left the user not knowing what to do). Every question the
 import raises carries `facts` (kind, amount, date, sender, merchant) beside its English `what`:
 the panel says the question in the user's language from the facts (`panel.say`), the chat
 reads `what`; the categories keep English keys and get a screen name per language
-(`categories.label`); step 2 draws the look's returned summary as a card, the lines folded. The server
+(`categories.label`). The server
 (`local-app/scripts/server.py`) holds **no financial logic**: each route is one call into a
 script's `run()` — `status`, `update`, `confirm` — and the import still rebuilds
 through `rebuild.py`; the browser reloads the file. Every verb that writes ends the same way,
@@ -310,17 +310,17 @@ of asserting a clean run, and why finding the workspace is done by looking for `
 `dashboards/` rather than by counting parents. When you change a checker, run the selftest.
 
 **A check reads the page by marks made for it, not by how it looks.** The panel writes
-`data-check-*` attributes on what the selftest reads (step 1's and Done's rows, the files being
-read, the import's result, how many questions the page holds; `panel.by_bank`, `drop_zone`,
-`done_head`), and the selftest reads
-only those and says so when a list is not there at all (2026-12-15: step 1's rows became `li`
+`data-check-*` attributes on what the selftest reads (which of its two views the page shows, the
+rows still to fetch, each file and what the check said of it, the end of an import;
+`panel.month`, `bank_block`, `file_row`, `month_done`), and the selftest reads
+only those and says so when one is not there at all (2026-12-15: the rows still to fetch became `li`
 from `tr`, the check still read `tr.todo`, found none, and reported Done wrong).
 `tests/test_check_markers.py` holds every mark the selftest asks for to one the panel writes.
 A redesign keeps the marks; a new check that reads a list adds one.
 
 **A path a person found broken is walked by the selftest from then on.** Every planted fault is
 one somebody thought of; the balance bug of 1.11.1 was on a path none of them took (a look run
-again with a balance typed), and it was found by hand, testing the release. *balance then cards*
+again with a balance typed), and it was found by hand, testing the release. *balance then import*
 walks it now. A
 bug found by hand ends with the selftest walking its path, not only a unit test beside the fix.
 

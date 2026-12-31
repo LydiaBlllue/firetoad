@@ -1104,7 +1104,7 @@ table.cm input{width:100%}
               locked = false; ended = what ? CHECK + 1 : CHECK + 2; steps();
               var on = el('a', 'btn primary push', esc(what ? W.w_sort_go : W.w_open_dash));
               // this screen IS /panel: a link to /panel#v3 only moves the fragment and nothing reloads (2026-11-13)
-              var to = base + (what ? '/panel?first=1#v3' : '/');
+              var to = base + (what ? '/panel?first=1' : '/');
               on.href = to; on.onclick = function(ev){ ev.preventDefault(); location.href = to; };
               if (what) done.appendChild(el('small', null, esc(fmt(W.w_sort_n, {what: what}))));
               a.appendChild(on);

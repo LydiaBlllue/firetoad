@@ -46,18 +46,18 @@ class Table(unittest.TestCase):
                     self.assertTrue(languages.same_placeholders(k, row["en"], text), (k, lang))
 
     def test_a_count_takes_the_form_its_language_says(self):
-        self.assertEqual(strings.t("en", "done_files", n=1), "1 file")
-        self.assertEqual(strings.t("en", "done_files", n=0), "0 files")
-        self.assertEqual(strings.t("fr", "done_files", n=0), "0 fichier")
-        self.assertEqual(strings.t("fr", "done_files", n=2), "2 fichiers")
-        self.assertEqual(strings.t("zh", "done_files", n=3), "3 份文件")
+        self.assertEqual(strings.t("en", "v2_done", n=1), "1 file imported")
+        self.assertEqual(strings.t("en", "v2_done", n=0), "0 files imported")
+        self.assertEqual(strings.t("fr", "v2_done", n=0), "0 fichier importé")
+        self.assertEqual(strings.t("fr", "v2_done", n=2), "2 fichiers importés")
+        self.assertEqual(strings.t("zh", "v2_done", n=3), "已导入 3 份文件")
 
 
 class Lookup(unittest.TestCase):
     def test_formats_and_falls_back(self):
-        self.assertEqual(strings.t("zh", "v_name_1"), "获取文件")
-        self.assertIn("2", strings.t("en", "missing", doc="Chequing", n=2, months="Oct, Nov"))
-        self.assertEqual(strings.t("xx", "v_name_1"), strings.t("en", "v_name_1"))
+        self.assertEqual(strings.t("zh", "save"), "保存")
+        self.assertIn("2", strings.t("en", "v2_h", n=2))
+        self.assertEqual(strings.t("xx", "save"), strings.t("en", "save"))
         self.assertEqual(strings.t("fr", "q_unsure"), "Je ne sais pas")
         self.assertEqual(strings.t("en", "no-such-key"), "no-such-key")
 

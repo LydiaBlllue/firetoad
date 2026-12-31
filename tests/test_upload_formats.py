@@ -33,7 +33,7 @@ class Upload(unittest.TestCase):
         self.root = tempfile.mkdtemp()
         os.makedirs(os.path.join(self.root, "findata", "register"))
         h = server.App.__new__(server.App)
-        h.root = self.root
+        h.root, h.via = self.root, {}
         h.fill_inbox = lambda: None
         self.h = h
 

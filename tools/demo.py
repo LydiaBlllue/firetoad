@@ -826,7 +826,7 @@ def panel_shots(out, dst, browser):
             newest[m["doc"]] = max(newest.get(m["doc"], m), m, key=lambda x: os.path.basename(x["file"]))
         for m in newest.values():
             st.strip_statement(ws, m)
-        # and their lines in statements.csv, or step 1 and 2 say each was imported before
+        # and their lines in statements.csv, or the import page says each was imported before
         # (identify.mark_already, update.py; the 1.11.5 pictures did, beside 35 new purchases)
         docs = {d["key"]: d for d in json.load(open(os.path.join(ws, "findata", "register", "accounts.json"), encoding="utf-8"))["documents"]}
         gone = {(docs[k]["covers"][0], re.search(r"(\d{8})\.pdf$", m["file"]).group(1)) for k, m in newest.items()}

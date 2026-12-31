@@ -1,6 +1,6 @@
 """streak.py — how many calendar months in a row the user has kept the page up to date.
 
-The panel's Done view says it after an import ("3 months in a row"), and says nothing when the
+The import page says it after an import ("3 months in a row"), and says nothing when the
 run is one month long. It rewards the doing, never the numbers: net worth falls in some months,
 and those are the months a reward for a rise would stay away (2026-12-02).
 

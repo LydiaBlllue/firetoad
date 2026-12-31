@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **The monthly import is one page.** Each bank has its own heading with Add files, and its accounts
+  and files under it; drop a file anywhere on a bank. What is in the file decides the account, so a
+  file added under the wrong bank goes to the right one, and the page says so. The files are checked
+  by themselves after every change, and beside each is how many entries it adds or why it can't be
+  imported. Then one button imports them, and the same page says what was imported and what is still
+  missing. There are no steps, no Next and no Skip.
+- **Importing no longer waits for categories.** Purchases and transfers to categorize are asked on
+  the dashboard, beside each of them. Only what stops a file is asked in the import: whose account
+  it is, or a balance the file doesn't give. That holds back the one file, not the others.
+- **A statement you can't get is marked on its own row**, with Cannot be obtained. An import no
+  longer answers that for you: the row stays until the statement is added or marked.
+
 ## 1.14.0 — 2026-12-31
 
 - **What waits for your answer is on the dashboard, beside what it is about.** A purchase from a new

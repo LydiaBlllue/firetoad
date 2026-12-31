@@ -42,7 +42,7 @@ statement was held beside its neighbour (a user's two RBC statements, kept in in
 launch), and so was a bank's download whose first new row fell on the books' last day.
 
 A pair with a balance missing on either side is not compared. Everything that needs the gaps —
-the import's questions, rebuild's MONTH_SKIP, what is still to fetch (owed.py: step 1 and the
+the import's questions, rebuild's MONTH_SKIP, what is still to fetch (owed.py: the import page and the
 Accounts page), D1 and D32 — calls gaps() here, so a statement uploaded late closes, shrinks or splits a gap everywhere
 at once.
 """

@@ -1005,7 +1005,7 @@ beside it: *Reopen this account*, after which the next import reads it, and *Rem
 every held file has (below).
 
 **Remove, beside every file** (2026-12-08). Wherever the app lists a file the user added, the
-file has *Remove* (移除, Retirer) beside it: the rows of step 1, each file an import did not
+file has *Remove* (移除, Retirer) beside it: the import page, each file an import did not
 take, the setup's list of files. It is the one way to take a file away, and it deletes: the file
 goes to the computer's Trash, where it can be put back, and the app never deletes one for good
 (`trash.py`). Nothing asks *are you sure* — the Trash is the undo — and a row that is gone is
@@ -1013,21 +1013,19 @@ the answer; only a failure is said, in a line beside the list (*This file could 
 removed.*, or that an import is running). Before it, a file nothing named could be marked *not
 to be imported* in its dropdown and confirmed, after which it sat in a second list with an undo,
 and a file an import held back had no way on at all: held again by every import, it kept the
-app opening on step 2. The maintainer found the dropdown clumsy and of three rows drawn — a
+app opening on the import. The maintainer found the dropdown clumsy and of three rows drawn — a
 word at the end of every row, an ×, a chip — chose the word; then: delete the file, and keep
 only that. The dropdown asks one thing now, which account. Its *Confirm* stays, since one of
 its answers adds an account and imports, which a selection alone should not start.
 
 **A broker's account that may be one typed by hand is asked about beside its file** (2026-12-27,
-the maintainer, from three drawn: in step 1, before the import; not in step 2, and never
+the maintainer, from three drawn: before the import, and never
 matched without asking). The row says *Confirm the account* in amber, then both accounts by name,
 each with its balance, and one button for each answer: *Yes, update My FHSA*, *No, add a new
 account*. An account in two files is asked about beside the one that values it. The file is not
 imported until every such account in it is answered. An answer is said on the row with *Change*
 beside it, for nothing is written before the import; when the broker is not the one typed, it says
-that the institution changes too (2026-12-30). No typed account it could be, no question. Step 2
-says why each waiting file is not imported and leads back to step 1, whether or not another file can
-be imported: the files to import and the files that wait are two counts (`panel.drop_zone`).
+that the institution changes too (2026-12-30). No typed account it could be, no question.
 
 **A known account's file of another kind is confirmed with one press** (2026-12-16, the
 maintainer, from three drawn: ask once; then: confirm, no second question). An OFX download for an
@@ -1038,8 +1036,8 @@ line under the account does not say it again (2026-12-30). Both kinds are read f
 one before from the account's own documents, the one after from the file — and no sentence says
 "this kind" (2026-12-18, the maintainer); when the one before cannot be read, only the button is
 there. Once pressed, the row says *Primary Chequing ·4471 comes as OFX downloads from now on.* The press adds the document and ends the other kind at its last
-month filed (`add_account.switch_format`), and the page goes on to the check: the file is read
-there like any other, its questions on their cards, and Import writes it. (The first version
+month filed (`add_account.switch_format`), and the files are checked again: the file is read
+like any other, and Import writes it. (The first version
 imported on the press itself, past every card, and a bank download's purchases — named by the
 payee alone — went untyped and out of spending: testing 1.11.3.) The kind last confirmed is the
 account's. The two may take turns
@@ -1056,24 +1054,12 @@ the data lives is. The folder the whole workspace is — chosen at first launch,
 Settings and in the lines about converting it — is still called one; that is a separate
 decision, not taken yet.
 
-**A heading that stays up through its action says the stage** (2026-12-07): step 2 of the
-panel reads *Import 2 files* before the import, *Importing 2 files…* while it runs and *2 files
-imported* after — 导入 2 个文件, 正在导入 2 个文件…, 已导入 2 个文件. It was one sentence for all
-three, and a language with no tense cannot tell them apart. The first is an instruction, like
-every step's heading. The number is the files the import files away, never the files in the
-folder: one kept back is not counted, and with nothing to file the heading says so — once: no line
-under it, no Files row repeating it, only a file kept back with its
-reason and its buttons, and under them the way on as a button, by step 1's rule: what is
-waiting to be categorized, else the page. These buttons are for a screen
-reached anyway, by the bar or a reload: a button that already leads past a step with nothing to do
-still does (step 1's, *Continue* after an import), and nothing moves on by itself — the step changes
-only at a press (the maintainer, 2026-12-07, asked whether to go on by a button or automatically:
-the button, and Skip stays). A label
-shown both before and after carries no tense: *Not imported (1)*, 未导入的文件（1 个）,
-with each file's reason beneath it and *Remove* beside it. What the import adds is rows under the
-heading with no heading of their own (*This will be added* and *Done* stood over them until
-2026-12-30), and each says a thing once: the Files row lists every statement, one filed before
-marked so, and the counts under it leave the statements out.
+**What stays up through its action says the stage** (2026-12-07): the import's button reads
+*Import 2 files*, then *Importing 2 files…* while it runs, and the page then says *2 files
+imported* — 导入 2 份文件, 正在导入 2 份文件…, 已导入 2 份文件. It was one sentence for all three, and a
+language with no tense cannot tell them apart. The number is the files the import files away,
+never the files in the folder: one kept back is not counted, and with nothing to import there is
+no button.
 
 **One toast** (2026-12-08). What the app says about itself, and not about the user's money or
 files, is a toast: a dark strip at the bottom of the page, over it, with an × that closes it. One
@@ -1242,84 +1228,68 @@ the day is not the month the mock-up showed — a statement ending 5 September i
 so the day is said as the accounts screen says it. A judgement, not a measurement.
 
 **The app opens where there is something to do** (2026-12-04: a user with nothing
-to do was shown *Done* and last month's import at every launch). Opened — at launch, from the
-Dock, by a second double-click — the app asks the panel's own judgement (`panel.current_step`,
-through `/open`): a file in the folder that can be read, a question waiting, a statement or a
-balance still to get, or a file nobody can name opens the panel on that view; none of them opens
-the dashboard. **Once a month** (2026-12-19, the maintainer: not asked to import each time the
+to do was shown last month's import at every launch). Opened — at launch, from the
+Dock, by a second double-click — the app asks the panel's own judgement (`panel.to_do`,
+through `/open`): a file in the folder that can be read, a statement or a
+balance still to get, or a file nobody can name opens the import page; none of them opens
+the dashboard. A question waiting is the dashboard's, where it is asked (2026-12-30). **Once a month** (2026-12-19, the maintainer: not asked to import each time the
 app is opened mid-month): what is left to do opens the panel only from the import day
 (`profile.json importDay`) until an import has run (`panel.import_waits`); before then the app
 opens on the dashboard, and *Monthly import* in its sidebar carries a dot while the import is due.
 A file in the folder that can be read still opens the panel any day: the user put it there.
 What is not set up is as before: the setup, and after *Skip* the empty dashboard.
-The panel asked for by name — the dashboard's *Monthly import →* — is always the panel, its
-*Done* view included. A launch with a line of its own — the data converted, the folder's copy of
+The panel asked for by name — the dashboard's *Monthly import →* — is always the panel. A launch with a line of its own — the data converted, the folder's copy of
 the tool not the app's — opens on the panel that once, so the line is seen; opened again, it goes
 by what is left to do. That the app updated itself is not such a line: it asks nothing, so it is
 a toast on whichever page the launch opens on (*One toast*, above). **The panel and the dashboard are one
-tab**: every way from the panel to the dashboard (the header's link, *Done*'s button, the first
-view's button when nothing is needed, *Turn on AI assist*) opens it in the tab the panel is in,
+tab**: every way from the panel to the dashboard (the header's link, the button at the end of an
+import, *Turn on AI assist*) opens it in the tab the panel is in,
 as the dashboard's way back always did, and *Open the dashboard* lost its ↗ — the arrow is only
 for a link that leaves the app (*Download ↗*, *Look it up ↗*). Back from the dashboard is the
 panel, loaded again. Given up: the two side by side without opening a second tab oneself; and the
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
 
-**In the panel the step changes only when the user presses something** (2026-12-06: in
-real use steps 2 and 3 moved by themselves). The page forgot which step the user was on: nine
-things made it load again — files read in the background, files dropped, a balance saved, a
-statement attached, AI assist's suggestions back, the tool's copy refreshed,
-Back from the dashboard — and each time it came back on the first thing left to do. Files dropped
-on step 1 threw the page to step 2; files read threw the user from step 3 back to step 2; Import
-pressed as the reading ended ran, and its result was never shown; and an import's result was on
-screen 1.8 seconds before the page moved on. Now the step is in the page's address, so a page
-that loads again is on the step it was on, whatever made it load; only the panel just opened,
-with no step in its address, lands on the first thing left to do. While files are being read the
-two steps that show them come back named, in place; on the other two nothing happens, and the
-next press loads the page again. The look before an import waits until the files are read, so
-Import is never offered over a page about to load again. An import's result stays on step 2,
-where it ran: the month said done above it — *Done*'s own heading, or what is still missing — and
-*Open the dashboard* under it (2026-12-19, the maintainer: *Continue*, to a third step, was one
-press too many). The page loaded again after it is *Done*. *Finish* moves at once: it is a press.
+**The month's import is one page** (2026-12-30, the maintainer, from three drawn: one list; then:
+the check belongs on that page too). It had been five steps, three and then two, and each boundary
+cost something: files dropped on one step threw the user to the next, a result was on screen 1.8
+seconds, *Continue* had to be pressed after a check that found nothing wrong, and a file added to
+the one box said nothing about the account it was for. Now `panel.month` draws one list:
 
-**The questions come before the import writes** (2026-12-10, the maintainer: why is anything
-written before it is reviewed?). The panel is two steps — *get the files, check and import*
-(three until 2026-12-19, with *Done* the third; *Done* is now the end of the second) — and the
-second shows what the import will add, then the questions it will leave, one card
-at a time, then one button: *Import* writes the files and the answers together, and a card
-skipped stays as it is filed. The look writes the import into a temporary copy to ask them, so a
-card shows on the look exactly what it would after the write (`update.look_questions`); the app
-keeps that look while the folder is what it looked at, and draws the step from it. No card is
-drawn while the look runs, and when it ends its questions are drawn where the page is: the page
-does not load again for them (2026-12-16: the open questions were drawn first, the page loaded
-itself again under them when the look ended, and a user part way through was taken back to the
-first card; a look run again with a balance did not load it, and its questions were never
-drawn). The answers wait in the tab until Import — the page loading again loses none. With nothing to import, step 2
-asks the questions an earlier import left and ends on *Finish*. Undo of the last import is gone
-with this: a wrong answer was its main use, and it refused once anything had changed since, which
-a user saw as a button that did nothing. A file not meant for the import is removed before it
-(*Remove*); a write that fails partway still puts everything back.
+- **Each bank is a heading with *Add files*, its accounts and files under it**, and the whole block
+  takes a drop, which it says only while something is dragged over it. A bank with something left to
+  get comes first; one that is up to date is one line. The entrance is a place to put a file, not a
+  claim about it: the contents decide the account, files for several banks may be dropped anywhere,
+  and a file from elsewhere says so under its account (*Added under BMO, filed under
+  Wealthsimple*). A file nobody can name, or that needs an answer, is on top with its question.
+- **The check runs by itself** after every change, once every file is read, and what it found is
+  beside each file: the entries it adds, or why it cannot be imported. Import cannot be pressed until
+  the check has ended, and with no file there is no button.
+- **Only what stops a file is asked here**: whose it is, a download's missing balance, two files for
+  one period. Each holds its own file and no other. **What an entry is — its category, whom it was
+  for — is the dashboard's to ask**, beside the entry (§4), and is no condition of the import: until
+  it is answered the entry counts as it was filed. (From 2026-12-10 the questions came before the
+  write, as cards; the setup's last step still has them, for a first import has many at once.)
+- **A missing statement is settled by *Cannot be obtained* on its row**, never by an import: an
+  import leaves it open and the list goes on asking.
+- **The page never loads again and never jumps.** The list is put in place of itself
+  (`GET /api/month`); what is being typed, what is folded open and where the page is scrolled are
+  kept. While an import writes nothing can be pressed.
+- **The end is on the same page**: how many files and entries, then what is still missing and what
+  was not imported with its reason, *Back to the list* when something is left, and *Open the
+  dashboard*. It stays until the user leaves it.
 
 **What the panel says is worked out from what its screen shows** (2026-12-11, the usability
 review). Five sentences had stopped being true, each left behind by a later change to the
 screen: one card that stood for two e-Transfers counted as "2 answered"; the note about skipped
-cards showed with none skipped; step 1's button said *Import 3 files* after step 2 came to look
-first; the setup said "these five screens" after a sixth was added; and Done said the month's
-import was done over three accounts' missing statements (below). So: the line over the card
-says where the user is — `Step 2 of 2` (it said the step's name too until 2026-12-30, a third
-time) — and each segment of the bar carries the step's name for a screen reader; step 1's
-button, bottom right, names the step it opens, *Next: Check and import →*,
-whether step 2 holds files to import or only questions left (2026-12-15: it said *Categorize 1
-transfer* under a bar that said *Check and import*); the count under the cards is of
-cards, as `1 of 3` above them is — shown only when there is no line to reach: with one, the bar
-counts the way there and `1 of 12` was a second counter beside it (2026-12-30); the note about skipped cards says how many, and only when one
-was; the setup counts its screens from the list its rail draws. The selftest's *panel words*
-walk reads these back in a browser.
-**While something runs the steps are off** (the same day: no going on while
-it imports): the bar and every button that leads to a step, as the setup's rail is off while it
-builds. The look before an import counts too; it is a few seconds.
-Given up: two presses fewer a month (the page went on from the files to the import, and from the
-import to the questions, by itself).
+cards showed with none skipped; a button said *Import 3 files* and opened a step that looked
+first; the setup said "these five screens" after a sixth was added; and the end said the month's
+import was done over three accounts' missing statements. So the entries the files say they add come
+to what the end says was imported; what the end says is missing is the list's own rows
+(`panel.need_groups`); the count under the setup's cards is of cards, shown only when there is no
+line to reach; the note about skipped cards says how many, and only when one was; the setup counts
+its screens from the list its rail draws. The selftest's *panel words* walk reads these back in a
+browser.
 
 **The packaged Mac app is one window, not tabs** (2026-12-06, `local-app/scripts/appwindow.py`):
 the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language;
@@ -1390,18 +1360,15 @@ state lasted, and only there. A folder whose data is an older shape than the app
 the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked, everything put
 back if a step fails), and the panel says which of the two happened.
 
-**Done rewards the doing, never the numbers** (2026-12-02, the maintainer's choice from three drawn
-candidates). After an import the Done view's heading says which month's import is done —
-`December's import is done.` — with the toad of the logo beside it, and the toad hops once
-(620ms) when the import has just ended; opened again later, it stands still. From the second
-calendar month in a row with an import, one line under the heading says the run: `You have
-imported 3 months in a row.` (`streak.py`: any day of the month counts, so late is not lost — and
-so the line says the import was done, never that it was on time; it said *kept up to date*,
-「按时更新」, until 2026-12-30.) A run of one says nothing, and a broken run is never mentioned. When step 1 still lists
-something to get — a statement, an export, a balance — the heading says that instead, first:
-`Imported. 3 things are still missing.`, the same rows as step 1 under it and a link back to
-step 1 (`need_table` returns them, `done_head` draws them), with no toad and no run: an import
-is done, but the month is not. The reason: net worth
+**The end of an import rewards the doing, never the numbers** (2026-12-02, the maintainer's choice
+from three drawn candidates). When nothing is left, the heading that says what was imported has the
+toad of the logo beside it, which hops once (620ms). From the second calendar month in a row with an
+import, one line under the heading says the run: `You have imported 3 months in a row.`
+(`streak.py`: any day of the month counts, so late is not lost — and so the line says the import was
+done, never that it was on time; it said *kept up to date*, 「按时更新」, until 2026-12-30.) A run of
+one says nothing, and a broken run is never mentioned. When something is still to get — a statement,
+an export, a balance — or a file was not imported, there is no toad and no run, and the rows say
+what: an import is done, but the month is not. The reason: net worth
 falls in some months, and a reward tied to a rise would stay away in exactly the months the user
 is least willing to open the page — so net worth stays a row below, the same size whether it
 rose or fell, and no bar of progress towards the goal is drawn here (it would run backwards in

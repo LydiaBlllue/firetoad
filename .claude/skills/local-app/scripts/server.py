@@ -29,7 +29,7 @@ What it keeps:
 Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}):
 
   GET  /                   the built dashboard, the static file it is
-  GET  /panel              the monthly panel: Bring · Import · Questions · Result (panel.py)
+  GET  /panel              the month's import on one page (panel.month); first=1: the setup's last step, its questions
   GET  /open               where the app opens (app.py, at launch and from the Dock): a redirect to the
                            panel when panel.import_waits says the month's import waits for the user, to
                            the dashboard otherwise; a folder not set up goes to /panel, which is the setup
@@ -37,10 +37,13 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /api/questions      confirm.run()                the open items, numbered as confirm sees them
   POST /api/import         update.run(write=…)          starts the import as a job; lines on /api/events. Without
                                                         write it is the look, kept with what the folder was
-                                                        (fresh_look); with write, {"answers": {key: answer}} are
-                                                        the look's questions answered, written in the same write
-  POST /api/answers        confirm.run(write, ok, sets) {"set": {key: answer}, "ok": bool}: the questions an
-                                                        earlier import left, answered with nothing to import; rebuilds
+                                                        (fresh_look). {"balance": {account key: amount}}: what a
+                                                        download with no balance needs. The questions it leaves
+                                                        stay open, for the dashboard
+  GET  /api/month          panel.month                  the import page's list as it stands now, which the page puts
+                                                        in place of its own; done=1, the end of the import just run
+  POST /api/answers        confirm.run(write, ok, sets) {"set": {key: answer}, "ok": bool}: the setup's last
+                                                        step, the questions its import left; rebuilds
   POST /api/confirm        confirm.run(write, sets)     {"keys": [key…], "answer"}: one question answered on the
                                                         dashboard, beside what it is about; every other one
                                                         stays open; rebuilds
@@ -61,7 +64,8 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /api/account        add_account.run()            the statements in inbox/ no account has, each with the
                                                         accounts typed at setup it could be — nothing written
   POST /api/account        add_account.run(file, choice, write) {"file", "choice": "attach:<key>" | "new"}: the
-                                                        user's choice for one statement, then its import (a job)
+                                                        user's choice for one statement (a job); the check
+                                                        then reads it with the rest, and Import writes it
   POST /api/account/close  close_account.run(key, date, reopen, write) {"key", "date"?, "reopen"?, "write"?}: an account
                            closed or opened again, from the dashboard's Accounts page; without "write" a look only
   POST /api/account/notmine not_mine.run(key, write) {"key", "write"?}: an account a broker's file lists said to be
@@ -103,7 +107,6 @@ Routes (every API answer is {"ok": bool, "data" | "error": …, "took": seconds}
   GET  /api/data           rebuild.derive               what the dashboard is built with, but its words: the page
                                                         takes it after a change and draws itself again in place
   GET  /api/events         server-sent events of the running job: line / done
-  GET  /api/done           panel.done_now                the end of the import just run, said on step 2
   GET  /api/job            the running or last job: its lines so far and, when done, its result
   GET  /api/ping           keeps the server alive
 
@@ -246,10 +249,6 @@ class Job:
 
 
 # ---------------------------------------------------------------- the app
-class NotShown(ValueError):
-    """An import pressed on a page that did not draw every question the look asks (do_import)."""
-
-
 class App:
     def __init__(self, root, token=None, tool=None, tool_hooks=None):
         self.root = os.path.abspath(root)
@@ -264,6 +263,7 @@ class App:
         self.job = None
         self.look = None              # the last look before an import: {"fp", "result"} (fresh_look)
         self.balance = {}             # {account key: amount} a banking app shows, said for the next import
+        self.via = {}                 # file -> the bank on the import page it was added under
         self.notice_said = False      # a launch's own line (tool_notice) has been on a screen
         self.toast_said = set()       # what the app has said about its version in a toast (launch_toast)
         self.looked = None            # the day the check was last started (start_check)
@@ -331,11 +331,11 @@ class App:
 
     def opens_on(self, q=None):
         """Where the app opens, as a path under the token (2026-12-04: a user with
-        nothing to do was shown the panel's Done view, last month's import, at every launch).
+        nothing to do was shown last month's import at every launch).
         The panel when the month's import waits for the user, the dashboard otherwise — and
         that is the panel's own judgement (panel.import_waits: files in inbox/ to import, or the
-        import day come with something left to do, current_step on the same status and
-        questions /panel draws from); nothing here decides it a second time. Mid-month the app
+        import day come with something left to do, to_do on the same status /panel draws
+        from); nothing here decides it a second time. Mid-month the app
         opens on the dashboard (2026-12-19, the maintainer: the import is once a month). Two things go to /panel
         whatever it says: a folder not set up, where /panel is the setup (or, after Skip, sends
         on to the empty dashboard); and a launch with a line of its own to say — the folder's
@@ -356,7 +356,7 @@ class App:
         """Whether the month's import waits for the user (panel.import_waits): where the app
         opens, and the mark beside "Monthly import" on the dashboard (with_view)."""
         st = self.do_status()
-        return panel.import_waits(self.root, st, self.do_questions())
+        return panel.import_waits(self.root, st)
 
     def dressed(self, page, lang):
         """A page as it is sent: the launch's toast (launch_toast), the bug flag (panel.bug_flag)
@@ -579,7 +579,7 @@ class App:
 
     def fresh_look(self):
         """The last look's summary while the folder is still what it looked at, else None. The
-        panel draws step 2 from it — what will be added, and the questions to answer first."""
+        import page says from it what each file adds, or why it cannot be imported."""
         lk = self.look
         if lk and lk["fp"] == self.look_fp() and not (self.job and not self.job.done.is_set()):
             return lk["result"]
@@ -605,43 +605,32 @@ class App:
             raise ValueError("answers have to be an object of {key: answer}")
         return [f"key:{k}={v}" for k, v in answers.items() if str(v).strip()]
 
-    def do_import(self, write, answers=None, balance=None, shown=None):
-        """The look (write false), kept with what the folder was; or the import, with the answers
-        to the look's questions (2026-12-10: answered before the write, not after it). Answers
-        given, every question not answered is confirmed as filed, as Finish always did.
+    def do_import(self, write, balance=None):
+        """The look (write false), kept with what the folder was; or the import. The questions an
+        import leaves stay open: they are answered on the dashboard, beside what they are about
+        (asks.placed, 2026-12-30), and until then each entry counts as it was filed.
 
         `balance` is {account key: amount}: what a banking app shows for an account whose download
-        carries no balance, asked beside the stop that needs it (update.py s_needs_balance) — the
+        carries no balance, asked beside the file that needs it (update.py h_needs_balance) — the
         chat's --balance. Kept for the write that follows the look (2026-12-14: the app had nowhere
         to say it, and an attached Wealthsimple cash download stopped every import).
 
         A balance said is added to those said before, never in place of them: one download can
-        stop on two accounts (a cash download's CAD and USD), each asked in its own field, and
-        each field once replaced the other, so the look stopped on whichever was not said
-        (2026-12-15, the 1.11.0 test)."""
+        need two (a cash download's CAD and USD; 2026-12-15, the 1.11.0 test)."""
         if balance is not None:
             self.balance.update(self._balances(balance))
         said = dict(self.balance)
-        # `shown`, from the panel: how many questions the page it was pressed on drew. A page drawn
-        # from the look draws every question it asks (panel.render), so fewer is an import whose
-        # questions nobody saw — a page drawn before a look run again with a balance, with no
-        # cards or an earlier one; written, each would be confirmed with its default and never
-        # asked again (2026-12-15, testing 1.11.1). Refused, and the page loads again with them.
-        asks = ((((self.look or {}).get("result") or {}).get("questions") or {}).get("items") or [])
-        if write and shown is not None and int(shown) < len(asks):
-            raise NotShown(f"the look asks {len(asks)} question(s), the page showed {int(shown)}")
         if write:
-            sets = None if answers is None else self._sets(answers)
             # what the look read is what is written: a file added since was never shown, and is
             # left for the next look (update.py `only`); with no look, the whole folder, as the chat
             only = ((self.look or {}).get("result") or {}).get("seen") if self.look else None
             self.look = None
 
             def run(say):
-                r = verbs.public(update.run(self.root, write=True, say=say, loud=say, leave_unnamed=True,
-                                            balance=said, answers=sets, ok=sets is not None, only=only))
+                r = verbs.public(update.run(self.root, write=True, say=say, loud=say, leave_unnamed=True, balance=said, only=only))
                 if r.get("written"):
-                    self.balance = {}             # said for this import, and written with it
+                    # said for this import, and written with it; so is where its files were added
+                    self.balance, self.via = {}, {}
                 return r
             return self.start_job("import", True, run)
         # A look already running is the one the page follows (2026-12-22, testing main 329ba79):
@@ -659,9 +648,15 @@ class App:
             return r
         return self.start_job("import", False, look)
 
+    def do_month(self, lang, done=False):
+        """The month's import as the page shows it now (panel.month): what the page puts in place
+        of the one it has, after anything that changed it."""
+        return {"html": panel.month(self.base, self.root, self.do_status(), self.do_questions(), self.last_import(),
+                                    self.job.public() if self.job else None, lang, self.fresh_look(), self.via, done)}
+
     def do_answers(self, sets, ok=True):
-        """The questions an earlier import left, answered when there is nothing to import. With
-        ok, every other open item is confirmed as filed (Finish); without, only the answers given."""
+        """The questions the setup's import left, answered on its last step. With ok, every other
+        open item is confirmed as filed (Finish); without, only the answers given."""
         args = self._sets(sets)
         if not args and not ok:
             raise ValueError("nothing to save")
@@ -737,7 +732,7 @@ class App:
                                                                                      write=True, say=say)))
         return self.start_job("account", True,
                               lambda say: verbs.public(add_account.run(self.root, file=os.path.basename(str(file)), choice=choice,
-                                                                       write=True, say=say)))
+                                                                       write=True, say=say, then_import=False)))
 
     def _write_now(self, verb, what, run):
         """One small write the dashboard waits for: `run()` under the lock, answered when it is
@@ -809,12 +804,14 @@ class App:
         run = lambda: typed_account.remove(self.root, str(key), write=bool(write))
         return self._write_now("remove an account", f"account {key} removed", run) if write else (run(), None)
 
-    def save_inbox(self, parts):
+    def save_inbox(self, parts, under=""):
         """Files dropped on the panel: into inbox/ under their own (base)names. A file already
         there, byte for byte, is said so and not written twice; a different file under the same
         name is refused rather than overwritten. Each is named by what it says — from what is
         kept when the same bytes were read before, else in the background (`pending`: the page
-        asks /api/identified until it is read)."""
+        asks /api/identified until it is read). `under` is the bank whose block on the import page
+        they were added to: a file is filed by what it says, and the page says so when it is
+        another bank's (panel.place_files)."""
         inbox = os.path.join(self.root, "inbox")
         os.makedirs(inbox, exist_ok=True)
         out = []
@@ -835,6 +832,7 @@ class App:
                             "why": "a different file of that name is already in inbox"}); continue
             with open(dest, "wb") as fh:
                 fh.write(data)
+            self.via[name] = under
             r = identify.identify(self.root, dest, read=False)
             out.append({"name": name, "state": "saved", "label": r["label"], "pending": r["pending"],
                         "note": None if r["label"] or r["pending"] else r["why"]})
@@ -1328,7 +1326,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 page = panel.render(app.base, app.root, app.do_status(), app.do_questions(),
                                     app.last_import(), app.job.public() if app.job else None,
                                     app.lock.holder(), app.tool, lang,
-                                    first=(q.get("first", [""])[0] == "1"), look=app.fresh_look())
+                                    first=(q.get("first", [""])[0] == "1"), look=app.fresh_look(), via=app.via)
                 return self._send(200, app.dressed(page, lang),
                                   extra=[("Content-Security-Policy",
                                           "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
@@ -1339,18 +1337,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, app.do_status(), t0)
             if path == "/api/questions":
                 return self._json(200, True, app.do_questions(), t0)
-            if path == "/api/look/questions":
-                # the questions of the look just run, as the panel draws them (panel.qdata): the page
-                # draws its cards from them where it is, never by loading itself again (2026-12-16)
-                look = app.fresh_look()
-                if not look:
-                    return self._json(409, False, {"type": "NoLook", "text": "the folder changed since the look: look again"}, t0)
-                return self._json(200, True, panel.qdata(look.get("questions"), app.lang(q), panel.doc_names(app.root), app.root), t0)
-            if path == "/api/done":
-                # the end of the import just run, said on its own step (panel.done_now)
-                lang = app.lang(q)
-                return self._json(200, True, {"head": panel.done_now(lang, app.root, app.do_status(), app.last_import(), app.base,
-                                                                      app.job.public() if app.job else None)}, t0)
+            if path == "/api/month":
+                return self._json(200, True, app.do_month(app.lang(q), q.get("done", [""])[0] == "1"), t0)
             if path == "/api/job":
                 return self._json(200, True, app.job.public() if app.job else None, t0)
             if path == "/api/data":
@@ -1426,7 +1414,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             body = self._body()
             if path == "/api/import":
-                job, busy = app.do_import(body.get("write", False), body.get("answers"), body.get("balance"), body.get("shown"))
+                job, busy = app.do_import(body.get("write", False), body.get("balance"))
             elif path == "/api/answers":
                 job, busy = app.do_answers(body.get("set") or {}, body.get("ok", True))
             elif path == "/api/confirm":
@@ -1467,7 +1455,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif path == "/api/inbox":
                 # each file with what became of it in the page's words (panel.upload_said)
                 lang = app.lang(q)
-                return self._json(200, True, [dict(f, said=panel.upload_said(lang, f)) for f in app.save_inbox(body.get("files") or [])], t0)
+                return self._json(200, True, [dict(f, said=panel.upload_said(lang, f)) for f in app.save_inbox(body.get("files") or [], q.get("under", [""])[0])], t0)
             elif path == "/api/identify":
                 if "account" in body:
                     return self._json(200, True, app.do_same_account(body["account"], body.get("choice")), t0)
@@ -1475,7 +1463,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif path == "/api/trash":
                 res, busy = app.do_trash(body.get("file"))
                 if busy:
-                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy}, t0)
+                    return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy,
+                                                   "said": panel.busy_said(app.lang(q), busy)}, t0)
                 if not res.get("trashed"):
                     why = next((l.strip().lstrip("✗ ").strip() for l in res["lines"] if "✗" in l), "not removed")
                     return self._json(400, False, {"type": "BadRequest", "text": why, "why": res.get("why")}, t0)
@@ -1505,8 +1494,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy,
                                                "said": panel.busy_said(app.lang(), busy)}, t0)
             return self._json(202, True, job.public(), t0)
-        except NotShown as e:
-            return self._json(409, False, {"type": "NotShown", "text": str(e)}, t0)
         except ValueError as e:
             return self._json(400, False, {"type": "BadRequest", "text": str(e)}, t0)
         except Exception as e:  # noqa: BLE001

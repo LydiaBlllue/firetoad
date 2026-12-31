@@ -541,6 +541,8 @@ class Plan:
         # does not add up. (name, the English sentence); held_t the key and values by position.
         self.held = []
         self.held_t = {}
+        self.needs = []                                 # the balances the file being read needs (csv_fit)
+        self.per = collections.OrderedDict()            # file -> what it adds (read_file)
         self.statements = []                            # statements.csv rows this run files
         self.booked = []                                # (account, document, part, closing day) the last file recorded
         self.gaps = []                                  # the gaps as the books will stand
@@ -1185,10 +1187,11 @@ def csv_fit(ws, plan, doc, res, name):
     books; and it prints no totals. Rows already filed are dropped (a ledger: up to the row the
     ledger ends on; a card: a purchase already in spending.csv). A file with no running balance is
     checked against the balance the user reads off the banking app (--balance): the last balance
-    known plus every new row has to land on it. Nothing is guessed: without it the run stops.
+    known plus every new row has to land on it. Nothing is guessed: without it, or with one the
+    rows do not land on, the file is held, alone (2026-12-30; until then the whole run stopped).
     One download can carry several accounts (RBC's does); each is fitted on its own."""
     parts = res.get("accounts") or [res]
-    fitted = []
+    fitted, plan.needs, said = [], [], len(plan.judged)
     for part in parts:
         acc = ws.account_for(doc, part.get("account"))
         if not acc:
@@ -1203,7 +1206,24 @@ def csv_fit(ws, plan, doc, res, name):
             held_closed(plan, name, acc, last, "download")
             return None
         fitted.append(csv_fit_part(ws, plan, doc, acc, part))
-    if any(f_ is None for f_ in fitted):          # every balance still needed is asked at once
+    off = [(a, p_["reconcile"]["detail"]) for a, p_ in zip((ws.account_for(doc, x.get("account")) for x in parts), fitted)
+           if p_ is not None and "said" in p_["reconcile"] and not p_["reconcile"]["ok"]]
+    if plan.needs or off:                         # every balance still needed is asked at once
+        asks = plan.needs + [a for a, _ in off]
+        # what was decided about its rows was decided about a file that stays
+        for i in range(said, len(plan.judged)):
+            plan.judged_t.pop(i, None)
+        del plan.judged[said:]
+        keys = [{"key": a["key"], "acct": naming.account(a)} for a in asks]
+        flags = " ".join(f'--balance "{a["key"]}=<amount>"' for a in asks)
+        who = ", ".join(a["name"] for a in asks)
+        if plan.needs:
+            plan.hold(name, f"the {ws.doc_name(doc)} file has no running balance for {who}. Read the balance your banking app "
+                            f"shows and run again with {flags}", "h_needs_balance", asks=keys, accts=[k["acct"] for k in keys])
+        else:
+            plan.hold(name, f"the balance given for {who} does not match the {ws.doc_name(doc)} file: "
+                            + "; ".join(d for _, d in off) + f". Check it and run again with {flags}",
+                      "h_balance_off", asks=keys, accts=[k["acct"] for k in keys])
         return None
     if not res.get("accounts"):
         return fitted[0]
@@ -1278,9 +1298,7 @@ def csv_fit_part(ws, plan, doc, acc, res):
     elif res["reconcile"].get("needs_balance"):
         said = plan.stated.get(acc["key"], plan.stated.get(doc["key"]))
         if said is None:
-            plan.stop(f"The {ws.doc_name(doc)} file has no running balance for {acc['name']}. Read the balance your "
-                      f"banking app shows for it and run again with --balance \"{acc['key']}=<amount>\"",
-                      "s_needs_balance", doc=ws.doc_name(doc), acct=acc['name'], key=acc["key"])
+            plan.needs.append(acc)
             return None
         liability = acc.get("side") == "liability"
         if acc.get("ledger") and not liability and acc.get("balance") is None and not ledger_has_rows(ws, plan, acc):
@@ -1306,7 +1324,7 @@ def csv_fit_part(ws, plan, doc, acc, res):
         target = -said if liability else said
         ok = abs(expect - target) < 0.01
         res["closing"] = said
-        res["reconcile"] = {"rule": "the last balance plus every new row lands on the balance the app shows", "ok": ok,
+        res["reconcile"] = {"rule": "the last balance plus every new row lands on the balance the app shows", "ok": ok, "said": said,
                             "detail": f"{before:,.2f} and {len(keep)} new row(s) make {expect:,.2f}; the app shows {target:,.2f}"
                                       + ("" if ok else " — a row is missing or one is counted twice")}
     return res
@@ -2025,7 +2043,7 @@ def noticed_lines(ws, out, plan):
     inv, rules = out["INVEST"], jload(ws.fd("rules.json"), {})
     lines = []
     # what the import noticed, said only where it asks something of the user (2026-12-10): cash to
-    # invest only outside its band; a statement to fetch is step 1's to say, not this list's
+    # invest only outside its band; a statement to fetch is the import page's to say, not this list's
     for bkt in rules.get("buckets", []):
         if bkt.get("target") and bkt.get("key") == "dry":
             lo, hi = bkt["target"]
@@ -2178,6 +2196,39 @@ def binned_out(summary, gone):
     summary["unknown"] = [u for u in summary.get("unknown") or [] if u[0] not in gone]
 
 
+def entries(ws, plan):
+    """How many entries the plan writes so far: the rows of ledgers, purchases, refunds and
+    rewards on cards, and the broker's activities the books do not have yet. A debit purchase is one
+    entry, though it is a ledger row and a spending row."""
+    return (sum(plan.counts[k] for k in ("ledger rows", "purchases", "refunds")) + len(plan.rewards)
+            + (len(broker.new_activities(ws.root, plan.activities)) if plan.activities else 0))
+
+
+def read_file(ws, plan, path, doc):
+    """One file of the folder into the plan, by the reader its document has. What it adds is kept
+    beside its name (`per`): the entries, and what else it is when it brings none — a balance, a
+    broker's holdings, a pay stub, or a statement already in the books. The import page says it on
+    the file's own row (2026-12-30)."""
+    name, n0, filed = os.path.basename(path), entries(ws, plan), len(plan.archive)
+    again, copies = plan.counts["statements_again"], len(plan.copies)
+    new, held = plan.counts["statements"], len(plan.holdings)
+    if doc.get("parser") == "paystub":
+        plan_paystub(ws, plan, path, doc)
+    elif doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
+            and not identify.export_of(doc) and not doc.get("counterparty") \
+            or doc.get("into") == "banks.json":
+        plan_checked(ws, plan, path, doc)
+    else:
+        plan_export(ws, plan, path, doc)
+    if len(plan.archive) == filed or len(plan.copies) > copies:
+        return                                    # held, left for a person, or a second copy: said instead
+    n = entries(ws, plan) - n0
+    kind = ("entries" if n else "stub" if doc.get("parser") == "paystub" else "holdings" if len(plan.holdings) > held
+            else "again" if plan.counts["statements_again"] > again and plan.counts["statements"] == new
+            else "balance" if plan.counts["statements"] > new else "none")
+    plan.per[name] = {"n": n, "kind": kind}
+
+
 def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, only=None):
     """(rc, summary) — the import itself, printing through `say`."""
     plan = Plan()
@@ -2205,14 +2256,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         for path, doc in named:
             if any(n == os.path.basename(path) for n, _ in plan.held):
                 continue
-            if doc.get("parser") == "paystub":
-                plan_paystub(ws, plan, path, doc)
-            elif doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
-                    and not identify.export_of(doc) and not doc.get("counterparty") \
-                    or doc.get("into") == "banks.json":
-                plan_checked(ws, plan, path, doc)
-            else:
-                plan_export(ws, plan, path, doc)
+            read_file(ws, plan, path, doc)
     except ParserUnavailable as e:
         say(f"  ✗ {e}. Nothing can be parsed until it is installed; then run again.", loud_line=True)
         return 3, summary
@@ -2287,6 +2331,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=skipping,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,
                    credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed),
+                   per=dict(plan.per), entries=sum(x["n"] for x in plan.per.values()),
                    # filed: the files that are imported. A second copy of a statement goes to
                    # archive/ as well and is not one of them; a byte-identical one is deleted
                    filed=len(plan.archive) - plan.twins)

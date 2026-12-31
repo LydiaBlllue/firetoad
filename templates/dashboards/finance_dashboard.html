@@ -3737,6 +3737,7 @@ function renderFi(){
     : !txt ? T("fire.say_no_pace", sayV)
     : T("fire.say_pace", sayV))
     .replace(/planned spending|规划支出/, w => term("planning_figure", w));
+  if(!$("fiWhyT")) fiWhyOpen = false;      // no amount in the sentence, so nothing to close the box with
   $("fiWhy").hidden = !fiWhyOpen;
   $("fiWhy").innerHTML = fiWhyOpen ? fiWhyHtml(S) : "";
   const whyT = $("fiWhyT");       // the target's amount, which fire.say_no_pace does not name (issue 278)
@@ -4543,7 +4544,7 @@ function addForm(back){
   const input = (k, ph, more) => '<input class="set-in' + (ask.bad.includes(k) ? " bad" : "") + '" data-add="' + k + '" value="' + esc(v[k]) + '" placeholder="' + esc(ph) + '" autocomplete="off"' + (more || "") + off + '>';
   const select = (k, opts) => '<select class="set-in" data-add="' + k + '"' + off + '>' + opts.map(([o, t]) => '<option value="' + esc(o) + '"' + (o === v[k] ? " selected" : "") + '>' + t + '</option>').join("") + '</select>';
   return back + '<div class="an">' + T("acct.add") + '</div>'
-    + '<p class="fine">' + T("acct.add_file", {import: '<a href="panel?lang=' + LANG + '#v1">' + T("acct.add_import") + '</a>'}) + '</p>'
+    + '<p class="fine">' + T("acct.add_file", {import: '<a href="panel?lang=' + LANG + '">' + T("acct.add_import") + '</a>'}) + '</p>'
     + field(T("acct.add_inst"), input("inst", T("acct.add_inst_ph")))
     + field(T("acct.add_name"), input("name", ""))
     + field(T("acct.col_type"), select("kind", ask.kinds.map(k => [k.kind, kindName(k)])))
@@ -4737,7 +4738,7 @@ let GAPS = [];
 // What a month is for a document: filed; due and never arrived; not due yet; or nothing, a month it
 // has no statement for at all (before its first, after its last, its accounts closed — docOwes —
 // one its bank sent none for, or an export or a download, which is never owed a month at a time).
-// What is due and what never arrived is owed.py's answer, the one the monthly import's first step
+// What is due and what never arrived is owed.py's answer, the one the monthly import's list
 // gives (STMT_OWED): the page works out neither. A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
 // is missing; the account opened beside the list draws this year's twelve.
 function docMonth(r, ym){

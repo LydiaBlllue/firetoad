@@ -679,7 +679,7 @@ def inbox(root, read=True, reg=None):
 
 def mark_already(root, files, reg):
     """`already` on a statement whose every account already has it in statements.csv — the same
-    account, closing the same day: imported before, said beside the file in step 1 (2026-12-19,
+    account, closing the same day: imported before, said beside the file on the import page (2026-12-19,
     the maintainer chose it from three drawn). For the page only: the import reads it as always,
     rows matched one by one, so nothing is recorded twice and a row since taken out of a ledger
     comes back. Worked out each time, never kept: an import changes what is filed. A download
