@@ -273,6 +273,23 @@ class Once(unittest.TestCase):
         self.migrate(ws)                                                    # again, from the start
         self.assertEqual(rows_of(ws, "spending.csv"), rows)
 
+    def test_the_migration_says_a_corrected_month_again(self):
+        """The newest record was written from the doubled books: the month's purchases in it, and
+        whether they are over the everyday amount, are the corrected ones afterwards."""
+        ws, m, rows = self.doubled()
+        month = max(collections.Counter(r["date"][:7] for r in self.spent(ws, m)).items(), key=lambda x: x[1])[0]
+        other = f"{int(month[:4]) - 1}{month[4:]}"
+        doc = read(ws, "imports.json")
+        newest = max(doc["imports"], key=lambda r: r["date"])
+        say = lambda: update.purchases_line(update.Workspace(ws), month)
+        doubled, untouched = say(), {"sev": "ok", "text": "x", "t": "upd.rec.purchases", "month": other, "amount": "$1", "everyday": "$2"}
+        newest["noticed"] = [doubled, untouched]
+        write(ws, "imports.json", doc)
+        self.migrate(ws)
+        noticed = max(read(ws, "imports.json")["imports"], key=lambda r: r["date"])["noticed"]
+        self.assertEqual(noticed[1:], [say(), untouched])
+        self.assertNotEqual(noticed[1]["amount"], doubled["amount"])
+
     def test_with_no_original_nothing_moves_and_the_user_is_told(self):
         ws, m, rows = self.doubled(archived=False)
         before = rows_of(ws, "spending.csv")

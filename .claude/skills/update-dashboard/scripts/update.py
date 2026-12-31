@@ -1989,6 +1989,20 @@ def changed_lines(before, after):
     return out
 
 
+def purchases_line(ws, m):
+    """What was bought in the month `m` against the everyday amount of the plan, or None when the
+    plan has none or the month nothing. A correction of the books says it again
+    (tools/migrate_30to31.py)."""
+    flow = rebuild.flow_totals(ws.funds["plan"])
+    everyday = flow.get("everyday")
+    sp = spending_by_month(ws.root, flow["committedNow"], jload(ws.fd("plan.json"), {}))
+    if not everyday or m not in sp:
+        return None
+    return keyed({"sev": "warn" if sp[m] > everyday else "ok",
+                  "text": f"Purchases in {LONG[int(m[5:]) - 1]} come to {money(sp[m])} against the {money(everyday)} everyday."},
+                 "upd.rec.purchases", month=m, amount=money(sp[m]), everyday=money(everyday))
+
+
 def noticed_lines(ws, out, plan):
     inv, rules = out["INVEST"], jload(ws.fd("rules.json"), {})
     lines = []
@@ -2019,18 +2033,13 @@ def noticed_lines(ws, out, plan):
         else:
             lines.append(keyed({"sev": "warn", "text": f"{mon} shows {money(got)} reaching the broker against the {money(plan_m)} you planned. Move the rest when you can."},
                                "upd.rec.broker_short", month=ym, amount=money(got), planned=money(plan_m)))
-    everyday = rebuild.flow_totals(ws.funds["plan"]).get("everyday")
-    sp = spending_by_month(ws.root, rebuild.flow_totals(ws.funds["plan"])["committedNow"], jload(ws.fd("plan.json"), {}))
     # the newest month every source has reported to its last day (usual.cov_end, the page's own
     # rule): the newest month with any spending was often half in — a card closing the 20th —
     # and was judged against a whole month's allowance (2026-12-10)
     m = usual.cov_end(out.get("STMT_END"))
-    if everyday and m and m in sp:
-        mon = LONG[int(m[5:]) - 1]
-        over = sp[m] > everyday
-        lines.append(keyed({"sev": "warn" if over else "ok",
-                            "text": f"Purchases in {mon} come to {money(sp[m])} against the {money(everyday)} everyday."},
-                           "upd.rec.purchases", month=m, amount=money(sp[m]), everyday=money(everyday)))
+    bought = purchases_line(ws, m) if m else None
+    if bought:
+        lines.append(bought)
     # an account these statements move money to or from, that the register does not have
     mine = [digits(a.get("id")) for a in ws.accounts] + [digits(x.get("id") or x.get("account")) for x in ws.reg.get("notOwned", [])]
     for n, (c, i, o) in sorted(seen_accounts.unregistered(plan.moves, mine).items()):
