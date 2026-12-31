@@ -131,8 +131,12 @@ class Once(unittest.TestCase):
         key = lambda rows: sorted((x["date"], x["amount"], x["note"]) for x in rows)
         self.assertEqual(key(self.spent(ws, m)), key(full))
         self.assertEqual(len(rows_of(ws, "spending.csv")), all_rows)
-        self.assertEqual((r["counts"]["statements"], r["counts"]["statements_copy"]), (1, 1))
+        self.assertEqual(r["counts"]["statements"], 1)
         self.assertNotIn("statements_again", r["counts"])
+        # the second copy is not imported: said beside the file it repeats, and in no count
+        self.assertEqual((r["filed"], len(r["files"]), r["copies"]), (1, 1, [("b.pdf", "a.pdf")]))
+        kept = [f for f in os.listdir(os.path.join(ws, "archive")) if f.endswith(("_a.pdf", "_b.pdf"))]
+        self.assertEqual(len(kept), 2, "nothing the user added is lost")
         interest = [x for x in rows_of(ws, "card_interest.csv") if x["statement"].endswith(m["stamp"])]
         self.assertEqual(len(interest), 1)
         self.assertEqual(os.listdir(os.path.join(ws, "inbox")), [])
@@ -144,7 +148,23 @@ class Once(unittest.TestCase):
         self.drop(ws, m, "a.pdf"); self.drop(ws, m, "b.pdf", again=True)
         r = self.go(ws)
         self.assertEqual([x["balance"] for x in rows_of(ws, m["acc"]["ledger"])], [x["balance"] for x in full])
-        self.assertEqual((r["counts"]["statements"], r["counts"]["statements_copy"]), (1, 1))
+        self.assertEqual((r["counts"]["statements"], r["filed"], r["copies"]), (1, 1, [("b.pdf", "a.pdf")]))
+
+    def test_a_byte_identical_copy_is_said_the_same_way(self):
+        ws, m = self.folder(), self.card()
+        self.take_out(ws, m)
+        self.drop(ws, m, "May (1).pdf"); self.drop(ws, m, "May.pdf")       # the second download is the duplicate
+        r = self.go(ws)
+        self.assertEqual((r["counts"]["statements"], r["filed"], r["copies"]), (1, 1, [("May (1).pdf", "May.pdf")]))
+
+    def test_two_copies_of_one_imported_before(self):
+        """The first is "filed before", the second its duplicate; the books stay as they are."""
+        ws, m = self.folder(), self.card()
+        rows = rows_of(ws, "spending.csv")
+        self.drop(ws, m, "a.pdf"); self.drop(ws, m, "b.pdf", again=True)
+        r = self.go(ws)
+        self.assertEqual(rows_of(ws, "spending.csv"), rows)
+        self.assertEqual((r["counts"], r["filed"], r["copies"]), ({"statements_again": 1}, 1, [("b.pdf", "a.pdf")]))
 
     def changed(self, ws, m, name):
         """The same statement printing another amount, still adding up to its own totals."""

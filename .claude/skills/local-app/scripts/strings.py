@@ -145,8 +145,6 @@ S = {
     "r_files": {"en": "Files", "zh": "文件", "fr": "Fichiers"},
     "r_none_read": {"en": "nothing to import", "zh": "没有可导入的文件", "fr": "rien à importer"},
     "r_counts": {"en": "In them", "zh": "包含", "fr": "Contenu"},
-    "c_statements_copy_one": {"en": "{n} second copy of a statement, nothing recorded twice", "zh": "{n} 份重复的对账单，不会重复记账", "fr": "{n} copie d’un même relevé, rien d’inscrit deux fois"},
-    "c_statements_copy_many": {"en": "{n} second copies of statements, nothing recorded twice", "zh": "{n} 份重复的对账单，不会重复记账", "fr": "{n} copies de mêmes relevés, rien d’inscrit deux fois"},
     "c_ledger rows": {"en": "{n} account rows", "zh": "{n} 行账户流水", "fr": "{n} lignes de compte"},
     "c_purchases": {"en": "{n} purchases", "zh": "{n} 笔消费", "fr": "{n} achats"},
     "c_refunds_one": {"en": "{n} refund", "zh": "{n} 笔退款", "fr": "{n} remboursement"},
@@ -176,6 +174,7 @@ S = {
     # user's language, from the key and values the import recorded (update.py plan.hold)
     "gap_between": {"en": "between {from} and {to}", "zh": "{from}至{to}之间", "fr": "entre {from} et {to}"},
     "list_sep": {"en": "; ", "zh": "；"},
+    "r_copy": {"en": "Duplicate of {file}", "zh": "与 {file} 重复", "fr": "Doublon de {file}"},
     "r_held": {"en": "Not imported ({n})", "zh": "未导入的文件（{n} 个）", "fr": "Non importés ({n})"},
     "r_gaps_one": {"en": "{n} missing statement period recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比", "fr": "{n} période de relevé manquante enregistrée ; ces mois sont exclus des comparaisons"},
     "r_gaps_many": {"en": "{n} missing statement periods recorded; those months are left out of comparisons", "zh": "已记录 {n} 段缺失的对账单期间，相关月份不参与月度对比", "fr": "{n} périodes de relevé manquantes enregistrées ; ces mois sont exclus des comparaisons"},
@@ -652,7 +651,7 @@ JS_KEYS = ("open_dash", "r_done_h", "r_files", "r_none_read", "r_counts", "c_led
         "attach_running", "attach_done", "attach_done_none", "attach_later", "attach_added", "attach_next",
         "q_pay_stub_next", "save")
 JS_KEYS += ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na")
-JS_KEYS += ("src_again", "src_to_again", "c_statements_copy")
+JS_KEYS += ("src_again", "src_to_again", "r_copy")
 JS_KEYS += ("list_sep", "comma", "sentence_gap", "label_colon", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
          *(f"month_{i}" for i in range(1, 13)))
 
