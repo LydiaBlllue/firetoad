@@ -500,9 +500,12 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     // a file an import did not take, each with its reason in the user's language (1.4.0) and
     // Remove beside it (2026-12-08: until then only a closed account's statement had a way on,
     // and any other held file stayed, was held again by every import, and kept the app on this step)
-    if ((res.held || []).length) {
-      var hb = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: res.held.length})) + '</span><span class="v">'
-        + res.held.map(function(h, i){
+    // A second copy of a file in the same import is not imported, and says of which (2026-12-30);
+    // there is nothing to do about it, so it has no button.
+    var held = res.held || [], copies = res.copies || [];
+    if (held.length + copies.length) {
+      var hb = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: held.length + copies.length})) + '</span><span class="v">'
+        + held.map(function(h, i){
             var o = (res.held_t || [])[i] || {};
             // a statement for an account that was closed (2026-12-06): the account opened again is the other way on
             var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(fmtS(T.held_reopen, {acct: o.acct || o.key})) + '</button> '
@@ -510,6 +513,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
               : o.t === 'h_same_account' ? '<button type="button" class="btn sm" data-go="1">' + esc(T.back_step1) + '</button> ' : '';
             return '<span class="heldf" data-held><b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small><br><span data-two>' + reopen
               + '<button type="button" class="btn sm" aria-label="' + esc(T.file_remove + ' ' + h[0]) + '" data-rm="' + esc(h[0]) + '">' + esc(T.file_remove) + '</button><small data-msg></small></span></span>';
+          }).join('') + copies.map(function(c){
+            return '<span class="heldf" data-copy><b>' + esc(c[0]) + '</b><br><small>' + esc(fmtS(T.r_copy, {file: c[1]})) + '</small></span>';
           }).join('') + '</span>');
       rbox.appendChild(hb);
       hb.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(){ goTo('v1'); }; });
@@ -531,7 +536,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           var o = (res.held_t || [])[res.held.findIndex(function(h){ return h[0] === gone; })] || {};
           if (o.t === 'h_conflict' && !written) { goTo('v2'); return; }
           row.remove(); stale = true;
-          var left = hb.querySelectorAll('[data-held]').length;
+          var left = hb.querySelectorAll('[data-held],[data-copy]').length;
           if (left) hb.querySelector('.k').textContent = fmtS(T.r_held, {n: left}); else hb.remove();
         });
       }; });
@@ -664,7 +669,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // it runs, "2 files imported" after. It was one sentence for all three, which Chinese, having
   // no tense, could not tell apart; and it counted every file in the folder, so a file held back
   // was promised an import the line beneath then denied. The number is the look's own: the files
-  // that go to the archive (result.filed).
+  // that are imported (result.filed).
   var v2h = $('v2h'), v2next = $('v2next'), lookN = 0;
   function head(stage, n){
     if (!v2h) return;

@@ -549,6 +549,9 @@ class Plan:
         self.unknown = []
         self.only = None                                # the look's content hashes, for the app's write
         self.later = []                                 # files that came after the look (only=)
+        self.copies = []                                # (name, the file it is a second copy of): not imported
+        self.twins = 0                                  # those of them that go to archive/
+        self.taken = {}                                 # (account, statement): the file this run records it from
         self.seen = []                                  # the content hashes this run read
         self.untyped = []
         self.credits = []
@@ -656,9 +659,10 @@ def typed_row_read(plan, row, x, valued):
 
 def classify_inbox(ws, plan):
     """[(path, document)]: every file in inbox/ to be filed, named by what it says (identify.py,
-    1.5.0 — never by its name alone). A byte-identical copy of another is deleted. What nothing
+    1.5.0 — never by its name alone). A byte-identical copy of another is deleted, and said
+    (plan.copies). What nothing
     names stops the chat's run (plan.unknown), a picture among them: nothing files one (2026-12-18)."""
-    named, seen, no_pdf = [], set(), None
+    named, seen, no_pdf = [], {}, None
     # a broker's file first named against the register this import writes (broker_accounts)
     for r in identify.inbox(ws.root, reg=ws.reg if plan.added else None):
         name, base = r["name"], os.path.basename(r["name"])
@@ -671,8 +675,9 @@ def classify_inbox(ws, plan):
         plan.seen.append(r["sha"])
         if r["sha"] in seen:
             plan.delete.append(r["path"])
+            plan.copies.append((name, seen[r["sha"]]))
             continue
-        seen.add(r["sha"])
+        seen[r["sha"]] = name
         if any(n == name for n, _ in plan.held):
             continue                          # an account in it is still to be said (broker_accounts)
         doc = r["doc"]
@@ -1026,7 +1031,7 @@ def plan_statement(ws, plan, path, doc):
     # account and every other file go on (1.4.0, R2 and R5). Decided before any row of it is
     # planned, so a held file leaves nothing behind.
     recs, before, state = {}, set(), {}            # before: the parts statements.csv already has
-    copied = False                                 # the same statement is in this import already
+    keys = {}                                      # each part's (account, statement)
     for part in parts:
         acc = ws.account_for(doc, part.get("account"))
         # A statement that runs past the day its account was closed is held (held_closed). One
@@ -1046,7 +1051,7 @@ def plan_statement(ws, plan, path, doc):
                 return
         if rec is None:
             continue
-        copied = copied or any((r["account"], r["statement"]) == (rec["account"], rec["statement"]) for r in plan.statements)
+        keys[id(part)] = rec["account"], rec["statement"]
         plan.statements.extend(unrecorded(ws, plan, acc))
         books = statements_now(ws, plan)
         if any(r["account"] == rec["account"] and r["statement"] == rec["statement"] for r in books):
@@ -1072,12 +1077,21 @@ def plan_statement(ws, plan, path, doc):
                           other_from=other["from"], other_to=other["to"])
             return
         recs[id(part)] = rec
+    # Another file of this import is the same statement, entry for entry (hold_conflicts, in_books):
+    # this one is not imported (2026-12-30, the maintainer: it was listed and counted as a second
+    # import). It goes to archive/ with the others, so nothing the user added is lost.
+    twin = [plan.taken.get(keys.get(id(part))) for part in parts]
+    if all(twin):
+        plan.copies.append((name, twin[0]))
+        plan.twins += 1
     dst = os.path.join(ws.root, "archive", f"{stamp(end)}_{tag}_{name}")
     redrop = os.path.exists(dst)
     if redrop:
         base, ext = os.path.splitext(dst)
         dst = f"{base} (redrop){ext}"
     plan.archive.append((path, dst))
+    if all(twin):
+        return
     filed_any = False
     for part in parts:
         acc = ws.account_for(doc, part.get("account"))
@@ -1112,14 +1126,18 @@ def plan_statement(ws, plan, path, doc):
             plan.bank[acc["name"]] = (round(float(closing), 2), p_end.isoformat(), acc.get("side") == "liability")
         plan.filed[pdoc["key"]].add(month)
         filed_any = True
+        plan.reach = max(plan.reach, p_end.isoformat())
+        if plan.taken.get(keys.get(id(part))):
+            continue                               # another file of this import has it: that file's line
+        if id(part) in keys:
+            plan.taken[keys[id(part)]] = name
         # a statement imported before is counted apart, so the look does not say it adds one
-        # (2026-12-19: two dropped again were "2 statements" to add), and a second copy in this
-        # import apart from both; one whose rows are gone from the books comes back (in_books)
+        # (2026-12-19: two dropped again were "2 statements" to add); one whose rows are gone from
+        # the books comes back (in_books)
         again = redrop or id(part) in before or state[id(part)] == "same"
-        plan.counts["statements_copy" if copied else "statements_again" if again else "statements"] += 1
+        plan.counts["statements_again" if again else "statements"] += 1
         plan.file(f"{ws.doc_name(pdoc)} statement to {short(p_end)}" + (" (again)" if again else ""),
                   "upd.rec.f_statement_again" if again else "upd.rec.f_statement", doc=ws.doc_name(pdoc), upto=p_end.isoformat())
-        plan.reach = max(plan.reach, p_end.isoformat())
     if not filed_any:
         plan.archive.pop()
 
@@ -2236,6 +2254,8 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
     for g in plan.gaps:
         say(f"  · gap: {g['account']} {g['from']}..{g['to']} — {g['before']:,.2f} then {g['after']:,.2f} "
             f"({g['diff']:+,.2f} with no rows)" + (f"; {', '.join(statements.months(g))} left out of comparisons" if g in skipping else ""))
+    for name, of in plan.copies:
+        say(f"  · not imported: {name} is a duplicate of {of}")
     if plan.later:
         say("\n  --- left for the next look: added after it ---")
         for name in plan.later:
@@ -2258,7 +2278,7 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
         say("\n  --- STOP ---")
         for s in plan.stopped:
             say(f"  ✗ {s}")
-    summary.update(later=plan.later, seen=plan.seen)
+    summary.update(later=plan.later, seen=plan.seen, copies=plan.copies)
     # files_t: each file's key and values by position (strings.json upd.rec.f_*), so the panel
     # says every kind in the user's language, not only a statement (2026-12-22: 「Holdings report
     # of Oct 7」 on the Chinese page)
@@ -2267,7 +2287,9 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
                    held=plan.held, held_t=[plan.held_t.get(i) for i in range(len(plan.held))], gaps=skipping,
                    untyped=plan.untyped, asked=[d["what"] for d in plan.decisions], judged=plan.judged,
                    credits=plan.credits, counts=dict(plan.counts), left=bool(plan.unknown and leave_unnamed),
-                   filed=len(plan.archive))        # filed: the files that go to archive/
+                   # filed: the files that are imported. A second copy of a statement goes to
+                   # archive/ as well and is not one of them; a byte-identical one is deleted
+                   filed=len(plan.archive) - plan.twins)
     if stop:
         say("\n  Nothing written. Ask the user, then run again.")
         return 1, summary

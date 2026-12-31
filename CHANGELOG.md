@@ -26,10 +26,10 @@
   leave the app in ↗. DESIGN.md §5b gains the rule: one thing is said once.
 - **A card statement is no longer counted twice.** When two downloads of the same card statement
   were added in one import, every purchase on it was recorded twice, and the months it covers
-  showed too much spending. A statement is now recorded once, however many copies are added. Two
-  files for the same period with different entries wait for you to remove the wrong one: the app
-  says how many entries each has and the balance it closes at, to check on your bank's website. A
-  statement that differs from what is already recorded waits too.
+  showed too much spending. A duplicate is now not imported: step 2 lists it under "Not imported"
+  with the file it repeats. Two files for the same period with different entries wait for you to
+  remove the wrong one: the app says how many entries each has and the balance it closes at, to
+  check on your bank's website. A statement that differs from what is already recorded waits too.
   Before a statement is saved, its entries are checked against its totals.
 - **Statements already counted twice are corrected when the app updates** (findata schema 31). Each
   is read again from your archive folder and the second copy is taken out; Home says which

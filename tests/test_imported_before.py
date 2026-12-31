@@ -51,17 +51,14 @@ class ImportedBefore(unittest.TestCase):
     def test_the_look_counts_it_apart(self):
         # update reads the file itself: the stand-in reading above is identify's alone. The look
         # counts it apart; step 2 says it on the file's own line in the Files row (src_again), and
-        # the counts under it leave the statements out, since each is a line above (2026-12-30) —
-        # all but a second copy of one statement, which no line marks (#271)
+        # the counts under it leave the statements out, since each is a line above (2026-12-30)
         import strings
         self.assertEqual(strings.t("zh", "src_again"), "（曾提交过）")
         self.assertNotIn("c_statements_again_many", strings.js_strings("zh"))
-        self.assertEqual(strings.t("zh", "c_statements_copy", n=2), "2 份重复的对账单，不会重复记账")
-        self.assertIn("c_statements_copy_many", strings.js_strings("zh"))
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
         self.assertIn("if (/^statements(_again)?$/.test(k)) return;", page)
         src = open(os.path.join(_paths.SKILLS, "update-dashboard", "scripts", "update.py"), encoding="utf-8").read()
-        self.assertIn('plan.counts["statements_copy" if copied else "statements_again" if again else "statements"] += 1', src)
+        self.assertIn('plan.counts["statements_again" if again else "statements"] += 1', src)
 
     def test_a_statement_not_yet_filed_is_not_marked(self):
         import csv

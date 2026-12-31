@@ -641,12 +641,13 @@ def identify(root, path, reg=None, read=True, name=None, h=None, draft=False):
 
 def files_in(root):
     """Every file under inbox/, its folders included (an import has always taken them), as
-    (name relative to inbox/, path)."""
+    (name relative to inbox/, path). In order of name without its ending, so "May.pdf" is before
+    "May (1).pdf", and the second download is the one called a duplicate (update.py plan.copies)."""
     inbox = os.path.join(root, "inbox")
     out = []
     for dirpath, dirs, files in os.walk(inbox):
         dirs[:] = sorted(d for d in dirs if not d.startswith("."))
-        for f in sorted(files):
+        for f in sorted(files, key=lambda f: (os.path.splitext(f), f)):
             if f in IGNORE or f.startswith("."):
                 continue
             p = os.path.join(dirpath, f)
