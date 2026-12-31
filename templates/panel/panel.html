@@ -491,7 +491,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if ((res.unknown || []).length) {
       // each of these has its question in view 1, beside the file (1.5.0): the way there is a button
       var uk = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_unknown, {n: res.unknown.length})) + '</span><span class="v">' + res.unknown.map(function(u){ return esc(u[0]); }).join('<br>')
-        + (written ? '' : '<br><button type="button" class="btn sm" data-go="1">' + esc(T.done_short_back) + '</button>') + '</span>');
+        + (written ? '' : '<br><button type="button" class="btn sm" data-go="1">' + esc(T.back_step1) + '</button>') + '</span>');
       rbox.appendChild(uk);
       uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(1); }; });
     }
@@ -507,7 +507,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
             // a statement for an account that was closed (2026-12-06): the account opened again is the other way on
             var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(fmtS(T.held_reopen, {acct: o.acct || o.key})) + '</button> '
               // whether an account in it is one typed by hand is said in step 1
-              : o.t === 'h_same_account' ? '<button type="button" class="btn sm" data-go="1">' + esc(T.done_short_back) + '</button> ' : '';
+              : o.t === 'h_same_account' ? '<button type="button" class="btn sm" data-go="1">' + esc(T.back_step1) + '</button> ' : '';
             return '<span class="heldf" data-held><b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small><br><span data-two>' + reopen
               + '<button type="button" class="btn sm" aria-label="' + esc(T.file_remove + ' ' + h[0]) + '" data-rm="' + esc(h[0]) + '">' + esc(T.file_remove) + '</button><small data-msg></small></span></span>';
           }).join('') + '</span>');
@@ -1013,7 +1013,10 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         var dd = dayS(r0.d, r0.w);
         meta = fmtS(acct ? T.q_paid1 : T.q_paid1_na, {amount: money2(r0.a), day: dd, acct: acct});
       } else if (it.kind === 'merchant' && it.amount != null) meta = TN(acct ? 'q_paidn' : 'q_paidn_na', {amount: money(it.amount), n: it.seen || 0, acct: acct});
-      else if (acct) meta = fmtS(it.credit ? T.q_into : T.q_out_of, {acct: acct});
+      // only money that moved has a direction. A missing statement's question names its account,
+      // period and change itself: it used to read "Out of your …" under money that came in, with
+      // the period again as 2026-06-06 (2026-12-30, testing 1.13.0)
+      else if (acct && (it.kind === 'merchant' || it.kind === 'transfer')) meta = fmtS(it.credit ? T.q_into : T.q_out_of, {acct: acct});
       if (meta) c.appendChild(el('div', 'meta', esc(meta)));
       var rb = recallBox(it, acct); if (rb) c.appendChild(rb);
       if (it.brand) c.appendChild(el('div', 'brand', esc(fmtS(T.q_brand, {brand: it.what.split(' ')[0], cat: L(it.brand)}))));
@@ -1067,6 +1070,12 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           answer(it, ch);
         });
         if (it.kind === 'merchant' || it.kind === 'transfer') ps.appendChild(notSure());
+        // a missing statement is added on step 1: the way there, which answers nothing (the answers
+        // given so far are kept, keep()). The first import after the setup has no step 1.
+        if (it.kind === 'statement' && !FIRST) {
+          var b1 = el('button', 'pl big', esc(T.back_step1)); b1.type = 'button'; b1.setAttribute('data-back1', ''); b1.onclick = function(){ press(1); };
+          ps.insertBefore(b1, ps.querySelector('[data-c="Download"]').nextSibling);
+        }
         c.appendChild(ps);
         // AI assist's answer is a suggestion: its button first and marked, and said under the
         // buttons; it is never chosen for the user, and there is no "accept all" (DESIGN.md 6a)
@@ -1078,11 +1087,15 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       } else c.appendChild(el('div', 'for', esc(T.in_ledger)));
       if (it.members) c.appendChild(el('div', 'for', esc(fmtS(T.q_one_answer, {n: it.members.length}))));
       if (it.kind === 'pay' && it.choices.indexOf('Stub') >= 0) c.appendChild(el('div', 'for stubnext', esc(T.q_pay_stub_next)));
-      if (it.default && it.kind !== 'merchant' && it.kind !== 'pay') c.appendChild(el('div', 'for', esc(fmtS(T.q_for_now, {cat: L(it.default)}))));
+      // what it counts as meanwhile; a missing statement counts as nothing (it read "it counts as I'll download it")
+      if (it.default && (it.kind === 'transfer' || it.kind === 'fire')) c.appendChild(el('div', 'for', esc(fmtS(T.q_for_now, {cat: L(it.default)}))));
       if (idx > 0) { var back = el('button', 'nav', '← ' + esc(T.q_undo_card)); back.type = 'button'; back.onclick = function(){ idx = Math.max(0, idx - 1); next(true); }; f.appendChild(back); }
-      var skip = el('button', 'nav skip', esc(it.choices.length ? T.q_skip : T.q_next) + ' →'); skip.type = 'button'; skip.onclick = function(){ answer(it, null); };
-      f.appendChild(skip);
-      c.appendChild(f);
+      // no Skip on a missing statement: "I'll download it" is the same, asked again at the next import
+      if (it.kind !== 'statement') {
+        var skip = el('button', 'nav skip', esc(it.choices.length ? T.q_skip : T.q_next) + ' →'); skip.type = 'button'; skip.onclick = function(){ answer(it, null); };
+        f.appendChild(skip);
+      }
+      if (f.childNodes.length) c.appendChild(f);
       return c;
     }
     // the parts of one pay as on a stub, typed; net worked out as they are, and held to the pay
@@ -1151,7 +1164,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           qof.textContent = T.q_cards_done;
           deck.appendChild(el('p', 'foot', esc(fmtS(T.q_done_n, {n: answered}))));
           // what was skipped stays as it is: said only when something was, and how many
-          var skipped = deckItems.filter(function(x){ return x !== ENOUGH && !x.done; }).length;
+          // (a missing statement is asked about again at the next import: not among them)
+          var skipped = deckItems.filter(function(x){ return x !== ENOUGH && !x.done && x.kind !== 'statement'; }).length;
           var keepNote = $('qkeep'); if (keepNote) keepNote.textContent = skipped ? TN('unanswered_keep', {n: skipped}) : '';
           qend.style.display = '';
         }

@@ -189,7 +189,7 @@ S = {
     "qs_merchant": {"en": "{merchant} — the first time it appears. Which category?", "zh": "{merchant}：首次出现，属于哪一类？", "fr": "{merchant} — première apparition. Quelle catégorie ?"},
     "qs_merchant_starter": {"en": "{merchant} — the first time it appears; a known chain, filed as {cat}.", "zh": "{merchant}：首次出现；为常见连锁商户，暂归为 {cat}。", "fr": "{merchant} — première apparition ; chaîne connue, classée dans {cat}."},
     "qs_statement": {"en": "{doc}: no statement from {from} to {to} ({diff} moved with no detail). Download it, or say it cannot be had.", "zh": "{doc}缺少 {from} 至 {to} 的对账单（期间净变动 {diff}，无交易明细）。请下载补齐，或确认无法取得。", "fr": "{doc} : aucun relevé entre {from} et {to} (variation de {diff} sans détail). Téléchargez-le, ou indiquez qu’il est impossible à obtenir."},
-    "opt_Download": {"en": "I'll download it", "zh": "前往下载", "fr": "Je vais le télécharger"}, "opt_Unavailable": {"en": "Can't get it", "zh": "无法获取", "fr": "Impossible de l’obtenir"},
+    "opt_Download": {"en": "I'll download it", "zh": "稍后下载", "fr": "Je vais le télécharger"}, "opt_Unavailable": {"en": "Can't get it", "zh": "无法获取", "fr": "Impossible de l’obtenir"},
     # pay held to the plan after the setup (pay.drift, 2026-12-10): asked only when it changed
     "qs_pay_changed": {"en": "Pay from {payer} went from {old} to {new}. Has it changed?",
                        "zh": "{payer} 的工资由 {old} 变为 {new}，工资是否已调整？",
@@ -341,7 +341,7 @@ S = {
                          "fr": "Importation faite. Il manque encore {n} élément."},
     "done_short_h_many": {"en": "Imported. {n} things are still missing.", "zh": "导入已完成，尚缺 {n} 项。",
                           "fr": "Importation faite. Il manque encore {n} éléments."},
-    "done_short_back": {"en": "Back to step 1", "zh": "回到第 1 步", "fr": "Retour à l’étape 1"},
+    "back_step1": {"en": "Back to step 1", "zh": "返回第 1 步", "fr": "Retour à l’étape 1"},
     "done_run": {"en": "You have imported {n} months in a row.", "zh": "已连续 {n} 个月完成导入。",
                  "fr": "Vous avez fait l’importation {n} mois de suite."},
     "month_names": {"en": "January,February,March,April,May,June,July,August,September,October,November,December",
@@ -631,7 +631,7 @@ def full_stop(lang):
 # The strings the page needs after load (progress hints, prompts): each key once
 # (tests/test_panel_words.py).
 JS_KEYS = ("open_dash", "r_done_h", "r_files", "r_none_read", "r_counts", "c_ledger rows", "c_purchases", "c_refunds",
-        "r_by_hand", "r_later", "fmt_done", "fmt_go", "r_untyped", "r_unknown", "done_short_back", "r_stopped", "bal_ask", "bal_go", "bal_bad",
+        "r_by_hand", "r_later", "fmt_done", "fmt_go", "r_untyped", "r_unknown", "back_step1", "r_stopped", "bal_ask", "bal_go", "bal_bad",
         "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
         "r_raw",
         "q_paid_to", "q_skip", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "unanswered_keep", "own_account", "spent_it", "lent_it", "lent_to", "lent_ph", "lent_save", "lent_need", "spent_on", "go", "dry_hint",

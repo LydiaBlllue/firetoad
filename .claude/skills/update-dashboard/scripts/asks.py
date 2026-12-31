@@ -21,8 +21,8 @@ from check_data import merchant_key  # noqa: E402  the one definition
 
 SEEN = re.compile(r"^(.*?), seen for the first time\.")
 # what a missing statement can be answered with (1.4.0, R6): it will be downloaded — the gap
-# stays listed among the statements to fetch until it arrives — or it cannot be had, and the
-# reminder stops. Either way its months stay out of comparisons until the statement is filed.
+# stays listed among the statements to fetch until it arrives, and the next import asks again
+# (update.plan_gaps) — or it cannot be had, and both stop. Either way its months stay out of comparisons until the statement is filed.
 STATEMENT = {"Download": "download", "Unavailable": "unavailable"}
 # what money coming in from no named sender can be: the ledger type, and how it is said
 INCOMING = {"Payroll": "Pay", "Gift": "Family or gift", "Other": "Other income", "Transfer": "Own money", "Repayment": "Paid back"}

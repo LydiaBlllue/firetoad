@@ -31,6 +31,14 @@
   is read again from your archive folder and the second copy is taken out; Home says which
   statements changed and by how much. A purchase your bank printed twice stays. If the original is
   gone, nothing is changed and Home asks you to check the statement. Net worth was not affected.
+- **The question about a missing statement no longer says the money went out.** Under it stood "Out
+  of your" and the account, also when the money had come in, with the dates written 2026-06-06. The
+  question itself already names the account, the period and the change, so that line is gone, and so
+  is "Until you answer, it counts as I'll download it". A new button beside the answers goes back to
+  step 1, where the statement can be added; the answers already given are kept.
+- **A missing statement is asked about at every import** until it is added or you say you can't get
+  it. It was asked once: after "I'll download it", or a skipped card, it was never asked again. The
+  card has no Skip any more, which did the same as "I'll download it".
 - **The monthly import and the setup say each thing once.** A line that repeated a heading, a
   button or a line above it is gone: "Step 1 of 2" over the card without the step's name, which
   the bar and the button already say; How to download ends where the bank's path ends; step 2's

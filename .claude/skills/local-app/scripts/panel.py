@@ -697,7 +697,7 @@ def done_head(lang, rec, days, short=()):
             groups.setdefault(inst, {"rows": []})["rows"].append((name, what, "todo", how))
         return (f'<h2 id="doneshort" data-check-done="short">{e(t(lang, "done_short_h", n=len(short)))}</h2>'
                 + by_bank(lang, groups) +
-                f'<p class="q"><a class="back1" href="#v1" data-go="1">{e(t(lang, "done_short_back"))}</a></p>')
+                f'<p class="q"><a class="back1" href="#v1" data-go="1">{e(t(lang, "back_step1"))}</a></p>')
     m = int(d[5:7])
     name = t(lang, "month_names").split(",")[m - 1]      # "September", "9月", "septembre"
     n = streak.months(days)

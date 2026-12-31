@@ -38,8 +38,8 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   written. Say which and why; once it is fixed, drop it again and it goes into its place.
 - **A gap** (`gap:` lines, 1.4.0): two statements of one account whose balances differ with more
   than 7 days between them. Both are filed, the months between are left out of comparisons, and
-  the user is asked once whether the missing statement can be downloaded (`confirm.py --set
-  id:N=Download` or `=Unavailable`). Do not bridge a gap by hand: a statement uploaded later,
+  the user is asked whether the missing statement can be downloaded (`confirm.py --set
+  id:N=Download` or `=Unavailable`), at every import until it arrives or is *Unavailable*. Do not bridge a gap by hand: a statement uploaded later,
   in any order, closes it (FINANCE.md §4a).
 - **An OFX or QFX download** is named by the account ids inside it (the register's `ofxId`), never
   by its name: every bank's arrives as `statement.ofx`. It carries the bank's balance, so it is

@@ -11,9 +11,11 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import _paths
 import layout
+import update
 
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
 import panel  # noqa: E402
@@ -61,6 +63,60 @@ class TheCardsAccount(unittest.TestCase):
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
         self.assertIn("(it.acct != null ? it.acct : acctOf(it.source))", page)
         self.assertNotIn("(it.acct || acctOf(it.source))", page)
+
+    def test_only_money_that_moved_is_said_to_go_in_or_out(self):
+        # a missing statement read "Out of your Savings …, 2026-06-06 to 2026-07-05." over money in
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        said = [line for line in page.splitlines() if "T.q_out_of" in line]
+        self.assertEqual(len(said), 1)
+        self.assertIn("(it.kind === 'merchant' || it.kind === 'transfer')", said[0])
+
+    def test_a_missing_statement_counts_as_nothing_meanwhile(self):
+        # it read "Until you answer, it counts as I'll download it."
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        said = [line for line in page.splitlines() if "T.q_for_now" in line]
+        self.assertEqual(len(said), 1)
+        self.assertIn("(it.kind === 'transfer' || it.kind === 'fire')", said[0])
+
+    def test_a_missing_statement_can_be_put_off_or_added_on_step_1(self):
+        gap = {"kind": "statement", "n": 1, "facts": {"kind": "statement", "doc": "Savings ·9032", "from": "2026-06-06", "to": "2026-07-05", "diff": 1}}
+        it = panel.qdata({"items": [gap]}, "zh", self.names, self.ws)["items"][0]
+        self.assertEqual([it["labels"][c] for c in it["choices"]], ["稍后下载", "无法获取"])
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        self.assertIn("if (it.kind === 'statement' && !FIRST)", page)   # the first import has no step 1
+        self.assertIn("b1.onclick = function(){ press(1); };", page)    # goes there; it is not an answer
+        # Skip would say what "I'll download it" says: asked again at the next import
+        self.assertIn("if (it.kind !== 'statement') {\n        var skip = ", page)
+
+    def gaps_asked(self, *said):
+        """What an import asks of one gap, after the decisions `said` (status, answer) about it."""
+        g = {"id": "SAV:2026-06-06", "account": "sav", "from": "2026-06-06", "to": "2026-07-05", "before": 1.0, "after": 2.0, "diff": 1.0}
+        old = [{"kind": "statement", "gap": dict(g), "status": s, **({"answer": a} if a else {})} for s, a in said]
+
+        class Ws:
+            root, by_key, decisions = None, {}, {"decisions": old}
+            def doc_for_account(self, key): return None
+        plan = update.Plan()
+        with mock.patch.object(update, "statements_now", lambda ws, p: []), mock.patch.object(update.statements, "gaps", lambda recs: [g]):
+            update.plan_gaps(Ws(), plan)
+        return len(plan.decisions), plan.gaps_again == [d for d in old if d.get("answer") == "Download"]
+
+    def test_a_missing_statement_is_asked_until_it_cannot_be_had(self):
+        self.assertEqual(self.gaps_asked(), (1, True))
+        self.assertEqual(self.gaps_asked(("confirmed", "Download")), (1, True))      # later, or skipped: again
+        self.assertEqual(self.gaps_asked(("confirmed", "Unavailable")), (0, True))
+        self.assertEqual(self.gaps_asked(("open", None)), (0, True))                 # still waiting: not twice
+
+    def test_a_missing_statements_question_says_its_account_period_and_change(self):
+        gap = {"kind": "statement", "source": "Savings ·9032, 2026-06-06 to 2026-07-05",
+               "facts": {"kind": "statement", "doc": "Savings ·9032", "from": "2026-06-06", "to": "2026-07-05", "diff": 301.56}}
+        for lang in ("en", "zh", "fr"):
+            text = panel.qdata({"items": [dict(gap, n=1)]}, lang, self.names, self.ws)["items"][0]["text"]
+            self.assertIn("Savings ·9032", text)
+            self.assertIn("301", text)
+            self.assertIn(panel.day_s(lang, "2026-06-06"), text)
+            self.assertIn(panel.day_s(lang, "2026-07-05"), text)
+            self.assertNotIn("2026-06-06", text)
 
     def test_the_import_writes_the_account_beside_the_question(self):
         src = open(os.path.join(_paths.SKILLS, "update-dashboard", "scripts", "update.py"), encoding="utf-8").read()
