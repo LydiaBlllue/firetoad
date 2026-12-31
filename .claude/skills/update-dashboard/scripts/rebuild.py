@@ -139,7 +139,9 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # each one's value, so an account with a typed balance is never read as a gain (2026-12-26).
 # 30 = statements.csv has a row for every statement, an account that keeps only its balance
 # included, so a month its bank sent none for is told from one that is missing (2026-12-30).
-SCHEMA = 30
+# 31 = a statement is in the books once: a card statement an earlier import recorded twice has one
+# copy left, held against its original in archive/ (2026-12-30).
+SCHEMA = 31
 
 
 def same(a, b):
