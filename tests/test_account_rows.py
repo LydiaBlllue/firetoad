@@ -102,7 +102,20 @@ class ThePage(unittest.TestCase):
 
     def test_the_open_account_pressed_again_is_let_go(self):
         self.assertIn("if(acctOpen === tr.dataset.ak) return acctLeave();", PAGE)
-        self.assertIn('$("rowsAll").onclick = acctLeave;', PAGE)
+        self.assertNotIn("rowsAll", PAGE)          # one way back beside it, on the open account's card
+        self.assertIn('on("[data-back]", goBack);', PAGE)
+
+    def test_the_transactions_are_beside_the_list_not_under_it(self):
+        # with twenty accounts a table under the list was a screen and a half below the account pressed
+        beside = PAGE.split('id="acctBeside"', 1)[1].split("</section>", 1)[0]
+        self.assertLess(beside.index('id="acctSide"'), beside.index('id="secRows"'))
+        self.assertLess(beside.index('id="rowsMore"'), beside.index('id="secGaps"'))
+        self.assertRegex(PAGE, r"\.acct-beside\{[^}]*position:sticky[^}]*overflow-y:auto")
+
+    def test_they_leave_while_something_is_asked_about_the_account(self):
+        body = re.search(r"^function renderRows\(.*?^}", PAGE, re.M | re.S).group(0)
+        self.assertIn("const asking = acctAsk || roleAsk || nmAsk || addAsk;", body)
+        self.assertIn("|| !!asking ||", body)
 
 
 if __name__ == "__main__":

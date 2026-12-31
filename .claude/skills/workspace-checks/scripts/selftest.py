@@ -611,7 +611,7 @@ def m_render_sidebar_stuck(r):
 def m_render_account_by_key(r):
     # the Accounts page's transactions name their account by its key again, not by its one name
     # ("bmo-chq-4471" beside "Primary Chequing ·4471": four names for one account, 2026-12-11)
-    edit(r, main_dash(r), lambda s: s.replace('{h:T("acct.col_account"), c: r => esc(acctName(r.acct)),', '{h:T("acct.col_account"), c: r => esc(r.acct),', 1))
+    edit(r, main_dash(r), lambda s: s.replace("'<div class=\"as\">' + esc(acctName(r.acct))", "'<div class=\"as\">' + esc(r.acct)", 1))
 def m_render_side_no_strip(r):
     # the sidebar's toggle is pressed and nothing folds: the column stays 210px and the content as narrow
     edit(r, main_dash(r), lambda s: s.replace("body.side-mini .side{width:64px;", "body.side-mini .side{width:238px;", 1))
@@ -4505,7 +4505,7 @@ def typed_account_check(root, base):
             pg.goto(url + "/?lang=en#p=acct"); pg.wait_for_selector("#acctTable tr.pick", timeout=30000)
             was, rows = net(), pg.locator("#acctTable tr.pick").count()
             pg.locator("#acctTable tr.pick").first.click()
-            if pg.locator("#acctSide [data-remove]").count():
+            if pg.locator("#acctFoot [data-remove]").count():
                 bad.append("an account a file reads can be removed")
             pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
             pg.click("#acctSide [data-ado]")
@@ -4523,7 +4523,7 @@ def typed_account_check(root, base):
             if pg.input_value('#acctSide [data-add="name"]') != "Rainy day <1>":
                 bad.append("what was typed is gone after a refusal")
             fill("balance", "1,500"); pg.press('#acctSide [data-add="balance"]', "Enter")
-            pg.wait_for_selector("#acctSide [data-remove]", timeout=30000)
+            pg.wait_for_selector("#acctFoot [data-remove]", timeout=30000)
             if "Rainy day <1>" not in side() or pg.locator("#acctTable tr.pick").count() != rows + 1 or float(net()) != float(was) + 1500:
                 bad.append(f"the account added is not open beside the list, on it and in net worth ({was} then {net()})")
             pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]")
@@ -4532,7 +4532,7 @@ def typed_account_check(root, base):
             if "already an account named Rainy day <1>" not in side():
                 bad.append("a name already used is not said as the account has it")
             pg.click("#acctSide [data-acancel]")
-            pg.locator("#acctTable tr.pick", has_text="Rainy day").click(); pg.click("#acctSide [data-remove]")
+            pg.locator("#acctTable tr.pick", has_text="Rainy day").click(); pg.click("#acctFoot [data-remove]")
             pg.wait_for_selector("#acctSide [data-ndo]:not([disabled])", timeout=20000)
             if "$1,500" not in side():
                 bad.append("Remove does not say what net worth does")

@@ -510,23 +510,26 @@
   register, not a second set of books**. Under the table, **What no file shows yet** (`GAPS`, from
   Statements in 1.0.6) — **only when there is something in it**: with nothing missing the card is
   not on the page and its name is not in the sidebar (2026-12-06, the maintainer, of a card that said
-  only *Nothing missing*: a wasted place) — and **the accounts' transactions**
-  (`ACCT_ROWS`, `account_rows.py`; until 2026-12-31 the bank ledgers' rows only, with a pill per
-  account): one row each, newest first, sixty at a time, the year beside a date that is not this
-  year's, with a search that reads the label and the source's own words. **The list is its filter**
-  (the maintainer, 2026-12-31, over a menu of accounts beside the search and over naming the table
-  after the two accounts it had: an account is picked in one place). The account open in the list is
-  the one shown, by name in the table's heading, with *Show all accounts* beside it; pressing the
-  open account again does the same. With none open every account is there and a column says which. A
-  card has its purchases, refunds, fees and cash back; a payment to it is in no file, and shows in
-  the account it was paid from. An account no file has a transaction for says so, with no search box
-  over nothing; money lent is no such account and leaves the table on all of them. With no
-  transaction in any account the card is not on the page.
+  only *Nothing missing*: a wasted place).
+- **The accounts' transactions are beside the list** (`ACCT_ROWS`, `account_rows.py`; the maintainer,
+  2026-12-31, over an account on a page of its own and over two tabs, Accounts and Transactions, with
+  a menu: a table under the list was a screen and a half below the account pressed once there were
+  twenty). One panel to the right of the list stays in view while the list scrolls, and scrolls as
+  one when it is longer than the window. With no account open it has every account's transactions,
+  the account under each; with one open, that account's. **The list is the filter**: an account is
+  picked in one place, and *All accounts* at the panel's top, or the open account pressed again,
+  goes back. Newest first, eight for an account and twenty for all, then sixty at a time, the year
+  beside a date that is not this year's, with a search that reads the label, the type and the
+  source's own words. A card has its purchases, refunds, fees and cash back; a payment to it is in no
+  file, and shows in the account it was paid from. An account no file has a transaction for says so,
+  with no search box over nothing. Beside money lent, which has none of its own, and while something
+  is asked about the account, they are not there; nor with no transaction in any account. Under
+  1120px they are below the list, or below the account that took its place.
 - **One account opens beside the list** (the maintainer, 2026-12-06: *where a thing is seen is
   where it is changed*; the window's structure is hers too, a list with the opened thing beside
-  it). A click on a row puts that account in a card to the right of the table — its balance, the
-  balance's date, its newest statement, what it is for, and **this year's statements**, twelve
-  months of marks with their key (§5c) — and the table stays. Under 1120px there
+  it). A click on a row puts that account in the panel to the right of the table — its balance, the
+  balance's date and where it is from, its transactions, then **this year's statements**, twelve
+  months of marks with their key (§5c), and what can be changed — and the table stays. Under 1120px there
   is no room beside it, so the account takes the table's place, with *All accounts* above it as
   the way back. A mark at the end of the row says it opens (2026-12-26). What can be changed there
   is shown only when the app serves the page.
