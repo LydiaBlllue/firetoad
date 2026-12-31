@@ -21,6 +21,25 @@
   is read again from your archive folder and the second copy is taken out; Home says which
   statements changed and by how much. A purchase your bank printed twice stays. If the original is
   gone, nothing is changed and Home asks you to check the statement. Net worth was not affected.
+- **The monthly import and the setup say each thing once.** A line that repeated a heading, a
+  button or a line above it is gone: "Step 1 of 2" over the card without the step's name, which
+  the bar and the button already say; How to download ends where the bank's path ends; step 2's
+  result has no heading of its own and does not count again the statements its Files row lists;
+  the line under "Import 3 files" no longer says "Importing…" a second time; "1 of 12" is gone
+  where the bar already counts the way to "enough"; a file of a new kind says only what it came as
+  before, since its button says what it becomes; and the header's "Open the dashboard" is not
+  shown where the one button is that. In the setup, the rail no longer shows the time beside the
+  toad, the files screen says how long in one line with the details folded, and the Build screen
+  calls each line what the screen before called it.
+- **A stopped run's error code, run and log fold under Details**, below Try again, Copy report and
+  Close; the dialog is headed "The program stopped."
+- **The setup's Build screen lists what the monthly import takes up, by name**, under "Handled in
+  the monthly import": the files nobody could name, and a bank download's balance, which in Chinese
+  and French was said in English.
+- **Done says "You have imported 3 months in a row."** It said "kept it up to date", and a month
+  imported late counts in the run too.
+- **The setup's last step ends on Finish**, as described, not Save; in the app's own window the
+  panel and the setup no longer repeat the name its title bar shows.
 - **The question about a missing statement no longer says the money went out.** Under it stood "Out
   of your" and the account, also when the money had come in, with the dates written 2026-06-06. The
   question itself already names the account, the period and the change, so that line is gone, and so

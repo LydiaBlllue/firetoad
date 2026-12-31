@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{TITLE}}: {{SUBTITLE}}</title>
+<script>if (window.FIRETOAD_WINDOW) document.documentElement.classList.add('inwin');</script>
 <style>
 /* The dashboard's tokens (templates/dashboards/finance_dashboard.html :root), so the panel reads
    as the same product. Sized for a phone screen. Five numbered steps; the current one is lit. */
@@ -27,6 +28,8 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .brand small{color:var(--muted);font-size:12px}
 .brand .r{margin-left:auto;display:flex;gap:12px;font-size:12.5px}
 .brand a{color:var(--ink-2)}
+/* In the app's own window the title bar carries the name (appwindow.py): the page's wordmark goes (2026-12-30) */
+.inwin .brand h1,.inwin .rail .rbrand b{display:none}
 .muted{color:var(--muted)}
 /* the strip: five steps, the current one lit */
 .strip{display:flex;gap:4px;margin-bottom:8px}
@@ -116,7 +119,7 @@ pre.log.on{display:block}
 .dlg h3{font-size:16px;font-weight:700;margin-bottom:6px}
 .dlg p{font-size:13px;color:var(--ink-2);margin-bottom:4px}
 .dlg .dlg-act{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
-.dlg .errkv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;color:var(--muted);align-items:baseline}
+.dlg .errkv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;color:var(--muted);align-items:baseline;margin-top:6px}
 .dlg .errkv code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink-2);word-break:break-all;user-select:all}
 .dlg details{margin-top:10px;font-size:12px;color:var(--muted)}
 .dlg details summary{cursor:pointer}
@@ -395,7 +398,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     document.querySelectorAll('#bars a').forEach(function(a){ var i = parseInt(a.getAttribute('data-go'), 10); a.className = i < v ? 'done' : (i === v ? 'on' : ''); });
     // Done (view 3) is the end of step 2, not a step of its own: the bar shows both steps done
     var sv = Math.min(v, stepNames.length || v);
-    $('stepof').textContent = stepOf.replace('{i}', sv).replace('{name}', stepNames[sv - 1] || '');
+    $('stepof').textContent = stepOf.replace('{i}', sv);
+    dashLink();
     try { history.replaceState(null, '', location.pathname + location.search + '#v' + v); } catch (e) {}
     document.querySelectorAll('.langs-list a').forEach(function(a){ a.hash = 'v' + v; });
     if (v === 2) autoDry();
@@ -403,6 +407,13 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // A step asked for by name: the page loads again, there. 'finish' is Done reached by the
   // answers saved (an import ends on its own step, ended()).
   function goTo(tag){ location.hash = tag; location.reload(); }
+  // The header's Open the dashboard is not shown on a view whose one button is that same way out
+  // (2026-12-30; the setup's last step already left it out): a button marked data-dash, in view.
+  function dashLink(){
+    var l = $('dashlink'), c = document.querySelector('.card.view.show');
+    if (!l) return;
+    l.hidden = !!c && [].some.call(c.querySelectorAll('a[data-dash]'), function(a){ return a.offsetParent !== null; });
+  }
   // What the page shows is older than the folder or the data (an import has written, files were
   // read while the user was on another step): the next press loads the page again, into the step
   // pressed. Until then nothing moves.
@@ -468,16 +479,17 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     // "This will be added" over nothing, no Files row saying it again. What is left is what the
     // user can act on: a file kept in the folder, with its reason and its buttons.
     var nothing = !written && !files.length && !Object.keys(counts).length;
-    if (!nothing) rbox.appendChild(el('div', 'qh', esc(written ? T.r_done_h : T.r_dry_h)));
+    // no heading of its own: the step's heading says what is added, or that it was (2026-12-30)
     if (!nothing) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_files) + '</span><span class="v">' + (files.length ? files.map(function(f, i){ return esc(srcSay(f, (res.files_t || [])[i])); }).join('<br>') : esc(T.r_none_read)) + '</span>'));
     var cs = [];
-    Object.keys(counts).forEach(function(k){ var key = 'c_' + k; cs.push(pickForm(T, key, counts[k]) ? TN(key, {n: counts[k]}) : counts[k] + ' ' + k); });
+    // the statements are the Files row's lines, each one, "filed before" included: not counted again (2026-12-30)
+    Object.keys(counts).forEach(function(k){ if (/^statements(_again)?$/.test(k)) return; var key = 'c_' + k; cs.push(pickForm(T, key, counts[k]) ? TN(key, {n: counts[k]}) : counts[k] + ' ' + k); });
     if (cs.length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_counts) + '</span><span class="v">' + cs.map(esc).join('<br>') + '</span>'));
     var notes = [];
     if ((res.unknown || []).length) {
       // each of these has its question in view 1, beside the file (1.5.0): the way there is a button
       var uk = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_unknown, {n: res.unknown.length})) + '</span><span class="v">' + res.unknown.map(function(u){ return esc(u[0]); }).join('<br>')
-        + (written ? '' : '<br><button type="button" class="btn sm" data-go="1">' + esc(T.r_unknown_ask) + '</button>') + '</span>');
+        + (written ? '' : '<br><button type="button" class="btn sm" data-go="1">' + esc(T.back_step1) + '</button>') + '</span>');
       rbox.appendChild(uk);
       uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(1); }; });
     }
@@ -493,7 +505,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
             // a statement for an account that was closed (2026-12-06): the account opened again is the other way on
             var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(fmtS(T.held_reopen, {acct: o.acct || o.key})) + '</button> '
               // whether an account in it is one typed by hand is said in step 1
-              : o.t === 'h_same_account' ? '<button type="button" class="btn sm" data-go="1">' + esc(T.r_unknown_ask) + '</button> ' : '';
+              : o.t === 'h_same_account' ? '<button type="button" class="btn sm" data-go="1">' + esc(T.back_step1) + '</button> ' : '';
             return '<span class="heldf" data-held><b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small><br><span data-two>' + reopen
               + '<button type="button" class="btn sm" aria-label="' + esc(T.file_remove + ' ' + h[0]) + '" data-rm="' + esc(h[0]) + '">' + esc(T.file_remove) + '</button><small data-msg></small></span></span>';
           }).join('') + '</span>');
@@ -555,7 +567,6 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       };
       rbox.appendChild(f);
     });
-    if (!written && (res.stopped || []).length) rbox.appendChild(el('p', 'hint', esc(T.r_nothing_written)));
     if (written) {
       var day = (res.record || {}).date || new Date().toISOString().slice(0, 10);
       (res.changed || []).forEach(function(c){ rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(recSay(c, c.label, day)) + '</span><span class="v">' + esc(c.from) + ' → ' + esc(c.to) + '</span>')); });
@@ -569,7 +580,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // A run that stopped, in a dialog over the page so nothing on the page moves. Two kinds
   // (applog.report): the program stopped on purpose and its own sentence says why (amber: the
   // user can usually put it right and try again), or it broke (red: try again, or copy the
-  // report). One fact a line: what happened, then the code, the run and the log as rows.
+  // report). One fact a line: what happened and the buttons; the code, the run, the log and the
+  // run's lines folded under Details (2026-12-30: they were three rows over everything else).
   function errDialog(rep, L, lines, retry){
     var old = document.getElementById('errdlg'); if (old) old.remove();
     var back = el('div', 'dlg-back'); back.id = 'errdlg';
@@ -591,14 +603,16 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     act.appendChild(c);
     var x = el('button', 'btn', esc(L.close)); x.type = 'button'; x.onclick = close; act.appendChild(x);
     box.appendChild(act);
+    var d = el('details', null, '<summary>' + esc(L.details) + '</summary>');
     var kv = el('div', 'errkv');
     [[L.code, rep.code], [L.run, rep.id]].forEach(function(r){ kv.appendChild(el('span', null, esc(r[0]))); kv.appendChild(el('code', null, esc(r[1]))); });
     kv.appendChild(el('span', null, esc(L.log)));
     var lg = el('span'); lg.appendChild(el('code', null, esc(rep.log))); lg.appendChild(document.createTextNode(' '));
     var show = el('button', 'lnk', esc(L.show)); show.type = 'button'; show.onclick = function(){ api('POST', '/api/open-log', {}).catch(function(){}); };
     lg.appendChild(show); kv.appendChild(lg);
-    box.appendChild(kv);
-    if (lines && lines.length) { var d = el('details', null, '<summary>' + esc(L.details) + '</summary>'); d.appendChild(el('pre', null, esc(lines.join('\n')))); box.appendChild(d); }
+    d.appendChild(kv);
+    if (lines && lines.length) d.appendChild(el('pre', null, esc(lines.join('\n'))));
+    box.appendChild(d);
     back.appendChild(box); document.body.appendChild(back);
     document.addEventListener('keydown', onKey);
     (retry ? act.firstChild : c).focus();
@@ -660,7 +674,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     if ((res.stopped || []).length) { ihint.textContent = T.dry_stop; return; }
     if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) {
       // the questions an earlier import left are still the step's to ask: its heading says them
-      ihint.textContent = ''; if (!(Q.items || []).length) head('none', 0); if (v2next) v2next.hidden = false; return; }
+      ihint.textContent = ''; if (!(Q.items || []).length) head('none', 0); if (v2next) v2next.hidden = false; dashLink(); return; }
     lookN = res.filed || 0; head('idle', lookN);
     // the questions are the page's (Q, drawn by the server from the look), under the rows
     ihint.textContent = (Q.items || []).length ? T.dry_plan : '';
@@ -700,7 +714,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     // answered stays as it was filed (confirm.py --ok, what Finish always did)
     // `shown`: how many questions this page drew; the server refuses an import whose look asks
     // more than that, and the page draws them (server.py do_import)
-    start('/api/import', {write: true, answers: pending, shown: (Q.items || []).length}, T.go_running, function(job){
+    start('/api/import', {write: true, answers: pending, shown: (Q.items || []).length}, '', function(job){
       // written (exit 1 is a write refused and put back): the answers went with it, so the cards
       // go too; refused, they stay, with what the user gave
       if (!job.error && (job.result || {}).rc !== 1) { forget(); $('step4').style.display = 'none'; }
@@ -718,9 +732,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   // /api/done, panel.done_now) in place of the step's, the bar both steps done, and the
   // dashboard. The address says Done, so the page loaded again comes back to it.
   function ended(){
-    var dash = el('a', 'btn primary big', esc(T.open_dash)); dash.id = 'todash';
+    var dash = el('a', 'btn primary big', esc(T.open_dash)); dash.id = 'todash'; dash.setAttribute('data-dash', '');
     dash.href = base + '/?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '');
-    go.parentNode.appendChild(dash);
+    go.parentNode.appendChild(dash); dashLink();
     document.querySelectorAll('#bars a').forEach(function(a){ a.className = 'done'; });
     try { history.replaceState(null, '', location.pathname + location.search + '#v3'); } catch (e) {}
     api('GET', '/api/done?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '')).then(function(r){
@@ -954,7 +968,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     function enoughCard(){
       var c = el('div', 'cq');
       c.appendChild(el('div', 'name', esc(T.q_enough_h)));
-      c.appendChild(el('div', 'meta', esc(fmtS(T.q_enough_p, {pct: Math.floor(share() * 100)}))));
+      c.appendChild(el('div', 'meta', esc(T.q_enough_p)));
       var left = smallM.filter(function(m){ return !m.counted; }), sum = 0; left.forEach(function(m){ sum += (m.amount || 0); });
       var b = el('div', 'rc');
       if (left.length) b.appendChild(el('div', 'rr', '<span>' + esc(TN('q_left_small', {n: left.length, amount: money(sum)})) + '</span>'));
@@ -1131,7 +1145,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
         deck.innerHTML = ''; drawProg();
         if (idx < deckItems.length) {
           var it = deckItems[idx];
-          var ofS = it === ENOUGH ? '' : fmtS(T.q_of, {i: idx + 1 - (deckItems.indexOf(ENOUGH) >= 0 && idx > deckItems.indexOf(ENOUGH) ? 1 : 0), n: deckItems.length - (deckItems.indexOf(ENOUGH) >= 0 ? 1 : 0)});
+          // with a line to reach, the bar above counts the way there: no second count (2026-12-30)
+          var ofS = it === ENOUGH || useLine ? '' : fmtS(T.q_of, {i: idx + 1 - (deckItems.indexOf(ENOUGH) >= 0 && idx > deckItems.indexOf(ENOUGH) ? 1 : 0), n: deckItems.length - (deckItems.indexOf(ENOUGH) >= 0 ? 1 : 0)});
           qof.innerHTML = '<span>' + esc(ofS) + '</span><span>' + esc(sortedS) + '</span>';
           qend.style.display = 'none';
           var c = card(it); if (!reduced) c.classList.add('in'); deck.appendChild(c);
