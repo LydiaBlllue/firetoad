@@ -6205,9 +6205,9 @@
   "fr": "{merchant} a été classé dans {cat}, comme ses achats précédents."
  },
  "upd.rec.once_check": {
-  "en": "Every purchase is recorded twice, and no original in the archive folder confirms it: {statements}. Check the purchases against your bank’s records.",
-  "zh": "每笔消费均入账两次、且存档中没有原件可供核对的对账单：{statements}。请与银行记录核对。",
-  "fr": "Chaque achat est inscrit deux fois, et aucun original du dossier archive ne le confirme : {statements}. Vérifiez les achats auprès de votre banque."
+  "en": "Every purchase is recorded twice in {statements}, but the archive folder has no original, so nothing was corrected. Check the purchases against your bank’s records.",
+  "zh": "{statements}的每笔消费均入账两次，但存档中没有原件，无法自动更正。请与银行记录核对。",
+  "fr": "Chaque achat est inscrit deux fois pour {statements}, mais le dossier archive ne contient pas l’original : rien n’a été corrigé. Vérifiez les achats auprès de votre banque."
  },
  "upd.rec.once_fixed": {
   "en": "Recorded twice by an earlier import, now corrected: {statements}. Spending is {amount} lower.",

@@ -13,9 +13,11 @@
   "Software Update ›" only when there is a new version. In-page links end in › and links that
   leave the app in ↗. DESIGN.md §5b gains the rule: one thing is said once.
 - **A card statement is no longer counted twice.** When two downloads of the same card statement
-  were added in one import, every purchase on it was recorded twice, and the months it covers showed too much spending. A statement is now recorded
-  once, however many copies are added. Two files for the same period with different entries wait for
-  you to remove the wrong one, and so does a statement that differs from what is already recorded.
+  were added in one import, every purchase on it was recorded twice, and the months it covers
+  showed too much spending. A statement is now recorded once, however many copies are added. Two
+  files for the same period with different entries wait for you to remove the wrong one: the app
+  says how many entries each has and the balance it closes at, to check on your bank's website. A
+  statement that differs from what is already recorded waits too.
   Before a statement is saved, its entries are checked against its totals.
 - **Statements already counted twice are corrected when the app updates** (findata schema 31). Each
   is read again from your archive folder and the second copy is taken out; Home says which
@@ -33,6 +35,8 @@
   calls each line what the screen before called it.
 - **A stopped run's error code, run and log fold under Details**, below Try again, Copy report and
   Close; the dialog is headed "The program stopped."
+- **The setup's last screen has Remove beside each file it did not import**, as the monthly import
+  does, and says the days in your language.
 - **The setup's Build screen lists what the monthly import takes up, by name**, under "Handled in
   the monthly import": the files nobody could name, and a bank download's balance, which in Chinese
   and French was said in English.

@@ -480,9 +480,16 @@ HOLD = {
     "h_overlap": {"en": "The {doc} statement to {upto} covers {from} to {to}, part of which is already recorded ({other_from} to {other_to}).",
                   "zh": "{doc}截至{upto}的对账单期间为{from}至{to}，与已记录的期间（{other_from}至{other_to}）重叠。", "fr": "Le relevé {doc} au {upto} couvre la période du {from} au {to}, dont une partie est déjà enregistrée (du {other_from} au {other_to})."},
     # one statement, counted once (update.py in_books, hold_conflicts, plan_checked)
-    "h_conflict": {"en": "{file} and {others} are both the {doc} statement to {upto}, but their entries differ. Remove the wrong file, then import again.",
-                   "zh": "{file} 与 {others} 均为 {doc} 截至{upto}的对账单，但交易明细不一致。请移除有误的文件后重新导入。",
-                   "fr": "{file} et {others} sont tous deux le relevé {doc} au {upto}, mais leurs opérations diffèrent. Retirez le mauvais fichier, puis relancez l’importation."},
+    # `versions` is a list, each one an h_version line; h_kept is said of a file once the other
+    # version is removed
+    "h_conflict": {"en": "The {doc} statement to {upto} came in {k} versions: {versions}. Check them against your bank’s website, remove the wrong file, then import again.",
+                   "zh": "{doc} 截至{upto}的对账单有 {k} 个版本：{versions}。请与银行网站核对，移除有误的文件后重新导入。",
+                   "fr": "Le relevé {doc} au {upto} existe en {k} versions : {versions}. Vérifiez sur le site de votre banque, retirez le mauvais fichier, puis relancez l’importation."},
+    "h_version_one": {"en": "{file} has {n} entry and closes at {closing}", "zh": "{file} 共 {n} 笔，期末余额 {closing}", "fr": "{file} compte {n} opération, solde final {closing}"},
+    "h_version_many": {"en": "{file} has {n} entries and closes at {closing}", "zh": "{file} 共 {n} 笔，期末余额 {closing}", "fr": "{file} compte {n} opérations, solde final {closing}"},
+    "h_version_row": {"en": "{file} has {what} {amount} on {on}", "zh": "{file} 列有 {on}的 {what} {amount}", "fr": "{file} contient {what} {amount} le {on}"},
+    "h_version_sep": {"en": "; ", "zh": "；", "fr": " ; "},
+    "h_kept": {"en": "{file} will be recorded at the next import.", "zh": "{file} 将在下次导入时入账。", "fr": "{file} sera comptabilisé à la prochaine importation."},
     "h_differs": {"en": "The {doc} statement to {upto} is already recorded, and {file} does not match the recorded entries. The recorded entries are unchanged. To keep them, remove {file}.",
                   "zh": "{doc} 截至{upto}的对账单已入账，{file} 与已入账的明细不一致。已入账的明细未作更改；如需保留，请移除 {file}。",
                   "fr": "Le relevé {doc} au {upto} est déjà comptabilisé, et {file} ne correspond pas aux opérations inscrites. Les opérations inscrites sont inchangées. Pour les conserver, retirez {file}."},
@@ -891,6 +898,8 @@ W = {
     "w_told_no": {"en": "Not recognised", "zh": "未识别", "fr": "Non reconnu"},
     # facts on a pay card are joined the way the language joins them, never with a dot (DESIGN.md 6a)
     "w_comma": S["comma"], "w_list_sep": S["list_sep"], "w_colon": S["label_colon"],
+    # a day inside the reason a file was kept back, as the panel writes it
+    "w_date_md": S["date_md"], "w_date_day_1": S["date_day_1"], **{f"w_month_{i}": S[f"month_{i}"] for i in range(1, 13)},
 }
 # The check on the last screen calls each line what the screen it was answered on called it
 # (2026-12-30: "Name" was "Your name", "To the broker a month" was "To the broker").

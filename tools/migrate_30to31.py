@@ -209,8 +209,8 @@ def tell(ws, fixed, check, amount):
                                                         f"Spending is {off} lower."},
                                   "upd.rec.once_fixed", statements=keys(fixed), amount=off))
     if check:
-        lines.append(update.keyed({"sev": "warn", "text": f"Every purchase is recorded twice, and no original in the archive folder "
-                                                          f"confirms it: {said(check)}. Check the purchases against the bank's records."},
+        lines.append(update.keyed({"sev": "warn", "text": f"Every purchase is recorded twice in {said(check)}, but the archive folder has "
+                                                          f"no original, so nothing was corrected. Check the purchases against the bank's records."},
                                   "upd.rec.once_check", statements=keys(check)))
     newest["noticed"] = lines + (newest.get("noticed") or [])
     write_json(ws, "imports.json", doc)
