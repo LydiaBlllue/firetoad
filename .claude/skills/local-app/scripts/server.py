@@ -453,7 +453,7 @@ class App:
                 log.warning("the page's day could not be read (%s): rebuilding for %s", os.path.basename(page), today)
             res = rebuild.run(self.root, write=True)
             log.info("page built for %s, rebuilt for %s (%s)", built or "an unknown day", today, "written" if res.get("written") else "unchanged")
-        except Exception:  # an old page beats no page
+        except (Exception, SystemExit):  # an old page beats no page; rebuild.py refuses with SystemExit
             log.exception("rebuild for today failed")
         finally:
             self.lock.release()

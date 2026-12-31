@@ -64,7 +64,8 @@ import sync  # noqa: E402  SYNCED: the one list of what the tool is
 NAME = "FIRE Toad"
 PYTHON = "3.12"     # uv's CPython for the app: one version, for both chips
 ARCH_UV = {"arm64": "aarch64", "x86_64": "x86_64"}
-DATA_EXTRA = ("LICENSE", "README.md")   # beside SYNCED: what a reader expects. No findata/: Create my folder
+DATA_EXTRA = ("LICENSE", "README.md",   # beside SYNCED: what a reader expects, and
+              "docs/how-it-works.md")   # what sync.py markers() reads. No findata/: Create my folder
 # starts a folder with no one's data in it (2026-11-08), so the demo user has no reason to ship
 EXCLUDE_DIRS = {"__pycache__", ".DS_Store"}
 

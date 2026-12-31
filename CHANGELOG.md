@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.14.0 — 2026-12-30
+## 1.14.0 — 2026-12-31
 
 - **What waits for your answer is on the dashboard, beside what it is about.** A purchase from a new
   merchant, or money sent to someone the statement doesn't name, is on Monthly spending with its

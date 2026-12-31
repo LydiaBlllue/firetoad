@@ -725,7 +725,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     // answered stays as it was filed (confirm.py --ok, what Finish always did)
     // `shown`: how many questions this page drew; the server refuses an import whose look asks
     // more than that, and the page draws them (server.py do_import)
-    start('/api/import', {write: true, answers: pending, shown: (Q.items || []).length}, '', function(job){
+    start('/api/import', {write: true, answers: given(), shown: (Q.items || []).length}, '', function(job){
       // written (exit 1 is a write refused and put back): the answers went with it, so the cards
       // go too; refused, they stay, with what the user gave
       if (!job.error && (job.result || {}).rc !== 1) { forget(); $('step4').style.display = 'none'; }
@@ -769,13 +769,19 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   var pending = {};
   try { pending = JSON.parse(sessionStorage.getItem(KEPT) || '{}') || {}; } catch (e) { pending = {}; }
   // the answers kept for the questions Q holds; and how many it holds, for the selftest to hold
-  // against the look's (it is what Import sends as `shown`)
+  // against the look's (it is what Import sends as `shown`). An answer whose question is not in Q
+  // is kept too: a file added in step 1 loads the page again, and Q is empty until its look ends.
   function adopt(){
     var known = {}; answers = {}; (Q.items || []).forEach(function(it){ known[it.key] = it; });
-    Object.keys(pending).forEach(function(k){ if (!known[k]) delete pending[k]; else answers[known[k].n] = pending[k]; });
+    Object.keys(pending).forEach(function(k){ if (known[k]) answers[known[k].n] = pending[k]; });
     document.body.setAttribute('data-check-asks', String((Q.items || []).length));
   }
   adopt();
+  // what Import and Finish send: the answers to the questions Q holds, and no other
+  function given(){
+    var out = {}; (Q.items || []).forEach(function(it){ if (it.key in pending) out[it.key] = pending[it.key]; });
+    return out;
+  }
   function forget(){ pending = {}; try { sessionStorage.removeItem(KEPT); } catch (e) {} }
   function keep(it, c){ answers[it.n] = c; pending[it.key] = c; try { sessionStorage.setItem(KEPT, JSON.stringify(pending)); } catch (e) {} }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1184,7 +1190,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   var save = $('save');
   if (save) save.onclick = function(){
     $('qerr').textContent = '';
-    start('/api/answers', {set: pending, ok: true}, T.saving, function(job){
+    start('/api/answers', {set: given(), ok: true}, T.saving, function(job){
       if (job.error || (job.result && job.result.rc)) { $('qerr').textContent = T.not_saved; return; }
       forget();
       if (FIRST) location.href = base + '/'; else goTo('finish');
