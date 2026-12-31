@@ -145,14 +145,22 @@ def m_pages_marker_wrong(r):
          lambda s: re.sub(r"(LINT:PAGES pages=)(\d+)", lambda m: m.group(1) + "99", s, count=1))
 def m_pages_marker_gone(r):
     edit(r, "DESIGN.md", lambda s: s.replace("LINT:PAGES", "LINT-PAGES-was-here", 1))
+def nav_doc(r):
+    """The English document that carries LINT:NAV: docs/how-it-works.md in the tool since
+    2026-12-30, README.md in a user's folder written before."""
+    for name in ("README.md", "docs/how-it-works.md"):
+        p = os.path.join(r, name)
+        if os.path.exists(p) and "LINT:NAV" in open(p, encoding="utf-8").read():
+            return name
+    raise AssertionError("no English document carries LINT:NAV")
 def m_nav_marker_wrong(r):
-    edit(r, "README.md",
+    edit(r, nav_doc(r),
          lambda s: re.sub(r"(LINT:NAV main=)(\d+)", lambda m: m.group(1) + "99", s, count=1))
 def m_nav_marker_gone(r):
-    edit(r, "README.md", lambda s: s.replace("LINT:NAV", "LINT-NAV-was-here", 1))
+    edit(r, nav_doc(r), lambda s: s.replace("LINT:NAV", "LINT-NAV-was-here", 1))
 def m_readme_sidebar(r):
     # the "·" list under the marker is what a reader is shown; it has to match the real sidebar
-    edit(r, "README.md",
+    edit(r, nav_doc(r),
          lambda s: s.replace(" · Set a goal · Stay on track · ", " · Set a goal · Stay on trackk · ", 1))
 
 def m_zh_guide_figure(r):
@@ -699,9 +707,9 @@ CASES = [
     ("D11", "foreign.json moved but the dashboard did not",     m_foreign_vs_dash,     "find"),
     ("S4", "DESIGN.md LINT:PAGES count is wrong",           m_pages_marker_wrong, "dash"),
     ("S4", "DESIGN.md LINT:PAGES marker deleted",           m_pages_marker_gone,  "dash"),
-    ("S4", "README LINT:NAV count is wrong",                m_nav_marker_wrong,   "dash"),
-    ("S4", "README LINT:NAV marker deleted",                m_nav_marker_gone,    "dash"),
-    ("S4", "README sidebar list drifts from NAV",           m_readme_sidebar,     "dash"),
+    ("S4", "the LINT:NAV count is wrong",                   m_nav_marker_wrong,   "dash"),
+    ("S4", "the LINT:NAV marker deleted",                   m_nav_marker_gone,    "dash"),
+    ("S4", "the LINT:NAV sidebar list drifts from NAV",      m_readme_sidebar,     "dash"),
     ("D16", "the Chinese guide restates a figure",          m_zh_guide_figure,    "find"),
     ("D17", "profile.json renamed but the page did not follow", m_brand_half_renamed, "find"),
     ("S4", "a README image that no longer exists",          m_readme_image_gone,  "dash"),
