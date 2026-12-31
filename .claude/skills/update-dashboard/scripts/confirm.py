@@ -30,7 +30,7 @@ import layout  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "workspace-checks", "scripts"))
 from check_data import merchant_key  # noqa: E402  the one definition
 import asks  # noqa: E402  what each question is about, and what it can be answered with
-from asks import INCOMING, STATEMENT, key_of, keys_of, merchant_of  # noqa: E402,F401
+from asks import INCOMING, STATEMENT, UNSURE, key_of, keys_of, merchant_of  # noqa: E402,F401
 import categories  # noqa: E402
 import jlock  # noqa: E402  one writer at a time, both doors
 import recall  # noqa: E402  what helps a person remember a charge
@@ -109,7 +109,6 @@ OWN = "Transfer"     # the answer "my own money, moved" to a transfer out: it st
 # counted, month after month, and that matters more than every small merchant together
 # (2026-11-15). Small and seen once, it waits with the small merchants.
 ASK_FIRST = 500
-UNSURE = "Not sure"
 # the answer "I lent it" to a transfer out (2026-12-10: $25,000 lent to someone had no answer:
 # own account, spent or not sure all left net worth short). "Lent|<who>": the ledger row is typed
 # Lent and the borrower's loan is the register's row for them, made the first time (loans.py)

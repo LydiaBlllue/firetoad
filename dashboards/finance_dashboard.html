@@ -2726,8 +2726,8 @@ function askRow(q){
   const st = askGet(q), at = askAt(q), out = q.way === "out";
   const opt = c => '<option value="' + esc(c) + '"' + (c === st.v ? " selected" : "") + '>' + askOpt(c) + '</option>';
   const opts = (st.v && q.choices.includes(q.now) ? "" : '<option value=""' + (st.v ? "" : " selected") + ' disabled>' + T("ask.pick") + '</option>')
-    + (out ? opt("Transfer") + opt("Lent") + opt("Not sure") + '<optgroup label="' + T("ask.spent_on") + '">' + q.choices.map(opt).join("") + '</optgroup>'
-      : q.choices.map(opt).join("") + (q.kind === "merchant" || q.kind === "transfer" ? opt("Not sure") : ""));
+    + (out ? opt("Transfer") + opt("Lent") + opt(q.unsure) + '<optgroup label="' + T("ask.spent_on") + '">' + q.choices.map(opt).join("") + '</optgroup>'
+      : q.choices.map(opt).join("") + (q.unsure ? opt(q.unsure) : ""));
   const sub = [at.length === 1 ? dLong(at[0].d) : at.length ? T("ask.times", {n: at.length}) : "",
     '<span class="ask-w">' + T("ask.waiting") + '</span>',
     out ? T("ask.not_counted") : "",
@@ -2736,7 +2736,7 @@ function askRow(q){
   const sum = {}; at.forEach(e => { sum[e.cur] = (sum[e.cur] || 0) + e.a; });
   const field = (k, ph, v) => '<input class="set-in" data-ask-in="' + k + '" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(v) + '">';
   const more = st.v === "Lent" ? field("who", T("ask.lent_to"), st.who)
-    : q.bank && st.v !== "Not sure" ? field("who", T("ask.paid_to"), st.who)
+    : q.bank && st.v !== q.unsure ? field("who", T("ask.paid_to"), st.who)
     : st.v === "Stub" ? '<p class="fine">' + T("ask.stub_next") + '</p>'
     : st.v === "Typed" ? ASK_PARTS.map(p => '<label>' + T("ask.part_" + p) + '<input class="set-in" inputmode="decimal" data-ask-in="' + p + '" value="' + esc(st.parts[p] || "") + '"></label>').join("")
         + '<p class="fine" data-ask-net></p>' : "";
@@ -2748,19 +2748,20 @@ function askRow(q){
 }
 const askNum = v => { const t = String(v || "").replace(/[,\s$]/g, ""); return t === "" || isNaN(Number(t)) ? null : Number(t); };
 // the answer as confirm.py takes it, or "" while something is still missing
-function askSaid(st){
+function askSaid(q){
+  const st = askGet(q);
   const who = st.who.replace(/[|=]/g, " ").trim();
   if(st.v === "Lent") return who ? "Lent|" + who : "";
   if(st.v === "Typed"){
     const p = ASK_PARTS.filter(k => askNum(st.parts[k]) !== null).map(k => k + ":" + askNum(st.parts[k])).join(";");
     return askNum(st.parts.gross) === null ? "" : "Typed|" + p;
   }
-  return st.v && who && st.v !== "Not sure" ? st.v + "|" + who : st.v;
+  return st.v && who && st.v !== q.unsure ? st.v + "|" + who : st.v;
 }
 function askWire(row, q, pg){
   const st = askGet(q), b = row.querySelector("[data-ask-do]"), sel = row.querySelector("select"), net = row.querySelector("[data-ask-net]");
   const say = () => {
-    b.disabled = !askSaid(st);
+    b.disabled = !askSaid(q);
     if(net){
       const g = askNum(st.parts.gross), n = g === null ? null : g - ASK_PARTS.slice(1).reduce((s, k) => s + (askNum(st.parts[k]) || 0), 0);
       net.textContent = n === null ? "" : T(q.new && Math.abs(n - q.new) > 0.01 ? "ask.net_off" : "ask.net", {net: fmt2(n), paid: fmt2(q.new || 0)});
@@ -2773,7 +2774,7 @@ function askWire(row, q, pg){
   });
   b.onclick = () => {
     row.querySelectorAll("button,select,input").forEach(x => { x.disabled = true; });
-    appPost("api/confirm", {keys: q.k, answer: askSaid(st)})
+    appPost("api/confirm", {keys: q.k, answer: askSaid(q)})
       .then(() => { delete askSt[q.k[0]]; toast(T("ask.done", {what: q.kind === "merchant" ? q.who : T("ask.done_" + q.kind), as: askOpt(st.v)})); appRefresh(); })
       .catch(err => { renderAsks(pg); acctToast(err); });
   };
@@ -4792,7 +4793,7 @@ function renderSources(){
 // (2026-12-10, the maintainer: the Updates page said again what Home's card says). Every record
 // stays in imports.json, and the chat reads it.
 let IMPORTS = [{"date": "2026-09-06", "files": ["MasterCard statement to Aug 20", "Chequing and savings statements to Sep 5", "Holdings report of Sep 6", "Activities export of Sep 6"], "changed": [{"label": "Portfolio", "from": "$87,788", "to": "$90,000", "t": "upd.rec.chg_portfolio"}, {"label": "Spending in August", "from": "$0", "to": "$2,319", "t": "upd.rec.chg_spending", "month": "2026-08"}], "noticed": [{"sev": "ok", "text": "Bonds are 16.6% of the portfolio, inside your 15–25% band.", "t": "upd.rec.bonds_inside", "pct": 16.6, "lo": 15, "hi": 25}, {"sev": "ok", "text": "August kept the rule: two deposits of $1,150 reached the TFSA on Aug 2 and Aug 17.", "t": "upd.rec.deposits_kept", "month": "2026-08", "amount": "$1,150", "acct": "TFSA", "d1": "2026-08-02", "d2": "2026-08-17"}, {"sev": "ok", "text": "Every statement due has arrived. The next to close is the MasterCard on Sep 20.", "t": "upd.rec.all_arrived", "doc": "MasterCard", "on": "2026-09-20"}], "judged": ["Filed the Hydro Ottawa payment as a bill."], "asked": ["What the unnamed $200 e-Transfer of Aug 11 was."], "judgedT": [{"t": "upd.rec.j_bill", "payee": "Hydro Ottawa"}], "filesT": [{"t": "upd.rec.f_statement", "doc": "MasterCard", "upto": "2026-08-20"}, {"t": "upd.rec.f_chq_sav", "upto": "2026-09-05"}, {"t": "upd.rec.f_holdings", "on": "2026-09-06"}, {"t": "upd.rec.f_activities", "on": "2026-09-06"}]}];
-let DECISIONS = [{"k": ["t:chequing.csv|2026-08-11|200.0|BMOCHQ4471/20260905|"], "pg": "income", "kind": "transfer", "at": [{"d": "2026-08-11", "a": 200.0, "cur": "CAD"}], "now": "Other income", "choices": ["Pay", "Family or gift", "Other income", "Own money", "Paid back"], "way": "in", "who": null, "desc": null}];
+let DECISIONS = [{"k": ["t:chequing.csv|2026-08-11|200.0|BMOCHQ4471/20260905|"], "pg": "income", "kind": "transfer", "at": [{"d": "2026-08-11", "a": 200.0, "cur": "CAD"}], "now": "Other income", "choices": ["Pay", "Family or gift", "Other income", "Own money", "Paid back"], "unsure": "Not sure", "way": "in", "who": null, "desc": null}];
 
 // The next import day: this month's when it is still ahead, else next month's.
 function nextImport(){

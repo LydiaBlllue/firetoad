@@ -27,6 +27,8 @@ STATEMENT = {"Download": "download", "Unavailable": "unavailable"}
 # what money coming in from no named sender can be: the ledger type, and how it is said
 INCOMING = {"Payroll": "Pay", "Gift": "Family or gift", "Other": "Other income", "Transfer": "Own money", "Repayment": "Paid back"}
 
+UNSURE = "Not sure"      # an answer too: the question is closed and stays as it is filed (confirm.py)
+
 
 def merchant_of(item):
     if item.get("match"):
@@ -107,7 +109,7 @@ def placed(decisions, spend, accounts):
     `k`, the keys one answer goes to (several when the same amount moved several times: one
     question); `pg`, the page it is on, or None for one the dashboard has no place for (a missing
     statement, answered where statements are added); `kind`; `at`, the entries it is about as
-    {d, a, cur}; `choices`; `now`, how it is counted until it is answered (None: not counted); and
+    {d, a, cur}; `choices`; `unsure`, the answer that says so, where it is one; `now`, how it is counted until it is answered (None: not counted); and
     what the page says it with. `spend` is spending.csv, row for row."""
     items = [d for d in decisions if d.get("status") == "open"]
     keys = {id(d): k for d, k in zip(items, keys_of(items))}
@@ -126,6 +128,8 @@ def placed(decisions, spend, accounts):
         done.update(id(x) for x in group)
         q = {"k": [keys[id(x)] for x in group], "pg": None, "kind": kind, "at": [], "now": d.get("default"),
              "choices": choices(kind, bool(d.get("credit")), bool(d.get("row")), f.get("ask"))}
+        if kind in ("merchant", "transfer"):
+            q["unsure"] = UNSURE
         if d.get("suggest"):
             q["suggest"] = INCOMING.get(d["suggest"], d["suggest"]) if d.get("credit") else d["suggest"]
             q["ai"] = d.get("suggestBy") == "model"
