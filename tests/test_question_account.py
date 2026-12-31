@@ -69,6 +69,13 @@ class TheCardsAccount(unittest.TestCase):
         self.assertEqual(len(said), 1)
         self.assertIn("(it.kind === 'merchant' || it.kind === 'transfer')", said[0])
 
+    def test_a_missing_statement_counts_as_nothing_meanwhile(self):
+        # it read "Until you answer, it counts as I'll download it."
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        said = [line for line in page.splitlines() if "T.q_for_now" in line]
+        self.assertEqual(len(said), 1)
+        self.assertIn("(it.kind === 'transfer' || it.kind === 'fire')", said[0])
+
     def test_a_missing_statements_question_says_its_account_period_and_change(self):
         gap = {"kind": "statement", "source": "Savings ·9032, 2026-06-06 to 2026-07-05",
                "facts": {"kind": "statement", "doc": "Savings ·9032", "from": "2026-06-06", "to": "2026-07-05", "diff": 301.56}}
