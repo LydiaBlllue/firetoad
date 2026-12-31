@@ -340,6 +340,8 @@ def check(path):
 
         # README.md is the front door; README.zh.md is the same door in Chinese (2026-09-11) and
         # is held to the same markers, paths and images, so a translation cannot go stale unseen.
+        MARKED = {"README.md": ("README.md", "docs/how-it-works.md"),
+                  "README.zh.md": ("README.zh.md", "docs/zh/how-it-works.md")}
         for rname in ("README.md", "README.zh.md"):
             readme = os.path.join(root, rname)
             if not os.path.exists(readme):
@@ -391,6 +393,12 @@ def check(path):
                         err("S9", f"{r_['bank']} CSV is '{r_['status']}' in support.py but its map says verified="
                                   f"{csv_bank_.PROFILES[prof]['verified']} in csv_bank.py")
 
+            # The numbers about the tool (2026-12-30): the two markers moved from the READMEs, the
+            # front door, to docs/how-it-works.md and its Chinese twin, where the checkers are
+            # described. A README that still carries them (a user's, written before) is held to
+            # the same numbers, so either place is checked; a language with neither is warned.
+            marked = [(n, open(os.path.join(root, n), encoding="utf-8").read()) for n in MARKED[rname]
+                      if os.path.exists(os.path.join(root, n))]
             st = os.path.join(root, ".claude", "skills", "workspace-checks", "scripts", "selftest.py")
             if os.path.exists(st):
                 real = len(re.findall(r'^\s*\("[A-Z]\d+",\s*"',
@@ -400,39 +408,42 @@ def check(path):
                 # A separate variable: `rd` is what S4 resolves paths out of further down, and
                 # folding CLAUDE.md into it made every backticked word in that file a README path.
                 # Since 2026-12-14 the tool's own notes are in .claude/rules/developing.md, read too.
-                adv = rd
+                adv = "\n".join(t for _, t in marked)
                 for extra in (os.path.join(root, "CLAUDE.md"),
                               os.path.join(root, ".claude", "rules", "developing.md")):
                     if os.path.exists(extra):
                         adv += "\n" + open(extra, encoding="utf-8").read()
-                fm = re.search(r'<!--\s*LINT:FAULTS\s+n=(\d+)\s*-->', adv)
-                if not fm:
-                    warn("S6", f"{rname} has no <!-- LINT:FAULTS n=N --> marker; the number of "
-                               "planted faults it advertises is unchecked")
-                elif int(fm.group(1)) != real:
-                    err("S6", f"{rname} says selftest plants {fm.group(1)} faults; the table has {real}")
+                fms = [(n, m) for n, t in marked for m in [re.search(r'<!--\s*LINT:FAULTS\s+n=(\d+)\s*-->', t)] if m]
+                if not fms:
+                    warn("S6", f"neither {' nor '.join(MARKED[rname])} has a <!-- LINT:FAULTS n=N --> marker; "
+                               "the number of planted faults it advertises is unchecked")
+                elif any(int(fm.group(1)) != real for _, fm in fms):
+                    for n, fm in fms:
+                        if int(fm.group(1)) != real:
+                            err("S6", f"{n} says selftest plants {fm.group(1)} faults; the table has {real}")
                 else:
                     for m in re.finditer(r'(\d+)\s*(?:specific\s+)?(?:planted\s+)?faults?|种下\s*(\d+)\s*个故障', adv):
                         n = m.group(1) or m.group(2)
                         if n and int(n) != real:
-                            err("S6", f"{rname} says {n} faults somewhere in prose; the table has {real}")
+                            err("S6", f"{' / '.join(MARKED[rname])} say {n} faults somewhere in prose; the table has {real}")
             # `inv=N` is optional since 2026-09-10: the investment dashboard was merged into the
             # main page, and a README that still advertises one is checked only if the file exists.
-            nav_m = re.search(r'<!--\s*LINT:NAV\s+main=(\d+)/(\d+)(?:\s+inv=(\d+))?'
-                              r'\s+minwidth=(\d+)\s*-->', rd)
-            if not nav_m:
-                warn("S4", f"{rname} has no <!-- LINT:NAV main=P/S inv=P minwidth=W --> marker. The "
-                           "numbers it advertises are unchecked -- and this check used to read "
+            navs = [(n, t, m) for n, t in marked
+                    for m in [re.search(r'<!--\s*LINT:NAV\s+main=(\d+)/(\d+)(?:\s+inv=(\d+))?'
+                                        r'\s+minwidth=(\d+)\s*-->', t)] if m]
+            if not navs:
+                warn("S4", f"neither {' nor '.join(MARKED[rname])} has a <!-- LINT:NAV main=P/S inv=P minwidth=W --> "
+                           "marker. The numbers it advertises are unchecked -- and this check used to read "
                            "them out of Chinese prose, so a translation would have silenced it.")
-            else:
+            for mname, mtext, nav_m in navs:
                 if (int(nav_m.group(1)), int(nav_m.group(2))) != (n_pages, n_secs):
-                    err("S4", f"{rname} says the main dashboard is {nav_m.group(1)} pages / "
+                    err("S4", f"{mname} says the main dashboard is {nav_m.group(1)} pages / "
                               f"{nav_m.group(2)} sections; NAV has {n_pages} / {n_secs}")
                 if b_min and nav_m.group(4) != b_min.group(1):
-                    err("S4", f"{rname} tells the reader the window has to be at least "
+                    err("S4", f"{mname} tells the reader the window has to be at least "
                               f"{nav_m.group(4)}px; body min-width is {b_min.group(1)}px")
                 # The sidebars a reader is actually shown: the "·" lines following the marker.
-                bullets = [l for l in rd[nav_m.end():].split("\n## ", 1)[0].splitlines()
+                bullets = [l for l in mtext[nav_m.end():].split("\n## ", 1)[0].splitlines()
                            if "·" in l]
                 inv = os.path.join(root, "dashboards", "investment_dashboard.html")
                 inames = []
@@ -442,7 +453,7 @@ def check(path):
                     if inav:
                         inames = re.findall(r'n:"([^"]+)"', inav.group(1))
                         if nav_m.group(3) is not None and int(nav_m.group(3)) != len(inames):
-                            err("S4", f"{rname} says the investment dashboard is "
+                            err("S4", f"{mname} says the investment dashboard is "
                                       f"{nav_m.group(3)} pages; INAV has {len(inames)}")
                 for got, wanted, what in ((bullets[0] if bullets else None, top, "sidebar"),
                                           (bullets[1] if len(bullets) > 1 else None, inames,
@@ -451,7 +462,7 @@ def check(path):
                         continue
                     listed = [x.strip() for x in got.split("·")]
                     if listed != wanted:
-                        err("S4", f'README lists the {what} as "{" · ".join(listed)}" '
+                        err("S4", f'{mname} lists the {what} as "{" · ".join(listed)}" '
                                   f'but the file has "{" · ".join(wanted)}"')
             # Every path README hands you has to resolve. A front door that points at a file
             # which moved is worse than one that says nothing -- 2026-09-06 it shipped with

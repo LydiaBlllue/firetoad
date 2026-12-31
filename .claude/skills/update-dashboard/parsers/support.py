@@ -153,20 +153,20 @@ INSTITUTIONS = [
                                        "of money are in it, and nothing has to be set up in IBKR first.",
                                        "zh": "每月下载 **Activity Statement（CSV）**，每个账户一份：持仓和每笔资金变动都在里面，不用先在 IBKR 里做任何设置。"}),
 ]
+# The brokers with no reader share one section (2026-12-30: nine sections said the same thing): each
+# keeps its row in the grid, linking to it, and the section names them all.
 OTHER_BROKERS = ["Questrade", "RBC Direct Investing", "TD Direct Investing", "BMO InvestorLine",
                  "CIBC Investor's Edge", "Scotia iTRADE", "National Bank Direct Brokerage", "Qtrade", "Any other broker"]
-BALANCE_ONLY = {"en": "No reader yet. **Balance only**: once a month, tell Claude the account's total from the app or website. "
-                "It counts in net worth; the Investing pages do not show what it holds.",
-                "zh": "还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。"
-                "它算进净资产，但投资页面看不到它持有什么。"}
-INSTITUTIONS += [(b, "broker", BALANCE_ONLY) for b in OTHER_BROKERS]
+OTHERS = {"en": "Other brokers", "zh": "其他券商"}
+BALANCE_ONLY = {"en": "No reader yet. **Balance only**: once a month, type in the account's total from the broker's app or "
+                "website during the monthly import. It counts in net worth; the Investing pages do not show what the account holds.",
+                "zh": "还没有读取方式。**只记余额**：每月导入时，填一次券商 app 或网站上显示的账户总值。"
+                "账户总值计入净值，但投资页面不显示账户里的持仓。"}
+INSTITUTIONS += [(b, "broker", None) for b in OTHER_BROKERS]
 
 TITLE = {"en": "Supported banks and brokers", "zh": "支持的银行和券商"}
-INTRO = {"en": "Which files FIRE Toad reads, institution by institution. Every file has to reconcile before it is "
-    "let in: a statement to the totals it prints, an OFX download to the bank's own balance, a CSV to "
-    "its balances or to the balance your app shows.",
-    "zh": "FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对通过才收进来：对账单要对上它印的合计，"
-    "OFX 要对上银行给的余额，CSV 要对上文件里的余额或 app 上的余额。"}
+INTRO = {"en": "The files FIRE Toad reads from each bank and broker. Every file has to reconcile before it is let in.",
+    "zh": "FIRE蛙能读的各家银行和券商的文件。每个文件都要先核对通过，才会导入。"}
 GUIDE_HEAD = {"en": "Which to use", "zh": "用哪种"}
 GUIDE = {"en": ["**OFX / QFX** — the first choice. One download carries every account at the bank, for the dates you pick, "
      "and it checks itself against the bank's balance.",
@@ -180,12 +180,8 @@ GUIDE = {"en": ["**OFX / QFX** — the first choice. One download carries every 
     "zh": ["**OFX / QFX**：首选。一次下载包含这家银行所有账户，日期自己选，还会自己对上银行的余额。",
      "**PDF 对账单**：信息最全，写着 e-Transfer 是谁转的，印着合计可以核对。但每个账户每月一份。",
      "**CSV**：最后选。多数文件没有余额，每月要报一次 app 上的余额。",
-     "**只记余额**：以上都读不了的时候，每月报一次 app 上的总数。算进净资产，但没有交易明细。",
+     "**只记余额**：以上都读不了的时候，每月报一次 app 上的总数。算进净值，但没有交易明细。",
      "不管下载哪种，都选**日期范围**，不要选「上次下载以来」：每下载一次，银行都会改这个标记。"]}
-NOTE = {"en": "This page is written from the tool's own table (`parsers/support.py`); a status changes only "
-        "when a real file has been read.",
-        "zh": "这一页由工具自己的表（`parsers/support.py`）生成；只有读过真实文件，状态才会改。"}
-
 
 MARK = {"confirmed": "✓", "expected": "○", "unconfirmed": "○", "no": "✗"}
 LEGEND = {"en": "✓ read here from a real file and reconciled · ○ should work, not yet confirmed on a real "
@@ -204,6 +200,7 @@ TABLES = {
                {"en": "Brokers", "zh": "券商"}, {"en": "Brokers: how to export", "zh": "券商：怎么导出"}),
 }
 RECOMMEND = {"en": "Recommended", "zh": "推荐"}
+SEP, TAIL = {"en": ", ", "zh": "、"}, {"en": " and any other broker.", "zh": "，以及其他券商。"}
 
 
 def slug(text):
@@ -234,13 +231,14 @@ def render(lang):
             if k != kind:
                 continue
             rows = [r for r in SUPPORT if r["bank"] == b]
-            lines.append(f"| [{name(b)}](#{slug(name(b))}) | "
+            to = slug(name(b)) if _rec else slug(OTHERS[i])
+            lines.append(f"| [{name(b)}](#{to}) | "
                          + " | ".join(cell([r for r in rows if r["format"] == c]) for c in cols) + " |")
     lines += ["", LEGEND[i], ""]
     for kind, (_, _, _, details) in TABLES.items():
         lines += [f"## {details[i]}", ""]
         for b, k, rec in INSTITUTIONS:
-            if k != kind:
+            if k != kind or rec is None:
                 continue
             lines += [f"### {name(b)}", "", f"**{RECOMMEND[i]}**{colon}{rec[i]}", ""]
             rows = [x for x in SUPPORT if x["bank"] == b]
@@ -249,5 +247,8 @@ def render(lang):
                 lines.append(f"- {MARK[r['status']]} {FORMATS[r['format']][i]} · {r['accounts'][i]}" + (f"{colon}{what}" if what else ""))
             if rows:
                 lines.append("")
-    lines += [f"*{NOTE[i]}*", ""]
+        others = [b for b, k, rec in INSTITUTIONS if k == kind and rec is None and b != "Any other broker"]
+        if others:
+            lines += [f"### {OTHERS[i]}", "", SEP[i].join(others) + TAIL[i], "",
+                      f"**{RECOMMEND[i]}**{colon}{BALANCE_ONLY[i]}", ""]
     return "\n".join(lines)

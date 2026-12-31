@@ -40,6 +40,15 @@
   imported late counts in the run too.
 - **The setup's last step ends on Finish**, as described, not Save; in the app's own window the
   panel and the setup no longer repeat the name its title bar shows.
+- **The website, the READMEs and the guides say each thing once.** The front page opens with one
+  line under the question and keeps one point under the picture; setting up is three steps, and
+  the FAQ answers are shorter. "My bank isn't on the list" is now part of the banks section, and
+  the Privacy & Terms answer is the promise and a link. The supported-banks page gives the brokers
+  with no reader one section, saying to type the balance in the monthly import instead of telling
+  Claude. Fixed on the way: the install guide pointed at a part of the README that no longer
+  exists and now points to Setting up on the website; the Chinese FAQ named a "FIRE tracking"
+  switch the app does not have; the Chinese CPP summary read as "each night"; and the privacy
+  summary left historical returns out of the market data FIRE Toad fetches.
 - **The question about a missing statement no longer says the money went out.** Under it stood "Out
   of your" and the account, also when the money had come in, with the dates written 2026-06-06. The
   question itself already names the account, the period and the change, so that line is gone, and so

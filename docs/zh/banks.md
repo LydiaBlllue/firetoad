@@ -1,13 +1,13 @@
 # 支持的银行和券商
 
-FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对通过才收进来：对账单要对上它印的合计，OFX 要对上银行给的余额，CSV 要对上文件里的余额或 app 上的余额。
+FIRE蛙能读的各家银行和券商的文件。每个文件都要先核对通过，才会导入。
 
 ## 用哪种
 
 1. **OFX / QFX**：首选。一次下载包含这家银行所有账户，日期自己选，还会自己对上银行的余额。
 2. **PDF 对账单**：信息最全，写着 e-Transfer 是谁转的，印着合计可以核对。但每个账户每月一份。
 3. **CSV**：最后选。多数文件没有余额，每月要报一次 app 上的余额。
-4. **只记余额**：以上都读不了的时候，每月报一次 app 上的总数。算进净资产，但没有交易明细。
+4. **只记余额**：以上都读不了的时候，每月报一次 app 上的总数。算进净值，但没有交易明细。
 5. 不管下载哪种，都选**日期范围**，不要选「上次下载以来」：每下载一次，银行都会改这个标记。
 
 ## 银行
@@ -30,14 +30,14 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 |---|:---:|:---:|:---:|
 | [Wealthsimple](#wealthsimple) | ✓ | ✓ | — |
 | [Interactive Brokers](#interactive-brokers) | — | — | ○ |
-| [Questrade](#questrade) | — | — | — |
-| [RBC Direct Investing](#rbc-direct-investing) | — | — | — |
-| [TD Direct Investing](#td-direct-investing) | — | — | — |
-| [BMO InvestorLine](#bmo-investorline) | — | — | — |
-| [CIBC Investor's Edge](#cibc-investors-edge) | — | — | — |
-| [Scotia iTRADE](#scotia-itrade) | — | — | — |
-| [National Bank Direct Brokerage](#national-bank-direct-brokerage) | — | — | — |
-| [Qtrade](#qtrade) | — | — | — |
+| [Questrade](#其他券商) | — | — | — |
+| [RBC Direct Investing](#其他券商) | — | — | — |
+| [TD Direct Investing](#其他券商) | — | — | — |
+| [BMO InvestorLine](#其他券商) | — | — | — |
+| [CIBC Investor's Edge](#其他券商) | — | — | — |
+| [Scotia iTRADE](#其他券商) | — | — | — |
+| [National Bank Direct Brokerage](#其他券商) | — | — | — |
+| [Qtrade](#其他券商) | — | — | — |
 | [其他券商](#其他券商) | — | — | — |
 
 ✓ 已用真实文件读过并核对通过 · ○ 应该可用，还没用真实文件确认 · ✗ 不读取 · — 没有现成的读取方式（PDF 对账单仍可由 Claude 手读）
@@ -127,40 +127,8 @@ FIRE蛙 能读哪些银行、券商的哪些文件。每个文件都要先核对
 
 - ○ 活动报表（CSV） · 个人账户、TFSA、RRSP：网页版 → Performance & Reports → Statements → Activity → 选择月份 → CSV → Download — 每个账户一个文件，持仓和每笔资金变动都在里面；会对上它自己印的合计。已用一份只有现金的真实报表读过；持仓、买卖、分红按 IBKR 的说明读，还没见过真实文件。
 
-### Questrade
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
-
-### RBC Direct Investing
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
-
-### TD Direct Investing
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
-
-### BMO InvestorLine
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
-
-### CIBC Investor's Edge
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
-
-### Scotia iTRADE
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
-
-### National Bank Direct Brokerage
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
-
-### Qtrade
-
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
-
 ### 其他券商
 
-**推荐**：还没有读取方式。**只记余额**：每月从 App 或网站看一次账户总值，告诉 Claude。它算进净资产，但投资页面看不到它持有什么。
+Questrade、RBC Direct Investing、TD Direct Investing、BMO InvestorLine、CIBC Investor's Edge、Scotia iTRADE、National Bank Direct Brokerage、Qtrade，以及其他券商。
 
-*这一页由工具自己的表（`parsers/support.py`）生成；只有读过真实文件，状态才会改。*
+**推荐**：还没有读取方式。**只记余额**：每月导入时，填一次券商 app 或网站上显示的账户总值。账户总值计入净值，但投资页面不显示账户里的持仓。
