@@ -104,11 +104,6 @@
   "zh": "停用日期",
   "fr": "Fermé le"
  },
- "acct.col_account": {
-  "en": "Account",
-  "zh": "账户",
-  "fr": "Compte"
- },
  "acct.col_amount": {
   "en": "Amount",
   "zh": "金额",
@@ -334,15 +329,10 @@
   "zh": "全部账户的交易",
   "fr": "Opérations de tous les comptes"
  },
- "acct.rows_of": {
-  "en": "Transactions in {account}",
-  "zh": "{account} 的交易",
-  "fr": "Opérations du compte {account}"
- },
- "acct.rows_all": {
-  "en": "Show all accounts",
-  "zh": "显示全部账户",
-  "fr": "Afficher tous les comptes"
+ "acct.rows": {
+  "en": "Transactions",
+  "zh": "交易",
+  "fr": "Opérations"
  },
  "acct.rows_none": {
   "en": "No transactions on file for {account}.",
