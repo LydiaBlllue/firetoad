@@ -1269,7 +1269,10 @@ if(GATE){
   g.innerHTML = "<b>" + T("shell.brand") + "</b><span>" + T("shell.open_in_app") + "</span>";
   g.hidden = false;
 }
-let BROKER = "";          // the institution that holds the portfolio, from accounts.json
+let BROKER = "";          // the institution that holds the portfolio, from accounts.json; empty without one
+// A sentence that names the broker, or its form for a user who has none (issue 288: "your broker"
+// was written into every language).
+const TB = (k, v) => BROKER ? T(k, Object.assign({broker: BROKER}, v)) : T(k + "_nobroker", v);
 let CP; fromData(() => { CP = INVEST.counterparty || null; });   // who pays money back, from cashflow.json
 const VERSION = "1.14.0";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The page's "today" is the day it was built (TODAY), and the app builds it for today before it
@@ -1957,11 +1960,11 @@ function renderHome(){
     yrs: () => { const S = SAVINGS, t = S.years && yrsTxt(S.years);
       return t ? card(T("home.yrs_label"), T("home.yrs_value", {years: t}), T("home.yrs_status", {amount: fmt(S.invest)})+" <a href=\"#\" onclick=\"setPage('fire');return false\">"+T("home.yrs_link")+"</a>") : null; },
     inv: () => card(dep ? T("home.inv_label_month", {month: ymLabel(dep.ym)}) : T("home.inv_label_now"),
-      unset("invest") ? (dep ? numx(fmt(dep.amt), [], T("home.inv_sum_noplan", {broker: BROKER})) : notSet("invest"))
+      unset("invest") ? (dep ? numx(fmt(dep.amt), [], TB("home.inv_sum_noplan")) : notSet("invest"))
         // the second number is the smaller grey one, in either language's order of words
-        : dep && dep.amt >= FUNDS.plan.invest - 0.5 ? numx(fmt(dep.amt), [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], T("home.inv_sum", {broker: BROKER}))
+        : dep && dep.amt >= FUNDS.plan.invest - 0.5 ? numx(fmt(dep.amt), [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum"))
         : dep ? numx(T("home.inv_value", {amount: "\u0000", planned: fmt(FUNDS.plan.invest)}).split("\u0000").map((p, i) => i ? ' <span class="cap-v">'+p.trim()+'</span>' : p+fmt(dep.amt)).join(""),
-            [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], T("home.inv_sum", {broker: BROKER})) : "\u2014",
+            [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum")) : "\u2014",
       // judged by what arrived, not by how many transfers were exactly half the plan (1.0.7: more than the
       // plan arrived and the page still said "No transfer arrived yet")
       dep && !unset("invest") ? (dep.amt >= FUNDS.plan.invest - 0.5
@@ -2180,7 +2183,7 @@ function planAlloc(){
         + (f.until ? " " + T("budget.committed.ends", {month: ymFull(f.until)}) : "")
         + (f.afterFire === "drop" ? " " + T("budget.committed.stops_after_fire") : "")})).concat([
     {k:T("budget.invest.label"), v:INVM, c:"#2a78d6", pk:"invm", tm:"pay_yourself_first",
-     d:T("budget.invest.note", {amount: fmt(FUNDS.plan.invest), broker: BROKER})},
+     d:TB("budget.invest.note", {amount: fmt(FUNDS.plan.invest)})},
   ].concat(OTHER_SAVING.map(f => ({k:savingName(f), v:f.amount || 0,
       c:FUND_LIST.some(x => x.key === f.to) ? fundColor(f.to) : "#3d6f9e", pk:null,
       tm:FUND_LIST.some(x => x.key === f.to) ? "fund" : null,
@@ -3701,7 +3704,8 @@ const baseDrift = () => { const m = measuredBase(); return m === null || !(PLAN_
 // number is savings.py's (SAVINGS); the lines in the chart are drawn from the same returns.
 // What the portfolio's mix today earned a year after inflation over the whole record (RET_HIST.avg),
 // said beside the return setting: a fact about the past, never advice (1.0.7, the maintainer).
-const mixPast = () => RET_HIST.avg == null || !RET_HIST.years ? "" : " " + T("set.mix_past",
+// Nothing invested is no mix: its cash alone was called an allocation (issue 289).
+const mixPast = () => PORTFOLIO <= 0 || RET_HIST.avg == null || !RET_HIST.years ? "" : " " + T("set.mix_past",
   {pct: num(Math.round(RET_HIST.avg * 1000) / 10), year_from: RET_HIST.years[0][0], year_to: RET_HIST.years[RET_HIST.years.length - 1][0]});
 const yrsTxt = y => y[0] === null ? null : y[2] < 0.5 ? "0" : Math.round(y[2]) === Math.round(y[0]) ? String(Math.round(y[1])) : Math.round(y[2])+"–"+Math.round(y[0]);
 // Where the target comes from, opened from its amount in the sentence above (2026-12-11; until then
@@ -3735,11 +3739,11 @@ function renderFi(){
   const txt = yrsTxt(S.years), done = S.years[2] !== null && S.years[2] < 0.5, g = Math.round(S.growth*10)/10;
   $("fiBig").textContent = done ? T("fire.already_there") : txt ? T("home.yrs_value", {years: txt}) : T("fire.not_at_pace");
   const paceSum = S.paceMonths ? TN("fire.pace_sum", S.paceMonths) : T("fire.pace_sum_plan");
-  const sayV = {amount: "<b>"+numx(fmt(S.invest), [], paceSum)+"</b>", broker: BROKER,
+  const sayV = {amount: "<b>"+numx(fmt(S.invest), [], paceSum)+"</b>",
     target: '<button class="fi-why-t num" id="fiWhyT" aria-expanded="'+fiWhyOpen+'">'+fmt(S.target)+'</button>'};
   $("fiSay").innerHTML = (done ? T(S.fromPlan ? "fire.say_done_spend" : "fire.say_done_plan", sayV)
-    : !txt ? T("fire.say_no_pace", sayV)
-    : T("fire.say_pace", sayV))
+    : !txt ? (PORTFOLIO > 0 ? TB("fire.say_no_pace", sayV) : T("fire.say_nothing_invested"))
+    : TB("fire.say_pace", sayV))
     .replace(/planned spending|规划支出/, w => term("planning_figure", w));
   if(!$("fiWhyT")) fiWhyOpen = false;      // no amount in the sentence, so nothing to close the box with
   $("fiWhy").hidden = !fiWhyOpen;
@@ -4987,7 +4991,7 @@ function makeIV(){
       stat(term("portfolio", T("inv.stat_portfolio")),
            // PORTFOLIO, rounded once at build time, is the figure Home shows: summing unrounded
            // positions here showed a dollar more (2026-11-05).
-           numx(fmt(PORTFOLIO), FGN.rows.length ? [[T("inv.port_row_at_broker", {broker: DATA.broker}), fmt(cadInv)], [T("inv.port_row_abroad"), fmt(fgn)]] : [], T("inv.port_note"), true),
+           numx(fmt(PORTFOLIO), FGN.rows.length && DATA.broker ? [[T("inv.port_row_at_broker", {broker: DATA.broker}), fmt(cadInv)], [T("inv.port_row_abroad"), fmt(fgn)]] : [], T("inv.port_note"), true),
            prev ? deltaLine(cadInv, prev.measured) : "")
     // no account at the broker is set aside: no card, rather than one that always says $0 (2026-12-11)
     + (!EARMARK.length ? "" : stat(term("set_aside", T("inv.stat_set_aside")), numx(fmt(earm), EARMARK.map(a => [a, fmt(accVal(a))]), "", true)))

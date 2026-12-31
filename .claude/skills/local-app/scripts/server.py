@@ -271,6 +271,16 @@ class App:
         self._check_lock = threading.Lock()   # one check at a time: the launch's, a page's, by hand
         self.bugs = []                # every bug this launch, newest first: the flag on each page (bug)
         self.bugs_counted = set()     # the codes counted this launch (updates.count_bug), once each
+        self._converting = threading.Lock()   # one Try again at a time (do_convert)
+        self._conversion_bug()
+        self.last_ping = time.monotonic()
+        self.port = None
+        self.httpd = None
+        self._setup_log()
+
+    def _conversion_bug(self):
+        """A conversion that failed, kept as a bug for the flag."""
+        tool = self.tool
         conv = (tool or {}).get("converted")
         if conv and conv.get("ok") is False:
             # a conversion that failed is put back as it was, and is the program's to fix: a bug,
@@ -281,10 +291,36 @@ class App:
                 f"converting schema {conv.get('from')} to {conv.get('to')} stopped at {conv.get('step')} (an earlier launch)",
                 conv.get("lines") or (), (tool or {}).get("version"))
             self.bug(dict(r, kind="broke"))
-        self.last_ping = time.monotonic()
-        self.port = None
-        self.httpd = None
-        self._setup_log()
+
+    def refuse(self):
+        """Raise Refused when nothing may be written into the folder: its data is a newer shape
+        than this app builds, or an older one whose conversion failed. Code made for one shape
+        writing into another is what the conversion is there to prevent (issue 284). Every write
+        into findata/ asks here first; a look, a file added to or taken out of inbox/ and what
+        the app keeps in .firetoad/ go on working."""
+        state = (self.tool or {}).get("state")
+        if state in ("newer", "migrate"):
+            raise Refused(state)
+
+    def do_convert(self):
+        """*Try again*, beside a conversion that failed: the same conversion as at a launch, which
+        does not repeat a failure by itself (convert.needed; issue 295)."""
+        if "convert" not in self.tool_hooks or (self.tool or {}).get("state") != "migrate":
+            raise ValueError("there is no conversion to try again")
+        busy = (self.lock.holder() or {}).get("verb") if self.job is None or self.job.done.is_set() else self.job.verb
+        if busy or not self._converting.acquire(blocking=False):
+            return None, busy or "sync"
+        try:
+            self.tool = self.tool_hooks["convert"]()
+            self.look = None
+            if (self.tool.get("converted") or {}).get("ok"):
+                self.bugs = []          # each was met on data of the older shape, which is gone
+            else:
+                self.bugs = [b for b in self.bugs if b.get("verb") != "convert"]
+                self._conversion_bug()
+        finally:
+            self._converting.release()
+        return {"converted": bool((self.tool.get("converted") or {}).get("ok"))}, None
 
     def _setup_log(self):
         d = os.path.join(layout.state_dir(self.root), "log")
@@ -348,7 +384,7 @@ class App:
             return "/panel"
         if not self.notice_said and panel.tool_notice("en", self.tool):
             return "/panel"
-        if self.import_waits():
+        if (self.tool or {}).get("state") != "migrate" and self.import_waits():   # nothing can be imported into it (refuse)
             return "/panel"
         return "/?lang=" + self.lang(q)
 
@@ -367,7 +403,7 @@ class App:
         at = html.rfind("</body>")
         if at < 0:
             return page
-        return html[:at] + panel.bug_flag(lang, self.bugs) + panel.update_watch(lang, self.base) + html[at:]
+        return html[:at] + panel.bug_flag(lang, self.bugs, self.base) + panel.update_watch(lang, self.base) + html[at:]
 
     def launch_toast(self, page, lang):
         """`page` with what the app has to say about its own version in it, as a toast, each
@@ -405,7 +441,7 @@ class App:
         day, it would count ages, the month and what is due from that day (2026-11-16:
         "does the app know the date?"). So the page is rebuilt first when its day is not today's
         — a rebuild changes no data and is the same on any run of the same day. Skipped while
-        another writer holds the folder, or when the folder's data is newer than this app.
+        another writer holds the folder, or when the folder's data is not the shape this app builds.
 
         Which day a page was built for is rebuild.py's to say (`built_for`), beside the code that
         writes it. This used to look for it here, in the page's first 200,000 characters; since
@@ -431,7 +467,7 @@ class App:
             return
         if not built and self.no_day == today and not ask:
             return
-        if self.tool and self.tool.get("state") == "newer":
+        if self.tool and self.tool.get("state") in ("newer", "migrate"):
             return
         if self.job is not None and not self.job.done.is_set():
             return
@@ -461,11 +497,11 @@ class App:
     # -- verbs: each one call into the core ---------------------------------------------------
     def start_job(self, verb, write, fn):
         """Run `fn(say)` under the lock in a thread. 409 (as a tuple) when something runs, or when
-        the folder's data is a newer shape than this app builds (then nothing may be written)."""
+        the folder's data is not the shape this app builds (refuse)."""
         if self.job is not None and not self.job.done.is_set():
             return None, self.job.verb
-        if write and verb != "sync" and self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        if write and verb != "sync":
+            self.refuse()
         held = self.lock.acquire(verb)
         if held:
             return None, held
@@ -685,8 +721,7 @@ class App:
             return confirm.refile(self.root, None, str(category), note=str(note)), None
         if self.job is not None and not self.job.done.is_set():
             return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        self.refuse()
         held = self.lock.acquire("refile")
         if held:
             return None, held
@@ -707,9 +742,9 @@ class App:
         """What the dashboard is built with, now: rebuild.derive on the folder — what rebuild.py
         writes into the page's file — but the words (STR), which a change never moves (2026-12-16).
         The page takes it after every change it makes (appRefresh) and draws itself again where it
-        is, instead of being loaded again. None when the folder's data is a newer shape than this
-        app builds, or a job is writing: the page is then loaded again, as before."""
-        if self.tool and self.tool.get("state") == "newer":
+        is, instead of being loaded again. None when the folder's data is not the shape this app
+        builds, or a job is writing: the page is then loaded again, as before."""
+        if self.tool and self.tool.get("state") in ("newer", "migrate"):
             return None
         if self.job is not None and not self.job.done.is_set():
             return None
@@ -740,8 +775,7 @@ class App:
         whether to keep what it shows. Returns (result, busy): busy names what holds the lock."""
         if self.job is not None and not self.job.done.is_set():
             return None, self.job.verb
-        if self.tool and self.tool.get("state") == "newer":
-            return None, "nothing (this folder's data is newer than the app — update the app first)"
+        self.refuse()
         held = self.lock.acquire(verb)
         if held:
             return None, held
@@ -1219,6 +1253,16 @@ def multipart(ctype, body):
 
 
 # ---------------------------------------------------------------- HTTP
+PAGES = {"/": "page_dash", "/open": "page_dash", "/panel": "page_panel"}     # the pages, and each one's name (strings.py)
+
+
+class Refused(Exception):
+    """A write the folder's data does not allow (App.refuse); `state` is why (app.py tool_state)."""
+    def __init__(self, state):
+        super().__init__(state)
+        self.state = state
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     server_version = "FIRE-Toad/1"
     app = None  # set by serve()
@@ -1307,7 +1351,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self._send(302, b"", extra=(("Location", app.base + "/?lang=" + app.lang(q)),))
                 return self._send(200, app.dressed(app.with_view(open(p, "rb").read()), q["lang"][0]))
             if path == "/open":
-                return self._send(302, b"", extra=(("Location", app.base + app.opens_on(q)),))
+                try:
+                    to = app.opens_on(q)
+                except (Exception, SystemExit) as e:  # noqa: BLE001  the window's first page: the dashboard, with the flag
+                    if not app.dashboard():
+                        raise
+                    log.exception("GET %s", path)
+                    self._broke(e)
+                    to = "/?lang=" + app.lang(q)
+                return self._send(302, b"", extra=(("Location", app.base + to),))
             if path == "/panel" and app.is_demo():
                 if q.get("setup", [""])[0] == "1":
                     app.do_setup_skip(False)
@@ -1361,9 +1413,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if path == "/api/events":
                 return self._events()
             return self._not_found()
-        except Exception as e:  # noqa: BLE001  one page, one error, never a dead socket
+        except (Exception, SystemExit) as e:  # noqa: BLE001  one page, one error, never a dead socket
             log.exception("GET %s", path)
-            return self._json(500, False, self._broke(e), t0)
+            err = self._broke(e)
+            if path in PAGES:       # a page answers with a page (issues 127, 291)
+                lang = app.lang(q)
+                return self._send(500, app.dressed(panel.broke_page(lang, app.base, PAGES[path]), lang))
+            return self._json(500, False, err, t0)
 
     def _events(self):
         job = self.app.job
@@ -1471,6 +1527,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(200, True, verbs.public(res), t0)
             elif path == "/api/open-log":
                 return self._json(200, True, app.open_log(), t0)
+            elif path == "/api/convert":
+                res, busy = app.do_convert()
+                if not busy:
+                    return self._json(200, True, res, t0)
             elif path == "/api/sync":
                 job, busy = app.do_sync()
             elif path == "/api/setup":
@@ -1494,9 +1554,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._json(409, False, {"type": "Busy", "text": f"{busy} is running; wait for it", "verb": busy,
                                                "said": panel.busy_said(app.lang(), busy)}, t0)
             return self._json(202, True, job.public(), t0)
+        except Refused as e:
+            said = panel.refused_said(app.lang(q), e.state, app.root, app.tool)
+            return self._json(409, False, {"type": "Refused", "text": said, "said": said}, t0)
         except ValueError as e:
             return self._json(400, False, {"type": "BadRequest", "text": str(e)}, t0)
-        except Exception as e:  # noqa: BLE001
+        except (Exception, SystemExit) as e:  # noqa: BLE001
             log.exception("POST %s", path)
             return self._json(500, False, self._broke(e), t0)
 

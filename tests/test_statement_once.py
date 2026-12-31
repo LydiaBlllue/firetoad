@@ -185,8 +185,9 @@ class Once(unittest.TestCase):
         self.drop(ws, m, "a.pdf"); self.drop(ws, m, "b.pdf", again=True)
         self.changed(ws, m, "b.pdf")
         r = self.go(ws)
-        self.assertEqual(self.held(r), {"a.pdf": "h_conflict", "b.pdf": "h_conflict"})
+        self.assertEqual(self.held(r), {"a.pdf": "h_conflict", "b.pdf": "h_conflict_more"})
         a, b = r["held_t"][0]["versions"]
+        self.assertEqual(r["held_t"][1]["first"], "a.pdf")          # the whole sentence once, under the first
         self.assertEqual((a["t"], a["file"], b["file"], a["n"]), ("h_version", "a.pdf", "b.pdf", b["n"]))
         value = lambda v: float(v["closing"].replace("$", "").replace(",", ""))
         self.assertAlmostEqual(value(b) - value(a), 5.0)

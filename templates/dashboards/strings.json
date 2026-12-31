@@ -1259,6 +1259,11 @@
   "zh": "每月 {amount} 转入 {broker}，在其他支出之前优先转出，即先付自己。",
   "fr": "{amount} par mois vers {broker}. Ce montant passe avant toute autre dépense : c’est le principe « se payer en premier »."
  },
+ "budget.invest.note_nobroker": {
+  "en": "{amount} a month to investments. It goes before anything else is spent: that is paying yourself first.",
+  "zh": "每月 {amount} 用于投资，在其他支出之前优先转出，即先付自己。",
+  "fr": "{amount} par mois vers vos placements. Ce montant passe avant toute autre dépense : c’est le principe « se payer en premier »."
+ },
  "budget.saving.name_default": {
   "en": "Saving",
   "zh": "储蓄",
@@ -2418,6 +2423,16 @@
   "en": "Nothing reaches {broker} each month yet, so what you have invested only grows on its own.",
   "zh": "目前每月尚无资金转入 {broker}，已投资金额仅依靠自身增长。",
   "fr": "Aucun montant n’est encore versé chaque mois chez {broker} ; vos placements ne croissent donc que d’eux-mêmes."
+ },
+ "fire.say_no_pace_nobroker": {
+  "en": "Nothing is invested each month yet, so what you have invested only grows on its own.",
+  "zh": "目前每月尚无投资，已投资金额仅依靠自身增长。",
+  "fr": "Aucun montant n’est encore investi chaque mois ; vos placements ne croissent donc que d’eux-mêmes."
+ },
+ "fire.say_nothing_invested": {
+  "en": "Nothing is invested each month yet, so there is no estimate of when you reach the target.",
+  "zh": "目前每月尚无投资，暂无法估算达成目标的时间。",
+  "fr": "Aucun montant n’est encore investi chaque mois ; la date d’atteinte de la cible ne peut donc pas être estimée."
  },
  "fire.spend_after_fire": {
   "en": "Spending that goes on after FIRE",
@@ -3969,10 +3984,20 @@
   "zh": "以 {broker} 收到款项的日期为准。",
   "fr": "Comptabilisé le jour où {broker} reçoit les fonds."
  },
+ "home.inv_sum_nobroker": {
+  "en": "Counted the day the transfer arrives.",
+  "zh": "以款项到账日期为准。",
+  "fr": "Comptabilisé le jour où le virement arrive."
+ },
  "home.inv_sum_noplan": {
   "en": "Counted the day {broker} receives it. The plan has no investing amount yet.",
   "zh": "以 {broker} 收到款项的日期为准。月度计划中尚未设置每月投资金额。",
   "fr": "Comptabilisé le jour où {broker} reçoit les fonds. Le plan ne prévoit pas encore de montant à investir."
+ },
+ "home.inv_sum_noplan_nobroker": {
+  "en": "Counted the day the transfer arrives. The plan has no investing amount yet.",
+  "zh": "以款项到账日期为准。月度计划中尚未设置每月投资金额。",
+  "fr": "Comptabilisé le jour où le virement arrive. Le plan ne prévoit pas encore de montant à investir."
  },
  "home.inv_value": {
   "en": "{amount} of {planned}",
@@ -5995,9 +6020,9 @@
   "fr": "{account} : rien pour l’instant"
  },
  "shell.month_missing_item_to": {
-  "en": "{account} to {date}",
+  "en": "{account} after {date}",
   "zh": "{account} 仅到 {date}",
-  "fr": "{account} jusqu’au {date}"
+  "fr": "{account} après le {date}"
  },
  "shell.month_missing_list": {
   "en": "Some statements for {month} have not arrived yet: {list}. The month's totals will increase when they arrive.",
@@ -6743,6 +6768,11 @@
   "en": "At {amount} a month into {broker}, for a target of {target}.",
   "zh": "按每月转入 {broker} 的 {amount} 计算，目标 {target}。",
   "fr": "Avec {amount} par mois versés chez {broker}, pour une cible de {target}."
+ },
+ "fire.say_pace_nobroker": {
+  "en": "At {amount} a month invested, for a target of {target}.",
+  "zh": "按每月投资 {amount} 计算，目标 {target}。",
+  "fr": "Avec {amount} investis par mois, pour une cible de {target}."
  },
  "fire.pace_sum_many": {
   "en": "The average of the last {n} months.",

@@ -200,7 +200,7 @@ def tell(ws, fixed, check, gone):
     recs = doc.get("imports") or []
     if not recs or not (fixed or check):
         return
-    newest = max(recs, key=lambda r: r["date"])         # the first of that day, as rebuild.py orders them
+    newest = max(reversed(recs), key=lambda r: r["date"])       # the last of that day, as rebuild.py orders them
     said = lambda names: ", ".join(f"{n} statement (to {upto})" for n, upto in names)
     keys = lambda names: [{"t": "upd.rec.f_statement", "doc": n, "upto": upto} for n, upto in names]
     lines = []

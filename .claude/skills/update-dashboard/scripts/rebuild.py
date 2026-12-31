@@ -511,9 +511,9 @@ def derive(d):
     out["IMPORT_DAY"] = prof.get("importDay", 1)
     # The institutions that hold the portfolio. Its name was written into a dozen strings on
     # both pages; now every one of them reads this. Two brokers are both named (2026-12-14).
-    broker = " / ".join(dict.fromkeys(a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export")) \
-        or "your broker"
-    out["BROKER"] = broker
+    # Empty when there is none: a sentence that names it has a form that does not (the page's TB).
+    at = [a for a in accs if a.get("value") == "export"]
+    broker = out["BROKER"] = " / ".join(dict.fromkeys(a["inst"] for a in [a for a in at if a.get("role") == "grow"] or at))
     out["BORN"] = prof.get("born")
     # The register, with each account's and each one-account document's name on every screen
     # (`shown`, names.py): the page reads it and never makes a name of its own (2026-12-11).
@@ -1048,7 +1048,7 @@ def derive(d):
           # the same sentences as keys and values, by position (records since 2026-11-25); the page
           # says a sentence by its key when it has one, else in the English the record stored
           **{k: r[k] for k in ("judgedT", "filesT") if r.get(k)}}
-         for r in d["imports"]["imports"]], key=lambda r: r["date"], reverse=True)
+         for r in reversed(d["imports"]["imports"])], key=lambda r: r["date"], reverse=True)    # one day's: the last first
     out["DECISIONS"] = asks.placed(d["decisions"]["decisions"], d["spending"], accs)
 
     # --- the investment dashboard's own constants
