@@ -61,8 +61,8 @@ class TheCardsAccount(unittest.TestCase):
 
     def test_the_page_says_none_when_the_server_names_none(self):
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        self.assertIn("(it.acct != null ? it.acct : acctOf(it.source))", page)
-        self.assertNotIn("(it.acct || acctOf(it.source))", page)
+        self.assertIn("(it.acct != null ? it.acct : it.source)", page)
+        self.assertNotIn("(it.acct || it.source)", page)
 
     def test_only_money_that_moved_is_said_to_go_in_or_out(self):
         # a missing statement read "Out of your Savings …, 2026-06-06 to 2026-07-05." over money in
@@ -78,13 +78,11 @@ class TheCardsAccount(unittest.TestCase):
         self.assertEqual(len(said), 1)
         self.assertIn("(it.kind === 'transfer' || it.kind === 'fire')", said[0])
 
-    def test_a_missing_statement_can_be_put_off_or_added_on_step_1(self):
+    def test_a_missing_statement_can_be_put_off(self):
         gap = {"kind": "statement", "n": 1, "facts": {"kind": "statement", "doc": "Savings ·9032", "from": "2026-06-06", "to": "2026-07-05", "diff": 1}}
         it = panel.qdata({"items": [gap]}, "zh", self.names, self.ws)["items"][0]
         self.assertEqual([it["labels"][c] for c in it["choices"]], ["稍后下载", "无法获取"])
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        self.assertIn("if (it.kind === 'statement' && !FIRST)", page)   # the first import has no step 1
-        self.assertIn("b1.onclick = function(){ press(1); };", page)    # goes there; it is not an answer
         # Skip would say what "I'll download it" says: asked again at the next import
         self.assertIn("if (it.kind !== 'statement') {\n        var skip = ", page)
 
@@ -130,7 +128,7 @@ if __name__ == "__main__":
 
 class TheDocumentsWord(unittest.TestCase):
     """A broker's file is said in the user's language (2026-12-16, testing 1.11.2, #208): in
-    Chinese step 1 said "Wealthsimple Activities" and "Holdings", which the tool named itself and
+    Chinese the list said "Wealthsimple Activities" and "Holdings", which the tool named itself and
     never translated, and a register written before has no translations to say them by."""
 
     def test_the_tools_own_words_are_said_in_the_users_language(self):

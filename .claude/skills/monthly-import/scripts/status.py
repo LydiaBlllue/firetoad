@@ -130,7 +130,7 @@ def status(root, today, read=True):
     by_bank = collections.OrderedDict()
     for d, last, gap, holes in fetch.missing(root, None, today):
         have = waiting.get(d["key"], [])
-        gap, holes = still_missing(gap, [{"from": g["from"], "to": g["to"]} for g in holes], have)
+        gap, holes = still_missing(gap, [{"id": g.get("id"), "from": g["from"], "to": g["to"]} for g in holes], have)
         by_bank.setdefault(d["ep"], []).append(
             {"key": d["key"], "shown": identify.label(d, reg.get("accounts") or []), "last": last, "inbox": [r["name"] for r in have],
              # what is still to fetch once the files already in inbox/ are counted: the months
@@ -188,6 +188,9 @@ def status(root, today, read=True):
             one = accts.get(d["covers"][0]) if len(d.get("covers") or []) == 1 else None
             out["exports"].append({"from": (one or {}).get("inst") or d["ep"], "key": d["key"], "file": d.get("file"),
                                    "shown": names.account(one) if one else None,
+                                   # a bank's download of several accounts is those accounts: its key is
+                                   # the reader's own, "Cash 7777" (2026-12-30)
+                                   "holds": [] if one or identify.export_of(d) else [names.account(accts[k]) for k in d["covers"] if k in accts],
                                    "translations": d.get("translations"),     # its name in the user's language
                                    # which broker file it is (identify.EXPORTS), for how to get one
                                    "kind": d.get("export") or (d["key"] or "").lower(),

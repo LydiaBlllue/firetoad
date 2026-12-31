@@ -57,7 +57,11 @@ class TheLookRunning(unittest.TestCase):
         page = panel.render("/t/x", self.tmp, st, {}, None, look, None, None, "zh")
         self.assertNotIn('class="busy"', page)
         page = panel.render("/t/x", self.tmp, st, {}, None, dict(look, write=True), None, None, "zh")
-        self.assertIn("正在进行：导入，进度见下方。", page)
+        # nor has the import itself: its own button says it is running (2026-12-30)
+        self.assertNotIn('class="busy"', page)
+        self.assertIn('data-writing="1"', page)
+        page = panel.render("/t/x", self.tmp, st, {}, None, {"verb": "balance", "write": True, "done": False}, None, None, "zh")
+        self.assertIn("正在进行：余额保存。", page)
 
     def test_a_run_is_named_in_the_page_s_language(self):
         self.assertEqual(panel.busy_said("zh", "import"), "导入尚未完成，请在完成后重试。")
@@ -81,11 +85,6 @@ class FilesInTheLanguage(unittest.TestCase):
         src = open(UPDATE, encoding="utf-8").read()
         self.assertIn("files_t=[plan.files_t.get(i) for i in range(len(plan.files))]", src)
 
-    def test_the_page_says_them_by_it(self):
-        page = open(PANEL, encoding="utf-8").read()
-        self.assertIn("srcSay(f, (res.files_t || [])[i])", page)
-        self.assertIn("return o ? recSay(o, src,", page)
-
 
 class Dates(unittest.TestCase):
 
@@ -101,12 +100,12 @@ class Dates(unittest.TestCase):
         self.assertEqual(panel.next_import_day(20, D(2026, 12, 19)), D(2026, 12, 20))
         self.assertEqual(panel.next_import_day(20, D(2026, 12, 20)), D(2027, 1, 20))
 
-    def test_step_1_says_it(self):
+    def test_the_page_says_it(self):
         st = {"statements": [], "exports": [], "screenshots": [], "balances": [], "inbox": 0, "unnamed": [],
               "today": "2026-12-22", "importDay": 1}
         with tempfile.TemporaryDirectory() as tmp:
             page = panel.render("/t/x", tmp, st, {}, None, None, None, None, "zh")
-        self.assertIn("<td>下次导入日</td><td>1月1日</td>", page)
+        self.assertIn("下次导入日：1月1日", page)
 
 
 if __name__ == "__main__":

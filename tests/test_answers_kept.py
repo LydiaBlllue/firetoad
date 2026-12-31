@@ -1,8 +1,9 @@
-"""An answer given on step 2 is kept while a file is added on step 1 (testing 1.14.0).
+"""An answer given on a card is kept while the page holds no question (testing 1.14.0).
 
-Adding the file loads the page again, and until its look has ended the page holds no question. The
-page took every kept answer for one whose question was gone and dropped it, so Import sent none and
-the questions were filed as their defaults. An answer is dropped only when it is sent or forgotten.
+The import page asked them too then: adding a file loaded it again, and until its look had ended it
+held no question. It took every kept answer for one whose question was gone and dropped it, so the
+questions were filed as their defaults. Now the setup's last step has the cards, and an answer is
+still dropped only when it is sent or forgotten; the import sends none (2026-12-30).
 """
 import os
 import re
@@ -26,7 +27,8 @@ class AnAnswer(unittest.TestCase):
 
     def test_is_sent_only_for_a_question_the_page_holds(self):
         self.assertIn("(Q.items || []).forEach", body("given"))
-        self.assertIn("answers: given(), shown:", PAGE)
+        self.assertIn("/api/import", PAGE)
+        self.assertIsNone(re.search(r"\banswers: ", PAGE))          # an import carries no answer
         self.assertIn("{set: given(), ok: true}", PAGE)
         self.assertIsNone(re.search(r"(?:answers|set): pending\b", PAGE))
 

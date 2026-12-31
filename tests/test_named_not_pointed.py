@@ -21,12 +21,12 @@ import panel  # noqa: E402
 import strings  # noqa: E402
 
 # the lines the maintainer's rule was asked of, and the ones beside them said the same way
-KEYS = ("fmt_ask", "fmt_yes", "fmt_done", "fmt_running", "why_new_format", "why_new_format_na",
+KEYS = ("fmt_ask", "fmt_yes", "why_new_format", "why_new_format_na",
         "why_not_yet", "why_no_ofx_doc", "why_no_ofx_doc_na", "why_empty", "refused_format", "refused_format_na",
-        "attach_q", "file_not_removed", "attach_running", "attach_new_running", "attach_added", "bal_go", "bal_go0",
+        "attach_q", "file_not_removed", "im_hint", "im_via", "im_bad", "im_by_hand", "im_late", "im_look_failed", "h_needs_balance",
         "q_same_day1", "q_same_days", "q_same_day_acct", "q_same_day_acct_na", "q_do_money", "q_do_money_one",
         "ai_ask", "ai_ask1", "held_reopen", "h_closed", "tool_newer", "tool_migrate", "tool_differs",
-        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q", "none_waiting", "capture_where")
+        "refresh_running", "welcome", "w_refused_format", "w_refused_format_na", "w_ofx_q", "capture_where")
 # spoken Chinese the app does not write (2026-12-18, the maintainer: 「一起改成正式说法」)
 SPOKEN = re.compile("读不了|只收|不认得|还付了|还有|吧|去检查|手填|拿不到")
 POINTERS = {"zh": re.compile("这个|那个|这种|那种|这些|那些|这几|那几|那天|该|(?<!因)此|其(?!他)|它"),
@@ -153,12 +153,11 @@ class NoScreenshots(unittest.TestCase):
     (2026-12-18, the maintainer: 「目前还不支持截图。」)."""
 
     def test_the_lists_name_pdf_csv_and_ofx_only(self):
-        # the list is the drop zone's; a refusal names the kind refused and lists nothing (2026-12-30)
-        for k in ("none_waiting", "refused_format", "refused_format_na", "w_refused_format", "w_refused_format_na"):
+        # a refusal names the kind refused and lists nothing (2026-12-30)
+        for k in ("refused_format", "refused_format_na", "w_refused_format", "w_refused_format_na"):
             for lang, shot in (("en", "screenshot"), ("zh", "截图"), ("fr", "capture")):
                 self.assertNotIn(shot, ROWS[k][lang], f"{k} [{lang}]")
-                self.assertEqual("OFX" in ROWS[k][lang], k == "none_waiting", f"{k} [{lang}]")
-        self.assertNotIn("none_waiting_files", strings.S)          # one list, said one way
+                self.assertNotIn("OFX", ROWS[k][lang], f"{k} [{lang}]")
 
     def test_the_server_says_the_same(self):
         src = open(os.path.join(_paths.SKILLS, "local-app", "scripts", "server.py"), encoding="utf-8").read()
@@ -212,19 +211,16 @@ class ThePage(unittest.TestCase):
     page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
 
     def test_each_line_is_given_its_names(self):
-        for said in ("fmtS(T.held_reopen, {acct:", "fmtS(T.bal_go, {amount:", "fmtS(T.ai_ask1, {merchant:",
+        for said in ("fmtS(T.ai_ask1, {merchant:",
                      "fmtS(T.q_same_day1, {date:", "fmtS(T.q_same_days, {dates:", "T.q_same_day_acct : T.q_same_day_acct_na, {acct:",
-                     "TN('q_do_money'", "fmtS(T.file_not_removed, {file:",
-                     "var names = {acct: box.getAttribute('data-acct')", "fmtS(T.fmt_running, names)", "fmtS(T.attach_running, {file: file, acct:", "fmtS(T.attach_new_running, {file:",
-                     "fmtS(T.attach_added, {acct:", "fmtS(T.refresh_running, {folder:"):
+                     "TN('q_do_money'", "fmtS(T.refresh_running, {folder:"):
             self.assertIn(said, self.page)
-        for bare in ("esc(T.held_reopen)", "esc(T.bal_go)", "T.ai_ask1 :", "esc(T.q_same_day_acct)",
-                     "msg.textContent = T.attach_running", "T.attach_added;", "{}, T.refresh_running,"):
+        for bare in ("T.ai_ask1 :", "esc(T.q_same_day_acct)", "{}, T.refresh_running,"):
             self.assertNotIn(bare, self.page)
 
     def test_new_names_reach_the_page(self):
         js = strings.js_strings("zh")
-        for k in ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na", "q_do_money_one"):
+        for k in ("im_look_failed", "im_not_saved", "q_same_day_acct_na", "q_do_money_one"):
             self.assertIn(k, js, k)
 
 

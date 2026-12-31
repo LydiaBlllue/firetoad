@@ -48,7 +48,7 @@ class FromAPhoneApp(unittest.TestCase):
     def test_the_balance_is_asked_and_typed(self):
         st = status.run(self.root, read=False)
         self.assertIn("n26-main", [s["account"] for s in st["screenshots"]])
-        _, _, more = panel.need_table("zh", st)
+        more = panel.balances("zh", st, panel.need_groups("zh", st))
         self.assertIn('data-key="n26-main"', more)            # the typed-balance form
         self.assertNotIn('type="file"', more)                 # and no picture to read
         # the day it was last given, and where to read it, in the account's own words (#243)

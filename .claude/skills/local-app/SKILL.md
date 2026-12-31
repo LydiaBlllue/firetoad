@@ -1,6 +1,6 @@
 ---
 name: local-app
-description: Open FIRE Toad in the browser without Claude — start the local app (python3 app.py), which serves the built dashboard and the monthly panel (Get the files · Check · Done) on 127.0.0.1 and runs the same scripts the import skills run. Use when the user says "open the app", "start the local app", 打开本地应用, 不用 Claude 打开面板, or asks how someone without a Claude plan runs their workspace.
+description: Open FIRE Toad in the browser without Claude — start the local app (python3 app.py), which serves the built dashboard and the monthly import page on 127.0.0.1 and runs the same scripts the import skills run. Use when the user says "open the app", "start the local app", 打开本地应用, 不用 Claude 打开面板, or asks how someone without a Claude plan runs their workspace.
 ---
 
 # The local app — the second door
@@ -27,10 +27,11 @@ app builds is shown and **not written to** until the app is updated. Inside the 
 fresh token in it, opens the panel in the system browser, and exits by itself five minutes after
 the last tab is closed. `--no-browser` prints the address only; `--port N` fixes the port.
 
-**The panel shows one step at a time under a three-part bar — Get the files · Check · Done**
-(`strings.py` `v_name_*`; its views are in `panel.py`'s docstring and DESIGN.md 6a). Each missing
-thing is a row with *How do I get it?* folded under it, read from `parsers/support.py`; the
-questions an import raises are answered on Check, before it writes. Every sentence is in `scripts/strings.py`, one column per language in
+**The month's import is one page** (`panel.month`, DESIGN.md 6a): each bank with *Add files* and its
+accounts and files under it, what the check found beside each file, one Import button, and what was
+imported in place of the list once it has run. Each missing thing is a row with *How to download*
+folded under it, read from `parsers/support.py`. What an entry is — its category, whom it was for —
+is asked on the dashboard, not here. Every sentence is in `scripts/strings.py`, one column per language in
 `update-dashboard/scripts/languages.py`; the page speaks `?lang=` (remembered in
 .firetoad/settings.json), else the system's first full language, else English
 (`languages.choose`). The language is chosen under Settings › Language on the dashboard; the panel
@@ -38,7 +39,7 @@ has no menu of its own except as the setup's last step. The setup wizard reads i
 (`W` in `scripts/strings.py`) and has the language menu on every screen, since it comes before the dashboard; the draft's own sentences are not shown
 — the wizard says each question in its own words with the draft's figure in it.
 
-Step 4 writes each answer as it is given (`POST /api/answers` with `ok: false`, the item named
+The setup's last step (`/panel?first=1`) asks what the first import left, as cards. It writes each answer as it is given (`POST /api/answers` with `ok: false`, the item named
 by its `id:` in decisions.json), so a closed tab loses nothing; Save confirms the rest. The same
 questions are on the dashboard, each beside the purchase or the money it is about (`asks.py`),
 and answered there one at a time (`POST /api/confirm`); the others stay open. A
@@ -48,12 +49,12 @@ spending (`POST /api/refile`, a look and then the write); `confirm.py --refile
 
 What the panel can do today (1b + 1c): show what is left to bring (the rows `status.py`
 draws); take files dropped onto it into `inbox/` under their own names, each named by its contents
-(`identify.py`) in the background — the panel shows *reading…* until it is, and never reads a
+(`identify.py`) in the background — the page says *checking* until it is, and never reads a
 PDF itself; a file nothing names gets a question beside it — which account it is — and the answer is kept
 by the file's hash (`POST /api/identify`), or *Remove* takes it to the computer's Trash
-(`trash.py`, `POST /api/trash`); run the import as a dry run, answer its questions with pills on the same step, and
-then run it for real — the files and the answers in one write — with its lines streaming in;
-answer the questions an earlier import left and save them all at once; type a balance no file carries (`balance.py` behind it — banks.json and foreign.json
+(`trash.py`, `POST /api/trash`); run the import as a dry run by
+itself after every change, and then for real when Import is pressed; mark a statement that cannot be
+obtained, on its row; type a balance no file carries (`balance.py` behind it — banks.json and foreign.json
 rows with no ledger; the register's copy follows — an account kept from a phone app's screen,
 `capture`, is typed the same way: the app reads no screenshot and takes no picture, 2026-12-18);
 attach a file nobody can name to an account typed at setup, the user choosing

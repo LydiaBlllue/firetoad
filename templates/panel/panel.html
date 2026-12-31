@@ -7,22 +7,13 @@
 <script>if (window.FIRETOAD_WINDOW) document.documentElement.classList.add('inwin');</script>
 <style>
 /* The dashboard's tokens (templates/dashboards/finance_dashboard.html :root), so the panel reads
-   as the same product. Sized for a phone screen. Five numbered steps; the current one is lit. */
+   as the same product. */
 :root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#1c1b1a;--ink-2:#52514e;--muted:#75736d;
   --grid:#e1e0d9;--border:rgba(28,27,26,.10);--pill:#efeeea;--warn-bg:#fdf6e6;--warn-bd:#f0dfb4;--warn:#c98500;
   --ok-bg:#eaf6ef;--ok:#1a7a4a;--bad-bg:#fbeaea;--bad:#b3261e;--jade:#1baf7a}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;padding:24px 16px 64px}
-.wrap{max-width:600px;margin:0 auto}
-/* desktop first (the dashboard is a desktop page; this runs beside it): two columns from 1000px —
-   what you do on the left (get, put), what the program does on the right (import, answer, done) —
-   one column below that */
-@media (min-width:1000px){
-  .wrap{max-width:1000px}
-  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-  .col{min-width:0}
-  .deck,#qsug{max-width:620px}
-}
+.wrap{max-width:760px;margin:0 auto}
 .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:12px}
 .brand h1{font-size:19px;font-weight:700;letter-spacing:-.3px}
 .brand small{color:var(--muted);font-size:12px}
@@ -30,57 +21,8 @@ body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system
 .brand a{color:var(--ink-2)}
 /* In the app's own window the title bar carries the name (appwindow.py): the page's wordmark goes (2026-12-30) */
 .inwin .brand h1,.inwin .rail .rbrand b{display:none}
-.muted{color:var(--muted)}
-/* the strip: five steps, the current one lit */
-.strip{display:flex;gap:4px;margin-bottom:8px}
-.stp{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:9px;text-decoration:none;color:var(--muted);border:1px solid transparent}
-.stp .n{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--pill);color:var(--ink-2)}
-.stp .t{font-size:11px;text-align:center;line-height:1.2}
-.stp.done .n{background:var(--ok-bg);color:var(--ok)}
-.stp.done{color:var(--ok)}
-.stp.on{background:var(--surface);border-color:var(--border);color:var(--ink)}
-.stp.on .n{background:var(--ink);color:#fff}
-.lead{font-size:13.5px;font-weight:600;margin:4px 0 14px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--ink);border-radius:8px}
-/* a step card */
+/* the one card: the month, or the setup's last step */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 15px;margin-bottom:12px;scroll-margin-top:12px}
-.card.on{border-color:var(--ink)}
-.card h2{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;margin-bottom:8px}
-.card h2 .n{width:22px;height:22px;border-radius:50%;background:var(--pill);color:var(--ink-2);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.card.on h2 .n{background:var(--ink);color:#fff}
-.card.done h2 .n{background:var(--ok-bg);color:var(--ok)}
-.row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--border)}
-.row:first-of-type{border-top:0}
-.row .ic{width:20px;height:20px;flex-shrink:0;color:var(--muted);margin-top:1px}
-.row .ic svg{width:20px;height:20px}
-.row.todo .ic{color:var(--warn)}
-.row.inbox .ic{color:var(--ok)}
-.row .rw{flex:1;min-width:0;display:flex;flex-direction:column}
-.row .rw b{font-size:13.5px}
-.row .kind{font-size:11px;color:var(--muted)}
-.row .wh{font-size:12.5px;color:var(--ink-2);margin-top:2px}
-.st{font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap;flex-shrink:0;margin-top:2px;background:var(--pill);color:var(--ink-2)}
-.st.todo{background:var(--warn-bg);color:var(--warn)}
-.st.inbox,.st.ok{background:var(--ok-bg);color:var(--ok)}
-details.how{margin-top:6px}
-details.how summary{cursor:pointer;font-size:12px;color:var(--ink);text-decoration:underline dotted;list-style:none;display:inline}
-details.how summary::-webkit-details-marker{display:none}
-details.how p{font-size:12.5px;color:var(--ink-2);background:var(--pill);border-radius:8px;padding:8px 10px;margin-top:6px}
-/* step 1 a bank at a time (2026-12-15): the bank's name over its rows, each a mark, the name and
-   under it what it waits for; the mark is the only colour (panel.py by_bank) */
-.grp{font-size:12.5px;color:var(--muted);margin:16px 0 2px}
-.grp:first-of-type{margin-top:8px}
-ul.need{list-style:none;margin:0;padding:0}
-ul.need li{position:relative;display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px}
-ul.need .mk{flex:none;width:18px;height:20px;display:flex;align-items:center}
-ul.need li.todo .mk{color:var(--warn)}
-ul.need li.done .mk{color:var(--ok)}
-ul.need li.in .mk{color:var(--muted)}
-ul.need .sub{font-size:13px;color:var(--muted);margin-top:1px}
-/* How to download, a ? beside the account it is for, opening a box over the page under its name */
-.hq{margin-left:7px}
-.hq .q{width:17px;height:17px;margin:0;border:0;border-radius:50%;background:var(--pill);color:var(--muted);font-size:11px;font-weight:600;line-height:17px;padding:0;cursor:pointer;vertical-align:1px}
-.hq .q:hover,.hq .q[aria-expanded="true"]{background:var(--grid);color:var(--ink)}
-.hq .pop{position:absolute;left:28px;top:calc(100% - 2px);z-index:20;width:max-content;max-width:min(380px,75vw);background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:400;line-height:1.5;color:var(--ink-2);white-space:normal;box-shadow:0 4px 14px rgba(28,27,26,.10)}
 .fine{font-size:13px;color:var(--ink-2);margin:12px 0 4px}
 .fine a{color:var(--ink)}
 .foot{font-size:12.5px;color:var(--ink-2);margin-top:8px}
@@ -92,7 +34,7 @@ ul.need .sub{font-size:13px;color:var(--muted);margin-top:1px}
 .busy.bad{background:var(--bad-bg);border-color:#efc4c1;color:var(--bad)}
 .busy .btn{margin-left:6px}
 .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.act.end{justify-content:flex-end}      /* a step's way on, bottom right: the bar runs left to right (2026-12-15) */
+.act.end{justify-content:flex-end}
 .act.end .hint{order:-1;margin-right:auto}      /* what it says about the button stays on the left */
 .btn{border:1px solid var(--border);background:var(--pill);color:var(--ink);border-radius:8px;padding:8px 15px;font-size:13.5px;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
@@ -110,8 +52,6 @@ ul.need .sub{font-size:13px;color:var(--muted);margin-top:1px}
 .btn:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}
 .lnk{background:none;border:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
 .hint{font-size:12px;color:var(--muted)}
-pre.log{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f2ee;border-radius:8px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;display:none}
-pre.log.on{display:block}
 /* a run that stopped is said in a dialog over the page: nothing on the page moves (DESIGN.md 6a) */
 .dlg-back{position:fixed;inset:0;background:rgba(28,27,26,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .dlg{background:var(--surface);border-radius:12px;padding:18px 20px;max-width:480px;width:100%;max-height:90vh;overflow:auto;border-top:4px solid var(--bad)}
@@ -124,23 +64,10 @@ pre.log.on{display:block}
 .dlg details{margin-top:10px;font-size:12px;color:var(--muted)}
 .dlg details summary{cursor:pointer}
 .dlg pre{font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f2ee;border-radius:8px;padding:8px 10px;margin-top:6px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
-.rcard{margin-top:8px}
-.rcard .kv .v{text-align:right;max-width:70%;white-space:normal;word-break:break-word}
-.q{padding:9px 0;border-top:1px solid var(--border)}
-.q:first-of-type{border-top:0}
-.qt{font-size:13px}
-.qs{font-size:11.5px;color:var(--muted);margin-top:2px}
 .pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .pl{border:1px solid var(--border);background:var(--pill);color:var(--ink-2);border-radius:999px;padding:3px 11px;font-size:12px;font-family:inherit;cursor:pointer}
 .pl.sel{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--border);font-size:13px}
-.kv:first-of-type{border-top:0}
-.kv .k{color:var(--muted)}
-.kv .v{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
-.nt{display:flex;gap:8px;font-size:12.5px;padding:4px 0;color:var(--ink-2)}
 .tabnote{background:#fff7e0;border:1px solid #efd9a0;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:var(--ink)}
-.nt .ic{width:14px;flex-shrink:0;text-align:center;color:var(--ok)}
-.nt.warn .ic{color:var(--warn)}.nt.bad .ic{color:var(--bad)}
 .err{color:var(--bad);font-size:12.5px;margin-top:8px}
 .bf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
 .bf input{font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink)}
@@ -150,30 +77,6 @@ details.more{border-top:1px solid var(--border);padding-top:7px;margin-top:4px}
 details.more summary{font-size:12px;color:var(--muted);cursor:pointer;list-style:none}
 details.more summary::before{content:"+ "}
 details.more[open] summary::before{content:"\2212 "}
-.drop{border:1.5px dashed var(--grid);border-radius:10px;padding:18px 14px;text-align:center;font-size:12.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px;align-items:center;background:#fff}
-.drop.over{border-color:var(--ink);background:var(--pill)}
-.drop b{font-size:14px;color:var(--ink)}
-.drop small{font-size:11px;color:var(--muted);word-break:break-all}
-.dropped{width:100%;text-align:left;font-size:12px;margin-top:4px}
-.dropped div{padding:2px 0}
-.dropped .no{color:var(--bad)}
-.tbl tr.wait td:last-child{color:var(--muted)}
-.ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
-/* what the answer did is said in the ink of the page, though the cell it sits in is a file not
-   named, in red; only a failure keeps the red (2026-12-15: "attached" was said in red, as an error) */
-.ask .note{color:var(--ink-2);font-weight:400}.ask .note.bad{color:var(--bad);font-weight:600}
-.ask select{max-width:100%}
-.same{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
-.same .note{color:var(--ink-2);font-weight:400}.same .note.bad{color:var(--bad);font-weight:600}
-.same .lnk{font-size:12.5px;font-weight:400;color:var(--ink-2)}
-small + .same:has(.lnk){margin-top:0}
-.ask details,.fmt details{flex-basis:100%}
-ul.files{list-style:none;font-size:12.5px;margin-top:4px}
-ul.files li{padding:4px 0;border-top:1px solid var(--border)}
-ul.files li:first-child{border-top:0}
-ul.files li.bad{color:var(--bad)}
-.ok{color:var(--ok)}
-.dot{color:#6250d6;font-size:9px;margin-left:4px;vertical-align:middle}
 /* AI assist (DESIGN.md 6a): the first-time question above the cards, and a suggestion on a card,
    in the purple the panel already uses for a suggestion */
 .aiask{border:1px solid var(--border);border-left:3px solid #6250d6;border-radius:8px;background:#fff;padding:10px 12px;margin:4px 0 12px}
@@ -182,22 +85,8 @@ ul.files li.bad{color:var(--bad)}
 .aiask .hint{font-size:12px;color:var(--muted);margin-top:6px}
 .cq .aisug{font-size:12px;color:#6250d6;margin-top:6px}
 .cq .pl.big.ai{border-color:#6250d6;box-shadow:inset 0 0 0 1px #6250d6}
-details.settings{margin-top:18px}
-details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-align:center}
-/* Check for new versions: the line when a newer version is out (updates.py) */
-.newv{font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 11px;margin-bottom:10px}
 .ver{font-size:10.5px;color:var(--muted);letter-spacing:.04em;margin-top:14px;text-align:center}
-/* step 4: money questions, suggestions in one go, the unknown merchants as a deck of cards */
-.qh{font-size:12.5px;font-weight:700;margin:12px 0 4px}
-.qh:first-child{margin-top:4px}
-.sug{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--border);font-size:12.5px}
-.sug:first-of-type{border-top:0}
-.sug .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sug .a{color:var(--muted);white-space:nowrap}
-.sug .to{font-weight:600;white-space:nowrap}
-.sug .lnk{font-size:11.5px;color:var(--muted)}
-.sug.open{flex-wrap:wrap}
-.sug .pills{width:100%}
+/* the setup's last step: the questions as a deck of cards */
 .deck{position:relative;margin-top:6px}
 .cq{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(28,27,26,.04);transition:transform .12s ease-out,opacity .12s ease-out}
 .cq.out{transform:translateX(-36px);opacity:0}
@@ -229,14 +118,7 @@ details.settings summary{font-size:12px;color:var(--muted);cursor:pointer;text-a
 .cq .foot2 .nav{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer}
 .cq .foot2 .nav:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .cq .foot2 .nav.skip{margin-left:auto}
-.share{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ink-2);margin:4px 0 2px}
-.share b{font-variant-numeric:tabular-nums}
-.share .bar{flex:1;height:4px;background:var(--grid);border-radius:2px;margin:0 10px;overflow:hidden}
-.share .bar i{display:block;height:100%;background:var(--warn);transition:width .12s ease-out}
-@media (prefers-reduced-motion: reduce){.cq,.share .bar i{transition:none !important}}
-/* one step at a time (2026-11-12): the setup's bar, one card, tables for what a step lists */
-.wrap{max-width:760px}
-body[data-first="1"] .bars{display:none}
+@media (prefers-reduced-motion: reduce){.cq{transition:none !important}}
 /* The setup's sixth step (2026-12-04): this view after the setup carries the setup's
    rail, five steps ticked and Categorize the one the user is on, so it reads as the same
    place. From 860px, as on the setup; narrower, the one line that says this is the last step. */
@@ -260,46 +142,7 @@ body[data-first="1"] .bars{display:none}
   .rail .mascot svg{width:46px;height:46px;color:var(--ink);flex:none}
 }
 .paid{display:block;width:100%;max-width:320px;margin:6px 0 8px;font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}
-.bars{display:flex;gap:4px;margin-bottom:14px}
-.bars a{flex:1;height:4px;border-radius:2px;background:var(--grid);display:block}
-.bars a.on{background:var(--ink)}
-.bars a.done{background:var(--ok)}
-/* while something runs the steps are off (setBusy): the bar and every button that leads to a step */
-body.running .bars a,body.running button[data-go]{pointer-events:none;opacity:.4}
 .lead{font-size:13.5px;color:var(--ink-2);margin-bottom:12px;background:none;border:0;padding:0}
-.card.view{display:none}
-.card.view.show{display:block}
-.card.view h2{font-size:17px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px}
-/* Done after an import: the toad beside the heading; it hops once when an import has just ended (DESIGN.md 5e) */
-.donehd{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.donehd .toad{width:44px;height:44px;flex:none;color:var(--ink)}
-.donehd h2,.donehd .q{margin-bottom:0}
-.card.view .q{font-size:13px;color:var(--ink-2);margin:2px 0 10px}
-table.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
-table.tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;border-bottom:1px solid var(--border)}
-table.tbl td{padding:7px 10px 7px 0;border-bottom:1px solid var(--border);vertical-align:top}
-table.tbl th:last-child,table.tbl td:last-child{text-align:right;padding-right:0}
-/* the files added: what each was read as is the middle column (.is), Remove the last */
-table.tbl td.rm{width:1%;white-space:nowrap;padding-left:14px}
-table.tbl td.rm .lnk{font-size:12.5px;font-weight:400;color:var(--ink-2)}
-table.tbl tr.ok td.is,table.tbl tr.wait td.is{color:var(--muted)}
-table.tbl tr.bad td.is{color:var(--bad);font-weight:600}
-table.tbl tr.asks td.is{color:var(--warn);font-weight:600}
-table.tbl tr.never td.is,table.tbl tr.later td.is{color:var(--muted);font-weight:600}
-.heldf{display:block}
-.heldf+.heldf{margin-top:10px}
-.heldf [data-two]{display:inline-block;margin-top:5px}
-.heldf [data-msg]{display:inline;margin-left:8px}
-table.tbl tr.todo td:last-child{color:var(--warn);font-weight:600}
-table.tbl tr.ok td:last-child{color:var(--muted)}
-table.tbl tr.bad td:last-child{color:var(--bad);font-weight:600}
-table.tbl td small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
-table.tbl td small a{color:inherit}      /* a link in a row's small line is that line's grey, not the browser's blue */
-a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to step 1, when something is still missing */
-.drop small{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
-.drop .lnk{display:block}
-.bal{padding:8px 0;border-top:1px solid var(--border)}
-.bal b{font-size:13px}.bal small{display:block;font-size:11.5px;color:var(--muted)}
 .q-of{font-size:13px;color:var(--muted);margin:2px 0 8px;display:flex;justify-content:space-between;gap:12px}
 .cq .for{font-size:13px;color:var(--muted);margin-top:8px}
 .lentrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lentrow .paid{margin:6px 0;flex:1;min-width:160px}
@@ -321,47 +164,75 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
 .langs-list a{padding:5px 10px;border-radius:6px;text-decoration:none;white-space:nowrap}
 .langs-list a[aria-checked="true"]{font-weight:600}
 .langs-list a[aria-checked="true"]::after{content:" \2713"}
+/* the month's import (panel.month): a bank a block — its name, Add files, a row for each account
+   with what is missing and the files added; the mark is the only colour of a row, amber a
+   question, red a file that cannot be imported */
+.card h2{font-size:17px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px}
+#month>.q,.donehd .q{font-size:13px;color:var(--ink-2)}
+.bank{position:relative;margin:10px -8px 0;padding:8px;border:1.5px dashed transparent;border-top:1px solid var(--border);border-radius:0}
+.bh{display:flex;align-items:baseline;gap:12px}
+.bh b{font-size:14px}
+.bh .upt{font-size:13px;color:var(--muted)}
+.bh .lnk{margin-left:auto}
+#month .lnk{font-size:13px;color:var(--ink-2);text-underline-offset:2px}
+#month .lnk:hover{color:var(--ink)}
+.bank.over{border:1.5px dashed var(--ink);border-radius:10px;background:var(--pill)}
+.dropsay{display:none}
+.bank.over .dropsay{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.bank.over>:not(.dropsay){opacity:.25}
+ul.need{list-style:none;margin:2px 0 0;padding:0}
+ul.need li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px}
+ul.need li>div{flex:1;min-width:0}
+ul.need .mk{flex:none;width:18px;height:20px;display:flex;align-items:center}
+ul.need li.todo .mk{color:var(--warn)}
+ul.need li.done .mk{color:var(--ok)}
+ul.need li.in .mk{color:var(--muted)}
+.sub{position:relative;font-size:13px;color:var(--muted);margin-top:1px}
+.sub .lnk{margin-left:10px}
+/* How to download, beside what is missing: a box over the page, so nothing below moves */
+.hq .pop{position:absolute;left:0;top:calc(100% + 2px);z-index:20;width:max-content;max-width:min(380px,75vw);background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink-2);box-shadow:0 4px 14px rgba(28,27,26,.08)}
+.file{font-size:13px;color:var(--ink-2);margin-top:3px}
+.fl{display:flex;align-items:baseline;gap:12px}
+.fl>span{min-width:0;overflow-wrap:anywhere}
+.fl .rm-file{margin-left:auto;flex:none}
+.file .is{color:var(--muted)}
+.file.asks .is{color:var(--warn);font-weight:600}
+.file.bad .is{color:var(--bad)}
+.file small,small.via{display:block;font-size:12.5px;color:var(--muted)}
+.top{border-top:1px solid var(--border);margin-top:10px;padding-top:4px}
+.top .file{padding:4px 0}
+.said{font-size:13px;color:var(--ink-2)}
+.said .no{color:var(--bad)}
+.adds{border-top:1px solid var(--border);margin-top:10px;padding-top:12px;display:flex;flex-wrap:wrap;gap:6px 20px}
+.ask[data-file],.fmt,.same,.bal-ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.ask select{max-width:100%}
+.bal-ask input{font:inherit;padding:4px 8px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);width:190px;font-variant-numeric:tabular-nums}
+.bal-ask label span{margin-right:6px}
+.note{color:var(--ink-2);font-size:12.5px}
+.bal{padding:8px 0;border-top:1px solid var(--border)}
+.bal b{font-size:13px}.bal small{display:block;font-size:11.5px;color:var(--muted)}
+.err:empty{display:none}
+/* an import with nothing left: the toad beside the heading; it hops once (DESIGN.md 5e) */
+.donehd{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.donehd .toad{width:44px;height:44px;flex:none;color:var(--ink)}
+.donehd h2{margin-bottom:0}
+/* while something is written nothing can be pressed (setBusy) */
+body.running #month .lnk,body.running #month .btn:not(#go){pointer-events:none;opacity:.4}
+@media (max-width:520px){.bh .lnk{white-space:nowrap}}
 </style>
 </head>
-<body data-base="{{BASE}}" data-cur="{{CUR}}" data-view="{{VIEW}}" data-infolder="{{INFOLDER}}" data-waiting="{{WAITING}}" data-stepof="{{STEP_OF}}" data-stepnames="{{STEP_NAMES}}" data-first="{{FIRST}}">
+<body data-base="{{BASE}}" data-first="{{FIRST}}">
 <div class="wrap">
   {{RAIL}}
-  <div class="brand"><h1>{{TITLE}}</h1><small>{{SUBTITLE}}</small>
+  <div class="brand"><h1>{{TITLE}}</h1>{{WHERE}}
     <span class="r">{{LANG_MENU}}{{DASH_LINK}}</span></div>
-  <div class="bars" id="bars">{{BARS}}</div>
-  <p class="lead" id="stepof"></p>
   {{BUSY}}
-
-  <!-- one view at a time (DESIGN.md 6a): the heading says the one thing to do. The ids step1…step5
-       are the five states the scripts know; a view holds one or two of them. -->
-  <div class="card view" data-view="1">
-    <h2>{{V1_H}}</h2><p class="q">{{V1_S}}</p>
-    <div id="step1">{{STEP1}}</div>
-    <div id="step2">{{STEP2}}</div>
-    {{V1_NEXT}}
-    {{BALANCES}}
-  </div>
-
-  <!-- step 2 (2026-12-10): what the import will add, the questions it leaves, then Import — the
-       answers are written with the files, so nothing has to be undone afterwards -->
-  <div class="card view" data-view="2" id="step3">
-    <h2 id="v2h">{{V2_H}}</h2>
-    <p class="hint" id="ihint">{{DRY_HINT}}</p>
-    <pre class="log" id="log"></pre>
-    <div id="step4">{{QUESTIONS}}<div class="err" id="qerr"></div></div>
-    <div class="act end">
-      <button type="button" class="btn primary big" id="go" style="display:none">{{GO}}</button>
-      {{V2_NEXT}}
-    </div>
-    <div class="err" id="ierr"></div>
-  </div>
-
-  <div class="card view" data-view="3" id="step5">
-    {{V3_HEAD}}{{STEP5}}
-  </div>
-
-  <!-- AI assist is set in the dashboard's Settings, not here: the panel only asks once, above
-       the cards, and shows a suggestion on a card (DESIGN.md 6a). -->
+  <!-- the month's import on one page (panel.month), taken again from the server after everything
+       that changes it; or, as the setup's last step, the questions its import left -->
+  {{BODY}}
+  <input type="file" multiple hidden id="pick" accept="{{ACCEPT}}">
+  <!-- AI assist is set in the dashboard's Settings, not here: the setup's last step only asks once,
+       above the cards, and shows a suggestion on a card (DESIGN.md 6a). -->
   <div class="ver">v{{VERSION}}</div>
 </div>
 <script>
@@ -370,59 +241,12 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   var T = {{JS}};
   // this language's row of languages.py: how it writes money, which counts are singular
   var LROW = {{LANG_ROW}};
-  // In any language but English, the dashboard's words for the lines an import writes (strings.json
-  // upd.rec.*, the month names, the categories): {} in English, where the line stays the sentence it stored.
-  var REC = {{REC}};
-  // the look before the import, while the folder is still what it looked at (server.py
-  // fresh_look): step 2 is drawn from it and the look is not run again
-  var LOOK = {{LOOK}};
   var $ = function(id){ return document.getElementById(id); };
-  var log = $('log'), go = $('go'), ihint = $('ihint'), ierr = $('ierr');
-  var running = false;
-  var cur = parseInt(document.body.getAttribute('data-cur'), 10) || 1;
-  // one view at a time: the one the user is at, or the one the bar was asked for
-  var at = parseInt(document.body.getAttribute('data-view'), 10) || 1, view = at;
   var FIRST = document.body.getAttribute('data-first') === '1';
-  var stepOf = document.body.getAttribute('data-stepof') || '';
-  var stepNames = []; try { stepNames = JSON.parse(document.body.getAttribute('data-stepnames') || '[]'); } catch (e) {}
-  // The step changes only when the user presses something (2026-12-06: files dropped
-  // on step 1 threw the page to step 2, files read threw it from step 3 back to step 2, and an
-  // import's result was on screen 1.8 s). So the step is in the page's address (#v1…#v3): the
-  // page loading again — files read, a balance saved, Back from the dashboard, another
-  // language chosen — comes back to the step it was on, and nothing can forget it. Only an address with
-  // no step, the panel just opened, lands on the first thing left to do (panel.py current_step).
-  function show(v){
-    if (FIRST && v !== 2) { show(2); return; }
-    view = v;
-    document.querySelectorAll('.card.view').forEach(function(c){ c.classList.toggle('show', parseInt(c.getAttribute('data-view'), 10) === v); });
-    document.querySelectorAll('#bars a').forEach(function(a){ var i = parseInt(a.getAttribute('data-go'), 10); a.className = i < v ? 'done' : (i === v ? 'on' : ''); });
-    // Done (view 3) is the end of step 2, not a step of its own: the bar shows both steps done
-    var sv = Math.min(v, stepNames.length || v);
-    $('stepof').textContent = stepOf.replace('{i}', sv);
-    dashLink();
-    try { history.replaceState(null, '', location.pathname + location.search + '#v' + v); } catch (e) {}
-    document.querySelectorAll('.langs-list a').forEach(function(a){ a.hash = 'v' + v; });
-    if (v === 2) autoDry();
-  }
-  // A step asked for by name: the page loads again, there. 'finish' is Done reached by the
-  // answers saved (an import ends on its own step, ended()).
-  function goTo(tag){ location.hash = tag; location.reload(); }
-  // The header's Open the dashboard is not shown on a view whose one button is that same way out
-  // (2026-12-30; the setup's last step already left it out): a button marked data-dash, in view.
-  function dashLink(){
-    var l = $('dashlink'), c = document.querySelector('.card.view.show');
-    if (!l) return;
-    l.hidden = !!c && [].some.call(c.querySelectorAll('a[data-dash]'), function(a){ return a.offsetParent !== null; });
-  }
-  // What the page shows is older than the folder or the data (an import has written, files were
-  // read while the user was on another step): the next press loads the page again, into the step
-  // pressed. Until then nothing moves.
-  // And while something is running — the look, the import, a save — no press changes the
-  // step (2026-12-06: no going on while it imports): the page would be drawn
-  // from what the run is still changing. setBusy turns the bar and the step buttons off.
-  var stale = false;
-  function press(v){ if (running) return; forgetRefused(); if (stale) goTo('v' + v); else show(v); }
-  document.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(parseInt(a.getAttribute('data-go'), 10)); }; });
+  var LANG = encodeURIComponent(document.documentElement.getAttribute('data-lang') || '');
+  // The header's Open the dashboard is not shown while the page's own button is that same way out
+  // (2026-12-30; the setup's last step already left it out).
+  function dashLink(){ var l = $('dashlink'); if (l) l.hidden = !!document.querySelector('#month a[data-dash]'); }
 
   // what a refused request says: nothing when it carries a report, since the flag says it then
   // (panel.bug_flag: a request that raised is a bug), else the server's own line
@@ -432,161 +256,6 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     return fetch(base + path, {method: method, headers: body instanceof FormData ? {} : {'Content-Type': 'application/json'},
                                body: body instanceof FormData ? body : (body ? JSON.stringify(body) : undefined)})
       .then(function(r){ return r.json().then(function(j){ j.status = r.status; return j; }); });
-  }
-  function setBusy(on){
-    running = on; [go, $('save')].forEach(function(b){ if (b) b.disabled = on; });
-    document.body.classList.toggle('running', on);
-    document.querySelectorAll('#bars a, button[data-go]').forEach(function(a){ if (on) a.setAttribute('aria-disabled', 'true'); else a.removeAttribute('aria-disabled'); });
-    if (go && go.getAttribute('data-busy')) {
-      go.textContent = on ? go.getAttribute('data-busy') : go.getAttribute('data-idle');
-      if (!on) go.removeAttribute('data-busy');
-    }
-  }
-  // step 3's result as a card from the summary the import returns; its lines stay under a fold
-  var rbox = document.createElement('div'); rbox.className = 'rcard'; rbox.setAttribute('data-check-result', ''); log.parentNode.insertBefore(rbox, log);
-  // A changed or noticed line by the key and values the import recorded (update.py keyed), the
-  // way the dashboard's Updates page says it (recT): a day as 10月5日, a month as 10月, or
-  // 25年10月 outside the record's year, a category by its name. No key, no Chinese: as stored.
-  var MKEYS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-  // `words`, when given, is where the sentence is looked up instead (the panel's own strings: why a
-  // file was kept in the inbox, why a run stopped — update.py plan.hold / plan.stop); the days and
-  // months in it are said the same way.
-  function recSay(o, en, today, words){
-    var S = REC.s || {}, W0 = words || S;
-    // a sentence said by its count is kept as k_one / k_many, never as k alone
-    if (!o || !o.t || !(W0[o.t] || W0[o.t + '_one'] || W0[o.t + '_many'])) return en;
-    var mon = function(m){ return S['common.month_' + MKEYS[m - 1]] || T['month_' + m] || m; };
-    var val = function(k, v){
-      if (typeof v === 'number') return v.toLocaleString(LROW.locale || 'en-CA');
-      // several lines in one sentence, each with its own key: the versions of one statement
-      if (Array.isArray(v)) return v.map(function(x){ return x && x.t ? recSay(x, '', today, W0) : x; }).join(W0.h_version_sep || '; ');
-      if (typeof v !== 'string') return v;
-      if (k === 'cat') return (REC.cat || {})[v] || v;
-      // an amount as update.py's money() writes it ("$1,150", "$-48"), in this language's way
-      var a = /^([\u2212-]?)\$([\u2212-]?)([\d,]+)(\.\d+)?$/.exec(v);
-      if (a) return (a[1] || a[2] ? '\u2212' : '') + cash(Number(a[3].replace(/,/g, '') + (a[4] || '')), a[4] ? a[4].length - 1 : 0);
-      var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(v);
-      if (!m) return v;
-      if (m[3]) return fmtS(S['common.date_md'] || T.date_md, {mon: mon(+m[2]), d: +m[3] === 1 && S['common.date_day_1'] ? fmtS(S['common.date_day_1'], {n: 1}) : +m[3]});
-      return m[1] === String(today || '').slice(0, 4) ? mon(+m[2]) : fmtS(S['common.month_year_short'] || '{yy}/{mon}', {mon: mon(+m[2]), yy: m[1].slice(2)});
-    };
-    var v = {}; Object.keys(o).forEach(function(k){ v[k] = val(k, o[k]); });
-    return fmtS(pickForm(W0, o.t, o.n), v).replace(/(^|[^.])\.\.(?!\.)/g, '$1.');   // "le 20 sept.." ends once
-  }
-  function resultCard(res, written, err){
-    rbox.innerHTML = '';
-    if (!res) return;
-    var files = res.files || [], counts = res.counts || {};
-    // A look that finds nothing to import says so once, in the step's heading (2026-12-07): no
-    // "This will be added" over nothing, no Files row saying it again. What is left is what the
-    // user can act on: a file kept in the folder, with its reason and its buttons.
-    var nothing = !written && !files.length && !Object.keys(counts).length;
-    // no heading of its own: the step's heading says what is added, or that it was (2026-12-30)
-    if (!nothing) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_files) + '</span><span class="v">' + (files.length ? files.map(function(f, i){ return esc(srcSay(f, (res.files_t || [])[i])); }).join('<br>') : esc(T.r_none_read)) + '</span>'));
-    var cs = [];
-    // the statements are the Files row's lines, each one, "filed before" included: not counted again (2026-12-30)
-    Object.keys(counts).forEach(function(k){ if (/^statements(_again)?$/.test(k)) return; var key = 'c_' + k; cs.push(pickForm(T, key, counts[k]) ? TN(key, {n: counts[k]}) : counts[k] + ' ' + k); });
-    if (cs.length) rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(T.r_counts) + '</span><span class="v">' + cs.map(esc).join('<br>') + '</span>'));
-    var notes = [];
-    if ((res.unknown || []).length) {
-      // each of these has its question in view 1, beside the file (1.5.0): the way there is a button
-      var uk = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_unknown, {n: res.unknown.length})) + '</span><span class="v">' + res.unknown.map(function(u){ return esc(u[0]); }).join('<br>')
-        + (written ? '' : '<br><button type="button" class="btn sm" data-go="1">' + esc(T.back_step1) + '</button>') + '</span>');
-      rbox.appendChild(uk);
-      uk.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(1); }; });
-    }
-    var day0 = new Date().toISOString().slice(0, 10);
-    if ((res.stopped || []).length) notes.push(['bad', T.r_stopped + T.label_colon + res.stopped.map(function(x, i){ return recSay((res.stopped_t || [])[i], x, day0, T); }).join(T.sentence_gap)]);
-    // a file an import did not take, each with its reason in the user's language (1.4.0) and
-    // Remove beside it (2026-12-08: until then only a closed account's statement had a way on,
-    // and any other held file stayed, was held again by every import, and kept the app on this step)
-    // A second copy of a file in the same import is not imported, and says of which (2026-12-30);
-    // there is nothing to do about it, so it has no button.
-    var held = res.held || [], copies = res.copies || [];
-    if (held.length + copies.length) {
-      var hb = el('div', 'kv', '<span class="k">' + esc(fmtS(T.r_held, {n: held.length + copies.length})) + '</span><span class="v">'
-        + held.map(function(h, i){
-            var o = (res.held_t || [])[i] || {};
-            // a statement for an account that was closed (2026-12-06): the account opened again is the other way on
-            var reopen = o.t === 'h_closed' && o.key ? '<button type="button" class="btn sm" data-reopen="' + esc(o.key) + '">' + esc(fmtS(T.held_reopen, {acct: o.acct || o.key})) + '</button> '
-              // whether an account in it is one typed by hand is said in step 1
-              : o.t === 'h_same_account' ? '<button type="button" class="btn sm" data-go="1">' + esc(T.back_step1) + '</button> ' : '';
-            return '<span class="heldf" data-held><b>' + esc(h[0]) + '</b><br><small>' + esc(recSay(o, h[1], day0, T)) + '</small><br><span data-two>' + reopen
-              + '<button type="button" class="btn sm" aria-label="' + esc(T.file_remove + ' ' + h[0]) + '" data-rm="' + esc(h[0]) + '">' + esc(T.file_remove) + '</button><small data-msg></small></span></span>';
-          }).join('') + copies.map(function(c){
-            return '<span class="heldf" data-copy><b>' + esc(c[0]) + '</b><br><small>' + esc(fmtS(T.r_copy, {file: c[1]})) + '</small></span>';
-          }).join('') + '</span>');
-      rbox.appendChild(hb);
-      hb.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(){ goTo('v1'); }; });
-      // reopened, the file is read by the next import; removed, it is gone from this list and the
-      // page is older than the files (the next press loads it again; nothing moves by itself)
-      var again = function(b, text){ b.disabled = false; var m = b.parentNode.querySelector('[data-msg]'); if (m) m.textContent = text; };
-      hb.querySelectorAll('[data-reopen]').forEach(function(b){ b.onclick = function(){
-        if (running) return;
-        b.disabled = true;
-        api('POST', '/api/account/close', {key: b.getAttribute('data-reopen'), reopen: true, write: true}).then(function(j){
-          if (j.ok) goTo('v2'); else again(b, errSaid(j, 'HTTP ' + j.status));
-        }).catch(function(e){ again(b, String(e)); });
-      }; });
-      hb.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick = function(){
-        var row = b.closest('[data-held]');
-        var gone = b.getAttribute('data-rm');
-        removeFile(b, gone, row.querySelector('[data-msg]'), function(){
-          // one of two versions of a statement is gone: the other may be recorded now, so look again
-          var o = (res.held_t || [])[res.held.findIndex(function(h){ return h[0] === gone; })] || {};
-          if (o.t === 'h_conflict' && !written) { goTo('v2'); return; }
-          row.remove(); stale = true;
-          var left = hb.querySelectorAll('[data-held],[data-copy]').length;
-          if (left) hb.querySelector('.k').textContent = fmtS(T.r_held, {n: left}); else hb.remove();
-        });
-      }; });
-    }
-    if ((res.gaps || []).length) notes.push(['warn', TN('r_gaps', {n: res.gaps.length})]);
-    if ((res.by_hand || []).length) notes.push(['warn', TN('r_by_hand', {n: res.by_hand.length}) + ': ' + res.by_hand.map(function(u){ return u[0]; }).join(', ')]);
-    // a file added after the look: not read, not imported, left for the next look (update.py `only`)
-    if ((res.later || []).length) notes.push(['warn', TN('r_later', {n: res.later.length}) + T.label_colon + res.later.join(', ')]);
-    if ((res.untyped || []).length) notes.push(['warn', TN('r_untyped', {n: res.untyped.length})]);
-    notes.forEach(function(n){ rbox.appendChild(el('div', 'nt ' + n[0], '<span class="ic">' + (n[0] === 'ok' ? '✓' : '!') + '</span>' + esc(n[1]))); });
-    // A download with no running balance (a Wealthsimple cash account's): the balance the banking app
-    // shows is asked here, beside the stop that needs it, and the look runs again with it; the
-    // import that follows takes it too (server.py keeps it). Until 2026-12-14 only the chat could
-    // say it (update.py --balance), and such a file stopped every import in the app.
-    if (!written) (res.stopped_t || []).forEach(function(o){
-      if (!o || o.t !== 's_needs_balance' || !o.key) return;
-      var f = el('div', 'kv bal-ask', '<label class="k" for="bal-' + esc(o.key) + '">' + esc(fmtS(T.bal_ask, {acct: o.acct || o.key})) + '</label>'
-        + '<span class="v"><input type="text" inputmode="decimal" id="bal-' + esc(o.key) + '" data-key="' + esc(o.key) + '" autocomplete="off"> '
-        + '<button type="button" class="btn sm primary">' + esc(T.bal_go0) + '</button> <small data-msg></small></span>');
-      var inp = f.querySelector('input'), b = f.querySelector('button'), m = f.querySelector('[data-msg]');
-      // the button names the balance typed, once it is one (2026-12-18, the maintainer: never "this balance")
-      inp.oninput = function(){
-        m.textContent = '';
-        var w = inp.value.replace(/[$,\s]/g, '');
-        b.textContent = /^-?\d+(\.\d{1,2})?$/.test(w) ? fmtS(T.bal_go, {amount: money2(w)}) : T.bal_go0;
-      };
-      b.onclick = function(){
-        var v = inp.value.replace(/[$,\s]/g, '');
-        if (!/^-?\d+(\.\d{1,2})?$/.test(v)) { m.textContent = T.bal_bad; inp.focus(); return; }
-        if (running) return;
-        // every balance asked and filled goes with it, not only this one (server.py adds them up
-        // too): one download can stop on two accounts, and each once replaced the other
-        var said = {}; said[o.key] = v;
-        rbox.querySelectorAll('.bal-ask input[data-key]').forEach(function(x){
-          var w = x.value.replace(/[$,\s]/g, '');
-          if (x !== inp && /^-?\d+(\.\d{1,2})?$/.test(w)) said[x.getAttribute('data-key')] = w;
-        });
-        start('/api/import', {write: false, balance: said}, T.dry_hint, lookDone);
-      };
-      rbox.appendChild(f);
-    });
-    if (written) {
-      var day = (res.record || {}).date || new Date().toISOString().slice(0, 10);
-      (res.changed || []).forEach(function(c){ rbox.appendChild(el('div', 'kv', '<span class="k">' + esc(recSay(c, c.label, day)) + '</span><span class="v">' + esc(c.from) + ' → ' + esc(c.to) + '</span>')); });
-      (res.noticed || []).forEach(function(n){ rbox.appendChild(el('div', 'nt ' + (n.sev || 'ok'), '<span class="ic">' + (n.sev === 'ok' ? '✓' : '!') + '</span>' + esc(recSay(n, n.text, day)))); });
-      // the checks' lines are not the user's to read (2026-12-10, the maintainer): a ✗ is a bug,
-      // the flag (job.bug, panel.bug_flag); a ⚠ stays in the run's lines, for the log and the chat
-    }
-    // a run that broke is said by the flag (panel.bug_flag), not in the program's own words here
-    var d = el('details', 'more'); d.appendChild(el('summary', null, esc(T.r_raw))); d.appendChild(log); rbox.appendChild(d);
   }
   // A run that stopped, in a dialog over the page so nothing on the page moves. Two kinds
   // (applog.report): the program stopped on purpose and its own sentence says why (amber: the
@@ -628,14 +297,23 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     document.addEventListener('keydown', onKey);
     (retry ? act.firstChild : c).focus();
   }
-  // `out`: where the run's lines go. Step 2's own, unless the run is not step 2's (accountRun).
-  function follow(onDone, out){
-    var log = out || $('log');
-    log.textContent = ''; log.classList.add('on');
+  // A run is a job on the server: started, then followed until it is done (server.py start_job).
+  // `then` gets the job, or null and the sentence of a request refused.
+  function run(path, body, then){
+    api('POST', path, body).then(function(r){
+      if (!r.ok) { then(null, errSaid(r, 'HTTP ' + r.status)); return; }
+      follow(then);
+    }).catch(function(e){ then(null, String(e)); });
+  }
+  function follow(then){
     var es = new EventSource(base + '/api/events');
-    es.addEventListener('line', function(ev){ log.textContent += JSON.parse(ev.data) + '\n'; log.scrollTop = log.scrollHeight; });
-    es.addEventListener('done', function(ev){ es.close(); var j = {}; try { j = JSON.parse(ev.data); } catch (e) {} onDone(j); });
-    es.onerror = function(){ es.close(); api('GET', '/api/job').then(function(r){ if (r.ok && r.data && r.data.done) { log.textContent = r.data.lines.join('\n') + '\n'; onDone(r.data); } }); };
+    es.addEventListener('done', function(ev){ es.close(); var j = {}; try { j = JSON.parse(ev.data); } catch (e) {} runSaid(j); then(j); });
+    // the line to the server dropped: asked again until the job is done
+    es.onerror = function(){ es.close(); (function poll(){
+      api('GET', '/api/job').then(function(r){
+        if (r.ok && r.data && r.data.done) { runSaid(r.data); then(r.data); } else setTimeout(poll, 700);
+      }).catch(function(){ setTimeout(poll, 3000); });
+    })(); };
   }
   // stopped on purpose: what to do, in a dialog; broke, or the money not adding up after: the flag
   function runSaid(job){
@@ -643,141 +321,23 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     else if (job.report && window.FTBug) FTBug.add(job.report);
     if (job.bug && window.FTBug) FTBug.add(job.bug);
   }
-  function start(path, body, hint, onDone){
-    if (running) return;
-    ierr.textContent = ''; ihint.textContent = hint; setBusy(true);
-    api('POST', path, body).then(function(r){
-      // the look asks more than this page drew: they are drawn here, and Import waits for a press
-      if (!r.ok && (r.error || {}).type === 'NotShown') { setBusy(false); lookCards(function(){ head('idle', lookN); ihint.textContent = T.dry_plan; go.style.display = ''; }); return; }
-      if (!r.ok) { setBusy(false); ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
-      follow(function(job){
-        setBusy(false);
-        runSaid(job);
-        onDone(job);
-      });
-    }).catch(function(e){ setBusy(false); ierr.textContent = String(e); });
-  }
-  // the look before the import runs by itself when this view opens: what will be added is shown
-  // as rows, and the one button is Import (2026-11-12: "See what would happen" then "Import
-  // now" was two presses and a paragraph for one decision)
-  // Not while a file is still being read in the background (2026-12-06): the preview would read
-  // the same files a second time, and Import would be offered at the moment the reading ends and
-  // the page loads again. The sentence already says the files are being checked; the page comes
-  // back here once they are read (the poll below), and the look runs then.
-  var dried = false;
-  // The heading says the stage (2026-12-07): "Import 2 files" before, "Importing 2 files…" while
-  // it runs, "2 files imported" after. It was one sentence for all three, which Chinese, having
-  // no tense, could not tell apart; and it counted every file in the folder, so a file held back
-  // was promised an import the line beneath then denied. The number is the look's own: the files
-  // that are imported (result.filed).
-  var v2h = $('v2h'), v2next = $('v2next'), lookN = 0;
-  function head(stage, n){
-    if (!v2h) return;
-    if (n > 0) v2h.textContent = TN(stage === 'run' ? 'v2_run' : stage === 'done' ? 'v2_done' : 'v2_h', {n: n});
-    else v2h.textContent = stage === 'run' ? T.go_busy : stage === 'done' ? T.r_done_h : stage === 'none' ? T.v2_none_h : T.go;
-  }
-  function reading(){ return !!document.querySelector('#infolder tr.wait'); }
-  // What the look found, said on the step: the rows, then its questions (Q, drawn as cards) and
-  // Import.
-  function looked(res, err){
-    resultCard(res, false, err);
-    if (err) { ihint.textContent = T.failed_lines; return; }
-    if ((res.stopped || []).length) { ihint.textContent = T.dry_stop; return; }
-    if (!(res.files || []).length && !(res.counts && Object.keys(res.counts).length)) {
-      // the questions an earlier import left are still the step's to ask: its heading says them
-      ihint.textContent = ''; if (!(Q.items || []).length) head('none', 0); if (v2next) v2next.hidden = false; dashLink(); return; }
-    lookN = res.filed || 0; head('idle', lookN);
-    // the questions are the page's (Q, drawn by the server from the look), under the rows
-    ihint.textContent = (Q.items || []).length ? T.dry_plan : '';
-    go.style.display = '';
-  }
-  // The look's questions, as the server says them (GET /api/look/questions, panel.qdata), drawn
-  // as cards where the page is. Until 2026-12-16 the page loaded itself again to have the server
-  // draw them; the look run again with a balance said did not, so its questions were never drawn
-  // and Import confirmed every one with its default (testing 1.11.1).
-  function lookCards(then){
-    api('GET', '/api/look/questions?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '')).then(function(r){
-      if (!r.ok) { ierr.textContent = errSaid(r, 'HTTP ' + r.status); return; }
-      Q = r.data; fromLook = true; adopt(); drawDeck(); then();
-    }).catch(function(e){ ierr.textContent = String(e); });
-  }
-  // Every look the page starts ends here: by itself when the step opens, or run again with a balance
-  function lookDone(job){
-    var res = job.result || {};
-    if (!job.error && ((res.questions || {}).items || []).length) lookCards(function(){ looked(res, null); });
-    else looked(res, job.error);
-  }
-  // The files in the folder the look has something to say of: those to import, and those that wait
-  // for an account in them to be confirmed — why each of these is not imported, even alone.
-  function toLook(){ return ['data-infolder', 'data-waiting'].some(function(k){ return parseInt(document.body.getAttribute(k), 10) > 0; }); }
-  function autoDry(){
-    if (FIRST || dried || running || stale || reading() || !toLook()) return;
-    dried = true;
-    if (LOOK) { looked(LOOK, null); return; }
-    start('/api/import', {write: false}, T.dry_hint, lookDone);
-  }
-  go.onclick = function(){
-    go.style.display = 'none';
-    // busy on the button itself while the import runs, its label back when it ends or fails
-    // (DESIGN.md 6a rule 9; setBusy puts it back)
-    if (!running) { go.setAttribute('data-idle', go.textContent); go.setAttribute('data-busy', T.go_busy); head('run', lookN); }
-    // the answers given on the cards go with the files, in the same write; whatever was not
-    // answered stays as it was filed (confirm.py --ok, what Finish always did)
-    // `shown`: how many questions this page drew; the server refuses an import whose look asks
-    // more than that, and the page draws them (server.py do_import)
-    start('/api/import', {write: true, answers: given(), shown: (Q.items || []).length}, '', function(job){
-      // written (exit 1 is a write refused and put back): the answers went with it, so the cards
-      // go too; refused, they stay, with what the user gave
-      if (!job.error && (job.result || {}).rc !== 1) { forget(); $('step4').style.display = 'none'; }
-      resultCard(job.result || {}, true, job.error);
-      ihint.textContent = job.error ? T.go_failed : T.go_done;
-      if (job.error) head('idle', lookN); else head('done', (job.result || {}).filed || 0);
-      // The result stays where it is (it was on screen 1.8 s once), and the import ends here
-      // (2026-12-19, the maintainer: Continue to a third step was one press too many): the month
-      // said done above it, as Done says it, and the way to the dashboard under it.
-      stale = true;
-      if (!job.error && (job.result || {}).rc !== 1) ended();
-    });
-  };
-  // The end of the import, on its own step: the Done view's heading from the server (GET
-  // /api/done, panel.done_now) in place of the step's, the bar both steps done, and the
-  // dashboard. The address says Done, so the page loaded again comes back to it.
-  function ended(){
-    var dash = el('a', 'btn primary big', esc(T.open_dash)); dash.id = 'todash'; dash.setAttribute('data-dash', '');
-    dash.href = base + '/?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '');
-    go.parentNode.appendChild(dash); dashLink();
-    document.querySelectorAll('#bars a').forEach(function(a){ a.className = 'done'; });
-    try { history.replaceState(null, '', location.pathname + location.search + '#v3'); } catch (e) {}
-    api('GET', '/api/done?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || '')).then(function(r){
-      if (!r.ok || !r.data || !r.data.head) return;
-      var box = el('div', 'endhd'); box.id = 'endhd'; box.innerHTML = r.data.head;
-      v2h.style.display = 'none'; ihint.textContent = '';
-      v2h.parentNode.insertBefore(box, v2h);
-      box.querySelectorAll('[data-go]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); press(parseInt(a.getAttribute('data-go'), 10)); }; });
-      hop(box.querySelector('.donehd .toad'));
-    }).catch(function(){});
-  }
-  // ---- the questions, drawn here from Q: the look's (to be written with the import), or the
-  // ones an earlier import left (saved by Finish)
-  // While the page is still to run its look, Q is empty: no card is drawn until the look has ended
-  // (panel.render), and then the look's are, here (lookCards).
-  var Q = {{QDATA}}, fromLook = !!LOOK;
+  // ---- the setup's last step: the questions its import left, drawn here from Q, saved by Finish
+  var Q = {{QDATA}};
   var answers = {};            // n -> the answer chosen (merchants, money questions, accepted suggestions)
-  // key (confirm.py key_of) -> answer, sent with Import or Finish. Kept in this tab until then,
-  // so the page loading again — a file read, Back from the dashboard — loses no answer.
+  // key (confirm.py key_of) -> answer, sent with Finish. Kept in this tab until then, so the page
+  // loading again — Back from the dashboard — loses no answer.
   var KEPT = 'firetoad-answers';
   var pending = {};
   try { pending = JSON.parse(sessionStorage.getItem(KEPT) || '{}') || {}; } catch (e) { pending = {}; }
-  // the answers kept for the questions Q holds; and how many it holds, for the selftest to hold
-  // against the look's (it is what Import sends as `shown`). An answer whose question is not in Q
-  // is kept too: a file added in step 1 loads the page again, and Q is empty until its look ends.
+  // the answers kept for the questions Q holds; and how many it holds, for the selftest. One whose
+  // question is not in Q is kept too, and is not sent (given)
   function adopt(){
     var known = {}; answers = {}; (Q.items || []).forEach(function(it){ known[it.key] = it; });
     Object.keys(pending).forEach(function(k){ if (known[k]) answers[known[k].n] = pending[k]; });
     document.body.setAttribute('data-check-asks', String((Q.items || []).length));
   }
   adopt();
-  // what Import and Finish send: the answers to the questions Q holds, and no other
+  // what Finish sends: the answers to the questions Q holds, and no other
   function given(){
     var out = {}; (Q.items || []).forEach(function(it){ if (it.key in pending) out[it.key] = pending[it.key]; });
     return out;
@@ -791,24 +351,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   function pickForm(table, k, n){ var f = (LROW.one || [1]).indexOf(Number(n)) >= 0 ? '_one' : '_many';
     return n != null && table[k + f] != null ? table[k + f] : table[k]; }
   function TN(k, o){ return fmtS(pickForm(T, k, o.n), o); }
-  // "Primary Chequing statement to Jul 5, Jun 17": the import writes where a row came from in one
-  // fixed shape, in English; it is said again from its parts in the panel's language (1.0.7;
-  // src_to, date_md). The account's name stays. The files an import would read are
-  // named the same way, so step 2 says them through it too.
-  var MON = {Jan:1, Feb:2, Mar:3, Apr:4, May:5, Jun:6, Jul:7, Aug:8, Sep:9, Oct:10, Nov:11, Dec:12};
   function mdSay(m, d){ return fmtS(T.date_md, {mon: T['month_' + m], d: +d === 1 && T.date_day_1 ? fmtS(T.date_day_1, {n: 1}) : d}); }
-  // a statement the import filed, said in the user's language; " (again)" is one whose file was
-  // filed before (update.py), said too (2026-12-19: it stayed in English)
-  // A file the import read, said in the page's language: a statement by its account and day
-  // (src_to), any other kind by its key (`o`, update.py files_t: upd.rec.f_holdings and the rest,
-  // the dashboard's own words), else as the import wrote it
-  function srcSay(src, o){
-    var m = /^(.*) statement to ([A-Z][a-z]{2}) (\d+)(?:, ([A-Z][a-z]{2}) (\d+))?( \(again\))?$/.exec(src || '');
-    if (!m || !MON[m[2]]) return o ? recSay(o, src, new Date().toISOString().slice(0, 10)) : src;
-    if (m[4] && MON[m[4]]) return fmtS(T.src_to2, {acct: m[1], date: mdSay(MON[m[2]], m[3]), date2: mdSay(MON[m[4]], m[5])}) + (m[6] ? T.src_again : '');
-    return fmtS(m[6] ? T.src_to_again : T.src_to, {acct: m[1], date: mdSay(MON[m[2]], m[3])});
-  }
-  function acctOf(src){ var m = /^(.*) statement to /.exec(src || ''); return m ? m[1] : srcSay(src); }
   // a real minus before the dollar sign, −$61, never $-61 (DESIGN.md 5b′)
   // an amount as the language writes it (languages.py: "$1,234", 「1 234 $」)
   function cash(n, dp){ return (LROW.money || '{sym}{n}').replace('{sym}', '$').replace('{n}', Math.abs(n).toLocaleString(LROW.locale || 'en-CA', {minimumFractionDigits: dp, maximumFractionDigits: dp})); }
@@ -900,9 +443,9 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       aa.appendChild(on); aa.appendChild(no); ask.appendChild(aa);
       ask.appendChild(el('div', 'hint', esc(T.ai_nothing_sent)));
       qof.parentNode.insertBefore(ask, qof);
-    } else if (noSug.length && AI.on && !fromLook) {
-      // the look asked AI assist already for the questions it found (update.py ask_ai); this is
-      // for the questions an earlier import left, when it was turned on since
+    } else if (noSug.length && AI.on) {
+      // the import asked AI assist already when it was on (update.py ask_ai); this is for when it
+      // was turned on since
       var wait0 = el('p', 'hint aiwait', esc(T.ai_asking)); qof.parentNode.insertBefore(wait0, qof);
       // A request that failed marks nothing as asked, so loading the page again would ask
       // again, and again: on a failure the page stays, says why and what to do, and asks
@@ -1019,7 +562,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       // a transfer's amount and day are in its question, so only the account is said
       var r0 = it.recall && it.recall.rows && it.recall.rows.length === 1 && (it.recall.n || 1) === 1 ? it.recall.rows[0] : null;
       // the server names the account (panel.qdata); "" is none it can name, and none is said
-      var acct = it.source && !it.members ? (it.acct != null ? it.acct : acctOf(it.source)) : '', meta = '';
+      var acct = it.source && !it.members ? (it.acct != null ? it.acct : it.source) : '', meta = '';
       if (it.kind === 'merchant' && r0) {
         var dd = dayS(r0.d, r0.w);
         meta = fmtS(acct ? T.q_paid1 : T.q_paid1_na, {amount: money2(r0.a), day: dd, acct: acct});
@@ -1081,12 +624,6 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           answer(it, ch);
         });
         if (it.kind === 'merchant' || it.kind === 'transfer') ps.appendChild(notSure());
-        // a missing statement is added on step 1: the way there, which answers nothing (the answers
-        // given so far are kept, keep()). The first import after the setup has no step 1.
-        if (it.kind === 'statement' && !FIRST) {
-          var b1 = el('button', 'pl big', esc(T.back_step1)); b1.type = 'button'; b1.setAttribute('data-back1', ''); b1.onclick = function(){ press(1); };
-          ps.insertBefore(b1, ps.querySelector('[data-c="Download"]').nextSibling);
-        }
         c.appendChild(ps);
         // AI assist's answer is a suggestion: its button first and marked, and said under the
         // buttons; it is never chosen for the user, and there is no "accept all" (DESIGN.md 6a)
@@ -1098,7 +635,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
       } else c.appendChild(el('div', 'for', esc(T.in_ledger)));
       if (it.members) c.appendChild(el('div', 'for', esc(fmtS(T.q_one_answer, {n: it.members.length}))));
       if (it.kind === 'pay' && it.choices.indexOf('Stub') >= 0) c.appendChild(el('div', 'for stubnext', esc(T.q_pay_stub_next)));
-      // what it counts as meanwhile; a missing statement counts as nothing (it read "it counts as I'll download it")
+      // what it counts as meanwhile; a missing statement counts as nothing
       if (it.default && (it.kind === 'transfer' || it.kind === 'fire')) c.appendChild(el('div', 'for', esc(fmtS(T.q_for_now, {cat: L(it.default)}))));
       if (idx > 0) { var back = el('button', 'nav', '← ' + esc(T.q_undo_card)); back.type = 'button'; back.onclick = function(){ idx = Math.max(0, idx - 1); next(true); }; f.appendChild(back); }
       // no Skip on a missing statement: "I'll download it" is the same, asked again at the next import
@@ -1186,205 +723,204 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
     }
     next();
   }
-  drawDeck();
+  if (FIRST) drawDeck();
   var save = $('save');
   if (save) save.onclick = function(){
-    $('qerr').textContent = '';
-    start('/api/answers', {set: given(), ok: true}, T.saving, function(job){
-      if (job.error || (job.result && job.result.rc)) { $('qerr').textContent = T.not_saved; return; }
-      forget();
-      if (FIRST) location.href = base + '/'; else goTo('finish');
+    $('ierr').textContent = ''; save.disabled = true;
+    run('/api/answers', {set: given(), ok: true}, function(job, no){
+      if (!job || job.error || (job.result && job.result.rc)) { save.disabled = false; $('ierr').textContent = no || T.not_saved; return; }
+      forget(); location.href = base + '/';
     });
   };
-  var drop = $('drop'), dropped = $('dropped'), pick = $('pick');
-  // Files not taken, with the reason: said here, and still there when the page loads again — to
-  // list the files that were taken, then once they are read — until the user goes to another step
-  // or adds files again (2026-12-26: they were gone 1.6 s after the drop when another file was taken).
-  var REFUSED = 'firetoad-refused';
-  function forgetRefused(){ try { sessionStorage.removeItem(REFUSED); } catch (e) {} }
-  function uploadLine(f){
-    var d = document.createElement('div');
-    d.className = f.state === 'refused' ? 'no' : '';
-    d.textContent = f.name + '\n' + f.said;
-    d.style.whiteSpace = 'pre-line';
-    dropped.appendChild(d);
+  function money2(v){ var n = Number(v); return (n < 0 ? '\u2212' : '') + cash(n, 2); }
+
+  // ---- the month's import (panel.month). The page works nothing out: after everything that
+  // changes the folder or the data it takes the list again from the server and puts it in place
+  // of its own (refresh), and goes on from what the list says of itself (next): a file still to
+  // be read, files not checked yet, an import already running.
+  var writing = false;         // an import or another write is running: nothing can be pressed
+  var looking = false;         // the check before the import: what is pressed meanwhile waits for it
+  var queue = [];              // what was pressed while it ran
+  var lost = false;            // the check broke: not run again by itself until something changes
+  var problem = '';            // what went wrong last, under the list until the next press
+  var told = {};               // bank block -> what became of the files just added there, when not simply added
+  var turn = 0;                // the newest refresh: an older answer arriving late is dropped
+  function is(k){ var m = $('month'); return !!m && m.getAttribute('data-' + k) === '1'; }
+  function setBusy(on){ writing = on; document.body.classList.toggle('running', on); }
+  function draw(html){
+    // what is being typed or chosen, and an open fold, stay as they are
+    var old = $('month'), kept = {}, at = document.activeElement && document.activeElement.id;
+    old.querySelectorAll('input[id], select[id]').forEach(function(x){ kept[x.id] = x.value; });
+    old.querySelectorAll('details[id]').forEach(function(x){ kept[x.id] = x.open; });
+    var d = el('div', null, html), now = d.firstChild;
+    old.replaceWith(now);
+    Object.keys(kept).forEach(function(id){ var x = $(id); if (!x || !now.contains(x)) return; if (x.tagName === 'DETAILS') x.open = kept[id]; else if (kept[id]) x.value = kept[id]; });
+    var f = at && $(at); if (f && now.contains(f)) f.focus();
+    tell(); dashLink();
   }
-  if (dropped) try { (JSON.parse(sessionStorage.getItem(REFUSED) || '[]') || []).forEach(uploadLine); } catch (e) {}
-  function upload(files){
-    if (!files || !files.length) return;
+  function tell(){
+    var err = $('ierr');
+    if (err && problem) {
+      err.textContent = problem;
+      if (lost) { var b = el('button', 'btn sm', esc(T.err_try)); b.type = 'button'; b.setAttribute('data-again', ''); err.appendChild(document.createTextNode(' ')); err.appendChild(b); }
+      err.scrollIntoView({block: 'nearest'});
+    }
+    document.querySelectorAll('#month .said').forEach(function(x){
+      var bank = x.closest('.bank');
+      (told[bank ? bank.getAttribute('data-bank') : ''] || []).forEach(function(f){
+        x.appendChild(el('div', f.state === 'refused' ? 'no' : '', esc(f.name + T.label_colon + f.said)));
+      });
+    });
+  }
+  function refresh(done){
+    var mine = ++turn;
+    return api('GET', '/api/month?lang=' + LANG + (done ? '&done=1' : '')).then(function(r){
+      if (mine !== turn) return;
+      if (!r.ok) { problem = errSaid(r, 'HTTP ' + r.status); tell(); return; }
+      draw(r.data.html);
+      if (done) hop(document.querySelector('#month .toad')); else next();
+    }).catch(function(e){ problem = String(e); tell(); });
+  }
+  function next(){
+    if (writing || looking) return;
+    if (queue.length) { queue.shift()(); return; }
+    if (is('writing')) { setBusy(true); busyGo(); follow(imported); return; }
+    if (is('pending')) { reading(); return; }
+    if (is('look') && !lost) look();
+  }
+  // Files not read yet: the server reads them in the background, and the list is taken again
+  // once nothing is left to read
+  var polling = false;
+  function reading(){
+    if (polling) return;
+    polling = true;
+    (function poll(){
+      api('GET', '/api/identified').then(function(r){
+        if (r.ok && r.data && !r.data.pending) { polling = false; refresh(); } else setTimeout(poll, 700);
+      }).catch(function(){ setTimeout(poll, 3000); });
+    })();
+  }
+  // The check before the import runs by itself (2026-11-12: "See what would happen" then "Import
+  // now" was two presses for one decision); what it finds is said beside each file.
+  function look(balance){
+    looking = true;
+    run('/api/import', balance ? {write: false, balance: balance} : {write: false}, function(job, no){
+      looking = false; lost = !job || !!job.error;
+      if (lost) problem = no || T.im_look_failed;
+      refresh();
+    });
+  }
+  // a press that changes something: at once, or when the check running has ended
+  function change(b, fn){
+    if (writing || b.disabled) return;
+    b.disabled = true; problem = ''; lost = false; told = {};
+    if (looking) queue.push(fn); else fn();
+  }
+  // a request answered at once (server.py _wrote and the like), then the list again
+  function ask(path, body){
+    api('POST', path, body).then(function(r){ if (!r.ok) problem = errSaid(r, 'HTTP ' + r.status); refresh(); })
+      .catch(function(e){ problem = String(e); refresh(); });
+  }
+  function work(path, body){
+    setBusy(true);
+    run(path, body, function(job, no){
+      setBusy(false);
+      if (!job || job.error || !(job.result || {}).written) problem = no || T.im_not_saved;
+      refresh();
+    });
+  }
+  function busyGo(){ var go = $('go'); if (go) { go.disabled = true; go.textContent = go.getAttribute('data-busy'); } }
+  // The end of the import, where it ran: the list gives way to what was imported and what is
+  // left. rc 1 is a write refused and put back.
+  function imported(job, no){
+    setBusy(false);
+    if (!job || job.error || (job.result || {}).rc === 1) { problem = no || T.go_failed; refresh(); return; }
+    refresh(true);
+  }
+  function upload(files, under){
+    if (!files || !files.length || writing) return;
     var fd = new FormData();
     for (var i = 0; i < files.length; i++) fd.append('file', files[i], files[i].name);
-    forgetRefused(); dropped.textContent = '…';
-    api('POST', '/api/inbox?lang=' + encodeURIComponent(document.documentElement.getAttribute('data-lang') || ''), fd).then(function(r){
-      dropped.textContent = '';
-      if (!r.ok) { dropped.appendChild(el('div', 'no', esc(errSaid(r, 'failed')))); return; }
-      r.data.forEach(uploadLine);
-      var no = r.data.filter(function(f){ return f.state === 'refused'; });
-      if (!r.data.some(function(f){ return f.state === 'saved'; })) return;
-      if (no.length) try { sessionStorage.setItem(REFUSED, JSON.stringify(no)); } catch (e) {}
-      setTimeout(function(){ location.reload(); }, 1600);
-    }).catch(function(e){ dropped.innerHTML = ''; dropped.appendChild(el('div', 'no', esc(String(e)))); });
+    problem = ''; lost = false; told = {};
+    document.querySelectorAll('#month .said').forEach(function(x){ x.textContent = ''; });
+    api('POST', '/api/inbox?lang=' + LANG + '&under=' + encodeURIComponent(under), fd).then(function(r){
+      if (!r.ok) problem = errSaid(r, 'HTTP ' + r.status);
+      else told[under] = r.data.filter(function(f){ return f.state !== 'saved'; });
+      refresh();
+    }).catch(function(e){ problem = String(e); refresh(); });
   }
-  if (drop) {
-    ['dragenter', 'dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
-    ['dragleave', 'drop'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
-    drop.addEventListener('drop', function(e){ upload(e.dataTransfer.files); });
-    document.addEventListener('dragover', function(e){ e.preventDefault(); });
-    document.addEventListener('drop', function(e){ e.preventDefault(); });
-  }
-  if (pick) pick.onchange = function(){ upload(pick.files); pick.value = ''; };
-  // Remove, beside a file (2026-12-08): the file leaves the app, for the computer's Trash
-  // (/api/trash, trash.py). The one way to take a file away, wherever one is listed.
-  function removeFile(b, file, msg, done){
-    var say = function(text){ if (msg) msg.textContent = text; };
-    if (running) { say(T.file_busy); return; }
-    b.disabled = true; say(T.file_removing);
-    api('POST', '/api/trash', {file: file}).then(function(r){
-      if (r.ok) { say(''); done(); return; }
-      b.disabled = false; say(r.status === 409 ? T.file_busy : fmtS(T.file_not_removed, {file: file}));
-    }).catch(function(){ b.disabled = false; say(fmtS(T.file_not_removed, {file: file})); });
-  }
-  document.querySelectorAll('.rm-file').forEach(function(b){
-    b.onclick = function(){ removeFile(b, b.getAttribute('data-file'), $('rmnote'), function(){ goTo('v1'); }); };
-  });
-  // A file nothing names (identify.py, 1.5.0): the user says which account it is, and the
-  // answer is kept for that file. A statement of an account the
-  // register does not have is attached to an account typed at setup or added as a new one
-  // (add_account.py behind /api/account, 2026-11-29): its balance then replaces the typed one, and
-  // the difference is said. The tool never decides.
-  function money2(v){ var n = Number(v); return (n < 0 ? '−' : '') + cash(n, 2); }
-  // .ask[data-file]: a question card says its own question in a div.ask too ("What did you buy here?")
-  document.querySelectorAll('.ask[data-file]').forEach(function(box){ wireAsk(box); });
-  // Whose a file is, written (POST /api/account): attached, added as a new account, or its account
-  // switched to this kind of file. One run and one end for the three (2026-12-26, testing 1.11.5:
-  // the page did not know it was older than the data, and step 2, reached by Next or the bar,
-  // showed what it held before — an old card, this run's lines, and no check). Its lines are not
-  // step 2's: they are shown beside the file, and only when it failed.
-  function accountRun(box, choice, msg, label, again, done){
-    var lines = el('pre', 'log');
-    setBusy(true);
-    api('POST', '/api/account', {file: box.getAttribute('data-file'), choice: choice}).then(function(p){
-      if (!p.ok) { setBusy(false); again(errSaid(p, 'HTTP ' + p.status)); return; }
-      follow(function(job){
-        setBusy(false);
-        // the register may be written even when what came after it failed
-        stale = true;
-        var res = job.result || {};
-        if (job.error || !res.written) {
-          runSaid(job);
-          again(T.failed_lines);
-          var old = box.querySelector('details'); if (old) old.remove();
-          var d = el('details', 'more'); d.appendChild(el('summary', null, esc(T.r_raw))); d.appendChild(lines); box.insertBefore(d, msg);
-          return;
-        }
-        msg.textContent = done(res);
-        // the sentence stays until the user has read it; the button then goes on to the check, or,
-        // while another file here asks whose it is, to that question
-        box.querySelectorAll('select, button, details').forEach(function(x){ x.remove(); });
-        box.setAttribute('data-taken', '');
-        var on = el('button', 'btn sm primary', esc(label)); on.type = 'button';
-        on.onclick = function(){
-          var asks = [].some.call(document.querySelectorAll('#infolder tr.asks'), function(tr){ return !tr.querySelector('[data-taken]'); });
-          goTo(asks ? 'v1' : 'v2');
-        };
-        box.appendChild(on);
-      }, lines);
-    }).catch(function(e){ setBusy(false); again(String(e)); });
-  }
-  // A known account's file of a new kind (identify new_format, 2026-12-16): the button adds a
-  // document for it and ends the other kind (add_account.switch_format); the check then reads the
-  // file with the rest, its questions on their cards, and Import writes. Remove is beside it.
-  document.querySelectorAll('.fmt[data-file]').forEach(function(box){
-    var msg = box.querySelector('.note'), yes = box.querySelector('[data-switch]');
-    var names = {acct: box.getAttribute('data-acct'), new: box.getAttribute('data-new'), file: box.getAttribute('data-file')};
-    yes.onclick = function(){
-      if (running) return;
-      yes.disabled = true; msg.className = 'note'; msg.textContent = fmtS(T.fmt_running, names);
-      accountRun(box, 'switch', msg, T.fmt_go, function(text){ yes.disabled = false; msg.className = 'note bad'; msg.textContent = text; },
-                 function(){ return fmtS(T.fmt_done, names); });
-    };
-  });
-  function wireAsk(box){
-    var file = box.getAttribute('data-file'), sel = box.querySelector('select'), go = box.querySelector('button'), msg = box.querySelector('.note');
-    go.onclick = function(){
-      var choice = sel.value;
-      if (!choice || running) return;
-      go.disabled = true; sel.disabled = true;
-      var again = function(text){ go.disabled = false; sel.disabled = false; msg.className = 'note bad'; msg.textContent = text; };
-      msg.className = 'note';
-      if (choice.indexOf('doc:') === 0) {
-        msg.textContent = T.ask_saving;
-        api('POST', '/api/identify', {file: file, choice: choice}).then(function(r){
-          if (!r.ok) { again(errSaid(r, 'HTTP ' + r.status)); return; }
-          goTo('v1');                 // the next question is on the same view
-        }).catch(function(e){ again(String(e)); });
-        return;
-      }
-      // the file and the account named (2026-12-18, the maintainer: never "the statement", "its")
-      var name = sel.options[sel.selectedIndex].text;
-      msg.textContent = choice === 'new' ? fmtS(T.attach_new_running, {file: file}) : fmtS(T.attach_running, {file: file, acct: name});
-      accountRun(box, choice, msg, T.attach_next, again, function(res){
-        if (res.done === 'added') return fmtS(T.attach_added, {acct: res.name || res.key});
-        var af = res.after || {}, bf = res.before || {};
-        // The import that follows the attach can stop for what the file does not say (a
-        // Wealthsimple cash download's balance, asked in step 2): the account is attached and
-        // nothing is imported yet, so no balance is said (2026-12-15: it said "the statement
-        // says  on ", blank, and "replaces the balance you typed" when none was typed).
-        return !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later, {name: name})
-          : bf.balance != null
-          ? fmtS(T.attach_done, {name: name, after: money2(af.balance), date: af.asof || '', before: money2(bf.balance), diff: (res.diff >= 0 ? '+' : '') + money2(res.diff)})
-          : fmtS(T.attach_done_none, {name: name, after: money2(af.balance), date: af.asof || ''});
+  var pick = $('pick'), AMOUNT = /^-?\d+(\.\d{1,2})?$/;
+  pick.onchange = function(){ upload(pick.files, pick.getAttribute('data-under') || ''); pick.value = ''; };
+  var PRESS = {
+    '[data-add]': function(b){ if (writing) return; pick.setAttribute('data-under', b.getAttribute('data-add')); pick.click(); },
+    // Remove: the file leaves the app, for the computer's Trash (/api/trash, trash.py)
+    '.rm-file': function(b){ change(b, function(){ ask('/api/trash?lang=' + LANG, {file: b.getAttribute('data-file')}); }); },
+    '[data-none]': function(b){ change(b, function(){ ask('/api/confirm', {keys: [b.getAttribute('data-none')], answer: 'Unavailable'}); }); },
+    '[data-reopen]': function(b){ change(b, function(){ ask('/api/account/close', {key: b.getAttribute('data-reopen'), reopen: true, write: true}); }); },
+    // a known account's file of a new kind (add_account.switch_format)
+    '[data-switch]': function(b){ change(b, function(){ work('/api/account', {file: b.closest('.fmt').getAttribute('data-file'), choice: 'switch'}); }); },
+    // Whose a file is: one of the registered documents, an account entered by hand, or a new one.
+    // The tool never decides (identify.choose, add_account.py).
+    '.ask[data-file] button': function(b){
+      var box = b.closest('.ask'), choice = box.querySelector('select').value, file = box.getAttribute('data-file');
+      if (!choice) return;
+      change(b, function(){
+        if (choice.indexOf('doc:') === 0) ask('/api/identify', {file: file, choice: choice});
+        else work('/api/account', {file: file, choice: choice});
       });
-    };
-  }
-  // An account a broker's file lists that may be one typed by hand (panel.same_ask): the answer is
-  // kept with the file and the page drawn again with it; the import writes it
-  document.querySelectorAll('.same[data-account]').forEach(function(box){
-    var msg = box.querySelector('.note'), btns = box.querySelectorAll('[data-choice]');
-    btns.forEach(function(b){ b.onclick = function(){
-      if (running) return;
-      var off = function(v){ btns.forEach(function(x){ x.disabled = v; }); };
-      var again = function(text){ off(false); msg.className = 'note bad'; msg.textContent = text; };
-      off(true); msg.className = 'note'; msg.textContent = T.ask_saving;
-      api('POST', '/api/identify', {account: box.getAttribute('data-account'), choice: b.getAttribute('data-choice')}).then(function(r){
-        if (!r.ok) { again(errSaid(r, 'HTTP ' + r.status)); return; }
-        goTo('v1');
-      }).catch(function(e){ again(String(e)); });
-    }; });
-  });
-  // Files not read yet say "Reading…": the server reads them in the background, and the page
-  // comes back named once nothing is left to read — on the step it is on, and only on the two
-  // steps that show the files. On the other two nothing happens (the user is answering, or
-  // reading what an import did): the page is marked older than the folder, and the next press
-  // loads it again. Never while something is running or being typed.
-  if (reading()) (function poll(){
-    var later = function(ms){ setTimeout(poll, ms); };
-    api('GET', '/api/identified').then(function(r){
-      if (!(r.ok && r.data && !r.data.pending)) return later(1500);
-      if (stale) return;
-      var ae = document.activeElement, typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
-      if (running || typing) return later(1500);
-      if (view <= 2) location.reload(); else stale = true;
-    }).catch(function(){ later(3000); });
-  })();
-  document.querySelectorAll('.bf').forEach(function(f){
-    var key = f.getAttribute('data-key'), amt = f.querySelector('.amt'), asof = f.querySelector('.asof');
-    f.querySelector('.sv').onclick = function(){
+    },
+    // an account a broker's file lists that may be one entered by hand (panel.same_ask)
+    '.same [data-choice]': function(b){ change(b, function(){ ask('/api/identify', {account: b.closest('.same').getAttribute('data-account'), choice: b.getAttribute('data-choice')}); }); },
+    // the balance a download does not carry: every one asked goes together, and the check runs again
+    '.bal-ask button': function(b){
+      var said = {}, bad = null, box = b.closest('.bal-ask');
+      box.querySelectorAll('input[data-key]').forEach(function(x){
+        var v = x.value.replace(/[$,\s]/g, '');
+        if (AMOUNT.test(v)) said[x.getAttribute('data-key')] = v; else bad = bad || x;
+      });
+      box.querySelector('.note').textContent = bad ? T.bal_bad : '';
+      if (bad) { bad.focus(); return; }
+      change(b, function(){ look(said); });
+    },
+    '.bf .sv': function(b){
+      var f = b.closest('.bf'), amt = f.querySelector('.amt');
       if (!amt.value.trim()) { amt.focus(); return; }
-      start('/api/balance', {key: key, amount: amt.value, asof: asof.value}, T.go_running, function(job){
-        var r = job.result || {};
-        if (job.error || !r.written) { ihint.textContent = T.failed_lines; return; }
-        ihint.textContent = T.go_done;
-        setTimeout(function(){ location.reload(); }, 1200);
-      });
-    };
-  });
+      var body = {key: f.getAttribute('data-key'), amount: amt.value, asof: f.querySelector('.asof').value};
+      change(b, function(){ amt.value = ''; work('/api/balance', body); });
+    },
+    '#go': function(b){ if (looking) return; change(b, function(){ setBusy(true); busyGo(); run('/api/import', {write: true}, imported); }); },
+    '[data-back]': function(){ refresh(); },
+    '[data-again]': function(b){ change(b, function(){ refresh(); }); }
+  };
+  if (!FIRST) {
+    document.addEventListener('click', function(e){
+      Object.keys(PRESS).some(function(k){ var b = e.target.closest && e.target.closest('#month ' + k); if (b) PRESS[k](b); return !!b; });
+    });
+    document.addEventListener('keydown', function(e){
+      var x = e.key === 'Enter' && e.target.closest && e.target.closest('#month .bal-ask input');
+      if (x) x.closest('.bal-ask').querySelector('button').click();
+    });
+    // Files dragged over the page: the bank under them says it takes them; let go anywhere else
+    // they are added too, filed by what they say. After an import there is nowhere to add them.
+    var over = function(e){ return e.target.closest ? e.target.closest('.bank[data-takes]') : null; };
+    var light = function(x){ document.querySelectorAll('.bank.over').forEach(function(b){ if (b !== x) b.classList.remove('over'); }); if (x && !writing) x.classList.add('over'); };
+    document.addEventListener('dragover', function(e){ e.preventDefault(); light(over(e)); });
+    document.addEventListener('dragleave', function(e){ if (!e.relatedTarget) light(null); });
+    document.addEventListener('drop', function(e){
+      e.preventDefault(); light(null);
+      var b = over(e);
+      if ($('month').getAttribute('data-check-view') === 'list') upload(e.dataTransfer.files, b ? b.getAttribute('data-bank') : '');
+    });
+    dashLink(); next();
+  }
   var sb = $('syncbtn');
   if (sb) sb.onclick = function(){
-    start('/api/sync', {}, fmtS(T.refresh_running, {folder: sb.getAttribute('data-folder')}), function(job){
-      var t = job.result && job.result.tool;
-      ihint.textContent = t && t.state === 'same' ? T.refresh_done : T.refresh_failed;
-      if (t && t.state === 'same') setTimeout(function(){ location.reload(); }, 1400);
+    var line = sb.parentNode;
+    line.textContent = fmtS(T.refresh_running, {folder: sb.getAttribute('data-folder')});
+    run('/api/sync', {}, function(job){
+      var t = ((job || {}).result || {}).tool, ok = !!t && t.state === 'same';
+      line.textContent = ok ? T.refresh_done : T.refresh_failed;
+      if (ok) setTimeout(function(){ location.reload(); }, 1400);
     });
   };
   // A tab that is no longer the one in use says so (two "This month's
@@ -1411,14 +947,7 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
   setInterval(function(){
     api('GET', '/api/ping').then(function(){ missed = 0; }).catch(function(){ if (++missed >= 2 && !inWindow) tabNote(T.tab_closed); });
   }, 30000);
-  // Where the page lands: the step its address names, else the first thing left to do. show()
-  // then writes the step into the address, so 'finish' is read once.
-  var asked = location.hash.replace('#', '');
-  var landed = asked === 'finish' ? 3 : (/^v[1-3]$/.test(asked) ? parseInt(asked.slice(1), 10) : at);
-  show(landed);
-  // The answers have just been saved and this is Done, or an import has just ended on step 2
-  // (ended()): the toad hops once. Only then — not each time the page loads on Done.
-  if (asked === 'finish') hop(document.querySelector('#step5 .donehd .toad'));
+  // An import has just ended with nothing left: the toad hops once.
   function hop(toad){
     if (!toad || !toad.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     toad.animate([{transform: 'translateY(0) scale(1,1)'}, {transform: 'translateY(4px) scale(1.12,.86)', offset: .18},

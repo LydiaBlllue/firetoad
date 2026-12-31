@@ -354,7 +354,7 @@ moved in it, with no rows. It is never stored: it is worked out from `statements
 - **The Accounts page** lists each gap that leaves months out, with its account, its days and the
   balances either side.
 - **What is missing has one answer** (`owed.py`, 2026-12-30), read by the statements to fetch
-  (`fetch.py missing`, the monthly import's first step) and by the Accounts page: the months after
+  (`fetch.py missing`, the monthly import's list) and by the Accounts page: the months after
   the last statement, each from three days past its closing day, and the months whose statement
   would have closed inside a gap. A month between two statements that meet is not missing. What is
   due after the last statement cannot be told from a month the bank sent nothing for until the

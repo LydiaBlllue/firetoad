@@ -500,13 +500,15 @@ def balance_of(root, row):
     return row.get("balance"), row.get("asof")
 
 
-def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=None, say=None):
+def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=None, say=None, then_import=True):
     """The statements in inbox/ the register does not know (verbs.py). Returns `found` — one entry
     a new account: the account as the statement reads it, its file, and the typed rows it could be
     (`candidates`, the same bank first). With `choice` ("attach:KEY" or "new") and
     write, that one is done: `done` is "attached" or "added", with `key`, for an add `name` (the
     new account as every screen names it), and for an attach `before` / `after` ({balance, asof})
-    and `diff`."""
+    and `diff`. `then_import` False is the app's: an account attached imports nothing — on the import
+    page its file is checked with the rest, and Import writes it (2026-12-30); the dashboard is
+    rebuilt, as after every write."""
     emit, lines = verbs.speaker(say)
     root = os.path.abspath(root)
     reg_p = layout.path(root, "accounts.json")
@@ -582,13 +584,13 @@ def run(root, file=None, choice=None, write=False, name=None, kind=None, feeds=N
         emit(jlock.refusal(other), loud_line=True)
         return verbs.result(res, 1, lines)
     try:
-        return _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines)
+        return _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines, then_import)
     finally:
         if mine:
             jlock.release(root)
 
 
-def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines):
+def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines, then_import=True):
     tags = {t for d in reg.get("documents", []) for t in d.get("tags", [])}
     dkeys = {d.get("key") for d in reg.get("documents", [])}
     for d in rows["documents"]:
@@ -676,6 +678,10 @@ def _write(root, reg_p, reg, rows, built, target, keys, res, emit, lines):
                 open(os.path.join(root, path), "w", encoding="utf-8").write(text)
     res["written"] = True
     emit(f"\n  → {res['done']}: {res['key']} in {os.path.relpath(reg_p, root)}.")
+    if not then_import:
+        # the import is the user's to press, later or not today: the dashboard shows the account now
+        import afterwrite  # noqa: E402  update-dashboard/scripts
+        return verbs.result(res, afterwrite.run(root, res, emit), lines)
     if res["done"] == "added":
         emit("  Now run update.py . --write: these statements are its first import.")
         return verbs.result(res, 0, lines)
@@ -756,7 +762,7 @@ def switch_format(root, file, write=False, say=None):
             emit(f"  ✗ the archive tag {doc['tags']} is already another document's", loud_line=True)
             return verbs.result(res, 1, lines)
     # the account's bank, not the reader's: an OFX download names none, and its draft says "OFX"
-    # (2026-12-19, testing 1.11.4: step 1 grouped the account under a heading "OFX")
+    # (2026-12-19, testing 1.11.4: the import page grouped the account under a heading "OFX")
     doc["ep"] = acc.get("inst") or doc.get("ep")
     filed = jload(layout.path(root, "filings.json"), {"filed": {}}).get("filed", {})
     ends = []
@@ -790,7 +796,8 @@ def switch_format(root, file, write=False, say=None):
     res["done"], res["written"] = "switched", True
     emit(f"\n  → {doc['key']!r} reads {os.path.basename(path)} from now on. The check reads it next "
          f"(update.py . without --write, then --write with the answers).")
-    return verbs.result(res, 0, lines)
+    import afterwrite  # noqa: E402  update-dashboard/scripts
+    return verbs.result(res, afterwrite.run(root, res, emit), lines)
 
 
 def main(argv):

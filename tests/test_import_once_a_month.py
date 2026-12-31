@@ -61,24 +61,24 @@ class Due(unittest.TestCase):
 class Waits(unittest.TestCase):
 
     def check(self, cur, due):
-        real = (panel.current_step, panel.import_due)
-        panel.current_step = lambda st, q: cur
+        real = (panel.to_do, panel.import_due)
+        panel.to_do = lambda st: cur
         panel.import_due = lambda root, st: due
         try:
-            return panel.import_waits("/nowhere", {}, {})
+            return panel.import_waits("/nowhere", {})
         finally:
-            panel.current_step, panel.import_due = real
+            panel.to_do, panel.import_due = real
 
     def test_files_to_import_wait_whatever_the_day(self):
-        self.assertTrue(self.check(3, False))
+        self.assertTrue(self.check("import", False))
 
     def test_the_rest_waits_for_the_import_day(self):
-        for cur in (1, 2, 4):
+        for cur in ("get", "name"):
             self.assertFalse(self.check(cur, False), cur)
             self.assertTrue(self.check(cur, True), cur)
 
     def test_nothing_to_do_opens_nothing_even_when_due(self):
-        self.assertFalse(self.check(5, True))
+        self.assertFalse(self.check(None, True))
 
 
 if __name__ == "__main__":

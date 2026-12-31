@@ -107,12 +107,11 @@ def new_columns(root, rows):
     return [c for c in _grow(header, rows, header) if header and c not in header]
 
 
-def merge_activities(root, rows):
-    """Add the rows the ledger does not have yet. A row is the same row when every column both the
+def new_activities(root, rows):
+    """The rows the ledger does not have yet. A row is the same row when every column both the
     ledger and the new rows carry agrees: a column just added is blank in the ledger's rows, so it
-    cannot say two rows differ. Returns how many rows were added."""
-    p = layout.path(root, ACTIVITIES)
-    old, have = _load(p)
+    cannot say two rows differ."""
+    old, have = _load(layout.path(root, ACTIVITIES))
     rows = list(rows)
     brought = {c for r in rows for c in r if c is not None}
     header = _grow(old, rows, ACT_COLS)
@@ -122,7 +121,16 @@ def merge_activities(root, rows):
     # fund at the same price on one day), and a statement that overlaps the last one repeats rows
     # the ledger already has.
     seen = {key(r) for r in have}
-    added = [r for r in rows if key(r) not in seen]
+    return [r for r in rows if key(r) not in seen]
+
+
+def merge_activities(root, rows):
+    """Add the rows the ledger does not have yet (new_activities). Returns how many were added."""
+    p = layout.path(root, ACTIVITIES)
+    old, have = _load(p)
+    rows = list(rows)
+    header = _grow(old, rows, ACT_COLS)
+    added = new_activities(root, rows)
     out = sorted(have + added, key=lambda r: (r.get("effective_date") or "", r.get("effective_time") or ""))
     with open(p, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=header, extrasaction="ignore")

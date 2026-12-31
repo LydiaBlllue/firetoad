@@ -8,6 +8,7 @@ import os
 import tempfile
 import unittest
 
+import _month
 import _paths  # noqa: F401
 import sys
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
@@ -64,7 +65,8 @@ def run(root):
 
 def page(root, lang="zh"):
     identify.fill(root)                        # the server reads the files in the background
-    return panel.drop_zone(lang, {}, root)
+    html = _month.month(root, lang)
+    return html, *_month.files(html)           # what the page says, the files Import takes, the files that wait
 
 
 def by(reg, key):
@@ -125,8 +127,8 @@ class BeforeTheUserSays(unittest.TestCase):
         self.assertEqual(([n for n, _ in r["held"]], r["unknown"]), ([ONE], []))
 
     def test_the_page_asks_once_with_both_names_and_both_amounts(self):
-        html, _n, ready, waiting = page(self.root)
-        self.assertEqual(waiting, 2)                         # counted apart: step 2 says why they wait
+        html, ready, waiting = page(self.root)
+        self.assertEqual(waiting, 2)
         self.assertIn("Wealthsimple 持仓报告列有 FHSA，市值 $26,000。是否为手动录入的 My fhsa（$25,000）？", html)
         self.assertEqual((html.count("是，更新 My fhsa"), html.count("不是，添加新账户")), (1, 1))
         self.assertEqual((html.count("请确认账户"), ready), (2, 0))
@@ -141,8 +143,8 @@ class BeforeTheUserSays(unittest.TestCase):
     def test_no_typed_account_it_could_be_and_nothing_is_asked(self):
         root = folder([typed("rrsp", "RRSP")], {ONE: HOLD + held("HQ2FHSACAD", "FHSA", 26000)})
         self.assertEqual(run(root)[1].held, [])
-        html, _n, ready, waiting = page(root)
-        self.assertNotIn("data-account", html)
+        html, ready, waiting = page(root)
+        self.assertNotIn("data-account=", html)
         self.assertEqual((ready, waiting), (1, 0))
 
 
@@ -164,7 +166,7 @@ class ItIsTheTypedOne(unittest.TestCase):
         self.assertEqual(plan.judged_t[0]["t"], "upd.rec.j_broker_same")
 
     def test_the_page_says_it_and_the_answer_can_be_taken_back(self):
-        html, _n, ready, waiting = page(self.root)
+        html, ready, waiting = page(self.root)
         self.assertIn("FHSA 将更新手动录入的 My fhsa：$25,000 → $26,000。", html)
         self.assertEqual((ready, waiting), (1, 0))
         add_account.same_choice(self.root, "HQ2FHSACAD", "ask")

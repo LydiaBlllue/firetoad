@@ -53,7 +53,7 @@ class WhatBecameOfAFile(unittest.TestCase):
 class ThePages(unittest.TestCase):
 
     def test_the_import_page_words_nothing_itself(self):
-        self.assertIn("f.name + '\\n' + f.said", PANEL)
+        self.assertIn("f.name + T.label_colon + f.said", PANEL)
         self.assertNotIn("f.code", PANEL)
 
     def test_a_file_let_go_on_the_dashboard_is_stopped(self):

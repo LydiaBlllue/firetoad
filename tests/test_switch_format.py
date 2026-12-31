@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import _month
 import _paths
 import identify
 import layout
@@ -48,7 +49,7 @@ class FromNowOn(unittest.TestCase):
 
     def test_the_panel_asks_beside_the_file(self):
         identify.inbox(self.tmp, read=True)              # read in the background, as the server does
-        html, *_ = panel.drop_zone("zh", {}, self.tmp)
+        html = _month.month(self.tmp)
         self.assertIn('data-check-file="asks"', html)
         self.assertIn("data-switch", html)
         self.assertIn(">改用 OFX 下载<", html)             # the button names the kind after
@@ -56,8 +57,7 @@ class FromNowOn(unittest.TestCase):
         # The kind before is the line's, the kind after the button's (2026-12-30: the line said both)
         self.assertIn("<small>原为 PDF 对账单。</small>", html)
         for word in ("这种", "这个", "那个"):
-            self.assertNotIn(word, html[html.index('data-check-file="asks"'):].split("</tr>")[0])
-        self.assertIn('data-acct="', html)
+            self.assertNotIn(word, _month.row(html, "download.ofx"))
 
     def test_the_kind_before_is_read_never_assumed(self):
         # an account whose only file so far is read by hand: no kind before is said, PDF least of all
@@ -66,7 +66,7 @@ class FromNowOn(unittest.TestCase):
             if "bmo-chq-4471" in (d.get("covers") or []):
                 d["parser"] = "by_hand"
         r = identify.inbox(self.tmp, read=True)[0]
-        row = panel.new_format_row("zh", r, reg, "")
+        row = "".join(panel.new_format("zh", r, reg))
         self.assertNotIn("PDF", row)
         self.assertIn(">改用 OFX 下载<", row)                # the kind after, on the button alone
         self.assertNotIn("原为", row)
@@ -74,7 +74,7 @@ class FromNowOn(unittest.TestCase):
     def test_every_language_names_both_kinds(self):
         r = identify.inbox(self.tmp, read=True)[0]
         for lang, before, after in (("en", "PDF statements", "OFX downloads"), ("fr", "relevés PDF", "téléchargements OFX")):
-            row = panel.new_format_row(lang, r, self.reg(), "")
+            row = "".join(panel.new_format(lang, r, self.reg()))
             self.assertIn(before, row)
             self.assertIn(after, row.split("data-switch>")[1])          # on the button
             self.assertNotIn("this kind", row.lower())
@@ -103,8 +103,8 @@ class FromNowOn(unittest.TestCase):
         self.assertFalse(any(d.get("parser") == "ofx" for d in self.reg()["documents"]))
 
 
-class StepOneNamesTheAccount(FromNowOn):
-    """After the switch, step 1 names the account and its bank, as every screen does: the OFX
+class TheListNamesTheAccount(FromNowOn):
+    """After the switch, the list names the account and its bank, as every screen does: the OFX
     draft's bank is "OFX" and its document's key "Primary Chequing 4471 OFX" (2026-12-19, testing
     1.11.4, #242)."""
 
@@ -112,8 +112,7 @@ class StepOneNamesTheAccount(FromNowOn):
         sys.path.insert(0, os.path.join(_paths.SKILLS, "monthly-import", "scripts"))
         import status
         st = status.run(self.tmp, read=False)
-        h, _, _ = panel.need_table("en", st)
-        return st, h
+        return st, _month.month(self.tmp, "en", st=st)
 
     def test_the_new_document_is_the_accounts_bank(self):
         with mock.patch("update.run"):
@@ -123,7 +122,7 @@ class StepOneNamesTheAccount(FromNowOn):
         st, h = self.need()
         row = next(x for x in st["exports"] if x["key"] == ofx["key"])
         self.assertEqual((row["from"], row["shown"]), ("BMO", "Primary Chequing \u00b74471"))
-        self.assertNotIn('<div class="grp">OFX</div>', h)
+        self.assertNotIn('data-bank="OFX"', h)
         self.assertNotIn(ofx["key"], h)
 
     def test_a_register_switched_by_1_11_4_is_named_the_same(self):
@@ -136,7 +135,7 @@ class StepOneNamesTheAccount(FromNowOn):
                 d["ep"] = "OFX"
         json.dump(reg, open(layout.path(self.tmp, "accounts.json"), "w", encoding="utf-8"), indent=2)
         _, h = self.need()
-        self.assertNotIn('<div class="grp">OFX</div>', h)
+        self.assertNotIn('data-bank="OFX"', h)
         self.assertIn("Primary Chequing \u00b74471", h)
 
 
@@ -164,12 +163,6 @@ class TheCheckReadsIt(FromNowOn):
         spend = open(layout.path(self.tmp, "spending.csv"), encoding="utf-8").read()
         self.assertIn("CORNER BAKERY (debit)", spend)
         self.assertIn("NEW PAPER PLACE (debit)", spend)
-
-    def test_the_panel_goes_on_to_the_check(self):
-        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        block = page[page.index("document.querySelectorAll('.fmt[data-file]')"):page.index("function wireAsk")]
-        self.assertIn("accountRun(box, 'switch'", block)           # its end is the attach's (test_link_then_check)
-        self.assertNotIn("location.reload", block)
 
 
 if __name__ == "__main__":

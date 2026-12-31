@@ -47,7 +47,7 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   account has to land on the bank's figure. A file whose ids the register does not know yet stops
   the run: setup (or `ofxId` on the account) adds them. Ask the user to download a **date range**,
   not "since last download": the bank moves that mark with every download, a CSV included.
-- **A bank's own download (CSV) with no running balance** (`--balance` in a STOP line): ask the
+- **A bank's own download (CSV) with no running balance** (held, with `--balance` in its line): ask the
   user for the balance their banking app shows for that account today, then run again with
   `--balance "<account key>=<amount>"` (a card's balance as the app shows it, a positive number).
   The last balance known plus every new row has to land on it, or nothing is written. A download
@@ -354,8 +354,8 @@ out. Six parts, in this order — the six keys of the record:
    purchases of the newest month every source has reported in full (`usual.cov_end`, the page's
    rule — never a month a card has only half reported) against the everyday; cash to invest
    only when it is outside its band; money moved to an account the register does not have; the
-   register's own gaps. Each with `sev` ok / warn / bad. A statement to fetch is the panel's
-   step 1 to say, not this list's. This is the story of the update; the Investing page computes
+   register's own gaps. Each with `sev` ok / warn / bad. A statement to fetch is the
+   import page's to say, not this list's. This is the story of the update; the Investing page computes
    today's status itself and never shows these sentences.
 4. **`judged`** — every default applied and every ambiguity resolved without asking.
 5. **`seconds`** — written by the run itself: how long reading, writing, prices and the history
