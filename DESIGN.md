@@ -160,7 +160,12 @@
     it at 800 and 1440px wide: a strip no wider than 72px.
   - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
     it — amber `#c98500` = look at this, red `#d03b3b` = a rule is broken or something is due.
-    A new rule is wired into it.
+    A new rule is wired into it. A page where a question waits for an answer (*What still waits*,
+    under Spending) is dotted amber (2026-12-30, the maintainer), and hovering the dot says how
+    many. A stage folded shut, and the fold of pages waiting for their data, carry the dot of what is inside.
+    On that page the month and the year of each question's newest entry carry the same dot, so
+    the sidebar's dot never leads to a month with nothing to answer, and one merchant paid every
+    month dots one month.
   - The month pills appear only on `PILL_PAGES`, the year pills only on `YEAR_PAGES`.
   - The foot of the sidebar carries the tool version (`VERSION`) in muted 10.5px. MAJOR.MINOR.PATCH,
     by the rule in RELEASE-ROADMAP.md, Version numbers: a patch needs only a sync, a minor also a migration, a

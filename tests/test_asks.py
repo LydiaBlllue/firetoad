@@ -142,6 +142,13 @@ class ThePage(unittest.TestCase):
         self.assertIn("data-go-ask", PAGE)
         self.assertRegex(PAGE, r'closest\("\[data-go-ask\]"\)\)\{ ev\.preventDefault\(\); goAsk\(\);')
 
+    def test_the_sidebar_dots_each_page_one_waits_on(self):
+        flags = re.search(r"^function pageFlags\(\)\{.*?^\}", PAGE, re.M | re.S).group(0)
+        self.assertIn("Object.keys(ASK_BOX).forEach(p => { if(asksOf(p).length && !f[p])", flags)
+        nav = re.search(r"^function drawNav\(\)\{.*?^\}", PAGE, re.M | re.S).group(0)
+        self.assertIn("shut ? navDot(f, items)", nav)            # folded away, the stage carries it
+        self.assertIn("waitOpen ? \"\" : navDot(f, waiting)", nav)
+
     def test_only_the_app_shows_them(self):
         self.assertIn('const asksOf = pg => SET_MODE === "save" ?', PAGE)
 
