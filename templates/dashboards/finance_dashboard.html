@@ -439,9 +439,10 @@ body.gated > :not(#gate){display:none !important}
 .dt{width:100%;border-collapse:collapse;font-size:13px}
 .dt th.l,.dt td.l{text-align:left}.dt th.l:not(:first-child),.dt td.l:not(:first-child){padding-left:12px}
 .dt th.r,.dt td.r{text-align:right}.dt td.m{color:var(--muted)}.dt td.nw{white-space:nowrap}
-.chq-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
-.chq-ctl input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
-.chq-ctl .pills{margin:0}
+.rows-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
+.rows-ctl input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
+.rows-head .nm{text-transform:none;letter-spacing:0}   /* the user's name for it, as typed */
+.rows-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
 .dt th{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 0;border-bottom:1px solid var(--grid)}
 .dt th:first-child{text-align:left}
 .dt td{padding:5px 0;border-bottom:1px solid var(--grid);text-align:right}
@@ -850,10 +851,10 @@ tr.ref-row td{padding:0 0 8px}
     <div id="gapList"></div>
   </div>
   <div class="card" id="secRows" style="margin-bottom:10px">
-    <div class="lab" id="chqLab" data-t="acct.every_row">Every row in your bank accounts</div>
-    <div class="chq-ctl"><input type="search" id="chqQ" placeholder="Search by merchant or description" aria-label="Search bank rows" data-t-ph="acct.search_ph" data-t-aria="acct.search_aria"><div class="pills" id="chqAcct"></div></div>
-    <table class="dt" id="chqTable"></table>
-    <div id="chqMore"></div>
+    <div class="rows-head"><div class="lab" id="rowsLab" data-t="acct.rows_label">Transactions in all accounts</div><button class="pill" id="rowsAll" hidden></button></div>
+    <div class="rows-ctl"><input type="search" id="rowsQ" placeholder="Search by merchant or description" aria-label="Search transactions" data-t-ph="acct.search_ph" data-t-aria="acct.search_aria"></div>
+    <table class="dt" id="rowsTable"></table>
+    <div id="rowsMore"></div>
   </div>
 </section>
 
@@ -1031,7 +1032,7 @@ function setLang(l){
   else go();
 }
 let SPENDING = [];
-let CHEQUING = [];
+let ACCT_ROWS = [];
 let INVEST = {};
 let TODAY = "";
 // ===== money in more than one currency (money.py) =====
@@ -2910,7 +2911,6 @@ function renderYr(){
   renderAsks("income");
   renderKept();
   renderIncHold();
-  renderChq();
 }
 
 // ===== Investment income, on Income (2026-12-11; a page of its own until then) =====
@@ -2993,35 +2993,39 @@ function renderIncHold(){
       {h:T("income.inv.th_share"), c: ([k,b]) => T("income.inv.share_value", {n: Math.round(pc(b.v, divs))}), nw:1}], rows, {inner: true});
 }
 
-// ===== Chequing, row by row (1.0.1) =====
-// Every typed row of every ledger in the year: transfers, fees and e-Transfers one row each, as
-// the import typed them. Search reads the label and the bank's own words; the pills pick one
-// account. The year follows the year pills, like the rest of the page.
-let chqAcct = "", chqQ = "", chqN = 8;   // a long table starts with its newest rows; Show more brings the rest
-function renderChq(){
-  // no bank statement yet (cards only, or balances typed by hand): no search box over an empty table
-  $("secRows").hidden = !CHEQUING.length;
-  const accts = [...new Set(CHEQUING.map(r => r.acct))];
-  $("chqAcct").innerHTML = accts.length > 1 ? ["", ...accts].map(a =>
-    '<button class="pill'+(a === chqAcct ? " sel" : "")+'" data-a="'+esc(a)+'">'+(a ? esc(acctName(a)) : T("acct.filter_all"))+'</button>').join("") : "";
-  $("chqAcct").querySelectorAll(".pill").forEach(b => b.onclick = () => { chqAcct = b.dataset.a; chqN = 60; renderChq(); });
-  const q = chqQ.trim().toLowerCase();
-  const rows = CHEQUING.filter(r => (!chqAcct || r.acct === chqAcct)
-    && (!q || (r.desc + " " + (r.raw || "") + " " + r.type).toLowerCase().includes(q))).slice().reverse();
-  $("chqLab").textContent = T("acct.rows_label");
-  $("chqTable").innerHTML = DataTable([
+// ===== The accounts' transactions (1.0.1; every account since 2026-12-31) =====
+// One row each, as account_rows.py read them. The list above is the filter: the account open there
+// is the one shown here, and with none open all are. Search reads the row and the source's own words.
+let rowsQ = "", rowsN = 8, rowsOf = null;   // a long table starts with its newest rows; Show more brings the rest
+const amt2 = (v, cur) => (v <= -0.005 ? "\u2212" : "") + cash(Math.abs(v), curSign(cur || HOME), 2);
+function renderRows(){
+  // nothing imported yet (balances typed by hand): no search box over an empty table
+  $("secRows").hidden = !ACCT_ROWS.length;
+  // money lent is on the list and has no transactions of its own: the table stays on every account
+  const a = acctOpen && acctOf(acctOpen), one = a && a.role !== "owed" && !a.agreed ? a.key : "";
+  if(rowsOf !== one){ rowsOf = one; rowsN = 8; }
+  const account = one && acctName(one), mine = one ? ACCT_ROWS.filter(r => r.acct === one) : ACCT_ROWS;
+  $("rowsLab").innerHTML = one ? T("acct.rows_of", {account: '<span class="nm">' + esc(account) + '</span>'}) : T("acct.rows_label");
+  $("rowsAll").hidden = !one;
+  $("rowsAll").textContent = T("acct.rows_all");
+  $("rowsAll").onclick = acctLeave;
+  $("rowsQ").hidden = !mine.length;
+  const q = rowsQ.trim().toLowerCase();
+  const typeName = r => STR["ledger.type." + r.type] ? T("ledger.type." + r.type) : r.type;
+  const rows = mine.filter(r => !q || (r.desc + " " + (r.raw || "") + " " + r.type + " " + typeName(r)).toLowerCase().includes(q)).slice().reverse();
+  $("rowsTable").innerHTML = !mine.length ? '<tr><td class="empty">' + T("acct.rows_none", {account: esc(account)}) + '</td></tr>' : DataTable([
       {h:T("acct.col_date"), c: r => dShort(r.date), nw:1},
       {h:T("acct.col_what"), c: r => r.raw ? '<span title="'+esc(r.raw)+'">'+esc(r.desc)+'</span>' : esc(r.desc), a:"l", num:false},
-      {h:T("acct.col_type"), c: r => esc(STR["ledger.type." + r.type] ? T("ledger.type." + r.type) : r.type), a:"l", m:1, num:false}]
-      .concat(accts.length > 1 ? [{h:T("acct.col_account"), c: r => esc(acctName(r.acct)), a:"l", m:1, nw:1, num:false}] : [])
-      .concat([{h:T("acct.col_amount"), c: r => fmt2(r.amount), nw:1}]),
-    rows.slice(0, chqN), {inner: true, empty: T("acct.no_match")});
-  $("chqMore").innerHTML = rows.length > chqN
-    ? '<button class="pill" id="chqMoreB" style="margin-top:8px">'+T("acct.show_more", {n: Math.min(60, rows.length - chqN), m: rows.length - chqN})+'</button>' : "";
-  if($("chqMoreB")) $("chqMoreB").onclick = () => { chqN += 60; renderChq(); };
+      {h:T("acct.col_type"), c: r => esc(typeName(r)), a:"l", m:1, num:false}]
+      .concat(one ? [] : [{h:T("acct.col_account"), c: r => esc(acctName(r.acct)), a:"l", m:1, nw:1, num:false}])
+      .concat([{h:T("acct.col_amount"), c: r => amt2(r.amount, r.cur), nw:1}]),
+    rows.slice(0, rowsN), {inner: true, empty: T("acct.no_match")});
+  $("rowsMore").innerHTML = rows.length > rowsN
+    ? '<button class="pill" id="rowsMoreB" style="margin-top:8px">'+T("acct.show_more", {n: Math.min(60, rows.length - rowsN), m: rows.length - rowsN})+'</button>' : "";
+  if($("rowsMoreB")) $("rowsMoreB").onclick = () => { rowsN += 60; renderRows(); };
 }
 addEventListener("DOMContentLoaded", () => {
-  const i = $("chqQ"); if(i) i.oninput = () => { chqQ = i.value; chqN = 60; renderChq(); };
+  const i = $("rowsQ"); if(i) i.oninput = () => { rowsQ = i.value; rowsN = 60; renderRows(); };
 });
 
 
@@ -4460,7 +4464,8 @@ function renderAccounts(){
   $("acctTable").innerHTML = out;
   $("acctCap").innerHTML = "";
   $("acctTable").querySelectorAll("tr.pick").forEach(tr => {
-    const open = () => { acctOpen = tr.dataset.ak; acctClear(); saveState(); renderAccounts(); };
+    // the open account pressed again is let go, and the table below is every account's again
+    const open = () => { if(acctOpen === tr.dataset.ak) return acctLeave(); acctOpen = tr.dataset.ak; acctClear(); saveState(); renderAccounts(); };
     tr.onclick = ev => { if(!ev.target.closest("a,button,.numx")) open(); };
     tr.onkeydown = ev => { if(ev.key === "Enter"){ ev.preventDefault(); open(); } };
   });
@@ -4469,6 +4474,7 @@ function renderAccounts(){
   $("acctAdd").textContent = "+ " + T("acct.add");
   $("acctAdd").onclick = addOpen;
   renderAcctSide(byKey, factsOf);
+  renderRows();
 
   const owned = new Set(ACCT.accounts.map(a => a.gap).filter(Boolean));
   const loose = G.filter(g => !owned.has(g.k));
@@ -4487,6 +4493,7 @@ let nmAsk = null;                  // an account being taken out of the register
 let addAsk = null;                 // an account being typed: {kinds, roles, v, busy, bad, why} (typed_account.py, 2026-12-26)
 // one thing at a time beside the list: whatever was open there is left
 const acctClear = () => { acctAsk = null; roleAsk = null; nmAsk = null; addAsk = null; };
+const acctLeave = () => { acctOpen = null; acctClear(); saveState(); renderAccounts(); };
 const ROLES = [["buffer", "nw.part.cash"], ["grow", "nw.part.for_fire"], ["set-aside", "nw.part.set_aside"], ["none", "nw.part.other"]];
 const roleCall = body => appPost("api/account/role", body);
 function roleLook(){
@@ -4608,7 +4615,7 @@ function renderAcctSide(byKey, factsOf){
   side.hidden = !a && !addAsk;
   const back = '<button class="back" data-back>\u2190 ' + T("acct.tot_all") + '</button>';
   const on = (sel, fn) => side.querySelectorAll(sel).forEach(b => b.onclick = fn);
-  const goBack = () => { acctOpen = null; acctClear(); saveState(); renderAccounts(); };
+  const goBack = acctLeave;
   if(addAsk){ side.innerHTML = addForm(back); addWire(side); on("[data-back]", goBack); return; }
   if(!a){ side.innerHTML = ""; return; }
   const canWrite = SET_MODE === "save", isLoan = a.role === "owed" || !!a.agreed;
@@ -5160,7 +5167,7 @@ function refreshData(d){
   BROKER = d.BROKER;
   CARD_INTEREST = d.CARD_INTEREST;
   CATS = d.CATS;
-  CHEQUING = d.CHEQUING;
+  ACCT_ROWS = d.ACCT_ROWS;
   COAST_R = d.COAST_R;
   COMMITTED_KEEP = d.COMMITTED_KEEP;
   DATA = d.DATA;

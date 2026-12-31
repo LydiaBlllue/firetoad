@@ -27,6 +27,7 @@ NOT_SET = "Not set"                       # what dashboards/figures.md says for 
 import layout                              # where each findata file lives (schema 6)
 import loans                               # what a borrower still owes, read from the ledgers -- one place
 import deposits                            # what went into the broker each month -- one place
+import account_rows                        # every transaction of every account -- one place
 import asks                                # the questions still open, and where the page shows each
 import categories                          # the spending categories and their groups -- one place
 import languages                           # the languages the page speaks -- one table
@@ -468,21 +469,10 @@ def derive(d):
         spend[i]["fx"] = 1
     out["SPENDING"] = spend
 
-    # --- CHEQUING: the classified rows of every ledger. The classification is the `type`
-    # column of the ledger itself (a row without one is not shown); `label` overrides the bank's
-    # description for display. Until 2026-09-09 this list was typed into the page.
-    chq = []
-    for a in accs:
-        if not a.get("ledger"):
-            continue
-        for r in d["ledgers"].get(a["key"], []):
-            if r.get("type"):
-                # `raw` is the bank's own words, kept beside a label so a search by merchant finds it
-                chq.append({"date": r["date"], "desc": r.get("label") or r["description"],
-                            "type": r["type"], "amount": float(r["amount"]), "acct": a["key"],
-                            **({"raw": r["description"]} if r.get("label") and r["label"] != r["description"] else {})})
-    chq.sort(key=lambda r: r["date"])
-    out["CHEQUING"] = chq
+    # --- ACCT_ROWS: every transaction of every account, for the table on Accounts (account_rows.py)
+    tag_of = lambda note: (re.search(r'\[([A-Za-z]+\d+)/\d{8}\]\s*$', note) or [None, None])[1]
+    out["ACCT_ROWS"] = account_rows.rows(accs, d["ledgers"], spend, [(ACCT_OF.get(tag_of(r["note"])), r) for r in d["rewards"]],
+                                         d["acts"], d["rates"].home)
 
     # --- CATS: the categories, their group (the user's moves applied) and colour, from
     # categories.py -- the page used to carry its own list of seven.

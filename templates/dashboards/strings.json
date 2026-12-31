@@ -129,16 +129,6 @@
   "zh": "内容",
   "fr": "Description"
  },
- "acct.every_row": {
-  "en": "All bank account transactions",
-  "zh": "银行账户的所有交易",
-  "fr": "Toutes les opérations des comptes bancaires"
- },
- "acct.filter_all": {
-  "en": "All",
-  "zh": "全部",
-  "fr": "Tous"
- },
  "acct.for_none": {
   "en": "—",
   "zh": "—",
@@ -340,14 +330,29 @@
   "fr": "Rouvrir {account}"
  },
  "acct.rows_label": {
-  "en": "All bank account transactions",
-  "zh": "银行账户的所有交易",
-  "fr": "Toutes les opérations des comptes bancaires"
+  "en": "Transactions in all accounts",
+  "zh": "全部账户的交易",
+  "fr": "Opérations de tous les comptes"
+ },
+ "acct.rows_of": {
+  "en": "Transactions in {account}",
+  "zh": "{account} 的交易",
+  "fr": "Opérations du compte {account}"
+ },
+ "acct.rows_all": {
+  "en": "Show all accounts",
+  "zh": "显示全部账户",
+  "fr": "Afficher tous les comptes"
+ },
+ "acct.rows_none": {
+  "en": "No transactions on file for {account}.",
+  "zh": "{account} 没有交易记录。",
+  "fr": "Aucune opération enregistrée pour le compte {account}."
  },
  "acct.search_aria": {
-  "en": "Search bank rows",
-  "zh": "搜索银行交易",
-  "fr": "Rechercher dans les opérations bancaires"
+  "en": "Search transactions",
+  "zh": "搜索交易",
+  "fr": "Rechercher dans les opérations"
  },
  "acct.search_ph": {
   "en": "Search by merchant or description",
@@ -4713,6 +4718,76 @@
   "en": "Transfer",
   "zh": "转账",
   "fr": "Virement"
+ },
+ "ledger.type.Payment": {
+  "en": "Payment",
+  "zh": "付款",
+  "fr": "Paiement"
+ },
+ "ledger.type.Cash": {
+  "en": "Cash withdrawal",
+  "zh": "取现",
+  "fr": "Retrait d’espèces"
+ },
+ "ledger.type.Government": {
+  "en": "Government",
+  "zh": "政府款项",
+  "fr": "Gouvernement"
+ },
+ "ledger.type.Gift": {
+  "en": "Gift",
+  "zh": "赠与",
+  "fr": "Don"
+ },
+ "ledger.type.Lent": {
+  "en": "Lent",
+  "zh": "借出",
+  "fr": "Prêté"
+ },
+ "ledger.type.Repayment": {
+  "en": "Repayment",
+  "zh": "还款",
+  "fr": "Remboursement de prêt"
+ },
+ "ledger.type.Purchase": {
+  "en": "Purchase",
+  "zh": "消费",
+  "fr": "Achat"
+ },
+ "ledger.type.Refund": {
+  "en": "Refund",
+  "zh": "退款",
+  "fr": "Remboursement"
+ },
+ "ledger.type.Cash back": {
+  "en": "Cash back",
+  "zh": "返现",
+  "fr": "Remise en argent"
+ },
+ "ledger.type.Buy": {
+  "en": "Buy",
+  "zh": "买入",
+  "fr": "Achat de titres"
+ },
+ "ledger.type.Sell": {
+  "en": "Sell",
+  "zh": "卖出",
+  "fr": "Vente de titres"
+ },
+ "ledger.type.Dividend": {
+  "en": "Dividend",
+  "zh": "分红",
+  "fr": "Dividende"
+ },
+ "ledger.type.Withholding tax": {
+  "en": "Withholding tax",
+  "zh": "预扣税",
+  "fr": "Retenue d’impôt"
+ },
+ "ledger.type.Currency exchange": {
+  "en": "Currency exchange",
+  "zh": "换汇",
+  "fr": "Opération de change"
  },
  "money.pension_label": {
   "en": "{pension} from {age}",

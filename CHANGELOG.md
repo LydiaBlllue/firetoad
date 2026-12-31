@@ -11,6 +11,10 @@
 - **Importing no longer waits for categories.** Purchases and transfers to categorize are asked on
   the dashboard, beside each of them. Only what stops a file is asked in the import: whose account
   it is, or a balance the file doesn't give. That holds back the one file, not the others.
+- **Accounts lists every account's transactions, not only the bank accounts'.** Pick an account in the
+  list and the table below shows that one: a card's purchases and refunds, a broker's trades,
+  dividends and transfers. Pick it again, or Show all accounts, for all of them. The two buttons that
+  could filter only chequing accounts are gone.
 - **A statement you can't get is marked on its own row**, with Cannot be obtained. An import no
   longer answers that for you: the row stays until the statement is added or marked.
 

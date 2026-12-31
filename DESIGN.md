@@ -510,13 +510,18 @@
   register, not a second set of books**. Under the table, **What no file shows yet** (`GAPS`, from
   Statements in 1.0.6) — **only when there is something in it**: with nothing missing the card is
   not on the page and its name is not in the sidebar (2026-12-06, the maintainer, of a card that said
-  only *Nothing missing*: a wasted place) — and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6;
-  like the card above it, there only when there is a row, so a user with no bank statement
-  sees no search box over an empty table; with one section left on the page the sidebar lists
-  none, a list of one being no list):
-  each typed ledger row — transfers, fees and e-Transfers one row each, newest first, sixty at a
-  time, the year beside a date that is not this year's — with a search that reads the label and
-  the bank's own words, and one pill per account when there is more than one.
+  only *Nothing missing*: a wasted place) — and **the accounts' transactions**
+  (`ACCT_ROWS`, `account_rows.py`; until 2026-12-31 the bank ledgers' rows only, with a pill per
+  account): one row each, newest first, sixty at a time, the year beside a date that is not this
+  year's, with a search that reads the label and the source's own words. **The list is its filter**
+  (the maintainer, 2026-12-31, over a menu of accounts beside the search and over naming the table
+  after the two accounts it had: an account is picked in one place). The account open in the list is
+  the one shown, by name in the table's heading, with *Show all accounts* beside it; pressing the
+  open account again does the same. With none open every account is there and a column says which. A
+  card has its purchases, refunds, fees and cash back; a payment to it is in no file, and shows in
+  the account it was paid from. An account no file has a transaction for says so, with no search box
+  over nothing; money lent is no such account and leaves the table on all of them. With no
+  transaction in any account the card is not on the page.
 - **One account opens beside the list** (the maintainer, 2026-12-06: *where a thing is seen is
   where it is changed*; the window's structure is hers too, a list with the opened thing beside
   it). A click on a row puts that account in a card to the right of the table — its balance, the
