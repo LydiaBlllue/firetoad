@@ -6204,6 +6204,16 @@
   "zh": "{merchant} 已归入{cat}，与 {merchant} 以往的消费一致。",
   "fr": "{merchant} a été classé dans {cat}, comme ses achats précédents."
  },
+ "upd.rec.once_check": {
+  "en": "Every purchase is recorded twice, and no original in the archive folder confirms it: {statements}. Check the purchases against your bank’s records.",
+  "zh": "每笔消费均入账两次、且存档中没有原件可供核对的对账单：{statements}。请与银行记录核对。",
+  "fr": "Chaque achat est inscrit deux fois, et aucun original du dossier archive ne le confirme : {statements}. Vérifiez les achats auprès de votre banque."
+ },
+ "upd.rec.once_fixed": {
+  "en": "Recorded twice by an earlier import, now corrected: {statements}. Spending is {amount} lower.",
+  "zh": "重复入账的对账单已更正：{statements}。支出减少 {amount}。",
+  "fr": "Inscrits deux fois lors d’une importation antérieure, maintenant corrigés : {statements}. Les dépenses diminuent de {amount}."
+ },
  "upd.rec.purchases": {
   "en": "Purchases in {month} come to {amount} against the {everyday} everyday.",
   "zh": "{month}消费合计 {amount}，日常支出额度为 {everyday}。",

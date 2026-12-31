@@ -1050,6 +1050,12 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           answer(it, ch);
         });
         if (it.kind === 'merchant' || it.kind === 'transfer') ps.appendChild(notSure());
+        // a missing statement is added on step 1: the way there, which answers nothing (the answers
+        // given so far are kept, keep()). The first import after the setup has no step 1.
+        if (it.kind === 'statement' && !FIRST) {
+          var b1 = el('button', 'pl big', esc(T.back_step1)); b1.type = 'button'; b1.setAttribute('data-back1', ''); b1.onclick = function(){ press(1); };
+          ps.insertBefore(b1, ps.querySelector('[data-c="Download"]').nextSibling);
+        }
         c.appendChild(ps);
         // AI assist's answer is a suggestion: its button first and marked, and said under the
         // buttons; it is never chosen for the user, and there is no "accept all" (DESIGN.md 6a)

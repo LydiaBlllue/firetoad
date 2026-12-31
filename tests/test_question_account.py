@@ -76,6 +76,14 @@ class TheCardsAccount(unittest.TestCase):
         self.assertEqual(len(said), 1)
         self.assertIn("(it.kind === 'transfer' || it.kind === 'fire')", said[0])
 
+    def test_a_missing_statement_can_be_put_off_or_added_on_step_1(self):
+        gap = {"kind": "statement", "n": 1, "facts": {"kind": "statement", "doc": "Savings ·9032", "from": "2026-06-06", "to": "2026-07-05", "diff": 1}}
+        it = panel.qdata({"items": [gap]}, "zh", self.names, self.ws)["items"][0]
+        self.assertEqual([it["labels"][c] for c in it["choices"]], ["稍后下载", "无法获取"])
+        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
+        self.assertIn("if (it.kind === 'statement' && !FIRST)", page)   # the first import has no step 1
+        self.assertIn("b1.onclick = function(){ press(1); };", page)    # goes there; it is not an answer
+
     def test_a_missing_statements_question_says_its_account_period_and_change(self):
         gap = {"kind": "statement", "source": "Savings ·9032, 2026-06-06 to 2026-07-05",
                "facts": {"kind": "statement", "doc": "Savings ·9032", "from": "2026-06-06", "to": "2026-07-05", "diff": 301.56}}

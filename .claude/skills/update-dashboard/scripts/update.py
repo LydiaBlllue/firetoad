@@ -52,6 +52,7 @@ is missing; nothing can be parsed.
 import argparse
 import time
 import collections
+import copy
 import csv
 import datetime
 import json
@@ -541,6 +542,7 @@ class Plan:
         self.held = []
         self.held_t = {}
         self.statements = []                            # statements.csv rows this run files
+        self.booked = []                                # (account, document, part, closing day) the last file recorded
         self.gaps = []                                  # the gaps as the books will stand
         self.gaps_closed = []                           # open gap questions a late statement answered
         self.unknown = []
@@ -854,6 +856,104 @@ def held_closed(plan, name, acc, upto, what="statement"):
               "h_closed", acct=acc["name"], key=acc["key"], closed_on=acc["closed"], upto=str(upto)[:10])
 
 
+# ---------------------------------------------------------------- one statement, counted once
+# A statement is one account's one period (`<tag>/<closing day>`), and its rows are in the books
+# once. Whether they already are is decided here, for a ledger and a card alike, before a row is
+# planned, against what is on disk and what this same run has planned. The ledgers had their own
+# check and the cards another, which looked at the disk alone: two copies of one card statement
+# in a first import were both recorded (2026-12-30, issue 268).
+cents = lambda v: round(float(v) * 100)
+
+
+def statement_amounts(acc, part):
+    """The amounts a statement puts in the books, in cents: every row of a ledger; of a card, its
+    charges and the rewards it paid. A card's payment is in no book, and a refund is there only
+    once it is matched to its purchase."""
+    if acc.get("ledger"):
+        return sorted(cents(r["amount"]) for r in part["rows"]) if acc.get("stmtTag") else []
+    if not acc.get("spendTag"):
+        return []
+    return sorted(cents(r["amount"]) for r in part["rows"]
+                  if float(r["amount"]) < 0 or REWARD.search(r["description"]))
+
+
+def booked_amounts(ws, plan, acc, end):
+    """The same amounts as the books hold them for the statement closing on `end`: on disk, then
+    planned in this run."""
+    if acc.get("ledger"):
+        tag = f"{acc.get('stmtTag')}/{stamp(end)}"
+        rows = csv_rows(ws.fd(acc["ledger"])) + [dict(zip(LEDGER_COLS, r)) for r in plan.ledger.get(acc["ledger"], [])]
+        return sorted(cents(r["amount"]) for r in rows if r.get("statement") == tag)
+    if not acc.get("spendTag"):
+        return []
+    tagend = f"[{acc['spendTag']}/{stamp(end)}]"
+    mine = lambda rows: [r for r in rows if r["note"].rstrip().endswith(tagend)]
+    spent = csv_rows(ws.fd("spending.csv")) + [dict(zip(SPEND_COLS, r)) for r in plan.spend]
+    paid = csv_rows(ws.fd("rewards.csv")) + [dict(zip(REWARD_COLS, r)) for r in plan.rewards]
+    return sorted([-cents(r["amount"]) for r in mine(spent) if float(r["amount"]) > 0] + [cents(r["amount"]) for r in mine(paid)])
+
+
+def in_books(ws, plan, acc, doc, part, rec, end):
+    """'new', 'same' or 'differs': what the books already hold of this statement. One whose rows
+    are all gone is new, and is recorded again. Amounts are compared, never names: a parser that
+    learns to spell a merchant better has not read another statement. The closing balance is
+    compared as well, for an account that keeps no rows and for a card's credits."""
+    want, have = statement_amounts(acc, part), booked_amounts(ws, plan, acc, end)
+    if doc.get("parser") in ("csv", "ofx"):
+        # a download has no period of its own: csv_fit has compared it row by row
+        return "same" if have else "new"
+    known = next((r for r in statements_now(ws, plan) if rec and (r["account"], r["statement"]) == (rec["account"], rec["statement"])), None)
+    if want and not have or not known and not have:
+        return "new"
+    off = known and None not in (known["closing"], rec["closing"]) and cents(known["closing"]) != cents(rec["closing"])
+    return "differs" if want != have or off else "same"
+
+
+def hold_conflicts(ws, plan, named):
+    """Two files in one import that are the same statement and do not say the same: neither is
+    recorded until the user takes one out. Two that do say the same are one statement."""
+    said = collections.defaultdict(lambda: collections.defaultdict(list))
+    for path, doc in named:
+        if doc.get("parser") in (None, "csv", "ofx", "paystub"):
+            continue
+        try:
+            res = parse_once(path, doc["parser"], doc.get("csv"))
+        except Exception:                     # unreadable is said where it is filed, not here
+            continue
+        for part in (res.get("accounts") or [res]) if res["reconcile"]["ok"] else []:
+            acc = ws.account_for(doc, part.get("account"))
+            rec = statement_record(ws, acc, doc, part) if acc else None
+            if rec:
+                what = (rec["from"], rec["opening"], rec["closing"], tuple((r["date"], cents(r["amount"]), r["description"]) for r in part["rows"]))
+                said[rec["account"], rec["statement"]][what].append((os.path.basename(path), doc, rec["to"]))
+    for versions in said.values():
+        files = [f for v in versions.values() for f in v] if len(versions) > 1 else []
+        for name, doc, upto in files:
+            others = ", ".join(n for n, _, _ in files if n != name)
+            plan.hold(name, f"{name} and {others} are both the {ws.doc_name(doc)} statement to {short(iso_to_date(upto))}, "
+                            f"and their entries differ. Remove the wrong one, then import again.",
+                      "h_conflict", doc=ws.doc_name(doc), upto=upto, others=others)
+
+
+def plan_checked(ws, plan, path, doc):
+    """plan_statement on a copy of the plan, kept only when the books would then hold exactly the
+    rows the statement has. Its rows add up to the totals it prints (each parser reconciles
+    them), so the books do too. A file that comes out otherwise is held, and nothing of it stays."""
+    trial = copy.deepcopy(plan)
+    trial.booked = []
+    plan_statement(ws, trial, path, doc)
+    for acc, pdoc, part, end in trial.booked:
+        want, got = statement_amounts(acc, part), booked_amounts(ws, trial, acc, end)
+        if want != got:
+            name = os.path.basename(path)
+            plan.hold(name, f"the {ws.doc_name(pdoc)} statement to {short(end)} has {len(want)} entries adding up to {sum(want) / 100:,.2f}, "
+                            f"and {len(got)} adding up to {sum(got) / 100:,.2f} would be recorded; {name} was not imported",
+                      "h_total", doc=ws.doc_name(pdoc), upto=end.isoformat(), n=len(want), total=f"{abs(sum(want)) / 100:,.2f}",
+                      m=len(got), got=f"{abs(sum(got)) / 100:,.2f}")
+            return
+    plan.__dict__.update(trial.__dict__)
+
+
 def plan_statement(ws, plan, path, doc):
     name = os.path.basename(path)
     res = None
@@ -890,7 +990,8 @@ def plan_statement(ws, plan, path, doc):
     # does not is held with its reason, alone: its account's other statements, every other
     # account and every other file go on (1.4.0, R2 and R5). Decided before any row of it is
     # planned, so a held file leaves nothing behind.
-    recs, before = {}, set()                       # before: the parts statements.csv already has
+    recs, before, state = {}, set(), {}            # before: the parts statements.csv already has
+    copied = False                                 # the same statement is in this import already
     for part in parts:
         acc = ws.account_for(doc, part.get("account"))
         # A statement that runs past the day its account was closed is held (held_closed). One
@@ -900,8 +1001,17 @@ def plan_statement(ws, plan, path, doc):
             held_closed(plan, name, acc, part["period"]["to"])
             return
         rec = statement_record(ws, acc, doc, part) if acc else None
+        if acc:
+            p_end = iso_to_date(part["period"]["to"])
+            state[id(part)] = in_books(ws, plan, acc, doc, part, rec, p_end)
+            if state[id(part)] == "differs":
+                plan.hold(name, f"the {ws.doc_name(doc)} statement to {short(p_end)} is already recorded, and {name} does not match "
+                                f"the recorded entries; nothing was changed. Remove {name} to keep what is recorded",
+                          "h_differs", doc=ws.doc_name(doc), upto=p_end.isoformat())
+                return
         if rec is None:
             continue
+        copied = copied or any((r["account"], r["statement"]) == (rec["account"], rec["statement"]) for r in plan.statements)
         plan.statements.extend(unrecorded(ws, plan, acc))
         books = statements_now(ws, plan)
         if any(r["account"] == rec["account"] and r["statement"] == rec["statement"] for r in books):
@@ -948,17 +1058,18 @@ def plan_statement(ws, plan, path, doc):
             into = "spending.csv" if acc.get("side") == "liability" else (acc.get("ledger") or "banks.json")
         p_end = iso_to_date(part["period"]["to"])
         month = p_end.strftime("%Y-%m")
-        if into == "spending.csv":
-            n = plan_card(ws, plan, acc, pdoc, part, p_end)
+        if into != "banks.json" and state[id(part)] == "same":
+            plan.judge(f"The {ws.doc_name(pdoc)} statement to {short(p_end)} was already in the books; nothing was written twice.",
+                       "upd.rec.j_already", doc=ws.doc_name(pdoc), upto=p_end.isoformat())
+        elif into == "spending.csv":
+            plan_card(ws, plan, acc, pdoc, part, p_end)
             charged = (part.get("totals") or {}).get("interest")
             if charged is not None:
                 plan.interest.append([p_end.isoformat(), acc["key"], f"{acc.get('spendTag') or tag}/{stamp(p_end)}", f"{charged:.2f}"])
-        elif into == "banks.json":
-            n = 0
-        else:
-            n = plan_ledger(ws, plan, acc, pdoc, part, p_end)
-            if n is None:
-                continue                      # the chain does not follow: nothing from this part
+        elif into != "banks.json":
+            plan_ledger(ws, plan, acc, pdoc, part, p_end)
+        if state[id(part)] == "new" and into != "banks.json" and doc.get("parser") not in ("csv", "ofx"):
+            plan.booked.append((acc, pdoc, part, p_end))
         if id(part) in recs:
             plan.statements.append(recs[id(part)])
         closing = part.get("closing")
@@ -967,10 +1078,10 @@ def plan_statement(ws, plan, path, doc):
         plan.filed[pdoc["key"]].add(month)
         filed_any = True
         # a statement imported before is counted apart, so the look does not say it adds one
-        # (2026-12-19: two dropped again were "2 statements" to add); its rows are still matched
-        # one by one, and any a ledger lost since comes back
-        again = redrop or id(part) in before
-        plan.counts["statements_again" if again else "statements"] += 1
+        # (2026-12-19: two dropped again were "2 statements" to add), and a second copy in this
+        # import apart from both; one whose rows are gone from the books comes back (in_books)
+        again = redrop or id(part) in before or state[id(part)] == "same"
+        plan.counts["statements_copy" if copied else "statements_again" if again else "statements"] += 1
         plan.file(f"{ws.doc_name(pdoc)} statement to {short(p_end)}" + (" (again)" if again else ""),
                   "upd.rec.f_statement_again" if again else "upd.rec.f_statement", doc=ws.doc_name(pdoc), upto=p_end.isoformat())
         plan.reach = max(plan.reach, p_end.isoformat())
@@ -1052,9 +1163,21 @@ def csv_fit_part(ws, plan, doc, acc, res):
     rows = res["rows"]
     if acc.get("spendTag") and (acc.get("side") == "liability" or doc.get("into") == "spending.csv"):
         tag = f"[{acc.get('spendTag')}/"
-        seen = {(r["date"], r["amount"], r["note"].rsplit(" [", 1)[0].strip())
-                for r in csv_rows(ws.fd("spending.csv")) if tag in r.get("note", "")}
-        keep = [r for r in rows if (r["date"], f"{-r['amount']:.2f}", r["description"].strip()) not in seen]
+        # what the books hold and what an earlier download in this import adds; each row answers
+        # for one, so two alike purchases with one of them recorded leave the other to record
+        seen = collections.Counter(
+            (r["date"], cents(r["amount"]), r["note"].rsplit(" [", 1)[0].strip())
+            for r in csv_rows(ws.fd("spending.csv")) + [dict(zip(SPEND_COLS, x)) for x in plan.spend] if tag in r.get("note", ""))
+        # cash back is in rewards.csv, money in where a purchase is money out
+        seen.update((r["date"], -cents(r["amount"]), r["note"].rsplit(" [", 1)[0].strip())
+                    for r in csv_rows(ws.fd("rewards.csv")) + [dict(zip(REWARD_COLS, x)) for x in plan.rewards] if tag in r.get("note", ""))
+        keep = []
+        for r in rows:
+            k = (r["date"], -cents(r["amount"]), r["description"].strip())
+            if seen[k] > 0:
+                seen[k] -= 1
+            else:
+                keep.append(r)
     elif not acc.get("ledger"):
         # A balance-only account keeps no rows: what it holds as of its date already counts every
         # row up to then, so only what came after can move it.
@@ -1201,10 +1324,6 @@ def plan_ledger(ws, plan, acc, doc, part, end):
     # the ledger as it will stand: what is on disk, then what an earlier statement in this batch adds
     existing = csv_rows(ws.fd(ledger)) + [dict(zip(LEDGER_COLS, r)) for r in plan.ledger.get(ledger, [])]
     tag = f"{acc['stmtTag']}/{stamp(end)}"
-    if any(r.get("statement") == tag for r in existing):
-        plan.judge(f"The {ws.doc_name(doc)} statement to {short(end)} was already in the books; nothing was written twice.",
-                   "upd.rec.j_already", doc=ws.doc_name(doc), upto=end.isoformat())
-        return 0
     rows = part["rows"]
     if not rows:
         return 0
@@ -1297,10 +1416,6 @@ def spent_of(ws, plan, table, t, desc, when, src):
 def plan_card(ws, plan, acc, doc, part, end):
     existing = csv_rows(ws.fd("spending.csv"))
     tagend = f"[{acc['spendTag']}/{stamp(end)}]"
-    if any(r["note"].rstrip().endswith(tagend) for r in existing + csv_rows(ws.fd("rewards.csv"))):
-        plan.judge(f"The {ws.doc_name(doc)} statement to {short(end)} was already in the books; nothing was written twice.",
-                   "upd.rec.j_already", doc=ws.doc_name(doc), upto=end.isoformat())
-        return 0
     table = {e["match"]: e for e in ws.merchants.get("merchants", [])}
     src = f"{ws.doc_name(doc)} statement to {short(end)}"
     n = 0
@@ -2022,13 +2137,16 @@ def _import(root, write, hand, balance, say, leave_unnamed=False, answers=None, 
 
     try:
         named = sorted(classify_inbox(ws, plan), key=lambda pd: statement_order(plan, *pd))
+        hold_conflicts(ws, plan, named)
         for path, doc in named:
+            if any(n == os.path.basename(path) for n, _ in plan.held):
+                continue
             if doc.get("parser") == "paystub":
                 plan_paystub(ws, plan, path, doc)
             elif doc.get("parser") or (doc.get("into") or "").endswith(".csv") and doc.get("into") != "friend_ledger.csv" \
                     and not identify.export_of(doc) and not doc.get("counterparty") \
                     or doc.get("into") == "banks.json":
-                plan_statement(ws, plan, path, doc)
+                plan_checked(ws, plan, path, doc)
             else:
                 plan_export(ws, plan, path, doc)
     except ParserUnavailable as e:

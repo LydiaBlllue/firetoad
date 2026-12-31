@@ -12,10 +12,20 @@
   says refunds once. Settings rows whose name says it all have no line under them, and About shows
   "Software Update ›" only when there is a new version. In-page links end in › and links that
   leave the app in ↗. DESIGN.md §5b gains the rule: one thing is said once.
+- **A card statement is no longer counted twice.** When two downloads of the same card statement
+  were added in one import, every purchase on it was recorded twice, and the months it covers showed too much spending. A statement is now recorded
+  once, however many copies are added. Two files for the same period with different entries wait for
+  you to remove the wrong one, and so does a statement that differs from what is already recorded.
+  Before a statement is saved, its entries are checked against its totals.
+- **Statements already counted twice are corrected when the app updates** (findata schema 31). Each
+  is read again from your archive folder and the second copy is taken out; Home says which
+  statements changed and by how much. A purchase your bank printed twice stays. If the original is
+  gone, nothing is changed and Home asks you to check the statement. Net worth was not affected.
 - **The question about a missing statement no longer says the money went out.** Under it stood "Out
   of your" and the account, also when the money had come in, with the dates written 2026-06-06. The
   question itself already names the account, the period and the change, so that line is gone, and so
-  is "Until you answer, it counts as I'll download it".
+  is "Until you answer, it counts as I'll download it". A new button beside the answers goes back to
+  step 1, where the statement can be added; the answers already given are kept.
 
 ## 1.13.0 — 2026-12-30
 

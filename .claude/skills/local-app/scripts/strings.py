@@ -148,6 +148,8 @@ S = {
     "c_statements_many": {"en": "{n} statements", "zh": "{n} 份对账单", "fr": "{n} relevés"},
     "c_statements_again_one": {"en": "{n} statement imported before, nothing recorded twice", "zh": "{n} 份已导入过的对账单，不会重复记账", "fr": "{n} relevé déjà importé, rien d’inscrit deux fois"},
     "c_statements_again_many": {"en": "{n} statements imported before, nothing recorded twice", "zh": "{n} 份已导入过的对账单，不会重复记账", "fr": "{n} relevés déjà importés, rien d’inscrit deux fois"},
+    "c_statements_copy_one": {"en": "{n} second copy of a statement, nothing recorded twice", "zh": "{n} 份重复的对账单，不会重复记账", "fr": "{n} copie d’un même relevé, rien d’inscrit deux fois"},
+    "c_statements_copy_many": {"en": "{n} second copies of statements, nothing recorded twice", "zh": "{n} 份重复的对账单，不会重复记账", "fr": "{n} copies de mêmes relevés, rien d’inscrit deux fois"},
     "c_ledger rows": {"en": "{n} account rows", "zh": "{n} 行账户流水", "fr": "{n} lignes de compte"},
     "c_purchases": {"en": "{n} purchases", "zh": "{n} 笔消费", "fr": "{n} achats"},
     "c_refunds_one": {"en": "{n} refund", "zh": "{n} 笔退款", "fr": "{n} remboursement"},
@@ -192,7 +194,7 @@ S = {
     "qs_merchant": {"en": "{merchant} — the first time it appears. Which category?", "zh": "{merchant}：首次出现，属于哪一类？", "fr": "{merchant} — première apparition. Quelle catégorie ?"},
     "qs_merchant_starter": {"en": "{merchant} — the first time it appears; a known chain, filed as {cat}.", "zh": "{merchant}：首次出现；为常见连锁商户，暂归为 {cat}。", "fr": "{merchant} — première apparition ; chaîne connue, classée dans {cat}."},
     "qs_statement": {"en": "{doc}: no statement from {from} to {to} ({diff} moved with no detail). Download it, or say it cannot be had.", "zh": "{doc}缺少 {from} 至 {to} 的对账单（期间净变动 {diff}，无交易明细）。请下载补齐，或确认无法取得。", "fr": "{doc} : aucun relevé entre {from} et {to} (variation de {diff} sans détail). Téléchargez-le, ou indiquez qu’il est impossible à obtenir."},
-    "opt_Download": {"en": "I'll download it", "zh": "前往下载", "fr": "Je vais le télécharger"}, "opt_Unavailable": {"en": "Can't get it", "zh": "无法获取", "fr": "Impossible de l’obtenir"},
+    "opt_Download": {"en": "I'll download it", "zh": "稍后下载", "fr": "Je vais le télécharger"}, "opt_Unavailable": {"en": "Can't get it", "zh": "无法获取", "fr": "Impossible de l’obtenir"},
     # pay held to the plan after the setup (pay.drift, 2026-12-10): asked only when it changed
     "qs_pay_changed": {"en": "Pay from {payer} went from {old} to {new}. Has it changed?",
                        "zh": "{payer} 的工资由 {old} 变为 {new}，工资是否已调整？",
@@ -345,7 +347,7 @@ S = {
                          "fr": "Importation faite. Il manque encore {n} élément."},
     "done_short_h_many": {"en": "Imported. {n} things are still missing.", "zh": "导入已完成，尚缺 {n} 项。",
                           "fr": "Importation faite. Il manque encore {n} éléments."},
-    "done_short_back": {"en": "Back to step 1", "zh": "回到第 1 步", "fr": "Retour à l’étape 1"},
+    "back_step1": {"en": "Back to step 1", "zh": "返回第 1 步", "fr": "Retour à l’étape 1"},
     "done_run": {"en": "You have kept it up to date {n} months in a row.", "zh": "已连续 {n} 个月按时更新。",
                  "fr": "Vous tenez vos comptes à jour depuis {n} mois consécutifs."},
     "month_names": {"en": "January,February,March,April,May,June,July,August,September,October,November,December",
@@ -480,6 +482,16 @@ HOLD = {
                    "zh": "{doc}截至{upto}的对账单与相邻对账单衔接不上（{closed_on}余额 {closed}，{opened_on}余额 {opened}）。请核对文件后重新上传。", "fr": "Le relevé {doc} au {upto} ne fait pas suite au relevé voisin ({closed} le {closed_on}, puis {opened} le {opened_on}). Vérifiez le fichier, puis ajoutez-le de nouveau."},
     "h_overlap": {"en": "The {doc} statement to {upto} covers {from} to {to}, part of which is already recorded ({other_from} to {other_to}).",
                   "zh": "{doc}截至{upto}的对账单期间为{from}至{to}，与已记录的期间（{other_from}至{other_to}）重叠。", "fr": "Le relevé {doc} au {upto} couvre la période du {from} au {to}, dont une partie est déjà enregistrée (du {other_from} au {other_to})."},
+    # one statement, counted once (update.py in_books, hold_conflicts, plan_checked)
+    "h_conflict": {"en": "{file} and {others} are both the {doc} statement to {upto}, but their entries differ. Remove the wrong file, then import again.",
+                   "zh": "{file} 与 {others} 均为 {doc} 截至{upto}的对账单，但交易明细不一致。请移除有误的文件后重新导入。",
+                   "fr": "{file} et {others} sont tous deux le relevé {doc} au {upto}, mais leurs opérations diffèrent. Retirez le mauvais fichier, puis relancez l’importation."},
+    "h_differs": {"en": "The {doc} statement to {upto} is already recorded, and {file} does not match the recorded entries. The recorded entries are unchanged. To keep them, remove {file}.",
+                  "zh": "{doc} 截至{upto}的对账单已入账，{file} 与已入账的明细不一致。已入账的明细未作更改；如需保留，请移除 {file}。",
+                  "fr": "Le relevé {doc} au {upto} est déjà comptabilisé, et {file} ne correspond pas aux opérations inscrites. Les opérations inscrites sont inchangées. Pour les conserver, retirez {file}."},
+    "h_total": {"en": "The {doc} statement to {upto} has {n} entries adding up to {total}, but {m} adding up to {got} would be recorded. {file} was not imported.",
+                "zh": "{doc} 截至{upto}的对账单共 {n} 笔、合计 {total}，待入账为 {m} 笔、合计 {got}，两者不符。{file} 未导入。",
+                "fr": "Le relevé {doc} au {upto} compte {n} opérations totalisant {total}, mais {m} totalisant {got} seraient inscrites. {file} n’a pas été importé."},
     "h_hand_sum": {"en": "{doc}: the transcription does not add up to the statement's totals. Check it, then add it again.",
                    "zh": "{doc}：转录内容与对账单合计不符。请核对后重新上传。", "fr": "{doc} : la transcription ne correspond pas aux totaux du relevé. Vérifiez-la, puis ajoutez-la de nouveau."},
     "h_hand_shape": {"en": "The transcription of this file is not in a form the import can read.", "zh": "转录格式无法读取。", "fr": "La transcription de ce fichier n’est pas dans un format lisible par l’importation."},
@@ -619,7 +631,7 @@ JS_KEYS = ("open_dash", "r_dry_h", "r_done_h", "r_files", "r_none_read", "r_coun
         "r_held", "r_gaps", *HOLD, "held_reopen", "file_remove", "file_removing", "file_busy", "file_not_removed",
         "r_raw",
         "q_paid_to", "q_skip", "q_left", "q_cards_done", "q_more", "q_brand", "q_of", "q_next", "q_done_n", "unanswered_keep", "own_account", "spent_it", "lent_it", "lent_to", "lent_ph", "lent_save", "lent_need", "spent_on", "save_answers", "go", "dry_hint",
-        "q_undo_card",
+        "q_undo_card", "back_step1",
         "q_sorted", "q_line", "q_to_line", "q_lookup", "q_lookup_tip", "q_when", "q_each", "q_more_n", "q_same_days", "q_same_day_acct",
         "q_nothing_else", "q_match", "q_every_week", "q_every_2weeks", "q_every_month", "q_on_weekday", "q_same_amount", "q_about",
         "q_month_start", "q_month_end", "q_weekdays", "q_unsure", "q_one_answer", "q_group_out", "q_group_in", "q_enough_h", "q_enough_p",
@@ -636,7 +648,7 @@ JS_KEYS = ("open_dash", "r_dry_h", "r_done_h", "r_files", "r_none_read", "r_coun
         "attach_running", "attach_done", "attach_done_none", "attach_later", "attach_added", "attach_next",
         "q_pay_stub_next", "save")
 JS_KEYS += ("attach_new_running", "fmt_running", "bal_go0", "q_same_day_acct_na")
-JS_KEYS += ("src_again", "src_to_again", "c_statements_again")
+JS_KEYS += ("src_again", "src_to_again", "c_statements_again", "c_statements_copy")
 JS_KEYS += ("list_sep", "comma", "sentence_gap", "label_colon", "date_md", "date_wd", "src_to", "src_to2", "date_day_1",
          *(f"month_{i}" for i in range(1, 13)))
 
