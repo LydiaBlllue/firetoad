@@ -354,17 +354,24 @@ ANSWERS = {"changed": ("Stub", "Typed", "Once"), "new": ("Stub", "Typed", "Once"
 DEFAULT = {"changed": "Once", "new": "Once", "stopped": "Still"}
 
 
+def stub_is(entry, stub):
+    """Whether a stub is this payer's: the deposit is its net, to the cent."""
+    return entry.get("per") is not None and abs(float(entry["per"]) - float(stub["net"])) <= 0.01
+
+
 def stub_for(entries, stub):
-    """The plan's `pay` with a stub that arrived in an import written in: on the entry whose
-    deposit is the stub's net, to the cent. The list unchanged when none is."""
+    """The plan's `pay` with a stub that arrived in an import written in: on the entry it is the
+    stub of (stub_is). The list unchanged when none is."""
     out = [dict(e) for e in entries or []]
     for e in out:
-        if e.get("per") is not None and abs(float(e["per"]) - float(stub["net"])) <= 0.01:
+        if stub_is(e, stub):
             for p in PARTS:
                 e[p] = stub.get(p)
             e["from"] = stub.get("from")
+            e.pop("typed", None)                     # the parts are the stub's now, not the user's typing
             if stub.get("every") in EVERY:
                 e["every"] = stub["every"]
+            e["monthly"] = monthly(e["per"], e.get("every"))
             break
     return out
 

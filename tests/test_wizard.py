@@ -30,6 +30,39 @@ class Goal(unittest.TestCase):
             self.assertEqual(self.fire(g), {"goal": False, "asked": "2026-11-12", "skipped": True})
 
 
+class PlanningSpend(unittest.TestCase):
+    """Asked only after a yes: the draft's estimate is nobody's word (issue 231)."""
+    def test_skipped_it_is_not_written(self):
+        draft = {"accounts": [], "plan": {"planBase": 1100, "everyday": 1500}}
+        self.assertNotIn("planBase", wizard.merge(draft, {"goal": "skip", "money": {"everyday": 1500}}, "2026-12-18")["plan"])
+        self.assertNotIn("planBase", wizard.merge(draft, {"goal": "no", "money": {"planBase": 1100}}, "2026-12-18")["plan"])
+        self.assertEqual(wizard.merge(draft, {"goal": "yes", "money": {"planBase": 3200}}, "2026-12-18")["plan"]["planBase"], 3200)
+
+
+class ImportDay(unittest.TestCase):
+    """The same files give the same day through either door (issue 232)."""
+    def test_it_is_the_day_after_the_last_statement_closes(self):
+        draft = {"accounts": [{"doc": {"closes": 5}}, {"doc": {"closes": 20}}, {"doc": {"closes": "any time"}}, {}], "importDay": 1}
+        self.assertEqual(wizard.merge(draft, {"goal": "no"}, "2026-12-18")["importDay"], 21)
+        self.assertEqual(wizard.screens(draft, "2026-12-18")["day"]["suggest"], 21)
+        self.assertEqual(wizard.merge(draft, {"goal": "no", "importDay": 9}, "2026-12-18")["importDay"], 9)
+        self.assertEqual(wizard.merge({"accounts": []}, {"goal": "no"}, "2026-12-18")["importDay"], 1)
+
+
+class NeverImported(unittest.TestCase):
+    """A file with nothing in it to import goes to the Trash with the first import: it is not
+    promised to the monthly import as one to name (issue 224)."""
+    def test_it_is_told_apart_from_one_to_name(self):
+        import propose
+        with tempfile.TemporaryDirectory() as d:
+            box = os.path.join(d, "inbox"); os.makedirs(box)
+            with open(os.path.join(box, "notes.csv"), "w", encoding="utf-8") as fh:
+                fh.write("a,b\n1,2\n")
+            draft = propose.run(d, say=None)["draft"]
+        self.assertEqual([(x["file"], x["what"]) for x in draft["_told"]], [("notes.csv", "never")])
+        self.assertEqual([x for x in wizard.screens(draft, "2026-12-18")["later"] if x["id"] == "files"], [])
+
+
 class NotMine(unittest.TestCase):
     """An account on a broker's export can be said to be someone else's money: it goes to
     notOwned and stays in the draft, so the export's document survives (scaffold.py drops it)."""

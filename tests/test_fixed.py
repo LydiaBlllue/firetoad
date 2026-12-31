@@ -26,6 +26,15 @@ class TheDeclaredPayment(unittest.TestCase):
         self.assertEqual(fixed.mark([row("2026-01-01", 1460)], [RENT], GROUPS), {0})
         self.assertEqual(fixed.mark([row("2026-01-01", 1480)], [RENT], GROUPS), set())
 
+    def test_a_loan_paid_every_two_weeks_or_every_week(self):
+        # issue 110: 1,000 every two weeks is 2,167 a month, and no month holds 2,167
+        loan = {"kind": "committed", "name": "Loan", "amount": 2167}
+        three = [row(f"2026-01-{d:02d}", 1000, note="LOAN CO") for d in (2, 16, 30)]
+        rows = three + [row("2026-02-13", 1000, note="LOAN CO"), row("2026-02-27", 1000, note="LOAN CO"), row("2026-02-03", 1000, note="A SHOP")]
+        self.assertEqual(fixed.mark(rows, [loan], GROUPS), {0, 1, 2, 3, 4})
+        self.assertEqual(fixed.in_parts([500] * 4, 2167), [0, 1, 2, 3])        # 500 every week
+        self.assertEqual(fixed.in_parts([1000, 40], 2167), [])                 # one of them is not a rhythm
+
     def test_a_bill_taken_in_two_debits_by_one_payee(self):
         rows = [row("2026-01-02", 700, note="LANDLORD CO"), row("2026-01-15", 750, note="LANDLORD CO"),
                 row("2026-01-15", 750, "Grocery", "SHOP")]

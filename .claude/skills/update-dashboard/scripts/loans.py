@@ -30,13 +30,40 @@ def is_loan(a):
     return a.get("role") == "owed"
 
 
-def names_of(loan):
-    return [n for n in (_norm(x) for x in [loan.get("name")] + list(loan.get("names") or [])) if n]
+# scripts written without spaces between words: there is no word to match whole
+_UNSPACED = re.compile(r"[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]")
+LONG = 6      # letters: a name this long is not found inside another by chance
+
+
+def _words(s):
+    # "InteracE-TransferFromLI" is words too: some banks print them run together
+    return [w for w in re.split(r"[\W_]+", re.sub(r"([a-z])([A-Z])", r"\1 \2", s or "").upper()) if w]
+
+
+def named_in(loan, text):
+    """Whether a statement's words name the borrower: one of the loan's names is there as a whole
+    word or a run of them, so Li is not found in LINDA (issue 186). A name in a script without spaces, or
+    a long one in words the bank ran together, is looked for anywhere in the text."""
+    words, run_on = _words(text), _norm(text)
+    for x in [loan.get("name")] + list(loan.get("names") or []):
+        n = _norm(x)
+        if not n:
+            continue
+        if (_UNSPACED.search(n) or len(n) >= LONG) and n in run_on:
+            return True
+        for i in range(len(words)):
+            got = ""
+            for w in words[i:]:
+                got += w
+                if len(got) >= len(n):
+                    break
+            if got == n:
+                return True
+    return False
 
 
 def names_row(loan, row):
-    text = _norm(row.get("description")) + "|" + _norm(row.get("label"))
-    return any(n in text for n in names_of(loan))
+    return named_in(loan, row.get("description")) or named_in(loan, row.get("label"))
 
 
 def outstanding(loan, ledgers):

@@ -1069,6 +1069,7 @@ const rateLine = c => { const r = rateOf(c, TODAY); return r ? T("cur.rate_item"
 // net of non-resident withholding tax; and the deposits the broker actually received.
 let WSINC = [];
 let WSDEP = [];
+let ACTS_TO = null;     // the last day the broker's transactions reach; null with none imported
 // Import day: the day of the month the user drops everything into inbox/. Sources that have no
 // statement cycle (the broker exports, a balance abroad typed in) become "owed" on this day.
 // It is a constant because it used to be three separate literals — two magic numbers and one
@@ -1943,8 +1944,10 @@ function renderHome(){
   const invested = INVEST.portfolio;   // every account held to grow, the foreign funds included; 0 until the first holdings export
   // Four questions, one per section: is the money growing, how far along, did this month's rule
   // hold, and what the month cost. Net worth is the header line; "reach" is the table.
-  const dep = (WSDEP||[]).slice(-1)[0] || null;
   const curYM = TODAY.slice(0,7);
+  // With the broker's transactions here and no deposit among them, nothing has arrived, in the
+  // month they reach: that is 0. With none of them here, what arrived is not known (issue 230).
+  const dep = (WSDEP||[]).slice(-1)[0] || (ACTS_TO && !unset("invest") ? {ym: ACTS_TO.slice(0,7), amt: 0} : null);
   const gross = NWPARTS.reduce((a,r) => a + r.v, 0);
   const grow = NWPARTS.find(r => r.role === "grow") || {by: []};
   const partTerm = r => term(r.role === "buffer" && r.k !== "Cash" ? "cash_abroad" : ROLE_TERM[r.role], T(r.t || r.k));
@@ -1970,12 +1973,13 @@ function renderHome(){
         // the second number is the smaller grey one, in either language's order of words
         : dep && dep.amt >= FUNDS.plan.invest - 0.5 ? numx(fmt(dep.amt), [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum"))
         : dep ? numx(T("home.inv_value", {amount: "\u0000", planned: fmt(FUNDS.plan.invest)}).split("\u0000").map((p, i) => i ? ' <span class="cap-v">'+p.trim()+'</span>' : p+fmt(dep.amt)).join(""),
-            [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum")) : "\u2014",
+            [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum")) : T("home.inv_unseen"),
       // judged by what arrived, not by how many transfers were exactly half the plan (1.0.7: more than the
       // plan arrived and the page still said "No transfer arrived yet")
       dep && !unset("invest") ? (dep.amt >= FUNDS.plan.invest - 0.5
           ? (dep.amt > FUNDS.plan.invest + 0.5 ? T("home.inv_all_arrived_more", {amount: fmt(dep.amt - FUNDS.plan.invest)}) : T("home.inv_all_arrived"))
-          : dep.amt > 0.5 ? T("home.inv_still_to_arrive", {amount: fmt(FUNDS.plan.invest - dep.amt)}) : T("home.inv_none_arrived")) : ""),
+          : dep.amt > 0.5 ? T("home.inv_still_to_arrive", {amount: fmt(FUNDS.plan.invest - dep.amt)}) : T("home.inv_none_arrived"))
+        : !dep && !unset("invest") ? TB("home.inv_needs_file") : "", {text: !dep && !unset("invest")}),
     // The month's whole spending, not the everyday amount (2026-11-03, the maintainer): Home says what
     // the month cost, and what is left of Everyday is This month's to say. The month is today's
     // when it has a purchase yet, otherwise the newest one the statements reach.
@@ -5232,6 +5236,7 @@ function refreshData(d){
   TODAY = d.TODAY;
   USUAL = d.USUAL;
   WSDEP = d.WSDEP;
+  ACTS_TO = d.ACTS_TO;
   WSINC = d.WSINC;
   const st = readState(); Object.keys(ST).forEach(k => delete ST[k]); Object.assign(ST, st);
   AGAIN.forEach(fn => fn());

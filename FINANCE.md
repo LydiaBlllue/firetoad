@@ -205,7 +205,7 @@ Every row of spending is in exactly one part, so the parts always sum to the mon
 
 | part | what is in it | measured against |
 |---|---|---|
-| committed | the payments the user declared: each `committed` flow's payment that month (`fixed.py`) | the `committed` flows |
+| committed | the payments the user declared: each `committed` flow's payment that month, or its payments when it is paid every week or every two weeks (`fixed.py`) | the `committed` flows |
 | everyday | everything else spent, whatever its category — a phone bill included | the `everyday` flow |
 
 **Fixed costs are only what the user declared** (1.0.7). A category says what a
@@ -300,7 +300,9 @@ comparisons, since its money in and out was never in them.
 A bank's download into a ledger (CSV or OFX) leaves a row too, for the rows it adds: from its
 first new row to its last, the balance before the first and after the last. It is compared like
 a statement, so a statement, then a download, then a statement is continuous when the balances
-meet. A card's download leaves none: it prints no balance that belongs to a day. Ledger rows
+meet. An OFX file is named and dated by the last day it covers (its `DTEND`), which is its
+balance's day; the row still ends on its last transaction, since a statement may begin before that
+day. A card's download leaves none: it prints no balance that belongs to a day. Ledger rows
 with no `statements.csv` row are worked out from the rows when the next statement of that account
 arrives, so a neighbour is never missed. A ledger row dated outside its statement's period is an
 error (D32).
@@ -583,7 +585,8 @@ order.
   is set aside on one account is more than it holds.
 - **A committed flow is declared, not observed.** D21 matches each one paid today against the
   ledgers the way the investing transfers are matched against the broker's activities — a
-  payment of that size in the two whole months before the newest ledger date — and reports an
+  payment of that size in the two whole months before the newest ledger date, or one paid every
+  week or every two weeks that comes to it over a year (`fixed.in_parts`) — and reports an
   unmatched one.
 
 ### 8c. What is deliberately simplified

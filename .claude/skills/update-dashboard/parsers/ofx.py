@@ -118,11 +118,15 @@ def parse(path):
             run = round(run - r["amount"], 2)
         opening = run
         kind_name = "Credit card" if kind == "card" else KINDS.get((_val(b, "ACCTTYPE") or "").upper(), "Chequing")
+        # The days the bank says the download covers, its rows inside them; it ends no later than
+        # the day its balance is of. Until issue 222 it ended on the last transaction, so a month that
+        # ended quietly was filed days short of its own balance.
         start, end = _val(b, "DTSTART"), _val(b, "DTEND")
+        start, end = _date(start) if start else asof, min(_date(end), asof) if end else asof
+        days = [r["date"] for r in rows]
         parts.append({
             "parser": "ofx", "file": path, "account": acct, "kind": kind_name, "cur": _val(b, "CURDEF") or "CAD",
-            "period": {"from": rows[0]["date"] if rows else (_date(start) if start else asof),
-                       "to": rows[-1]["date"] if rows else asof},
+            "period": {"from": min(days + [start, end]), "to": max(days + [end])},
             "asof": asof, "opening": opening, "closing": bal, "rows": rows, "totals": {},
             "product": None, "holder": None,
             "reconcile": {"rule": "the bank's balance less every transaction is the balance before the first",

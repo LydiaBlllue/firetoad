@@ -56,14 +56,17 @@ class Edges(unittest.TestCase):
         r = loans.outstanding(loan, [row("2026-02-01", "ANYONE", 1, "Repayment")])
         self.assertEqual(r["owed"], 1)
 
-    @unittest.expectedFailure
     def test_a_short_name_does_not_match_inside_a_longer_one(self):
-        # Known gap (2026-11-05): matching is by substring, so a two-letter borrower name is found
-        # inside an unrelated payer's name. Every real loan today has a long name; this pins the
-        # gap until matching is by word boundary.
         loan = {"role": "owed", "name": "Li", "agreed": {"amount": 100, "asof": "2026-01-01"}}
         r = loans.outstanding(loan, [row("2026-02-01", "e-Transfer LINDA HOLM", 50, "Repayment")])
         self.assertEqual(r["owed"], 100)
+        for desc in ("e-Transfer LI", "INTERACe-TransferFromLi", "e-Transfer received A LI CA2Kx7Q"):
+            self.assertEqual(loans.outstanding(loan, [row("2026-02-01", desc, 50, "Repayment")])["owed"], 50, desc)
+
+    def test_a_full_name_the_bank_prints_without_spaces_is_found(self):
+        loan = {"role": "owed", "name": "Sam Lee", "agreed": {"amount": 100, "asof": "2026-01-01"}}
+        for desc in ("INTERACETRNSFRSAMLEE", "e-Transfer SAM LEE", "e-Transfer Sam-Lee"):
+            self.assertEqual(loans.outstanding(loan, [row("2026-02-01", desc, 50, "Repayment")])["owed"], 50, desc)
 
 
 if __name__ == "__main__":

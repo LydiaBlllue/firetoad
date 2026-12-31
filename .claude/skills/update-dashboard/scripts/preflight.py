@@ -189,6 +189,16 @@ def user_language(root):
     return languages.LANGS[languages.choose(chosen)]["name"]
 
 
+def not_set_up(root):
+    """A folder that still holds the demo's data, or none: a new user's first files would be filed
+    into the demo's books (issue 233)."""
+    try:
+        p = layout.read_json(layout.path(root, "profile.json"), {})
+    except (OSError, ValueError):
+        return False                            # somebody's, and broken: the import says how
+    return bool(not p or p.get("demo") or p.get("blank"))
+
+
 def main(argv):
     root = os.path.abspath(argv[1]) if len(argv) > 1 and not argv[1].startswith("--") else os.getcwd()
     verify = "--verify" in argv
@@ -211,7 +221,8 @@ def main(argv):
             say.append(f"{len(files)} file(s) waiting in inbox/: "
                        + ", ".join(os.path.basename(f["name"]) for f in files[:6])
                        + ("…" if len(files) > 6 else "")
-                       + " — this is an import, use the update-dashboard skill.")
+                       + (" — this folder is not set up yet, so they are for the setup: use the setup skill."
+                          if not_set_up(root) else " — this is an import, use the update-dashboard skill."))
         old = [(l, a) for l, d_, a in freshness(root) if a is not None and a > 30]
         if old:
             worst = max(old, key=lambda x: x[1])

@@ -255,6 +255,14 @@ class Drift(unittest.TestCase):
         self.assertEqual((got[0]["gross"], got[0]["from"]), (2900.0, "20261016_PAYSTUB_s.pdf"))
         self.assertEqual(pay.stub_for(bare, STUB), bare)
 
+    def test_a_stub_replaces_what_was_typed_and_its_month(self):
+        # issue 130: "typed" stayed beside the stub's own parts, and a stub that says another rhythm
+        # left the month of the old one
+        typed = [{"payer": "ACME", "every": "month", "per": 2100.0, "monthly": 2100, "gross": 2900.0, "typed": True}]
+        got = pay.stub_for(typed, dict(STUB, net=2100.0, gross=2950.0, every="2weeks"))[0]
+        self.assertNotIn("typed", got)
+        self.assertEqual((got["gross"], got["every"], got["monthly"]), (2950.0, "2weeks", 4550))
+
     def test_take_home_is_the_sum_of_the_pay(self):
         self.assertEqual(pay.month_of(PLAN), (4333, "Pay of $2,000 every two weeks."))
 
