@@ -115,7 +115,8 @@ body.side-mini .side .side-set span{display:none}
 .side .sec.tog{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
 .side .sec.tog:hover{color:var(--ink-2)}
 /* A section of a long page folded to one line: its name, what it comes to, and the way in. */
-.side button .dot-n{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-left:auto}
+.side .dot-n{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-left:auto}
+.side summary .dot-n{display:inline-block;margin-left:6px;vertical-align:1px}.side .sec.tog .dot-n{margin:0 10px 0 auto}
 /* The column scrolls by itself, so its scrollbar is drawn on its right edge, over whatever is there (a Mac's
    floats over the content). The column takes the page's right margin as its own padding: the bar sits
    in the margin, at the window's edge, and the header's right-aligned figures stay clear of it (R2). */
@@ -527,6 +528,7 @@ tr.ref-row td{padding:0 0 8px}
 .ask .more{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
 .ask .more label{font-size:12px;color:var(--ink-2)}.ask .more label .set-in{display:block;width:110px;margin-top:3px}
 .ask .more .fine{font-size:12px;color:var(--muted);flex:1 0 100%;margin:0}
+[data-on=cat] .pill.ask-cat::after,[data-on=income] .pill.ask-income::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#c98500;margin-left:5px;vertical-align:1px}
 .ask.hit{background:var(--grid)}
 @media (max-width:899px){.ask .what{flex-basis:calc(100% - 110px)}.ask .set-in,.ask .pill{order:1}.ask .more{order:2}}
 .ref-card{border:1px solid var(--grid);border-radius:12px;padding:12px 14px;margin-top:6px;background:var(--surface)}
@@ -1366,23 +1368,25 @@ const PILL_PAGES = ["cat","budget"];                          // driven by the m
 const YEAR_PAGES = ["cat","income","trends","budget"];                 // driven by the year container
 let curPage = "home";   // real starting page is chosen at boot from ST.p
 
-// A dot next to a page name means that page has something you should look at.
+// A dot next to a page name means something there waits for the user, and goes once it is done
+// (2026-12-30, the maintainer). What is only worth a look — a card's interest, spending away from the
+// planning figure — is said on its page: a dot nobody can put out stops being read.
 function pageFlags(){
   const f = {};
-  const chq = Object.values(LEDGER_THRU);
-  const stale = [INVEST.asof, INVEST.banksAsof, ...chq, FOREIGN.asof].filter(d => (new Date(TODAY)-new Date(d))/864e5 > 30).length;
-  if(stale) f.src = "#c98500";
-  // Accounts: red when a gap actually removes money from net worth, amber for the rest.
-  if(ACCT.gaps.some(g => g.sev === "bad")) f.acct = "#d03b3b";
-  else if(ACCT.gaps.length) f.acct = "#c98500";
-  // Year: amber while the newest statement of any card charged interest; paying it off clears it.
-  if(cardInterest().charging) f.trends = "#c98500";
-  const bd = baseDrift();
-  if(bd !== null && Math.abs(bd) > DRIFT_FLAG) f.fire = "#c98500";
-  // The investing pages: the band and the cap from rules.json, never a literal 40/45/10.
-  // The plan page: red when the split asks for more than the paycheque.
+  // A question waits there for an answer (asks.py).
+  Object.keys(ASK_BOX).forEach(p => { if(asksOf(p).length) f[p] = "#c98500"; });
+  // The plan page: red when the split asks for more than the paycheque; a lower plan clears it.
   if(PLAN.takeHome > 0 && COMMITTED_NOW + INVM + OTHER_SAVING.reduce((s, f) => s + (f.amount || 0), 0) + EVERYDAY > PLAN.takeHome && !unset("takeHome")) f.budget = "#d03b3b";
   return f;
+}
+// The dot of one page, or of several folded away: the worst colour among them. Hovered, or read
+// aloud, it says what waits.
+function navDot(f, pages){
+  const on = pages.filter(i => f[i.k]);
+  if(!on.length) return "";
+  const say = on.filter(i => ASK_BOX[i.k] && asksOf(i.k).length).map(i => i.k === "fire" ? T("ask.fire") : TN("ask.count_" + i.k, asksOf(i.k).length)).join(T("common.semicolon"));
+  return '<span class="dot-n" style="background:' + (on.some(i => f[i.k] === "#d03b3b") ? "#d03b3b" : "#c98500") + '"'
+    + (say ? ' role="img" title="' + say + '" aria-label="' + say + '"' : "") + '></span>';
 }
 // What a page needs before it has anything to show. A workspace with only a credit card is a
 // complete product: the spending pages in full, and a page still waiting for its data folded
@@ -1447,13 +1451,13 @@ const CHEV = '<svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5 L5 6.5 L8 3.
 function drawNav(){
   const f = pageFlags();
   const btn = i => '<button data-k="'+i.k+'" class="'+(i.k===curPage?"sel":"")+'"><span>'+i.n+'</span>'
-    + (f[i.k] ? '<span class="dot-n" style="background:'+f[i.k]+'"></span>' : '')
+    + navDot(f, [i])
     + '</button>';
   const waiting = PAGES.filter(i => waitsFor(i.k));
   if(waiting.some(i => i.k === curPage)) waitOpen = true;
-  const fold = !waiting.length ? "" : '<details class="wait"'+(waitOpen ? " open" : "")+'><summary class="sec">'+T("shell.waiting_fold")+'</summary>'
+  const fold = !waiting.length ? "" : '<details class="wait"'+(waitOpen ? " open" : "")+'><summary class="sec">'+T("shell.waiting_fold")+(waitOpen ? "" : navDot(f, waiting))+'</summary>'
     + '<div class="grp">' + waiting.map(i => '<button data-k="'+i.k+'" class="'+(i.k===curPage?"sel":"")+'"><span>'+i.n
-      + '<small>'+T(waitsFor(i.k))+'</small></span></button>').join("") + '</div></details>';
+      + '<small>'+T(waitsFor(i.k))+'</small></span>'+navDot(f, [i])+'</button>').join("") + '</div></details>';
   $("sideNav").innerHTML = NAV.map((g, gi) => {
     if(gi === NAV.length - 1) return fold + '<div class="grp foot">' + g.items.filter(i => i.k !== "set").map(btn).join("") + '</div>';
     const items = g.items.filter(i => !waitsFor(i.k));
@@ -1461,11 +1465,11 @@ function drawNav(){
     // A stage folds to its heading; the one the current page is in never does.
     const shut = g.sec && navShut.has("g:"+g.sec) && !items.some(i => i.k === curPage);
     // A group with no heading after the first stands apart from the one above.
-    const head = !g.sec ? '' : '<div class="sec tog'+(shut ? " shut" : "")+'" data-tog="g:'+g.sec+'">'+g.sec+CHEV+'</div>';
+    const head = !g.sec ? '' : '<div class="sec tog'+(shut ? " shut" : "")+'" data-tog="g:'+g.sec+'">'+g.sec+CHEV+(shut ? navDot(f, items) : "")+'</div>';
     return head + (shut ? "" : '<div class="grp'+(!g.sec && gi > 0 ? " solo" : "")+'">' + items.map(btn).join("") + '</div>');
   }).join("");
   const det = $("sideNav").querySelector("details.wait");
-  if(det) det.ontoggle = () => { waitOpen = det.open; };
+  if(det) det.ontoggle = () => { if(waitOpen !== det.open){ waitOpen = det.open; drawNav(); } };
   $("sideNav").querySelectorAll("button[data-k]").forEach(b => b.onclick = () => setPage(b.dataset.k));
   const ss = $("sideSet");
   if(ss){ ss.classList.toggle("sel", curPage === "set"); ss.onclick = () => setPage("set"); }
@@ -1493,6 +1497,7 @@ function setPage(p){
   $("yearPills").style.display = YEAR_PAGES.includes(p) ? "flex" : "none";
   $("pills").style.display = PILL_PAGES.includes(p) ? "flex" : "none";
   $("partNote").style.display = PILL_PAGES.includes(p) ? "block" : "none";
+  $("pills").dataset.on = $("yearPills").dataset.on = p;      // which page's questions the pills' dots are for
   drawNav();
   saveState();
   document.querySelector(".main").scrollTop = 0;   // the content scrolls, never the window (2026-12-11)
@@ -1728,11 +1733,11 @@ function render(){
   // "Jan", not "Jan '24" -- and the row is the same width in year one and in year ten.
   if(!YEARS.includes(viewYear)) viewYear = viewYM.slice(0,4);
   $("yearPills").innerHTML = YEARS.map(y =>
-    '<button class="pill num'+(y===viewYear?" sel":"")+'" data-y="'+y+'">'+y+'</button>').join("");
+    '<button class="pill num'+(y===viewYear?" sel":"")+askPill(y)+'" data-y="'+y+'">'+y+'</button>').join("");
   $("yearPills").querySelectorAll(".pill").forEach(b => b.onclick = () => setYear(b.dataset.y));
   $("pills").innerHTML = MONTHS_IN(viewYear).map((m,i) => {
-    const has = MONTHS.includes(m), part = has && m > covEnd;
-    return '<button class="pill num'+(m===viewYM?" sel":"")+(part?" part":"")+'" data-m="'+m+'"'
+    const asked = askPill(m, ["cat"]), has = MONTHS.includes(m) || !!asked, part = has && m > covEnd;
+    return '<button class="pill num'+(m===viewYM?" sel":"")+(part?" part":"")+asked+'" data-m="'+m+'"'
       + (has ? "" : " disabled")
       + ' title="'+(has ? (part ? T("shell.pill_partial_title", {month: ymFull(m)}) : "") : T("shell.pill_empty_title", {month: ymFull(m)}))+'">'
       + MN[i] + (part ? " ·" : "") + '</button>';
@@ -2711,6 +2716,9 @@ const asksOf = pg => SET_MODE === "save" ? (DECISIONS || []).filter(q => q.pg ==
 const askSpan = pg => pg === "cat" ? viewYM : viewYear;      // what the page shows: a month, or a year
 const askAt = q => q.at.filter(e => e.d.startsWith(askSpan(q.pg)));
 const asksHere = pg => asksOf(pg).filter(q => !q.at.length || askAt(q).length);
+// a month's or a year's pill is dotted when a question of the page waits in it: its newest entry, so
+// one merchant paid every month dots one month
+const askPill = (span, pages) => (pages || ["cat", "income"]).filter(p => asksOf(p).some(q => q.at.length && q.at[0].d.startsWith(span))).map(p => " ask-" + p).join("");
 const askSt = {};                                            // picked or typed, not confirmed yet, by the question's first key
 const askGet = q => askSt[q.k[0]] || (askSt[q.k[0]] = {v: q.choices.includes(q.now) && q.kind !== "pay" && q.kind !== "fire" ? q.now : "", who: "", parts: {}});
 const askOpt = c => STR["ask.opt_" + c.toLowerCase().replace(/\W+/g, "_")] ? T("ask.opt_" + c.toLowerCase().replace(/\W+/g, "_")) : catName(c);
@@ -3116,8 +3124,7 @@ function cardInterest(){
   const newest = {};
   CARD_INTEREST.forEach(r => { if(!newest[r.k] || r.d >= newest[r.k].d) newest[r.k] = r; });
   const latest = Object.values(newest).sort((a,b) => a.d < b.d ? 1 : -1)[0] || null;
-  return {total: last12.reduce((s,r) => s + r.v, 0), by, latest,
-          charging: Object.values(newest).some(r => r.v > 0)};
+  return {total: last12.reduce((s,r) => s + r.v, 0), by, latest};
 }
 
 // The numbers that are the user's to choose, each with its value now (settings.py, FINANCE.md §8e).

@@ -158,9 +158,18 @@
     Folded is page state like a shut group (`side=1` in the page's state, §4), so the
     page loaded again is still folded; nothing folds by itself at any window width. R12 holds
     it at 800 and 1440px wide: a strip no wider than 72px.
-  - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
-    it — amber `#c98500` = look at this, red `#d03b3b` = a rule is broken or something is due.
-    A new rule is wired into it.
+  - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when something on its page waits
+    for the user, and only then (2026-12-30, the maintainer): it goes once that is done. Amber
+    `#c98500` = a question waits for an answer (*What still waits*, under Spending), and hovering
+    says how many; red `#d03b3b` = the monthly plan asks for more than the income. *Monthly import*
+    has its own, while the import is due. What is only worth a look has no dot and is said on
+    its page: a card's interest, spending away from the planning figure, a gap in an account. A
+    missing statement has none either, or every month's would ask before the import day. A new
+    dot has to name what the user does to put it out.
+    A stage folded shut, and the fold of pages waiting for their data, carry the dot of what is inside.
+    On that page the month and the year of each question's newest entry carry the same dot, so
+    the sidebar's dot never leads to a month with nothing to answer, and one merchant paid every
+    month dots one month.
   - The month pills appear only on `PILL_PAGES`, the year pills only on `YEAR_PAGES`.
   - The foot of the sidebar carries the tool version (`VERSION`) in muted 10.5px. MAJOR.MINOR.PATCH,
     by the rule in RELEASE-ROADMAP.md, Version numbers: a patch needs only a sync, a minor also a migration, a
@@ -691,7 +700,7 @@
     Change the variable, never one side of it.
 - The top of the sidebar holds only the coin mark and **FIRE Toad** with the user's name
   beneath (it clicks back to Home): flat colour, no gradients or shadows. No data date there —
-  freshness belongs to Accounts and the sidebar dots.
+  freshness belongs to Accounts.
 - **A number in the page header is not repeated in the page**: no page has a Net worth card.
 - **Checks never appear on the page.** A page whose checks fail is not built.
 - **The page's day is today's** (2026-12-04). Its "today" is the day it was built,

@@ -618,7 +618,7 @@ Debts → liability; a foreign-currency account → asset · abroad, role per ac
   1.0.1 reads it out of every card statement already in `archive/`. It stays spending where the
   statement lists it as a row; the file only says how much was interest. Shown only when there is
   some: Home's first fill card (the last 12 months, split by card), a line in Yearly spending's *What
-  stands out*, and an amber dot on Yearly spending while the newest statement of any card charged interest.
+  stands out*.
   No rate is read, and the page never says what to do.
 - **Government pensions** in the drawdown: `plan.json` `retirement.pensions`, each
   `{name, monthly, from, asof}` — CPP and OAS as the user gives them, in today's dollars, said by
