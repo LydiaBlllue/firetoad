@@ -15,7 +15,8 @@ card statement of which every purchase is recorded an even number of times is lo
      is told which statement to check.
 
 card_interest.csv keeps one row per statement. What was corrected is said in the newest record of
-imports.json, which Home shows. Then `profile.json` becomes "schema": 31. Safe to run twice.
+imports.json, which Home shows, and what that record says of a corrected month's purchases is
+worked out again. Then `profile.json` becomes "schema": 31. Safe to run twice.
 """
 import collections
 import csv
@@ -137,15 +138,15 @@ def one_copy(rows, tagend, credits):
 
 
 def count_once(ws):
-    """The three cases of the module's docstring. Returns (corrected, to check, the amount taken
-    off spending), each statement as (document name, closing day)."""
+    """The three cases of the module's docstring. Returns (corrected, to check, the rows taken off
+    spending), each statement as (document name, closing day)."""
     import update  # noqa: E402  the import's own reading of a statement, and of the books
     from check_data import merchant_key  # noqa: E402
     cols, spend = read_rows(ws, "spending.csv")
     rcols, rewards = read_rows(ws, "rewards.csv")
     found = suspects(read_json(ws, "accounts.json", {}).get("accounts", []), spend)
     if not found:
-        return [], [], 0.0
+        return [], [], []
     orig = Originals(ws, update)
     w, fixed, check, gone = orig.w, [], [], []
     for acc, end, different in found:
@@ -180,7 +181,7 @@ def count_once(ws):
     for what, names in (("counted twice, now once", fixed), ("every purchase recorded twice and no original to read", check)):
         for n, upto in names:
             print(f"→ {n} statement to {upto}: {what}")
-    return fixed, check, round(sum(float(r["amount"]) for r in gone), 2)
+    return fixed, check, gone
 
 
 def interest_once(ws):
@@ -191,7 +192,7 @@ def interest_once(ws):
         print(f"→ card_interest.csv: {len(rows) - len(left)} repeated row(s) out")
 
 
-def tell(ws, fixed, check, amount):
+def tell(ws, fixed, check, gone):
     """Said in the newest record of imports.json, never in one of its own: a record is an import,
     and the month's import would read as done."""
     import update  # noqa: E402
@@ -204,7 +205,7 @@ def tell(ws, fixed, check, amount):
     keys = lambda names: [{"t": "upd.rec.f_statement", "doc": n, "upto": upto} for n, upto in names]
     lines = []
     if fixed:
-        off = f"${amount:,.2f}"
+        off = f"${sum(float(r['amount']) for r in gone):,.2f}"
         lines.append(update.keyed({"sev": "ok", "text": f"Recorded twice by an earlier import, now corrected: {said(fixed)}. "
                                                         f"Spending is {off} lower."},
                                   "upd.rec.once_fixed", statements=keys(fixed), amount=off))
@@ -212,7 +213,11 @@ def tell(ws, fixed, check, amount):
         lines.append(update.keyed({"sev": "warn", "text": f"Every purchase is recorded twice in {said(check)}, but the archive folder has "
                                                           f"no original, so nothing was corrected. Check the purchases against the bank's records."},
                                   "upd.rec.once_check", statements=keys(check)))
-    newest["noticed"] = lines + (newest.get("noticed") or [])
+    w, months = update.Workspace(ws), {r["date"][:7] for r in gone}
+    for x in newest.get("noticed") or []:       # written from the books as they were: a corrected month's purchases, again
+        stale = x.get("t") == "upd.rec.purchases" and x.get("month") in months
+        lines.append(update.purchases_line(w, x["month"]) if stale else x)
+    newest["noticed"] = [x for x in lines if x]
     write_json(ws, "imports.json", doc)
 
 
