@@ -93,9 +93,9 @@ def main(argv):
               "banks' own filenames — they answer most of the questions. Without them every "
               "question is asked.")
     print()
-    print("  Setup is five steps and about twenty minutes: 1 these tools · 2 a draft from your files ·"
-          " 3 the questions the files cannot answer · 4 writing your workspace and the first import ·"
-          " 5 the checks, and your page.")
+    # the app's rail, and the table in SKILL.md
+    print("  Setup is seven steps and about twenty minutes: 1 your details · 2 files and accounts ·"
+          " 3 monthly income · 4 monthly spending · 5 goal · 6 build · 7 categorize.")
     return 1 if need else 0
 
 

@@ -160,7 +160,8 @@ statements in `archive/` with a demo tag, and their `USER.md`, which becomes an 
 From this write on the data is theirs, so in a git clone the scaffold keeps it off the internet:
 `findata/`, `dashboards/` and `decisions/` go into `.gitignore`, and `scripts/guard.py` into the
 pre-commit hook, which refuses a commit carrying any of them (or `USER.md`, `inbox/`, `archive/`)
-while the repository has a remote. Say so in one line.
+while the repository has a remote. Say so in one line. Say the import day in another: the build
+works it out, the day after the last statement closes, and prints it; Settings changes it.
 
 ## Step 7 · Categorize
 

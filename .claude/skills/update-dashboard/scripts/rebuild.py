@@ -684,7 +684,7 @@ def derive(d):
                           "after": g["after"], "diff": g["diff"], "unavailable": g["id"] in gone})
     out["GAPS"] = out["GAPS"] + stmt_gaps
     by_key = {a["key"]: a for a in accs}
-    acts_latest = max((r["effective_date"] for r in d["acts"]), default=None)
+    acts_latest = out["ACTS_TO"] = max((r["effective_date"] for r in d["acts"]), default=None)
     bank_asof = {x["account"]: x.get("asof") for x in bank["assets"] + bank["debts"]}
     latest = {}
     for doc in d["accounts"]["documents"]:

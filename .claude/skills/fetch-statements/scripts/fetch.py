@@ -20,7 +20,6 @@ It never logs in and never touches findata/; it reads a statement only to name i
 """
 import argparse
 import datetime as dt
-import json
 import os
 import shutil
 import sys
@@ -48,10 +47,7 @@ def find_root(start):
 
 
 def jload(root, name, default):
-    try:
-        return json.load(open(layout.path(root, name), encoding="utf-8"))
-    except (OSError, ValueError):
-        return default
+    return layout.read_json(layout.path(root, name), default)
 
 
 def waiting(root, read=True):

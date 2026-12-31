@@ -999,7 +999,7 @@ def unset_check(root, base):
 def ready_check(root, base):
     """setup's first step says what is missing before anything is asked (2026-10-28):
     its verdict has to follow whether the PDF reader is really there, and it has to name the
-    five steps."""
+    seven steps."""
     rd = os.path.join(root, ".claude", "skills", "setup", "scripts", "ready.py")
     if not os.path.exists(rd):
         return ["  ✗ setup has no ready.py: nothing checks the tools before the questions"]
@@ -1009,9 +1009,9 @@ def ready_check(root, base):
         has = True
     except ImportError:
         has = False
-    if (r.returncode == 0) != has or "five steps" not in r.stdout:
+    if (r.returncode == 0) != has or "seven steps" not in r.stdout:
         return [f"  ✗ ready.py: exit {r.returncode} with the PDF reader {'installed' if has else 'missing'}"]
-    return [f"  ✓ ready.py: the PDF reader {'found' if has else 'missing and named'}, the five steps said up front"]
+    return [f"  ✓ ready.py: the PDF reader {'found' if has else 'missing and named'}, the seven steps said up front"]
 
 
 def types_check(root, base):
@@ -1464,6 +1464,12 @@ def ofx_download_check(root, base):
         srows = [r for r in srows if not (r["note"].rstrip().endswith(f"/{stamp_}]") and ("(chequing)" in r["note"] or "(debit)" in r["note"]))]
         with open(sp, "w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, fieldnames=scols, lineterminator="\n"); w.writeheader(); w.writerows(srows)
+        # not imported yet, so no statement on record covers the month either
+        tp = layout.path(ws, "statements.csv")
+        trows = list(csv.DictReader(open(tp, encoding="utf-8"))); tcols = list(trows[0].keys())
+        with open(tp, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=tcols, lineterminator="\n"); w.writeheader()
+            w.writerows(t for t in trows if (t["account"], t["statement"]) != (chq["key"], newest))
         return ws, keep, back, card
     upd = lambda ws: subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "update-dashboard", "scripts", "update.py"),
                                      ".", "--write"], cwd=ws, capture_output=True, encoding="utf-8", errors="replace", timeout=300)
@@ -1487,8 +1493,10 @@ def ofx_download_check(root, base):
     del tx2[len(tx2) // 2]                       # one row the bank lists is missing from the file
     write_ofx(os.path.join(ws2, "inbox", "statement.ofx"), [("900000001", "CHECKING", "CAD", back2[-1]["balance"], tx2)])
     r2 = upd(ws2)
-    if r2.returncode == 0 and "Nothing written" not in r2.stdout and "by hand" not in r2.stdout:
-        return ["  ✗ ofx download: a file with a row missing was taken in"]
+    got2 = list(csv.DictReader(open(layout.path(ws2, "chequing.csv"), encoding="utf-8")))
+    if sig(got2) != sig(keep2) or "does not follow the one before it" not in r2.stdout:
+        return [f"  ✗ ofx download: a file with a row missing was taken in ({len(got2)} ledger rows, {len(keep2)} before), or held "
+                "for another reason: " + " | ".join((r2.stdout + r2.stderr).strip().splitlines()[-3:])]
     # RBC's shape: tags indented, & written &amp;, a description in NAME and MEMO, an id that ends
     # in the account number the register already has (so no ofxId is needed).
     sys.path.insert(0, os.path.join(root, ".claude", "skills", "update-dashboard"))

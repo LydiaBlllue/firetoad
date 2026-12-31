@@ -35,6 +35,34 @@ class Rel(unittest.TestCase):
         self.assertEqual(set(layout.REGISTER) & set(layout.HISTORY), set())
 
 
+class ReadJson(unittest.TestCase):
+    """No file is the default; a file that broke is never taken for an empty one (issue 128)."""
+
+    def test_only_a_missing_file_is_the_default(self):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "accounts.json")
+        self.assertEqual(layout.read_json(p, {}), {})
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write('{"accounts": [')
+        with self.assertRaises(ValueError):
+            layout.read_json(p, {})
+
+    def test_the_month_is_not_worked_out_from_a_broken_register(self):
+        import sys
+        for s in ("monthly-import", "fetch-statements", "setup"):
+            sys.path.insert(0, os.path.join(_paths.SKILLS, s, "scripts"))
+        import add_account, fetch, identify, status
+        d = tempfile.mkdtemp()
+        p = layout.path(d, "accounts.json")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write('{"accounts": [')
+        for read in (lambda: status.jload(d, "accounts.json", {}), lambda: fetch.jload(d, "accounts.json", {}),
+                     lambda: add_account.jload(p, {}), lambda: identify.load_register(d)):
+            with self.assertRaises(ValueError):
+                read()
+
+
 class Path(unittest.TestCase):
     """A workspace not yet moved to schema 6 keeps its files flat; the flat file is what exists,
     so it is what is returned."""

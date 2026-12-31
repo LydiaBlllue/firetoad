@@ -42,7 +42,7 @@ import pay  # noqa: E402  how often pay arrives, and a month of it
 import verbs  # noqa: E402
 import scaffold  # noqa: E402  default_axes and the kinds the tool understands
 import seen_accounts  # noqa: E402
-from identify import EXPORTS, IMAGES, read_statement, sniff_csv  # noqa: E402  one reading of a file, for every door
+from identify import EXPORTS, IMAGES, name_file, never, read_statement, sniff_csv  # noqa: E402  one reading of a file, for every door
 from parsers import ParseError, ParserUnavailable, parse  # noqa: E402
 from parsers import csv_bank  # noqa: E402
 from parsers import ibkr as ibkr_reader  # noqa: E402
@@ -567,6 +567,14 @@ def propose(root, inbox):
             questions.append({"id": f"csv:{a['name']}", "q": f"{a['inst']} download {a['doc']['file']}: is it a chequing account, a savings "
                               f"account or a credit card (drafted as {a['kind']}), in Canadian or US dollars (the file does not say; drafted as "
                               f"{a['cur']}), and what balance does your banking app show for it today?"})
+    # A file that can never be imported as it is waits for no answer: the first import moves it to the
+    # Trash (update.bin_unreadable), so it is not among those the monthly import takes up (issue 224)
+    reg = {"documents": [a["doc"] for a in accounts if a.get("doc")] + [pay.stub_doc()]}
+    for f in unknown + by_hand:
+        r = dict(name_file(os.path.join(inbox, f), reg), path=os.path.join(inbox, f))
+        if not r["doc"] and never(r, reg):
+            what[f] = "never"
+    unknown, by_hand = ([f for f in fs if what.get(f) != "never"] for fs in (unknown, by_hand))
     if unknown or by_hand:
         # `files`: the names, for the setup's last screen to say in the user's language (wizard `later`)
         questions.append({"id": "files", "q": "These files were not recognised: " + ", ".join(unknown + by_hand) +

@@ -50,6 +50,32 @@ class Kept(unittest.TestCase):
             self.app.bug(r)
         self.assertEqual([x["id"] for x in self.app.bugs], ["bbbb2222", "aaaa1111"])
 
+    def test_the_same_thing_again_is_one_line_with_a_count(self):
+        # issue 132: a request that kept failing left one line a try
+        for i in range(3):
+            self.app.bug(rep(run=f"aaaa000{i}"))
+        self.assertEqual([(b["id"], b["n"]) for b in self.app.bugs], [("aaaa0002", 3)])
+
+    def test_a_write_that_landed_and_did_not_reach_the_page_is_a_bug(self):
+        # issues 165, 167: said as saved, with the page still showing the figures before it
+        r = self.app.after_write("aaaa1111", {"written": True, "rebuilt": False, "findings": ["✗ the rebuild failed: KeyError"]})
+        self.assertEqual((r["code"], r["kind"], [b["id"] for b in self.app.bugs]), ("FT-REBUILD-FAILED", "broke", ["aaaa1111"]))
+        for res in ({"written": True, "rebuilt": True, "findings": ["⚠ old balance"]}, {"rebuilt": False, "findings": []}, None):
+            self.assertIsNone(self.app.after_write("bbbb2222", res))
+
+    def test_figures_that_did_not_add_up_before_are_not_a_second_bug(self):
+        bad = {"rebuilt": True, "findings": ["✗ [D1] a chain breaks"]}
+        self.assertEqual(self.app.after_write("aaaa1111", bad)["code"], "FT-CHECK-MONEY")
+        self.assertIsNone(self.app.after_write("bbbb2222", bad))
+        self.assertIsNotNone(self.app.after_write("cccc3333", {"rebuilt": True, "findings": ["✗ [D14] another"]}))
+
+    def test_the_page_that_asked_is_told(self):
+        got, busy = self.app._write_now("setting", "x", lambda: {"written": True, "rebuilt": False, "findings": ["✗ the rebuild failed: x"]})
+        self.assertIsNone(busy)
+        self.assertEqual((got["written"], got["bug"]["code"]), (True, "FT-REBUILD-FAILED"))
+        got, _ = self.app._write_now("setting", "x", lambda: {"written": True, "rebuilt": True, "findings": []})
+        self.assertNotIn("bug", got)
+
     def test_a_run_that_stopped_on_purpose_is_not_a_bug(self):
         self.app.bug(rep(what="STOPPED"))
         self.app.bug(None)

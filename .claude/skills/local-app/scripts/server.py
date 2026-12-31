@@ -203,7 +203,7 @@ class Job:
         self.id = secrets.token_hex(4)
         self.verb, self.write = verb, write
         self.lines, self.result, self.error, self.report = [], None, None, None
-        self.bug = None     # the run finished, and the money checks after it found a ✗ (App.bug)
+        self.bug = None     # the run wrote, and the page or the money checks after it failed (App.after_write)
         self.done = threading.Event()
         self.started = time.monotonic()
         self.waiters = []
@@ -338,8 +338,13 @@ class App:
         what to do in its own place and is not kept."""
         if not rep or rep.get("kind") == "stopped":
             return
-        if any(b.get("code") == rep.get("code") and b.get("id") == rep.get("id") for b in self.bugs):
-            return
+        was = next((b for b in self.bugs if b.get("code") == rep.get("code")), None)
+        if was is not None:
+            if was.get("id") == rep.get("id"):
+                return
+            # the same thing broke again: one line, the newest report, how many times (issue 132)
+            rep["n"] = was.get("n", 1) + 1
+            self.bugs.remove(was)
         self.bugs.insert(0, rep)
         del self.bugs[20:]
         # counted anonymously, the code and the version only, once a launch for each code, when
@@ -349,6 +354,23 @@ class App:
             self.bugs_counted.add(code)
             version = (self.tool or {}).get("version")
             threading.Thread(target=self._count_bug, args=(code, version), name="firetoad-count-bug", daemon=True).start()
+
+    def after_write(self, run_id, res):
+        """The bug a write that landed ends with, kept (bug) and returned, or None: the page could
+        not be built again, or the money checks found a ✗. Neither is the user's to put right, and
+        neither may pass for a write that went well (2026-12-10; every write since issue 167, until
+        then the import alone). `res` is what the script returned (afterwrite.run); its ⚠ lines
+        stay in the run's lines, for the log and the chat."""
+        bad = [f for f in (res.get("findings") or []) if f.startswith("✗")] if isinstance(res, dict) else []
+        if not bad:
+            return None
+        verb, what = ("rebuild", "FAILED") if res.get("rebuilt") is False else ("check", "MONEY")
+        rep = applog.report(verb, run_id, what, bad[0], bad, (self.tool or {}).get("version"))
+        # figures that already did not add up are on the flag; a change made since is not a second bug
+        if verb == "check" and any(b.get("code") == rep["code"] and b.get("message") == rep["message"] for b in self.bugs):
+            return None
+        self.bug(rep)
+        return rep
 
     def _count_bug(self, code, version):
         try:
@@ -523,13 +545,7 @@ class App:
                     job.report = applog.report(verb, job.id, "STOPPED", why, job.lines, version)
                 else:
                     log.info("%s finished (%s)", verb, job.id)
-                # a run that wrote and then found the money not adding up (the ✗ of the money
-                # checks it ends with) is a bug, not the user's to put right (2026-12-10); the
-                # ⚠ lines stay in the run's lines, for the log and the chat
-                bad = [f for f in (result.get("findings") or []) if f.startswith("✗")] if isinstance(result, dict) else []
-                if bad:
-                    job.bug = applog.report("check", job.id, "MONEY", bad[0], bad, version)
-                    self.bug(job.bug)
+                job.bug = self.after_write(job.id, result)
                 job.finish(result=result)
             except BaseException as e:  # a core failure reaches the panel whole, never a dead page
                 log.exception("%s failed (%s)", verb, job.id)
@@ -719,18 +735,8 @@ class App:
             raise ValueError("a purchase and a category are needed")
         if not write:
             return confirm.refile(self.root, None, str(category), note=str(note)), None
-        if self.job is not None and not self.job.done.is_set():
-            return None, self.job.verb
-        self.refuse()
-        held = self.lock.acquire("refile")
-        if held:
-            return None, held
-        try:
-            res = confirm.refile(self.root, None, str(category), write=True, note=str(note))
-        finally:
-            self.lock.release()
-        log.info("merchant %s refiled to %s: %s", res.get("match"), res.get("category"), "written" if res.get("written") else "refused")
-        return res, None
+        return self._write_now("refile", f"a merchant filed under {category}",
+                               lambda: confirm.refile(self.root, None, str(category), write=True, note=str(note)))
 
     def do_balance(self, key, amount, asof):
         if not key or amount in (None, ""):
@@ -784,7 +790,8 @@ class App:
         finally:
             self.lock.release()
         log.info("%s: %s", what, "written" if res.get("written") else "refused")
-        return res, None
+        bug = self.after_write(secrets.token_hex(4), res)
+        return dict(res, bug=bug) if bug else res, None      # the flag reads it from the reply (panel.bug_flag)
 
     def do_skip(self, month, undo=False):
         """Leave a month out of a usual month, or count it again, from the Year page's chart

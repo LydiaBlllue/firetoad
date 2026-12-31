@@ -12,6 +12,7 @@ import csv, json, os, re, sys, collections, datetime
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "update-dashboard", "scripts"))
 from flows import totals as flow_totals, KINDS as FLOW_KINDS, unset as flow_unset   # the plan's sums, read once, there
+import fixed                                                    # a payment made every week or two weeks, as a month of it
 import layout                                                   # where each findata file lives
 import loans                                                    # what a borrower still owes, read once, there
 import settings                                                 # the numbers that are the user's to choose, one table
@@ -1231,9 +1232,9 @@ def check(root):
             # is named, so the user can restate the amount instead of hunting for it.
             payee = lambda d: merchant_key(d.rsplit(", ", 1)[-1])   # "Pre-Authorized Payment, X" is X
             win = [(dt, -v, payee(d)) for dt, v, d in rows_all if lo <= dt < hi and v < 0]
-            month_sum, month_n = collections.defaultdict(float), collections.Counter()
+            month_sum, month_n, month_of = collections.defaultdict(float), collections.Counter(), collections.defaultdict(list)
             for dt, v, pk in win:
-                month_sum[(pk, dt[:7])] += v; month_n[(pk, dt[:7])] += 1
+                month_sum[(pk, dt[:7])] += v; month_n[(pk, dt[:7])] += 1; month_of[(pk, dt[:7])].append(v)
             for f_ in ft3["committedNow"]:
                 amt = float(f_["amount"])
                 # One figure for several bills (`estimate: true`) can never match one payment, so
@@ -1243,7 +1244,8 @@ def check(root):
                     note("D21", f"{f_.get('name') or f_.get('key')}: ${amt:,.0f} is an estimate across several bills; not matched")
                     continue
                 tol = max(1, amt * 0.01)
-                if any(abs(v - amt) <= tol for _, v, _ in win) or any(abs(v - amt) <= tol for v in month_sum.values()):
+                if any(abs(v - amt) <= tol for _, v, _ in win) or any(abs(v - amt) <= tol for v in month_sum.values()) \
+                        or any(fixed.in_parts(vs, amt) for vs in month_of.values()):
                     continue
                 unseen += 1
                 near = sorted((abs(v - amt), -int(k[1].replace("-", "")), k, v) for k, v in month_sum.items() if abs(v - amt) <= amt * 0.10)
