@@ -545,6 +545,7 @@ class Plan:
         self.booked = []                                # (account, document, part, closing day) the last file recorded
         self.gaps = []                                  # the gaps as the books will stand
         self.gaps_closed = []                           # open gap questions a late statement answered
+        self.gaps_again = []                            # answered "download it", still missing: asked anew
         self.unknown = []
         self.only = None                                # the look's content hashes, for the app's write
         self.later = []                                 # files that came after the look (only=)
@@ -818,7 +819,9 @@ def ledger_overlap(ws, plan, acc, rec):
 
 def plan_gaps(ws, plan):
     """The gaps as the books will stand once this run is written (statements.py), each asked
-    about once (1.4.0, R6): download it, or it cannot be had. A question whose gap a late
+    about at every import until its statement arrives or the user says it cannot be had
+    (2026-12-30, the maintainer; until then once, so a card skipped was never asked again). The
+    new question takes the place of the one answered "download it". A question whose gap a late
     statement closed, shrank or split is answered by the statement itself, and a gap that
     changed shape is asked about anew."""
     plan.gaps = statements.gaps(statements_now(ws, plan))
@@ -828,9 +831,14 @@ def plan_gaps(ws, plan):
         if d.get("kind") != "statement":
             continue
         gid = (d.get("gap") or {}).get("id")
-        asked.add(gid)
-        if d.get("status") == "open" and gid not in ids:
-            plan.gaps_closed.append(d)
+        if d.get("status") == "open":
+            asked.add(gid)
+            if gid not in ids:
+                plan.gaps_closed.append(d)
+        elif d.get("answer") == "Unavailable":
+            asked.add(gid)
+        elif gid in ids:
+            plan.gaps_again.append(d)
     for g in plan.gaps:
         if g["id"] in asked:
             continue
@@ -1807,6 +1815,8 @@ def write_plan(ws, plan):
             flow["pay"] = pay.stub_for(flow["pay"], s)
         flow["amount"], flow["note"] = pay.month_of(flow["pay"])
         jsave(fd("funds.json"), ws.funds)
+    if plan.gaps_again:
+        ws.decisions["decisions"] = [d for d in ws.decisions["decisions"] if not any(d is x for x in plan.gaps_again)]
     if plan.decisions:
         for d in plan.decisions:
             ws.decisions.setdefault("decisions", []).append(

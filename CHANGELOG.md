@@ -45,6 +45,8 @@
   question itself already names the account, the period and the change, so that line is gone, and so
   is "Until you answer, it counts as I'll download it". A new button beside the answers goes back to
   step 1, where the statement can be added; the answers already given are kept.
+- **A missing statement is asked about at every import** until it is added or you say you can't get
+  it. It was asked once: after "I'll download it", or a skipped card, it was never asked again.
 
 ## 1.13.0 — 2026-12-30
 

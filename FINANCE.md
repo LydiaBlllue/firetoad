@@ -359,7 +359,8 @@ moved in it, with no rows. It is never stored: it is worked out from `statements
   would have closed inside a gap. A month between two statements that meet is not missing. What is
   due after the last statement cannot be told from a month the bank sent nothing for until the
   next one arrives.
-- **A question.** Each gap asks once (`decisions.json`): download it, or it cannot be had.
+- **A question.** Each gap asks at every import (`decisions.json`) until its statement arrives:
+  download it later, or it cannot be had. A question left unanswered counts as *download it later*.
   *Cannot be had* takes it off the statements to fetch and off the Accounts page; its months stay
   out of comparisons.
 - **A ledger's balance chain** may jump across a gap, and only there (D1).

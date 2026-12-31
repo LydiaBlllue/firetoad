@@ -11,9 +11,11 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import _paths
 import layout
+import update
 
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
 import panel  # noqa: E402
@@ -83,6 +85,25 @@ class TheCardsAccount(unittest.TestCase):
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
         self.assertIn("if (it.kind === 'statement' && !FIRST)", page)   # the first import has no step 1
         self.assertIn("b1.onclick = function(){ press(1); };", page)    # goes there; it is not an answer
+
+    def gaps_asked(self, *said):
+        """What an import asks of one gap, after the decisions `said` (status, answer) about it."""
+        g = {"id": "SAV:2026-06-06", "account": "sav", "from": "2026-06-06", "to": "2026-07-05", "before": 1.0, "after": 2.0, "diff": 1.0}
+        old = [{"kind": "statement", "gap": dict(g), "status": s, **({"answer": a} if a else {})} for s, a in said]
+
+        class Ws:
+            root, by_key, decisions = None, {}, {"decisions": old}
+            def doc_for_account(self, key): return None
+        plan = update.Plan()
+        with mock.patch.object(update, "statements_now", lambda ws, p: []), mock.patch.object(update.statements, "gaps", lambda recs: [g]):
+            update.plan_gaps(Ws(), plan)
+        return len(plan.decisions), plan.gaps_again == [d for d in old if d.get("answer") == "Download"]
+
+    def test_a_missing_statement_is_asked_until_it_cannot_be_had(self):
+        self.assertEqual(self.gaps_asked(), (1, True))
+        self.assertEqual(self.gaps_asked(("confirmed", "Download")), (1, True))      # later, or skipped: again
+        self.assertEqual(self.gaps_asked(("confirmed", "Unavailable")), (0, True))
+        self.assertEqual(self.gaps_asked(("open", None)), (0, True))                 # still waiting: not twice
 
     def test_a_missing_statements_question_says_its_account_period_and_change(self):
         gap = {"kind": "statement", "source": "Savings ·9032, 2026-06-06 to 2026-07-05",

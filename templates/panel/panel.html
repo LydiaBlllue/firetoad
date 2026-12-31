@@ -1155,7 +1155,8 @@ a.back1{color:var(--ink-2);text-underline-offset:2px}   /* Done's way back to st
           qof.textContent = T.q_cards_done;
           deck.appendChild(el('p', 'foot', esc(fmtS(T.q_done_n, {n: answered}))));
           // what was skipped stays as it is: said only when something was, and how many
-          var skipped = deckItems.filter(function(x){ return x !== ENOUGH && !x.done; }).length;
+          // (a missing statement is asked about again at the next import: not among them)
+          var skipped = deckItems.filter(function(x){ return x !== ENOUGH && !x.done && x.kind !== 'statement'; }).length;
           var keepNote = $('qkeep'); if (keepNote) keepNote.textContent = skipped ? TN('unanswered_keep', {n: skipped}) : '';
           qend.style.display = '';
         }
