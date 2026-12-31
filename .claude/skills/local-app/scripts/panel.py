@@ -646,11 +646,11 @@ def qdata(q, lang="en", names=None, root=None):
 def questions(lang, q, importing, first=False):
     """Step 2's questions: one item at a time, drawn by the page from {{QDATA}}; this is the frame
     it fills. With files to import, Import (the step's one button) writes the answers with them;
-    with none, the questions an earlier import left end on Save, which saves them. As the setup's
-    last step (`first`) the same button is Finish, the end of the setup (DESIGN.md 6a)."""
+    with none, the questions an earlier import left end on Finish, which saves them; the setup's
+    last step (`first`) ends on the same Finish (DESIGN.md 6a, 2026-12-30)."""
     if not (q or {}).get("items") and not importing:
         return ""
-    word = t(lang, "finish" if first else "save_answers")
+    word = t(lang, "finish")
     end = "" if importing else f'<button type="button" class="btn primary" id="save">{e(word)}</button>'
     return (f'<p class="q-of" id="qof"></p><div id="qdeck"></div>'
             f'<div class="act end" id="qend" style="display:none">{end}'
