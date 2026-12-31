@@ -145,14 +145,22 @@ def m_pages_marker_wrong(r):
          lambda s: re.sub(r"(LINT:PAGES pages=)(\d+)", lambda m: m.group(1) + "99", s, count=1))
 def m_pages_marker_gone(r):
     edit(r, "DESIGN.md", lambda s: s.replace("LINT:PAGES", "LINT-PAGES-was-here", 1))
+def nav_doc(r):
+    """The English document that carries LINT:NAV: docs/how-it-works.md in the tool since
+    2026-12-30, README.md in a user's folder written before."""
+    for name in ("README.md", "docs/how-it-works.md"):
+        p = os.path.join(r, name)
+        if os.path.exists(p) and "LINT:NAV" in open(p, encoding="utf-8").read():
+            return name
+    raise AssertionError("no English document carries LINT:NAV")
 def m_nav_marker_wrong(r):
-    edit(r, "README.md",
+    edit(r, nav_doc(r),
          lambda s: re.sub(r"(LINT:NAV main=)(\d+)", lambda m: m.group(1) + "99", s, count=1))
 def m_nav_marker_gone(r):
-    edit(r, "README.md", lambda s: s.replace("LINT:NAV", "LINT-NAV-was-here", 1))
+    edit(r, nav_doc(r), lambda s: s.replace("LINT:NAV", "LINT-NAV-was-here", 1))
 def m_readme_sidebar(r):
     # the "·" list under the marker is what a reader is shown; it has to match the real sidebar
-    edit(r, "README.md",
+    edit(r, nav_doc(r),
          lambda s: s.replace(" · Set a goal · Stay on track · ", " · Set a goal · Stay on trackk · ", 1))
 
 def m_zh_guide_figure(r):
@@ -697,9 +705,9 @@ CASES = [
     ("D11", "foreign.json moved but the dashboard did not",     m_foreign_vs_dash,     "find"),
     ("S4", "DESIGN.md LINT:PAGES count is wrong",           m_pages_marker_wrong, "dash"),
     ("S4", "DESIGN.md LINT:PAGES marker deleted",           m_pages_marker_gone,  "dash"),
-    ("S4", "README LINT:NAV count is wrong",                m_nav_marker_wrong,   "dash"),
-    ("S4", "README LINT:NAV marker deleted",                m_nav_marker_gone,    "dash"),
-    ("S4", "README sidebar list drifts from NAV",           m_readme_sidebar,     "dash"),
+    ("S4", "the LINT:NAV count is wrong",                   m_nav_marker_wrong,   "dash"),
+    ("S4", "the LINT:NAV marker deleted",                   m_nav_marker_gone,    "dash"),
+    ("S4", "the LINT:NAV sidebar list drifts from NAV",      m_readme_sidebar,     "dash"),
     ("D16", "the Chinese guide restates a figure",          m_zh_guide_figure,    "find"),
     ("D17", "profile.json renamed but the page did not follow", m_brand_half_renamed, "find"),
     ("S4", "a README image that no longer exists",          m_readme_image_gone,  "dash"),
@@ -1325,14 +1333,17 @@ def csv_download_check(root, base):
         csv.writer(f).writerows([[d, m, f"{a:.2f}", ""] for d, m, a in buys])
     owed = round(-float(acc["balance"]) + sum(a for _, _, a in buys), 2)
     n0 = len(list(csv.DictReader(open(sp, encoding="utf-8"))))
-    asked, wrong, right = upd(), upd("--balance", f"{acc['key']}={owed + 5:.2f}"), upd("--balance", f"{acc['key']}={owed:.2f}")
+    # without the balance, or with one the purchases do not land on, the file waits where it is
+    count = lambda: len(list(csv.DictReader(open(sp, encoding="utf-8")))) + (not os.path.exists(os.path.join(ws, "inbox", "card-activity.csv")))
+    asked = upd(); wrong = upd("--balance", f"{acc['key']}={owed + 5:.2f}"); waits = count() == n0
+    right = upd("--balance", f"{acc['key']}={owed:.2f}")
     n1 = len(list(csv.DictReader(open(sp, encoding="utf-8"))))
-    if "--balance" not in asked.stdout or n1 - n0 != 3 or "does not reconcile" not in wrong.stdout:
+    if "--balance" not in asked.stdout or n1 - n0 != 3 or not waits or "does not match" not in wrong.stdout:
         return [f"  ✗ csv download: a card download without balances (asked {'--balance' in asked.stdout}, "
-                f"wrong balance refused {'does not reconcile' in wrong.stdout}, purchases added {n1 - n0} of 3)"]
+                f"wrong balance refused {'does not match' in wrong.stdout}, waited {waits}, purchases added {n1 - n0} of 3)"]
     return ["  ✓ csv download: a chequing month (no header, newest first, overlapping the last) came back exactly, nothing twice, "
             "recorded in statements.csv with D32 clean; "
-            "a card download without balances stopped for the app's balance, refused a wrong one, took the right one"]
+            "a card download without balances waited for the app's balance, refused a wrong one, took the right one"]
 
 
 def csv_layouts_check(root, base):
@@ -3284,9 +3295,8 @@ def local_app_check(root, base):
         if os.path.exists(lock):
             bad.append("the lock was left behind after the import")
         st, body = req("GET", tok + "/panel")
-        # a demo folder (this staged copy) gets the setup wizard on /panel; a user's gets the panel
-        # a demo folder (this staged copy) gets the setup wizard on /panel; a user's gets the five steps
-        if st != 200 or not any(x in body for x in (b'id="step4"', b'data-page="setup"')):
+        # a demo folder (this staged copy) gets the setup wizard on /panel; a user's gets the month's import
+        if st != 200 or not any(x in body for x in (b'id="month"', b'data-page="setup"')):
             bad.append(f"GET /panel answered {st}")
     finally:
         proc.kill(); proc.wait()
@@ -3408,7 +3418,7 @@ def local_app_setup_check(root, base):
         if st != 202 or not res.get("written") or not (res.get("import") or {}).get("written"):
             bad.append(f"POST /api/setup: {st}, " + " | ".join(job.get("lines", [])[-2:])[:200])
         st, body = req("GET", tok + "/panel")
-        if st != 200 or b'id="step3"' not in body or b'data-page="setup"' in body:
+        if st != 200 or b'id="month"' not in body or b'data-page="setup"' in body:
             bad.append("after the build the panel did not take over from the wizard")
         pre_digest = findata_digest(ws)   # the two doors are compared as built, before any answer
         # step 4 as the user works it (2026-11-07): one card answered is written at once, the
@@ -3427,7 +3437,7 @@ def local_app_setup_check(root, base):
                 with sync_playwright() as pw:
                     br = pw.chromium.launch(); pg = br.new_page()
                     errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
-                    pg.goto(origin + tok + "/panel"); pg.wait_for_selector("#step4")
+                    pg.goto(origin + tok + "/panel?first=1"); pg.wait_for_selector("#step4")
                     # accept every suggestion, answer the first card if there is one, save
                     acc = pg.locator("#qsug .btn.primary")
                     if acc.count():
@@ -3437,8 +3447,7 @@ def local_app_setup_check(root, base):
                         card.first.click()
                     pg.wait_for_timeout(1500)
                     pg.locator("#save").click()
-                    pg.wait_for_selector('.card.view.show[data-view="3"]', timeout=120000)
-                    pg.wait_for_timeout(2500)
+                    pg.wait_for_url(re.compile(r"/t/[^/]+/(\?[^/]*)?$"), timeout=120000)          # Finish: the dashboard
                     br.close()
                 if errs:
                     bad.append("step 4 raised in the browser: " + errs[0][:120])
@@ -3659,11 +3668,18 @@ def local_app_nofiles_check(root, base):
             st, body = req("POST", tok + "/api/account", {"file": name, "choice": "attach:" + key})
             job = job_of(st)
             att = job.get("result") or {}
-            if st != 202 or job.get("error") or att.get("done") != "attached" or att.get("diff") is None \
-                    or not any("difference" in l for l in job.get("lines", [])):
+            # attached, and nothing imported: the file waits for Import, on a dashboard that is up to date
+            if st != 202 or job.get("error") or att.get("done") != "attached" or att.get("import") \
+                    or not os.path.exists(os.path.join(ws, "inbox", name)):
                 bad.append(f"POST /api/account: {st}, " + " | ".join(job.get("lines", [])[-2:])[:200])
+            out = run("check_data.py", ["."], ws)
+            bad += ["attached, not imported: " + l.strip()[:120] for l in out.splitlines() if l.strip().startswith("✗")][:2]
+            st, body = req("POST", tok + "/api/import", {"write": True})
+            job = job_of(st)
+            if st != 202 or job.get("error") or (job.get("result") or {}).get("filed") != 1:
+                bad.append(f"POST /api/import after the attach: {st}, " + " | ".join(job.get("lines", [])[-2:])[:200])
             r = subprocess.run([sys.executable, add, ".", "--attach", key, "--write"], cwd=cli, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
-            if r.returncode != 0:
+            if r.returncode != 0 or "difference" not in r.stdout:
                 bad.append(f"add_account.py --attach exited {r.returncode}: " + " | ".join(r.stdout.strip().splitlines()[-2:])[:160])
             for w in (ws, cli):
                 bad += attached_shape(w, key, stmt["closing"])
@@ -3682,8 +3698,8 @@ def local_app_nofiles_check(root, base):
     return [f"  ✓ setup with no file: a chequing account, a card, a TFSA and a house typed on the wizard's screens, nothing in inbox/; "
             f"built through POST /api/setup and through wizard.py --apply with no import, every balance stated, "
             f"findata/ identical ({n_built} files), check_data clean; then the chequing account's first statement offered for "
-            f"the typed account and attached through POST /api/account and add_account.py --attach — one row, valued statement, "
-            f"the statement's {stmt['closing']:,.2f} in place of the typed balance (difference {att.get('diff'):+,.2f} said), "
+            f"the typed account and attached through POST /api/account, then imported, and through add_account.py --attach — one row, valued statement, "
+            f"the statement's {stmt['closing']:,.2f} in place of the typed balance (the difference said), "
             f"findata/ and archive/ identical, check_data clean"]
 
 
@@ -3778,6 +3794,20 @@ def page_redraw_check(root, base):
                 d = differs(drawn, pg.evaluate(READ))
                 if d:
                     bad.append("after a merchant was filed again, drawn again is not loaded again — " + d)
+            # a question answered beside what it is about (asks.py): gone from the page, and from the header
+            ask = pg.evaluate("() => { const q = ['cat', 'income', 'fire'].flatMap(asksOf)[0]; return q ? {keys: q.k, answer: q.choices[0], n: DECISIONS.length} : null; }")
+            if not ask:
+                bad.append("the copy has no question to answer on the dashboard")
+            else:
+                if change("api/confirm", {"keys": ask["keys"], "answer": ask["answer"]}):
+                    bad.append("the page was loaded again after a question was answered")
+                if pg.evaluate("() => DECISIONS.length") != ask["n"] - 1:
+                    bad.append("the question answered on the dashboard is still on the page")
+                drawn = pg.evaluate(READ)
+                pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_timeout(500)
+                d = differs(drawn, pg.evaluate(READ))
+                if d:
+                    bad.append("after a question was answered, drawn again is not loaded again — " + d)
             # a card closed and opened again on Accounts: which months are complete moves with it
             # (covEnd, from STMT_END — the value 1.11.3 left out of fromData, found by hand)
             card = pg.evaluate("() => ((ACCT.accounts || []).find(a => !a.closed && a.side === 'liability' && /card/i.test(a.kind || '')) || {}).key")
@@ -3815,13 +3845,13 @@ def page_redraw_check(root, base):
 
 
 def panel_stays_check(root, base):
-    """In the panel the step changes only when the user presses something (DESIGN.md 6a,
-    2026-12-06). Until then the page loaded again on the first thing left to do: files dropped on
-    step 1 threw it to step 2, files read in the background threw the user from step 3 back to
-    step 2, and an import's result was on screen 1.8 s. Driven in a real browser on a staged copy
-    whose newest statements are held out of inbox/ and dropped on the page, with the copy's reader
-    slowed (the demo's statements are read in milliseconds; a bank's PDF is not), so the page is
-    watched while files are still being read. And while an import runs no press changes the step."""
+    """The month's import stays one page (DESIGN.md 6a, 2026-12-30): whatever is pressed, the list
+    is put in place of itself, the page never loads again, and nothing being typed is lost. Until
+    2026-12-06 files dropped on a step threw the user to another, and an import's result was on
+    screen 1.8 s. Driven in a real browser on a staged copy whose newest statements are held out of
+    inbox/ and dropped on the page, with the copy's reader slowed (the demo's statements are read
+    in milliseconds; a bank's PDF is not), so the page is watched while files are still being read:
+    the check waits for them, and nothing can be pressed while the import runs."""
     if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
         return []
     try:
@@ -3877,84 +3907,56 @@ def panel_stays_check(root, base):
             pg.on("pageerror", lambda e_: errs.append(str(e_)))
             pg.on("load", lambda _p: loads.__setitem__(0, loads[0] + 1))
             pg.on("request", lambda r: looks.append(time.time()) if r.method == "POST" and r.url.endswith("/api/import") else None)
-            shown = lambda: pg.evaluate("() => { const c = document.querySelector('.card.view.show'); return c ? +c.getAttribute('data-view') : 0; }")
-            waiting = lambda: pg.evaluate("() => document.querySelectorAll('[data-check-file=\"wait\"]').length")
-            pending = lambda: pg.evaluate("() => fetch(document.body.getAttribute('data-base') + '/api/identified').then(r => r.json()).then(j => j.data.pending)")
-            pg.goto(url + "/panel?lang=en"); pg.wait_for_selector(".card.view.show")
-            if shown() != 1:
-                pg.locator('#bars a[data-go="1"]').click()
-            # 1. files dropped on step 1: the page loads again to list them, and is still on step 1
+            view = lambda: pg.evaluate("() => (document.querySelector('[data-check-view]') || {dataset: {}}).dataset.checkView")
+            reading = '#month[data-pending="1"]'
+            pg.goto(url + "/panel?lang=en"); pg.wait_for_selector("#month")
+            typed = pg.locator("#balances .amt")
+            if typed.count():
+                pg.locator("#balances > summary").click(); typed.first.fill("123.45")
+            # 1. files dropped on the page: listed where they are, still being read, and not checked yet
             n0 = loads[0]; pg.set_input_files("#pick", files)
-            pg.wait_for_function("() => document.querySelector('[data-check-file=\"wait\"]')", timeout=20000)
-            pg.wait_for_timeout(400)
-            if loads[0] == n0:
-                bad.append("the page did not load again after files were dropped")
-            if shown() != 1:
-                bad.append(f"files dropped on step 1 left the page on step {shown()}")
-            if not waiting():
+            pg.wait_for_selector(reading, timeout=20000)
+            pg.wait_for_timeout(600)
+            if not pg.locator(reading).count():
                 bad.append("no file was still being read when the check looked, so the reading was not watched")
-            if not bad:
-                # 2. on step 2 while files are read: the look before the import has not started
-                pg.locator('.card.view.show [data-go="2"]').click(); pg.wait_for_timeout(600)
-                if shown() != 2 or (waiting() and looks):
-                    bad.append("the look before the import started while files were still being read" if looks else f"the button to step 2 led to step {shown()}")
-                # 3. the reading ends while the user is on step 2: the page loads again there, looks,
-                #    and offers Import (Done is no step of the bar since 2026-12-19, so no step is
-                #    left where the reading could end unseen)
-                try:
-                    pg.wait_for_selector("#go", state="visible", timeout=180000)
-                except Exception:
-                    bad.append("Import was not offered on step 2 once the files were read")
-            if not bad:
-                if shown() != 2 or waiting():
-                    bad.append(f"after the reading, step 2 by the bar shows step {shown()} with {waiting()} file(s) still marked as being read")
-                # 5. the import: while it runs no press changes the step (Import and the bar pressed in
-                #    one breath, so the run cannot have ended in between); then its result stays on
-                #    step 2, with the month said done above it and the dashboard under it (2026-12-19:
-                #    no Continue to a Done step)
-                # the heading says the stage, and counts the files that are filed (2026-12-07)
-                heading = lambda: pg.evaluate("() => document.getElementById('v2h').textContent")
-                arch = os.path.join(ws, "archive"); filed0 = len(os.listdir(arch)) if os.path.isdir(arch) else 0
-                m_h = re.match(r"Import (\d+) (files?)$", heading())
-                n_in, files_word = (int(m_h.group(1)), m_h.group(2)) if m_h else (0, "files")
-                if not m_h or (n_in == 1) != (files_word == "file"):
-                    bad.append(f"before the import the heading of step 2 says {heading()!r}")
-                during, h_run = pg.evaluate("() => { document.getElementById('go').click(); document.querySelector('#bars a[data-go=\"1\"]').click();"
-                                     " return [+document.querySelector('.card.view.show').getAttribute('data-view'), document.getElementById('v2h').textContent]; }")
-                if during != 2:
-                    bad.append(f"the bar pressed while the import ran led to step {during}")
-                if h_run != f"Importing {n_in} {files_word}\u2026":
-                    bad.append(f"while the import ran the heading of step 2 said {h_run!r}")
-                try:
-                    pg.wait_for_selector("#todash", state="visible", timeout=300000)
-                    pg.wait_for_selector("#endhd [data-check-done]", timeout=20000)
-                except Exception:
-                    bad.append("the import did not end with its result, the month said done, and the way to the dashboard under it")
-            if not bad:
-                filed = len(os.listdir(arch)) - filed0
-                if heading() != f"{n_in} {files_word} imported" or filed != n_in:
-                    bad.append(f"after the import the heading of step 2 says {heading()!r}; it said {n_in} before, and {filed} file(s) reached archive/")
-            if not bad:
-                n5 = loads[0]; pg.wait_for_timeout(3000)
-                if shown() != 2 or loads[0] != n5 or not pg.locator("[data-check-result] > *").count():
-                    bad.append(f"three seconds after the import the page is on step {shown()}"
-                               + (", loaded again" if loads[0] != n5 else "") + ("" if pg.locator("[data-check-result] > *").count() else ", the result gone"))
-                left = len(os.listdir(inbox))
-                if pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.className).join(',')") != "done,done":
-                    bad.append("after the import the bar does not show both steps done")
-                # 6. the page loaded again, whatever for (Back from the dashboard, a balance saved): Done,
-                #    the end of the import, not step 2 again with nothing to import
-                want = 3          # Done: the questions were answered before the import (2026-12-10)
-                pg.reload(); pg.wait_for_selector(".card.view.show")
-                if shown() != want:
-                    bad.append(f"the page loaded again after the import on step {shown()}, not Done")
-                pg.reload(); pg.wait_for_selector(".card.view.show")
-                if shown() != want:
-                    bad.append(f"the page loaded again on step {shown()}, not the step it was on ({want})")
-                # 7. the panel opened by its plain address: the first thing left to do, as before
-                pg.goto(url + "/panel?lang=en"); pg.wait_for_selector(".card.view.show")
-                if shown() != int(pg.evaluate("() => document.body.getAttribute('data-view')")):
-                    bad.append("the panel opened by its plain address is not on the step the server chose")
+            elif looks:
+                bad.append("the check before the import started while files were still being read")
+            elif pg.locator("#go").count() and pg.locator("#go").is_enabled():
+                bad.append("Import could be pressed while files were still being read")
+            # 2. read, then checked by itself; Import is offered with the number of files it takes
+            pg.wait_for_selector("#go:not([disabled])", timeout=180000)
+            if typed.count() and (typed.first.input_value() != "123.45" or not pg.locator("#balances[open]").count()):
+                bad.append("a balance being typed was lost when the list was taken again")
+            if pg.locator('[data-check-file="wait"]').count():
+                bad.append("a file is still said to be checked once Import is offered")
+            arch = os.path.join(ws, "archive"); filed0 = len(os.listdir(arch)) if os.path.isdir(arch) else 0
+            m_h = re.match(r"Import (\d+) (files?)$", pg.inner_text("#go"))
+            n_in, files_word = (int(m_h.group(1)), m_h.group(2)) if m_h else (0, "files")
+            if not m_h or (n_in == 1) != (files_word == "file"):
+                bad.append(f"before the import its button says {pg.inner_text('#go')!r}")
+            # 3. while it runs nothing can be pressed (Import and Remove in one breath, so the run
+            #    cannot have ended in between), and the button says so
+            gone = []; pg.on("request", lambda r: gone.append(r.url) if "/api/trash" in r.url else None)
+            n_box = sorted(os.listdir(inbox))
+            h_run = pg.evaluate("() => { const go = document.getElementById('go'), rm = document.querySelector('.rm-file');"
+                                " go.click(); rm.click(); return go.textContent; }")
+            if h_run != f"Importing {n_in} {files_word}\u2026":
+                bad.append(f"while the import ran its button said {h_run!r}")
+            pg.wait_for_selector("[data-check-done]", timeout=300000)
+            # 4. the end, in place: how many files, as many as reached the archive, and it stays
+            filed = len(os.listdir(arch)) - filed0
+            if not pg.inner_text("[data-check-done]").startswith(f"{n_in} {files_word} imported") or filed != n_in:
+                bad.append(f"after the import the page says {pg.inner_text('[data-check-done]')!r}; it said {n_in} before, and {filed} file(s) reached archive/")
+            if gone:
+                bad.append("Remove, pressed while the import ran, took a file away")
+            pg.wait_for_timeout(3000)
+            if view() != "done":
+                bad.append(f"three seconds after the import the page shows {view()!r}, not what was imported")
+            left = len(os.listdir(inbox))
+            if pg.locator("[data-back]").count():
+                pg.locator("[data-back]").click(); pg.wait_for_selector('[data-check-view="list"]', timeout=20000)
+            if loads[0] != n0:
+                bad.append(f"the page loaded again {loads[0] - n0} time(s)")
             if errs:
                 bad.append("the page raised " + errs[0][:120])
             br.close()
@@ -3968,34 +3970,32 @@ def panel_stays_check(root, base):
             proc.kill()
     if bad:
         return ["  ✗ panel stays put: " + "; ".join(bad)]
-    return [f"  ✓ panel stays put: {len(files)} files dropped on step 1 left the page there; the look before the import waited for them to be read; "
-            "the heading of step 2 said Import, Importing, imported in turn; the bar pressed while the import ran led nowhere, and its result stayed on step 2 with the month said done and the way to the dashboard; "
-            "the page loaded again came back on its step, and opened by its plain address on the first thing left to do"]
+    return [f"  ✓ panel stays put: {len(files)} files dropped on the page were listed where they are; the check waited for them to be read; the button said "
+            "Import, then Importing, and nothing else could be pressed; what was imported stayed on the page, which never loaded again; "
+            f"{left} file(s) left"]
 
 
-def need_rows(pg, view):
-    """The names step `view`'s list says are still to fetch, read by the marks the panel writes
-    for this (panel.by_bank: data-check-list="need", data-check-need, data-check-name), never by a class.
-    None when the card has no list at all, so a mark renamed is said as such instead of being
-    taken for nothing missing (2026-12-15: tr.todo became li.todo, the check found no rows, and
-    reported the panel wrong)."""
-    return pg.evaluate("""v => { const c = document.querySelector(`.card.view[data-view="${v}"]`);
-        const lists = c ? [...c.querySelectorAll('[data-check-list="need"]')] : [];
-        // every list has rows that say what they are, and every row still to fetch has its name:
-        // any one mark renamed is "not found", never a shorter list
-        if (!lists.length || lists.some(l => !l.querySelector('[data-check-need]'))) return null;
-        const todo = lists.flatMap(l => [...l.querySelectorAll('[data-check-need="todo"]')]);
+def need_rows(pg):
+    """The names the page's list says are still to fetch, read by the marks the panel writes
+    for this (panel.bank_block: data-check-need, data-check-name), never by a class. None when a
+    row has no name, so a mark renamed is said as such instead of being taken for nothing missing
+    (2026-12-15: tr.todo became li.todo, the check found no rows, and reported the panel wrong)."""
+    return pg.evaluate("""() => { const all = [...document.querySelectorAll('#month [data-check-need]')];
+        const todo = all.filter(r => r.getAttribute('data-check-need') === 'todo');
         if (todo.some(r => !r.querySelector('[data-check-name]'))) return null;
-        return todo.map(r => r.querySelector('[data-check-name]').textContent.trim()); }""", view)
+        return todo.map(r => r.querySelector('[data-check-name]').textContent.trim()); }""")
 
 
 def panel_words_check(root, base):
-    """What the monthly panel says is what its screen shows (2026-12-11, the usability review):
-    "2 answered" under one card that stood for two e-Transfers; the note about skipped cards with
-    none skipped; Done saying "December's import is done" over three accounts' missing statements;
-    step 1's button saying Import and opening the step that looks first; a bar with no words.
-    Walked in a real browser on a staged copy with the newest statements in inbox/: every card is
-    answered Not sure where it offers that and skipped where not, and the words are read back."""
+    """What the import page and the setup's last step say is what their screens show (2026-12-11,
+    the usability review): "2 answered" under one card that stood for two e-Transfers; the note
+    about skipped cards with none skipped; the end saying "December's import is done" over three
+    accounts' missing statements. Walked in a real browser on a staged copy with the newest
+    statements in inbox/: each file says how many entries it adds, and they come to what the end
+    says was imported; what the end says is left is what the list still asks for; the questions the
+    import leaves are asked nowhere on the page (2026-12-30). Then the same questions as the
+    setup's last step has them: every card is answered Not sure where it offers that and skipped
+    where not, and the words are read back."""
     if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
         return []
     try:
@@ -4035,24 +4035,33 @@ def panel_words_check(root, base):
             br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 900, "height": 1000})
             errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
             text = lambda sel: pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; }", sel)
-            pg.goto(url + "/panel?lang=en#v1"); pg.wait_for_selector(".card.view.show")
-            # 1. the line over the card names the step; each segment of the bar is named
-            if text("#stepof") != "Step 1 of 2: Get the files":
-                bad.append(f"step 1's line says {text('#stepof')!r}")
-            names = pg.evaluate("() => [...document.querySelectorAll('#bars a')].map(a => a.getAttribute('aria-label'))")
-            if names != ["Get the files", "Check and import"]:
-                bad.append(f"the bar's segments are named {names}")
-            # 2. step 1's button names the step it opens, as the bar does (2026-12-15)
-            go1 = text('.card.view.show [data-go="2"]') or ""
-            if go1 != "Next: Check and import \u2192":
-                bad.append(f"step 1's button says {go1!r}")
-            pg.locator('.card.view.show [data-go="2"]').click()
-            pg.wait_for_selector("#qdeck .cq", timeout=180000)
-            # The walk starts once the look has ended: Import is shown only then (panel.html,
-            # looked), after the look's cards are drawn. Until 2026-12-16 step 2 drew the open
-            # questions first and loaded itself again under them when the look ended, which took
-            # every card the walk held with it ("Cannot find context with specified id").
-            pg.wait_for_selector("#go", state="visible", timeout=180000)
+            pg.goto(url + "/panel?lang=en"); pg.wait_for_selector("#go:not([disabled])", timeout=180000)
+            # 1. what each file adds, and the end's total
+            adds = [int(x.replace(",", "")) for x in pg.evaluate("() => [...document.querySelectorAll('[data-check-file=\"ok\"] .is')].map(e => (e.textContent.match(/([\\d,]+) /) || [0, '0'])[1])")]
+            if not sum(adds):
+                bad.append("no file says how many entries it adds")
+            if pg.locator("#month .cq, #month .pills").count():
+                bad.append("a category is asked on the import page")
+            pg.locator("#go").click(); pg.wait_for_selector("[data-check-done]", timeout=300000)
+            head = text("[data-check-done]") or ""
+            m_n = re.search(r"([\d,]+) entr", head)
+            if (int(m_n.group(1).replace(",", "")) if m_n else 0) != sum(adds):
+                bad.append(f"the files said they add {sum(adds)} entries, and the end says {head!r}")
+            # 2. what the end says is left, and what the list asks for once back on it
+            done, done_is = need_rows(pg), pg.get_attribute("[data-check-done]", "data-check-done")
+            if pg.locator("[data-back]").count():
+                pg.locator("[data-back]").click(); pg.wait_for_selector('[data-check-view="list"]', timeout=20000)
+            else:
+                pg.reload(); pg.wait_for_selector("#month")
+            todo = need_rows(pg)
+            if todo is None or done is None:
+                bad.append("a row still to fetch has no name: the panel no longer writes the data-check-* marks this check reads (panel.bank_block)")
+            elif sorted(todo) != sorted(done):
+                bad.append(f"the list asks for {todo}, the end said {done} is left")
+            elif bool(todo) != (done_is == "short"):
+                bad.append(f"{len(todo)} thing(s) still missing, and the end is marked {done_is!r}")
+            # the questions the import left, as the setup's last step asks them
+            pg.goto(url + "/panel?first=1&lang=en")
             pg.wait_for_selector("#qdeck .cq", timeout=20000)
             # 3. every card: Not sure where offered, else skipped; then the count and the note
             answered = skipped = 0
@@ -4098,31 +4107,22 @@ def panel_words_check(root, base):
                 bad.append(f"{answered} card(s) answered, and the deck says {foot!r}")
             if bool(keep) != bool(skipped) or (skipped and f"skipped {skipped}." not in keep):
                 bad.append(f"{skipped} card(s) skipped, and the note says {keep!r}")
-            # 4. the import; then Done and step 1 say the same about what is still missing
-            pg.locator("#go").click()
-            pg.wait_for_selector("#todash", state="visible", timeout=300000)
-            pg.wait_for_selector("#endhd [data-check-done]", timeout=20000)
-            here = text("#endhd [data-check-done]") or ""
-            # the page loaded again after the import is Done, whose heading step 2 said in place
-            pg.reload(); pg.wait_for_load_state("load"); pg.wait_for_selector(".card.view.show")
-            todo, done, head = need_rows(pg, 1), need_rows(pg, 3), text('#step5 [data-check-done]') or ""
-            if here != head:
-                bad.append(f"step 2 said {here!r} at the end of the import, and Done says {head!r}")
-            done_is = pg.evaluate("() => (document.querySelector('[data-check-done]') || {}).dataset?.checkDone || ''")
-            if todo is None or (done is None and done_is == "short") or not done_is:
-                bad.append("the check cannot find " + ("step 1's list" if todo is None else "Done's heading" if not done_is else "Done's list")
-                           + ": the panel no longer writes the data-check-* marks this check reads (panel.by_bank, done_head)")
-                todo = done = None
-            elif todo != (done or []):
-                bad.append(f"step 1 lists {todo} as still missing, Done lists {done}")
-            if todo and ("is done" in head or str(len(todo)) not in head):
-                bad.append(f"{len(todo)} thing(s) still missing, and Done says {head!r}")
-            if todo == [] and "is done" not in head:
-                bad.append(f"nothing missing, and Done says {head!r}")
             if not answered:
                 bad.append("no card offered Not sure, so the count of answers was not read")
-            said = (f"{answered} answered and {skipped} skipped were counted as such; "
-                    f"Done named the {len(todo or [])} thing(s) step 1 lists as missing")
+            # 4. the page loaded again (back from Settings): what was answered is still answered, and
+            # the first card without an answer is the one shown (issue 287)
+            pg.reload(); pg.wait_for_selector("#qdeck .cq, #qdeck .foot", timeout=20000)
+            for _ in range(200):
+                if pg.locator("#qdeck .foot").count():
+                    break
+                was = pg.locator("#qdeck .cq").first.element_handle()
+                was.query_selector(".skip, .pl.big.sel").click(timeout=5000)
+                pg.wait_for_function("c => !c.isConnected", arg=was, timeout=5000, polling=50)
+            again = (text("#qdeck .foot"), text("#qkeep") or "")
+            if again != (foot, keep):
+                bad.append(f"the page loaded again says {again}, and said {(foot, keep)} before")
+            said = (f"{answered} answered and {skipped} skipped were counted as such, and again once the page was loaded again; "
+                    f"the files' entries came to the end's {sum(adds)}; the end named the {len(todo or [])} thing(s) the list still asks for")
             if errs:
                 bad.append("the page raised " + errs[0][:120])
             br.close()
@@ -4138,7 +4138,7 @@ def panel_words_check(root, base):
             proc.kill()
     if bad:
         return ["  ✗ panel words: " + "; ".join(bad)]
-    return ["  ✓ panel words: the step line and the bar name the step; step 1's button says Check; " + said]
+    return ["  ✓ panel words: " + said]
 
 
 # A Wealthsimple cash download for two accounts typed at setup (made-up numbers): it carries no
@@ -4179,23 +4179,23 @@ def typed_cash(ws):
 
 
 def balance_cards_check(root, base):
-    """After the balance a look stops for is typed, the page holds every question the look run
-    again asks (2026-12-15, testing 1.11.1: the look with the balance found a merchant to ask
-    about, the page drew no card for it, and Import confirmed it with its default, for good).
-    Walked in a real browser: a cash download for two accounts typed at setup, the look stops for
-    both balances, both are typed and pressed; once the page has settled, the number of questions
-    it holds (what Import sends as `shown`) is the number the look asks."""
+    """A download that carries no balance waits alone, with its balances asked beside it, and an
+    import confirms no question (2026-12-15, testing 1.11.1: the look with the balance found a
+    merchant to ask about, the page drew no card for it, and Import confirmed it with its default,
+    for good). Walked in a real browser: a cash download for two accounts typed at setup asks for
+    both balances and Import is not offered; both typed, Import is; and every question the look
+    had is open once it has run."""
     if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
         return []
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
-        return ["  · balance then cards — not run: playwright is not installed"]
+        return ["  · balance then import — not run: playwright is not installed"]
     ws = os.path.join(base, "balance_cards"); os.makedirs(ws); stage(root, ws)
     name = typed_cash(ws)
     env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
     add = os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "setup", "scripts", "add_account.py"))
-    # attached; the import that follows stops for the balances (exit 1), which is the point
+    # attached; the import that follows imports nothing without the balances, which is the point
     r = subprocess.run([sys.executable, add, ".", "--file", name, "--attach", "chq", "--write", "--json"], cwd=ws,
                        capture_output=True, encoding="utf-8", errors="replace", timeout=600, env=env)
     try:
@@ -4203,7 +4203,7 @@ def balance_cards_check(root, base):
     except ValueError:
         done = None
     if done != "attached":
-        return [f"  ✗ balance then cards: add_account.py --attach did not attach the download (exit {r.returncode}): "
+        return [f"  ✗ balance then import: add_account.py --attach did not attach the download (exit {r.returncode}): "
                 + " | ".join((r.stdout + r.stderr).strip().splitlines()[-2:])[:160]]
     subprocess.run([sys.executable, os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "update-dashboard", "scripts", "rebuild.py")), ".", "--write"],
                    cwd=ws, capture_output=True, env=env)
@@ -4219,41 +4219,34 @@ def balance_cards_check(root, base):
                 break
         m = re.search(r"(http://127\.0\.0\.1:\d+/t/[^/\s]+)/panel", line)
         if not m:
-            return ["  ✗ balance then cards: the server did not say where it is (" + line.strip()[:120] + ")"]
+            return ["  ✗ balance then import: the server did not say where it is (" + line.strip()[:120] + ")"]
         url = m.group(1)
         import threading
         threading.Thread(target=proc.stdout.read, daemon=True).start()
         with sync_playwright() as pw:
             br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1120, "height": 1000})
             errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
-            pg.goto(url + "/panel?lang=en#v2"); pg.wait_for_selector(".card.view.show")
-            if pg.evaluate("() => +document.querySelector('.card.view.show').dataset.view") != 2:
-                pg.locator('#bars a[data-go="2"]').click()
+            pg.goto(url + "/panel?lang=en")
             pg.wait_for_selector(".bal-ask input[data-key]", timeout=180000)
             keys = pg.evaluate("() => [...document.querySelectorAll('.bal-ask input[data-key]')].map(x => x.getAttribute('data-key')).sort()")
             if keys != ["chq", "usd"]:
-                bad.append(f"the look stopped for the balances of {keys}, not of the two accounts in the download")
+                bad.append(f"the file asks for the balances of {keys}, not of the two accounts in the download")
+            elif pg.locator("#go").count():
+                bad.append("Import is offered with nothing it can import")
             else:
                 pg.fill('.bal-ask input[data-key="usd"]', "501.25"); pg.fill('.bal-ask input[data-key="chq"]', "1000.00")
                 pg.locator(".bal-ask button").last.click()
-                # the look runs again; the page has settled when Import is shown (looked() ran on it),
-                # whether or not it loaded itself again on the way
-                pg.wait_for_selector("#go", state="visible", timeout=180000)
-                pg.wait_for_load_state("load")
-                held = pg.evaluate("() => +((document.querySelector('[data-check-asks]') || {dataset: {}}).dataset.checkAsks)")
-                job = pg.evaluate("() => fetch(document.body.getAttribute('data-base') + '/api/job').then(r => r.json())")
-                res = (job.get("data") or {}).get("result") or {}
-                asks = len((res.get("questions") or {}).get("items") or [])
-                if held != held:                   # NaN: no mark at all
-                    bad.append("the check cannot find how many questions the page holds: the panel no longer writes "
-                               "the data-check-asks mark this check reads")
-                elif not asks:
-                    bad.append("the look with the balances asked nothing, so there was nothing to hold the page to "
+                pg.wait_for_selector("#go:not([disabled])", timeout=180000)
+                get = lambda path: pg.evaluate("p => fetch(document.body.getAttribute('data-base') + p).then(r => r.json())", path).get("data") or {}
+                asks = {q.get("key") for q in ((get("/api/job").get("result") or {}).get("questions") or {}).get("items") or []}
+                pg.locator("#go").click(); pg.wait_for_selector("[data-check-done]", timeout=300000)
+                still = {q.get("key") for q in get("/api/questions").get("items") or []}
+                if not asks:
+                    bad.append("the look with the balances asked nothing, so there was nothing to hold the import to "
                                "(the download no longer brings a merchant to ask about)")
-                elif held != asks:
-                    bad.append(f"the look with the balances asks {asks} question(s) and the page holds {held}: "
-                               "Import would confirm the rest with their defaults, unseen")
-                said = f"the look stopped for 2 balances; with them it asks {asks} question(s), and the page holds {held}"
+                elif not asks <= still:
+                    bad.append(f"the look had {len(asks)} question(s) and the import settled {sorted(asks - still)} by itself")
+                said = f"2 balances asked beside the file that needs them; the import that followed left its {len(asks)} question(s) open"
             if errs:
                 bad.append("the page raised " + errs[0][:120])
             br.close()
@@ -4266,8 +4259,8 @@ def balance_cards_check(root, base):
         except Exception:
             proc.kill()
     if bad:
-        return ["  ✗ balance then cards: " + "; ".join(bad)]
-    return ["  ✓ balance then cards: " + said]
+        return ["  ✗ balance then import: " + "; ".join(bad)]
+    return ["  ✓ balance then import: " + said]
 
 
 # An OFX download of one account (made-up numbers): `acct` its number, `left` the balance after it.
@@ -4278,14 +4271,13 @@ OFX_ONE = ("OFXHEADER:100\nDATA:OFXSGML\n\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS
 
 
 def file_taken_check(root, base):
-    """After step 1 is told whose a file is — attached to an account typed at setup, added as a
-    new account, or its account switched to this kind of file — step 2 checks the files however it
-    is reached: by the file's own button, by "Next: Check and import", by the bar (2026-12-26,
-    testing 1.11.5: by the last two it showed the page as it was before, an old card, the attach's
-    own lines in English, and no balance to type and no Import until it was loaded again). Nine
-    walks in a real browser, each on its own copy: the check starts once, and ends with the two
-    balances to type (the attached download carries none) or with Import. With another file still
-    asking whose it is, the file's button stays on step 1, where that question is."""
+    """After the page is told whose a file is — attached to an account typed at setup, added as a
+    new account, or its account switched to this kind of file — the files are checked, once
+    (2026-12-26, testing 1.11.5: the page stayed as it was before, with the attach's own lines in
+    English, no balance to type and no Import until it was loaded again). Four walks in a real
+    browser, each on its own copy: the check starts once, and ends with the two balances to type
+    (the attached download carries none) or with Import; another file still asking whose it is
+    goes on asking and holds nothing up."""
     if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
         return []
     try:
@@ -4301,14 +4293,12 @@ def file_taken_check(root, base):
     env = dict(os.environ, FIRETOAD_OFFLINE="1", FIRETOAD_AI_NO_KEYCHAIN="1")
     subprocess.run([sys.executable, os.path.join(master, ".claude", "skills", "update-dashboard", "scripts", "rebuild.py"), ".", "--write"],
                    cwd=master, capture_output=True, env=env)
-    ways = {"its own button": "[data-file] .note ~ button", "Next": '.card.view[data-view="1"] .act [data-go="2"]', "the bar": '#bars a[data-go="2"]'}
-    walks = [(op, [f], way) for op, f in (("attach", cash), ("new", "other-bank.ofx"), ("switch", "download.ofx")) for way in ways]
-    walks += [("attach", [cash, "other-bank.ofx"], way) for way in ("its own button", "Next")]
+    walks = [("attach", [cash]), ("new", ["other-bank.ofx"]), ("switch", ["download.ofx"]), ("attach", [cash, "other-bank.ofx"])]
     bad, n_ok = [], 0
     with sync_playwright() as pw:
         br = pw.chromium.launch()
-        for i, (op, names, way) in enumerate(walks):
-            said = f"{op}, then {way}" + (", another file still asking" if len(names) > 1 else "")
+        for i, (op, names) in enumerate(walks):
+            said = op + (", another file still asking" if len(names) > 1 else "")
             ws = os.path.join(base, f"file_taken_{i}"); shutil.copytree(master, ws)
             for f in os.listdir(os.path.join(ws, "inbox")):
                 if not f.startswith("."):
@@ -4334,7 +4324,7 @@ def file_taken_check(root, base):
                 errs, looks = [], []
                 pg.on("pageerror", lambda e_: errs.append(str(e_)))
                 pg.on("request", lambda r: looks.append(r.url) if r.method == "POST" and r.url.endswith("/api/import") else None)
-                pg.goto(m.group(1) + "/panel?lang=en#v1")
+                pg.goto(m.group(1) + "/panel?lang=en")
                 row = f'[data-file="{names[0]}"]'
                 pg.wait_for_selector(".ask" + row + ", .fmt" + row, timeout=60000)      # read in the background, then asked
                 if op == "switch":
@@ -4342,24 +4332,17 @@ def file_taken_check(root, base):
                 else:
                     pg.select_option(".ask" + row + " select", "attach:chq" if op == "attach" else "new")
                     pg.locator(".ask" + row + " button").click()
-                pg.wait_for_selector("[data-file] .note ~ button", timeout=180000)      # taken: the way on is after its line
-                pg.locator(ways[way]).click()
-                if len(names) > 1 and way == "its own button":
-                    pg.wait_for_function("() => !document.querySelector('[data-file] .note ~ button')", timeout=30000)
-                    pg.wait_for_selector(".card.view.show")
-                    at = pg.evaluate("() => +document.querySelector('.card.view.show').dataset.view")
-                    if at != 1 or not pg.locator(f'.ask[data-file="{names[1]}"]').count() or pg.locator(".ask" + row).count():
-                        bad.append(f"{said}: the page is on step {at}, not on step 1 with only the other file asking")
-                    else:
-                        n_ok += 1
-                    continue
-                want = ".bal-ask input[data-key]" if op == "attach" else "#go"
+                want = ".bal-ask input[data-key]" if op == "attach" else "#go:not([disabled])"
                 try:
-                    pg.wait_for_selector(want, state="visible", timeout=30000)
+                    pg.wait_for_selector(want, state="visible", timeout=60000)
                 except Exception:
-                    bad.append(f"{said}: step 2 never came to " + ("the balances to type" if op == "attach" else "Import")
+                    bad.append(f"{said}: the page never came to " + ("the balances to type" if op == "attach" else "Import")
                                + f" ({len(looks)} check(s) started)")
                     continue
+                if pg.locator(".ask" + row + ", .fmt" + row).count():
+                    bad.append(f"{said}: the file still asks whose it is"); continue
+                if len(names) > 1 and not pg.locator(f'.ask[data-file="{names[1]}"]').count():
+                    bad.append(f"{said}: the other file no longer asks"); continue
                 pg.wait_for_timeout(500)
                 if op == "attach":
                     # the balances typed, the check runs again and Import is offered
@@ -4367,12 +4350,12 @@ def file_taken_check(root, base):
                     for k, v in (("usd", "501.25"), ("chq", "1000.00")):
                         pg.fill(f'.bal-ask input[data-key="{k}"]', v)
                     pg.locator(".bal-ask button").last.click()
-                    pg.wait_for_selector("#go", state="visible", timeout=60000)
+                    pg.wait_for_selector("#go:not([disabled])", timeout=60000)
                     looks = looks[:n_look]
                 if len(looks) != 1:
                     bad.append(f"{said}: the check started {len(looks)} times")
-                elif "attached: chq" in pg.evaluate("() => document.getElementById('step3').textContent"):
-                    bad.append(f"{said}: the attach's own lines are on step 2")
+                elif "attached: chq" in pg.inner_text("body"):
+                    bad.append(f"{said}: the attach's own lines are on the page")
                 elif errs:
                     bad.append(f"{said}: the page raised " + errs[0][:120])
                 else:
@@ -4391,16 +4374,15 @@ def file_taken_check(root, base):
         br.close()
     if bad:
         return ["  ✗ file taken, then checked: " + x for x in bad]
-    return [f"  ✓ file taken, then checked: {n_ok} walks — a file attached, added as a new account or its account switched to its kind, then "
-            "step 2 by the file's button, by Next, by the bar: the check started once and came to the balances or to Import; "
-            "with another file still asking, the button stayed on step 1"]
+    return [f"  ✓ file taken, then checked: {n_ok} walks — a file attached, added as a new account or its account switched to its kind: the check "
+            "started once and came to the balances or to Import; another file still asking went on asking"]
 
 
 def file_refused_check(root, base):
-    """A file not taken on the monthly import's step 1 (2026-12-26). In a real browser on a staged
-    copy: a picture added with a download is still said, with its reason, once the page has loaded
-    again for the download read, and until another step is opened; and a file let go on the
-    dashboard does not take the window away from the app."""
+    """A file the month's import does not take (2026-12-26). In a real browser on a staged copy: a
+    picture added with a download is still said, with its reason, once the download has been read,
+    and until something else is pressed; and a file let go on the dashboard does not take the
+    window away from the app."""
     if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
         return []
     try:
@@ -4437,16 +4419,17 @@ def file_refused_check(root, base):
         with sync_playwright() as pw:
             br = pw.chromium.launch(); pg = br.new_page(viewport={"width": 1200, "height": 900})
             errs = []; pg.on("pageerror", lambda e_: errs.append(str(e_)))
-            pg.goto(url + "/panel?lang=en#v1"); pg.wait_for_selector(".card.view.show")
+            pg.goto(url + "/panel?lang=en"); pg.wait_for_selector("#month")
             pg.set_input_files("#pick", [picture, download])
-            pg.wait_for_selector(f'.ask[data-file="{cash}"]', timeout=60000)       # read, and the page loaded again for it
+            pg.wait_for_selector(f'.ask[data-file="{cash}"]', timeout=60000)       # read, and the list taken again for it
             pg.wait_for_timeout(300)
-            said = pg.inner_text("#dropped")
-            if "photo.png" not in said or "PNG" not in said:
-                bad.append("the picture not taken is not said, with its reason, once the page has loaded again")
-            pg.locator('#bars a[data-go="2"]').click(); pg.locator('#bars a[data-go="1"]').click(); pg.reload(); pg.wait_for_selector(".card.view.show")
-            if pg.inner_text("#dropped").strip():
-                bad.append("the picture not taken is still said after another step was opened")
+            told = lambda: " ".join(pg.locator("#month .said").all_inner_texts())
+            if "photo.png" not in told() or "PNG" not in told():
+                bad.append("the picture not taken is not said, with its reason, once the list was taken again")
+            pg.locator(f'.rm-file[data-file="{cash}"]').click()
+            pg.wait_for_selector(f'.rm-file[data-file="{cash}"]', state="detached", timeout=20000)
+            if told().strip():
+                bad.append("the picture not taken is still said after something else was pressed")
             pg.goto(url + "/?lang=en"); pg.wait_for_selector("#setNav", state="attached", timeout=30000)
             stopped = pg.evaluate("""() => { const dt = new DataTransfer(); dt.items.add(new File(['x'], 'other.png'));
                 return ['dragover', 'drop'].map(t => !document.body.dispatchEvent(new DragEvent(t, {bubbles: true, cancelable: true, dataTransfer: dt}))); }""")
@@ -4465,8 +4448,8 @@ def file_refused_check(root, base):
             proc.kill()
     if bad:
         return ["  ✗ file refused: " + "; ".join(bad)]
-    return ["  ✓ file refused: a picture added with a download kept its reason on step 1 while the page loaded again, until another step was "
-            "opened; a file let go on the dashboard does nothing"]
+    return ["  ✓ file refused: a picture added with a download kept its reason while the list was taken again, until something else was "
+            "pressed; a file let go on the dashboard does nothing"]
 
 
 def typed_account_check(root, base):
@@ -4475,8 +4458,8 @@ def typed_account_check(root, base):
     says why; the account it adds opens beside the list and is in net worth; a name already used
     is refused with its words; Remove says what net worth does and puts it back where it was; and
     an account a file reads has no Remove. Then a broker's file that lists an account typed by hand,
-    alone in the folder (2026-12-30): step 2 says why it waits and leads to step 1, keeps the
-    questions an earlier import left with their Save, and offers no Import until it is answered."""
+    alone in the folder (2026-12-30): the page asks whether it is that account, and offers no Import
+    until it is answered."""
     if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(HERE), "..", "local-app", "scripts", "server.py"))):
         return []
     try:
@@ -4548,7 +4531,7 @@ def typed_account_check(root, base):
             if net() != was:
                 bad.append(f"net worth is {net()} once it is removed, {was} before it was added")
             pg.click("#acctAdd"); pg.wait_for_selector("#acctSide [data-ado]"); pg.click("#acctSide .fine a")
-            pg.wait_for_url("**/panel**", timeout=20000); pg.wait_for_selector('.card.view.show[data-view="1"]', timeout=20000)
+            pg.wait_for_url("**/panel**", timeout=20000); pg.wait_for_selector("#month", timeout=20000)
             for n in os.listdir(os.path.join(ws, "inbox")):
                 os.remove(os.path.join(ws, "inbox", n))
             subprocess.run([sys.executable, os.path.join(ws, ".claude", "skills", "setup", "scripts", "typed_account.py"), ".", "--inst", "Questrade",
@@ -4558,27 +4541,15 @@ def typed_account_check(root, base):
             with open(os.path.join(ws, "inbox", "holdings-report-2026-10-06.csv"), "w", encoding="utf-8", newline="") as fh:
                 w_ = csv.DictWriter(fh, fieldnames=list(rows_[0])); w_.writeheader(); w_.writerows(rows_)
                 fh.write('\n"As of 2026-10-06 16:00 GMT-04:00"\n')
-            step2 = '.card.view.show[data-view="2"] '
-            for asks in (True, False):
-                if not asks:                     # nothing left to categorize either
-                    qp = layout.path(ws, "decisions.json")
-                    dec_ = json.load(open(qp, encoding="utf-8"))
-                    dec_["decisions"] = [d for d in dec_["decisions"] if d.get("status") != "open"]
-                    json.dump(dec_, open(qp, "w", encoding="utf-8"))
-                pg.goto(url + "/panel?lang=en#v2"); pg.reload()
-                pg.wait_for_selector(step2 + '[data-held] [data-go="1"]', timeout=30000)
-                if "lists FHSA. Confirm in step 1" not in pg.inner_text(step2 + "[data-held]"):
-                    bad.append("a file that waits, alone in the folder, does not say why on step 2")
-                if pg.is_visible("#go"):
-                    bad.append("Import is offered with nothing it can import")
-                left = int(pg.get_attribute("body", "data-check-asks") or 0)
-                if asks != bool(left) or asks != bool(pg.locator("#save").count()) or asks == ("Nothing to import" in pg.inner_text("#v2h")):
-                    bad.append(f"beside a file that waits, {left} questions are asked under {pg.inner_text('#v2h')!r}")
-            pg.click(step2 + '[data-held] [data-go="1"]'); pg.wait_for_selector(".same [data-choice]:visible", timeout=20000)
+            pg.goto(url + "/panel?lang=en"); pg.wait_for_selector(".same [data-choice]", timeout=30000)
+            if "lists FHSA" not in pg.inner_text("#month") or "typed by hand" not in pg.inner_text("#month"):
+                bad.append("a file that waits, alone in the folder, does not say why")
+            if pg.locator("#go").count():
+                bad.append("Import is offered with nothing it can import")
             pg.locator(".same [data-choice]").first.click(); pg.wait_for_selector(".same .lnk", timeout=20000)
-            if "The institution changes from Questrade to Wealthsimple." not in pg.inner_text("#infolder"):
+            if "The institution changes from Questrade to Wealthsimple." not in pg.inner_text("#month"):
                 bad.append("the typed account's broker changes and the page does not say it")
-            pg.click('button[data-go="2"]:visible'); pg.wait_for_selector("#go:visible", timeout=30000)
+            pg.wait_for_selector("#go:not([disabled])", timeout=30000)
             if errs:
                 bad.append("the page raised " + errs[0][:120])
             br.close()
@@ -4593,8 +4564,8 @@ def typed_account_check(root, base):
     if bad:
         return ["  ✗ typed account: " + "; ".join(bad)]
     return ["  ✓ typed account: the form says what is missing and keeps what was typed, the account added opens beside the list and is in net worth, "
-            "a name already used is refused, Remove puts net worth back, the link opens the monthly import on step 1, and a broker's file that waits "
-            "for an account to be confirmed says so on step 2, the questions left still there, until it is answered"]
+            "a name already used is refused, Remove puts net worth back, the link opens the monthly import, and a broker's file that waits "
+            "for an account to be confirmed asks beside it, with no Import until it is answered"]
 
 
 def ai_sidecar_check(root, base):

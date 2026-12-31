@@ -195,7 +195,7 @@ repaid, a loan's principal.
   (`skip_month.py`, D35); a month the tool leaves out by itself (§4a) is not theirs to count.
 - **Money sent to someone nobody named** is a transfer until the user says otherwise, because a
   program cannot tell a parent from the user's own account abroad; answered with a category
-  (`confirm.py --set N=Family`) it becomes spending.
+  (on Monthly spending, or `confirm.py --set N=Family`) it becomes spending.
 
 ### A month adds up
 
@@ -315,7 +315,24 @@ Two neighbouring statements of one account are compared, closing against opening
 
 Seven days because a bank moves its closing day a day or two around a weekend. A pair with a
 balance missing on either side is not compared. A statement whose period overlaps one already
-filed is a mismatch too; the same statement dropped twice is written once.
+filed is a mismatch too.
+
+**A statement is in the books once** (schema 31, 2026-12-30). A statement is one account's one
+period, and `update.py in_books` decides, before a row of it is planned, what the books hold of
+it — a ledger and a card alike, on disk and in the same import:
+
+| the books hold | what happens |
+|---|---|
+| none of its rows | recorded; one imported before whose rows are gone is recorded again |
+| exactly its rows | nothing is recorded, whether it came in an earlier import or in this one |
+| something else | the file stays in `inbox/` with its reason, and what is recorded stays as it is |
+
+Two files in one import that are the same statement and do not say the same both stay in `inbox/`
+until the user removes one. Amounts and the closing balance are compared, never names. A purchase
+the bank printed twice is two purchases. Before a statement is saved, the rows the books would
+then hold are held against the statement's own, which add up to the totals it prints; a
+difference keeps that file back and says by how much. A bank's download has no period of its
+own, so it is still compared row by row, with the books and with what the same import adds.
 
 **One day can belong to two statements.** Some banks print the day one statement closes as the
 day the next opens (*From June 25 to July 24*, then *From July 24 to August 25*), and a row of
@@ -337,12 +354,13 @@ moved in it, with no rows. It is never stored: it is worked out from `statements
 - **The Accounts page** lists each gap that leaves months out, with its account, its days and the
   balances either side.
 - **What is missing has one answer** (`owed.py`, 2026-12-30), read by the statements to fetch
-  (`fetch.py missing`, the monthly import's first step) and by the Accounts page: the months after
+  (`fetch.py missing`, the monthly import's list) and by the Accounts page: the months after
   the last statement, each from three days past its closing day, and the months whose statement
   would have closed inside a gap. A month between two statements that meet is not missing. What is
   due after the last statement cannot be told from a month the bank sent nothing for until the
   next one arrives.
-- **A question.** Each gap asks once (`decisions.json`): download it, or it cannot be had.
+- **A question.** Each gap asks at every import (`decisions.json`) until its statement arrives:
+  download it later, or it cannot be had. A question left unanswered counts as *download it later*.
   *Cannot be had* takes it off the statements to fetch and off the Accounts page; its months stay
   out of comparisons.
 - **A ledger's balance chain** may jump across a gap, and only there (D1).
@@ -600,7 +618,7 @@ Debts → liability; a foreign-currency account → asset · abroad, role per ac
   1.0.1 reads it out of every card statement already in `archive/`. It stays spending where the
   statement lists it as a row; the file only says how much was interest. Shown only when there is
   some: Home's first fill card (the last 12 months, split by card), a line in Yearly spending's *What
-  stands out*, and an amber dot on Yearly spending while the newest statement of any card charged interest.
+  stands out*.
   No rate is read, and the page never says what to do.
 - **Government pensions** in the drawdown: `plan.json` `retirement.pensions`, each
   `{name, monthly, from, asof}` — CPP and OAS as the user gives them, in today's dollars, said by

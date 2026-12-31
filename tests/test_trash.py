@@ -352,8 +352,7 @@ class Templates(unittest.TestCase):
 
     def test_the_panel_sends_remove_to_the_one_route(self):
         src = open(os.path.join(TEMPLATES, "panel.html"), encoding="utf-8").read()
-        self.assertIn("api('POST', '/api/trash', {file: file})", src)
-        self.assertIn("data-rm=", src)                                # beside every file an import did not take
+        self.assertIn("ask('/api/trash?lang=' + LANG, {file: b.getAttribute('data-file')})", src)
         self.assertNotIn("choice: 'skip'", src)
         self.assertNotIn("/api/open-inbox", src)
 
@@ -368,7 +367,6 @@ class Templates(unittest.TestCase):
     def test_the_setup_says_the_same_words_as_the_panel(self):
         for key in ("file_remove", "file_removing", "file_busy", "file_not_removed"):
             self.assertEqual(strings.W["w_" + key], strings.S[key])
-            self.assertIn(key, strings.js_strings("en"))
 
 
 if __name__ == "__main__":

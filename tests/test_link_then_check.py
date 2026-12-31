@@ -1,10 +1,10 @@
-"""Once step 1 is told whose a file is, step 2 checks the files (2026-12-26, testing 1.11.5).
+"""Once the page is told whose a file is, the files are checked again (2026-12-26, testing 1.11.5).
 
 Attached to an account typed at setup, added as a new account, or its account switched to this
 kind of file: each writes the register, and the page was not told it was older than the data, so
-"Next" and the bar opened step 2 as it was before, with no check. What the page then does in a
-browser is walked by the selftest (file_taken_check). This holds the two things it rests on: a
-look taken before is no longer the folder's, and the three end the same way in the page.
+no check ran. What the page does in a browser is walked by the selftest (file_taken_check). This
+holds the two things it rests on: a look taken before is no longer the folder's, and the three end
+the same way in the page.
 """
 import json
 import os
@@ -73,22 +73,12 @@ class TheLookBefore(unittest.TestCase):
 
 class ThePage(unittest.TestCase):
 
-    def setUp(self):
-        self.page = open(PANEL, encoding="utf-8").read()
-
-    def test_the_three_are_written_and_end_in_one_place(self):
-        self.assertEqual(self.page.count("api('POST', '/api/account', "), 1)
-        self.assertEqual(len(re.findall(r"\baccountRun\(box, ", self.page)), 3)          # defined, and called by the two kinds of question
-
-    def test_the_page_knows_it_is_older_than_the_data(self):
-        run = self.page[self.page.index("function accountRun("):self.page.index("document.querySelectorAll('.fmt[data-file]')")]
+    def test_the_three_are_written_and_end_in_the_list_taken_again(self):
+        page = open(PANEL, encoding="utf-8").read()
+        self.assertEqual(page.count("work('/api/account', "), 2)          # attached or added, and switched
+        work = re.search(r"  function work\(path, body\)\{.*?\n  \}", page, re.S).group(0)
         # whatever the run came to: the register may be written before what follows it fails
-        self.assertLess(run.index("stale = true;"), run.index("if (job.error || !res.written)"))
-        self.assertIn("goTo(asks ? 'v1' : 'v2')", run)
-
-    def test_the_run_s_lines_are_not_step_2_s(self):
-        run = self.page[self.page.index("function accountRun("):self.page.index("document.querySelectorAll('.fmt[data-file]')")]
-        self.assertIn("}, lines);", run)
+        self.assertLess(work.index("problem ="), work.index("refresh();"))
 
 
 if __name__ == "__main__":

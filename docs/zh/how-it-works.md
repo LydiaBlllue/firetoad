@@ -40,8 +40,9 @@ Emma 每月要丢五份文件：BMO 三份 PDF（支票、储蓄、MasterCard）
   注册表和它的来源一致。
 - **页面是否守着设计规则** —— 图表高度、行宽、对比度、导航和页面对应、这份 README 和真实页面对应。
 - **真的画得出来** —— 无头浏览器在三种宽度打开每一页，找没渲染出来的东西。
-- **检查器自己还在不在工作** —— selftest 在工作区副本上种下 62 个故障，逐个断言会被抓住。
+- **检查器自己还在不在工作** —— selftest 在工作区副本上种下 91 个故障，逐个断言会被抓住。
   它存在是因为有一次检查器 lint 了一个空目录还报了通过。
+  <!-- LINT:FAULTS n=91 -->
 
 干净时一声不吭。出了问题就是一条带编号的发现，按出错的种类分组。
 
@@ -113,7 +114,8 @@ tools/        demo 数据、迁移脚本、同步进工作区
 —— 是它的一个实例。`tools/sync.py <workspace>` 把技能、模板和纲领文件复制进去，不碰任何属于你
 的东西；工具的数据形状比你的文件夹新时，`tools/migrate.py <workspace>` 会一步一步把文件夹迁上来。
 
-页面共 17 页、4 个侧栏分组 ——
-Home · Get started · Set a goal · Stay on track · After FIRE · Glossary
+<!-- LINT:NAV main=13/4 minwidth=800 -->
+页面共 13 页、4 个侧栏分组 ——
+Home · Get started · Set a goal · Stay on track · After FIRE · Glossary · Settings
 —— 仅桌面，窗口至少 800px 宽。
 </details>

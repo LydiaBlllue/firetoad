@@ -1,10 +1,9 @@
 # Privacy & Terms
 
-*Last changed: 16 December 2026.* [中文](PRIVACY.zh.md)
+*Last changed: 30 December 2026.* [中文](PRIVACY.zh.md)
 
 FIRE Toad is a free, open-source app that keeps your finances in a folder on your Mac. This page
-is everything it promises about your data and the terms you use it under. It is the only place
-these are written in full: the app and the website say each in one sentence and link here.
+is everything it promises about your data and the terms you use it under.
 
 ## In short
 
@@ -16,8 +15,8 @@ computer, nothing is sent.
   FIRE Toad server.
 - Three features can reach the internet, and each has its own switch in Settings: automatic
   updates, the anonymous usage count, and AI assist. Apart from them, FIRE Toad fetches public
-  market data (exchange rates and fund prices), which carries nothing about you.
-- We never see your financial data, and we do not sell anything.
+  market data (exchange rates, fund prices and historical returns), which carries nothing about you.
+- We do not sell anything.
 - If you use FIRE Toad with Claude Code instead of the app, what Claude reads goes to Anthropic
   under your own agreement with them: see *If you use FIRE Toad with Claude Code* below.
 
@@ -31,11 +30,11 @@ can open it.
 Outside that folder the app keeps three things on your Mac: which folder you chose, a new version
 waiting to be installed, and a log of the app's own steps, for when something goes wrong.
 
-## What can leave your Mac, and when
+Amounts, balances, transactions, account numbers, statements and every other file in your folder
+never leave your Mac: none of the features below carries them. Claude Code is different: see *If
+you use FIRE Toad with Claude Code*.
 
-If you turned down or turned off Check for new versions in version 1.2.1, both automatic updates
-and the anonymous usage count stay off after you upgrade, until you choose in **Settings → About
-FIRE Toad**.
+## What can leave your Mac, and when
 
 ### Automatic updates: on unless you turn it off
 
@@ -56,6 +55,10 @@ firetoad.app yourself.
 press it, whether this switch is on or off. GitHub receives the same as above; nothing is counted.
 If a newer version is out, **Update Now** downloads it from GitHub, checks it the same way, and
 opens FIRE Toad again as the new version.
+
+If you turned down or turned off Check for new versions in version 1.2.1, both automatic updates
+and the anonymous usage count stay off after you upgrade, until you choose in **Settings → About
+FIRE Toad**.
 
 ### Anonymous usage count: on unless you turn it off
 
@@ -91,7 +94,7 @@ AI assist suggests a category for a shop FIRE Toad does not recognise. You still
 Your API key is kept in your Mac's Keychain, and turning AI assist off deletes it. Turn it on or
 off in **Settings → AI assist**.
 
-### Market data: exchange rates and fund prices
+### Market data: exchange rates, fund prices and historical returns
 
 To value money held in another currency, and to draw the Performance and Drawdown pages, FIRE
 Toad fetches public market data:
@@ -114,11 +117,6 @@ and prices it already has, and says how old they are.
 If you write to hello@firetoad.app, we receive your email and whatever you put in it, and use it
 only to answer you. The app's Contact us button opens your own email app with the version number
 in the subject. You see the whole email before you send it.
-
-## What never leaves your Mac
-
-Amounts, balances, transactions, account numbers, statements and every other file in your folder.
-None of the features above carries them. Claude Code is different: see below.
 
 ## What you can check
 

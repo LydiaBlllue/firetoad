@@ -1,11 +1,10 @@
-"""The questions before the write (2026-12-10). The import used to write first and ask after, so
-a wrong answer or an unwanted file needed an Undo; the look now returns the questions, the user
-answers them, and Import writes the files and the answers together. What is left of the copy in
-.undo/ is only for a write that fails (snapshots.py), and the app keeps the look while the folder
-is what it looked at, so step 2 is drawn from it (server.py fresh_look).
+"""The look before the write (2026-12-10). The import used to write first and say after, so an
+unwanted file needed an Undo. What is left of the copy in .undo/ is only for a write that fails
+(snapshots.py), and the app keeps the look while the folder is what it looked at, so the import
+page is drawn from it (server.py fresh_look).
 
-The whole run — a look that changes nothing, an answer refused taking the write back, the
-answers written with the import — is the selftest's write_check, on the demo.
+The whole run — a look that changes nothing, a write taken back — is the selftest's write_check,
+on the demo.
 """
 import json
 import os
@@ -93,16 +92,6 @@ class TheKeptLook(unittest.TestCase):
         self.assertEqual(self.server.App._sets({"m:CAFE": "Dining", "t:x": " "}), ["key:m:CAFE=Dining"])
         with self.assertRaises(ValueError):
             self.server.App._sets(["m:CAFE=Dining"])
-
-
-class ThePage(unittest.TestCase):
-    def test_three_steps_and_no_undo(self):
-        import panel
-        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        self.assertEqual(sorted(set(panel.VIEW_OF.values())), [1, 2, 3])
-        self.assertEqual(page.count('class="card view"'), 3)
-        self.assertNotIn("/api/undo", page)
-        self.assertIn("{write: true, answers: pending, shown: (Q.items || []).length}", page, "Import no longer carries the answers")
 
 
 if __name__ == "__main__":

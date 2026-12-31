@@ -366,7 +366,7 @@ def states(src):
     def card_only(s):
         s = without_investing(s)
         s = put(s, "INVEST", dict(get(s, "INVEST"), cashflow=[]))
-        return put(put(s, "CHEQUING", []), "WSINC", [])
+        return put(put(s, "ACCT_ROWS", []), "WSINC", [])
     # The FIRE page also opens without a goal when there is a number for it (1.0.5): years to
     # financial independence, which needs a target and something reaching the broker.
     sav = get(src, "SAVINGS")
@@ -395,7 +395,7 @@ def states(src):
         dec = f"{int(m0[:4]) - 1}-12"
         before = lambda rows, k: [dict(e, **{k: dec + e[k][7:]}) for e in rows if e[k].startswith(m0)] + rows
         s = put(src, "SPENDING", before(spend, "date"))
-        s = put(s, "CHEQUING", before(get(s, "CHEQUING") or [], "date"))
+        s = put(s, "ACCT_ROWS", before(get(s, "ACCT_ROWS") or [], "date"))
         inv_ = get(s, "INVEST")
         s = put(s, "INVEST", dict(inv_, cashflow=before(inv_.get("cashflow") or [], "ym")))
         out.append(("a month in the year before", s, None))

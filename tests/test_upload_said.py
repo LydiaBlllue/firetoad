@@ -36,7 +36,8 @@ class WhatBecameOfAFile(unittest.TestCase):
         self.assertEqual(self.said("one.csv"), ("saved", "已保存"))
         self.assertEqual(self.said("one.csv"), ("already there", "已存在"))
         state, zh = self.said("photo.png")
-        self.assertEqual((state, zh), ("refused", "未添加：无法读取 PNG 文件。仅支持 PDF、CSV 和 OFX 文件。"))
+        # what is read is listed in the drop zone above: the refusal names the kind alone (2026-12-30)
+        self.assertEqual((state, zh), ("refused", "未添加：无法读取 PNG 文件。"))
         for name, data in (("one.csv", b"other"), ("README", b"x"), (".csv", b"x")):
             for lang in ("zh", "fr"):
                 state, text = self.said(name, data, lang)
@@ -52,7 +53,7 @@ class WhatBecameOfAFile(unittest.TestCase):
 class ThePages(unittest.TestCase):
 
     def test_the_import_page_words_nothing_itself(self):
-        self.assertIn("f.name + '\\n' + f.said", PANEL)
+        self.assertIn("f.name + T.label_colon + f.said", PANEL)
         self.assertNotIn("f.code", PANEL)
 
     def test_a_file_let_go_on_the_dashboard_is_stopped(self):

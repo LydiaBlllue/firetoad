@@ -32,13 +32,14 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   offered to every parser, and the one that reads it and reconciles names it by the account the
   statement itself prints; only a file no parser can place stops the run.)
 - **A file it held** (`held in inbox/`, 1.4.0): a statement that does not meet the one beside it
-  (the balances differ and the dates touch or overlap), a transcription that does not add up, an
-  identical pair named as two documents. Only that file stays in `inbox/`; everything else was
+  (the balances differ and the dates touch or overlap), one that differs from what is recorded
+  for its period or from another file of the same period in the batch, a transcription that does
+  not add up, an identical pair named as two documents. Only that file stays in `inbox/`; everything else was
   written. Say which and why; once it is fixed, drop it again and it goes into its place.
 - **A gap** (`gap:` lines, 1.4.0): two statements of one account whose balances differ with more
   than 7 days between them. Both are filed, the months between are left out of comparisons, and
-  the user is asked once whether the missing statement can be downloaded (`confirm.py --set
-  id:N=Download` or `=Unavailable`). Do not bridge a gap by hand: a statement uploaded later,
+  the user is asked whether the missing statement can be downloaded (`confirm.py --set
+  id:N=Download` or `=Unavailable`), at every import until it arrives or is *Unavailable*. Do not bridge a gap by hand: a statement uploaded later,
   in any order, closes it (FINANCE.md §4a).
 - **An OFX or QFX download** is named by the account ids inside it (the register's `ofxId`), never
   by its name: every bank's arrives as `statement.ofx`. It carries the bank's balance, so it is
@@ -46,7 +47,7 @@ rows. **Read the summary, not the statements.** What it hands back is the whole 
   account has to land on the bank's figure. A file whose ids the register does not know yet stops
   the run: setup (or `ofxId` on the account) adds them. Ask the user to download a **date range**,
   not "since last download": the bank moves that mark with every download, a CSV included.
-- **A bank's own download (CSV) with no running balance** (`--balance` in a STOP line): ask the
+- **A bank's own download (CSV) with no running balance** (held, with `--balance` in its line): ask the
   user for the balance their banking app shows for that account today, then run again with
   `--balance "<account key>=<amount>"` (a card's balance as the app shows it, a positive number).
   The last balance known plus every new row has to land on it, or nothing is written. A download
@@ -353,8 +354,8 @@ out. Six parts, in this order — the six keys of the record:
    purchases of the newest month every source has reported in full (`usual.cov_end`, the page's
    rule — never a month a card has only half reported) against the everyday; cash to invest
    only when it is outside its band; money moved to an account the register does not have; the
-   register's own gaps. Each with `sev` ok / warn / bad. A statement to fetch is the panel's
-   step 1 to say, not this list's. This is the story of the update; the Investing page computes
+   register's own gaps. Each with `sev` ok / warn / bad. A statement to fetch is the
+   import page's to say, not this list's. This is the story of the update; the Investing page computes
    today's status itself and never shows these sentences.
 4. **`judged`** — every default applied and every ambiguity resolved without asking.
 5. **`seconds`** — written by the run itself: how long reading, writing, prices and the history

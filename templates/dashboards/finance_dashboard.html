@@ -115,7 +115,8 @@ body.side-mini .side .side-set span{display:none}
 .side .sec.tog{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
 .side .sec.tog:hover{color:var(--ink-2)}
 /* A section of a long page folded to one line: its name, what it comes to, and the way in. */
-.side button .dot-n{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-left:auto}
+.side .dot-n{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-left:auto}
+.side summary .dot-n{display:inline-block;margin-left:6px;vertical-align:1px}.side .sec.tog .dot-n{margin:0 10px 0 auto}
 /* The column scrolls by itself, so its scrollbar is drawn on its right edge, over whatever is there (a Mac's
    floats over the content). The column takes the page's right margin as its own padding: the bar sits
    in the margin, at the window's edge, and the header's right-aligned figures stay clear of it (R2). */
@@ -438,9 +439,10 @@ body.gated > :not(#gate){display:none !important}
 .dt{width:100%;border-collapse:collapse;font-size:13px}
 .dt th.l,.dt td.l{text-align:left}.dt th.l:not(:first-child),.dt td.l:not(:first-child){padding-left:12px}
 .dt th.r,.dt td.r{text-align:right}.dt td.m{color:var(--muted)}.dt td.nw{white-space:nowrap}
-.chq-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
-.chq-ctl input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
-.chq-ctl .pills{margin:0}
+.rows-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
+.rows-ctl input{flex:1 1 200px;min-width:0;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
+.rows-head .nm{text-transform:none;letter-spacing:0}   /* the user's name for it, as typed */
+.rows-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
 .dt th{font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 0;border-bottom:1px solid var(--grid)}
 .dt th:first-child{text-align:left}
 .dt td{padding:5px 0;border-bottom:1px solid var(--grid);text-align:right}
@@ -512,6 +514,24 @@ body.gated > :not(#gate){display:none !important}
 .acct-side .pill:disabled,.ref-card .pill:disabled{opacity:.45;cursor:default}
 tr.pickable{cursor:pointer}tr.pickable:hover td,tr.pickable.open td{background:var(--pill)}
 tr.ref-row td{padding:0 0 8px}
+/* a question beside what it is about: what it is, its answers, Confirm, the amount (2026-12-30) */
+.ask-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ask-n{font-size:12px;color:var(--muted);white-space:nowrap}
+.asks{margin-top:10px}.card.asks{margin-top:0}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 0;border-top:1px solid var(--grid);font-size:13px}
+.card.asks .ask:first-child{border-top:0;padding-top:0}.card.asks .ask:last-child{padding-bottom:0}
+.ask .what{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.ask .what small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.ask-w{color:#c98500}
+.ask .set-in{margin:0;font-size:13px;text-align:left;max-width:220px}
+.ask .pill:disabled{opacity:.45;cursor:default}
+.ask .amt{min-width:84px;text-align:right}
+.ask .more{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.ask .more label{font-size:12px;color:var(--ink-2)}.ask .more label .set-in{display:block;width:110px;margin-top:3px}
+.ask .more .fine{font-size:12px;color:var(--muted);flex:1 0 100%;margin:0}
+[data-on=cat] .pill.ask-cat::after,[data-on=income] .pill.ask-income::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#c98500;margin-left:5px;vertical-align:1px}
+.ask.hit{background:var(--grid)}
+@media (max-width:899px){.ask .what{flex-basis:calc(100% - 110px)}.ask .set-in,.ask .pill{order:1}.ask .more{order:2}}
 .ref-card{border:1px solid var(--grid);border-radius:12px;padding:12px 14px;margin-top:6px;background:var(--surface)}
 .ref-card .ref-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .ref-card .ref-h b{font-size:14px;word-break:break-word}
@@ -593,7 +613,6 @@ tr.ref-row td{padding:0 0 8px}
 <div class="grid-stats" id="homeStats"></div>
 <div class="card" style="margin-bottom:10px">
   <div class="lab" id="bothLab" data-t="home.net_worth">Net worth</div>
-  <div class="baseline-hero num" id="bothBig">—</div>
   <div id="bothRows"></div>
   <div id="bothKey"></div>
 </div>
@@ -622,9 +641,10 @@ tr.ref-row td{padding:0 0 8px}
 <section data-pg="cat" hidden>
   <div class="free-split">
   <div class="card">
-    <div class="lab" id="spentLab"></div>
+    <div class="ask-head"><div class="lab" id="spentLab"></div><span class="ask-n" id="catAskN"></span></div>
     <div class="big num" id="spentBig"></div>
     <div id="spentParts"></div>
+    <div class="asks" id="catAsk" hidden></div>
     <div id="allowRow" class="allow" hidden>
       <div class="allow-head"><span id="allowLab"></span><span id="allowLeft"></span></div>
       <div class="bud-track"><div class="bud-fill" id="freeFill"></div><div class="bud-tick" id="freeTick"></div></div>
@@ -648,8 +668,9 @@ tr.ref-row td{padding:0 0 8px}
 
 <section data-pg="income" hidden>
   <div class="card" style="margin-bottom:10px">
-    <div class="lab" id="incLab"></div>
+    <div class="ask-head"><div class="lab" id="incLab"></div><span class="ask-n" id="incAskN"></span></div>
     <div class="baseline-hero num" id="incBig"></div>
+    <div class="asks" id="incAsk" hidden></div>
     <div id="yrIncCats" style="margin-top:6px"></div>
   </div>
   <div class="card" id="secKept" style="margin-bottom:10px" hidden>
@@ -678,7 +699,6 @@ tr.ref-row td{padding:0 0 8px}
   </div>
 <div class="card subs">
   <div class="lab" id="subsLab" data-t="subs.every">Every subscription</div>
-  <div class="cap" style="margin:-2px 0 8px" data-t="subs.what_counts">Anything charged again and again is here, whatever it buys: a phone plan or a parking app as well as a streaming service. Something bought once never is.</div>
   <div id="subs"></div>
 </div>
 </section>
@@ -751,6 +771,7 @@ tr.ref-row td{padding:0 0 8px}
 
 
 <section data-pg="fire" hidden>
+  <div class="card asks" id="fireAsk" style="margin-bottom:12px" hidden></div>
   <div class="card" style="margin-bottom:12px" id="fiCard">
     <div class="lab" data-t="fire.years_to_fi">Years to financial independence</div>
     <div class="baseline-hero num" id="fiBig"></div>
@@ -815,7 +836,7 @@ tr.ref-row td{padding:0 0 8px}
 
 <section data-pg="acct" hidden>
   <div class="card" id="secAccts" style="margin-bottom:10px">
-    <div class="acct-top"><div class="lab" data-t="acct.every_account">Every account, by institution</div><button class="pill" id="acctAdd" hidden></button></div>
+    <div class="acct-top"><button class="pill" id="acctAdd" hidden></button></div>
     <div class="acct-wrap" id="acctWrap">
       <div class="acct-list">
         <div id="acctLoose"></div>
@@ -830,10 +851,10 @@ tr.ref-row td{padding:0 0 8px}
     <div id="gapList"></div>
   </div>
   <div class="card" id="secRows" style="margin-bottom:10px">
-    <div class="lab" id="chqLab" data-t="acct.every_row">Every row in your bank accounts</div>
-    <div class="chq-ctl"><input type="search" id="chqQ" placeholder="Search by merchant or description" aria-label="Search bank rows" data-t-ph="acct.search_ph" data-t-aria="acct.search_aria"><div class="pills" id="chqAcct"></div></div>
-    <table class="dt" id="chqTable"></table>
-    <div id="chqMore"></div>
+    <div class="rows-head"><div class="lab" id="rowsLab" data-t="acct.rows_label">Transactions in all accounts</div><button class="pill" id="rowsAll" hidden></button></div>
+    <div class="rows-ctl"><input type="search" id="rowsQ" placeholder="Search by merchant or description" aria-label="Search transactions" data-t-ph="acct.search_ph" data-t-aria="acct.search_aria"></div>
+    <table class="dt" id="rowsTable"></table>
+    <div id="rowsMore"></div>
   </div>
 </section>
 
@@ -1011,7 +1032,7 @@ function setLang(l){
   else go();
 }
 let SPENDING = [];
-let CHEQUING = [];
+let ACCT_ROWS = [];
 let INVEST = {};
 let TODAY = "";
 // ===== money in more than one currency (money.py) =====
@@ -1248,9 +1269,12 @@ if(GATE){
   g.innerHTML = "<b>" + T("shell.brand") + "</b><span>" + T("shell.open_in_app") + "</span>";
   g.hidden = false;
 }
-let BROKER = "";          // the institution that holds the portfolio, from accounts.json
+let BROKER = "";          // the institution that holds the portfolio, from accounts.json; empty without one
+// A sentence that names the broker, or its form for a user who has none (issue 288: "your broker"
+// was written into every language).
+const TB = (k, v) => BROKER ? T(k, Object.assign({broker: BROKER}, v)) : T(k + "_nobroker", v);
 let CP; fromData(() => { CP = INVEST.counterparty || null; });   // who pays money back, from cashflow.json
-const VERSION = "1.13.0";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
+const VERSION = "1.14.0";   // MAJOR.MINOR.PATCH — a change of technology moves the major, everything else the minor or the patch
 // The page's "today" is the day it was built (TODAY), and the app builds it for today before it
 // serves it. Left open past midnight it would go on counting ages, the month and what is due
 // from yesterday (2026-12-04). So, served by the app, the page takes today's from the app and is
@@ -1348,23 +1372,25 @@ const PILL_PAGES = ["cat","budget"];                          // driven by the m
 const YEAR_PAGES = ["cat","income","trends","budget"];                 // driven by the year container
 let curPage = "home";   // real starting page is chosen at boot from ST.p
 
-// A dot next to a page name means that page has something you should look at.
+// A dot next to a page name means something there waits for the user, and goes once it is done
+// (2026-12-30, the maintainer). What is only worth a look — a card's interest, spending away from the
+// planning figure — is said on its page: a dot nobody can put out stops being read.
 function pageFlags(){
   const f = {};
-  const chq = Object.values(LEDGER_THRU);
-  const stale = [INVEST.asof, INVEST.banksAsof, ...chq, FOREIGN.asof].filter(d => (new Date(TODAY)-new Date(d))/864e5 > 30).length;
-  if(stale) f.src = "#c98500";
-  // Accounts: red when a gap actually removes money from net worth, amber for the rest.
-  if(ACCT.gaps.some(g => g.sev === "bad")) f.acct = "#d03b3b";
-  else if(ACCT.gaps.length) f.acct = "#c98500";
-  // Year: amber while the newest statement of any card charged interest; paying it off clears it.
-  if(cardInterest().charging) f.trends = "#c98500";
-  const bd = baseDrift();
-  if(bd !== null && Math.abs(bd) > DRIFT_FLAG) f.fire = "#c98500";
-  // The investing pages: the band and the cap from rules.json, never a literal 40/45/10.
-  // The plan page: red when the split asks for more than the paycheque.
+  // A question waits there for an answer (asks.py).
+  Object.keys(ASK_BOX).forEach(p => { if(asksOf(p).length) f[p] = "#c98500"; });
+  // The plan page: red when the split asks for more than the paycheque; a lower plan clears it.
   if(PLAN.takeHome > 0 && COMMITTED_NOW + INVM + OTHER_SAVING.reduce((s, f) => s + (f.amount || 0), 0) + EVERYDAY > PLAN.takeHome && !unset("takeHome")) f.budget = "#d03b3b";
   return f;
+}
+// The dot of one page, or of several folded away: the worst colour among them. Hovered, or read
+// aloud, it says what waits.
+function navDot(f, pages){
+  const on = pages.filter(i => f[i.k]);
+  if(!on.length) return "";
+  const say = on.filter(i => ASK_BOX[i.k] && asksOf(i.k).length).map(i => i.k === "fire" ? T("ask.fire") : TN("ask.count_" + i.k, asksOf(i.k).length)).join(T("common.semicolon"));
+  return '<span class="dot-n" style="background:' + (on.some(i => f[i.k] === "#d03b3b") ? "#d03b3b" : "#c98500") + '"'
+    + (say ? ' role="img" title="' + say + '" aria-label="' + say + '"' : "") + '></span>';
 }
 // What a page needs before it has anything to show. A workspace with only a credit card is a
 // complete product: the spending pages in full, and a page still waiting for its data folded
@@ -1429,13 +1455,13 @@ const CHEV = '<svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5 L5 6.5 L8 3.
 function drawNav(){
   const f = pageFlags();
   const btn = i => '<button data-k="'+i.k+'" class="'+(i.k===curPage?"sel":"")+'"><span>'+i.n+'</span>'
-    + (f[i.k] ? '<span class="dot-n" style="background:'+f[i.k]+'"></span>' : '')
+    + navDot(f, [i])
     + '</button>';
   const waiting = PAGES.filter(i => waitsFor(i.k));
   if(waiting.some(i => i.k === curPage)) waitOpen = true;
-  const fold = !waiting.length ? "" : '<details class="wait"'+(waitOpen ? " open" : "")+'><summary class="sec">'+T("shell.waiting_fold")+'</summary>'
+  const fold = !waiting.length ? "" : '<details class="wait"'+(waitOpen ? " open" : "")+'><summary class="sec">'+T("shell.waiting_fold")+(waitOpen ? "" : navDot(f, waiting))+'</summary>'
     + '<div class="grp">' + waiting.map(i => '<button data-k="'+i.k+'" class="'+(i.k===curPage?"sel":"")+'"><span>'+i.n
-      + '<small>'+T(waitsFor(i.k))+'</small></span></button>').join("") + '</div></details>';
+      + '<small>'+T(waitsFor(i.k))+'</small></span>'+navDot(f, [i])+'</button>').join("") + '</div></details>';
   $("sideNav").innerHTML = NAV.map((g, gi) => {
     if(gi === NAV.length - 1) return fold + '<div class="grp foot">' + g.items.filter(i => i.k !== "set").map(btn).join("") + '</div>';
     const items = g.items.filter(i => !waitsFor(i.k));
@@ -1443,11 +1469,11 @@ function drawNav(){
     // A stage folds to its heading; the one the current page is in never does.
     const shut = g.sec && navShut.has("g:"+g.sec) && !items.some(i => i.k === curPage);
     // A group with no heading after the first stands apart from the one above.
-    const head = !g.sec ? '' : '<div class="sec tog'+(shut ? " shut" : "")+'" data-tog="g:'+g.sec+'">'+g.sec+CHEV+'</div>';
+    const head = !g.sec ? '' : '<div class="sec tog'+(shut ? " shut" : "")+'" data-tog="g:'+g.sec+'">'+g.sec+CHEV+(shut ? navDot(f, items) : "")+'</div>';
     return head + (shut ? "" : '<div class="grp'+(!g.sec && gi > 0 ? " solo" : "")+'">' + items.map(btn).join("") + '</div>');
   }).join("");
   const det = $("sideNav").querySelector("details.wait");
-  if(det) det.ontoggle = () => { waitOpen = det.open; };
+  if(det) det.ontoggle = () => { if(waitOpen !== det.open){ waitOpen = det.open; drawNav(); } };
   $("sideNav").querySelectorAll("button[data-k]").forEach(b => b.onclick = () => setPage(b.dataset.k));
   const ss = $("sideSet");
   if(ss){ ss.classList.toggle("sel", curPage === "set"); ss.onclick = () => setPage("set"); }
@@ -1475,6 +1501,7 @@ function setPage(p){
   $("yearPills").style.display = YEAR_PAGES.includes(p) ? "flex" : "none";
   $("pills").style.display = PILL_PAGES.includes(p) ? "flex" : "none";
   $("partNote").style.display = PILL_PAGES.includes(p) ? "block" : "none";
+  $("pills").dataset.on = $("yearPills").dataset.on = p;      // which page's questions the pills' dots are for
   drawNav();
   saveState();
   document.querySelector(".main").scrollTop = 0;   // the content scrolls, never the window (2026-12-11)
@@ -1710,11 +1737,11 @@ function render(){
   // "Jan", not "Jan '24" -- and the row is the same width in year one and in year ten.
   if(!YEARS.includes(viewYear)) viewYear = viewYM.slice(0,4);
   $("yearPills").innerHTML = YEARS.map(y =>
-    '<button class="pill num'+(y===viewYear?" sel":"")+'" data-y="'+y+'">'+y+'</button>').join("");
+    '<button class="pill num'+(y===viewYear?" sel":"")+askPill(y)+'" data-y="'+y+'">'+y+'</button>').join("");
   $("yearPills").querySelectorAll(".pill").forEach(b => b.onclick = () => setYear(b.dataset.y));
   $("pills").innerHTML = MONTHS_IN(viewYear).map((m,i) => {
-    const has = MONTHS.includes(m), part = has && m > covEnd;
-    return '<button class="pill num'+(m===viewYM?" sel":"")+(part?" part":"")+'" data-m="'+m+'"'
+    const asked = askPill(m, ["cat"]), has = MONTHS.includes(m) || !!asked, part = has && m > covEnd;
+    return '<button class="pill num'+(m===viewYM?" sel":"")+(part?" part":"")+asked+'" data-m="'+m+'"'
       + (has ? "" : " disabled")
       + ' title="'+(has ? (part ? T("shell.pill_partial_title", {month: ymFull(m)}) : "") : T("shell.pill_empty_title", {month: ymFull(m)}))+'">'
       + MN[i] + (part ? " ·" : "") + '</button>';
@@ -1933,10 +1960,11 @@ function renderHome(){
     yrs: () => { const S = SAVINGS, t = S.years && yrsTxt(S.years);
       return t ? card(T("home.yrs_label"), T("home.yrs_value", {years: t}), T("home.yrs_status", {amount: fmt(S.invest)})+" <a href=\"#\" onclick=\"setPage('fire');return false\">"+T("home.yrs_link")+"</a>") : null; },
     inv: () => card(dep ? T("home.inv_label_month", {month: ymLabel(dep.ym)}) : T("home.inv_label_now"),
-      unset("invest") ? (dep ? numx(fmt(dep.amt), [], T("home.inv_sum_noplan", {broker: BROKER})) : notSet("invest"))
+      unset("invest") ? (dep ? numx(fmt(dep.amt), [], TB("home.inv_sum_noplan")) : notSet("invest"))
         // the second number is the smaller grey one, in either language's order of words
+        : dep && dep.amt >= FUNDS.plan.invest - 0.5 ? numx(fmt(dep.amt), [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum"))
         : dep ? numx(T("home.inv_value", {amount: "\u0000", planned: fmt(FUNDS.plan.invest)}).split("\u0000").map((p, i) => i ? ' <span class="cap-v">'+p.trim()+'</span>' : p+fmt(dep.amt)).join(""),
-            [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], T("home.inv_sum", {broker: BROKER})) : "\u2014",
+            [[T("home.inv_planned"), fmt(FUNDS.plan.invest)], [T("home.inv_arrived"), fmt(dep.amt)]], TB("home.inv_sum")) : "\u2014",
       // judged by what arrived, not by how many transfers were exactly half the plan (1.0.7: more than the
       // plan arrived and the page still said "No transfer arrived yet")
       dep && !unset("invest") ? (dep.amt >= FUNDS.plan.invest - 0.5
@@ -1995,7 +2023,7 @@ function renderHome(){
   // the Updates page, which is gone)
   const jdg0 = R0 ? (R0.judged || []) : [];
   const SYM0 = {bad:["\u2717","bad"], warn:["\u26a0","warn"], ok:["\u2713","ok"]};
-  $("homeSince").innerHTML = !(chg0.length || ntc0.length || jdg0.length) ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.since_label", {date: dLong(R0.date)})+'</div>'
+  $("homeSince").innerHTML = !(chg0.length || ntc0.length || jdg0.length) ? "" : '<div class="card" style="margin-bottom:10px"><div class="lab">'+T("home.since_label")+'</div>'
     + (chg0.length ? metaList(chg0.map(c => [recT(c, c.label), /^\$0(\.00)?$/.test(c.from) ? recVal("to", c.to) : recVal("from", c.from)+" \u2192 "+recVal("to", c.to)])) : "")
     + ntc0.map(x => { const g = SYM0[x.sev] || SYM0.warn; return '<div class="alert-row"><span class="sym '+g[1]+'">'+g[0]+'</span><span>'+recT(x, x.text)+'</span></div>'; }).join("")
     + (jdg0.length ? '<div class="alert-row"><span class="sym" style="color:var(--muted)">\u25cf</span><span>'+T("home.since_decided", {what: recT((R0.judgedT || [])[0], jdg0[0])})
@@ -2021,7 +2049,6 @@ function renderHome(){
   // owed (the maintainer, 2026-10-26), and the reach totals, each a term and a number.
   const widest = Math.max(1, ...NWPARTS.map(r => r.v));
   $("bothLab").innerHTML = term("net_worth", T("home.net_worth_card"));
-  $("bothBig").innerHTML = numx(fmt(NW_GLOBAL), [[T("home.you_own"), fmt(gross)], [T("home.you_owe"), "\u2212"+fmt(NW_DEBT)]], "", true);
   // A row opens in place to the accounts behind it; "where is my cash" should not need another page.
   const acctList = (rows, total) => '<div class="both-accts" hidden>' + rows.map(a =>
       '<div class="both-acct"><span>'+(a.i ? '<span class="i">'+a.i+'</span>' : "")+a.n
@@ -2156,7 +2183,7 @@ function planAlloc(){
         + (f.until ? " " + T("budget.committed.ends", {month: ymFull(f.until)}) : "")
         + (f.afterFire === "drop" ? " " + T("budget.committed.stops_after_fire") : "")})).concat([
     {k:T("budget.invest.label"), v:INVM, c:"#2a78d6", pk:"invm", tm:"pay_yourself_first",
-     d:T("budget.invest.note", {amount: fmt(FUNDS.plan.invest), broker: BROKER})},
+     d:TB("budget.invest.note", {amount: fmt(FUNDS.plan.invest)})},
   ].concat(OTHER_SAVING.map(f => ({k:savingName(f), v:f.amount || 0,
       c:FUND_LIST.some(x => x.key === f.to) ? fundColor(f.to) : "#3d6f9e", pk:null,
       tm:FUND_LIST.some(x => x.key === f.to) ? "fund" : null,
@@ -2585,7 +2612,7 @@ const usualMonthAt = ym => (USUAL.month || {})[ym] || null;
 const usualMonth = () => usualMonthAt(TODAY.slice(0, 7));
 const TX_COLS = [
   {h:T("cat.tx_col_date"), c: e => dLong(e.date), m:1, nw:1},
-  {h:T("cat.tx_col_description"), c: e => e.note, a:"l", num:false},
+  {h:T("cat.tx_col_description"), c: e => e.note + (e.ask && SET_MODE === "save" ? T("common.comma") + '<span class="ask-w">' + T("ask.waiting") + '</span>' : ""), a:"l", num:false},
   {h:T("cat.tx_col_account"), c: e => e.acct ? esc(acctName(e.acct)) : T("cat.tx_card_fallback"), m:1, nw:1, num:false},
   {h:T("cat.tx_col_amount"), c: e => e.amount < 0 ? '<span class="tx-neg">\u2212'+fmt2(Math.abs(e.amount))+'</span>' : fmt2(e.amount), nw:1}];
 
@@ -2624,7 +2651,7 @@ function renderCatPage(){
   // everyday spending when it has both (2026-12-12). Against a usual month is a card once the
   // month has closed (an open month against a whole one says nothing yet).
   $("spentLab").textContent = T("cat.spent.label", {month: ymLabel(viewYM)});
-  $("spentBig").textContent = fmt(total);
+  $("spentBig").innerHTML = refunds < -0.005 ? numx(fmt(total), [], T("cat.spent.refunds", {refunds: fmt(-refunds)})) : fmt(total);
   const share = v => (Math.max(v, 0) / Math.max(parts.bills + parts.everyday, 0.01) * 100).toFixed(1) + "%";
   const cFixed = "var(--muted)", cEveryday = "var(--c-dining)";
   $("spentParts").innerHTML = (partRows.length > 1
@@ -2633,8 +2660,7 @@ function renderCatPage(){
         + '<div class="say spent-legend">'
         + '<span><span class="spent-key" style="background:'+cFixed+';opacity:.55"></span>'+term("committed", T("cat.committed"))+' <b>'+fmt(parts.bills)+'</b></span>'
         + '<span><span class="spent-key" style="background:'+cEveryday+'"></span>'+term("everyday", T("cat.everyday"))+' <b>'+fmt(parts.everyday)+'</b></span></div>'
-      : "")
-    + (refunds < -0.005 ? '<div class="cap" style="margin-top:6px">'+T("cat.spent.refunds", {refunds: fmt(-refunds)})+'</div>' : "");
+      : "");
   $("catStats").innerHTML = viewYM > covEnd ? "" :
     card(T("cat.vs_usual_label"),
         diff === null ? "\u2014" : numx((diff >= 0 ? "+" : "\u2212") + fmt(Math.abs(diff)),
@@ -2643,6 +2669,7 @@ function renderCatPage(){
         diff === null ? moreMonths() : diff > 0 && drivers.length ? (drivers.length > 1 ? T("cat.vs_usual_status_two", {category: catName(drivers[0].k), category2: catName(drivers[1].k)}) : T("cat.vs_usual_status_one", {category: catName(drivers[0].k)})) : "",
         diff !== null && diff > 0 ? "hi" : "");
 
+  renderAsks("cat");
   const mx = Math.max(...rows.map(r => Math.abs(r.v)), 1);
   // The left list carries only what you scan by: colour, name, size, amount. Share and the
   // comparison live in the detail pane, so the row stays readable in half the page width.
@@ -2665,11 +2692,10 @@ function renderCatPage(){
   const win = {length: (catUsual(viewYM) || {n: 0}).n};
   $("catDetLab").textContent = sel ? catName(sel.k) : T("cat.detail_label_default");
   $("catDetail").innerHTML = !sel
-    ? '<div class="empty">'+T("cat.detail_empty", {month_full: ymFull(viewYM)})+'</div>'
+    ? (rows.length ? '<div class="empty">'+T("cat.detail_empty", {month_full: ymFull(viewYM)})+'</div>' : "")
     : '<div class="big num" style="margin-bottom:8px">'+fmt2(sel.v)+'</div>'
       + metaList([
           [T("cat.detail_share"), pctTxt(pct(sel.v))],
-          [T("cat.detail_purchases"), sel.items.length],
           sel.med === null
             ? [T("cat.detail_vs_usual", {cat: catName(sel.k)}), moreMonths(), "mut"]
             : [T("cat.detail_vs_usual", {cat: catName(sel.k)}),
@@ -2681,6 +2707,107 @@ function renderCatPage(){
           attr: (e, i) => SET_MODE === "save" ? ' class="pickable' + (refOpen && refOpen.i === i ? " open" : "") + '" data-ref="' + i + '"' : "",
           under: (e, i) => refOpen && refOpen.i === i ? '<tr class="ref-row"><td colspan="' + TX_COLS.length + '">' + refCard() + '</td></tr>' : ""});
   if(sel) refWire(sel.items);
+}
+
+// ===== What waits for an answer, beside what it is about (2026-12-30; DESIGN.md §4, Spending) =====
+// An import files what it cannot be sure of and asks (asks.py, DECISIONS). Each question is one row
+// on the page it belongs to — a purchase or money sent on Monthly spending, money that came in and
+// pay on Income, the goal on FIRE — with its answers in a list and Confirm. Until then it counts as
+// it is filed. One answer is one POST (api/confirm) and the page is drawn again; what is not
+// answered stays. Only in the app: on the web nobody can answer.
+const ASK_BOX = {cat:"catAsk", income:"incAsk", fire:"fireAsk"};
+const asksOf = pg => SET_MODE === "save" ? (DECISIONS || []).filter(q => q.pg === pg) : [];
+const askSpan = pg => pg === "cat" ? viewYM : viewYear;      // what the page shows: a month, or a year
+const askAt = q => q.at.filter(e => e.d.startsWith(askSpan(q.pg)));
+const asksHere = pg => asksOf(pg).filter(q => !q.at.length || askAt(q).length);
+// a month's or a year's pill is dotted when a question of the page waits in it: its newest entry, so
+// one merchant paid every month dots one month
+const askPill = (span, pages) => (pages || ["cat", "income"]).filter(p => asksOf(p).some(q => q.at.length && q.at[0].d.startsWith(span))).map(p => " ask-" + p).join("");
+const askSt = {};                                            // picked or typed, not confirmed yet, by the question's first key
+const askGet = q => askSt[q.k[0]] || (askSt[q.k[0]] = {v: q.choices.includes(q.now) && q.kind !== "pay" && q.kind !== "fire" ? q.now : "", who: "", parts: {}});
+const askOpt = c => STR["ask.opt_" + c.toLowerCase().replace(/\W+/g, "_")] ? T("ask.opt_" + c.toLowerCase().replace(/\W+/g, "_")) : catName(c);
+const ASK_PARTS = ["gross", "tax", "cpp", "ei", "pension", "other"];
+function askTitle(q){
+  if(q.kind === "merchant") return esc(q.who);
+  if(q.kind === "fire") return T("ask.fire");
+  if(q.kind === "pay") return T("ask.pay_" + q.ask, {payer: esc(q.who || ""), old: q.old == null ? "" : fmt2(q.old), new: q.new == null ? "" : fmt2(q.new), date: q.last ? dShort(q.last) : ""});
+  if(q.desc) return T(q.way === "out" ? "ask.account_to" : "ask.account_from", {desc: esc(q.desc)});
+  return q.who ? T(q.way === "out" ? "ask.sent_to" : "ask.received_from", {who: esc(q.who)}) : T(q.way === "out" ? "ask.sent" : "ask.received");
+}
+function askRow(q){
+  const st = askGet(q), at = askAt(q), out = q.way === "out";
+  const opt = c => '<option value="' + esc(c) + '"' + (c === st.v ? " selected" : "") + '>' + askOpt(c) + '</option>';
+  const opts = (st.v && q.choices.includes(q.now) ? "" : '<option value=""' + (st.v ? "" : " selected") + ' disabled>' + T("ask.pick") + '</option>')
+    + (out ? opt("Transfer") + opt("Lent") + opt(q.unsure) + '<optgroup label="' + T("ask.spent_on") + '">' + q.choices.map(opt).join("") + '</optgroup>'
+      : q.choices.map(opt).join("") + (q.unsure ? opt(q.unsure) : ""));
+  const sub = [at.length === 1 ? dLong(at[0].d) : at.length ? T("ask.times", {n: at.length}) : "",
+    '<span class="ask-w">' + T("ask.waiting") + '</span>',
+    out ? T("ask.not_counted") : "",
+    q.k.length > 1 ? T("ask.same", {n: q.k.length}) : "",
+    q.suggest ? T(q.ai ? "ask.suggest_ai" : "ask.suggest", {cat: askOpt(q.suggest)}) : ""].filter(Boolean).join(T("common.comma"));
+  const sum = {}; at.forEach(e => { sum[e.cur] = (sum[e.cur] || 0) + e.a; });
+  const field = (k, ph, v) => '<input class="set-in" data-ask-in="' + k + '" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(v) + '">';
+  const more = st.v === "Lent" ? field("who", T("ask.lent_to"), st.who)
+    : q.bank && st.v !== q.unsure ? field("who", T("ask.paid_to"), st.who)
+    : st.v === "Stub" ? '<p class="fine">' + T("ask.stub_next") + '</p>'
+    : st.v === "Typed" ? ASK_PARTS.map(p => '<label>' + T("ask.part_" + p) + '<input class="set-in" inputmode="decimal" data-ask-in="' + p + '" value="' + esc(st.parts[p] || "") + '"></label>').join("")
+        + '<p class="fine" data-ask-net></p>' : "";
+  return '<div class="ask"><div class="what">' + askTitle(q) + '<small>' + sub + '</small></div>'
+    + '<select class="set-in" aria-label="' + askTitle(q) + '">' + opts + '</select>'
+    + '<button class="pill" data-ask-do>' + T("ask.do") + '</button>'
+    + (at.length ? '<span class="amt num">' + Object.entries(sum).map(([c, v]) => cash(v, c === HOME ? "$" : curSign(c), 2)).join("<br>") + '</span>' : "")
+    + (more ? '<div class="more">' + more + '</div>' : "") + '</div>';
+}
+const askNum = v => { const t = String(v || "").replace(/[,\s$]/g, ""); return t === "" || isNaN(Number(t)) ? null : Number(t); };
+// the answer as confirm.py takes it, or "" while something is still missing
+function askSaid(q){
+  const st = askGet(q);
+  const who = st.who.replace(/[|=]/g, " ").trim();
+  if(st.v === "Lent") return who ? "Lent|" + who : "";
+  if(st.v === "Typed"){
+    const p = ASK_PARTS.filter(k => askNum(st.parts[k]) !== null).map(k => k + ":" + askNum(st.parts[k])).join(";");
+    return askNum(st.parts.gross) === null ? "" : "Typed|" + p;
+  }
+  return st.v && who && st.v !== q.unsure ? st.v + "|" + who : st.v;
+}
+function askWire(row, q, pg){
+  const st = askGet(q), b = row.querySelector("[data-ask-do]"), sel = row.querySelector("select"), net = row.querySelector("[data-ask-net]");
+  const say = () => {
+    b.disabled = !askSaid(q);
+    if(net){
+      const g = askNum(st.parts.gross), n = g === null ? null : g - ASK_PARTS.slice(1).reduce((s, k) => s + (askNum(st.parts[k]) || 0), 0);
+      net.textContent = n === null ? "" : T(q.new && Math.abs(n - q.new) > 0.01 ? "ask.net_off" : "ask.net", {net: fmt2(n), paid: fmt2(q.new || 0)});
+    }
+  };
+  sel.onchange = () => { st.v = sel.value; st.who = ""; renderAsks(pg); };
+  row.querySelectorAll("[data-ask-in]").forEach(i => {
+    i.oninput = () => { if(i.dataset.askIn === "who") st.who = i.value; else st.parts[i.dataset.askIn] = i.value; say(); };
+    i.onkeydown = ev => { if(ev.key === "Enter" && !b.disabled) b.click(); };
+  });
+  b.onclick = () => {
+    row.querySelectorAll("button,select,input").forEach(x => { x.disabled = true; });
+    appPost("api/confirm", {keys: q.k, answer: askSaid(q)})
+      .then(() => { delete askSt[q.k[0]]; toast(T("ask.done", {what: q.kind === "merchant" ? q.who : T("ask.done_" + q.kind), as: askOpt(st.v)})); appRefresh(); })
+      .catch(err => { renderAsks(pg); acctToast(err); });
+  };
+  say();
+}
+function renderAsks(pg){
+  const box = $(ASK_BOX[pg]), here = asksHere(pg);
+  box.hidden = !here.length;
+  box.innerHTML = here.map(askRow).join("");
+  here.forEach((q, i) => askWire(box.children[i], q, pg));
+  if(pg !== "fire") $(ASK_BOX[pg] + "N").textContent = here.length ? TN("ask.count_" + pg, here.length) : "";
+}
+// The header's count opens the first question: this month's page when it has one, else the newest.
+function goAsk(){
+  const pg = ["cat", "income", "fire"].find(p => asksOf(p).length);
+  if(!pg) return;
+  const q = asksHere(pg)[0] || asksOf(pg)[0];
+  if(q.at.length && !askAt(q).length){ viewYear = q.at[0].d.slice(0, 4); if(pg === "cat") viewYM = q.at[0].d.slice(0, 7); render(); }
+  setPage(pg);
+  const el = $(ASK_BOX[pg]).children[asksHere(pg).indexOf(q)];
+  if(el){ el.scrollIntoView({block:"center"}); el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 1400); }
 }
 
 // ===== A merchant filed again, from one of its purchases (2026-12-16; DESIGN.md §4, Spending) =====
@@ -2743,9 +2870,8 @@ const usualLeftOut = () => MONTHS.filter(m => m <= covEnd).slice(-12).filter(ski
 function usualCard(){
   const um = usualMonth(), lab = term("usual_month", T(viewYear === TODAY.slice(0, 4) ? "usual.label" : "usual.label_now"));
   if(!um) return StatCard(lab, null, moreMonths());
-  const out = usualLeftOut();
   return StatCard(lab, numx(fmt(um.v), [[T("usual.sum_months"), um.n]], T("usual.note")),
-    T("usual.status", {n: um.n}) + (out.length ? " · " + T("usual.status_left_out", {months: listJoin(out.map(ymLabel))}) : ""));
+    T("usual.status", {n: um.n}));
 }
 function renderYr(){
   const es = SPENDING.filter(e => e.date.startsWith(viewYear) && e.currency === HOME);
@@ -2785,9 +2911,9 @@ function renderYr(){
     + (CP && repaid > 0 ? '<div style="margin-top:8px">'+metaList([[T("income.paid_back_by").split("{name}").map(p => p.trim() ? p.replace(p.trim(), term("repayment", p.trim())) : p).join(CP.name), numx(fmt(repaid), [], CP.tip || "")]])+'</div>' : "");
 
   $("yrCap").textContent = "";
+  renderAsks("income");
   renderKept();
   renderIncHold();
-  renderChq();
 }
 
 // ===== Investment income, on Income (2026-12-11; a page of its own until then) =====
@@ -2870,35 +2996,39 @@ function renderIncHold(){
       {h:T("income.inv.th_share"), c: ([k,b]) => T("income.inv.share_value", {n: Math.round(pc(b.v, divs))}), nw:1}], rows, {inner: true});
 }
 
-// ===== Chequing, row by row (1.0.1) =====
-// Every typed row of every ledger in the year: transfers, fees and e-Transfers one row each, as
-// the import typed them. Search reads the label and the bank's own words; the pills pick one
-// account. The year follows the year pills, like the rest of the page.
-let chqAcct = "", chqQ = "", chqN = 8;   // a long table starts with its newest rows; Show more brings the rest
-function renderChq(){
-  // no bank statement yet (cards only, or balances typed by hand): no search box over an empty table
-  $("secRows").hidden = !CHEQUING.length;
-  const accts = [...new Set(CHEQUING.map(r => r.acct))];
-  $("chqAcct").innerHTML = accts.length > 1 ? ["", ...accts].map(a =>
-    '<button class="pill'+(a === chqAcct ? " sel" : "")+'" data-a="'+esc(a)+'">'+(a ? esc(acctName(a)) : T("acct.filter_all"))+'</button>').join("") : "";
-  $("chqAcct").querySelectorAll(".pill").forEach(b => b.onclick = () => { chqAcct = b.dataset.a; chqN = 60; renderChq(); });
-  const q = chqQ.trim().toLowerCase();
-  const rows = CHEQUING.filter(r => (!chqAcct || r.acct === chqAcct)
-    && (!q || (r.desc + " " + (r.raw || "") + " " + r.type).toLowerCase().includes(q))).slice().reverse();
-  $("chqLab").textContent = T("acct.rows_label");
-  $("chqTable").innerHTML = DataTable([
+// ===== The accounts' transactions (1.0.1; every account since 2026-12-31) =====
+// One row each, as account_rows.py read them. The list above is the filter: the account open there
+// is the one shown here, and with none open all are. Search reads the row and the source's own words.
+let rowsQ = "", rowsN = 8, rowsOf = null;   // a long table starts with its newest rows; Show more brings the rest
+const amt2 = (v, cur) => (v <= -0.005 ? "\u2212" : "") + cash(Math.abs(v), curSign(cur || HOME), 2);
+function renderRows(){
+  // nothing imported yet (balances typed by hand): no search box over an empty table
+  $("secRows").hidden = !ACCT_ROWS.length;
+  // money lent is on the list and has no transactions of its own: the table stays on every account
+  const a = acctOpen && acctOf(acctOpen), one = a && a.role !== "owed" && !a.agreed ? a.key : "";
+  if(rowsOf !== one){ rowsOf = one; rowsN = 8; }
+  const account = one && acctName(one), mine = one ? ACCT_ROWS.filter(r => r.acct === one) : ACCT_ROWS;
+  $("rowsLab").innerHTML = one ? T("acct.rows_of", {account: '<span class="nm">' + esc(account) + '</span>'}) : T("acct.rows_label");
+  $("rowsAll").hidden = !one;
+  $("rowsAll").textContent = T("acct.rows_all");
+  $("rowsAll").onclick = acctLeave;
+  $("rowsQ").hidden = !mine.length;
+  const q = rowsQ.trim().toLowerCase();
+  const typeName = r => STR["ledger.type." + r.type] ? T("ledger.type." + r.type) : r.type;
+  const rows = mine.filter(r => !q || (r.desc + " " + (r.raw || "") + " " + r.type + " " + typeName(r)).toLowerCase().includes(q)).slice().reverse();
+  $("rowsTable").innerHTML = !mine.length ? '<tr><td class="empty">' + T("acct.rows_none", {account: esc(account)}) + '</td></tr>' : DataTable([
       {h:T("acct.col_date"), c: r => dShort(r.date), nw:1},
       {h:T("acct.col_what"), c: r => r.raw ? '<span title="'+esc(r.raw)+'">'+esc(r.desc)+'</span>' : esc(r.desc), a:"l", num:false},
-      {h:T("acct.col_type"), c: r => esc(STR["ledger.type." + r.type] ? T("ledger.type." + r.type) : r.type), a:"l", m:1, num:false}]
-      .concat(accts.length > 1 ? [{h:T("acct.col_account"), c: r => esc(acctName(r.acct)), a:"l", m:1, nw:1, num:false}] : [])
-      .concat([{h:T("acct.col_amount"), c: r => fmt2(r.amount), nw:1}]),
-    rows.slice(0, chqN), {inner: true, empty: T("acct.no_match")});
-  $("chqMore").innerHTML = rows.length > chqN
-    ? '<button class="pill" id="chqMoreB" style="margin-top:8px">'+T("acct.show_more", {n: Math.min(60, rows.length - chqN), m: rows.length - chqN})+'</button>' : "";
-  if($("chqMoreB")) $("chqMoreB").onclick = () => { chqN += 60; renderChq(); };
+      {h:T("acct.col_type"), c: r => esc(typeName(r)), a:"l", m:1, num:false}]
+      .concat(one ? [] : [{h:T("acct.col_account"), c: r => esc(acctName(r.acct)), a:"l", m:1, nw:1, num:false}])
+      .concat([{h:T("acct.col_amount"), c: r => amt2(r.amount, r.cur), nw:1}]),
+    rows.slice(0, rowsN), {inner: true, empty: T("acct.no_match")});
+  $("rowsMore").innerHTML = rows.length > rowsN
+    ? '<button class="pill" id="rowsMoreB" style="margin-top:8px">'+T("acct.show_more", {n: Math.min(60, rows.length - rowsN), m: rows.length - rowsN})+'</button>' : "";
+  if($("rowsMoreB")) $("rowsMoreB").onclick = () => { rowsN += 60; renderRows(); };
 }
 addEventListener("DOMContentLoaded", () => {
-  const i = $("chqQ"); if(i) i.oninput = () => { chqQ = i.value; chqN = 60; renderChq(); };
+  const i = $("rowsQ"); if(i) i.oninput = () => { rowsQ = i.value; rowsN = 60; renderRows(); };
 });
 
 
@@ -2907,7 +3037,6 @@ function drawDonut(svgId, centerId, legendId, rows, totalVal, emptyMsg, withPct,
   // pick: {sel, on} — a slice or its legend row is clicked to pick it (sel, its index, is drawn
   // and the others dimmed); on(i) is called with the index, or null when the picked one is clicked again
   const fT = fmtV || fmt, fV = fmtV || fmt2;
-  $(centerId).textContent = rows.length ? fT(totalVal) : T("donut.empty_center");
   const svg = $(svgId);
   if(!rows.length){ svg.innerHTML=""; $(legendId).innerHTML = '<div class="empty">'+emptyMsg+'</div>'; return; }
   const total = rows.reduce((s,r) => s + r.v, 0);
@@ -3002,8 +3131,7 @@ function cardInterest(){
   const newest = {};
   CARD_INTEREST.forEach(r => { if(!newest[r.k] || r.d >= newest[r.k].d) newest[r.k] = r; });
   const latest = Object.values(newest).sort((a,b) => a.d < b.d ? 1 : -1)[0] || null;
-  return {total: last12.reduce((s,r) => s + r.v, 0), by, latest,
-          charging: Object.values(newest).some(r => r.v > 0)};
+  return {total: last12.reduce((s,r) => s + r.v, 0), by, latest};
 }
 
 // The numbers that are the user's to choose, each with its value now (settings.py, FINANCE.md §8e).
@@ -3153,7 +3281,7 @@ function renderSettings(){
     const rows = SETTINGS.filter(r => r.stage === st);
     return rows.length ? '<div class="set-grp"><h3>' + SET_STAGE[st] + '</h3>' + rows.map(r => {
       const meta = setMeta(r);
-      return '<div class="set-row" id="set-' + r.key + '"><div><div class="n">' + setName(r) + '</div><div class="why">' + setWhy(r) + (r.key === "growth" ? mixPast() : "") + '</div></div>'
+      return '<div class="set-row" id="set-' + r.key + '"><div><div class="n">' + setName(r) + '</div>' + (setWhy(r) || r.key === "growth" ? '<div class="why">' + setWhy(r) + (r.key === "growth" ? mixPast() : "") + '</div>' : "") + '</div>'
         + '<div class="set-ctl">' + setControl(r)
         + (setBad && setBad.key === r.key ? '<div class="set-bad" id="setbad-' + r.key + '" role="alert">' + setBad.msg + '</div>' : "")
         + (meta ? '<div class="set-meta">' + meta + '</div>' : "") + '</div></div>';
@@ -3228,7 +3356,7 @@ function updRender(){
 function updPost(body){
   updBusy = true; updChecking = !!body.check; updRender();
   return appPost("api/updates", body).then(d => { UPD_ST = d; toast(updSaid(body, d || {})); })
-    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
+    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer")))
     .then(() => { updBusy = false; updChecking = false; updRender(); });
 }
 // asked of the app when a section that shows it is opened
@@ -3357,8 +3485,7 @@ function renderAbout(){
     return;
   }
   // the version, and where updates are now: Software Update says what the last check found
-  const verWhy = (app && st.newer ? T("set.about.newer", {latest: esc(st.latest)}) + " " : "")
-    + '<a href="#" data-ss-go="update">' + T("set.about.to_update") + '</a>';
+  const verWhy = app && st.newer ? T("set.about.newer", {latest: esc(st.latest)}) + " <a href=\"#\" data-ss-go=\"update\">" + T("set.about.to_update") + "</a>" : "";
   // automatic updates and counting are both on unless turned off (2026-11-28)
   const autoOn = app ? st.auto !== false : true, countOn = app ? st.count !== false : true;
   let h = setRowH(T("set.about.version"), verWhy, '<span class="num">' + VERSION + '</span>', "")
@@ -3398,7 +3525,7 @@ const aiSent = x => {
 function aiPost(path, body){
   aiBusy = true;
   return appPost(path, body).then(d => { AI_ST = d; aiDraft = null; })
-    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.ai.toast_no_answer")))
+    .catch(e => toast(e.text ? T("set.toast_error", {error: e.text}) : T("set.toast_no_answer")))
     .then(() => { aiBusy = false; renderAI(); });
 }
 function renderAI(){
@@ -3435,7 +3562,7 @@ function renderAI(){
     } else if(s.key){
       const SEP = T("common.sentence_gap");
       const saved = st.enabled && cur === svc && st.keyStored && !(aiDraft && aiDraft.replace);
-      h += setRowH(T("set.ai.api_key"), T("set.ai.key_from", {company: s.company}) + (svc === "claude" ? SEP + T("set.ai.key_claude_plan") : svc === "chatgpt" ? SEP + T("set.ai.key_chatgpt_plan") : svc === "deepseek" ? SEP + T("set.ai.key_deepseek") : "")
+      h += setRowH(T("set.ai.api_key"), (svc === "claude" ? T("set.ai.key_claude_plan") : svc === "chatgpt" ? T("set.ai.key_chatgpt_plan") : svc === "deepseek" ? T("set.ai.key_deepseek") : "")
           + (saved || !s.keyUrl ? "" : SEP + '<a href="' + s.keyUrl + '" target="_blank" rel="noopener noreferrer">' + T("set.ai.get_key") + '</a>'),
         saved ? '<div class="row2"><span class="num" style="color:var(--muted)">' + T("set.ai.saved") + '</span><button class="pill" data-ai="replace">' + T("set.ai.replace") + '</button></div>'
           : '<div class="row2"><input class="set-in w-k" type="password" autocomplete="off" data-ai="key" placeholder="' + T("set.ai.key_ph", {company: s.company}) + '" aria-label="' + T("set.ai.api_key") + '"><button class="pill go" data-ai="save">' + T("set.ai.save") + '</button></div>');
@@ -3577,7 +3704,8 @@ const baseDrift = () => { const m = measuredBase(); return m === null || !(PLAN_
 // number is savings.py's (SAVINGS); the lines in the chart are drawn from the same returns.
 // What the portfolio's mix today earned a year after inflation over the whole record (RET_HIST.avg),
 // said beside the return setting: a fact about the past, never advice (1.0.7, the maintainer).
-const mixPast = () => RET_HIST.avg == null || !RET_HIST.years ? "" : " " + T("set.mix_past",
+// Nothing invested is no mix: its cash alone was called an allocation (issue 289).
+const mixPast = () => PORTFOLIO <= 0 || RET_HIST.avg == null || !RET_HIST.years ? "" : " " + T("set.mix_past",
   {pct: num(Math.round(RET_HIST.avg * 1000) / 10), year_from: RET_HIST.years[0][0], year_to: RET_HIST.years[RET_HIST.years.length - 1][0]});
 const yrsTxt = y => y[0] === null ? null : y[2] < 0.5 ? "0" : Math.round(y[2]) === Math.round(y[0]) ? String(Math.round(y[1])) : Math.round(y[2])+"–"+Math.round(y[0]);
 // Where the target comes from, opened from its amount in the sentence above (2026-12-11; until then
@@ -3610,21 +3738,24 @@ function renderFi(){
   if(!on) return;
   const txt = yrsTxt(S.years), done = S.years[2] !== null && S.years[2] < 0.5, g = Math.round(S.growth*10)/10;
   $("fiBig").textContent = done ? T("fire.already_there") : txt ? T("home.yrs_value", {years: txt}) : T("fire.not_at_pace");
-  const of = S.fromPlan ? "spend" : "planfig", sayV = {amount: "<b>"+fmt(S.invest)+"</b>", broker: BROKER,
+  const paceSum = S.paceMonths ? TN("fire.pace_sum", S.paceMonths) : T("fire.pace_sum_plan");
+  const sayV = {amount: "<b>"+numx(fmt(S.invest), [], paceSum)+"</b>",
     target: '<button class="fi-why-t num" id="fiWhyT" aria-expanded="'+fiWhyOpen+'">'+fmt(S.target)+'</button>'};
   $("fiSay").innerHTML = (done ? T(S.fromPlan ? "fire.say_done_spend" : "fire.say_done_plan", sayV)
-    : !txt ? T("fire.say_no_pace", sayV)
-    : S.paceMonths ? TN("fire.say_pace_"+of, S.paceMonths, sayV) : T("fire.say_pace_"+of+"_plan", sayV))
+    : !txt ? (PORTFOLIO > 0 ? TB("fire.say_no_pace", sayV) : T("fire.say_nothing_invested"))
+    : TB("fire.say_pace", sayV))
     .replace(/planned spending|规划支出/, w => term("planning_figure", w));
+  if(!$("fiWhyT")) fiWhyOpen = false;      // no amount in the sentence, so nothing to close the box with
   $("fiWhy").hidden = !fiWhyOpen;
   $("fiWhy").innerHTML = fiWhyOpen ? fiWhyHtml(S) : "";
-  $("fiWhyT").onclick = () => { fiWhyOpen = !fiWhyOpen; renderFi(); };
+  const whyT = $("fiWhyT");       // the target's amount, which fire.say_no_pace does not name (issue 278)
+  if(whyT) whyT.onclick = () => { fiWhyOpen = !fiWhyOpen; renderFi(); };
   const set = $("fiWhy").querySelector(".fi-set");
   if(set) set.onclick = ev => { ev.preventDefault(); openSetting("planBase"); };
   if(S.rate !== undefined){
     const parts = S.jobs.map((j, i) => [i ? own(FLOWS.find(f => f.kind === "saving" && f.name === j[0]), "name") || j[0] : T("fire.job_invested"), j[1], i ? "#9a9890" : "var(--ink)"]).concat(S.free > 0.5 ? [[T("fire.no_job"), S.free, "#e8c27a"]] : []);
     const tot = Math.max(S.keep, parts.reduce((a,p) => a + p[1], 0)) || 1;
-    $("fiKept").innerHTML = '<div class="sl">'+T("fire.kept_line", {keep: "<b>"+fmt(S.keep)+"</b>", pct: "<b>"+Math.round(S.rate*100)+"</b>"}).replace(/savings rate|储蓄率/, w => term("savings_rate", w))+'</div>'
+    $("fiKept").innerHTML = '<div class="sl">'+T("fire.kept_line", {keep: "<b>"+fmt(S.keep)+"</b>", pct: "<b>"+Math.round(S.rate*100)+"</b>"}).replace(/savings rate|储蓄率|taux d’épargne/, w => term("savings_rate", w))+'</div>'
       + '<div class="kb">'+parts.filter(p => p[1] > 0).map(p => '<span style="width:'+(p[1]/tot*100)+'%;background:'+p[2]+'"></span>').join("")+'</div>'
       + '<div class="kk">'+parts.map(p => '<span><i style="background:'+p[2]+'"></i>'+p[0]+' <b>'+fmt(p[1])+'</b></span>').join("")+'</div>'
       + (S.free < -0.5 ? '<div class="cap">'+T("fire.overcommit", {amount: fmt(-S.free)})+'</div>' : "");
@@ -3674,6 +3805,7 @@ function renderFi(){
     setting: '<a href="#" onclick="setPage(\'set\');return false">'+T("fire.chart_cap_setting")+'</a>'}) + mixPast();
 }
 function renderFire(){
+  renderAsks("fire");
   renderFi();
   if(unset("planBase")){
     // No planning figure, no target: every number on these pages is a share of it.
@@ -3687,8 +3819,7 @@ function renderFire(){
   $("fireStats").innerHTML =
       fcard(T("fire.progress").replace("FIRE", term("fire", "FIRE")), numx(pctTxt(pct), [[T("fire.portfolio"), fmt(PORTFOLIO)], [T("fire.target"), fmt(target)]], T("fire.progress_sum")),
             '<div class="fire-track" style="margin-top:8px"><div class="fire-fill" style="width:'+Math.min(pct, 100)+'%"></div></div>', {raw: true})
-    + fcard(T("fire.still_to_go"), numx(fmt(gap), [[T("fire.target"), fmt(target)], [T("fire.portfolio"), "\u2212"+fmt(PORTFOLIO)]], "", true))
-    + fcard(term("fire_target", T("fire.target")), numx(fmt(target), [[term("planning_figure", T("fire.planning_figure")), T("fire.a_month", {amount: fmt(adjBase)})], [T("fire.a_year_of_it"), fmt(adjBase*12)], [T("fire.times_25"), fmt(target)]], T("fire.target_sum")));
+    + fcard(T("fire.still_to_go"), numx(fmt(gap), [[T("fire.target"), fmt(target)], [T("fire.portfolio"), "\u2212"+fmt(PORTFOLIO)]], "", true));
   }
   // The drawdown needs both a target and an age; without one of them its controls and charts
   // have nothing to draw, so only the sentence that says what is missing stays.
@@ -3930,9 +4061,9 @@ function renderCoast(target, annualSpend){
     ? T("coast.say_nothing_invested")
     : reach === null
     ? T("coast.say_never_reaches", {pct: rPct, amount: "<b>"+fmt(PORTFOLIO)+"</b>", target: fmt(target)})
-    : T("coast.say_reaches", {amount: "<b>"+fmt(PORTFOLIO)+"</b>", target: "<b>"+fmt(target)+"</b>", age: "<b>"+Math.ceil(reach)+"</b>"});
+    : T("coast.say_reaches", {amount: "<b>"+fmt(PORTFOLIO)+"</b>", target: "<b>"+fmt(target)+"</b>", age: "<b>"+Math.ceil(reach)+"</b>",
+        year: "<b>"+yrTxt(Number(TODAY.slice(0,4)) + Math.ceil(reach - AGE_NOW))+"</b>"});
   $("coastFire").innerHTML = metaList([
-    reach === null ? null : [T("coast.meta_year"), yrTxt(Number(TODAY.slice(0,4)) + Math.ceil(reach - AGE_NOW))],
     [term("real_return", T("coast.meta_return")), T("common.pct_a_year", {pct: rPct})]
   ]);
 
@@ -3988,8 +4119,8 @@ function renderCoast(target, annualSpend){
   const okShare = bt ? bt.ok / bt.n : null;
   $("drawAns").innerHTML = empty ? StatCard(T("draw.ans_label_empty"), T("draw.nothing_yet"), "", {text: true})
     : StatCard(T("draw.ans_steady_label", {pct: rPct}), steady, T("draw.ans_steady_cap", {amount: fmt(annualSpend/12), age: drawAge}), {text: true})
-      + (bt ? StatCard(T("draw.ans_hist_label", {year: bt.from}), T("draw.ans_hist_value", {ok: bt.ok, n: bt.n}), T("draw.ans_hist_cap"), {text: true, color: okShare < 0.9 ? "#c98500" : null}) : "");
-  $("drawSay").innerHTML = empty ? "" : T("draw.say");
+      + (bt ? StatCard(T("draw.ans_hist_label", {year: bt.from}), T("draw.ans_hist_value", {ok: bt.ok, n: bt.n}), "", {text: true, color: okShare < 0.9 ? "#c98500" : null}) : "");
+  $("drawSay").innerHTML = "";
   renderBacktest(bt, atDraw);
 
   // only show a colour that is actually on the chart
@@ -4232,10 +4363,6 @@ function renderAccounts(){
   // is of its group. Currencies are never added together inside a row (§7).
   const cad = a => a.balance === null ? 0 : toHome(a.balance, a.cur);
   const byKey = {}; ALL.forEach(a => byKey[a.key] = a);
-  // what the money is for, in a word (the card beside the list): a debt is owed, on what it sits on
-  const roleOf = a => a.side === "liability"
-      ? term("liabilities", a.against && byKey[a.against] ? T("acct.for_owed_on", {name: esc(acctName(a.against))}) : T("acct.for_owed"))
-      : ROLE_TERM[a.role] ? term(ROLE_TERM[a.role]) : T("acct.for_none");
   // what is true of the account itself, said beside its type: how soon its money is reached only
   // where its purpose does not already say it (money set aside is reserved, money lent is on
   // loan) — taxed on withdrawal, or abroad; and a debt, what it sits on
@@ -4326,7 +4453,7 @@ function renderAccounts(){
            (rateNote ? rateNote + T("common.full_stop") : "") + (missing ? TN("acct.tot_missing", missing) : ""), true) + '</td>'
        + '<td class="sub" colspan="2" style="text-align:left">'
        + (ownCad ? (totEq ? T("acct.tot_plus_own_equal", {amount: fmt(ownCad)}) : T("acct.tot_plus_own_apart", {amount: fmt(ownCad), diff: totDiff})).replace(/non-financial assets|非金融资产/, w => term("other_assets", w))
-                 : totEq ? T("acct.tot_equal") : T("acct.tot_apart", {amount: totDiff}))
+                 : totEq ? "" : T("acct.tot_apart", {amount: totDiff}))
        + '</td></tr>';
   // Closed, below the total it is no part of: the day it was closed where the others carry the
   // day of their balance, and 0 where they carry the balance.
@@ -4341,7 +4468,8 @@ function renderAccounts(){
   $("acctTable").innerHTML = out;
   $("acctCap").innerHTML = "";
   $("acctTable").querySelectorAll("tr.pick").forEach(tr => {
-    const open = () => { acctOpen = tr.dataset.ak; acctClear(); saveState(); renderAccounts(); };
+    // the open account pressed again is let go, and the table below is every account's again
+    const open = () => { if(acctOpen === tr.dataset.ak) return acctLeave(); acctOpen = tr.dataset.ak; acctClear(); saveState(); renderAccounts(); };
     tr.onclick = ev => { if(!ev.target.closest("a,button,.numx")) open(); };
     tr.onkeydown = ev => { if(ev.key === "Enter"){ ev.preventDefault(); open(); } };
   });
@@ -4349,7 +4477,8 @@ function renderAccounts(){
   $("acctAdd").hidden = SET_MODE !== "save" || !!PROFILE.blank;
   $("acctAdd").textContent = "+ " + T("acct.add");
   $("acctAdd").onclick = addOpen;
-  renderAcctSide(byKey, roleOf, factsOf);
+  renderAcctSide(byKey, factsOf);
+  renderRows();
 
   const owned = new Set(ACCT.accounts.map(a => a.gap).filter(Boolean));
   const loose = G.filter(g => !owned.has(g.k));
@@ -4368,6 +4497,7 @@ let nmAsk = null;                  // an account being taken out of the register
 let addAsk = null;                 // an account being typed: {kinds, roles, v, busy, bad, why} (typed_account.py, 2026-12-26)
 // one thing at a time beside the list: whatever was open there is left
 const acctClear = () => { acctAsk = null; roleAsk = null; nmAsk = null; addAsk = null; };
+const acctLeave = () => { acctOpen = null; acctClear(); saveState(); renderAccounts(); };
 const ROLES = [["buffer", "nw.part.cash"], ["grow", "nw.part.for_fire"], ["set-aside", "nw.part.set_aside"], ["none", "nw.part.other"]];
 const roleCall = body => appPost("api/account/role", body);
 function roleLook(){
@@ -4425,7 +4555,7 @@ function addForm(back){
   const input = (k, ph, more) => '<input class="set-in' + (ask.bad.includes(k) ? " bad" : "") + '" data-add="' + k + '" value="' + esc(v[k]) + '" placeholder="' + esc(ph) + '" autocomplete="off"' + (more || "") + off + '>';
   const select = (k, opts) => '<select class="set-in" data-add="' + k + '"' + off + '>' + opts.map(([o, t]) => '<option value="' + esc(o) + '"' + (o === v[k] ? " selected" : "") + '>' + t + '</option>').join("") + '</select>';
   return back + '<div class="an">' + T("acct.add") + '</div>'
-    + '<p class="fine">' + T("acct.add_file", {import: '<a href="panel?lang=' + LANG + '#v1">' + T("acct.add_import") + '</a>'}) + '</p>'
+    + '<p class="fine">' + T("acct.add_file", {import: '<a href="panel?lang=' + LANG + '">' + T("acct.add_import") + '</a>'}) + '</p>'
     + field(T("acct.add_inst"), input("inst", T("acct.add_inst_ph")))
     + field(T("acct.add_name"), input("name", ""))
     + field(T("acct.col_type"), select("kind", ask.kinds.map(k => [k.kind, kindName(k)])))
@@ -4483,13 +4613,13 @@ function acctWrite(body){
   acctCall(Object.assign({write: true}, body)).then(() => { acctAsk = null; appRefresh(); })
     .catch(e => { if(acctAsk) acctAsk.busy = false; renderAccounts(); acctToast(e); });
 }
-function renderAcctSide(byKey, roleOf, factsOf){
+function renderAcctSide(byKey, factsOf){
   const side = $("acctSide"), a = byKey[acctOpen];
   $("acctWrap").classList.toggle("open", !!(a || addAsk));
   side.hidden = !a && !addAsk;
   const back = '<button class="back" data-back>\u2190 ' + T("acct.tot_all") + '</button>';
   const on = (sel, fn) => side.querySelectorAll(sel).forEach(b => b.onclick = fn);
-  const goBack = () => { acctOpen = null; acctClear(); saveState(); renderAccounts(); };
+  const goBack = acctLeave;
   if(addAsk){ side.innerHTML = addForm(back); addWire(side); on("[data-back]", goBack); return; }
   if(!a){ side.innerHTML = ""; return; }
   const canWrite = SET_MODE === "save", isLoan = a.role === "owed" || !!a.agreed;
@@ -4526,7 +4656,7 @@ function renderAcctSide(byKey, roleOf, factsOf){
     h = head(T("acct.role_title", {account}))
       + '<div class="pill-row role-pick">' + ROLES.map(([k, t]) => '<button class="pill' + (k === (rask.role || a.role) ? ' on' : '') + '" data-role="' + k + '"'
           + (k === a.role || rask.busy ? ' disabled' : '') + '>' + T(t) + (k === a.role ? ' \u00b7 ' + T("acct.role_now") : '') + '</button>').join("") + '</div>'
-      + (!rask.role ? '<p class="fine">' + T("acct.role_pick", {account}) + '</p>'
+      + (!rask.role ? ""
          : !r ? "" : metaList([move(T("nw.part.for_fire"), b.portfolio, f.portfolio, fmt), move(T("nw.part.set_aside"), b.setAside, f.setAside, fmt)]
                 .concat(b.firePct != null && f.firePct != null ? [move(T("fire.progress"), b.firePct, f.firePct, v => pctTxt(v, 1))] : []))
            + '<p class="fine">' + T("acct.role_after") + '</p>')
@@ -4569,8 +4699,7 @@ function renderAcctSide(byKey, roleOf, factsOf){
     h = head(account) + '<div class="as">' + [a.inst, kindName(a)].concat(factsOf(a)).filter(Boolean).join(" \u00b7 ") + '</div>'
       + metaList([[T("acct.th_balance"), a.balance === null ? T(a.value === "stated" ? "set.not_set" : "acct.balance_unknown") : money2(a.balance, a.cur || HOME)],
                   [T("acct.th_as_of"), a.asof ? dFull(a.asof) + (age > 30 ? ' <span style="color:#c98500">' + T("src.age_days", {n: age}) + '</span>' : "") : T("acct.no_date")],
-                  [T("acct.th_source"), T("acct.src_" + srcOf(a), {account}), "mut"],
-                  [T("acct.th_for"), roleOf(a), "mut"]])
+                  [T("acct.th_source"), T("acct.src_" + srcOf(a), {account}), "mut"]])
       + acctYear(a)
       + (isLoan ? "" : canWrite ? '<div class="act">' + (canRole ? '<button class="pill" data-role-open>' + T("acct.role_btn", {account}) + '</button>' : "")
                                     + '<button class="pill" data-close>' + T("acct.close_btn", {account}) + '</button>'
@@ -4620,7 +4749,7 @@ let GAPS = [];
 // What a month is for a document: filed; due and never arrived; not due yet; or nothing, a month it
 // has no statement for at all (before its first, after its last, its accounts closed — docOwes —
 // one its bank sent none for, or an export or a download, which is never owed a month at a time).
-// What is due and what never arrived is owed.py's answer, the one the monthly import's first step
+// What is due and what never arrived is owed.py's answer, the one the monthly import's list
 // gives (STMT_OWED): the page works out neither. A mark has one meaning (the maintainer, 2026-12-06). The account's row says only what
 // is missing; the account opened beside the list draws this year's twelve.
 function docMonth(r, ym){
@@ -4714,14 +4843,14 @@ function headerLine(){
   const req = SOURCES.filter(r => !r.optional && !docDone(r)).map(r => DOC_LATEST[r.src]).filter(Boolean).sort();
   const last = (IMPORTS[0] || {}).date || Object.values(DOC_LATEST).filter(Boolean).sort().pop();
   if(!req.length && !last) return PROFILE.blank ? "" : T(SOURCES.length ? "shell.header_nothing_filed" : "shell.header_typed");
-  // what still waits for an answer, linking to the panel, where it is answered ("panel" beside
-  // the page's own address, 2026-11-07); the count says what is to be done with it: "27 to
-  // confirm" left the user asking 27 of what (2026-11-12). On the web (the live demo) there is
-  // no app and nobody to answer them, so the line says nothing (2026-11-16: "open FIRE Toad"
-  // read as a broken promise to a visitor).
-  const open = (DECISIONS || []).filter(d => d.status === "open").length;
-  const waiting = !open || !servedByApp ? ""
-    : '<a class="hdr-wait" href="panel">' + T("shell.header_wait_link", {n: open}) + '</a>';
+  // what still waits for an answer, opening the first of them beside what it is about (goAsk); the
+  // count says what is to be done with it: "27 to confirm" left the user asking 27 of what
+  // (2026-11-12). A question with no place on a page — a missing statement — is answered where
+  // statements are added, so with only those left the line opens the import. On the web (the live
+  // demo) nobody can answer, so the line says nothing (2026-11-16).
+  const here = Object.keys(ASK_BOX).reduce((n, p) => n + asksOf(p).length, 0), other = servedByApp ? (DECISIONS || []).filter(q => !q.pg).length : 0;
+  const waiting = here ? '<a class="hdr-wait" href="#" data-go-ask>' + T("shell.header_wait_link", {n: here}) + '</a>'
+    : other ? '<a class="hdr-wait" href="panel">' + T("shell.header_wait_link", {n: other}) + '</a>' : "";
   return (req.length ? term("complete_to", T("shell.header_complete_to", {date: dLong(req[0])})) : "")
     + (req.length && last ? '<span class="gap"></span>' : "")
     + (last ? T("shell.header_updated", {date: dLong(last)}) : "")
@@ -4731,10 +4860,11 @@ function headerLine(){
 // A sentence an import wrote: by its key and values when the record carries them (records since
 // 2026-11-25), else in the English the record stored. Values come as the import wrote them:
 // an amount as update.py's money() writes it ("$1,150", "\u2212$48.15"), a day or a month as ISO,
-// a category by its key, a count or a percentage as a number — each written here in LANG.
+// a category by its key, a count or a percentage as a number, several things as a list of keyed
+// sentences — each written here in LANG.
 const recMoney = v => { const m = /^([\u2212-]?)\$([\u2212-]?)([\d,]+)(\.\d+)?$/.exec(v);   // "$-48" too
   return m ? (m[1] || m[2] ? "\u2212" : "") + cash(Number(m[3].replace(/,/g, "") + (m[4] || "")), "$", m[4] ? m[4].length - 1 : 0) : null; };
-const recVal = (k, v) => typeof v === "number" ? num(v) : typeof v !== "string" ? v : k === "cat" ? catName(v)
+const recVal = (k, v) => typeof v === "number" ? num(v) : Array.isArray(v) ? listAnd(v.map(x => recT(x, ""))) : typeof v !== "string" ? v : k === "cat" ? catName(v)
   : /^\d{4}-\d{2}-\d{2}$/.test(v) ? dLong(v) : /^\d{4}-\d{2}$/.test(v) ? ymLabel(v) : recMoney(v) || v;
 const recT = (o, en) => o && o.t && STR[o.t]
   ? T(o.t, Object.fromEntries(Object.entries(o).map(([k, v]) => [k, recVal(k, v)]))) : en;
@@ -4756,7 +4886,6 @@ function renderYearInsights(){
   const byCat = {};
   yes.forEach(e => byCat[e.category] = (byCat[e.category]||0) + e.amount);
   const top = Object.entries(byCat).sort((a,b) => b[1]-a[1])[0];
-  if(top) ins.push({s:"n", t:T("spend.ins_top_cat", {category: catName(top[0]), amount: fmt(top[1]), pct: Math.round(pc(top[1], ytd))})});
   const ciYr = CARD_INTEREST.filter(r => r.d.startsWith(yr)).reduce((s,r) => s + r.v, 0);
   if(ciYr > 0.005) ins.push({s:"w", t:T("spend.ins_card_interest", {amount: fmt2(ciYr), year: yr}).replace(/Card interest|信用卡利息/, w => term("card_interest", w))});
   // The charges that repeat (`sub`, measured at build time), and the biggest of them.
@@ -4862,7 +4991,7 @@ function makeIV(){
       stat(term("portfolio", T("inv.stat_portfolio")),
            // PORTFOLIO, rounded once at build time, is the figure Home shows: summing unrounded
            // positions here showed a dollar more (2026-11-05).
-           numx(fmt(PORTFOLIO), FGN.rows.length ? [[T("inv.port_row_at_broker", {broker: DATA.broker}), fmt(cadInv)], [T("inv.port_row_abroad"), fmt(fgn)]] : [], T("inv.port_note"), true),
+           numx(fmt(PORTFOLIO), FGN.rows.length && DATA.broker ? [[T("inv.port_row_at_broker", {broker: DATA.broker}), fmt(cadInv)], [T("inv.port_row_abroad"), fmt(fgn)]] : [], T("inv.port_note"), true),
            prev ? deltaLine(cadInv, prev.measured) : "")
     // no account at the broker is set aside: no card, rather than one that always says $0 (2026-12-11)
     + (!EARMARK.length ? "" : stat(term("set_aside", T("inv.stat_set_aside")), numx(fmt(earm), EARMARK.map(a => [a, fmt(accVal(a))]), "", true)))
@@ -4914,19 +5043,18 @@ function makeIV(){
     byAcct = byAcct.map(x => [x[0], x[1], [x[0]]]);
     if(byAcct.length > 6){ const rest = byAcct.slice(5); byAcct = byAcct.slice(0, 5).concat([[T("inv.acct_other", {n: rest.length}), rest.reduce((s,x) => s + x[1], 0), rest.map(x => x[0])]]); }
     byAcct = byAcct.map((x, i) => ({k:x[0], v:x[1], col:ACOL[i % ACOL.length], ids:x[2]}));
-    const block = (id, title, centre) =>
+    const block = (id, title) =>
       `<div><div class="sub">${title}</div><div class="donut-wrap"><div class="donut-box"><svg id="${id}" viewBox="0 0 170 170" width="170" height="170"></svg>`
-      + `<div class="donut-center"><div class="t num" id="${id}T"></div><div class="s">${centre}</div></div></div>`
+      + `</div>`
       + `<div class="legend" id="${id}L"></div></div></div>`;
     const unclassed = [...new Set(port.filter(p => !p.class).map(p => p.sym))];
     $("barbell").innerHTML =
       `<div class="split3">`
-      + block("spCur", T("inv.cut_currency"), T("inv.donut_centre"))
-      + block("spType", T("inv.cut_kind"), T("inv.donut_centre"))
-      + block("bbDonut", T("inv.cut_account"), T("inv.donut_centre"))
+      + block("spCur", T("inv.cut_currency"))
+      + block("spType", T("inv.cut_kind"))
+      + block("bbDonut", T("inv.cut_account"))
       + `</div>`
-      + (unclassed.length ? noteBox(TN("inv.unclassed", unclassed.length, {symbols: listJoin(unclassed)})) : "")
-      + (port.length ? '<div class="cap">'+T("port.pick_hint")+'</div>' : "");
+      + (unclassed.length ? noteBox(TN("inv.unclassed", unclassed.length, {symbols: listJoin(unclassed)})) : "");
     const empty = T("inv.donut_empty");
     // A slice picks the holdings in it, for the table below (2026-12-11, the maintainer: the
     // Holdings page became Portfolio's table, and the rings its filter). One pick at a time.
@@ -5043,7 +5171,7 @@ function refreshData(d){
   BROKER = d.BROKER;
   CARD_INTEREST = d.CARD_INTEREST;
   CATS = d.CATS;
-  CHEQUING = d.CHEQUING;
+  ACCT_ROWS = d.ACCT_ROWS;
   COAST_R = d.COAST_R;
   COMMITTED_KEEP = d.COMMITTED_KEEP;
   DATA = d.DATA;
@@ -5106,7 +5234,10 @@ function drawHeaderMeta(box){
   box.querySelector(".v").innerHTML = numx(fmt(NW_GLOBAL), [[T("shell.nw_you_own"), fmt(owned)], [T("shell.nw_you_owe"), "\u2212"+fmt(NW_DEBT)]], 
     FOREIGN_HOME ? T("shell.nw_abroad_note", {amount: fmt(FOREIGN_HOME), date: dLong(FOREIGN.asof || TODAY).replace(" ", "\u00a0")}) : "", true);
   box.querySelector(".s").innerHTML = '<span class="hdr-line" tabindex="0">'+headerLine()+'</span>';
-  box.querySelector(".hdr-line").onclick = ev => { if(!ev.target.closest(".term, .numx")) setPage("acct"); };
+  box.querySelector(".hdr-line").onclick = ev => {
+    if(ev.target.closest("[data-go-ask]")){ ev.preventDefault(); goAsk(); }
+    else if(!ev.target.closest(".term, .numx, .hdr-wait")) setPage("acct");
+  };
 }
 // Everything the page draws from the data, in the order it is drawn, ending on page p: when the
 // page opens, and again when it takes new data from the app (appRefresh)

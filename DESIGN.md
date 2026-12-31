@@ -158,9 +158,18 @@
     Folded is page state like a shut group (`side=1` in the page's state, §4), so the
     page loaded again is still folded; nothing folds by itself at any window width. R12 holds
     it at 800 and 1440px wide: a strip no wider than 72px.
-  - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when its page has something on
-    it — amber `#c98500` = look at this, red `#d03b3b` = a rule is broken or something is due.
-    A new rule is wired into it.
+  - **Dots**: `pageFlags()` hangs a 6px dot on a sidebar entry when something on its page waits
+    for the user, and only then (2026-12-30, the maintainer): it goes once that is done. Amber
+    `#c98500` = a question waits for an answer (*What still waits*, under Spending), and hovering
+    says how many; red `#d03b3b` = the monthly plan asks for more than the income. *Monthly import*
+    has its own, while the import is due. What is only worth a look has no dot and is said on
+    its page: a card's interest, spending away from the planning figure, a gap in an account. A
+    missing statement has none either, or every month's would ask before the import day. A new
+    dot has to name what the user does to put it out.
+    A stage folded shut, and the fold of pages waiting for their data, carry the dot of what is inside.
+    On that page the month and the year of each question's newest entry carry the same dot, so
+    the sidebar's dot never leads to a month with nothing to answer, and one merchant paid every
+    month dots one month.
   - The month pills appear only on `PILL_PAGES`, the year pills only on `YEAR_PAGES`.
   - The foot of the sidebar carries the tool version (`VERSION`) in muted 10.5px. MAJOR.MINOR.PATCH,
     by the rule in RELEASE-ROADMAP.md, Version numbers: a patch needs only a sync, a minor also a migration, a
@@ -221,7 +230,7 @@
   list. Without a goal the card is not drawn, and Home starts as it did. What it costs: the
   net-worth card moves down, below the first screen on a short window — net worth stays in the
   header of every page.
-- **Then what the newest update changed**: *Since the last update (Sep 6)* — up to three changed
+- **Then what the newest update changed**: *Since the last update* (the header's dates say when; 2026-12-30) — up to three changed
   rows and two noticed lines from the newest record, and the first thing it decided without
   asking (*Decided without asking: …*, with how many more). A change from $0 shows only where it
   got to. Nothing new is worked out: Home shows what the record holds, so the user back from an
@@ -257,7 +266,8 @@
   any purpose"). Nothing is folded away; what is not needed for the page's question is moved or
   removed.
 - **Monthly spending** — *what did this month cost, and where did it go?* The month on the cursor:
-  **Spent in \<month\>** (the headline: everything the month cost, after refunds, with a bar and
+  **Spent in \<month\>** (the headline: everything the month cost, after refunds — how much is in its sum and in the
+  category list's *Refunds* row, said nowhere else — with a bar and
   a key splitting it into fixed costs and everyday spending when it has both; then, only for a
   user who has set an everyday amount, one row — the allowance, what is left of it or how far
   over, a thin track bar with an even-pace marker and, for the current month, what a day can
@@ -267,7 +277,8 @@
   needed a plan first and said again what Budget says (the maintainer chose the row under the
   month's spending over moving the page to Stay on track).
 - **Yearly spending** — *where did this year's money go?* The year pills, the yearly stat cards — the
-  second is the monthly average, today's whatever year is shown, with the months it left out —
+  second is the monthly average, today's whatever year is shown, with how many full months it
+  takes (which months it leaves out, and why, is said once, under the chart) —
   "What stands out" and the year by category side by side, and the monthly stacked chart, with the
   monthly average a red dashed line (over all categories only) and the months it leaves out greyed
   and marked ×, each with its reason under the chart.
@@ -276,6 +287,21 @@
   average again* (`skip_month.py`, `POST /api/month/skip`). A month the tool leaves out by itself
   — a first statement covering part of it, a gap between statements — says why and has no
   button; nor does a month not over yet. In the demo, the box says to open the app.
+- **What still waits for an answer is answered beside what it is about** (2026-12-30, the
+  maintainer: a question about a category is not a condition of the import). Each open question is
+  one row on the page it belongs to, in the page's first card under its total: a purchase from a
+  merchant seen for the first time and money sent to someone not named on Monthly spending, in the
+  month it happened; money received from someone not named, and pay that changed, on Income; the
+  FIRE goal on FIRE. A row says what it is, its day (or how many), *to confirm* in amber, its
+  answers in a list set to how it is counted now, *Confirm*, and the amount; the card's corner says
+  how many there are. A transfer sent starts at *Choose* and says it is not counted as spending yet.
+  Until it is confirmed a purchase counts in the category it is filed in, and the category's list
+  marks it *to confirm* too. The same amount moved several times is one row. A suggestion, the
+  tool's or AI assist's, is said on the row and never chosen (§6a). There is no Skip and no *confirm
+  all*: what is not confirmed stays, and nothing waits for it. The header's count (§6a) opens the
+  first one: the month on the page when it has one, else the newest. A missing statement is not here:
+  it is answered where statements are added. `asks.py` says where each belongs; `POST /api/confirm`
+  writes one answer and the page is drawn again in place. In the demo, none are shown.
 - **A merchant is filed into another category on Monthly spending** (2026-12-16, the maintainer
   chose this over a picker on every row and a by-merchant view): a purchase in the chosen category's
   list opens a card under its row — the merchant, how many purchases and how much it has in all,
@@ -326,14 +352,16 @@
   a card that can only say $0, 2026-12-11; the change since the previous update only when it
   measured the same accounts, FINANCE.md §7a), the three ways the portfolio splits — by currency, by kind of
   asset, by account (each as the broker names it, a fund abroad by its institution; 1.0.9, in place
-  of the buckets) — the holdings table under them, and the exchange-rate card that goes with the
+  of the buckets), each ring with nothing in its centre (the portfolio is the card above, 2026-12-30) —
+  the holdings table under them, and the exchange-rate card that goes with the
   by-currency split. The dry-powder card is there only when a holding group has a target band.
 - **The holdings table** (Portfolio's since 2026-12-11; it was the Holdings page): every
   position, by role or by account, the Accounts column always visible. A fund held in another
   currency shows that amount beside its home-currency value. **A slice of a ring, or its name,
   picks the holdings in it**: the ring dims the rest, the table lists only those (what is set
   aside is in no ring, so in no pick) and says so beside its tabs, with an × to list every one
-  again; a second click on the slice does the same. One pick at a time. An old link to Holdings
+  again; a second click on the slice does the same. One pick at a time. No line says how to pick:
+  the ring answers the pointer (§5b′). An old link to Holdings
   opens Portfolio.
 - **Performance**: *Against \<benchmark\>* — the same money bought into the fund `rules.json`
   `benchmark` names, on the days it actually went in, drawn as that fund's daily line against the
@@ -373,22 +401,24 @@
     page's state, §4, never written back). Parts that add to more than take-home get a
     `noteBox`.
 - **FIRE** answers *when*: **Years to financial independence** first — one range of years, at
-  what really reaches the broker; under it what is kept each month, split by its job, with the
+  what really reaches the broker, and one sentence with that pace and the target — how the pace is
+  taken (the recent months' average, last month, or the plan) is the pace's sum (2026-12-30); under it what is kept each month, split by its job, with the
   savings rate as the reason (FINANCE.md §1a). Then *Invest more each month*, a slider in dollars,
   the years it saves, and a chart of what is invested growing to the target's dashed line, now and
   with the extra, each line named where it arrives and shaded one point of return either side.
   The target in the first sentence opens where it comes from: the planning figure, what a
   month really costs after FIRE, fixed costs when there are any, the gap between the two (amber
   past 10%), the sum × 12 × 25, and a link to change the figure in Settings.
-  Then the stat cards and the progress bar, and *If you stopped adding today* — the age today's
-  money reaches the target alone, with the year and the return assumed.
+  Then two stat cards, the progress bar and what is still to go — no Target card: the target is in
+  the first sentence (2026-12-30) — and *If you stopped adding today*: the year and the age
+  today's money reaches the target alone, in one sentence, and the return assumed.
 - **Drawdown & care** answers *will the money last as long as I do?* First the answer, two
   cards side by side: what a steady return gives (*Lasts to 95* or *Runs out at 88*, at the
   return setting) and how often real history did as well (*Lasted in 11 of 46*, in amber under
   nine in ten) — one without the other is the friendly half (1.0.6, the maintainer). Then the ages
   that move it: stop adding, start taking, light care at home, a care home, which home, and an
   **age** chart to 95 (blue adding, green growing alone, amber taking out, then care). The ages
-  start where the FIRE page ends — adding until the year the money reaches the target, taking
+  start where the FIRE page ends (no sentence introduces them) — adding until the year the money reaches the target, taking
   from the year after — and from 55, 80 and 88 when there is no such year. Then *The money* (the
   pot when taking starts, what is taken a year, the withdrawal rate, a shortfall when there is
   one, pensions) and *Care* (each kind and what it costs a month, the whole bill, what more care
@@ -468,8 +498,9 @@
   account's row**, under the date, in the amber of the ring that marks it: *August statement
   missing*, two months by name, more as a count with every month on hover; with nothing missing,
   nothing (§5c). The **last row is all accounts in the home currency**,
-  and beside it what is owned outside accounts and that the two make the header's net worth (⚠
-  when they do not); its explanation states each rate. Money lent is a row like any other; its
+  and beside it what is owned outside accounts and that the two make the header's net worth;
+  when they agree nothing more is said (a check that passes is not shown, §5a), when they do not a
+  ⚠ with the difference; its explanation states each rate. Money lent is a row like any other; its
   balance opens what was agreed and what has come back. No card for money abroad and none for
   money lent: the table already says both. **What is still unaccounted for sits on its row**
   (2026-11-03, the maintainer): a ⚠ beside the balance of the account a gap belongs to (`gap` in the
@@ -479,13 +510,18 @@
   register, not a second set of books**. Under the table, **What no file shows yet** (`GAPS`, from
   Statements in 1.0.6) — **only when there is something in it**: with nothing missing the card is
   not on the page and its name is not in the sidebar (2026-12-06, the maintainer, of a card that said
-  only *Nothing missing*: a wasted place) — and **Every row in your bank accounts** (1.0.1, from Income in 1.0.6;
-  like the card above it, there only when there is a row, so a user with no bank statement
-  sees no search box over an empty table; with one section left on the page the sidebar lists
-  none, a list of one being no list):
-  each typed ledger row — transfers, fees and e-Transfers one row each, newest first, sixty at a
-  time, the year beside a date that is not this year's — with a search that reads the label and
-  the bank's own words, and one pill per account when there is more than one.
+  only *Nothing missing*: a wasted place) — and **the accounts' transactions**
+  (`ACCT_ROWS`, `account_rows.py`; until 2026-12-31 the bank ledgers' rows only, with a pill per
+  account): one row each, newest first, sixty at a time, the year beside a date that is not this
+  year's, with a search that reads the label and the source's own words. **The list is its filter**
+  (the maintainer, 2026-12-31, over a menu of accounts beside the search and over naming the table
+  after the two accounts it had: an account is picked in one place). The account open in the list is
+  the one shown, by name in the table's heading, with *Show all accounts* beside it; pressing the
+  open account again does the same. With none open every account is there and a column says which. A
+  card has its purchases, refunds, fees and cash back; a payment to it is in no file, and shows in
+  the account it was paid from. An account no file has a transaction for says so, with no search box
+  over nothing; money lent is no such account and leaves the table on all of them. With no
+  transaction in any account the card is not on the page.
 - **One account opens beside the list** (the maintainer, 2026-12-06: *where a thing is seen is
   where it is changed*; the window's structure is hers too, a list with the opened thing beside
   it). A click on a row puts that account in a card to the right of the table — its balance, the
@@ -573,8 +609,9 @@
   nothing (`updates.check_now`). Last, the *Privacy & Terms ↗* link. The app menu's *Check for
   Updates…* (检查更新…), after *About FIRE Toad*, opens this section, and the panel's line about a
   newer version links here (*View update ›*). In the demo, one line says it works with the app.
-- **About FIRE Toad** (2026-11-28): *Version*, with *Software Update ›* under it (and that a newer
-  version is out, when one is);
+- **About FIRE Toad** (2026-11-28): *Version*, and under it, only when a newer version is out, that
+  it is and *Software Update ›* (2026-12-30: with nothing new it was a second way to the tab
+  beside it);
   *Anonymous usage count*, a switch, on unless the user turns it off; the *Privacy & Terms ↗* link.
   A user who said no to 1.2.1's *Check for new versions* finds both switches
   off and one shaded line above them saying so (in About and in Software Update, beside the switch each keeps), with *Keep both off* (2026-12-02, the maintainer:
@@ -668,7 +705,7 @@
     Change the variable, never one side of it.
 - The top of the sidebar holds only the coin mark and **FIRE Toad** with the user's name
   beneath (it clicks back to Home): flat colour, no gradients or shadows. No data date there —
-  freshness belongs to Accounts and the sidebar dots.
+  freshness belongs to Accounts.
 - **A number in the page header is not repeated in the page**: no page has a Net worth card.
 - **Checks never appear on the page.** A page whose checks fail is not built.
 - **The page's day is today's** (2026-12-04). Its "today" is the day it was built,
@@ -715,6 +752,12 @@ the user's own prose in the data:
    `Chequing and savings are older than a month`.
 7. **No lecturing.** No `worth knowing`, no `read this as`, no `that is X, not Y`. Your own
    principle may be shown, in one sentence, marked as yours.
+8. **One thing is said once** (2026-12-30, the maintainer, after Software Update was redrawn as a
+   Mac's). Before a sentence goes on a screen, look at what the screen already says. A number the
+   header carries is not said again in the page; a card's title does not repeat the page's or the
+   tab's; what a button or a confirmation says, the sentence beside it does not; a thing that can
+   be clicked looks like it, with no `Click …` line; a word the Glossary defines is not defined on
+   the page, and how a number is worked out is its sum; a long explanation folds away or is a link.
 
 The prose fields of `imports.json`, `decisions.json`, `plan.json` and `rules.json` reach the page
 too, and the import writes them to the same rules (update-dashboard, Step 7).
@@ -790,7 +833,7 @@ these jobs is deleted, not shortened.
   one sentence, a formula where there is one, an example in round numbers, *see also*. Never the
   user's numbers, never a name in another language. Words the page coined (`Set aside`, `Held
   abroad`) get an entry too, saying what they mean on this page — and it does not look like a
-  dictionary entry: no part of speech, a gold rule down its side, headed *A word on this page*.
+  dictionary entry: no part of speech, a gold rule down its side, headed *A FIRE Toad word*.
 - **A number's explanation is a sum**: the parts as label / value rows, a total line only when
   they add up, then one line of what is in it or left out. It is where the user's own
   descriptions in `plan.json` appear.
@@ -946,14 +989,15 @@ and an instruction together in two paragraphs, and could not be read; the ninth 
 What a run printed is never the screen: it is folded under *Details* and opened only when the run
 did not finish. **Nothing a screen says may move what is already on it**: a run that
 did not finish is said in a dialog over the page, never in a box pushed into it. The dialog has
-two kinds (`applog.py`): *the program stopped here* (amber), with the program's own sentence for
+two kinds (`applog.py`): *the program stopped* (amber), with the program's own sentence for
 why — something the user can usually put right — and *that did not finish* (red), when it broke.
-Both carry: one line that the files are still there, *Try again*, *Copy report*, *Close*, then
-the error code, the run and the log as rows (`FT-SETUP-KeyError`, `3fa9c1d2`), *Show log*, and
-the run's lines under *Details*. One fact a line; nothing joined with a dot, here or on any
+Both carry: one line that the files are still there, *Try again*, *Copy report*, *Close*, and
+under them *Details*, folded: the error code, the run and the log as rows (`FT-SETUP-KeyError`,
+`3fa9c1d2`), *Show log*, and the run's lines (2026-12-30: the three rows stood open under the
+buttons, and *Run* is the tool's word). One fact a line; nothing joined with a dot, here or on any
 other screen. A count says what it counts or what is to be done with it: `3 merchants and 2 transfers to
 categorize` where there is room (the setup's last screen), `5 to categorize` in the dashboard's
-header, which keeps its one short line — never `5 to confirm` — and says nothing on the web, where
+header, which keeps its one short line and opens the first of them (§4, Spending) — never `5 to confirm` — and says nothing on the web, where
 no app serves the page and nobody can answer (the live demo). **These screens never change the
 dashboard's layout**: the error box, the lists and the tables above are the panel's and the setup's.
 
@@ -966,7 +1010,7 @@ beside it: *Reopen this account*, after which the next import reads it, and *Rem
 every held file has (below).
 
 **Remove, beside every file** (2026-12-08). Wherever the app lists a file the user added, the
-file has *Remove* (移除, Retirer) beside it: the rows of step 1, each file an import did not
+file has *Remove* (移除, Retirer) beside it: the import page, each file an import did not
 take, the setup's list of files. It is the one way to take a file away, and it deletes: the file
 goes to the computer's Trash, where it can be put back, and the app never deletes one for good
 (`trash.py`). Nothing asks *are you sure* — the Trash is the undo — and a row that is gone is
@@ -974,32 +1018,31 @@ the answer; only a failure is said, in a line beside the list (*This file could 
 removed.*, or that an import is running). Before it, a file nothing named could be marked *not
 to be imported* in its dropdown and confirmed, after which it sat in a second list with an undo,
 and a file an import held back had no way on at all: held again by every import, it kept the
-app opening on step 2. The maintainer found the dropdown clumsy and of three rows drawn — a
+app opening on the import. The maintainer found the dropdown clumsy and of three rows drawn — a
 word at the end of every row, an ×, a chip — chose the word; then: delete the file, and keep
 only that. The dropdown asks one thing now, which account. Its *Confirm* stays, since one of
 its answers adds an account and imports, which a selection alone should not start.
 
 **A broker's account that may be one typed by hand is asked about beside its file** (2026-12-27,
-the maintainer, from three drawn: in step 1, before the import; not in step 2, and never
+the maintainer, from three drawn: before the import, and never
 matched without asking). The row says *Confirm the account* in amber, then both accounts by name,
 each with its balance, and one button for each answer: *Yes, update My FHSA*, *No, add a new
 account*. An account in two files is asked about beside the one that values it. The file is not
 imported until every such account in it is answered. An answer is said on the row with *Change*
 beside it, for nothing is written before the import; when the broker is not the one typed, it says
-that the institution changes too (2026-12-30). No typed account it could be, no question. Step 2
-says why each waiting file is not imported and leads back to step 1, whether or not another file can
-be imported: the files to import and the files that wait are two counts (`panel.drop_zone`).
+that the institution changes too (2026-12-30). No typed account it could be, no question.
 
 **A known account's file of another kind is confirmed with one press** (2026-12-16, the
 maintainer, from three drawn: ask once; then: confirm, no second question). An OFX download for an
 account whose statements came as PDFs — the account known by its number — says so on its row:
-*Primary Chequing ·4471: OFX downloads*, beneath it *Has come as PDF statements; from now on as
-OFX downloads, checked with the other files*, and one button, *Switch to OFX downloads*, beside
-*Remove*. Both kinds are read from the data — the one before from the account's own documents,
-the one after from the file — and no sentence says "this kind" (2026-12-18, the maintainer); when
-the one before cannot be read, only the one after is said. The press adds the document and ends the other kind at its last
-month filed (`add_account.switch_format`), and the page goes on to the check: the file is read
-there like any other, its questions on their cards, and Import writes it. (The first version
+*Primary Chequing ·4471: OFX downloads*, beneath it *Has come as PDF statements.*, and one
+button, *Switch to OFX downloads*, beside *Remove*: the kind after is the button's to say, and the
+line under the account does not say it again (2026-12-30). Both kinds are read from the data — the
+one before from the account's own documents, the one after from the file — and no sentence says
+"this kind" (2026-12-18, the maintainer); when the one before cannot be read, only the button is
+there. Once pressed, the row says *Primary Chequing ·4471 comes as OFX downloads from now on.* The press adds the document and ends the other kind at its last
+month filed (`add_account.switch_format`), and the files are checked again: the file is read
+like any other, and Import writes it. (The first version
 imported on the press itself, past every card, and a bank download's purchases — named by the
 payee alone — went untyped and out of spending: testing 1.11.3.) The kind last confirmed is the
 account's. The two may take turns
@@ -1016,21 +1059,12 @@ the data lives is. The folder the whole workspace is — chosen at first launch,
 Settings and in the lines about converting it — is still called one; that is a separate
 decision, not taken yet.
 
-**A heading that stays up through its action says the stage** (2026-12-07): step 2 of the
-panel reads *Import 2 files* before the import, *Importing 2 files…* while it runs and *2 files
-imported* after — 导入 2 个文件, 正在导入 2 个文件…, 已导入 2 个文件. It was one sentence for all
-three, and a language with no tense cannot tell them apart. The first is an instruction, like
-every step's heading. The number is the files the import files away, never the files in the
-folder: one kept back is not counted, and with nothing to file the heading says so — once: no line
-under it, no *This will be added*, no Files row repeating it, only a file kept back with its
-reason and its buttons, and under them the way on as a button, by step 1's rule: what is
-waiting to be categorized, else the page. These buttons are for a screen
-reached anyway, by the bar or a reload: a button that already leads past a step with nothing to do
-still does (step 1's, *Continue* after an import), and nothing moves on by itself — the step changes
-only at a press (the maintainer, 2026-12-07, asked whether to go on by a button or automatically:
-the button, and Skip stays). A label
-shown both before and after carries no tense: *Not imported (1)*, 未导入的文件（1 个）,
-with each file's reason beneath it and *Remove* beside it.
+**What stays up through its action says the stage** (2026-12-07): the import's button reads
+*Import 2 files*, then *Importing 2 files…* while it runs, and the page then says *2 files
+imported* — 导入 2 份文件, 正在导入 2 份文件…, 已导入 2 份文件. It was one sentence for all three, and a
+language with no tense cannot tell them apart. The number is the files the import files away,
+never the files in the folder: one kept back is not counted, and with nothing to import there is
+no button.
 
 **One toast** (2026-12-08). What the app says about itself, and not about the user's money or
 files, is a toast: a dark strip at the bottom of the page, over it, with an × that closes it. One
@@ -1107,8 +1141,12 @@ until later the same day; see the two entries below marked *second pass*). What 
 - **The Build screen promises nothing the app cannot do** (2026-12-08, the maintainer, on the
   screen: "can these be set later?"). Under the check it listed, to everyone, *You can add these
   later*: anything in another currency, someone paying back, how the holdings are grouped. The
-  app has no place for any of the three; only the chat does. They are not listed. A file nobody
-  could name still is, because the monthly import asks which account it belongs to.
+  app has no place for any of the three; only the chat does. They are not listed. What the
+  monthly import does take up is, under *Handled in the monthly import* (2026-12-30; it read *You
+  can add these later*), each by name: the files nobody could name, since the import asks which
+  account each belongs to, and a bank's CSV download's account, since the download carries no
+  balance and the import asks for it (until then that line was the draft's English question,
+  in every language).
 - **Income and spending are two screens** (2026-12-10, the maintainer: "split the income and
   spending pages"; the income screen is the one she chose of three drawn, one card a pay).
   *Monthly income* has a card for each payer: the bank's description without the word a bank
@@ -1153,7 +1191,8 @@ until later the same day; see the two entries below marked *second pass*). What 
   a link, because the folder is built. The monthly panel is as it was.
   That view has one way out, *Finish*, which goes to the dashboard: the header's *Open the
   dashboard* is not shown there (it was a second exit beside it), and the language link keeps
-  the user on the step.
+  the user on the step. The monthly panel does the same on any view whose one button is *Open
+  the dashboard* — Done, and the end of an import (2026-12-30).
 - **Who this is comes first, as a step of its own** (*second pass*, the maintainer: "the name and the
   like are a step by themselves", and, asked whether after the files or first, chose first).
   The name, which must be given, and the year of birth, which need not. Given up: with no file
@@ -1165,7 +1204,8 @@ until later the same day; see the two entries below marked *second pass*). What 
   between; with no file the accounts are typed there. The files become one line, how many
   accounts came out of them, with each file under it for whoever asks; the line stays open
   when a file is one nothing reads. What the uses mean is folded under its question. How long
-  the setup takes is said until the first file is in. What the user changes on an account is
+  the setup takes is said until the first file is in, in one line (*One bank and a broker:
+  20–30 min*), its three parts folded under it (2026-12-30). What the user changes on an account is
   kept by the account, not by its row: a file dropped after a change draws the rows again, and
   by row the change landed on another account.
 - **Rent is not offered as the example of a later cost** to someone who has just said they pay
@@ -1183,93 +1223,82 @@ candidates: the bar as it was with the step names under it, the rail, and no car
 beside each heading). The six screens were a narrow form on an empty page and the two that ask
 one question looked unfinished. From 860px wide the steps are a list that stays in the window:
 each named, the one you are on marked, one already done ticked and a way back to it (the same as
-pressing Back), and the toad at the foot with the time the whole setup takes. In a narrower
-window they are the strokes and the one line they were, with the toad beside the name.
+pressing Back), and the toad at the foot (it carried the time the whole setup takes until
+2026-12-30; that is said once, on the files screen). The line *Step 2 of 7: Files and accounts*
+is not shown beside the rail, which says it. In a narrower window they are the strokes and that
+one line, with the toad beside the name.
 Nothing in the rail moves. The first screen says beside each file the account it was read as and
 the day its statement ends, or that nothing reads it (the monthly panel always did). Given up:
 the day is not the month the mock-up showed — a statement ending 5 September is mostly August,
 so the day is said as the accounts screen says it. A judgement, not a measurement.
 
 **The app opens where there is something to do** (2026-12-04: a user with nothing
-to do was shown *Done* and last month's import at every launch). Opened — at launch, from the
-Dock, by a second double-click — the app asks the panel's own judgement (`panel.current_step`,
-through `/open`): a file in the folder that can be read, a question waiting, a statement or a
-balance still to get, or a file nobody can name opens the panel on that view; none of them opens
-the dashboard. **Once a month** (2026-12-19, the maintainer: not asked to import each time the
+to do was shown last month's import at every launch). Opened — at launch, from the
+Dock, by a second double-click — the app asks the panel's own judgement (`panel.to_do`,
+through `/open`): a file in the folder that can be read, a statement or a
+balance still to get, or a file nobody can name opens the import page; none of them opens
+the dashboard. A question waiting is the dashboard's, where it is asked (2026-12-30). **Once a month** (2026-12-19, the maintainer: not asked to import each time the
 app is opened mid-month): what is left to do opens the panel only from the import day
 (`profile.json importDay`) until an import has run (`panel.import_waits`); before then the app
 opens on the dashboard, and *Monthly import* in its sidebar carries a dot while the import is due.
 A file in the folder that can be read still opens the panel any day: the user put it there.
 What is not set up is as before: the setup, and after *Skip* the empty dashboard.
-The panel asked for by name — the dashboard's *Monthly import →* — is always the panel, its
-*Done* view included. A launch with a line of its own — the data converted, the folder's copy of
+The panel asked for by name — the dashboard's *Monthly import →* — is always the panel. A launch with a line of its own — the data converted, the folder's copy of
 the tool not the app's — opens on the panel that once, so the line is seen; opened again, it goes
 by what is left to do. That the app updated itself is not such a line: it asks nothing, so it is
 a toast on whichever page the launch opens on (*One toast*, above). **The panel and the dashboard are one
-tab**: every way from the panel to the dashboard (the header's link, *Done*'s button, the first
-view's button when nothing is needed, *Turn on AI assist*) opens it in the tab the panel is in,
+tab**: every way from the panel to the dashboard (the header's link, the button at the end of an
+import, *Turn on AI assist*) opens it in the tab the panel is in,
 as the dashboard's way back always did, and *Open the dashboard* lost its ↗ — the arrow is only
 for a link that leaves the app (*Download ↗*, *Look it up ↗*). Back from the dashboard is the
 panel, loaded again. Given up: the two side by side without opening a second tab oneself; and the
 note that an older tab can be closed, which only one panel tells another — the app opened again
 onto the dashboard tells no one.
 
-**In the panel the step changes only when the user presses something** (2026-12-06: in
-real use steps 2 and 3 moved by themselves). The page forgot which step the user was on: nine
-things made it load again — files read in the background, files dropped, a balance saved, a
-statement attached, AI assist's suggestions back, the tool's copy refreshed,
-Back from the dashboard — and each time it came back on the first thing left to do. Files dropped
-on step 1 threw the page to step 2; files read threw the user from step 3 back to step 2; Import
-pressed as the reading ended ran, and its result was never shown; and an import's result was on
-screen 1.8 seconds before the page moved on. Now the step is in the page's address, so a page
-that loads again is on the step it was on, whatever made it load; only the panel just opened,
-with no step in its address, lands on the first thing left to do. While files are being read the
-two steps that show them come back named, in place; on the other two nothing happens, and the
-next press loads the page again. The look before an import waits until the files are read, so
-Import is never offered over a page about to load again. An import's result stays on step 2,
-where it ran: the month said done above it — *Done*'s own heading, or what is still missing — and
-*Open the dashboard* under it (2026-12-19, the maintainer: *Continue*, to a third step, was one
-press too many). The page loaded again after it is *Done*. *Finish* moves at once: it is a press.
+**The month's import is one page** (2026-12-30, the maintainer, from three drawn: one list; then:
+the check belongs on that page too). It had been five steps, three and then two, and each boundary
+cost something: files dropped on one step threw the user to the next, a result was on screen 1.8
+seconds, *Continue* had to be pressed after a check that found nothing wrong, and a file added to
+the one box said nothing about the account it was for. Now `panel.month` draws one list:
 
-**The questions come before the import writes** (2026-12-10, the maintainer: why is anything
-written before it is reviewed?). The panel is two steps — *get the files, check and import*
-(three until 2026-12-19, with *Done* the third; *Done* is now the end of the second) — and the
-second shows what the import will add, then the questions it will leave, one card
-at a time, then one button: *Import* writes the files and the answers together, and a card
-skipped stays as it is filed. The look writes the import into a temporary copy to ask them, so a
-card shows on the look exactly what it would after the write (`update.look_questions`); the app
-keeps that look while the folder is what it looked at, and draws the step from it. No card is
-drawn while the look runs, and when it ends its questions are drawn where the page is: the page
-does not load again for them (2026-12-16: the open questions were drawn first, the page loaded
-itself again under them when the look ended, and a user part way through was taken back to the
-first card; a look run again with a balance did not load it, and its questions were never
-drawn). The answers wait in the tab until Import — the page loading again loses none. With nothing to import, step 2
-asks the questions an earlier import left and ends on *Finish*. Undo of the last import is gone
-with this: a wrong answer was its main use, and it refused once anything had changed since, which
-a user saw as a button that did nothing. A file not meant for the import is removed before it
-(*Remove*); a write that fails partway still puts everything back.
+- **Each bank is a heading with *Add files*, its accounts and files under it**, and the whole block
+  takes a drop, which it says only while something is dragged over it. A bank with something left to
+  get comes first; one that is up to date is one line. The entrance is a place to put a file, not a
+  claim about it: the contents decide the account, files for several banks may be dropped anywhere,
+  and a file from elsewhere says so under its account (*Added under BMO, filed under
+  Wealthsimple*). A file nobody can name, or that needs an answer, is on top with its question.
+- **The check runs by itself** after every change, once every file is read, and what it found is
+  beside each file: the entries it adds, or why it cannot be imported. Import cannot be pressed until
+  the check has ended, and with no file there is no button.
+- **Only what stops a file is asked here**: whose it is, a download's missing balance, two files for
+  one period. Each holds its own file and no other. **What an entry is — its category, whom it was
+  for — is the dashboard's to ask**, beside the entry (§4), and is no condition of the import: until
+  it is answered the entry counts as it was filed. (From 2026-12-10 the questions came before the
+  write, as cards; the setup's last step still has them, for a first import has many at once.)
+- **A missing statement is settled by *Cannot be obtained* on its row**, never by an import: an
+  import leaves it open and the list goes on asking.
+- **The page never loads again and never jumps.** The list is put in place of itself
+  (`GET /api/month`); what is being typed, what is folded open and where the page is scrolled are
+  kept. While an import writes nothing can be pressed.
+- **The end is on the same page**: how many files and entries, then what is still missing and what
+  was not imported with its reason, *Back to the list* when something is left, and *Open the
+  dashboard*. It stays until the user leaves it.
 
 **What the panel says is worked out from what its screen shows** (2026-12-11, the usability
 review). Five sentences had stopped being true, each left behind by a later change to the
 screen: one card that stood for two e-Transfers counted as "2 answered"; the note about skipped
-cards showed with none skipped; step 1's button said *Import 3 files* after step 2 came to look
-first; the setup said "these five screens" after a sixth was added; and Done said the month's
-import was done over three accounts' missing statements (below). So: the line over the card
-names the step — `Step 2 of 2: Check and import` — and each segment of the bar carries the same
-name for a screen reader; step 1's button, bottom right, names the step it opens, *Next: Check and import →*,
-whether step 2 holds files to import or only questions left (2026-12-15: it said *Categorize 1
-transfer* under a bar that said *Check and import*); the count under the cards is of
-cards, as `1 of 3` above them is; the note about skipped cards says how many, and only when one
-was; the setup counts its screens from the list its rail draws. The selftest's *panel words*
-walk reads these back in a browser.
-**While something runs the steps are off** (the same day: no going on while
-it imports): the bar and every button that leads to a step, as the setup's rail is off while it
-builds. The look before an import counts too; it is a few seconds.
-Given up: two presses fewer a month (the page went on from the files to the import, and from the
-import to the questions, by itself).
+cards showed with none skipped; a button said *Import 3 files* and opened a step that looked
+first; the setup said "these five screens" after a sixth was added; and the end said the month's
+import was done over three accounts' missing statements. So the entries the files say they add come
+to what the end says was imported; what the end says is missing is the list's own rows
+(`panel.need_groups`); the count under the setup's cards is of cards, shown only when there is no
+line to reach; the note about skipped cards says how many, and only when one was; the setup counts
+its screens from the list its rail draws. The selftest's *panel words* walk reads these back in a
+browser.
 
 **The packaged Mac app is one window, not tabs** (2026-12-06, `local-app/scripts/appwindow.py`):
-the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language.
+the same pages, in a window of the app's own, titled FIRE Toad or FIRE蛙 by the page's language;
+the panel and the setup do not say the name again as their own wordmark there (2026-12-30).
 The Dock brings that window forward and never opens a second; closing it quits the app, and while
 an import, the setup or a save is writing it first asks *Quit when it finishes* or *Keep using*.
 A link that leaves the app (the site, GitHub, Privacy & Terms, *Download ↗*) opens in the default
@@ -1317,9 +1346,10 @@ chosen for the user, and there is no *Accept all*.
 this copy are both on by default and are announced nowhere: they are shown, and turned off, only
 in Settings (Software Update and About FIRE Toad; the maintainer's decision). When a newer version
 is out, the packaged app downloads and checks it (`selfupdate.py`) and a toast (*One toast*,
-above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open FIRE Toad.`;
+above) says `FIRE Toad 1.3.0 is downloaded. It is installed the next time you open the app.`;
 the next launch swaps it in and says `FIRE Toad was updated to 1.3.0.` the same way. While the
-download runs the toast says `FIRE Toad 1.3.0 is being downloaded…`. The day's check runs at
+download runs the toast says `FIRE Toad 1.3.0 is being downloaded.` and no more: when it is
+installed is the downloaded line's to say. The day's check runs at
 launch and, on a later day, when the window is come back to (`server.came_back`, 2026-12-30: an
 app left open for a week had never looked again); never on a timer, since the anonymous count goes
 with it and says the app was used that day. The page on screen says what came of it
@@ -1335,17 +1365,15 @@ state lasted, and only there. A folder whose data is an older shape than the app
 the app at launch (`convert.py`: backed up, converted, rebuilt, the money checked, everything put
 back if a step fails), and the panel says which of the two happened.
 
-**Done rewards the doing, never the numbers** (2026-12-02, the maintainer's choice from three drawn
-candidates). After an import the Done view's heading says which month's import is done —
-`December's import is done.` — with the toad of the logo beside it, and the toad hops once
-(620ms) when the import has just ended; opened again later, it stands still. From the second
-calendar month in a row with an import, one line under the heading says the run: `You have kept
-it up to date 3 months in a row.` (`streak.py`: any day of the month counts, so late is not
-lost.) A run of one says nothing, and a broken run is never mentioned. When step 1 still lists
-something to get — a statement, an export, a balance — the heading says that instead, first:
-`Imported. 3 things are still missing.`, the same rows as step 1 under it and a link back to
-step 1 (`need_table` returns them, `done_head` draws them), with no toad and no run: an import
-is done, but the month is not. The reason: net worth
+**The end of an import rewards the doing, never the numbers** (2026-12-02, the maintainer's choice
+from three drawn candidates). When nothing is left, the heading that says what was imported has the
+toad of the logo beside it, which hops once (620ms). From the second calendar month in a row with an
+import, one line under the heading says the run: `You have imported 3 months in a row.`
+(`streak.py`: any day of the month counts, so late is not lost — and so the line says the import was
+done, never that it was on time; it said *kept up to date*, 「按时更新」, until 2026-12-30.) A run of
+one says nothing, and a broken run is never mentioned. When something is still to get — a statement,
+an export, a balance — or a file was not imported, there is no toad and no run, and the rows say
+what: an import is done, but the month is not. The reason: net worth
 falls in some months, and a reward tied to a rise would stay away in exactly the months the user
 is least willing to open the page — so net worth stays a row below, the same size whether it
 rose or fell, and no bar of progress towards the goal is drawn here (it would run backwards in

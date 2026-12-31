@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import webbrowser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -84,8 +85,10 @@ def load_settings():
 def save_settings(s):
     os.makedirs(support_dir(), exist_ok=True)
     import layout
-    tmp = settings_path() + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
+    # a name of its own for each writer: two launches in one second shared "settings.json.tmp",
+    # and the second found it already moved and died at start (issue 126)
+    fd, tmp = tempfile.mkstemp(prefix="settings.", suffix=".tmp", dir=support_dir())
+    with open(fd, "w", encoding="utf-8") as fh:
         json.dump(s, fh, indent=2)
     layout.replace(tmp, settings_path())
 
@@ -295,7 +298,55 @@ def refresh_tool(ws):
             rc = sync.main(["sync.py", ws])
     except SystemExit as e:
         rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+    except Exception as e:  # noqa: BLE001  the copy is the chat's: failing to update it never stops the app
+        out.write(f"  ✗ {type(e).__name__}: {e}\n")
+        rc = 1
     return rc or 0, out.getvalue()
+
+
+def bring_up(root, slog, again=False):
+    """The folder as this app needs it, and how its tool compares (tool_state): data of an older
+    shape is converted, and the packaged app updates the folder's copy of the tool. At launch,
+    and when the user chooses *Try again* after a conversion that failed (`again`)."""
+    import applog
+    import convert
+    if convert.finish_restore(root):
+        slog.info("the folder's backup is put back: an earlier launch could not finish it")
+    tool = tool_state(root)
+    converted = None
+    if tool["state"] == "migrate":
+        # the folder's data is an older shape than this app builds: the app converts it itself,
+        # backed up first and put back if any step fails (convert.py; 2026-11-28, the maintainer)
+        if again or convert.needed(root, tool_version()):
+            slog.info("the folder's data is schema %s, the app's %s: converting", tool["schema"]["workspace"], tool["schema"]["app"])
+            same = os.path.realpath(TOOL) == os.path.realpath(root)
+            converted = convert.run(root, version=tool_version(), refresh=None if same else (lambda: refresh_tool(root)),
+                                    say=lambda l: slog.info(l.strip()))
+            if not converted["ok"]:
+                converted["report"] = applog.report("convert", converted["at"].replace(":", "")[-6:], "STOPPED",
+                                                    f"converting schema {converted['from']} to {converted['to']} stopped at {converted['step']}",
+                                                    converted["lines"], tool_version())
+                convert.remember_code(root, converted["report"]["code"])
+            tool = tool_state(root)
+        else:
+            converted = convert.last(root)   # tried by this version and failed: said again, not retried
+    if FROZEN and tool["state"] == "differs":
+        # the packaged app brings the folder's copy of the tool up to its own version by itself:
+        # it never touches data, and the user of an app has no way to judge "refresh the copy"
+        # (2026-11-12: a folder made by the build before showed "differs in 6 places").
+        # A newer or older data shape is still said on the page, and nothing is written.
+        slog.info("the folder's copy of the tool is behind (%d places): updating it", len(tool["changed"]))
+        rc, out = refresh_tool(root)
+        tool = tool_state(root)
+        if tool["state"] != "same":
+            slog.error("%s: the folder's copy could not be updated (exit %s): %s", applog.code("update", "STOPPED"), rc, " ".join(out.split())[-300:])
+    elif tool["state"] != "same":
+        slog.info("the folder's copy of the tool: %s", tool["state"])
+    if converted:
+        # the report goes with it: a failure is a bug on every page (server.App.bug)
+        tool["converted"] = {k: converted.get(k) for k in ("ok", "from", "to", "backup", "step", "at", "report")}
+        tool["converted"]["code"] = (converted.get("report") or {}).get("code") or converted.get("code")
+    return tool
 
 
 # ---------------------------------------------------------------- installing itself
@@ -471,46 +522,11 @@ def main(argv):
     if not a.forget:
         remember(root)
     import server
-    tool = tool_state(root)
-    converted = None
-    if tool["state"] == "migrate":
-        # the folder's data is an older shape than this app builds: the app converts it itself,
-        # backed up first and put back if any step fails (convert.py; 2026-11-28, the maintainer)
-        import convert
-        if convert.needed(root, tool_version()):
-            slog.info("the folder's data is schema %s, the app's %s: converting", tool["schema"]["workspace"], tool["schema"]["app"])
-            same = os.path.realpath(TOOL) == os.path.realpath(root)
-            converted = convert.run(root, version=tool_version(), refresh=None if same else (lambda: refresh_tool(root)),
-                                    say=lambda l: slog.info(l.strip()))
-            if not converted["ok"]:
-                converted["report"] = applog.report("convert", converted["at"].replace(":", "")[-6:], "STOPPED",
-                                                    f"converting schema {converted['from']} to {converted['to']} stopped at {converted['step']}",
-                                                    converted["lines"], tool_version())
-            if not converted["ok"]:
-                convert.remember_code(root, converted["report"]["code"])
-            tool = tool_state(root)
-        else:
-            converted = convert.last(root)   # tried by this version and failed: said again, not retried
-    if FROZEN and tool["state"] == "differs":
-        # the packaged app brings the folder's copy of the tool up to its own version by itself:
-        # it never touches data, and the user of an app has no way to judge "refresh the copy"
-        # (2026-11-12: a folder made by the build before showed "differs in 6 places").
-        # A newer or older data shape is still said on the panel, and nothing is written.
-        slog.info("the folder's copy of the tool is behind (%d places): updating it", len(tool["changed"]))
-        rc, out = refresh_tool(root)
-        tool = tool_state(root)
-        if tool["state"] != "same":
-            slog.error("%s: the folder's copy could not be updated (exit %s)", applog.code("update", "STOPPED"), rc)
-    elif tool["state"] != "same":
-        slog.info("the folder's copy of the tool: %s", tool["state"])
+    tool = bring_up(root, slog)
     s = load_settings()
     if s.get("updated"):                 # said once, on the first panel of the new version
         tool["updated"] = s.pop("updated")
         save_settings(s)
-    if converted:
-        # the report goes with it: a failure is a bug on every page (server.App.bug)
-        tool["converted"] = {k: converted.get(k) for k in ("ok", "from", "to", "backup", "step", "at", "report")}
-        tool["converted"]["code"] = (converted.get("report") or {}).get("code") or converted.get("code")
     here = {}
     shell = own_window(a, slog, lambda: here["app"].busy() if "app" in here else None)
 
@@ -533,6 +549,7 @@ def main(argv):
         # the window is the server's client while it is open, and closing it quits: no idle exit
         return server.serve(root, a.port, ready=ready, tool=tool, idle_exit=None if shell else server.IDLE_EXIT,
                             tool_hooks={"state": lambda: tool_state(root), "refresh": lambda: refresh_tool(root),
+                                        "convert": lambda: bring_up(root, slog, again=True),
                                         **({"stage": lambda v: stage_update(root, v), "relaunch": relaunch_later}
                                            if can_self_update() else {})})
 

@@ -27,6 +27,8 @@ NOT_SET = "Not set"                       # what dashboards/figures.md says for 
 import layout                              # where each findata file lives (schema 6)
 import loans                               # what a borrower still owes, read from the ledgers -- one place
 import deposits                            # what went into the broker each month -- one place
+import account_rows                        # every transaction of every account -- one place
+import asks                                # the questions still open, and where the page shows each
 import categories                          # the spending categories and their groups -- one place
 import languages                           # the languages the page speaks -- one table
 import verbs                               # the shape run() returns, shared by every script a month goes through
@@ -139,7 +141,9 @@ REACH_ROWS = (("today", "Spendable today", "#1baf7a"), ("costs", "Taxed to take 
 # each one's value, so an account with a typed balance is never read as a gain (2026-12-26).
 # 30 = statements.csv has a row for every statement, an account that keeps only its balance
 # included, so a month its bank sent none for is told from one that is missing (2026-12-30).
-SCHEMA = 30
+# 31 = a statement is in the books once: a card statement an earlier import recorded twice has one
+# copy left, held against its original in archive/ (2026-12-30).
+SCHEMA = 31
 
 
 def same(a, b):
@@ -453,6 +457,11 @@ def derive(d):
                       "note": r["note"][:m.start()].strip() if m else r["note"].strip(),
                       "acct": ACCT_OF.get(m.group(1)) if m else None})
     spend_unsorted = list(spend)                 # row for row with d["spending"], for the marks below
+    # a purchase whose merchant still waits for its category (asks.py): counted as filed, and marked
+    open_m = {asks.merchant_of(x) for x in d["decisions"]["decisions"] if x.get("status") == "open" and x.get("kind") == "merchant"}
+    for e, r in zip(spend, d["spending"]):
+        if asks.merchant_key(r["note"]) in open_m:
+            e["ask"] = 1
     spend.sort(key=lambda e: e["date"])          # stable: same-day rows keep ledger order
     # Fixed costs are only what the user declared (fixed.py, 1.0.7): the rows that are a committed
     # flow's payment carry `fx`; everything else spent is everyday, whatever its category.
@@ -460,21 +469,10 @@ def derive(d):
         spend[i]["fx"] = 1
     out["SPENDING"] = spend
 
-    # --- CHEQUING: the classified rows of every ledger. The classification is the `type`
-    # column of the ledger itself (a row without one is not shown); `label` overrides the bank's
-    # description for display. Until 2026-09-09 this list was typed into the page.
-    chq = []
-    for a in accs:
-        if not a.get("ledger"):
-            continue
-        for r in d["ledgers"].get(a["key"], []):
-            if r.get("type"):
-                # `raw` is the bank's own words, kept beside a label so a search by merchant finds it
-                chq.append({"date": r["date"], "desc": r.get("label") or r["description"],
-                            "type": r["type"], "amount": float(r["amount"]), "acct": a["key"],
-                            **({"raw": r["description"]} if r.get("label") and r["label"] != r["description"] else {})})
-    chq.sort(key=lambda r: r["date"])
-    out["CHEQUING"] = chq
+    # --- ACCT_ROWS: every transaction of every account, for the table on Accounts (account_rows.py)
+    tag_of = lambda note: (re.search(r'\[([A-Za-z]+\d+)/\d{8}\]\s*$', note) or [None, None])[1]
+    out["ACCT_ROWS"] = account_rows.rows(accs, d["ledgers"], spend, [(ACCT_OF.get(tag_of(r["note"])), r) for r in d["rewards"]],
+                                         d["acts"], d["rates"].home)
 
     # --- CATS: the categories, their group (the user's moves applied) and colour, from
     # categories.py -- the page used to carry its own list of seven.
@@ -513,9 +511,9 @@ def derive(d):
     out["IMPORT_DAY"] = prof.get("importDay", 1)
     # The institutions that hold the portfolio. Its name was written into a dozen strings on
     # both pages; now every one of them reads this. Two brokers are both named (2026-12-14).
-    broker = " / ".join(dict.fromkeys(a["inst"] for a in accs if a.get("role") == "grow" and a.get("value") == "export")) \
-        or "your broker"
-    out["BROKER"] = broker
+    # Empty when there is none: a sentence that names it has a form that does not (the page's TB).
+    at = [a for a in accs if a.get("value") == "export"]
+    broker = out["BROKER"] = " / ".join(dict.fromkeys(a["inst"] for a in [a for a in at if a.get("role") == "grow"] or at))
     out["BORN"] = prof.get("born")
     # The register, with each account's and each one-account document's name on every screen
     # (`shown`, names.py): the page reads it and never makes a name of its own (2026-12-11).
@@ -1042,16 +1040,16 @@ def derive(d):
                                for a in fj["accounts"]]}
 
     # --- what each update left behind: the record, and the queue of things to confirm.
-    # The page shows these on Data → Updates and counts the open queue in its header line;
-    # the story of an update lives in the record and nowhere else on the page.
+    # Home says what the newest update changed from the record; each open question is drawn beside
+    # what it is about, and the header counts them (asks.py).
     out["IMPORTS"] = sorted(
         [{"date": r["date"], "files": r.get("files", []), "changed": r.get("changed", []),
           "noticed": r.get("noticed", []), "judged": r.get("judged", []), "asked": r.get("asked", []),
           # the same sentences as keys and values, by position (records since 2026-11-25); the page
           # says a sentence by its key when it has one, else in the English the record stored
           **{k: r[k] for k in ("judgedT", "filesT") if r.get(k)}}
-         for r in d["imports"]["imports"]], key=lambda r: r["date"], reverse=True)
-    out["DECISIONS"] = [{k: v for k, v in x.items()} for x in d["decisions"]["decisions"]]
+         for r in reversed(d["imports"]["imports"])], key=lambda r: r["date"], reverse=True)    # one day's: the last first
+    out["DECISIONS"] = asks.placed(d["decisions"]["decisions"], d["spending"], accs)
 
     # --- the investment dashboard's own constants
     positions, tick = [], collections.OrderedDict()

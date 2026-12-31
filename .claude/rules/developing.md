@@ -86,17 +86,17 @@ plants a committed flow the ledger never shows.
 **`python3 app.py` is FIRE Toad without Claude** (2026-11-06). It
 starts a standard-library HTTP server on `127.0.0.1` with a per-launch token in the path, opens
 the system browser (the packaged Mac app, its own window instead — below), and serves two things: the built dashboard, as the static file it is, and
-the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — one
-step at a time under a three-part bar, *get the files, check, done* — the questions an
-import raises are answered on the second, before it writes (2026-12-10) — each a heading
-that says the one thing to do and its content as a table (DESIGN.md 6a); every sentence from `local-app/scripts/strings.py` in
+the **panel** (`templates/panel/panel.html`, filled by `local-app/scripts/panel.py`) — the
+month's import on one page (2026-12-30, DESIGN.md 6a): each bank with its accounts and files, what
+the check found beside each file, one Import button, then what was imported; the questions an
+import raises are the dashboard's, and the setup's last step's; every sentence from `local-app/scripts/strings.py` in
 every language in `update-dashboard/scripts/languages.py` (`?lang=`, remembered in `.firetoad/settings.json`, else the system's; DESIGN.md §5b″),
 and each missing file's *how do I get it* read from `parsers/support.py` (2026-11-07, after the
 first version's four internal names left the user not knowing what to do). Every question the
 import raises carries `facts` (kind, amount, date, sender, merchant) beside its English `what`:
 the panel says the question in the user's language from the facts (`panel.say`), the chat
 reads `what`; the categories keep English keys and get a screen name per language
-(`categories.label`); step 2 draws the look's returned summary as a card, the lines folded. The server
+(`categories.label`). The server
 (`local-app/scripts/server.py`) holds **no financial logic**: each route is one call into a
 script's `run()` — `status`, `update`, `confirm` — and the import still rebuilds
 through `rebuild.py`; the browser reloads the file. Every verb that writes ends the same way,
@@ -227,7 +227,7 @@ the Investing group of the one page now (check_data D17 still reads an old copy 
 
 <!-- LINT:CONSTS n=60 -->
 `rebuild.py` builds the dashboard from `templates/dashboards/` and `findata/`, deriving
-**60 constants**: ACCT, ANCHOR_Y, BOOKV, BORN, BROKER, CARD_INTEREST, CATS, CHEQUING, COAST_R, COMMITTED_KEEP, DATA, DEBT_ACCTS, DEBT_NOTE, DECISIONS, DOC_ENDED, DOC_LATEST, DRAWDOWN, FGN, FIRE, FIRE_GOAL, FOREIGN, FUNDS, GAPS, HIST, HOME, HOME_CARE, IMPORTS, IMPORT_DAY, INVEST, LANGS, LEDGER_THRU, LIFE_TO, LOANS, LTC_TIERS, MONTH_SKIP, NWPARTS, NW_DEBT, NW_HISTORY, PENSIONS, PERF, PLAN_BASE_DEFAULT, PORT_HISTORY, PROFILE, RATES, REACH, RET_HIST, RULES, SAVINGS, SETTINGS, SPENDING, STMT_END, STMT_OWED, STR, SUBMITTED, SUB_KEYS, TASKS, TODAY, USUAL, WSDEP, WSINC. It compares without writing by default; `--write`
+**60 constants**: ACCT, ACCT_ROWS, ANCHOR_Y, BOOKV, BORN, BROKER, CARD_INTEREST, CATS, COAST_R, COMMITTED_KEEP, DATA, DEBT_ACCTS, DEBT_NOTE, DECISIONS, DOC_ENDED, DOC_LATEST, DRAWDOWN, FGN, FIRE, FIRE_GOAL, FOREIGN, FUNDS, GAPS, HIST, HOME, HOME_CARE, IMPORTS, IMPORT_DAY, INVEST, LANGS, LEDGER_THRU, LIFE_TO, LOANS, LTC_TIERS, MONTH_SKIP, NWPARTS, NW_DEBT, NW_HISTORY, PENSIONS, PERF, PLAN_BASE_DEFAULT, PORT_HISTORY, PROFILE, RATES, REACH, RET_HIST, RULES, SAVINGS, SETTINGS, SPENDING, STMT_END, STMT_OWED, STR, SUBMITTED, SUB_KEYS, TASKS, TODAY, USUAL, WSDEP, WSINC. It compares without writing by default; `--write`
 applies, and it is idempotent. `--template DIR` writes the page with every constant emptied,
 which is what the template *is*: page code and nobody's numbers.
 
@@ -244,7 +244,9 @@ rebuild.py writes from `rates.json`; no page code names a currency as home (S13)
 Contracts that let the prose be reworded or translated without silencing a checker:
 
 - `DESIGN.md`: `<!-- LINT:PAGES pages=N sections=M -->`
-- `README.md` and `README.zh.md` (each checked): `<!-- LINT:NAV main=P/S minwidth=W -->`, the sidebar list read from the `·`
+- `docs/how-it-works.md` and `docs/zh/how-it-works.md` (each checked; until 2026-12-30 the
+  READMEs, and a user's README that still carries them is checked the same, and kept current by
+  `tools/sync.py`): `<!-- LINT:NAV main=P/S minwidth=W -->`, the sidebar list read from the `·`
   lines that follow it; `<!-- LINT:FAULTS n=N -->` for the selftest (S6 reads the real number
   out of `selftest.py`)
 - this file (above): `<!-- LINT:CONSTS n=N -->` (S7 reads the real number and the names out of
@@ -295,7 +297,7 @@ python3 .claude/skills/workspace-checks/scripts/checks.py . --level release
   itself, never from disk. Needs
   `pip3 install --user playwright && python3 -m playwright install chromium`.
 - `selftest.py` — the checker of the checkers. It plants specific faults in a copy of the
-  workspace and asserts the matching rule fires for each; the count is in README's `LINT:FAULTS`.
+  workspace and asserts the matching rule fires for each; the count is in `docs/how-it-works.md`'s `LINT:FAULTS`.
 
 
 ## What has already gone wrong, for the tool
@@ -308,17 +310,17 @@ of asserting a clean run, and why finding the workspace is done by looking for `
 `dashboards/` rather than by counting parents. When you change a checker, run the selftest.
 
 **A check reads the page by marks made for it, not by how it looks.** The panel writes
-`data-check-*` attributes on what the selftest reads (step 1's and Done's rows, the files being
-read, the import's result, how many questions the page holds; `panel.by_bank`, `drop_zone`,
-`done_head`), and the selftest reads
-only those and says so when a list is not there at all (2026-12-15: step 1's rows became `li`
+`data-check-*` attributes on what the selftest reads (which of its two views the page shows, the
+rows still to fetch, each file and what the check said of it, the end of an import;
+`panel.month`, `bank_block`, `file_row`, `month_done`), and the selftest reads
+only those and says so when one is not there at all (2026-12-15: the rows still to fetch became `li`
 from `tr`, the check still read `tr.todo`, found none, and reported Done wrong).
 `tests/test_check_markers.py` holds every mark the selftest asks for to one the panel writes.
 A redesign keeps the marks; a new check that reads a list adds one.
 
 **A path a person found broken is walked by the selftest from then on.** Every planted fault is
 one somebody thought of; the balance bug of 1.11.1 was on a path none of them took (a look run
-again with a balance typed), and it was found by hand, testing the release. *balance then cards*
+again with a balance typed), and it was found by hand, testing the release. *balance then import*
 walks it now. A
 bug found by hand ends with the selftest walking its path, not only a unit test beside the fix.
 

@@ -20,9 +20,11 @@ it changes data, so it is done the safe way:
 Every step runs in this process and from the app's own tool (layout.tool_dir), never the folder's
 copy and never a second Python (2026-12-12): the packaged app has none to start, the native one
 may not run code it finds in a user's folder.
-  5  restore   any step that fails puts all of it back as it was, byte for byte; the
-               panel says so with an error code, and the same conversion is not tried again by
-               this version of the app (a new version tries again)
+  5  restore   any step that fails puts all of it back as it was, byte for byte, each folder
+               swapped in whole; the bug flag says so with an error code. This version of the app
+               does not try the same conversion again by itself: *Try again* beside the flag's
+               line does (server.do_convert), and a new version does. Until it succeeds the app
+               writes nothing into the folder (server.refuse)
 
 One writer at a time: the workspace lock (jlock.py) is held throughout, so an import from the
 chat cannot run in the middle.
@@ -35,6 +37,7 @@ import io
 import json
 import os
 import shutil
+import stat
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -129,19 +132,56 @@ def _backup(ws, bdir):
     for d in KEPT:
         if os.path.isdir(os.path.join(ws, d)):
             shutil.copytree(os.path.join(ws, d), os.path.join(bdir, d))
+        else:
+            open(os.path.join(bdir, d + ".absent"), "w", encoding="utf-8").close()       # there was none: _restore takes away a new one
     for f in KEPT_FILES:
         if os.path.isfile(os.path.join(ws, f)):
             os.makedirs(os.path.dirname(os.path.join(bdir, "files", f)), exist_ok=True)
             shutil.copy2(os.path.join(ws, f), os.path.join(bdir, "files", f))
 
 
+def _discard(d):
+    """Take a folder away, a read-only one in it included. What will not go is left where it is:
+    it is never the data in use, and it must not stop what is being put back."""
+    def again(fn, p, _):
+        try:
+            os.chmod(os.path.dirname(p), stat.S_IRWXU)
+            os.chmod(p, stat.S_IRWXU)
+            fn(p)
+        except OSError:
+            pass
+    if os.path.isdir(d):
+        shutil.rmtree(d, onerror=again)
+
+
 def _restore(ws, bdir):
+    """Everything as the backup has it. A folder is made ready beside the one in use and the two
+    change places by name, so `findata/` is whole at every moment: deleted first and copied after,
+    a copy that stopped left it half empty (issue 296). With no room for a copy, the backup itself
+    takes its place."""
     for d in KEPT:
         src, dst = os.path.join(bdir, d), os.path.join(ws, d)
-        if os.path.isdir(dst):
-            shutil.rmtree(dst)
+        if not os.path.isdir(src) and not os.path.exists(src + ".absent"):
+            continue                  # the backup itself took its place already, in a restore that stopped later
+        ready, old = os.path.join(ws, f".{d}.ready"), os.path.join(ws, f".{d}.old")
+        _discard(ready)
+        _discard(old)
         if os.path.isdir(src):
-            shutil.copytree(src, dst)
+            try:
+                shutil.copytree(src, ready)
+            except OSError:
+                _discard(ready)
+                ready = src
+        if os.path.isdir(dst):
+            os.rename(dst, old)
+        if os.path.isdir(ready):
+            try:
+                os.rename(ready, dst)
+            except OSError:
+                if os.path.isdir(old):
+                    os.rename(old, dst)
+                raise
+        _discard(old)
     for f in KEPT_FILES:
         src, dst = os.path.join(bdir, "files", f), os.path.join(ws, f)
         if os.path.isfile(src):
@@ -149,6 +189,17 @@ def _restore(ws, bdir):
             shutil.copy2(src, dst)
         elif os.path.isfile(dst):
             os.remove(dst)
+
+
+def finish_restore(ws):
+    """A restore an earlier launch could not finish, done now from its backup. True when it was."""
+    r = _remembered(ws)
+    if r.get("step") != "restore" or not os.path.isdir(r.get("backup") or ""):
+        return False
+    _restore(ws, r["backup"])
+    r["step"] = "restored"
+    _remember(ws, r)
+    return True
 
 
 def last(ws):
@@ -191,8 +242,15 @@ def run(ws, version=None, refresh=None, now=None, say=print):
     lines = res["lines"]
     try:
         bdir = os.path.join(layout.state_dir(ws), "backup", f"schema{have}-{now:%Y%m%d-%H%M%S}")
-        os.makedirs(bdir, exist_ok=True)
-        _backup(ws, bdir)
+        try:
+            os.makedirs(bdir, exist_ok=True)
+            _backup(ws, bdir)
+        except OSError as e:          # a full disk: nothing in the folder was touched yet
+            _discard(bdir)
+            res["step"] = "backup"
+            lines.append(f"  ✗ no backup could be made, so nothing was converted: {type(e).__name__}: {e}")
+            say(lines[-1])
+            return res
         res["backup"] = bdir
         say(f"  backed up findata/, dashboards/ and the notes file to {bdir}")
         before = money_ok(ws)
@@ -224,7 +282,12 @@ def run(ws, version=None, refresh=None, now=None, say=print):
             else:
                 res["ok"] = True
         if not res["ok"]:
-            _restore(ws, bdir)
+            failed, res["step"] = res["step"], "restore"
+            try:
+                _restore(ws, bdir)
+            except OSError as e:      # the app stops here and says so; the next launch finishes it
+                raise OSError(f"the folder could not be put back as it was ({e}); its whole backup is in {bdir}") from e
+            res["step"] = failed
             say(f"  ✗ conversion failed at {res['step']}; findata/, dashboards/ and the notes file put back as they were")
         else:
             say(f"  ✓ converted from schema {have} to {want}")

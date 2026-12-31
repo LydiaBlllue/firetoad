@@ -1,6 +1,9 @@
-"""streak.py — months in a row with an import, as the panel's Done view counts them."""
+"""streak.py — months in a row with an import, as the import page counts them at the end of one."""
+import tempfile
 import unittest
+from unittest import mock
 
+import _month
 import _paths  # noqa: F401
 import os, sys
 sys.path.insert(0, os.path.join(_paths.SKILLS, "local-app", "scripts"))
@@ -38,16 +41,21 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class DoneHead(unittest.TestCase):
-    """The Done view's heading carries the toad the page sizes and hops (class "toad"): the logo's
-    drawing is defined once in panel.py, for the setup rail too, and has no class of its own."""
+class TheEnd(unittest.TestCase):
+    """The end of an import with nothing left carries the toad the page sizes and hops (class
+    "toad"): the logo's drawing is defined once in panel.py, for the setup rail too, and has no
+    class of its own."""
+
+    def said(self, days):
+        job = {"verb": "import", "write": True, "done": True, "result": {"filed": 2, "entries": 15}}
+        with mock.patch.object(panel, "import_days", return_value=days), tempfile.TemporaryDirectory() as root:
+            return _month.month(root, "en", job=job, done=True)
 
     def test_the_toad_in_the_heading_has_its_class(self):
-        h = panel.done_head("en", {"date": "2026-12-06"}, ["2026-11-05", "2026-12-06"])
+        h = self.said(["2026-11-05", "2026-12-06"])
         self.assertEqual(h.count('<svg class="toad" '), 1)
-        self.assertIn("December", h)
+        self.assertIn("2 files imported", h)
         self.assertIn("2 months in a row", h)
 
     def test_a_run_of_one_says_nothing(self):
-        h = panel.done_head("en", {"date": "2026-12-06"}, ["2026-12-06"])
-        self.assertNotIn("in a row", h)
+        self.assertNotIn("in a row", self.said(["2026-12-06"]))

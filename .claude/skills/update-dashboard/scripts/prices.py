@@ -54,7 +54,13 @@ COLUMNS = {"stocks": "S&P 500 (includes dividends)", "cash": "3-month T.Bill",
            "bonds": "US T. Bond (10-year)", "gold": "Gold*"}
 
 
+class Offline(Exception):
+    pass
+
+
 def get(url, body=None, text=False):
+    if os.environ.get("FIRETOAD_OFFLINE"):      # every request is made here (issue 168)
+        raise Offline("offline: nothing is fetched")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (fire-toad prices.py)",
                                                "Content-Type": "application/json"},
                                  data=json.dumps(body).encode() if body else None)

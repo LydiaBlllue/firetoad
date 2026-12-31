@@ -197,6 +197,72 @@ class Restores(unittest.TestCase):
         self.assertEqual(digest(os.path.join(self.ws, "dashboards")), dd)
         self.assertTrue(any("✗" in l for l in res["lines"]))
 
+    def test_a_read_only_folder_in_it_is_put_back_whole(self):
+        # deleted first and copied after, the copy stopped at it and findata/ was left half empty (issue 296)
+        reg = os.path.join(self.ws, "findata", "register")
+        os.makedirs(reg, exist_ok=True)
+        with open(os.path.join(reg, "kept.json"), "w", encoding="utf-8") as fh:
+            fh.write("{}")
+        os.chmod(reg, 0o555)
+        self.addCleanup(lambda: os.path.isdir(reg) and os.chmod(reg, 0o755))
+        before = digest(os.path.join(self.ws, "findata"))
+        res = convert.run(self.ws, version="1.3.0", say=lambda *_: None)
+        self.assertFalse(res["ok"])
+        self.assertEqual(digest(os.path.join(self.ws, "findata")), before)
+        self.assertEqual([n for n in os.listdir(self.ws) if n.startswith(".findata")], [])
+        convert._discard(res["backup"])                 # a read-only folder in it would stop the test's own cleaning up
+        self.assertFalse(os.path.exists(res["backup"]))
+
+    def test_no_room_and_stopped_after_the_first_folder(self):
+        """findata/ took the backup's own copy, then dashboards/ could not be put back: the next
+        launch must not read "no findata in the backup" as "there was none"."""
+        before, page = digest(os.path.join(self.ws, "findata")), digest(os.path.join(self.ws, "dashboards"))
+        copytree, rename = shutil.copytree, os.rename
+
+        def full(src, dst, *a, **k):
+            if os.path.basename(dst).endswith(".ready"):
+                raise OSError(28, "No space left on device")
+            return copytree(src, dst, *a, **k)
+
+        def stops(src, dst):
+            if os.path.basename(dst) == "dashboards":
+                raise OSError(5, "Input/output error")
+            return rename(src, dst)
+        with mock.patch.object(convert.shutil, "copytree", full), mock.patch.object(convert.os, "rename", stops):
+            with self.assertRaises(OSError):
+                convert.run(self.ws, version="1.3.0", say=lambda *_: None)
+        self.assertTrue(convert.finish_restore(self.ws))
+        self.assertEqual(digest(os.path.join(self.ws, "findata")), before)
+        self.assertEqual(digest(os.path.join(self.ws, "dashboards")), page)
+
+    def test_no_room_to_copy_the_backup_back(self):
+        before, real = digest(os.path.join(self.ws, "findata")), shutil.copytree
+
+        def full(src, dst, *a, **k):
+            if os.path.basename(dst).endswith(".ready"):
+                raise OSError(28, "No space left on device")
+            return real(src, dst, *a, **k)
+        with mock.patch.object(convert.shutil, "copytree", full):
+            res = convert.run(self.ws, version="1.3.0", say=lambda *_: None)
+        self.assertEqual(res["step"], "migrate")
+        self.assertEqual(digest(os.path.join(self.ws, "findata")), before)
+
+    def test_no_room_for_the_backup_converts_nothing(self):
+        before = digest(os.path.join(self.ws, "findata"))
+        with mock.patch.object(convert.shutil, "copytree", side_effect=OSError(28, "No space left on device")):
+            res = convert.run(self.ws, version="1.3.0", say=lambda *_: None)
+        self.assertEqual((res["ok"], res["step"], res["backup"]), (False, "backup", None))
+        self.assertEqual(digest(os.path.join(self.ws, "findata")), before)
+
+    def test_a_restore_that_cannot_finish_is_finished_at_the_next_launch(self):
+        before = digest(os.path.join(self.ws, "findata"))
+        with mock.patch.object(convert.os, "rename", side_effect=PermissionError(13, "Permission denied")):
+            with self.assertRaisesRegex(OSError, "whole backup is in"):
+                convert.run(self.ws, version="1.3.0", say=lambda *_: None)
+        self.assertTrue(convert.finish_restore(self.ws))
+        self.assertEqual(digest(os.path.join(self.ws, "findata")), before)
+        self.assertFalse(convert.finish_restore(self.ws))
+
     def test_not_tried_again_by_the_same_version(self):
         convert.run(self.ws, version="1.3.0", say=lambda *_: None)
         self.assertFalse(convert.needed(self.ws, "1.3.0"))

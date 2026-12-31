@@ -32,9 +32,8 @@ before 1.0.4, which was not signed: download the current one.
 The first time, the app asks about your folder. Click **Create my folder**: it is made for
 you in Documents, as *FIRE Toad* (*FIRE Toad 2* if that name is taken by something else), and
 a notification says where. If you already have one, click **Open my folder** instead. The
-app's window opens on the setup: six screens,
-starting with where to drop last month's statements (or none: you can type your accounts and
-today's balances instead) — **[how long the first time takes](../README.md#get-started)**.
+app's window opens on the setup: what it asks, and how long it takes, is under
+**[Setting up](https://firetoad.app/#setup)** on the website.
 Every later launch opens the same folder straight away.
 
 ## Do I need Claude?

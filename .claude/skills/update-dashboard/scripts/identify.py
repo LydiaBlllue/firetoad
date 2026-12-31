@@ -641,12 +641,13 @@ def identify(root, path, reg=None, read=True, name=None, h=None, draft=False):
 
 def files_in(root):
     """Every file under inbox/, its folders included (an import has always taken them), as
-    (name relative to inbox/, path)."""
+    (name relative to inbox/, path). In order of name without its ending, so "May.pdf" is before
+    "May (1).pdf", and the second download is the one called a duplicate (update.py plan.copies)."""
     inbox = os.path.join(root, "inbox")
     out = []
     for dirpath, dirs, files in os.walk(inbox):
         dirs[:] = sorted(d for d in dirs if not d.startswith("."))
-        for f in sorted(files):
+        for f in sorted(files, key=lambda f: (os.path.splitext(f), f)):
             if f in IGNORE or f.startswith("."):
                 continue
             p = os.path.join(dirpath, f)
@@ -678,7 +679,7 @@ def inbox(root, read=True, reg=None):
 
 def mark_already(root, files, reg):
     """`already` on a statement whose every account already has it in statements.csv — the same
-    account, closing the same day: imported before, said beside the file in step 1 (2026-12-19,
+    account, closing the same day: imported before, said beside the file on the import page (2026-12-19,
     the maintainer chose it from three drawn). For the page only: the import reads it as always,
     rows matched one by one, so nothing is recorded twice and a row since taken out of a ledger
     comes back. Worked out each time, never kept: an import changes what is filed. A download

@@ -1,5 +1,124 @@
 # Changelog
 
+## Unreleased
+
+- **The monthly import is one page.** Each bank has its own heading with Add files, and its accounts
+  and files under it; drop a file anywhere on a bank. What is in the file decides the account, so a
+  file added under the wrong bank goes to the right one, and the page says so. The files are checked
+  by themselves after every change, and beside each is how many entries it adds or why it can't be
+  imported. Then one button imports them, and the same page says what was imported and what is still
+  missing. There are no steps, no Next and no Skip.
+- **Importing no longer waits for categories.** Purchases and transfers to categorize are asked on
+  the dashboard, beside each of them. Only what stops a file is asked in the import: whose account
+  it is, or a balance the file doesn't give. That holds back the one file, not the others.
+- **Accounts lists every account's transactions, not only the bank accounts'.** Pick an account in the
+  list and the table below shows that one: a card's purchases and refunds, a broker's trades,
+  dividends and transfers. Pick it again, or Show all accounts, for all of them. The two buttons that
+  could filter only chequing accounts are gone.
+- **A statement you can't get is marked on its own row**, with Cannot be obtained. An import no
+  longer answers that for you: the row stays until the statement is added or marked.
+- **Answers given at the end of the setup stay marked as answered** when the page loads again, as on the
+  way back from Settings. They were saved, but the page showed them unanswered and called them skipped.
+- **A folder whose data could not be converted to a new version can be converted without a new
+  version.** The flag at the top right has Try again. Until it is converted nothing can be changed in
+  it, and what is refused says why: an import, an answer or a setting could be written into data of the
+  older shape (issues 284, 295). The dashboard stays open to read.
+- **A conversion that cannot be finished never leaves half of it behind.** Without room for a backup
+  nothing is touched; and where putting the backup back was itself interrupted, the next launch
+  finishes it (issues 290, 296).
+- **A page that cannot be opened says which one, and links to the dashboard**, instead of showing the
+  app's internal reply (issues 127, 291).
+- **Two launches at the same moment no longer write the app's settings over each other** (issue 126).
+- **"Have not arrived yet" says what is missing**: "MasterCard after Sep 20", not "MasterCard to
+  Sep 20", which read as the statement that is already there (issue 285).
+- **"Since the last update" on Home is about the last import of the day**, not the first (issue 286).
+- **A user with no broker, or nothing invested, is not told about either.** "your broker" stood in
+  English on Chinese and French pages, and FIRE spoke of what was invested, and of its asset
+  allocation, with nothing there (issues 288, 289).
+- **Two versions of one statement are compared once**, under the first file, not in full under each
+  (issue 293).
+- **A space after the account's name where a statement is missing**, in Chinese (issue 294).
+- **With the internet turned off for a test, no price is fetched** (issue 168).
+
+## 1.14.0 — 2026-12-31
+
+- **What waits for your answer is on the dashboard, beside what it is about.** A purchase from a new
+  merchant, or money sent to someone the statement doesn't name, is on Monthly spending with its
+  category in a list and Confirm; money received, and pay that changed, are on Income; the
+  early-retirement question is on FIRE. Until you confirm, a purchase counts in the category it is
+  filed in and is marked "to confirm"; a transfer you sent is not counted as spending. "5 to
+  categorize" at the top of the page now opens the first of them, not the monthly import. The
+  monthly import still asks too. A dot in the sidebar marks each page where something waits, and
+  on the page, the month it is in.
+- **A dot in the sidebar now always means something waits for you, and goes once it is done.** Yearly
+  spending no longer has one for a card's interest, nor FIRE for spending away from your planned
+  figure, nor Accounts for a gap in an account: each page still says so.
+- **FIRE is drawn in full when nothing is invested each month yet**, as in a new folder after its
+  first import. The page stopped after its first sentence (issue 278).
+- **Moving a merchant to another category answers the question still open about it.**
+- **The dashboard says each thing once.** Where a page repeated what the header, a card beside it
+  or a button already said, the second one is gone. Home's net-worth card no longer repeats the
+  header's figure, and "Since the last update" no longer repeats its date. FIRE's first sentence
+  is now the pace and the target ("At $2,300 a month into your broker, for a target of $885,000");
+  how the pace is taken is in its sum. The Target card is gone, and "If you stopped adding today"
+  gives the year and the age in one sentence. Accounts says nothing beside its total when it equals
+  net worth, only a difference. Portfolio's rings have nothing in their centres. Monthly spending
+  says refunds once. Settings rows whose name says it all have no line under them, and About shows
+  "Software Update ›" only when there is a new version. In-page links end in › and links that
+  leave the app in ↗. DESIGN.md §5b gains the rule: one thing is said once.
+- **A card statement is no longer counted twice.** When two downloads of the same card statement
+  were added in one import, every purchase on it was recorded twice, and the months it covers
+  showed too much spending. A duplicate is now not imported: step 2 lists it under "Not imported"
+  with the file it repeats. Two files for the same period with different entries wait for you to
+  remove the wrong one: the app says how many entries each has and the balance it closes at, to
+  check on your bank's website. A statement that differs from what is already recorded waits too.
+  Before a statement is saved, its entries are checked against its totals.
+- **Statements already counted twice are corrected when the app updates** (findata schema 31). Each
+  is read again from your archive folder and the second copy is taken out; Home says which
+  statements changed and by how much. A purchase your bank printed twice stays. If the original is
+  gone, nothing is changed and Home asks you to check the statement. Net worth was not affected.
+- **The question about a missing statement no longer says the money went out.** Under it stood "Out
+  of your" and the account, also when the money had come in, with the dates written 2026-06-06. The
+  question itself already names the account, the period and the change, so that line is gone, and so
+  is "Until you answer, it counts as I'll download it". A new button beside the answers goes back to
+  step 1, where the statement can be added; the answers already given are kept.
+- **A missing statement is asked about at every import** until it is added or you say you can't get
+  it. It was asked once: after "I'll download it", or a skipped card, it was never asked again. The
+  card has no Skip any more, which did the same as "I'll download it".
+- **The monthly import and the setup say each thing once.** A line that repeated a heading, a
+  button or a line above it is gone: "Step 1 of 2" over the card without the step's name, which
+  the bar and the button already say; How to download ends where the bank's path ends; step 2's
+  result has no heading of its own and does not count again the statements its Files row lists;
+  the line under "Import 3 files" no longer says "Importing…" a second time; "1 of 12" is gone
+  where the bar already counts the way to "enough"; a file of a new kind says only what it came as
+  before, since its button says what it becomes; and the header's "Open the dashboard" is not
+  shown where the one button is that. In the setup, the rail no longer shows the time beside the
+  toad, the files screen says how long in one line with the details folded, and the Build screen
+  calls each line what the screen before called it.
+- **A stopped run's error code, run and log fold under Details**, below Try again, Copy report and
+  Close; the dialog is headed "The program stopped."
+- **The setup's last screen has Remove beside each file it did not import**, as the monthly import
+  does, and says the days in your language.
+- **The setup's Build screen lists what the monthly import takes up, by name**, under "Handled in
+  the monthly import": the files nobody could name, and a bank download's balance, which in Chinese
+  and French was said in English.
+- **Done says "You have imported 3 months in a row."** It said "kept it up to date", and a month
+  imported late counts in the run too.
+- **The setup's last step ends on Finish**, as described, not Save; in the app's own window the
+  panel and the setup no longer repeat the name its title bar shows.
+- **The website, the READMEs and the guides say each thing once.** The front page opens with one
+  line under the question and keeps one point under the picture; setting up is three steps, and
+  the FAQ answers are shorter. "My bank isn't on the list" is now part of the banks section, and
+  the Privacy & Terms answer is the promise and a link. The supported-banks page gives the brokers
+  with no reader one section, saying to type the balance in the monthly import instead of telling
+  Claude. Fixed on the way: the install guide pointed at a part of the README that no longer
+  exists and now points to Setting up on the website; the Chinese FAQ named a "FIRE tracking"
+  switch the app does not have; the Chinese CPP summary read as "each night"; and the privacy
+  summary left historical returns out of the market data FIRE Toad fetches.
+- **The questions an earlier import left end on Finish**, as the setup's last step does; they
+  ended on Save. **A download with no balance says what to do again**: "Enter the balance your
+  banking app shows for Primary Chequing ·4471", in the same words as the box beside it.
+
 ## 1.13.0 — 2026-12-30
 
 - **A month your bank sent no statement for is no longer "missing".** Some banks send none for a

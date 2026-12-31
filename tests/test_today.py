@@ -155,6 +155,18 @@ class TheRule(unittest.TestCase):
         self.app.fresh(self.no_day())
         self.assertEqual(self.calls, [])
 
+    def test_a_rebuild_that_refuses_leaves_the_old_page(self):
+        # rebuild.py refuses with SystemExit, which is no Exception: after a conversion that failed,
+        # the folder is still the older shape, and the dashboard's request ended with no answer
+        def refuse(root, write=False, **kw):
+            raise SystemExit("findata/ is schema 30 and this tool builds schema 31")
+        server.rebuild.run = refuse
+        with self.assertLogs("firetoad.app", level="ERROR") as said:
+            self.app.fresh(page_at(self.d, self.yesterday))
+        self.assertIn("rebuild for today failed", said.output[0])
+        self.assertIsNone(self.app.lock.acquire("import"))      # and the folder is free again
+        self.app.lock.release()
+
     def test_the_day_is_asked_of_rebuild(self):
         # one reader, the builder's: whatever it says the page's day is, the rule follows
         real = server.rebuild.built_for

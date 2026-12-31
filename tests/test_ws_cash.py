@@ -18,7 +18,9 @@ import os
 import tempfile
 import types
 import unittest
+from unittest import mock
 
+import _month
 import _paths  # noqa: F401
 import add_account
 import sys
@@ -227,7 +229,7 @@ class AttachedToTheBrokersAccount(unittest.TestCase):
         import json
         root, p = self.folder()
         r = add_account.run(root, file="chequing-activities-2026-12-14.csv", choice="attach:chq", write=True)
-        self.assertEqual(r["done"], "attached")        # the import after it stops for the balance (below)
+        self.assertEqual(r["done"], "attached")        # the import after it holds the file for the balance (below)
         row = json.load(open(p, encoding="utf-8"))["accounts"][0]
         self.assertEqual(row["id"], "WK1ABCD23CAD")
         self.assertTrue(row["downloadId"].endswith("7777"))
@@ -242,7 +244,15 @@ class AttachedToTheBrokersAccount(unittest.TestCase):
         doc = next(d for d in ws.docs if "chq" in d.get("covers", []) and d.get("parser"))
         self.assertEqual(ws.account_for(doc, "7777")["key"], "chq")
 
-    def test_attached_and_not_yet_imported_it_says_so_and_no_balance(self):
+    def test_attached_in_the_app_nothing_is_imported(self):
+        # the page checks the file again with the others, and Import is the one button (2026-12-30)
+        root, _ = self.folder()
+        with mock.patch.object(update, "run") as imp:
+            r = add_account.run(root, file="chequing-activities-2026-12-14.csv", choice="attach:chq", write=True, then_import=False)
+        imp.assert_not_called()
+        self.assertTrue(r["written"])
+
+    def test_attached_and_not_yet_imported_it_says_no_balance(self):
         # the import after the attach stops for the balance: attached, nothing imported, no balance
         # to say; the panel says it is imported in the next step (2026-12-15: "says  on ", blank)
         root, _ = self.folder()
@@ -250,28 +260,22 @@ class AttachedToTheBrokersAccount(unittest.TestCase):
         self.assertTrue(r["written"])
         self.assertFalse(r["import"]["written"])
         self.assertIsNone(r["after"]["balance"])
-        page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "panel", "panel.html"),
-                    encoding="utf-8").read()
-        self.assertIn("return !(res.import || {}).written || af.balance == null ? fmtS(T.attach_later", page)
-        import strings
-        for lang in ("en", "zh", "fr"):
-            self.assertIn("{name}", strings.S["attach_later"][lang])
-            self.assertNotIn("typed", strings.S["attach_done_none"]["en"])
 
-    def test_it_stops_for_the_balance_and_goes_on_once_it_is_said(self):
+    def test_it_waits_for_the_balance_and_goes_on_once_it_is_said(self):
         root, _ = self.folder()
         add_account.run(root, file="chequing-activities-2026-12-14.csv", choice="attach:chq", write=True)
         r = update.run(root, write=False)
-        self.assertEqual([o["t"] for o in r["stopped_t"]], ["s_needs_balance"])
+        self.assertEqual((r["stopped"], [o["t"] for o in r["held_t"]]), ([], ["h_needs_balance"]))
+        self.assertEqual([a["key"] for a in r["held_t"][0]["asks"]], ["chq"])
         r = update.run(root, write=False, balance={"chq": 500.0})
-        self.assertEqual(r["stopped"], [])
+        self.assertEqual((r["stopped"], r["held"]), ([], []))
 
 
 class TheBalanceSaidInTheApp(unittest.TestCase):
-    """The panel asks the balance beside the stop that needs it, and the server hands it to the
+    """The panel asks the balance beside the file that needs it, and the server hands it to the
     import, as the chat's --balance does (2026-12-14)."""
 
-    def test_the_stop_names_the_account_by_its_key(self):
+    def test_what_it_needs_names_the_account_by_its_key(self):
         plan = update.Plan()
         ws = types.SimpleNamespace(fd=lambda n: os.path.join(tempfile.mkdtemp(), n), doc_name=lambda doc: "Cash")
         plan.stated = {}
@@ -279,7 +283,7 @@ class TheBalanceSaidInTheApp(unittest.TestCase):
         part = next(p for p in csv_bank.parse(cash_file(), csv_bank.spec_of("wealthsimple_cash"))["accounts"]
                     if p["account"] == "7777")
         self.assertIsNone(update.csv_fit_part(ws, plan, {"key": "cash", "into": "ws_chq.csv"}, acc, part))
-        self.assertEqual((plan.stopped_t[0]["t"], plan.stopped_t[0]["key"]), ("s_needs_balance", "chq"))
+        self.assertEqual((plan.stopped, [a["key"] for a in plan.needs]), ([], ["chq"]))
 
     def test_the_server_reads_each_amount_and_refuses_what_is_not_one(self):
         import server
@@ -293,58 +297,13 @@ class TheBalanceSaidInTheApp(unittest.TestCase):
         # one download, two accounts, a field each: the second said once replaced the first, and
         # the look stopped on whichever was not said, forever (2026-12-15, the 1.11.0 test)
         import server
-        from unittest import mock
         app = server.App(tempfile.mkdtemp())
         with mock.patch.object(server.App, "start_job"), mock.patch.object(server.App, "look_fp", return_value=""):
             app.do_import(False, balance={"chq": "500"})
             app.do_import(False, balance={"usd": "501.25"})
         self.assertEqual(app.balance, {"chq": 500.0, "usd": 501.25})
         page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        self.assertIn("rbox.querySelectorAll('.bal-ask input[data-key]')", page)     # and the page sends both
-
-    def test_an_import_whose_questions_the_page_never_drew_is_refused(self):
-        # the look after a balance was drawn without its cards, and Import sent no answers: every
-        # question was confirmed with its default, and never asked again (2026-12-15, 1.11.1)
-        import server
-        from unittest import mock
-        app = server.App(tempfile.mkdtemp())
-        app.look = {"fp": (), "result": {"questions": {"items": [{"key": "m1"}, {"key": "m2"}]}}}
-        with mock.patch.object(server.App, "start_job", return_value=("job", False)) as job:
-            with self.assertRaises(server.NotShown):
-                app.do_import(True, answers={}, shown=0)
-            with self.assertRaises(server.NotShown):
-                app.do_import(True, answers={}, shown=1)              # an earlier card, not the look's
-            job.assert_not_called()
-            app.do_import(True, answers={}, shown=2)              # drawn, and the cards left alone
-            app.do_import(True, answers={})                       # a caller that does not say: as before
-        self.assertEqual(job.call_count, 2)
-        app.look = {"fp": (), "result": {"questions": {"items": []}}}
-        with mock.patch.object(server.App, "start_job", return_value=("job", False)):
-            app.do_import(True, answers={}, shown=0)              # nothing to ask, nothing refused
-
-    def test_every_look_the_page_starts_draws_its_questions(self):
-        # the look the page runs by itself and the one run again with a balance end in one place,
-        # which draws the look's questions where the page is (panel.html lookDone, lookCards);
-        # an Import the server refuses as NotShown draws them the same way
-        import re
-        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        looks = re.findall(r"start\('/api/import', \{write: false[^}]*\}, T\.dry_hint, (\w+)\)", page)
-        self.assertEqual(looks, ["lookDone", "lookDone"], looks)
-        self.assertIn("shown: (Q.items || []).length", page)
-        self.assertIn("(r.error || {}).type === 'NotShown') { setBusy(false); lookCards(", page)
-        self.assertIn("'/api/look/questions?lang='", page)
-
-    def test_the_cards_are_drawn_where_the_page_is(self):
-        # 2026-12-16: the page loaded itself again for the server to draw a look's questions, under
-        # the open ones it had drawn first, and took the user back to the first card
-        import re
-        page = open(os.path.join(_paths.ROOT, "templates", "panel", "panel.html"), encoding="utf-8").read()
-        body = lambda name: re.search(r"function " + name + r"\(.*?\n  \}\n", page, re.S).group(0)
-        for name in ("lookDone", "lookCards", "autoDry"):
-            self.assertNotIn("goTo(", body(name), name)
-            self.assertNotIn("location.reload", body(name), name)
-        self.assertNotIn("firetoad-looked", page)
-        self.assertIn("function drawDeck()", page)
+        self.assertIn("box.querySelectorAll('input[data-key]')", page)     # and the page sends both
 
 
 class TwoAccountsInOneDownload(unittest.TestCase):
@@ -355,7 +314,6 @@ class TwoAccountsInOneDownload(unittest.TestCase):
     def test_both_balances_reach_banks_json_and_the_register_agrees(self):
         import json
         import shutil
-        from unittest import mock
         root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, root, True)
         for d in ("findata", "templates"):            # the demo's folder, and the two accounts typed at setup
@@ -451,7 +409,7 @@ class AnAccountTheBrokerOpened(unittest.TestCase):
         import panel
         root, _ = broker_folder()
         identify.fill(root)                                # the server reads the files in the background
-        html = panel.drop_zone("zh", {}, root)[0]
+        html = _month.month(root)
         self.assertEqual(html.count("新账户 Emergency"), 1)
         self.assertNotIn("<select", html)
 

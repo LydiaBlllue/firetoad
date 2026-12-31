@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 
+import _month
 import _paths
 for _skill in ("local-app", "fetch-statements", "monthly-import"):
     sys.path.insert(0, os.path.join(_paths.SKILLS, _skill, "scripts"))
@@ -75,7 +76,7 @@ class NothingToSay(unittest.TestCase):
     everything in is walked in a browser; here the parts are held in place."""
 
     def test_the_bank_rows_are_there_only_when_there_is_a_row(self):
-        self.assertIn('$("secRows").hidden = !CHEQUING.length', fn("renderChq"))
+        self.assertIn('$("secRows").hidden = !ACCT_ROWS.length', fn("renderRows"))
         self.assertNotIn("acct.no_statement", WORDS)
 
     def test_the_sidebar_lists_pages_never_a_pages_sections(self):
@@ -192,14 +193,12 @@ class TheWords(unittest.TestCase):
     def test_the_panel_says_what_was_agreed(self):
         said = lambda k: {lang: strings.S[k][lang] for lang in ("en", "zh")}      # the wording agreed for these lines
         self.assertEqual(said("no_longer"), {"en": "An account you no longer use?", "zh": "有账户不再使用？"})
-        self.assertEqual(said("no_longer_go")["zh"], "在看板的「账户」页关闭不再使用的账户后，将不再提醒。")
+        self.assertEqual(said("no_longer_go")["zh"], "在「账户」页停用账户")      # shortened 2026-12-30
         # the account named, never "it", "this account" (2026-12-18, the maintainer)
         self.assertEqual(said("h_closed"), {"en": "{acct} is closed, but a statement for {acct} was dropped in.",
                                             "zh": "{acct} 已停用，但收到了 {acct} 的对账单。"})
         self.assertEqual(said("held_reopen"), {"en": "Reopen {acct}", "zh": "重新启用 {acct}"})
         self.assertEqual(said("file_remove"), {"en": "Remove", "zh": "移除"})       # the other way on, as beside any file
-        for k in ("h_closed", "held_reopen", "file_remove"):
-            self.assertIn(k, strings.js_strings("zh"), k)
 
 
 class TheStatementsMoved(unittest.TestCase):
@@ -208,7 +207,7 @@ class TheStatementsMoved(unittest.TestCase):
         self.assertNotIn('data-pg="src"', PAGE)
         self.assertNotIn('{k:"src"', PAGE)
         self.assertIn('src:"acct"', PAGE)                                    # an old link opens Accounts
-        self.assertIn('setPage("acct"); };', PAGE)                            # and so do the header's dates
+        self.assertRegex(PAGE, r'setPage\("acct"\);\s*\};')                   # and so do the header's dates
         self.assertNotIn("nav.src", WORDS)
 
     def test_no_table_folds(self):
@@ -232,19 +231,24 @@ class ThePanel(unittest.TestCase):
                "accounts": ["bmo-chq-4471"], "parser": "bmo_banking", "file": "y.pdf"}]}],
           "balances": [{"account": "ws tfsa/1", "inst": "Wealthsimple", "name": "TFSA", "state": "todo", "asof": None, "age": None}]}
 
-    def test_the_way_to_close_an_account_is_said_once_under_the_table(self):
+    def month(self, st):
+        root = tempfile.mkdtemp(prefix="firetoad-close-")
+        self.addCleanup(shutil.rmtree, root, True)
+        return _month.month(root, st=st)
+
+    def test_the_way_to_close_an_account_is_said_once_under_the_list(self):
         # it was a line under every row that asked (2026-12-06); said once since 2026-12-15
-        html, need, _ = panel.need_table("zh", self.ST, "/t/abc")
-        self.assertEqual(len(need), 2)
+        html = self.month(self.ST)
+        self.assertEqual(html.count('data-check-need="todo"'), 2)
         self.assertEqual(html.count("有账户不再使用？"), 1)
-        self.assertIn('<a href="/t/abc/?lang=zh#p=acct">在看板的「账户」页关闭不再使用的账户后，将不再提醒。</a>', html)
+        self.assertIn('<a href="/t/x/?lang=zh#p=acct">在「账户」页停用账户</a>', html)
         self.assertGreater(html.index("有账户不再使用"), html.rindex("</ul>"))
 
     def test_nothing_asked_says_nothing_about_closing(self):
         st = dict(self.ST, balances=[], statements=[dict(self.ST["statements"][0], state="ok",
                   docs=[dict(d, missing=[]) for d in self.ST["statements"][0]["docs"]])])
-        html, need, _ = panel.need_table("zh", st, "/t/abc")
-        self.assertEqual(need, [])
+        html = self.month(st)
+        self.assertNotIn('data-check-need="todo"', html)
         self.assertNotIn("有账户不再使用", html)
 
     def test_the_page_opens_the_account_a_link_names(self):
@@ -252,10 +256,11 @@ class ThePanel(unittest.TestCase):
         self.assertIn("if(acctOpen) st.ak = acctOpen;", PAGE)
 
     def test_a_statement_for_a_closed_account_carries_the_two_ways_on(self):
-        self.assertIn("o.t === 'h_closed' && o.key", PANEL)
+        res = {"held": [["old.pdf", "x"]], "held_t": [{"t": "h_closed", "key": "mc", "acct": "MasterCard ·5518"}]}
+        line = panel.named_file("zh", {"name": "old.pdf"}, {}, res, "", False, True)
+        self.assertIn('data-reopen="mc">重新启用 MasterCard ·5518</button>', line)
+        self.assertIn('class="lnk rm-file" data-file="old.pdf"', line)
         self.assertIn("'/api/account/close', {key: b.getAttribute('data-reopen'), reopen: true, write: true}", PANEL)
-        self.assertIn("data-rm=\"' + esc(h[0]) + '\">' + esc(T.file_remove)", PANEL)
-        self.assertNotIn("data-aside", PANEL)
 
 
 class TheCloseScreen(unittest.TestCase):

@@ -101,11 +101,23 @@ class ThePagesRows(unittest.TestCase):
         self.assertTrue(settings.rows(files())[0]["isDef"])
 
     def test_every_row_has_every_full_language_and_a_stage(self):
+        # A row whose name says it all has no line under it (DESIGN.md §5b, 8): an empty `why`,
+        # empty in every language, never in one only.
         import languages
         for r in settings.TABLE:
+            said = {bool(r["why"].get(lang)) for lang in languages.full()}
+            self.assertEqual(len(said), 1, (r["key"], "a line in some languages only"))
             for lang in languages.full():
-                self.assertTrue(r["name"].get(lang) and r["why"].get(lang), (r["key"], lang))
+                self.assertTrue(r["name"].get(lang), (r["key"], lang))
             self.assertIn(r["stage"], settings.STAGES)
+
+    def test_a_row_with_no_line_keeps_its_name_in_every_language(self):
+        import languages
+        r = next(x for x in settings.rows(files()) if x["key"] == "invest")
+        self.assertEqual(r["why"], "")
+        for lang in languages.full():
+            if lang != languages.BASE:
+                self.assertTrue(r["translations"][lang]["n"], lang)
 
 
 class ThePensions(unittest.TestCase):

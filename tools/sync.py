@@ -191,10 +191,12 @@ def markers(ws, name):
     markers that check_design reads: how many pages and sections, the sidebar's list, how many
     faults the selftest plants. A sync that changed the page left every user's README failing
     S4 and S6 until someone edited it by hand (2026-11-05). So the numbers, and only
-    the numbers and the sidebar line, follow the tool; every other word stays the user's."""
+    the numbers and the sidebar line, follow the tool; every other word stays the user's.
+    The tool's own numbers are read from docs/how-it-works.md, where its markers live since
+    2026-12-30 (the tool's README no longer carries them)."""
     import re as _re
-    p, src = os.path.join(ws, name), os.path.join(TOOL, "README.md")
-    if not os.path.exists(p):
+    p, src = os.path.join(ws, name), os.path.join(TOOL, "docs", "how-it-works.md")
+    if not os.path.exists(p) or not os.path.exists(src):   # numbers in a README never stop a conversion
         return False
     tool = open(src, encoding="utf-8").read()
     t0 = t = open(p, encoding="utf-8").read()

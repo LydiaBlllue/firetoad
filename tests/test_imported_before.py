@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import _month
 import _paths
 import identify
 
@@ -42,18 +43,20 @@ class ImportedBefore(unittest.TestCase):
         self.assertEqual(r["end"], "2026-09-05")
         self.assertFalse(identify.never(r, identify.load_register(self.root)))   # a lost row comes back
 
-    def test_step_1_says_it_beside_the_file(self):
+    def test_the_page_says_it_beside_the_file(self):
         identify.inbox(self.root, read=True)
-        html, n, ready, _ = panel.drop_zone("zh", {}, self.root)
-        self.assertIn("Primary Chequing \u00b74471<small>已导入过（截至 9月5日的对账单），不会重复记账。</small>", html)
-        self.assertEqual((n, ready), (1, 1))
+        # once the check has read it and finds nothing new to record in it
+        look = {"filed": 1, "held": [], "per": {"September 5, 2026.pdf": {"n": 0, "kind": "again"}}}
+        html = _month.month(self.root, look=look)
+        self.assertIn("已导入过（截至 9月5日的对账单），不会重复记账", _month.row(html, "September 5, 2026.pdf"))
+        self.assertIn("Primary Chequing \u00b74471", html)
+        self.assertEqual(_month.files(html), (1, 0))
+        # a lost row put back is said as what is recorded, never as nothing
+        look["per"]["September 5, 2026.pdf"]["n"] = 2
+        self.assertIn("待入账 2 笔", _month.row(_month.month(self.root, look=look), "September 5, 2026.pdf"))
 
     def test_the_look_counts_it_apart(self):
-        # update reads the file itself: the stand-in reading above is identify's alone, so the
-        # look's own counting is held by the strings it says it with
-        import strings
-        self.assertEqual(strings.t("zh", "c_statements_again", n=2), "2 份已导入过的对账单，不会重复记账")
-        self.assertIn("c_statements_again_many", strings.js_strings("zh"))
+        # update reads the file itself: the stand-in reading above is identify's alone
         src = open(os.path.join(_paths.SKILLS, "update-dashboard", "scripts", "update.py"), encoding="utf-8").read()
         self.assertIn('plan.counts["statements_again" if again else "statements"] += 1', src)
 
